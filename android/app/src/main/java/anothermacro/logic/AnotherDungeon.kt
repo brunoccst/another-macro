@@ -232,6 +232,10 @@ object AnotherDungeon {
         val missed = mutableListOf<String>()
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
         val searched = mutableListOf<String>()
+        /** Chests whose "!" showed only after the look-around: where the party stood and which step found it (for correcting the data). */
+        val foundAt = mutableListOf<String>()
+        /** Fish not in view at the end of their leg: where the party was, what the finder saw, and whether the fish was then seen. */
+        val fishFallbacks = mutableListOf<String>()
         var skipped = false
         /** What the run is doing (the live log shows it again after a battle). */
         var task = ""
@@ -706,13 +710,15 @@ object AnotherDungeon {
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
+            (if (r.foundAt.isNotEmpty()) "found only by looking around: ${r.foundAt.joinToString("; ")}; " else "") +
+            (if (r.fishFallbacks.isNotEmpty()) "fish not in view: ${r.fishFallbacks.joinToString("; ")}; " else "") +
             (if (r.skipped) "" else "chest items: $items; ") + "rewards: $rewards; White Key: ${if (r.phantom) "yes" else "no"}" +
             timeByKind(r).takeIf { it.isNotEmpty() }?.let { k -> "; time: " + k.take(8).joinToString(", ") { "${it.first} ${it.second / 1000}s" } }.orEmpty()
         runCatching {
             val o = org.json.JSONObject().put("when", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.start)))
                 .put("dungeon", r.spec.name).put("key", r.key).put("seconds", secs).put("outcome", outcome)
                 .put("skipped", r.skipped).put("chests", st["chests"] ?: 0).put("chests_total", r.chestsTotal)
-                .put("missed", org.json.JSONArray(r.missed)).put("searched", org.json.JSONArray(r.searched.distinct())).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
+                .put("missed", org.json.JSONArray(r.missed)).put("searched", org.json.JSONArray(r.searched.distinct())).put("found_at", org.json.JSONArray(r.foundAt)).put("fish_fallbacks", org.json.JSONArray(r.fishFallbacks)).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
                 .put("time_s", org.json.JSONObject(timeByKind(r).associate { it.first to it.second / 1000 } as Map<*, *>)).put("rewards", org.json.JSONObject(r.rewards as Map<*, *>))
             java.io.File(r.ctx.debugDir.parentFile, "runs.log").appendText(o.toString() + "\n")
         }.onFailure { MacroLog.e("could not save the run report", it) }
@@ -958,10 +964,22 @@ object AnotherDungeon {
     private fun table(ctx: Context, ms: MapSpec): Route.Table = if (ms.walkScale == 1.0) Route.table(ctx) else CatRoute.table(ctx, ms.walkScale)
 
     /** A walk by the area map (a look after every move) instead of fixed steps: noted for the run's report. */
-    private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String): Boolean {
+    private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String, firstRead: ((Point) -> Unit)? = null): Boolean {
         r.searched += "map ${r.map + 1}: $what"
         r.ctx.count("area_map_walks")
-        return r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, l, goal, onStep(r)) }
+        return r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, l, goal, onStep(r), onFirstRead = firstRead) }
+    }
+
+    /**
+     * A chest's "!" showed only after the look-around began: say where the party stood (the followed
+     * position, no extra area-map look) and which step found it, in the log and the run's report.
+     */
+    private fun markFound(r: Run, chest: Point, how: String) {
+        val p = r.pos
+        val line = "map ${r.map + 1} chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}): \"!\" showed $how" +
+            (p?.let { ", party at ~${"%.3f".format(it.x)} (${"%+.3f".format(it.x - chest.x)} from the chest)" } ?: ", party spot unknown")
+        MacroLog.i("found: $line")
+        r.foundAt += line
     }
 
     /**
@@ -1030,7 +1048,7 @@ object AnotherDungeon {
             repeat(4) {
                 // a battle can start just as the party stops by the chest (no "!" then, and no area
                 // map to read): fight it first, then look for the "!" again
-                if (fight(r) && waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
+                if (fight(r) && waitBubble(r, 3.0)) { markFound(r, chest, "after a battle by the spot"); r.chestsDone++; ctx.count("chests"); return }
                 val at = readSpot(r, l0, r.pos ?: p0) ?: return@repeat
                 MacroLog.i("no \"!\" yet: the map shows the party at (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}), chest at ${"%.3f".format(chest.x)}")
                 r.pos = at
@@ -1040,14 +1058,14 @@ object AnotherDungeon {
                     MacroLog.i("not on the chest's street: walking there by the area map")
                     searchWalk(r, l0, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (off its street)")
                     r.pos = Point(chest.x, Route.segOf(l0, chest)?.y ?: chest.y)
-                    if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
+                    if (waitBubble(r, 3.0)) { markFound(r, chest, "after the area-map walk (the party was on another street)"); r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
                     return@repeat
                 }
                 if (abs(d) < 0.004) return@repeat
                 // a read a little behind the way the party walked is a wobbly marker: don't turn back for it
                 if (r.lastDir != 0.0 && d * r.lastDir < 0 && abs(d) <= 0.01) return@repeat
                 r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
-                if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
+                if (waitBubble(r, 3.0)) { markFound(r, chest, "after the map read the party at ${"%.3f".format(at.x)} and a hold of ${"%.3f".format(d)} toward the chest"); r.chestsDone++; ctx.count("chests"); return }
             }
         }
         // looking around moves the party off the chest's spot: read it on the map before the next leg
@@ -1055,7 +1073,7 @@ object AnotherDungeon {
         // forward first (the way the party was walking: the chest is usually just ahead), then back past the spot
         val fwd = if (r.pos != null && r.lastDir != 0.0) r.lastDir else dir
         val steps = listOf(1, 1, 1, -1, -1, -1, -1, -1, -1)
-        for (sgn in steps) {
+        for ((si, sgn) in steps.withIndex()) {
             val side = fwd * sgn
             val p = r.pos
             if (p != null && ms.layout != null) {
@@ -1064,7 +1082,7 @@ object AnotherDungeon {
                 r.pos = Route.hold(ctx, ms.layout, t, p, side > 0, t.holdMs(0.006).toLong()) { fight(r) }
             } else AreaNav.hold(ctx, side, 0.006)
             fight(r)
-            if (waitBubble(r, 1.5)) { r.chestsDone++; ctx.count("chests"); return }
+            if (waitBubble(r, 1.5)) { markFound(r, chest, "after look-around step ${si + 1}/${steps.size} (${if (side > 0) "right" else "left"}, ${if (sgn > 0) "forward" else "back"})"); r.chestsDone++; ctx.count("chests"); return }
         }
         // (where the party stands on the map tells whether the chest's spot in the dungeon data is off)
         val at = r.pos?.let { p -> ms.layout?.let { readSpot(r, it, p) } }
@@ -1323,6 +1341,12 @@ object AnotherDungeon {
         var walked = false
         var battles = 0
         var end = System.currentTimeMillis() + 2500
+        // none in view at the end of the leg: first a short step forward and, if needed, one back (about 2 s each, no
+        // area map opened); only then the walk by the area map, whose report says whether the party stood off the
+        // spot or the finder missed the fish
+        val glances = mutableListOf(if (r.lastDir != 0.0) r.lastDir else 1.0).also { it += -it[0] }
+        var finderSaw = ""
+        var partyRead: Point? = null
         while (System.currentTimeMillis() < end) {
             val p = fishShadow(ctx)
             if (p == null) {
@@ -1333,13 +1357,25 @@ object AnotherDungeon {
                     end = System.currentTimeMillis() + 2500
                     continue
                 }
+                if (System.currentTimeMillis() + 200 >= end && glances.isNotEmpty() && !walked) {
+                    val dir = glances.removeAt(0)
+                    MacroLog.i("no fish in view: a step ${if (dir < 0) "left" else "right"} and a look again")
+                    r.unsure = true
+                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), FISH_STEP_MS); ctx.wait(0.6)
+                    fight(r)
+                    ctx.count("fish_glances")
+                    end = System.currentTimeMillis() + 1500
+                    continue
+                }
                 // not in view: the walk can stop short of the spot (a false "stood still"): walk there by the
                 // area map once and look again
                 if (System.currentTimeMillis() + 200 >= end && !walked && ms.layout != null) {
-                    fishShadow(ctx, explain = true)
+                    val notes = mutableListOf<String>()
+                    fishShadow(ctx, explain = true, notesOut = notes)
+                    finderSaw = if (notes.isEmpty()) "no dark blob of a fish's size" else notes.take(3).joinToString(" ")
                     walked = true
                     MacroLog.i("no fish in view: walking to (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}) by the area map")
-                    val there = searchWalk(r, ms.layout, at, "${leg.target} (none in view)")
+                    val there = searchWalk(r, ms.layout, at, "${leg.target} (none in view)") { partyRead = it }
                     // the walk ends on the spot by the map's own reads: no second look before the next leg
                     // unless a battle came after it
                     val fought = fight(r)
@@ -1350,6 +1386,10 @@ object AnotherDungeon {
                     end = System.currentTimeMillis() + 3000
                 }
                 ctx.wait(0.2); continue
+            }
+            if (walked) {
+                fishFallback(r, leg, at, partyRead, finderSaw, "the fish was then seen at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)})")
+                walked = false; finderSaw = ""
             }
             // the throw itself doesn't move the party: only a step toward the fish makes its spot unsure
             if (abs(p.x - 0.5) > FISH_REACH && steps < 4) {
@@ -1398,7 +1438,21 @@ object AnotherDungeon {
             return
         }
         fishShadow(ctx, explain = true)
+        if (walked) fishFallback(r, leg, at, partyRead, finderSaw, "no fish even after the walk")
         MacroLog.i("no fish by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
+    }
+
+    /**
+     * Why a fish wasn't in view at the end of its leg, told in the log and the run's report: how far
+     * the area map showed the party from the spot (the walk's first read: position) and what the
+     * fish finder saw before the walk (its dark blobs and why each was turned down: detection).
+     */
+    private fun fishFallback(r: Run, leg: Route.Leg, at: Point, party: Point?, finderSaw: String, then: String) {
+        val line = "map ${r.map + 1} ${leg.target} at (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}): none in view after 2 glances; " +
+            (party?.let { "the map then showed the party at (${"%.3f".format(it.x)}, ${"%.3f".format(it.y)}) (${"%+.3f".format(it.x - at.x)} from the spot)" } ?: "party spot not read") +
+            "; finder before the walk: $finderSaw; $then"
+        MacroLog.i("fish fallback: $line")
+        r.fishFallbacks += line
     }
 
     /**
@@ -1493,7 +1547,7 @@ object AnotherDungeon {
      * half its box, area 900-1530 in 1024-wide units) in the upper middle of the screen, with a
      * coloured ring around it (mean saturation 140+, or 70+ for a blob filling 0.53+ of its box). The best by area, or null.
      */
-    private fun fishShadow(ctx: Context, explain: Boolean = false): Point? {
+    private fun fishShadow(ctx: Context, explain: Boolean = false, notesOut: MutableList<String>? = null): Point? {
         val bgr = ctx.colorMat() ?: return null
         val hsv = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.cvtColor(bgr, hsv, org.opencv.imgproc.Imgproc.COLOR_BGR2HSV)
         val dark = org.opencv.core.Mat()
@@ -1535,6 +1589,7 @@ object AnotherDungeon {
             if (area <= bestArea) continue
             bestArea = area; best = Point(cx / w, cy / h)
         }
+        notesOut?.addAll(notes)
         if (explain && best == null) MacroLog.i("fish finder: ${if (notes.isEmpty()) "no dark blob of a fish's size" else notes.take(6).joinToString(" ")}")
         listOf(bgr, hsv, dark, keep, sat, labels, stats, cents).forEach { it.release() }
         return best

@@ -118,3 +118,15 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
 - A stairs try where the party stopped more than ~0.004 off its aimed spot (a battle or a short
   walk) used up one of the 5 offsets (0, -0.006, +0.006, -0.012, +0.012) without testing it. Such
   a try now aims at the same spot again, with up to 7 tries in all.
+
+
+## Measuring the chest and fish fallbacks (2026-11-26)
+
+Map 3 chest 1 at (0.389, 0.310) had no "!" at its spot in 4 of 4 runs (the look-around found it
+every time); fish 2 on maps 1 and 2 was "none in view" in 1 of 3 routine runs. The run's report
+now says: for a chest, `found only by looking around:` where the party stood (followed position)
+and which look-around step showed the "!" (`runs.log` `found_at`); for a fish, after a step each
+way and a look, `fish not in view:` how far the area map showed the party from the spot and the
+fish finder's dark blobs with why each was turned down, and whether the fish was then seen
+(`runs.log` `fish_fallbacks`). The routine's runs give the numbers; correct the data after 2-3
+runs and record the numbers here with their dates.

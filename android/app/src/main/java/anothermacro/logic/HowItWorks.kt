@@ -109,7 +109,7 @@ object HowItWorks {
                 m.path != null -> {
                     for (leg in m.path) {
                         if (leg.target == "exit") {
-                            if (m.chests.isNotEmpty()) sub += Step("A chest not found on the way: one more try, walking to it by the area map")
+                            if (m.chests.isNotEmpty()) sub += Step("A chest whose \"!\" shows only after looking around: the run's report says where the party stood and which step found it; not found on the way: one more try, walking to it by the area map")
                             enemiesLeft?.let { sub += it }
                         }
                         sub += leg(leg, o)
@@ -151,7 +151,7 @@ object HowItWorks {
         return when {
             leg.chest != null -> Step("Walk to chest ${leg.chest + 1} and open it")
             leg.sparkle != null -> collect("sparkles", "Walk to sparkle ${leg.sparkle + 1} and pick it up")
-            leg.fish != null -> collect("fish", "Walk to fish ${leg.fish + 1} and throw the harpoon (one try)")
+            leg.fish != null -> collect("fish", "Walk to fish ${leg.fish + 1} and throw the harpoon (one try); none in view: a short step each way and a look, then the area map (the report tells why)")
             leg.jar != null -> collect("jars", "Walk to bait jar ${leg.jar + 1} and empty it if it is full")
             leg.target == "exit" -> Step("Walk to the exit and take it to the next map")
             else -> Step("Walk to ${leg.target}")
