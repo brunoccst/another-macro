@@ -56,13 +56,25 @@ behind the basic macro teleport that makes every cat trip.
   Is ..."), so `riddles.yaml`'s key and its screen template for that clue need a longer prefix
   before it can be added. Left for a phone thread.
 
-- Four spots the app's survey measured but couldn't route (read back with `cat-scratchbook`
-  `mode: measured`, 2026-11-24). The phone keeps these measurements and won't measure them
-  again, so each needs measuring by hand while its clue is up:
-  - Cat Shrine (survey 2026-11-24): neither the party marker nor the feather was on a street
-    the survey read (another floor?).
-  - Hot Springs (2026-11-17, now routed by hand: see its section below) and Snake Skull Mescita (2026-11-23): no feather on the area map
-    (a quest marker may hide it), and the party marker on no street.
+- Spots the app's survey measured but couldn't route (read back with `cat-scratchbook`
+  `mode: measured`, 2026-11-24), looked at again by hand 2026-11-28:
+  - Cat Shrine: the survey missed the map's bottom street (the party marker sat on it), so the party
+    and the feather looked off every street. By hand the map has three streets (y 0.382, 0.499, 0.618)
+    and the party arrives on the bottom one (x 0.462); the survey's feather reads (x 0.431-0.443,
+    y 0.591) sit just above that street's left end. `cat_spots.yaml` takes them as the cat's start:
+    not confirmed by a catch yet (the next catch saves where the party stood).
+  - Snake Skull Mescita (2026-11-28): it has no area map at all (the map button opens the World Map,
+    like Hot Springs), so the survey's "streets" were not this map's. It is one street: arrival about
+    1 s of walking left of the portal at its right end, the left end about 5 s further (the scene stops
+    scrolling there). The cat's spot on it is unknown (no clue was up). Routed as `approach: [R 3000]`
+    (into the portal end) plus `sweep_ms: [5500, 300]` across the whole street, untested live.
+  - Hot Springs: see its section below.
+  - Izana (survey 2026-11-19): the streets read right (checked by eye 2026-11-28); only the arrival was
+    wrong (a map corner). The party arrives on the middle-left street at x 0.505; walk scale 0.90 (L 3000
+    from rest walked 0.064). The cat start (0.653, 0.449) is the survey's single feather read, unconfirmed.
+- The World Map macro `teleport` panned badly on this phone for Izana and for Snake Bone Island's label
+  ("didn't move the view"); by hand, swipes started below the top bar (y > 150) pan the map fine.
+  Snake Bone Island's label sits at the south-east of Migleina Continent's map.
 - Hot Springs, found by hand 2026-11-26 after the macro missed it: the Map button opens the
   World Map straight away (no area map seen). The trip lands near the street's right end, by an
   exit sign below the party. The cat walks on the same street to the left, by the pool just right
