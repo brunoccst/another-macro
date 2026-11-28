@@ -71,6 +71,11 @@ behind the basic macro teleport that makes every cat trip.
   - Izana (2026-11-19): the party marker was read at the area map's top-left corner, so the
     arrival is wrong; the cat was read at (0.653, 0.449).
 
+- 2026-11-28: the survey's single read of a spot is not reliable (Cat Shrine, Snake Skull Mescita and
+  Izana read wrongly: party or feather on no street, feather hidden by a quest marker, party read at a
+  map corner). So the app now saves where the party stands right after the catch (`found_at`) and
+  measures a spot again when its saved reading can't be routed.
+
 ## Measurements per spot
 
 ### Valley of the Ancients

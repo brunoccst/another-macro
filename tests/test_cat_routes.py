@@ -202,3 +202,30 @@ def test_sweep_ms_is_only_used_with_an_approach():
         if "sweep_ms" in s:
             assert s.get("approach") and s["area"] is None, name
             assert len(s["sweep_ms"]) == 2 and all(isinstance(v, int) and v > 0 for v in s["sweep_ms"]), name
+
+
+def test_import_prefers_where_the_cat_was_found():
+    m = {"location": "Testplace", "cat": [0.2, 0.5], "found_at": [0.6, 0.5], "found_at_note": "x"}
+    cr.use_found_at(m)
+    assert m["cat"] == [0.6, 0.5]
+    assert any("taken from where it was found" in n for n in m["notes"])
+    assert any(n == "found at: x" for n in m["notes"])
+
+
+def test_found_at_absent_changes_nothing():
+    m = {"location": "Testplace", "cat": [0.2, 0.5]}
+    cr.use_found_at(m)
+    assert m == {"location": "Testplace", "cat": [0.2, 0.5]}
+
+
+def test_import_uses_found_at_and_skips_unmeasured_maps(tmp_path, table):
+    p = _spots_file(tmp_path)
+    log = LOG.replace('"cat":[0.65,0.4]', '"cat":[0.1,0.1],"found_at":[0.62,0.4]')
+    text, imported, _ = cr.import_measured(log, p)
+    assert imported == ["Testplace"]
+    p.write_text(text, encoding="utf-8")
+    assert cr.load_spots(p)["Testplace"]["area"]["cat"] == [0.62, 0.4]
+    assert "taken from where it was found" in text
+    only = '12:00 MEASURED cat spot: {"location":"Testplace","found_at":[0.6,0.4]}\n'
+    _, imported, skipped = cr.import_measured(only, _spots_file(tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path))
+    assert imported == [] and "no streets or arrival measured" in skipped[0]
