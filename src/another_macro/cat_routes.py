@@ -201,6 +201,21 @@ def bridge_icons(m: dict, max_gap: float = 0.1, reach: float = 0.05) -> list[str
     return done
 
 
+def use_found_at(m: dict) -> None:
+    """The cat's spot is where the party stood when the cat was caught ("found_at"), not the survey's
+    read of the feather (which a quest marker can hide); the feather read stays as a comment."""
+    f = m.get("found_at")
+    if not f:
+        return
+    notes = list(m.get("notes") or [])
+    if m.get("cat") and m["cat"] != f:
+        notes.append(f"import: cat taken from where it was found {f} (the survey read the feather at {m['cat']})")
+    m["cat"] = f
+    if m.get("found_at_note"):
+        notes.append(f"found at: {m['found_at_note']}")
+    m["notes"] = notes
+
+
 def area_block(m: dict) -> list[str]:
     """The `area:` lines of cat_spots.yaml for one measured spot."""
     lines = ["  area:\n"]
@@ -234,10 +249,15 @@ def import_measured(text: str, path: Path = SPOTS, force: bool = False) -> tuple
         if m is None:
             out += block
             continue
+        if not m.get("segs") or not m.get("arrival"):
+            skipped.append(f"{name} (no streets or arrival measured yet: only where the cat was found; measure the map by hand)")
+            out += block
+            continue
         if spots[name].get("area") and not force:
             skipped.append(f"{name} (already has an area; --force replaces it)")
             out += block
             continue
+        use_found_at(m)
         bridged = bridge_icons(m)
         if bridged:
             m["notes"] = list(m.get("notes") or []) + [f"import: {b}" for b in bridged]

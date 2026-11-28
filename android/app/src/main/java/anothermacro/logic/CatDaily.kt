@@ -179,6 +179,8 @@ object CatDaily {
             looked += "${clue.location} (no fixed route)"
             // measure it now, before the hunt moves the party: the next import makes it a fixed route
             if (spot?.fixedWalk != true && CatSurvey.measure(ctx, clue.location, fight) != null) surveyed += clue.location
+            // after the catch, the party stands at the cat's true spot: save it for the import
+            return search(ctx).also { if (it == null) CatSurvey.recordFoundAt(ctx, clue.location) }
         }
         return search(ctx)
     }

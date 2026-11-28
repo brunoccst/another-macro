@@ -68,5 +68,10 @@ base: [learned/playing-on-the-phone.md](knowledge-base/learned/playing-on-the-ph
   `another-macro cat-routes --import <file>`: it adds the areas (hand-measured ones are kept
   unless `--force`) and writes their paths. Check the imported streets against a look at the
   area map; the street reading is approximate.
+  Right after that cat is caught, the app opens the area map once more and keeps where the party
+  stands as `found_at` in the same measurement (and logs the line again): the import takes it as
+  the cat's spot before the survey's feather read, which a quest marker can hide. A saved
+  measurement whose arrival or cat is on no street is measured again next time. A measurement
+  with no streets or arrival (only `found_at`) is skipped by the import: measure that map by hand.
 - **Lists:** the inbox macro opens `text_row_without('utc', 'opened', 0.15, 0.86)`, the first
   item not opened yet.
