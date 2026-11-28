@@ -49,3 +49,19 @@ and [dungeons/README.md](dungeons/README.md).
 - Islands (Snake Bone Island, Astra Island, Remulia) are one label on a continent's map that
   opens a panel of their places (the island list: anothereden.wiki/w/Map). Konium, on Snake Bone
   Island, is on Migleina Continent's map (2026-11-03).
+
+## Panning the World Map (2026-11-28)
+
+- The top bar (era tabs, title) takes about the top 150 px of the 461 px screen (y < 0.33). A
+  drag that starts there doesn't pan, and the floating buttons sit at the right (x > 0.9), so
+  map drags start inside x 0.04..0.9, y 0.33..0.9 and also end there.
+- A fixed sweep of 6 pans x 5 rows doesn't reach far corners (the Snake Bone Island label at
+  Migleina Continent's south-east corner was missed): the sweep goes to the top-left corner,
+  pans along each row until the view stops moving, steps down, and ends when stepping down no
+  longer moves the view.
+- One stalled drag is not an edge: it can also have started on a label. Three different
+  starts are tried before the view counts as at an edge.
+- A drag moves the map wherever it starts, so moving a label to the middle doesn't need the drag
+  to start on the label (the label itself never moves under the finger).
+- Short labels read with a swapped letter: "Izana" is read "lzana" (similarity 0.8, below the
+  0.85 match threshold). Letters l, 1 and i, and 0 and o, are treated as the same when matching.

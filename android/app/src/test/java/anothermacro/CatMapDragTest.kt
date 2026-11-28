@@ -11,18 +11,32 @@ import org.junit.Test
 class CatMapDragTest {
     private fun label(text: String, x: Double, y: Double) = Ocr.Line(text, Region(x - 0.08, y - 0.025, 0.16, 0.05))
 
-    @Test fun dragStartsInTheMiddleWhenItIsFree() {
+    private fun onLabel(p: macroforge.Point, l: Ocr.Line) =
+        p.x in (l.box.x - 0.03)..(l.box.x + l.box.w + 0.03) && p.y in (l.box.y - 0.05)..(l.box.y + l.box.h + 0.05)
+
+    @Test fun dragStartsInTheSafeAreaWhenItIsFree() {
         val p = Teleport.dragStart(-0.4, 0.0, listOf(label("Rinde", 0.58, 0.77)))
-        assertEquals(0.7, p.x, 1e-9)
-        assertEquals(0.55, p.y, 1e-9)
+        // below the top bar (y 0.33) and left of the floating buttons (x 0.9), the whole drag too
+        assertTrue(Teleport.MAP_SAFE.contains(p))
+        assertTrue(Teleport.MAP_SAFE.contains(macroforge.Point(p.x - 0.4, p.y)))
+        assertEquals(0.67, p.x, 1e-9)
     }
 
     @Test fun dragStartAvoidsALabel() {
         // a label right where the sweep's drags start
-        val labels = listOf(label("The Riftbreaker", 0.72, 0.53))
+        val labels = listOf(label("The Riftbreaker", 0.67, 0.615))
         val p = Teleport.dragStart(-0.4, 0.0, labels)
-        assertEquals(0.7, p.x, 1e-9)
-        assertTrue("start ${p.y} is on the label", p.y < 0.45 || p.y > 0.61)
+        assertTrue(Teleport.MAP_SAFE.contains(p))
+        assertTrue("start (${p.x}, ${p.y}) is on the label", labels.none { onLabel(p, it) })
+    }
+
+    @Test fun noDragStartsInTheTopBar() {
+        // the top bar takes about the top 150 px of 461 (y < 0.33): a drag starting there doesn't pan
+        for ((dx, dy) in listOf(0.6 to 0.4, -0.4 to 0.0, 0.0 to -0.35, 0.0 to 0.4, 0.4 to 0.0)) {
+            val starts = Teleport.dragStarts(dx, dy, emptyList())
+            assertTrue(starts.isNotEmpty())
+            assertTrue(starts.all { it.y >= 0.33 && it.x <= 0.9 })
+        }
     }
 
     @Test fun cornerDragFindsAFreeStartAcrossTheWidth() {
@@ -32,7 +46,7 @@ class CatMapDragTest {
             label("Palsifal Palace", 0.28, 0.59), label("Keruri Highroad", 0.12, 0.78), label("Kira Beach", 0.34, 0.31))
         val starts = Teleport.dragStarts(0.6, 0.4, labels)
         val p = starts.first()
-        assertTrue("start (${p.x}, ${p.y}) must leave room for the drag", p.x + 0.6 <= 0.96 && p.y + 0.4 <= 0.9 && p.y >= 0.22)
+        assertTrue("start (${p.x}, ${p.y}) must leave room for the drag", p.x + 0.6 <= 0.9 && p.y + 0.4 <= 0.9 && p.y >= 0.33)
         assertTrue("start (${p.x}, ${p.y}) is on a label", labels.none { l -> p.x in (l.box.x - 0.03)..(l.box.x + l.box.w + 0.03) && p.y in (l.box.y - 0.05)..(l.box.y + l.box.h + 0.05) })
     }
 
