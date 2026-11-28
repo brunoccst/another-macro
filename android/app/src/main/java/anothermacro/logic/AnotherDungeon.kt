@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.logic.Game
+import macroforge.logic.MapSweep
 
 import macroforge.*
 
@@ -815,8 +816,11 @@ object AnotherDungeon {
             // map); each moves it about a third of the screen (a part cut by the top edge sits on the
             // map's title bar: the drag starts lower, same way and length)
             if (part != null) {
-                val from = Point(part.center.x.coerceIn(0.05, 0.9), part.center.y.coerceAtLeast(0.2))
-                ctx.drag(from, Point(0.45 + from.x - part.center.x, 0.5 + from.y - part.center.y), 700)
+                // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
+                val dx = (0.45 - part.center.x).coerceIn(-0.7, 0.7)
+                val dy = (0.5 - part.center.y).coerceIn(-0.45, 0.45)
+                val from = MapSweep.dragStarts(dx, dy, ctx.readText(), Teleport.MAP_SAFE).first()
+                ctx.drag(from, Point(from.x + dx, from.y + dy), 700)
             }
             else if (blind[attempt] < 0) ctx.drag(Point(0.6, 0.43), Point(0.25, 0.5), 700)
             else ctx.drag(Point(0.25, 0.43), Point(0.6, 0.5), 700)

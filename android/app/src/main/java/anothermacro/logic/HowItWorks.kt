@@ -174,14 +174,14 @@ object HowItWorks {
 
     private fun teleport(o: Map<String, String>): List<Step> {
         if (o["mode"] == "map_places") return listOf(
-            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map and " +
+            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving) and " +
                 "remember each place label with its era and continent (for later trips)", note = MacroSteps.optionsIn("mode", o)))
         val t = Teleport.Trip.of(o)
         val place = t.place.ifEmpty { "the place" }
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
                 "continent in view: another continent first, then the tab)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Expand → $it, then look" } ?: "Look") + " for $place's label, panning the map" +
+            Step((t.continent?.let { "Expand → $it, then look" } ?: "Look") + " for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +

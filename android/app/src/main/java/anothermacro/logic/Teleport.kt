@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.*
+import macroforge.logic.MapSweep
 
 /**
  * Every World Map trip, the step of the basic macro `teleport` (macros/basic/teleport.yaml):
@@ -275,7 +276,8 @@ object Teleport {
     private fun labelInView(ctx: Context, place: String): Ocr.Line? =
         withWrapped(ctx.readText()).firstOrNull { it.center.y > 0.12 && isPlace(it, place) }?.takeIf { !nearButtons(it.center) }
 
-    private fun isPlace(l: Ocr.Line, place: String) = Ocr.norm(l.text) == Ocr.norm(place) || Ocr.similarity(l.text, place) >= 0.85
+    private fun isPlace(l: Ocr.Line, place: String) =
+        Ocr.norm(l.text) == Ocr.norm(place) || Ocr.similarity(l.text, place) >= 0.85 || MapSweep.looseSimilarity(l.text, place) >= 0.85
 
     /**
      * Where to tap a label: its middle, unless the map is at its edge and the label still sits
@@ -296,45 +298,30 @@ object Teleport {
     private fun isYes(l: Ocr.Line) = Ocr.norm(l.text) == "yes" && l.center.y > 0.4
 
     /**
-     * Sweep the map shown: this view first, then from the top-left corner row by row (snake
-     * order), calling [visit] with each view's text until it returns true (then true).
+     * Where World Map drags may start and end: below the top bar (about the top 150 px of the 461 px
+     * screen, where a drag doesn't pan) and left of the floating buttons
+     * (why: docs/knowledge-base/learned/world-map.md).
      */
-    private fun sweep(ctx: Context, visit: (List<Ocr.Line>) -> Boolean): Boolean {
-        val pans = ArrayList<Pair<Double, Double>>()
-        pans += 0.0 to 0.0
-        // to the top-left corner (the drags stop at the edges): five drags, so the sweep starts at the edge
-        repeat(5) { pans += 0.6 to 0.4 }
-        // five rows, to cover a continent's map at the zoom a trip leaves it at; the drags stop at the edge
-        for (row in 0 until 5) {
-            val step = if (row % 2 == 0) -0.4 else 0.4
-            if (row > 0) pans += 0.0 to -0.35
-            repeat(6) { pans += step to 0.0 }   // six pans to reach a wide map's east end
+    internal val MAP_SAFE = MapSweep.Safe(xMin = 0.04, xMax = 0.9, yMin = 0.33, yMax = 0.9)
+
+    /** The World Map as a [MapSweep.View]: a drag moved it when the picture changed. */
+    private class MapView(val ctx: Context) : MapSweep.View {
+        override fun read() = ctx.readText()
+        override fun drag(from: Point, to: Point): Boolean {
+            val before = ctx.refresh().gray.clone()
+            ctx.drag(from, to, 700); ctx.wait(1.0)
+            val change = Route.change(before, ctx.refresh().gray)
+            before.release()
+            return change >= MAP_MOVED
         }
-        var seen: List<Ocr.Line> = emptyList()
-        for ((i, pan) in pans.withIndex()) {
-            val (dx, dy) = pan
-            val cornerDrag = i in 1..4              // no point reading while still on the way to the corner
-            if (dx != 0.0 || dy != 0.0) {
-                // a drag that starts on a label doesn't move the map: try the next free start until the view moves
-                if (cornerDrag || i == 5) seen = ctx.readText()
-                val before = ctx.refresh().gray.clone()
-                for ((k, from) in dragStarts(dx, dy, seen).take(3).withIndex()) {
-                    ctx.drag(from, Point(from.x + dx, from.y + dy), 700); ctx.wait(1.0)
-                    val change = Route.change(before, ctx.refresh().gray)
-                    if (change >= MAP_MOVED) break
-                    // at an edge the map stops too: one retry tells the two apart
-                    if (k == 0) MacroLog.i("world map drag (${"%.2f".format(dx)}, ${"%.2f".format(dy)}) from (${"%.2f".format(from.x)}, ${"%.2f".format(from.y)}) didn't move the view (change ${"%.1f".format(change)})")
-                    else break
-                }
-                before.release()
-            }
-            if (cornerDrag) continue
-            val read = ctx.readText()
-            seen = read
-            if (visit(read)) return true
-        }
-        return false
     }
+
+    /**
+     * Sweep the map shown: this view first, then from the top-left corner row by row until the view
+     * stops moving (any map size), calling [visit] with each view's text until it returns true (then true).
+     */
+    private fun sweep(ctx: Context, visit: (List<Ocr.Line>) -> Boolean): Boolean =
+        MapSweep.sweep(MapView(ctx), MAP_SAFE, log = { MacroLog.i(it) }, visit = visit)
 
     /** Pan around the visible map looking for [place]'s label; tap it and confirm the trip. */
     internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null): Boolean {
@@ -361,9 +348,17 @@ object Teleport {
             if (label == null) return@sweep false
             if (nearButtons(label.center)) {
                 // too close to Expand / the era icons / the side buttons: drag it to the middle first
-                ctx.drag(label.center, Point(0.45, 0.55), 700); ctx.wait(1.2)
-                read = ctx.readText()
-                label = placeLabel() ?: return@sweep false
+                // (the drag starts in the safe area beside the labels, never on this label: the map moves wherever it starts)
+                val map = MapView(ctx)
+                for (attempt in 0 until 2) {
+                    val dx = (0.45 - label!!.center.x).coerceIn(-0.7, 0.7)
+                    val dy = (0.55 - label.center.y).coerceIn(-0.45, 0.45)
+                    MapSweep.pan(map, dx, dy, read, MAP_SAFE) { MacroLog.i(it) }
+                    read = ctx.readText()
+                    label = placeLabel() ?: return@sweep false
+                    if (!nearButtons(label.center)) break
+                }
+                if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
             }
             went = goVia(ctx, label, place, sub)
             true
@@ -463,20 +458,7 @@ object Teleport {
      * last read ([labels]), with the whole drag on the map (below the era tabs, clear of the screen
      * edges). Labels sit thick on some maps, so starts across the width are tried.
      */
-    internal fun dragStarts(dx: Double, dy: Double, labels: List<Ocr.Line>): List<Point> {
-        fun free(p: Point) = labels.none { l ->
-            val b = l.box
-            p.x in (b.x - 0.03)..(b.x + b.w + 0.03) && p.y in (b.y - 0.05)..(b.y + b.h + 0.05)
-        }
-        fun inside(p: Point) = p.x in 0.04..0.96 && p.y in 0.22..0.9
-        val all = ArrayList<Point>()
-        for (ox in listOf(0.0, -0.12, 0.12, -0.24, 0.24, -0.36, 0.36)) for (y in listOf(0.55, 0.42, 0.68, 0.35, 0.75)) {
-            val p = Point(0.5 - dx / 2 + ox, y - dy / 2)
-            if (inside(p) && inside(Point(p.x + dx, p.y + dy))) all += p
-        }
-        if (all.isEmpty()) all += Point(0.5 - dx / 2, 0.55 - dy / 2)
-        return all.filter { free(it) } + all.filterNot { free(it) }
-    }
+    internal fun dragStarts(dx: Double, dy: Double, labels: List<Ocr.Line>): List<Point> = MapSweep.dragStarts(dx, dy, labels, MAP_SAFE)
 
     /** Tap a place's [label] on the world map, pick [sub] in its destinations panel if one opens, confirm the trip. */
     internal fun goVia(ctx: Context, label: Ocr.Line, place: String, sub: String): Boolean {
