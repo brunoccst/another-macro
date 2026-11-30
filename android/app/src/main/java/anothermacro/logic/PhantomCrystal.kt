@@ -80,7 +80,14 @@ object PhantomCrystal {
         var quit = ""
         /** The test hook `test_stuck_world` already fired (it fires once per run). */
         var testStuckDone = false
-        fun newWorld() { skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
+        /**
+         * How far the party stands from where the route expects it, read at the last "!" taken: the "!"'s screen x
+         * minus the x the route gave (+ = the "!" sits right of its spot, so the party is short of it and must walk right).
+         */
+        var offset = 0.0
+        /** How far a "!" moves on screen per ms of hold (fraction of the screen width), once measured by a nudge. */
+        var perMs: Double? = null
+        fun newWorld() { offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     /** The macro file the `worlds:` routes are read from. */
@@ -203,6 +210,7 @@ object PhantomCrystal {
         r.title = ""
         r.nextTitle = ""
         r.routed = false
+        r.offset = 0.0
         r.pos = 0.0; r.mark = 0.0; r.draft.clear()
     }
 
@@ -382,6 +390,8 @@ object PhantomCrystal {
                 RouteOut.WORLD -> return Next.WORLD
                 RouteOut.END -> return Next.END
                 RouteOut.DONE -> return afterRoute(r, route)
+                // everything before the way out was taken: look for the way out only, not the whole world again
+                RouteOut.EXIT -> { sweptNote(r, "the way out wasn't where the route said: looked for it only"); return exitOnly(r) }
                 // a "!" the route expected wasn't there: look around from here
                 RouteOut.LOST -> { r.routed = false; sweptNote(r, "the route lost its way") }
             }
@@ -425,7 +435,7 @@ object PhantomCrystal {
     private const val CAPE_STOP = "World's Cape: the Sensationalist is here! Chests and cat taken; " +
         "talk to him and choose your free Treatise/Codex/Opus, then take the stairs out"
 
-    private enum class RouteOut { WORLD, END, DONE, LOST }
+    private enum class RouteOut { WORLD, END, DONE, LOST, EXIT }
 
     /**
      * Walk the world by its fixed route. LOST: a "!" the route expected didn't show (or the way on
@@ -437,11 +447,16 @@ object PhantomCrystal {
         MacroLog.i("World ${r.world}: fixed route '${route.title}': ${route.steps.joinToString(", ")}")
         // the unfolded floating buttons' label can sit over a "!" near the right edge
         if (InputService.instance?.controls(true)?.first == true) Thread.sleep(400)
+        var checked = false // the Sensationalist was looked for (Cape routes)
         for ((i, step) in route.steps.withIndex()) {
             val parts = step.split(Regex("\\s+"))
             val word = parts[0].lowercase()
             when (word) {
-                "l", "r" -> walk(r, if (word == "r") 1.0 else -1.0, parts.getOrNull(1)?.toDoubleOrNull()?.toLong() ?: 500)
+                "l", "r" -> {
+                    val ms = parts.getOrNull(1)?.toDoubleOrNull() ?: 500.0
+                    val signed = (if (word == "r") 1.0 else -1.0) * ms + walkCorrection(r)
+                    walk(r, if (signed < 0) -1.0 else 1.0, abs(signed).roundToLong().coerceAtLeast(50))
+                }
                 "u", "d" -> AreaNav.flick(ctx, up = word == "u")
                 "wait" -> ctx.wait(parts.getOrNull(1)?.toDoubleOrNull() ?: 1.0)
                 "moves_on" -> when (afterLeaving(r)) {
@@ -458,15 +473,26 @@ object PhantomCrystal {
                         ctx.wait(0.5)
                     }
                     if (seen) ctx.stop(CAPE_STOP)
+                    checked = true
                     MacroLog.i("World's Cape: no Sensationalist")
                 }
                 "chest", "cat", "portal", "stairs" -> {
                     val x = parts.getOrNull(1)?.toDoubleOrNull()
                     val y = parts.getOrNull(2)?.toDoubleOrNull()
-                    val b = routeBubble(r, word, if (x != null && y != null) Point(x, y) else null)
+                    val at = if (x != null && y != null) Point(x, y) else null
+                    val exit = (word == "portal" || word == "stairs") && (!r.cape || checked)
+                    val b = routeBubble(r, word, at)
                     if (b == null) {
-                        MacroLog.i("World ${r.world}: route step ${i + 1} '$step': no \"!\" there: looking around instead")
-                        return RouteOut.LOST
+                        MacroLog.i("World ${r.world}: route step ${i + 1} '$step': no \"!\" there: " +
+                            if (exit) "looking for the way out only" else "looking around instead")
+                        return if (exit) RouteOut.EXIT else RouteOut.LOST
+                    }
+                    if (at != null) {
+                        val off = offsetOf(b.x, at.x)
+                        MacroLog.i("World ${r.world}: route step ${i + 1} '$step': expected (${"%.2f".format(at.x)}, ${"%.2f".format(at.y)}), " +
+                            "found (${"%.2f".format(b.x)}, ${"%.2f".format(b.y)}): off by ${"%+.2f".format(off)} " +
+                            "(${if (abs(off) < 0.02) "on the spot" else "the party is ${if (off > 0) "short of" else "past"} the spot"})")
+                        r.offset = off
                     }
                     val had = r.stamps
                     when (tapBubble(r, b)) {
@@ -475,8 +501,9 @@ object PhantomCrystal {
                         else -> {
                             if (word == "cat" && r.cape && r.stamps > had) r.catY = b.y
                             if (word == "portal" || word == "stairs") {
-                                MacroLog.i("World ${r.world}: route step ${i + 1} '$step': still in this world: looking around instead")
-                                return RouteOut.LOST
+                                MacroLog.i("World ${r.world}: route step ${i + 1} '$step': still in this world: looking " +
+                                    if (exit) "for the way out only" else "around instead")
+                                return if (exit) RouteOut.EXIT else RouteOut.LOST
                             }
                         }
                     }
@@ -510,6 +537,9 @@ object PhantomCrystal {
         // a cat walks about: its "!" is looked for longer and further from the spot
         val lookMs = if (kind == "cat") 6000L else 2500L
         val near = if (kind == "cat") 0.25 else 0.12
+        // the spot the "!" is expected at: the route's, moved by how far the party stood off at the last "!"
+        val spot = at?.let { Point((it.x + r.offset).coerceIn(0.02, 0.98), it.y) }
+        var seen: List<Point> = emptyList()
         fun pick(reach: Double): Point? {
             val f = ctx.refresh()
             val all = bubbles(ctx, f).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
@@ -519,8 +549,9 @@ object PhantomCrystal {
                 kind == "stairs" -> all.filter { isStairs(it, ups) }
                 else -> all.filter { !isStairs(it, ups) }
             }
-            if (at == null) return fit.minByOrNull { abs(it.x - 0.5) }
-            return fit.filter { hypot(it.x - at.x, it.y - at.y) < reach }.minByOrNull { hypot(it.x - at.x, it.y - at.y) }
+            seen = fit
+            if (spot == null) return fit.minByOrNull { abs(it.x - 0.5) }
+            return fit.filter { hypot(it.x - spot.x, it.y - spot.y) < reach }.minByOrNull { hypot(it.x - spot.x, it.y - spot.y) }
         }
         fun look(ms: Long, reach: Double): Point? {
             val until = System.currentTimeMillis() + ms
@@ -531,13 +562,72 @@ object PhantomCrystal {
             }
         }
         look(lookMs, near)?.let { return it }
-        // right, back, left, back: after a nudge the "!" sits a little off its spot on screen
-        for (dir in listOf(1.0, -1.0, -1.0, 1.0)) {
-            MacroLog.i("World ${r.world}: no \"!\" for '$kind' yet: a nudge ${if (dir > 0) "right" else "left"}")
-            walk(r, dir, NUDGE_MS)
-            look(1000, near * 2)?.let { return it }
+        if (spot == null) return null
+        // nudges, the side the last offset points to first, then growing; each one goes out and comes back
+        var net = 0.0
+        for (n in nudgePlan(r.offset)) {
+            MacroLog.i("World ${r.world}: no \"!\" for '$kind' near (${"%.2f".format(spot.x)}, ${"%.2f".format(spot.y)}): a nudge ${if (n.dir > 0) "right" else "left"} ${n.ms} ms")
+            val before = seen
+            walk(r, n.dir, n.ms)
+            net += n.dir * n.ms
+            if (!n.look) continue
+            look(800, near * 2)?.let { found ->
+                MacroLog.i("World ${r.world}: found after the nudge (net ${"%+.0f".format(net)} ms)")
+                // the party stays where it is: how far this "!" is off its spot becomes the offset for the next steps
+                return found
+            }
+            // how far a "!" seen before the nudge moved on screen (measures a nudge for the next corrections)
+            for (b in seen) before.minByOrNull { abs(it.x - b.x) }?.let { old ->
+                val per = shiftPerMs(old.x, b.x, n.dir, n.ms)
+                if (per != null) { MacroLog.i("World ${r.world}: a ${n.ms} ms nudge moved a \"!\" from x ${"%.2f".format(old.x)} to ${"%.2f".format(b.x)}: ${"%.3f".format(per * 100)} of the width per 100 ms"); r.perMs = per }
+            }
         }
         return null
+    }
+
+    /** One hold of a route step's search: [look] = look for the "!" once it is done (the walk back is not looked at). */
+    internal data class Nudge(val dir: Double, val ms: Long, val look: Boolean)
+
+    /**
+     * The nudges of a "!" search: sizes 300, 600, 900 ms, each first on the side [offset] points to
+     * (+ = right, the "!" was seen right of its spot; 0 = right), back, then the other side and back.
+     */
+    internal fun nudgePlan(offset: Double): List<Nudge> {
+        val first = if (offset < 0) -1.0 else 1.0
+        return NUDGE_SIZES.flatMap { s -> listOf(Nudge(first, s, true), Nudge(-first, s, false), Nudge(-first, s, true), Nudge(first, s, false)) }
+    }
+
+    /** A "!" seen at screen x [found] where the route expected [expected]: + = the party is short of the spot (walk right). */
+    internal fun offsetOf(found: Double, expected: Double) = found - expected
+
+    /**
+     * How far a "!" moved on screen (fraction of the width) per ms of a hold: walking right moves it left. Null when
+     * it moved the wrong way, or too little or too much to be the same "!".
+     */
+    internal fun shiftPerMs(before: Double, after: Double, dir: Double, ms: Long): Double? {
+        if (ms <= 0) return null
+        val moved = (before - after) * dir
+        return if (moved in 0.005..0.4) moved / ms else null
+    }
+
+    /** The extra hold (ms, + = right) that brings the party back onto the route: only once a nudge measured how far a hold moves a "!". */
+    private fun walkCorrection(r: Run): Double {
+        val per = r.perMs ?: return 0.0
+        val ms = correctionMs(r.offset, per)
+        if (ms != 0.0) MacroLog.i("World ${r.world}: the next walk ${if (ms > 0) "right" else "left"} is ${abs(ms).roundToLong()} ms ${if (ms > 0) "longer" else "shorter"} (off by ${"%+.2f".format(r.offset)})")
+        r.offset = 0.0
+        return ms
+    }
+
+    internal fun correctionMs(offset: Double, perMs: Double): Double =
+        if (abs(offset) < 0.02 || perMs <= 0) 0.0 else (offset / perMs).coerceIn(-MAX_CORRECTION_MS, MAX_CORRECTION_MS)
+
+    private const val MAX_CORRECTION_MS = 600.0
+
+    /** Only the way out is left (everything before was taken): look for it, without sweeping the world again. */
+    private fun exitOnly(r: Run): Next {
+        if (r.last) r.ctx.stop(LAST_WORLD_STOP)
+        return if (r.cape) capeExit(r) else leave(r)
     }
 
     /** The world is looked around instead of walked by a fixed route: logged, shown and told at the run's end. */
@@ -548,8 +638,8 @@ object PhantomCrystal {
         MacroLog.status("World ${r.world}: $why, looking around (you'll be told at the end)")
     }
 
-    /** A route step's nudge when its "!" doesn't show. */
-    private const val NUDGE_MS = 300L
+    /** The sizes (ms) of the nudges when a route step's "!" doesn't show. */
+    private val NUDGE_SIZES = listOf(300L, 600L, 900L)
 
     private enum class Taken { NONE, SOME, LEFT, END }
 

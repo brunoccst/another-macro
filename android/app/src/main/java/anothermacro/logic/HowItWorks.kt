@@ -101,7 +101,7 @@ object HowItWorks {
                 else Step("Don't stop for the enemies left: straight to the exit once the stops are done", note = opt(listOf("defeat_all")))
             } else null
             if (m.enemies && !m.boss && m.layout != null && m.steps == null)
-                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again)")
+                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and looked at once more when the first look shows no party marker)")
             when {
                 m.steps != null -> m.steps.forEach { sub += fixedStep(it, spec) }
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
@@ -174,18 +174,21 @@ object HowItWorks {
 
     private fun teleport(o: Map<String, String>): List<Step> {
         if (o["mode"] == "map_places") return listOf(
-            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map and " +
+            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving) and " +
                 "remember each place label with its era and continent (for later trips)", note = MacroSteps.optionsIn("mode", o)))
         val t = Teleport.Trip.of(o)
         val place = t.place.ifEmpty { "the place" }
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
                 "continent in view: another continent first, then the tab)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Expand → $it, then look" } ?: "Look") + " for $place's label, panning the map" +
+            Step((t.continent?.let { "Expand → $it, then look" } ?: "Look") + " for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
                 ", Yes, and wait for the field", note = MacroSteps.optionsIn("destination", o)),
+            Step("The label gives no travel dialog (already there, or the party is on a map that counts as the same place): with the map still open, " +
+                "travel through another place first (the other labels in view, the farthest from the target first and not the map the party is on, up to ${Teleport.HOP_TRIES}, else a place known on the same era and continent), " +
+                "then run the trip again, so it ends at the arrival point. Once per trip; the stop reason and the log say it hopped"),
         )
     }
 
@@ -208,6 +211,9 @@ object HowItWorks {
         Step("In every world: walk its fixed route (picked by the world's title, or by its place in the run when the title can't be read) " +
             "to every chest and cat, then the portal; a world with no route, or whose route loses its way, is looked around " +
             "instead, and the run's outcome tells you so"),
+        Step("A \"!\" that shows away from its spot tells the route how far the party stands off (logged); one that doesn't show is " +
+            "searched with nudges of growing size, starting on the side the last offset points to; when only the way out is left, " +
+            "only the way out is looked for, and the outcome tells you so"),
         Step("In every world: open every chest, tap the cats for their paw stamps, then take a portal (any \"!\" leading on)"),
         Step("World I has no chests: its king cat and notice board open the paw stamp menu, which is closed (claiming is left to you)"),
         Step("Bonus worlds move on by themselves once emptied"),
@@ -223,7 +229,8 @@ object HowItWorks {
         Step("Open Diary → Cat Scratchbook and read today's clues"),
         Step("For each cat not found yet:", listOf(
             Step("Travel to the clue's place on the World Map (the spot's era, continent and place where cat_spots has it, else the clue's place)", env.steps(Teleport.MACRO).orEmpty(), macro = Teleport.MACRO, label = "macro ${Teleport.MACRO}"),
-            Step("Walk to the cat's spot (a fixed path where known, else toward the feather on the area map)"),
+            Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds and flicks first"),
+            Step("Walk to the cat's spot (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only sweeps that short range after the approach, and if the cat isn't there looks around (listed as LOOKED AROUND)"),
             Step("Walk in short steps and tap the cat's feather bubble"),
             Step("Battles met on the way: the battle macro with this macro's Battle options " +
                 "(${skills(battle(env.options), "skill_")})", macro = "battle", label = "macro battle"),

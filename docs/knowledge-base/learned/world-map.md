@@ -49,3 +49,39 @@ and [dungeons/README.md](dungeons/README.md).
 - Islands (Snake Bone Island, Astra Island, Remulia) are one label on a continent's map that
   opens a panel of their places (the island list: anothereden.wiki/w/Map). Konium, on Snake Bone
   Island, is on Migleina Continent's map (2026-11-03).
+
+## Panning the World Map (2026-11-28)
+
+- The top bar (era tabs, title) takes about the top 150 px of the 461 px screen (y < 0.33). A
+  drag that starts there doesn't pan, and the floating buttons sit at the right (x > 0.9), so
+  map drags start inside x 0.04..0.9, y 0.33..0.9 and also end there.
+- A fixed sweep of 6 pans x 5 rows doesn't reach far corners (the Snake Bone Island label at
+  Migleina Continent's south-east corner was missed): the sweep goes to the top-left corner,
+  pans along each row until the view stops moving, steps down, and ends when stepping down no
+  longer moves the view.
+- One stalled drag is not an edge: it can also have started on a label. Three different
+  starts are tried before the view counts as at an edge.
+- A drag moves the map wherever it starts, so moving a label to the middle doesn't need the drag
+  to start on the label (the label itself never moves under the finger).
+- Short labels read with a swapped letter: "Izana" is read "lzana" (similarity 0.8, below the
+  0.85 match threshold). Letters l, 1 and i, and 0 and o, are treated as the same when matching.
+
+## A label with no travel dialog (2026-11-30)
+
+- Tapping a place's label gives no "travel here?" dialog when the party is already on that map (by hand
+  2026-11-29: Specter Palace from Kunlun Mountains and from inside the palace, "Specter Palace - 1F
+  Entrance"). A place that isn't a travel point gives none either.
+- First app run (2026-11-30, a Specter Palace cat trip): from Kunlun Mountains the Specter Palace label
+  gave no dialog (seen once); from elsewhere, from the 1F Entrance and from the palace's own arrival
+  point it did give one. The hop went through Hidden Village Itoise (Kunlun Mountains and Miracle Water
+  Room gave no dialog during the hop), and the whole trip took 1m 33s. Why Miracle Water Room gave no
+  dialog is not confirmed.
+- The area map's title can't tell whether the party is at the arrival point: from the palace's 1F
+  Entrance the title still names the palace, but the party is not where a fixed route starts.
+- So `teleport` always hops when there is no dialog: with the map still open it travels to another
+  place (the labels in view, farthest from the target first, three tries, skipping names that match
+  the target's map and the map the party is known to be on; else a place known on the same era and
+  continent), then runs the trip again. The party's map is remembered from each arrival and each
+  area map title read, never read just for this; a stale record only skips one label. One hop per
+  trip; a second "no dialog" stops with "no travel dialog for X even after a hop to Y". Costs about
+  20 s per hop try, only in this case.

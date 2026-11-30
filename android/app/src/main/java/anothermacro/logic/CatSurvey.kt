@@ -16,7 +16,8 @@ import kotlin.math.abs
  *
  * The result is logged as one "MEASURED cat spot: {json}" line (macro_status with
  * find "MEASURED cat spot" shows it) and kept in the app's storage (cat_spots_measured.json), so
- * a spot is measured once. `another-macro cat-routes --import <log>` turns the lines into
+ * a spot is measured once (again when the saved reading can't be routed: `routable`), and the
+ * party's spot at the catch is added as "found_at" (`recordFoundAt`). `another-macro cat-routes --import <log>` turns the lines into
  * cat_spots.yaml areas and fixed paths; a person checks them first (the street reading is
  * approximate), and the next live run of that cat tests the route.
  */
@@ -39,7 +40,62 @@ object CatSurvey {
      * measurement of another map (the trip hadn't arrived) doesn't count.
      */
     fun measured(ctx: Context, location: String): org.json.JSONObject? =
-        saved(ctx).optJSONObject(location)?.takeIf { m -> m.optString("map").let { it.isEmpty() || Teleport.sameMap(it, location) } }
+        saved(ctx).optJSONObject(location)?.takeIf { m ->
+            m.optString("map").let { it.isEmpty() || Teleport.sameMap(it, location) } && routable(m)
+        }
+
+    /**
+     * Whether a saved measurement can become a fixed route: the party's arrival and the cat's spot
+     * (where the cat was really found, else the feather's read) are both on a street it read.
+     * One that can't is measured again next time instead of being kept for good.
+     */
+    fun routable(m: org.json.JSONObject): Boolean {
+        val segs = m.optJSONArray("segs") ?: return false
+        val list = (0 until segs.length()).mapNotNull { i -> segs.optJSONArray(i)?.let { AreaNav.Seg(it.optDouble(0), it.optDouble(1), it.optDouble(2)) } }
+        fun pt(key: String) = m.optJSONArray(key)?.takeIf { it.length() == 2 }?.let { Point(it.optDouble(0), it.optDouble(1)) }
+        return routable(list, pt("arrival"), pt("found_at") ?: pt("cat"))
+    }
+
+    internal fun routable(segs: List<AreaNav.Seg>, arrival: Point?, cat: Point?): Boolean =
+        arrival != null && cat != null && Route.segOf(AreaNav.Layout(segs, emptyList()), arrival) != null &&
+            Route.segOf(AreaNav.Layout(segs, emptyList()), cat) != null
+
+    /**
+     * Right after a cat was caught at a spot with no fixed route and the book is closed: open the
+     * area map and keep where the party stands as the cat's true spot ("found_at", beside the
+     * survey's reads of the feather, which can be wrong or hidden). The log line is the same
+     * "MEASURED cat spot" one, so the import takes it.
+     */
+    fun recordFoundAt(ctx: Context, location: String) {
+        runCatching {
+            settle(ctx)
+            val v = AreaNav.look(ctx, readText = true) { emptyList() }
+            val title = v.text.filter { it.center.y < 0.12 }.joinToString(" ") { it.text }.trim()
+            val party = v.candidates.firstOrNull()
+            if (party == null) { MacroLog.i("$location: cat found, but the party marker isn't on the area map: spot not saved"); return }
+            if (title.isNotEmpty() && !Teleport.sameMap(title, location)) {
+                MacroLog.i("$location: cat found on '$title', not $location: spot not saved"); return
+            }
+            val layout = v.streets()
+            val seg = layout?.let { Route.segOf(it, party) }
+            val all = saved(ctx)
+            val o = all.optJSONObject(location)?.takeIf { it.optString("map").let { m -> m.isEmpty() || Teleport.sameMap(m, location) } }
+                ?: org.json.JSONObject().put("location", location).also { if (title.isNotEmpty()) it.put("map", title) }
+            o.put("found_at", org.json.JSONArray(listOf(r(party.x), r(seg?.y ?: party.y))))
+            if (seg == null) o.put("found_at_note", "the party marker was on no street read")
+            o.put("found_date", java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()))
+            if (!o.has("segs") && layout != null) {
+                // no survey for this spot: keep the streets read now (the arrival is then unknown)
+                o.put("segs", org.json.JSONArray(layout.segs.map { org.json.JSONArray(listOf(r(it.y), r(it.x1), r(it.x2))) }))
+                o.put("links", org.json.JSONArray(layout.links.map { org.json.JSONArray(listOf(r(it.x), r(it.y1), r(it.y2))) }))
+            }
+            all.put(location, o)
+            file(ctx).writeText(all.toString(1))
+            MacroLog.i("$location: cat found with the party at ${fmt(party)}: saved as the cat's spot")
+            MacroLog.i(line(o))
+            ctx.count("cat_spots_found_at")
+        }.onFailure { MacroLog.e("could not save where the cat was found", it) }
+    }
 
     /**
      * Log every measurement this phone keeps (one MEASURED line each) and say which spots they
@@ -153,7 +209,10 @@ object CatSurvey {
         scale?.let { o.put("walk_scale", it) }
         if (notes.isNotEmpty()) o.put("notes", org.json.JSONArray(notes))
         o.put("date", java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()))
-        val all = saved(ctx).put(location, o)
+        val all = saved(ctx)
+        // a spot the cat was found at stays known when the survey is measured again
+        all.optJSONObject(location)?.let { old -> for (k in listOf("found_at", "found_at_note", "found_date")) if (old.has(k)) o.put(k, old.get(k)) }
+        all.put(location, o)
         runCatching { file(ctx).writeText(all.toString(1)) }.onFailure { MacroLog.e("could not save the cat survey", it) }
         MacroLog.i(line(o))
         ctx.count("cat_spots_measured")

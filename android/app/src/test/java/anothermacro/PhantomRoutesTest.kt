@@ -62,4 +62,48 @@ class PhantomRoutesTest {
             assert(s.split(Regex("\\s+"))[0].lowercase() in PhantomCrystal.STEP_WORDS) { "${w.title}: unknown step '$s'" }
         assertEquals(2, PhantomCrystal.routes(mapOf("worlds" to listOf(mapOf("title" to "I", "route" to listOf("R 500")), mapOf("title" to "II")))).size)
     }
+
+    @Test fun nudgesStartOnTheSideTheOffsetPointsTo() {
+        val right = PhantomCrystal.nudgePlan(0.06)
+        val left = PhantomCrystal.nudgePlan(-0.06)
+        assertEquals(1.0, right.first().dir, 0.0)
+        assertEquals(-1.0, left.first().dir, 0.0)
+        // no offset known: right first, as before
+        assertEquals(1.0, PhantomCrystal.nudgePlan(0.0).first().dir, 0.0)
+    }
+
+    @Test fun nudgesGrowAndComeBack() {
+        val plan = PhantomCrystal.nudgePlan(-0.06)
+        assertEquals(listOf(300L, 300, 300, 300, 600, 600, 600, 600, 900, 900, 900, 900), plan.map { it.ms })
+        // every size goes out, back, to the other side and back: the party ends where it began
+        assertEquals(0.0, plan.sumOf { it.dir * it.ms }, 0.0)
+        // only the outward holds are looked at
+        assertEquals(listOf(true, false, true, false), plan.take(4).map { it.look })
+        // the second look of a size is on the other side
+        assertEquals(1.0, plan[2].dir * -plan[0].dir, 0.0)
+    }
+
+    @Test fun offsetSignTellsWhichWayToWalk() {
+        // a "!" seen right of its spot: the party is short of it, walk right (+)
+        assert(PhantomCrystal.offsetOf(0.38, 0.32) > 0)
+        // the 2026-11-28 cape cat: seen at 0.26 where 0.32 was expected: walk left (-)
+        assert(PhantomCrystal.offsetOf(0.26, 0.32) < 0)
+        assertEquals(0.0, PhantomCrystal.offsetOf(0.5, 0.5), 0.0)
+    }
+
+    @Test fun aNudgeMeasuresHowFarAHoldMovesA() {
+        // walking right moves a "!" left on screen
+        assertEquals(0.0002, PhantomCrystal.shiftPerMs(0.60, 0.54, 1.0, 300)!!, 1e-9)
+        assertEquals(0.0002, PhantomCrystal.shiftPerMs(0.54, 0.60, -1.0, 300)!!, 1e-9)
+        // the wrong way, or a different "!": no measure
+        assertNull(PhantomCrystal.shiftPerMs(0.54, 0.60, 1.0, 300))
+        assertNull(PhantomCrystal.shiftPerMs(0.9, 0.2, 1.0, 300))
+    }
+
+    @Test fun theCorrectionFollowsTheOffsetAndIsCapped() {
+        assertEquals(300.0, PhantomCrystal.correctionMs(0.06, 0.0002), 1e-9)
+        assertEquals(-300.0, PhantomCrystal.correctionMs(-0.06, 0.0002), 1e-9)
+        assertEquals(0.0, PhantomCrystal.correctionMs(0.01, 0.0002), 0.0)
+        assertEquals(600.0, PhantomCrystal.correctionMs(0.5, 0.0002), 1e-9)
+    }
 }

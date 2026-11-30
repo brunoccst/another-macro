@@ -95,6 +95,13 @@ def follow(name: str, spot: dict, t: dr.WalkTable, steps: list[str]) -> tuple[fl
     return dr.run_steps(m, scaled(t, float(spot["area"].get("walk_scale") or 1.0)), m.arrival, steps)
 
 
+def approach_sweep(spot: dict) -> bool:
+    """A spot with no area map that is a fixed route all the same: an `approach` that ends by the cat
+    and `sweep_ms` [left, right], how far the cat wanders either side of that point, in ms of walking."""
+    sweep = spot.get("sweep_ms")
+    return bool(spot.get("approach")) and spot.get("area") is None and isinstance(sweep, list) and len(sweep) == 2
+
+
 def missing(spot: dict) -> list[str]:
     """What still has to be measured on the phone for a fully fixed trip."""
     a = spot.get("area") or {}
@@ -194,6 +201,21 @@ def bridge_icons(m: dict, max_gap: float = 0.1, reach: float = 0.05) -> list[str
     return done
 
 
+def use_found_at(m: dict) -> None:
+    """The cat's spot is where the party stood when the cat was caught ("found_at"), not the survey's
+    read of the feather (which a quest marker can hide); the feather read stays as a comment."""
+    f = m.get("found_at")
+    if not f:
+        return
+    notes = list(m.get("notes") or [])
+    if m.get("cat") and m["cat"] != f:
+        notes.append(f"import: cat taken from where it was found {f} (the survey read the feather at {m['cat']})")
+    m["cat"] = f
+    if m.get("found_at_note"):
+        notes.append(f"found at: {m['found_at_note']}")
+    m["notes"] = notes
+
+
 def area_block(m: dict) -> list[str]:
     """The `area:` lines of cat_spots.yaml for one measured spot."""
     lines = ["  area:\n"]
@@ -227,10 +249,15 @@ def import_measured(text: str, path: Path = SPOTS, force: bool = False) -> tuple
         if m is None:
             out += block
             continue
+        if not m.get("segs") or not m.get("arrival"):
+            skipped.append(f"{name} (no streets or arrival measured yet: only where the cat was found; measure the map by hand)")
+            out += block
+            continue
         if spots[name].get("area") and not force:
             skipped.append(f"{name} (already has an area; --force replaces it)")
             out += block
             continue
+        use_found_at(m)
         bridged = bridge_icons(m)
         if bridged:
             m["notes"] = list(m.get("notes") or []) + [f"import: {b}" for b in bridged]
@@ -309,6 +336,10 @@ def main(write: bool = False, check: bool = False, todo: bool = False, import_fr
             ready += 1
             lo, hi = drift_range(name, spot)
             print(f"{name} ({spot.get('era')}): {', '.join(steps) or '(arrives at the cat)'}; cat drifts x {lo:.3f}-{hi:.3f}")
+        elif approach_sweep(spot):
+            ready += 1
+            left, right = spot["sweep_ms"]
+            print(f"{name} ({spot.get('era')}): approach {', '.join(spot['approach'])}; sweeps {left} ms left, {right} ms right")
         elif todo:
             print(f"{name} ({spot.get('era')}): to measure: {', '.join(missing(spot))}")
     print(f"{ready}/{len(spots)} spots have a fixed route")

@@ -104,3 +104,18 @@ the last resort. What the dimension's Menu offers is not known yet: the first st
 reaches the last resort logs the Menu's words ("the dimension's Menu shows: ..."); add them here.
 Test hook (never in the macro's options): param `test_stuck_world` = N stops the run once with
 "no way out" in world N of the run, to exercise the resume path.
+
+## Where the party ends up on a fixed route (2026-11-28)
+
+- Each walk of a route is a timed hold, so the party ends a little off the expected spot, and
+  the Phantom worlds have no area map to correct it. In the World's Cape run of 2026-11-28 the
+  four chests were taken, but the cat's "!" showed at x 0.26 where the route said 0.32 (it only
+  showed after 3 nudges of 300 ms), and the stairs' "!" (route 0.53, 0.24) never showed in 4
+  nudges of 300 ms: the stairs' "!" shows only when the party is close. The stairs were then
+  found at (0.49, 0.24) after a full re-sweep of the world (~2 min).
+- So the route now: takes each "!" seen away from its spot as the party's offset (logged as
+  "off by"), searches with nudges of 300, 600 and 900 ms starting on the side the offset points
+  to, and, when only the way out is left, looks for the way out alone instead of re-sweeping.
+- How far one hold moves a "!" on screen is not measured yet: the log lines "a ... ms nudge moved
+  a "!" from x ... to x ..." record it on the next run; copy the numbers here.
+

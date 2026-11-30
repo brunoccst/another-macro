@@ -56,13 +56,25 @@ behind the basic macro teleport that makes every cat trip.
   Is ..."), so `riddles.yaml`'s key and its screen template for that clue need a longer prefix
   before it can be added. Left for a phone thread.
 
-- Four spots the app's survey measured but couldn't route (read back with `cat-scratchbook`
-  `mode: measured`, 2026-11-24). The phone keeps these measurements and won't measure them
-  again, so each needs measuring by hand while its clue is up:
-  - Cat Shrine (survey 2026-11-24): neither the party marker nor the feather was on a street
-    the survey read (another floor?).
-  - Hot Springs (2026-11-17) and Snake Skull Mescita (2026-11-23): no feather on the area map
-    (a quest marker may hide it), and the party marker on no street.
+- Spots the app's survey measured but couldn't route (read back with `cat-scratchbook`
+  `mode: measured`, 2026-11-24), looked at again by hand 2026-11-28:
+  - Cat Shrine: the survey missed the map's bottom street (the party marker sat on it), so the party
+    and the feather looked off every street. By hand the map has three streets (y 0.382, 0.499, 0.618)
+    and the party arrives on the bottom one (x 0.462); the survey's feather reads (x 0.431-0.443,
+    y 0.591) sit just above that street's left end. `cat_spots.yaml` takes them as the cat's start:
+    not confirmed by a catch yet (the next catch saves where the party stood).
+  - Snake Skull Mescita (2026-11-28): it has no area map at all (the map button opens the World Map,
+    like Hot Springs), so the survey's "streets" were not this map's. It is one street: arrival about
+    1 s of walking left of the portal at its right end, the left end about 5 s further (the scene stops
+    scrolling there). The cat's spot on it is unknown (no clue was up). Routed as `approach: [R 3000]`
+    (into the portal end) plus `sweep_ms: [5500, 300]` across the whole street, untested live.
+  - Hot Springs: see its section below.
+  - Izana (survey 2026-11-19): the streets read right (checked by eye 2026-11-28); only the arrival was
+    wrong (a map corner). The party arrives on the middle-left street at x 0.505; walk scale 0.90 (L 3000
+    from rest walked 0.064). The cat start (0.653, 0.449) is the survey's single feather read, unconfirmed.
+- The World Map macro `teleport` panned badly on this phone for Izana and for Snake Bone Island's label
+  ("didn't move the view"); by hand, swipes started below the top bar (y > 150) pan the map fine.
+  Snake Bone Island's label sits at the south-east of Migleina Continent's map.
 - Hot Springs, found by hand 2026-11-26 after the macro missed it: the Map button opens the
   World Map straight away (no area map seen). The trip lands near the street's right end, by an
   exit sign below the party. The cat walks on the same street to the left, by the pool just right
@@ -71,7 +83,24 @@ behind the basic macro teleport that makes every cat trip.
   - Izana (2026-11-19): the party marker was read at the area map's top-left corner, so the
     arrival is wrong; the cat was read at (0.653, 0.449).
 
+- 2026-11-28: the survey's single read of a spot is not reliable (Cat Shrine, Snake Skull Mescita and
+  Izana read wrongly: party or feather on no street, feather hidden by a quest marker, party read at a
+  map corner). So the app now saves where the party stands right after the catch (`found_at`) and
+  measures a spot again when its saved reading can't be routed.
+
 ## Measurements per spot
+
+### Valley of the Ancients
+
+- not a World Map travel point. The user (2026-11-26, checked by hand): travel to Pador (Antiquity),
+  arrive on the south street, walk right about 2 s to the ground down arrow and flick down. That
+  lands on a forest strip with no area map, which the World Map still counts as Pador. Walk right to
+  the end, then back left about 1 s to the down arrow and flick down: that arrives in the valley,
+  which has an area map. `cat_spots.yaml`: `place: Pador`,
+  `approach: [R 2000, D, R 10000, L 1000, D]` (the 10 s hold only has to reach the strip's end).
+- the cat ("shady under this big tree") is a few steps left of the valley arrival, in the top-right
+  part of the valley's area map. Arrival, cat and `walk_scale` are not measured yet: the next time
+  the clue comes up the app measures them (`mode: measured` then `cat-routes --import`).
 
 What was noted while each spot's data in `cat_spots.yaml` was measured (by hand or by the
 app's survey); the data itself stays in the YAML.
@@ -163,6 +192,17 @@ app's survey); the data itself stays in the YAML.
 - `cat`: the user: left to the next junction, up that street; feather drawn at y 0.407
 - `drift`: x 0.386-0.401 over ~2 min
 - `walk_scale`: R 3000 from rest walked 0.0713
+
+### Palsifal Palace
+
+- the trip lands on Palsifal Palace 1F, on the bottom street of its area map, by the main door
+- the cat walks on 1F's middle street, just above the stairs left of the arrival (checked by
+  hand 2026-11-26: the feather icon on the area map at x ~0.45, the cat in the flower garden
+  behind the arches). The app's survey of 2026-11-21 had read the same spot
+- the stairs up take a flick (a held up does nothing)
+- `walk_scale`: R 3000 from rest on the middle street walked 0.065 (0.92), measured by hand
+  2026-11-26. The survey's 1.02 made the walk left stop short of the stairs, so the flick missed
+  and the 2026-11-26 run missed the cat; a hold of about 2400 ms by hand reached the stairs
 
 ### Unigan
 
@@ -281,3 +321,63 @@ app's survey); the data itself stays in the YAML.
 ### Elzion (Gamma District)
 
 - `continent`: learned on the phone (known_places.yaml)
+- measured by the app's survey 2026-11-27 (read back with `cat-scratchbook` `mode: measured`,
+  checked by hand against the map: no street at a screen edge)
+- `arrival`: (0.443, 0.559); `cat`: x 0.515 on the street at 0.529, one level above the arrival
+  street (stairs at x 0.491); feather x reads 0.500-0.516
+- `walk_scale`: 0.96; `drift`: 0.015 either side (default)
+- the survey's streets joined across the party icon (0.354-0.545) on the arrival street
+
+### Angal Settlement
+
+- measured by the app's survey 2026-11-27 (read back with `cat-scratchbook` `mode: measured`,
+  checked by hand: no street at a screen edge)
+- `arrival`: (0.453, 0.555); `cat`: x 0.339 on the arrival street, left of the arrival, no
+  stairs needed; feather x reads 0.325-0.339
+- `walk_scale`: 0.97; `drift`: 0.015 either side (default)
+- the survey's streets joined across an icon on the arrival street (0.303-0.669)
+
+### Hot Springs
+
+- no area map (the Map button opens the World Map straight away), so no survey; timed by hand on
+  the phone 2026-11-27, 18:30-19:41 UTC
+- the trip lands on the street by the exit sign; walking left at about 0.31 screen widths a second
+  the pool comes in view after 2 s and the bath house after 3.5 s
+- the cat hops around 0.3 screens of the street, about 3.4-4.3 s of walking left of the arrival
+  (centre about 3.8 s), jumping to another spot every few seconds; one hold of L 3800 from the
+  arrival ended right beside it, its bubble showing
+- tapping the bubble while the cat sat beside the party caught it (reward: a free item stack);
+  taps on a bubble the cat had already hopped away from did nothing
+- data: `approach: [L 3800]`, `sweep_ms: [600, 600]` (not yet run by the app; the next clue tests it)
+
+
+### Specter Palace
+
+- the cat is inside the palace, not on the arrival map. The trip lands on the outside area (a short
+  street under the palace, an exit to Kunlun Mountains at its right end); that map's area map shows
+  no feather because the cat is on another map. The 2026-11-29 daily run read that tiny map, saw
+  no feather and missed the cat.
+- way in (by hand 2026-11-29, repeated twice): from the arrival, flick up (the party climbs the stem
+  to the palace door), flick up again at the door: the map is "Specter Palace - 1F Entrance". A flick
+  down at the arrival there (bottom street) goes back out. Two flicks 2.5 s apart (the app's wait
+  after a flick) were enough, checked by hand 2026-11-29. `cat_spots.yaml`: `enter: [U, U]`.
+- 1F Entrance area map: three streets (a short bottom street with the arrival, a middle street, a top
+  street) joined by one stem from the arrival and two stairs between the middle and top streets. The
+  feather showed at the right end of the top street; the cat was caught there (normal stamp, 7th paw,
+  reward Red Key x2).
+- `arrival`: (0.503, 0.607); the cat's start is x 0.553 on the top street, just right of the right
+  stairs; it wandered both ways along that street during the catch (seen from x 0.51 to 0.58), so
+  `drift` is [0.05, 0.03]
+- `walk_scale`: L 3000 from rest walked 0.0654 on this map (0.92)
+- Kunlun Mountains (the other clue entered from here): hold right to the end of the outside street
+  (R 3000 from the arrival hits the end), then tap the exit bubble that shows there: that arrives at
+  Kunlun Mountains. Its area map is large with many streets and the cat is not mapped (no clue was up
+  for it), so that spot has no fixed route yet.
+- the World Map can't bring the party back to Specter Palace while it stands on Kunlun Mountains or
+  inside the palace: tapping the label gives no travel dialog (those maps count as the same place).
+  Travelling to another place first (checked with Nagsham) and then to Specter Palace works. Since
+  2026-11-30 `teleport` does this itself: no dialog means a hop through another place, then the trip
+  again (see world-map.md), so the party always starts the fixed route at the arrival point.
+- first app run (2026-11-30): from Kunlun Mountains the Specter Palace label gave no dialog, so the
+  trip hopped through Hidden Village Itoise and took 1m 33s (see world-map.md); the route's own
+  result is not recorded here yet.

@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.*
+import macroforge.logic.MapSweep
 
 /**
  * Every World Map trip, the step of the basic macro `teleport` (macros/basic/teleport.yaml):
@@ -44,17 +45,30 @@ object Teleport {
     var lastSearch: String? = null
         private set
 
+    /** How an arrival's stop reason ends when the label gave no travel dialog and the trip went through another place first. */
+    const val HOPPED = " (hopped via "
+
+    /** The place the last trip by [via] hopped through ([HOPPED]) and why, or null. */
+    var lastHop: String? = null
+        private set
+
     /** Run the basic macro teleport for [trip] inside the calling macro: true when it got there. */
     fun via(ctx: Context, trip: Trip): Boolean {
         val why = ctx.runBasic(MACRO, trip.params())
         lastSearch = searchOf(why)
         lastSearch?.let { MacroLog.status("teleport to ${trip.place}: searched the World Map ($it)") }
+        lastHop = hopOf(why)
+        lastHop?.let { MacroLog.status("teleport to ${trip.place}: hopped via $it") }
         return why.startsWith(ARRIVED).also { if (!it) MacroLog.i("teleport to ${trip.place}: $why") }
     }
 
     /** The search note of an arrival's stop reason ("not on Garulea Continent; found on ..."), or null. */
     internal fun searchOf(why: String): String? =
         if (why.startsWith(ARRIVED) && SEARCHED in why) why.substringAfter(SEARCHED).removeSuffix(")") else null
+
+    /** The hop note of an arrival's stop reason ("Nagsham: no travel dialog at Specter Palace"), or null. */
+    internal fun hopOf(why: String): String? =
+        if (why.startsWith(ARRIVED) && HOPPED in why) why.substringAfter(HOPPED).removeSuffix(")") else null
 
     private val MAP_BUTTON = Point(0.385, 0.917)
     private val CLOSE = Point(0.88, 0.03)
@@ -108,7 +122,13 @@ object Teleport {
     // --- the step ---------------------------------------------------------------------------
 
     /** The whole trip, from the field; the stop reason ([ARRIVED] + the place, or why not). */
-    fun go(ctx: Context, trip: Trip): String {
+    fun go(ctx: Context, trip: Trip): String = go(ctx, trip, null)
+
+    /**
+     * [hopped]: the place a first try went through because the label gave no travel dialog (then a
+     * second "no dialog" ends the trip: one hop per trip).
+     */
+    private fun go(ctx: Context, trip: Trip, hopped: String?): String {
         if (trip.place.isEmpty()) return "no place to travel to"
         if (trip.era !in ERA) return "unknown era '${trip.era}' (one of ${ERA.keys.joinToString()})"
         val place = splitPlace(trip.place).first
@@ -121,19 +141,19 @@ object Teleport {
         if (known != null) {
             MacroLog.i("$place: on $known")
             // the era tab can open on that continent already: one look before Expand
-            labelInView(ctx, place)?.let { return result(goVia(ctx, it, place, sub), where) }
+            labelInView(ctx, place)?.let { return settle(ctx, trip, goVia(ctx, it, place, sub), place, where, "", hopped) }
             var opened = openContinent(ctx, known)
             if (!opened) {
                 // the era tab tap may not have switched the tab (the map was still opening): again
                 MacroLog.i("no '$known' in the Expand list: the ${trip.era} tab again")
                 closeExpand(ctx)
                 tapEra(ctx, trip.era)
-                labelInView(ctx, place)?.let { return result(goVia(ctx, it, place, sub), where) }
+                labelInView(ctx, place)?.let { return settle(ctx, trip, goVia(ctx, it, place, sub), place, where, "", hopped) }
                 opened = openContinent(ctx, known)
             }
             if (opened) {
                 step("looking for $place on $known")
-                if (searchAndGo(ctx, place, sub, region)) return ARRIVED + where
+                searchAndGo(ctx, place, sub, region)?.let { return settle(ctx, trip, it, place, where, "", hopped) }
                 MacroLog.i("$place wasn't on $known; searching")
             } else {
                 MacroLog.i("$place: no '$known' in the Expand list; looking on this map")
@@ -145,7 +165,9 @@ object Teleport {
         val why = if (known != null) "not on $known" else "not on the map the ${trip.era} tab shows"
         step("looking for $place on the map shown")
         if (ctx.readText().none { Ocr.norm(it.text) == "world map" }) return "the world map closed"
-        if (searchAndGo(ctx, place, sub, region)) return ARRIVED + where + if (known != null) SEARCHED + "$why; found on the map the tab shows)" else ""
+        searchAndGo(ctx, place, sub, region)?.let {
+            return settle(ctx, trip, it, place, where, if (known != null) SEARCHED + "$why; found on the map the tab shows)" else "", hopped)
+        }
         // not on this map: each entry of the Expand list
         ctx.tap(EXPAND); ctx.wait(2.0)
         val expandText = ctx.readText()
@@ -157,16 +179,106 @@ object Teleport {
             val line = ctx.readText().firstOrNull { it.text == name } ?: continue
             step("looking for $place on $name")
             ctx.tap(line.center); ctx.wait(2.0)
-            if (searchAndGo(ctx, place, sub, region)) {
+            searchAndGo(ctx, place, sub, region)?.let {
                 KnownPlaces.learn(ctx, place, trip.era, name)
-                return ARRIVED + where + SEARCHED + "$why; found on $name, remembered)"
+                return settle(ctx, trip, it, place, where, SEARCHED + "$why; found on $name, remembered)", hopped)
             }
         }
         closeMap(ctx)
         return "couldn't find $place on the world map (not unlocked yet?)"
     }
 
-    private fun result(ok: Boolean, where: String) = if (ok) ARRIVED + where else "couldn't travel to $where"
+    /** What a tap on a place's label led to. */
+    internal enum class Outcome {
+        /** The trip was confirmed and the party is on the field there. */
+        TRAVELLED,
+        /** The label gave no travel dialog (the map is still open): already there, or not a travel point. */
+        NO_DIALOG,
+        /** The trip started but didn't finish. */
+        FAILED,
+    }
+
+    /**
+     * The stop reason for [outcome]. With no travel dialog: hop (travel through another place first,
+     * see [hop]) and run the trip again, once per trip, so the trip always ends at the arrival point.
+     */
+    private fun settle(ctx: Context, trip: Trip, outcome: Outcome, place: String, where: String, note: String, hopped: String?): String {
+        when (outcome) {
+            Outcome.TRAVELLED -> { partyMap = place; return ARRIVED + where + note + (hopped?.let { "$HOPPED$it: no travel dialog at $place)" } ?: "") }
+            Outcome.FAILED -> return "couldn't travel to $where"
+            Outcome.NO_DIALOG -> {}
+        }
+        if (hopped != null) {
+            closeMap(ctx)
+            return "no travel dialog for $place even after a hop to $hopped (not a travel point?)"
+        }
+        val via = hop(ctx, trip, place)
+        if (via == null) {
+            closeMap(ctx)
+            return "no travel dialog for $place and no other place to hop through"
+        }
+        MacroLog.i("$place: no travel dialog; hopped to $via, trying again")
+        return go(ctx, trip, via)
+    }
+
+    /**
+     * With the World Map still open after a label without a travel dialog: travel to another place
+     * so the next trip starts from somewhere else. The labels in view first, farthest from the target first ([hopCandidates],
+     * at most [HOP_TRIES]), then places known on the same era and continent. The place travelled to, or null.
+     */
+    private fun hop(ctx: Context, trip: Trip, place: String): String? {
+        if (!onWorldMap(ctx)) return null
+        step("no travel dialog for $place: hopping through another place")
+        for (c in hopCandidates(withWrapped(ctx.readText()), place, lastTap, partyMap)) {
+            MacroLog.i("hop: trying ${c.text}")
+            if (!onWorldMap(ctx)) return null
+            when (goVia(ctx, c, c.text, "")) {
+                Outcome.TRAVELLED -> { partyMap = c.text; return c.text }
+                Outcome.FAILED -> return null
+                Outcome.NO_DIALOG -> {}
+            }
+        }
+        val continent = continentFor(ctx, trip.place, trip.era) ?: return null
+        for (name in KnownPlaces.near(ctx, trip.era, continent, place).take(HOP_TRIES)) {
+            MacroLog.i("hop: looking for $name (known on $continent)")
+            when (searchAndGo(ctx, name, "", KnownPlaces.area(ctx, name, trip.era))) {
+                Outcome.TRAVELLED -> { partyMap = name; return name }
+                Outcome.FAILED -> return null
+                else -> {}
+            }
+        }
+        return null
+    }
+
+    /** How many other labels a hop tries before using the known places. */
+    internal const val HOP_TRIES = 3
+
+    /**
+     * The labels to hop through when [place] gave no travel dialog: place labels in [lines], not
+     * [place] itself, not a name of its map and not the map the party is on ([party], when known:
+     * a label of the map it stands on gives no dialog either), clear of the map's buttons, the
+     * farthest from [from] (the target's label) first, at most [HOP_TRIES].
+     */
+    internal fun hopCandidates(lines: List<Ocr.Line>, place: String, from: Point?, party: String? = null): List<Ocr.Line> {
+        val origin = from ?: Point(0.5, 0.55)
+        fun d(l: Ocr.Line) = (l.center.x - origin.x).let { it * it } + (l.center.y - origin.y).let { it * it }
+        return lines.filter {
+            placeLike(it) && !nearButtons(it.center) && !isPlace(it, place) && !sameMap(it.text, place) &&
+                (party.isNullOrEmpty() || !sameMap(it.text, party))
+        }
+            .sortedByDescending { d(it) }
+            .distinctBy { Ocr.norm(it.text) }
+            .take(HOP_TRIES)
+    }
+
+    /**
+     * The map the party is on as far as this app knows: set when a trip arrives and when the area
+     * map's title is read ([mapTitle]). Never read just to fill it; a stale value only skips a label.
+     */
+    private var partyMap: String? = null
+
+    /** Where the last label was tapped (the hop picks the labels farthest from it). */
+    private var lastTap: Point? = null
 
     private fun step(text: String) = MacroLog.status("teleport: $text")
 
@@ -275,7 +387,8 @@ object Teleport {
     private fun labelInView(ctx: Context, place: String): Ocr.Line? =
         withWrapped(ctx.readText()).firstOrNull { it.center.y > 0.12 && isPlace(it, place) }?.takeIf { !nearButtons(it.center) }
 
-    private fun isPlace(l: Ocr.Line, place: String) = Ocr.norm(l.text) == Ocr.norm(place) || Ocr.similarity(l.text, place) >= 0.85
+    private fun isPlace(l: Ocr.Line, place: String) =
+        Ocr.norm(l.text) == Ocr.norm(place) || Ocr.similarity(l.text, place) >= 0.85 || MapSweep.looseSimilarity(l.text, place) >= 0.85
 
     /**
      * Where to tap a label: its middle, unless the map is at its edge and the label still sits
@@ -296,49 +409,34 @@ object Teleport {
     private fun isYes(l: Ocr.Line) = Ocr.norm(l.text) == "yes" && l.center.y > 0.4
 
     /**
-     * Sweep the map shown: this view first, then from the top-left corner row by row (snake
-     * order), calling [visit] with each view's text until it returns true (then true).
+     * Where World Map drags may start and end: below the top bar (about the top 150 px of the 461 px
+     * screen, where a drag doesn't pan) and left of the floating buttons
+     * (why: docs/knowledge-base/learned/world-map.md).
      */
-    private fun sweep(ctx: Context, visit: (List<Ocr.Line>) -> Boolean): Boolean {
-        val pans = ArrayList<Pair<Double, Double>>()
-        pans += 0.0 to 0.0
-        // to the top-left corner (the drags stop at the edges): five drags, so the sweep starts at the edge
-        repeat(5) { pans += 0.6 to 0.4 }
-        // five rows, to cover a continent's map at the zoom a trip leaves it at; the drags stop at the edge
-        for (row in 0 until 5) {
-            val step = if (row % 2 == 0) -0.4 else 0.4
-            if (row > 0) pans += 0.0 to -0.35
-            repeat(6) { pans += step to 0.0 }   // six pans to reach a wide map's east end
+    internal val MAP_SAFE = MapSweep.Safe(xMin = 0.04, xMax = 0.9, yMin = 0.33, yMax = 0.9)
+
+    /** The World Map as a [MapSweep.View]: a drag moved it when the picture changed. */
+    private class MapView(val ctx: Context) : MapSweep.View {
+        override fun read() = ctx.readText()
+        override fun drag(from: Point, to: Point): Boolean {
+            val before = ctx.refresh().gray.clone()
+            ctx.drag(from, to, 700); ctx.wait(1.0)
+            val change = Route.change(before, ctx.refresh().gray)
+            before.release()
+            return change >= MAP_MOVED
         }
-        var seen: List<Ocr.Line> = emptyList()
-        for ((i, pan) in pans.withIndex()) {
-            val (dx, dy) = pan
-            val cornerDrag = i in 1..4              // no point reading while still on the way to the corner
-            if (dx != 0.0 || dy != 0.0) {
-                // a drag that starts on a label doesn't move the map: try the next free start until the view moves
-                if (cornerDrag || i == 5) seen = ctx.readText()
-                val before = ctx.refresh().gray.clone()
-                for ((k, from) in dragStarts(dx, dy, seen).take(3).withIndex()) {
-                    ctx.drag(from, Point(from.x + dx, from.y + dy), 700); ctx.wait(1.0)
-                    val change = Route.change(before, ctx.refresh().gray)
-                    if (change >= MAP_MOVED) break
-                    // at an edge the map stops too: one retry tells the two apart
-                    if (k == 0) MacroLog.i("world map drag (${"%.2f".format(dx)}, ${"%.2f".format(dy)}) from (${"%.2f".format(from.x)}, ${"%.2f".format(from.y)}) didn't move the view (change ${"%.1f".format(change)})")
-                    else break
-                }
-                before.release()
-            }
-            if (cornerDrag) continue
-            val read = ctx.readText()
-            seen = read
-            if (visit(read)) return true
-        }
-        return false
     }
 
+    /**
+     * Sweep the map shown: this view first, then from the top-left corner row by row until the view
+     * stops moving (any map size), calling [visit] with each view's text until it returns true (then true).
+     */
+    private fun sweep(ctx: Context, visit: (List<Ocr.Line>) -> Boolean): Boolean =
+        MapSweep.sweep(MapView(ctx), MAP_SAFE, log = { MacroLog.i(it) }, visit = visit)
+
     /** Pan around the visible map looking for [place]'s label; tap it and confirm the trip. */
-    internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null): Boolean {
-        var went = false
+    internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null): Outcome? {
+        var went: Outcome? = null
         sweep(ctx) { first ->
             var read = first
             MacroLog.i("map labels: " + read.filter { it.center.y > 0.12 }.joinToString { it.text }.take(300))
@@ -361,9 +459,17 @@ object Teleport {
             if (label == null) return@sweep false
             if (nearButtons(label.center)) {
                 // too close to Expand / the era icons / the side buttons: drag it to the middle first
-                ctx.drag(label.center, Point(0.45, 0.55), 700); ctx.wait(1.2)
-                read = ctx.readText()
-                label = placeLabel() ?: return@sweep false
+                // (the drag starts in the safe area beside the labels, never on this label: the map moves wherever it starts)
+                val map = MapView(ctx)
+                for (attempt in 0 until 2) {
+                    val dx = (0.45 - label!!.center.x).coerceIn(-0.7, 0.7)
+                    val dy = (0.55 - label.center.y).coerceIn(-0.45, 0.45)
+                    MapSweep.pan(map, dx, dy, read, MAP_SAFE) { MacroLog.i(it) }
+                    read = ctx.readText()
+                    label = placeLabel() ?: return@sweep false
+                    if (!nearButtons(label.center)) break
+                }
+                if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
             }
             went = goVia(ctx, label, place, sub)
             true
@@ -377,7 +483,7 @@ object Teleport {
     private val NOT_PLACES = setOf("world map", "expand", "antiq", "pres", "fut", "hollow", "antiquity", "present", "future")
 
     /** Whether [l] can be a place's label (below the era tabs, not a button). */
-    private fun placeLike(l: Ocr.Line): Boolean {
+    internal fun placeLike(l: Ocr.Line): Boolean {
         val n = Ocr.norm(l.text)
         if (l.center.y < 0.12 || (l.center.y < 0.28 && l.center.x < 0.52)) return false
         // the Expand button's label (read garbled as "Dxpand", "Ppand", ...) and the side buttons
@@ -463,23 +569,14 @@ object Teleport {
      * last read ([labels]), with the whole drag on the map (below the era tabs, clear of the screen
      * edges). Labels sit thick on some maps, so starts across the width are tried.
      */
-    internal fun dragStarts(dx: Double, dy: Double, labels: List<Ocr.Line>): List<Point> {
-        fun free(p: Point) = labels.none { l ->
-            val b = l.box
-            p.x in (b.x - 0.03)..(b.x + b.w + 0.03) && p.y in (b.y - 0.05)..(b.y + b.h + 0.05)
-        }
-        fun inside(p: Point) = p.x in 0.04..0.96 && p.y in 0.22..0.9
-        val all = ArrayList<Point>()
-        for (ox in listOf(0.0, -0.12, 0.12, -0.24, 0.24, -0.36, 0.36)) for (y in listOf(0.55, 0.42, 0.68, 0.35, 0.75)) {
-            val p = Point(0.5 - dx / 2 + ox, y - dy / 2)
-            if (inside(p) && inside(Point(p.x + dx, p.y + dy))) all += p
-        }
-        if (all.isEmpty()) all += Point(0.5 - dx / 2, 0.55 - dy / 2)
-        return all.filter { free(it) } + all.filterNot { free(it) }
-    }
+    internal fun dragStarts(dx: Double, dy: Double, labels: List<Ocr.Line>): List<Point> = MapSweep.dragStarts(dx, dy, labels, MAP_SAFE)
 
-    /** Tap a place's [label] on the world map, pick [sub] in its destinations panel if one opens, confirm the trip. */
-    internal fun goVia(ctx: Context, label: Ocr.Line, place: String, sub: String): Boolean {
+    /**
+     * Tap a place's [label] on the world map, pick [sub] in its destinations panel if one opens, confirm the trip.
+     * With no travel dialog the map stays open ([Outcome.NO_DIALOG]) for the caller to hop.
+     */
+    internal fun goVia(ctx: Context, label: Ocr.Line, place: String, sub: String): Outcome {
+        lastTap = label.center
         ctx.tap(tapPoint(label)); ctx.wait(2.0)
         var lines = ctx.readText()
         if (lines.none { isYes(it) } && lines.none { it.text.startsWith("Moving to") }) {
@@ -493,25 +590,18 @@ object Teleport {
             ?: if (lines.any { it.text.startsWith("Moving to") }) Ocr.Line("Yes", Region(0.54, 0.53, 0.1, 0.08)) else null
         if (yes == null) {
             MacroLog.i("$place: no travel dialog (already here, or not a travel point)")
-            ctx.tap(CLOSE); ctx.wait(1.5)
-            // already here only if the area map says so (a place that isn't a travel point gives no dialog either)
-            waitForField(ctx, 10)
-            val title = mapTitle(ctx)
-            if (title.isNotEmpty() && !sameMap(title, place)) {
-                MacroLog.i("$place: the party is on '$title', not $place: not travelling there this way")
-                return false
-            }
-            return true
+            return Outcome.NO_DIALOG
         }
         ctx.tap(yes.center)
         ctx.count("trips")
         step("travelling to $place${if (sub.isNotEmpty()) " ($sub)" else ""}")
-        return waitForField(ctx, 30).also { if (!it) MacroLog.i("the field didn't come back after the trip") }
+        return if (waitForField(ctx, 30)) Outcome.TRAVELLED else Outcome.FAILED.also { MacroLog.i("the field didn't come back after the trip") }
     }
 
     /** The area map's title (the map the party is on), or "" if the map didn't open. */
     internal fun mapTitle(ctx: Context): String =
         AreaNav.look(ctx, readText = true) { emptyList() }.text.filter { it.center.y < 0.12 }.joinToString(" ") { it.text }.trim()
+            .also { if (it.isNotEmpty()) partyMap = it }
 
     /**
      * Whether an area map's [title] is [location]'s map: a "(...)" after the name is left out,
@@ -579,6 +669,11 @@ object KnownPlaces {
     }
 
     fun continent(ctx: Context, place: String, era: String): String? = all(ctx)[key(place, era)]?.continent?.takeIf { it.isNotEmpty() }
+
+    /** The places known on [continent] in [era] other than [except], in the order learned. */
+    fun near(ctx: Context, era: String, continent: String, except: String): List<String> =
+        all(ctx).entries.filter { (k, e) -> e.era.equals(era, true) && e.continent == continent && k.substringBefore('|') != Ocr.norm(except) }
+            .map { it.key.substringBefore('|') } // normalised (lower case): the label search compares normalised text
 
     fun area(ctx: Context, place: String, era: String): String? = all(ctx)[key(place, era)]?.area
 

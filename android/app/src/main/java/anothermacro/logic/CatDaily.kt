@@ -128,7 +128,7 @@ object CatDaily {
         val tripClue = when {
             via != null -> clue.copy(location = via.groupValues[2].trim())
             // the spot's travel point when the cat's map isn't one (walk_to, or a door: enter)
-            spot != null && (spot.walkTo != null || spot.enter.isNotEmpty()) -> clue.copy(location = spot.place)
+            spot != null && (spot.walkTo != null || spot.enter.isNotEmpty() || spot.approach.isNotEmpty()) -> clue.copy(location = spot.place)
             else -> clue
         }
         // the spot's own trip where cat_spots.yaml has it, else the clue's place (basic macro teleport)
@@ -144,6 +144,16 @@ object CatDaily {
                 waitForField(ctx, 15)
             }
         }
+        if (spot != null && spot.approach.isNotEmpty()) {
+            // the fixed way across maps that have no area map (their own moves, not the cat's path)
+            step("walking the approach to ${clue.location}")
+            if (!CatRoute.approach(ctx, spot, fight)) MacroLog.i("${clue.location}: the field isn't showing after the approach")
+            val title = mapTitle(ctx)
+            MacroLog.i("${clue.location}: after the approach on '${title.ifEmpty { "?" }}'")
+            if (title.isNotEmpty() && !names(title, clue.location)) {
+                looked += "${clue.location} (approach ended on '$title')"
+            }
+        }
         if (walkTo != null && !walkAcross(ctx, walkTo)) return "couldn't walk across to $walkTo"
         if (spot != null && spot.fixedWalk) {
             ctx.count("fixed_routes")
@@ -155,11 +165,22 @@ object CatDaily {
             MacroLog.i("${clue.location}: no cat on the fixed route${if (range == null) " (left the path)" else " after sweeping its range"}: steering by the map")
             ctx.count("fixed_route_fallbacks")
             looked += "${clue.location} (${if (range == null) "left the fixed route" else "no cat along the fixed route"})"
+        } else if (spot != null && spot.approachRoute) {
+            // no area map to walk by: the approach ended by the cat, which wanders only a short way either side
+            ctx.count("fixed_routes")
+            step("sweeping the short range where the cat wanders")
+            if (hunt(ctx, walks = 1, walk = {})) return null
+            if (hunt(ctx, walks = 16, walk = CatRoute.msSweeper(ctx, spot, fight))) return null
+            MacroLog.i("${clue.location}: no cat after sweeping its range (${spot.sweepMs}): looking around")
+            ctx.count("fixed_route_fallbacks")
+            looked += "${clue.location} (no cat along the fixed route)"
         } else {
             MacroLog.i("${clue.location}: no fixed route yet (`another-macro cat-routes --todo`)")
             looked += "${clue.location} (no fixed route)"
             // measure it now, before the hunt moves the party: the next import makes it a fixed route
             if (spot?.fixedWalk != true && CatSurvey.measure(ctx, clue.location, fight) != null) surveyed += clue.location
+            // after the catch, the party stands at the cat's true spot: save it for the import
+            return search(ctx).also { if (it == null) CatSurvey.recordFoundAt(ctx, clue.location) }
         }
         return search(ctx)
     }
@@ -274,7 +295,8 @@ object CatDaily {
         for (pass in 0 until 3) {
             val spot = steer(ctx, tried)
             if (hunt(ctx, ff, span = 6 + 4 * pass, walks = if (pass == 0) 60 else 40)) return null
-            if (spot == null) return "no feather on the area map and no cat around the arrival"
+            if (spot == null) return "no feather on the area map and no cat around the arrival (the cat may be on another map " +
+                "of this place, through a door or up stairs: map it by hand while its clue is still up)"
             if (spot.second) { tried += spot.first; lastWhy = "no cat at the quest markers that could hide the feather" }
             else lastWhy = "no cat found near the feather (searched ${pass + 1}x, wider each time)"
         }

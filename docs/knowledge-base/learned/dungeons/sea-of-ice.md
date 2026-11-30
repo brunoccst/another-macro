@@ -26,7 +26,7 @@ What the project found on the phone (data and macro: `macros/dungeon/sea-of-ice.
   - Map 3: the second street is two parts joined by a slope (right part 0.390, left 0.419),
     taken as one street. The right part of the third street is reached only from below (stairs
     at 0.580). The stairs up to chest 1's short street were taken at x 0.414 and 0.415 in two
-    runs (2026-11-18; 0.420 before). A fish icon at (0.483, 0.642) never had a fish in two runs.
+    runs (2026-11-18); the 0.420 set on 2026-11-27 was wrong and the data is back at 0.415 (taken at 0.414 again on 2026-11-27). A fish icon at (0.483, 0.642) never had a fish in two runs.
 - **The Abyss** (boss): no area map and no enemies. The chest's small "!" is ~3 s of walking left
   of the arrival, the boss's question ("A major trial awaits you beyond this point. Proceed?") a
   little further. Short steps with a look each took ~16 s to the chest (2026-11-15), so one 2 s
@@ -56,7 +56,12 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   After all 5 pickups of a run the map showed the party within ~0.01 of the data (2026-11-15).
   From 2026-11-17 on, runs found none at all: on 2026-11-24 every one of the 6 sparkle stops had
   none after its full look (3 s, then a step left and two right: ~9-12 s a stop, ~1 min a run).
-  So after 2 empty stops in a row with none picked up, a stop gets a 1.5 s glance only.
+  So after 1 empty stop with none picked up (changed from 2 on 2026-11-25: the 2026-11-25 run had
+  none either, 31 s of sparkle time), a stop gets a 1.5 s glance only.
+- **Fish misses are the harpoon (user, 2026-11-25)**: "It nimbly dodged the harpoon!" is a
+  harpoon that is too slow for that fish, not bad aim; a better harpoon lowers the chance (see
+  [harpoon-fishing](../../external/harpoon-fishing.md)). Runs on 2026-11-25 caught 6 of 6 and then
+  2 of 6 with the same code: the chance is per throw, so misses vary run to run.
 - **Fish**: a tap from far off threw nothing (2026-11-17). A miss says "It nimbly dodged the
   harpoon!", a catch shows a card with the fish's name over "Size ... cm"; a "Double Get" shows a
   second card. The throw doesn't move the party (within ~0.009, 2026-11-17). The fish finder was
@@ -84,3 +89,29 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   once met the boss's question first, and a "!" tapped then was a travel point outside
   (2026-11-16). After the boss, back outside, a "Travel to <place>? No / Yes" box came from a "!"
   next to the party (2026-11-16): the macro answers No.
+- **Spare-key runs 2026-11-27**: three "no fish in view" misses on maps 1 and 2, each because a
+  random battle started just as the macro looked, so the fish was hidden by the battle screen
+  (the macro now fights it and looks again at the same spot). Run 2 took four stairs about 0.005
+  off their data spots (map 1: 0.432 -> 0.428 and 0.383 -> 0.388; map 2: 0.411 -> 0.416; map 3:
+  map 3's 0.415 -> 0.420 was a mistake, see above).
+- **Overshoot on map 2, fish 2 (2026-11-27 test run)**: a battle cut a walk in a dark scene, no walking frame showed before
+  the battle's flash, so the walk counted as 0 ms and the whole distance was walked again: the party ended at x 0.558 against
+  the fish at 0.524 (0.034 past). The party stops about 2 s before the flash, and in the dark scene it started about 1.4 s
+  after the hold began, so the walk is now estimated as the time up to the flash less those two. The same 0 ms miscount
+  happened 3 more times (map 1 jar, map 2 fish 1 twice), harmless there as those walks ended at a wall. The area map read
+  after the battle once showed no party marker; it is now looked at a second time before falling back.
+- **Chest 2 on map 2 (0.428, 0.697)**: the last short walk (820 ms) moved the party only to 0.413; a read of the area map and
+  one more step found it. A chest at a street's end with no "!" now gets one short walk into the wall and another look
+  before the look-around. Map 2's stairs down on the first street were taken at 0.550 (data 0.556, now 0.550); the
+  other 0.556 stairs (third street) are not measured yet.
+
+## Key run 2026-11-28 (1 red key, party 10)
+
+- All chests and fish were collected; two stairs-data warnings and one stairs fallback came from
+  stairs spots about 0.006 off their data: map 2's first stairs were taken at 0.556 (data said
+  0.550), map 3's stairs at 0.442 (data said 0.436), and map 2's other stairs down the second
+  street at 0.443 (data said 0.445). The data now holds these spots and the paths were generated
+  again.
+- A stairs try where the party stopped more than ~0.004 off its aimed spot (a battle or a short
+  walk) used up one of the 5 offsets (0, -0.006, +0.006, -0.012, +0.012) without testing it. Such
+  a try now aims at the same spot again, with up to 7 tries in all.

@@ -162,3 +162,70 @@ def test_import_bridges_the_icon_gaps(tmp_path, table):
     assert [0.6, 0.34, 0.7] in a["segs"]         # stretched to the arrival at x 0.35
     assert "import: cat: joined" in text
     assert cr.plan("Testplace", cr.load_spots(p)["Testplace"], table)
+
+
+def test_approach_steps_are_holds_and_flicks():
+    # the app's Route.parseLeg reads these: "R 2000" / "L 1000" (ms) and "U" / "D"
+    for name, s in cr.load_spots().items():
+        for step in s.get("approach") or []:
+            assert step in ("U", "D") or (step.split()[0] in ("R", "L") and step.split()[1].isdigit()), (name, step)
+
+
+def test_approach_leaves_the_area_and_path_alone(table):
+    assert cr.plan("x", {**SPOT, "approach": ["R 2000", "D"]}, table) == cr.plan("x", SPOT, table)
+
+
+def test_valley_of_the_ancients_travels_to_pador_then_approaches():
+    s = cr.load_spots()["Valley of the Ancients"]
+    assert (s["era"], s["place"]) == ("Antiquity", "Pador")
+    assert s["approach"] and s["area"] is None
+
+
+def test_hot_springs_is_an_approach_route_without_an_area_map():
+    s = cr.load_spots()["Hot Springs"]
+    assert s["area"] is None and s["approach"] and cr.approach_sweep(s)
+    left, right = s["sweep_ms"]
+    assert 0 < left <= 1500 and 0 < right <= 1500
+
+
+def test_sweep_ms_needs_an_approach_and_two_numbers():
+    base = {"approach": ["L 3800"], "area": None, "sweep_ms": [600, 600]}
+    assert cr.approach_sweep(base)
+    assert not cr.approach_sweep({**base, "sweep_ms": [600]})
+    assert not cr.approach_sweep({**base, "approach": []})
+    assert not cr.approach_sweep({**base, "sweep_ms": None})
+    assert not cr.approach_sweep({**base, "area": SPOT["area"]})
+
+
+def test_sweep_ms_is_only_used_with_an_approach():
+    for name, s in cr.load_spots().items():
+        if "sweep_ms" in s:
+            assert s.get("approach") and s["area"] is None, name
+            assert len(s["sweep_ms"]) == 2 and all(isinstance(v, int) and v > 0 for v in s["sweep_ms"]), name
+
+
+def test_import_prefers_where_the_cat_was_found():
+    m = {"location": "Testplace", "cat": [0.2, 0.5], "found_at": [0.6, 0.5], "found_at_note": "x"}
+    cr.use_found_at(m)
+    assert m["cat"] == [0.6, 0.5]
+    assert any("taken from where it was found" in n for n in m["notes"])
+    assert any(n == "found at: x" for n in m["notes"])
+
+
+def test_found_at_absent_changes_nothing():
+    m = {"location": "Testplace", "cat": [0.2, 0.5]}
+    cr.use_found_at(m)
+    assert m == {"location": "Testplace", "cat": [0.2, 0.5]}
+
+
+def test_import_uses_found_at_and_skips_unmeasured_maps(tmp_path, table):
+    p = _spots_file(tmp_path)
+    log = LOG.replace('"cat":[0.65,0.4]', '"cat":[0.1,0.1],"found_at":[0.62,0.4]')
+    text, imported, _ = cr.import_measured(log, p)
+    assert imported == ["Testplace"]
+    p.write_text(text, encoding="utf-8")
+    assert cr.load_spots(p)["Testplace"]["area"]["cat"] == [0.62, 0.4]
+    assert "taken from where it was found" in text
+    only = '12:00 MEASURED cat spot: {"location":"Testplace","found_at":[0.6,0.4]}\n'
+    _, imported, skipped = cr.import_measured(only, _spots_file(tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path))
+    assert imported == [] and "no streets or arrival measured" in skipped[0]
