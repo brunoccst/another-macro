@@ -186,6 +186,9 @@ object HowItWorks {
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
                 ", Yes, and wait for the field", note = MacroSteps.optionsIn("destination", o)),
+            Step("The label gives no travel dialog (already there, or the party is on a map that counts as the same place): with the map still open, " +
+                "travel through another place first (the nearest other labels in view, up to ${Teleport.HOP_TRIES}, else a place known on the same era and continent), " +
+                "then run the trip again, so it ends at the arrival point. Once per trip; the stop reason and the log say it hopped"),
         )
     }
 

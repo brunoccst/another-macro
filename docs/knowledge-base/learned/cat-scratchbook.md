@@ -374,7 +374,8 @@ app's survey); the data itself stays in the YAML.
   Kunlun Mountains. Its area map is large with many streets and the cat is not mapped (no clue was up
   for it), so that spot has no fixed route yet.
 - the World Map can't bring the party back to Specter Palace while it stands on Kunlun Mountains or
-  inside the palace: tapping the label gives no travel dialog (those maps count as the same place),
-  so `teleport` stops with "not travelling there this way". Travelling to another place first (checked
-  with Nagsham) and then to Specter Palace works.
+  inside the palace: tapping the label gives no travel dialog (those maps count as the same place).
+  Travelling to another place first (checked with Nagsham) and then to Specter Palace works. Since
+  2026-11-30 `teleport` does this itself: no dialog means a hop through another place, then the trip
+  again (see world-map.md), so the party always starts the fixed route at the arrival point.
 - not yet run by the app: the next Specter Palace clue tests the route.
