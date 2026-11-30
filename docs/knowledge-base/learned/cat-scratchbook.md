@@ -381,3 +381,9 @@ app's survey); the data itself stays in the YAML.
 - first app run (2026-11-30): from Kunlun Mountains the Specter Palace label gave no dialog, so the
   trip hopped through Hidden Village Itoise and took 1m 33s (see world-map.md); the route's own
   result is not recorded here yet.
+- phone test after #188 (2026-11-30), observed, not confirmed: `teleport` to Kunlun Mountains gave no
+  dialog, both from a game restart with the party already there and on a later trip, and the second
+  one stopped at the one-hop limit. So Kunlun Mountains is probably not a travel point, and its cat
+  route enters it by walking from the palace's outside street (the exit above), not by the World Map.
+  The hop to Specter Palace gave a dialog and arrived on the first try. Not yet tested: Specter
+  Palace from Kunlun Mountains with the party's-map skip.
