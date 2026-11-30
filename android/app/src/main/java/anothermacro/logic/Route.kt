@@ -20,7 +20,8 @@ import kotlin.math.abs
  * A hold is watched while the finger is down: when a battle starts (the field's menu
  * button goes away) the finger lifts, the time held until the battle is turned into a
  * distance, the battle is fought, and the rest is held again from rest (the party
- * stands still after a battle, so the ramp-up applies again).
+ * stands still after a battle, so the ramp-up applies again). Where the camera stops at the map's
+ * edge while the party walks on, the rest of the hold is watched the same way.
  */
 object Route {
     sealed class Step {
@@ -221,7 +222,11 @@ object Route {
      * the hold is fought with [fight] and the rest of the distance is held again from rest.
      * Returns where the party is now, by the table.
      */
-    fun hold(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean): Point {
+    fun hold(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean): Point =
+        holdAt(ctx, l, t, from, right, ms, fight, 0)
+
+    /** [hold], [depth] 1 for the rest of a hold that the camera's stop cut off (it isn't cut off again). */
+    private fun holdAt(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean, depth: Int): Point {
         readAtEnd = false
         var p = from
         var left = t.distance(ms.toDouble())
@@ -406,21 +411,27 @@ object Route {
             if (!battle && why == "view stood still") {
                 // no battle: the party walked into a wall, or the camera stopped at the map's edge while
                 // the party walks on. Read the spot on the map; hold on for the rest only when it's short
-                val seen = seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
-                    .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
+                val look = { seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
+                    .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } } }
+                var seen = look()
+                // no party marker: a battle that is starting hides it. Fight it first, then read again
+                if (seen == null && fight()) {
+                    MacroLog.i("walk ${if (right) "right" else "left"} stood still: no party marker, a battle was starting; fought it, reading the map again")
+                    disturbed = true
+                    seen = look()
+                }
                 MacroLog.i("walk ${if (right) "right" else "left"} stood still after ${walkedMs}ms of $holdMs with no battle; the map shows ${seen?.let { "x ${"%.3f".format(it.x)}" } ?: "no marker"}")
                 if (seen == null) return p
                 val s = segOf(l, seen)!!
                 p = Point(seen.x.coerceIn(s.x1, s.x2), s.y)
                 val atEnd = if (right) p.x >= s.x2 - t.minWalk else p.x <= s.x1 + t.minWalk
                 if (atEnd) { readAtEnd = true; return p }
-                // not at the street's end: the camera stopped, the party didn't; hold the rest unwatched for stillness
-                val rest = t.distance(ms.toDouble()) - abs(p.x - from.x)
-                if (rest < t.minWalk) { readAtEnd = true; return p }
-                ctx.drag(PRESS, Point(PRESS.x + if (right) 0.1 else -0.1, PRESS.y), t.holdMs(rest).toLong())
-                ctx.wait(0.4)
-                if (fight()) { disturbed = true; unseen = true; return p }
-                return walked(l, p, right, rest)
+                // not at the street's end: the camera stopped, the party didn't; hold the rest, watching for a battle
+                // like any other hold (a battle in this part is fought, and the spot after it is read, never assumed)
+                val rest = restOfHold(t, ms, from, p)
+                if (rest < t.minWalk || depth >= 1) { readAtEnd = true; return p }
+                MacroLog.i("holding the rest (${"%.3f".format(rest)}) watched for a battle")
+                return holdAt(ctx, l, t, p, right, t.holdMs(rest).toLong(), fight, depth + 1)
             }
             // a battle seen during the hold stopped the party where the view stopped: the spot is followed
             // well enough (see above); anything else leaves it less sure
@@ -458,6 +469,9 @@ object Route {
         }
         return p
     }
+
+    /** What is left of a hold of [ms] from [from] once the party is read at [at] (the camera stopped, the party walked on). */
+    fun restOfHold(t: Table, ms: Long, from: Point, at: Point): Double = t.distance(ms.toDouble()) - abs(at.x - from.x)
 
     /** Where the minimap shows the party, when that's on [goal]'s street within 0.008 of it (else null). */
     private fun arrived(ctx: Context, l: AreaNav.Layout, goal: Point): Point? {
