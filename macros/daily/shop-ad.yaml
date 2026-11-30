@@ -1,6 +1,9 @@
 # The Shop's daily commercial: Menu → Shop → play button (top-left) → the reward.
 # The commercial itself is the basic macro watch-ad (watch it, close it, take the reward); this
 # one gets to the shop (the basic macro open-menu-page), taps the play button, and closes the shop when there's none left.
+# It stops when the shop has no play button any more (the game's own sign that the commercial counted),
+# never after a fixed number of taps: a commercial that was left or force-closed is tried again
+# (max_tries only guards against a loop; why: docs/knowledge-base/learned/playing-on-the-phone.md).
 # Only the play button, OK/Close of the reward dialogs and the shop's X are ever tapped:
 # nothing in the shop itself is touched, so nothing can be bought.
 name: shop-ad
@@ -10,7 +13,8 @@ description: "Watch the Shop's daily commercial (Menu → Shop → play button) 
 templates: [start_game, daily_ads, shop_ad]
 params:
   # how long a commercial plays etc.: the Watch Ad options (watch-ad.*), taken over from the basic macro
-  max_ads: {default: 3, help: "commercials to watch at most (the play button stays while there are more today)"}
+  max_ads: {default: 3, help: "stop after this many commercial rewards were received (the play button stays while there are more today)"}
+  max_tries: {default: 6, help: "loop guard: give up (as a failure, if the play button is still there) after this many play-button taps"}
   connecting_wait_s: {default: 30, help: "how long to wait out the shop's \"Connecting\" overlay before deciding there is no commercial button"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
@@ -20,18 +24,22 @@ how:
   - "Tap the play button"
   - {run: watch-ad, text: "Watch the commercial, close it and take the reward"}
   - "Tap OK on \"You have been rewarded 10 Chronos Stones\" (noted for the outcome message)"
-  - "Again while the play button stays (at most {max_ads} commercials), then close the shop and the menu and stop"
+  - "Again while the play button stays (until {max_ads} rewards were received; a commercial that gave no reward is tried again, at most {max_tries} taps), then close the shop and the menu and stop"
+  - "Play button still there after {max_tries} taps: stop with a failure"
   - "Nothing in the shop itself is ever tapped, so nothing can be bought"
 screens: [premium_thanks, shop_ok_dialog, close_app, shop, menu_open, field]
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, done: false, shop_misses: 0, shop_since: 0}
+  - set: {game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0}
 
 handlers:
   shop:
-    - if: done or stats.ads_started >= max_ads
+    - if: done or stats.ad_rewards >= max_ads or stats.ads_started >= max_tries
       then:
+        # the guard tripped while the play button is still there: say so (the reward never came)
+        - if: not done
+          then: [{set: {still_there: found('shop_watch_button') and stats.ad_rewards < max_ads}}]
         - status: "closing the shop"
         - tap: shop_close_button
         - set: {done: true}
@@ -40,7 +48,7 @@ handlers:
         - if: found('shop_watch_button')
           then:
             - count: ads_started
-            - status: "shop commercial {stats.ads_started}/{max_ads}"
+            - status: "shop commercial try {stats.ads_started}/{max_tries} ({stats.ad_rewards}/{max_ads} rewards)"
             - tap: shop_watch_button
             - set: {shop_misses: 0}
             - wait: 3
@@ -91,6 +99,8 @@ handlers:
       then:
         - back: true
         - wait: 1.5
+        - if: still_there
+          then: [{stop: "failed: shop: the play button is still there after {stats.ads_started} tries ({stats.ad_rewards} commercial rewards)"}]
         - stop: "shop: {stats.ad_rewards} commercial reward(s) this run ({stats.ads_started} started; none = already watched today)"
     - set: {shop_since: 0, shop_misses: 0}
     - run: {macro: open-menu-page, params: {page: "'shop'"}}
@@ -98,6 +108,8 @@ handlers:
       then: [{stop: "{result}"}]
 
   field:
+    - if: done and still_there
+      then: [{stop: "failed: shop: the play button is still there after {stats.ads_started} tries ({stats.ad_rewards} commercial rewards)"}]
     - if: done
       then: [{stop: "shop: {stats.ad_rewards} commercial reward(s) this run ({stats.ads_started} started; none = already watched today)"}]
     - set: {shop_since: 0, shop_misses: 0}
