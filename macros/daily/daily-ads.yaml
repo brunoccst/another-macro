@@ -30,7 +30,7 @@ screens: [premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, ad_ch
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, button_waits: 0, left_txt: '?'}
+  - set: {game_starts: 0, button_waits: 0, left_txt: "'?'"}
 
 handlers:
   ad_chest:
@@ -46,17 +46,17 @@ handlers:
     # loop guard: the game still shows ads left after max_tries taps (groups that gave no chest)
     - if: stats.ads_started >= max_tries
       then:
-        - set: {left_txt: '?'}
+        - set: {left_txt: "'?'"}
         - if: text_has('1/5')
-          then: [{set: {left_txt: '1'}}]
+          then: [{set: {left_txt: "'1'"}}]
         - if: text_has('2/5')
-          then: [{set: {left_txt: '2'}}]
+          then: [{set: {left_txt: "'2'"}}]
         - if: text_has('3/5')
-          then: [{set: {left_txt: '3'}}]
+          then: [{set: {left_txt: "'3'"}}]
         - if: text_has('4/5')
-          then: [{set: {left_txt: '4'}}]
+          then: [{set: {left_txt: "'4'"}}]
         - if: text_has('5/5')
-          then: [{set: {left_txt: '5'}}]
+          then: [{set: {left_txt: "'5'"}}]
         - tap: ad_dont_watch_button
         - wait: 1.5
         - run: back-to-field
