@@ -1531,8 +1531,13 @@ object AnotherDungeon {
         fun resync(why: String, target: Double? = null): Boolean {
             fun read() = Route.seen(ctx, l, listOf(p, plan), why) { AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
                 .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
-            // no party marker on the first look (the map can still be opening after a battle): look once more
-            val seen = read() ?: run { MacroLog.i("$why: no party marker on the map: looking once more"); ctx.wait(0.5); read() }
+            // no party marker on the first look: a battle that is starting hides it (fight it first, then read
+            // again), or the map is still opening after a battle (look once more)
+            val seen = read() ?: run {
+                if (fight(r)) { MacroLog.i("$why: no party marker on the map, a battle was starting: fought it, reading the map again") }
+                else { MacroLog.i("$why: no party marker on the map: looking once more"); ctx.wait(0.5) }
+                read()
+            }
             Route.disturbed = false; r.unsure = false
             if (seen == null) { MacroLog.i("$why: no party marker on the map; keeping (${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"); return true }
             val seg = Route.segOf(l, seen)!!

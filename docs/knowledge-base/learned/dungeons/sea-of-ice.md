@@ -11,6 +11,9 @@ What the project found on the phone (data and macro: `macros/dungeon/sea-of-ice.
 - **Camera**: the scene is dark and the camera waits before following: a walk's first second
   looks still on screen (`camera_lags`; it was taken for a late start and holds overshot a
   stairs flick, 2026-11-15).
+- **Camera at a map's edge** (2026-11-30 routine): the camera stops at the map's edge while the
+  party walks on, so the view stands still for the last part of a hold. A battle can start in
+  that part; the party marker is then not on the area map until the battle is fought.
 - **Layouts** measured on the phone 2026-11-15 (Very Hard), y as the area map shows it with the
   party on the arrival street.
 - **The way on**: a round sign with an open door (template `door_sign_round`) over a ground
