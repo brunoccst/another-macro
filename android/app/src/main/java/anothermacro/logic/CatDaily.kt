@@ -402,7 +402,9 @@ object CatDaily {
             pos += dir.toInt()
             ctx.wait(0.4)
         }
-        MacroLog.i("no feather bubble within $span steps of here after $walks walks ($taps taps)")
+        // one walk is the planned single look on arrival (the bubble can show before anything moves)
+        if (walks == 1 && walk != null) MacroLog.i("arrival look: no feather bubble yet (the sweep follows)")
+        else MacroLog.i("no feather bubble within $span steps of here after $walks walks ($taps taps)")
         return false
     }
 
