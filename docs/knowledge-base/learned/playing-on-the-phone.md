@@ -24,6 +24,13 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
   Chronos Stones to the inbox), and restarting the game while its popup is up does too (the
   user, 2026-11-26): the popup comes back after a restart, so a commercial that won't close is
   retried (force-close, start, Watch Video again).
+- **A tap on an ad button is not a watched ad** (2026-11-30): on that day one of the 5 daily
+  groups hit a commercial that wouldn't close; the game was force-closed and no chest came, so
+  the game's counter still showed 1/5 left, while a macro that counted taps said "done". Every
+  ad macro stops only on the game's own sign (the daily counter reads 0/5, the video icon's red
+  "!" is gone, the shop's play button is gone). A commercial that was left or force-closed never
+  counts; the group is tried again, with a loop guard that ends the run as a failure naming how
+  many ads are left. `start-game`'s login ad already works this way (retried up to 3 times).
 - **Battles (`Battle.kt`):** each front-row character's skill row is 5 boxes: normal attack,
   then skills 1-4 (x 0.177 / 0.346 / 0.499 / 0.653 / 0.807, y 0.759 on a 20:9 screen). Not every
   character has 4 skills; a missing or unusable one leaves the list open, and the normal attack
