@@ -350,3 +350,31 @@ app's survey); the data itself stays in the YAML.
   taps on a bubble the cat had already hopped away from did nothing
 - data: `approach: [L 3800]`, `sweep_ms: [600, 600]` (not yet run by the app; the next clue tests it)
 
+
+### Specter Palace
+
+- the cat is inside the palace, not on the arrival map. The trip lands on the outside area (a short
+  street under the palace, an exit to Kunlun Mountains at its right end); that map's area map shows
+  no feather because the cat is on another map. The 2026-11-29 daily run read that tiny map, saw
+  no feather and missed the cat.
+- way in (by hand 2026-11-29, repeated twice): from the arrival, flick up (the party climbs the stem
+  to the palace door), flick up again at the door: the map is "Specter Palace - 1F Entrance". A flick
+  down at the arrival there (bottom street) goes back out. Two flicks 2.5 s apart (the app's wait
+  after a flick) were enough, checked by hand 2026-11-29. `cat_spots.yaml`: `enter: [U, U]`.
+- 1F Entrance area map: three streets (a short bottom street with the arrival, a middle street, a top
+  street) joined by one stem from the arrival and two stairs between the middle and top streets. The
+  feather showed at the right end of the top street; the cat was caught there (normal stamp, 7th paw,
+  reward Red Key x2).
+- `arrival`: (0.503, 0.607); the cat's start is x 0.553 on the top street, just right of the right
+  stairs; it wandered both ways along that street during the catch (seen from x 0.51 to 0.58), so
+  `drift` is [0.05, 0.03]
+- `walk_scale`: L 3000 from rest walked 0.0654 on this map (0.92)
+- Kunlun Mountains (the other clue entered from here): hold right to the end of the outside street
+  (R 3000 from the arrival hits the end), then tap the exit bubble that shows there: that arrives at
+  Kunlun Mountains. Its area map is large with many streets and the cat is not mapped (no clue was up
+  for it), so that spot has no fixed route yet.
+- the World Map can't bring the party back to Specter Palace while it stands on Kunlun Mountains or
+  inside the palace: tapping the label gives no travel dialog (those maps count as the same place),
+  so `teleport` stops with "not travelling there this way". Travelling to another place first (checked
+  with Nagsham) and then to Specter Palace works.
+- not yet run by the app: the next Specter Palace clue tests the route.

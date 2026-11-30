@@ -295,7 +295,8 @@ object CatDaily {
         for (pass in 0 until 3) {
             val spot = steer(ctx, tried)
             if (hunt(ctx, ff, span = 6 + 4 * pass, walks = if (pass == 0) 60 else 40)) return null
-            if (spot == null) return "no feather on the area map and no cat around the arrival"
+            if (spot == null) return "no feather on the area map and no cat around the arrival (the cat may be on another map " +
+                "of this place, through a door or up stairs: map it by hand while its clue is still up)"
             if (spot.second) { tried += spot.first; lastWhy = "no cat at the quest markers that could hide the feather" }
             else lastWhy = "no cat found near the feather (searched ${pass + 1}x, wider each time)"
         }
