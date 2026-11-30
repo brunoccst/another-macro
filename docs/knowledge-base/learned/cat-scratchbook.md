@@ -378,4 +378,6 @@ app's survey); the data itself stays in the YAML.
   Travelling to another place first (checked with Nagsham) and then to Specter Palace works. Since
   2026-11-30 `teleport` does this itself: no dialog means a hop through another place, then the trip
   again (see world-map.md), so the party always starts the fixed route at the arrival point.
-- not yet run by the app: the next Specter Palace clue tests the route.
+- first app run (2026-11-30): from Kunlun Mountains the Specter Palace label gave no dialog, so the
+  trip hopped through Hidden Village Itoise and took 1m 33s (see world-map.md); the route's own
+  result is not recorded here yet.

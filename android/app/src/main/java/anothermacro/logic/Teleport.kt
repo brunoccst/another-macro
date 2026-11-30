@@ -204,7 +204,7 @@ object Teleport {
      */
     private fun settle(ctx: Context, trip: Trip, outcome: Outcome, place: String, where: String, note: String, hopped: String?): String {
         when (outcome) {
-            Outcome.TRAVELLED -> return ARRIVED + where + note + (hopped?.let { "$HOPPED$it: no travel dialog at $place)" } ?: "")
+            Outcome.TRAVELLED -> { partyMap = place; return ARRIVED + where + note + (hopped?.let { "$HOPPED$it: no travel dialog at $place)" } ?: "") }
             Outcome.FAILED -> return "couldn't travel to $where"
             Outcome.NO_DIALOG -> {}
         }
@@ -223,17 +223,17 @@ object Teleport {
 
     /**
      * With the World Map still open after a label without a travel dialog: travel to another place
-     * so the next trip starts from somewhere else. The labels in view first, nearest first ([hopCandidates],
+     * so the next trip starts from somewhere else. The labels in view first, farthest from the target first ([hopCandidates],
      * at most [HOP_TRIES]), then places known on the same era and continent. The place travelled to, or null.
      */
     private fun hop(ctx: Context, trip: Trip, place: String): String? {
         if (!onWorldMap(ctx)) return null
         step("no travel dialog for $place: hopping through another place")
-        for (c in hopCandidates(withWrapped(ctx.readText()), place, lastTap)) {
+        for (c in hopCandidates(withWrapped(ctx.readText()), place, lastTap, partyMap)) {
             MacroLog.i("hop: trying ${c.text}")
             if (!onWorldMap(ctx)) return null
             when (goVia(ctx, c, c.text, "")) {
-                Outcome.TRAVELLED -> return c.text
+                Outcome.TRAVELLED -> { partyMap = c.text; return c.text }
                 Outcome.FAILED -> return null
                 Outcome.NO_DIALOG -> {}
             }
@@ -242,7 +242,7 @@ object Teleport {
         for (name in KnownPlaces.near(ctx, trip.era, continent, place).take(HOP_TRIES)) {
             MacroLog.i("hop: looking for $name (known on $continent)")
             when (searchAndGo(ctx, name, "", KnownPlaces.area(ctx, name, trip.era))) {
-                Outcome.TRAVELLED -> return name
+                Outcome.TRAVELLED -> { partyMap = name; return name }
                 Outcome.FAILED -> return null
                 else -> {}
             }
@@ -255,19 +255,29 @@ object Teleport {
 
     /**
      * The labels to hop through when [place] gave no travel dialog: place labels in [lines], not
-     * [place] itself and not a name of its map, clear of the map's buttons, nearest to [from] first,
-     * at most [HOP_TRIES].
+     * [place] itself, not a name of its map and not the map the party is on ([party], when known:
+     * a label of the map it stands on gives no dialog either), clear of the map's buttons, the
+     * farthest from [from] (the target's label) first, at most [HOP_TRIES].
      */
-    internal fun hopCandidates(lines: List<Ocr.Line>, place: String, from: Point?): List<Ocr.Line> {
+    internal fun hopCandidates(lines: List<Ocr.Line>, place: String, from: Point?, party: String? = null): List<Ocr.Line> {
         val origin = from ?: Point(0.5, 0.55)
         fun d(l: Ocr.Line) = (l.center.x - origin.x).let { it * it } + (l.center.y - origin.y).let { it * it }
-        return lines.filter { placeLike(it) && !nearButtons(it.center) && !isPlace(it, place) && !sameMap(it.text, place) }
-            .sortedBy { d(it) }
+        return lines.filter {
+            placeLike(it) && !nearButtons(it.center) && !isPlace(it, place) && !sameMap(it.text, place) &&
+                (party.isNullOrEmpty() || !sameMap(it.text, party))
+        }
+            .sortedByDescending { d(it) }
             .distinctBy { Ocr.norm(it.text) }
             .take(HOP_TRIES)
     }
 
-    /** Where the last label was tapped (the hop picks the labels nearest to it). */
+    /**
+     * The map the party is on as far as this app knows: set when a trip arrives and when the area
+     * map's title is read ([mapTitle]). Never read just to fill it; a stale value only skips a label.
+     */
+    private var partyMap: String? = null
+
+    /** Where the last label was tapped (the hop picks the labels farthest from it). */
     private var lastTap: Point? = null
 
     private fun step(text: String) = MacroLog.status("teleport: $text")
@@ -591,6 +601,7 @@ object Teleport {
     /** The area map's title (the map the party is on), or "" if the map didn't open. */
     internal fun mapTitle(ctx: Context): String =
         AreaNav.look(ctx, readText = true) { emptyList() }.text.filter { it.center.y < 0.12 }.joinToString(" ") { it.text }.trim()
+            .also { if (it.isNotEmpty()) partyMap = it }
 
     /**
      * Whether an area map's [title] is [location]'s map: a "(...)" after the name is left out,

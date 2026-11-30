@@ -71,10 +71,17 @@ and [dungeons/README.md](dungeons/README.md).
 - Tapping a place's label gives no "travel here?" dialog when the party is already on that map (by hand
   2026-11-29: Specter Palace from Kunlun Mountains and from inside the palace, "Specter Palace - 1F
   Entrance"). A place that isn't a travel point gives none either.
+- First app run (2026-11-30, a Specter Palace cat trip): from Kunlun Mountains the Specter Palace label
+  gave no dialog (seen once); from elsewhere, from the 1F Entrance and from the palace's own arrival
+  point it did give one. The hop went through Hidden Village Itoise (Kunlun Mountains and Miracle Water
+  Room gave no dialog during the hop), and the whole trip took 1m 33s. Why Miracle Water Room gave no
+  dialog is not confirmed.
 - The area map's title can't tell whether the party is at the arrival point: from the palace's 1F
   Entrance the title still names the palace, but the party is not where a fixed route starts.
 - So `teleport` always hops when there is no dialog: with the map still open it travels to another
-  place (the nearest labels in view first, three tries, skipping names that match the target's map;
-  else a place known on the same era and continent), then runs the trip again. One hop per trip; a
-  second "no dialog" stops with "no travel dialog for X even after a hop to Y". Cost about 20 s, only
-  in this case. Not yet run on the phone.
+  place (the labels in view, farthest from the target first, three tries, skipping names that match
+  the target's map and the map the party is known to be on; else a place known on the same era and
+  continent), then runs the trip again. The party's map is remembered from each arrival and each
+  area map title read, never read just for this; a stale record only skips one label. One hop per
+  trip; a second "no dialog" stops with "no travel dialog for X even after a hop to Y". Costs about
+  20 s per hop try, only in this case.

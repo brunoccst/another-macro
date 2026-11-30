@@ -4,7 +4,8 @@
 # mini map; else the map the tab shows, then every Expand entry), pick the
 # destination in its panel if it opens one, Yes, and wait for the field (logic/Teleport.kt).
 # A label with no travel dialog (the party is already on that map): hop through another place on
-# the map, then run the trip again once, so it ends at the arrival point.
+# the map (the labels farthest from the target first, never the map the party is on), then run
+# the trip again once, so it ends at the arrival point.
 # Other macros run it for every trip: the cat scratchbook's cats and the dungeon macros' way to
 # the Spacetime Rift (`run: {macro: teleport, params: {era: "'Present'", place: "'Baruoki'"}}`
 # from YAML, Teleport.via from code). Start it on the field; it ends on the field at the place.
