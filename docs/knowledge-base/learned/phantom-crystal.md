@@ -119,3 +119,12 @@ Test hook (never in the macro's options): param `test_stuck_world` = N stops the
 - How far one hold moves a "!" on screen is not measured yet: the log lines "a ... ms nudge moved
   a "!" from x ... to x ..." record it on the next run; copy the numbers here.
 
+## First fixed-route run (2026-11-30)
+
+A Monday White Key run entered by itself (go_to_door) and walked every world by its fixed route,
+with no looking around: World I (title read "World I"), World II ("World II"), then World's Cape
+(no Sensationalist), 7 chests, 2 stamps, 2m52s. Titles were read on arrival in every world. Off
+the planned spots: World II's last chest showed at x 0.50 (planned 0.55) and its portal needed a
+300 ms nudge left; the Cape's cat showed at x 0.23 after a 300 ms nudge left, and the stairs at
+x 0.48 after a net 600 ms right. The routes were tuned to those spots.
+

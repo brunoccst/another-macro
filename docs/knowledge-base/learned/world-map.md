@@ -85,3 +85,10 @@ and [dungeons/README.md](dungeons/README.md).
   area map title read, never read just for this; a stale record only skips one label. One hop per
   trip; a second "no dialog" stops with "no travel dialog for X even after a hop to Y". Costs about
   20 s per hop try, only in this case.
+- Phone test after #188 (2026-11-30), observed once, not confirmed: with the party starting in Kunlun
+  Mountains after a game restart, `teleport` to Kunlun Mountains gave no dialog, and the hop's first try
+  (Specter Palace) gave a dialog and arrived on the first try. A later trip back to Kunlun Mountains
+  gave no dialog again and stopped with "no travel dialog for Kunlun Mountains even after a hop to
+  Specter Palace" (the one-hop limit). So Kunlun Mountains is probably not a travel point.
+  Not yet tested: Specter Palace from Kunlun Mountains with the party's-map skip; the next Specter
+  Palace or Kunlun cat clue will test it.
