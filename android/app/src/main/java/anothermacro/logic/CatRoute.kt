@@ -161,6 +161,7 @@ object CatRoute {
      */
     fun walk(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
         if (!s.fixedWalk) return null
+        featherX = null
         settle(ctx)
         for (up in s.enter) {
             // the trip lands on another floor than the cat's: flick there first
@@ -192,7 +193,10 @@ object CatRoute {
         val hi = minOf(catSeg.x2, cat.x + s.driftRight) + 0.02
         // the data wins over the icons (the cat's spot is fixed); a mismatch is only logged, and the
         // caller steers by the map only if the sweep there doesn't find the cat
-        if (feather != null && (abs(feather.y - catSeg.y) > AreaNav.ROW_TOL * 2 || feather.x < lo - 0.03 || feather.x > hi + 0.03))
+        val featherFits = feather != null && abs(feather.y - catSeg.y) <= AreaNav.ROW_TOL * 2 && feather.x >= lo - 0.03 && feather.x <= hi + 0.03
+        // where the sweep goes first: toward the icon the area map showed (a look-alike icon is no hint)
+        featherX = if (featherFits) feather!!.x else null
+        if (feather != null && !featherFits)
             MacroLog.i("${s.location}: the feather icon read at ${fmt(feather)} isn't where this cat starts or wanders " +
                 "(a look-alike icon, or fix area.cat/drift); following the path anyway")
         // the trip didn't land at the usual arrival (Baruoki: two different spots on two days) but the
@@ -328,7 +332,8 @@ object CatRoute {
         val l = AreaNav.Layout(listOf(AreaNav.Seg(y, lo - 0.05, hi + 0.05)), emptyList())
         val t = table(ctx, s.walkScale)
         var p = Point(s.cat!!.x.coerceIn(lo, hi), y)
-        var goal = hi
+        var goal = firstGoal(lo, hi, p.x, featherX)
+        MacroLog.i("${s.location}: sweeping ${if (goal == lo) "left" else "right"} first" + (featherX?.let { " (the feather icon on the map is at x ${"%.3f".format(it)})" } ?: ": no feather icon to go by"))
         // short walks (half the range at most): the bubble is looked for between them
         val step = ((hi - lo) / 2).coerceAtLeast(0.01)
         return { _ ->
@@ -337,6 +342,13 @@ object CatRoute {
             if (abs(d) >= t.minWalk) p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight)
         }
     }
+
+    /** The feather icon's x from the last [walk] on the area map, when it fits the cat's street range (else null). */
+    @Volatile var featherX: Double? = null
+
+    /** The end of the range [lo]..[hi] the sweep goes to first: the side of [from] the feather icon is on (right when none). */
+    internal fun firstGoal(lo: Double, hi: Double, from: Double, featherX: Double?): Double =
+        if (featherX != null && featherX < from) lo else hi
 
     private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
 }

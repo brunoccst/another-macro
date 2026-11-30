@@ -142,7 +142,11 @@ object Teleport {
             MacroLog.i("$place: on $known")
             // the era tab can open on that continent already: one look before Expand
             labelInView(ctx, place)?.let { return settle(ctx, trip, goVia(ctx, it, place, sub), place, where, "", hopped) }
-            var opened = openContinent(ctx, known)
+            // the labels in view are already that continent's (known places of this era): no Expand step
+            val shown = KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })
+            val already = shown != null && shown.era.equals(trip.era, true) && shown.continent.equals(known, true)
+            if (already) MacroLog.i("$place: $known is showing already: no Expand step")
+            var opened = already || openContinent(ctx, known)
             if (!opened) {
                 // the era tab tap may not have switched the tab (the map was still opening): again
                 MacroLog.i("no '$known' in the Expand list: the ${trip.era} tab again")
@@ -336,6 +340,11 @@ object Teleport {
         val change = Route.change(before, ctx.refresh().gray)
         before.release()
         if (change >= MAP_MOVED) return
+        // the labels in view are known places of this era: the tab was open already, no continent detour
+        KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })?.takeIf { it.era.equals(era, true) }?.let {
+            MacroLog.i("the $era tab is open already (the labels in view are on ${it.continent})")
+            return
+        }
         MacroLog.i("the $era tab didn't change the view (change ${"%.1f".format(change)}): a continent first, then the tab")
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
         ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0)
@@ -676,6 +685,29 @@ object KnownPlaces {
             .map { it.key.substringBefore('|') } // normalised (lower case): the label search compares normalised text
 
     fun area(ctx: Context, place: String, era: String): String? = all(ctx)[key(place, era)]?.area
+
+    /** The era and continent a map showing [labels] is, by the known places among them (see [viewOf]). */
+    fun inView(ctx: Context, labels: List<String>): Entry? = viewOf(labels, all(ctx))
+
+    /**
+     * The era and continent whose known places most of [labels] are, or null when fewer than [MIN_MATCHES]
+     * labels are known places or two eras/continents match equally often (the same names can be on
+     * several eras' maps: that view isn't told apart). The Entry's area is not set.
+     */
+    internal fun viewOf(labels: List<String>, places: Map<String, Entry>): Entry? {
+        val names = places.entries.map { it.key.substringBefore('|') to it.value }
+        val count = HashMap<Pair<String, String>, Int>()
+        for (label in labels.map { Ocr.norm(it) }.filter { it.length >= 3 }.distinct()) {
+            val hits = names.filter { (n, _) -> n == label || Ocr.similarity(n, label) >= 0.85 }.map { it.second.era.lowercase() to it.second.continent }.distinct()
+            for (h in hits) count[h] = (count[h] ?: 0) + 1
+        }
+        val ranked = count.entries.sortedByDescending { it.value }
+        val best = ranked.firstOrNull() ?: return null
+        if (best.value < MIN_MATCHES || (ranked.size > 1 && ranked[1].value == best.value)) return null
+        return Entry(places.values.first { it.era.equals(best.key.first, true) }.era, best.key.second)
+    }
+
+    private const val MIN_MATCHES = 3
 
     @Synchronized
     fun learn(ctx: Context, place: String, era: String, continent: String, area: String? = null, quiet: Boolean = false) {

@@ -1,7 +1,8 @@
 # Claim the inbox: Menu → Inbox, open every item not opened yet (that receives its rewards), OK.
 # The macro opens the top-most row without the "Opened" mark until the page has none, then
-# closes and reopens the inbox to bring the rest to the top; it is done when a freshly opened
-# inbox starts with an opened item. Only rows, OK and the inbox's X are tapped: nothing is bought or spent.
+# closes and reopens the inbox to bring the rest to the top, but only when the page shows no
+# "Opened" row (the items not opened yet are listed before the opened ones: docs/knowledge-base/learned/playing-on-the-phone.md);
+# it is done when a freshly opened inbox starts with an opened item. Only rows, OK and the inbox's X are tapped: nothing is bought or spent.
 name: inbox
 group: daily
 icon: chest
@@ -14,7 +15,7 @@ how:
   - {run: open-menu-page, params: {page: "'inbox'"}, text: "Open Menu → Inbox, starting the game if needed"}
   - "Wait for the list (and out the \"Connecting...\" overlay)"
   - "Tap the top-most item not marked \"Opened\", then OK on its rewards (noted for the outcome message)"
-  - "Again until the page has none left; if any were opened, close and reopen the inbox to bring the rest to the top"
+  - "Again until the page has none left; if any were opened and the page shows no \"Opened\" row, close and reopen the inbox to bring the rest to the top"
   - "Done when a freshly opened inbox starts with an opened item, or after {max_items} items: close the inbox and the menu and stop"
 screens: [inbox_item, close_app, inbox, menu_open, field]
 unknown_timeout_s: 45
@@ -64,9 +65,10 @@ handlers:
                     - status: "checking the inbox list again"
                     - wait: 1.5
                   else:
-                    # nothing new on this page. If items were opened in this visit, more may wait
-                    # below: reopening the inbox brings them to the top. Otherwise it is done.
-                    - if: this_visit == 0 or stats.items_opened >= max_items
+                    # nothing new on this page. If items were opened in this visit and the page shows no
+                    # "Opened" row, more may wait below: reopening the inbox brings them to the top. A page
+                    # that shows an "Opened" row has every item not opened yet above it: done.
+                    - if: this_visit == 0 or stats.items_opened >= max_items or text_has('opened')
                       then:
                         - log: "inbox list: {screen_text(0.15, 0.86)}"
                         - set: {done: true}

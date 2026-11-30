@@ -263,6 +263,20 @@ object AnotherDungeon {
 
     private fun task(r: Run, text: String) { r.task = text; MacroLog.status(text) }
 
+    /**
+     * The key colours a pass ran out of, with when. Keys are shared by colour, so a later pass of any
+     * dungeon macro asks for it: a colour listed is checked at the door before the party is picked.
+     * An old entry is no harm: it only means one look at the door.
+     */
+    internal object OutOfKeys {
+        const val KEEP_MS = 6 * 3600_000L
+        private val at = HashMap<String, Long>()
+        @Synchronized fun mark(key: String, now: Long = System.currentTimeMillis()) { at[key] = now }
+        @Synchronized fun clear(key: String) { at.remove(key) }
+        @Synchronized fun recently(key: String, now: Long = System.currentTimeMillis()): Boolean = at[key]?.let { now - it < KEEP_MS } ?: false
+        @Synchronized fun reset() = at.clear()
+    }
+
     /** Which keys the loop uses, in order (red first), and how many runs with each (Int.MAX_VALUE = until it runs out). */
     internal data class KeyPlan(val keys: List<String>, val runs: Int)
 
@@ -292,6 +306,25 @@ object AnotherDungeon {
     fun run(ctx: Context, id: String): String {
         val spec = spec(ctx, id)
         val plan = keyPlan(ctx.params)
+        // a colour an earlier pass ran out of: look at the door's key count before anything else; the party is
+        // picked only when a key is there (the commercials can give keys, so the pass isn't skipped outright)
+        val spent = plan.keys.filter { OutOfKeys.recently(it) }
+        if (spent.isNotEmpty() && waitForField(ctx, 5) && !PhantomCrystal.inside(ctx)) {
+            val none = spent.filter { key ->
+                val r = Run(ctx, spec, key).also { it.ignoreHeldKey = true }
+                val left = openPanel(r)?.keys
+                closePanel(ctx)
+                MacroLog.i("${spec.name}: an earlier pass ran out of $key keys; at the door: ${left ?: "not read"}")
+                left != null && left < spec.keyCost
+            }
+            none.forEach { OutOfKeys.mark(it) }
+            if (none.size == plan.keys.size) {
+                val out = "${spec.name}: out of ${none.joinToString(" and ")} keys (read at the door, no party picked)"
+                MacroLog.status(out)
+                return out
+            }
+            spent.filter { it !in none }.forEach { OutOfKeys.clear(it) }
+        }
         // the party first, from the field (the menu's Party page)
         // (by its number in the game's list, through the basic macro pick-party)
         Party.number(ctx.params["party"])?.let { n ->
@@ -328,7 +361,8 @@ object AnotherDungeon {
                 Route.cameraLags = spec.cameraLags
                 val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false }
                 if (r.outOfKeys) {
-                    // this colour is used up: on to the next one (never buy)
+                    // this colour is used up: on to the next one (never buy); a later pass checks the door first
+                    OutOfKeys.mark(key)
                     notes += outcome
                     MacroLog.i("${spec.name}: $outcome after $legDone $key run(s)")
                     continue@legs
@@ -347,6 +381,7 @@ object AnotherDungeon {
                 lines += "run ${done + 1} ($key key): " + report(r, outcome)
                 done++
                 legDone++
+                OutOfKeys.clear(key)
                 ctx.count("runs")
                 ctx.count("runs_$key")
                 if (!ok) { end = "stopped after run $done: $outcome"; break@legs }
@@ -705,18 +740,22 @@ object AnotherDungeon {
     /** Through the Another Dungeon door. A message when the run ends here (skipped), else null. */
     private fun enter(r: Run): String? = r.ctx.timed("enter") { enterInner(r) }
 
-    private fun enterInner(r: Run): String? {
+    /** What the dungeon's panel at the door shows: the chosen key's count and the Cat Express Tickets' count. */
+    private class Panel(val keys: Int?, val tickets: Int?)
+
+    /**
+     * Open the door's panel, the era's tab and the dungeon's own box, and read the counters at the bottom.
+     * Null when a White Key is held (the panel is closed again, [Run.heldKey] is set).
+     */
+    private fun openPanel(r: Run): Panel? {
         val ctx = r.ctx
         val red = r.key == "red"
-        val difficulty = if (red) "Very Hard" else "Hard"
-        if (!waitForField(ctx)) ctx.stop("not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
-        task(r, "Entering ${r.spec.name} ($difficulty)")
         // the door's "!", or (option go_to_door, on by default) the trip to it from anywhere on the field
         RiftDoor.open(ctx)
         if (!r.ignoreHeldKey && phantomTabGlows(ctx)) {
             ctx.tap(AD_CLOSE); ctx.wait(1.5)
             r.heldKey = true
-            return "a White Key is held (the Phantom Crystal Dimension is open): not entering"
+            return null
         }
         // the "???" tab has no text OCR can read: tap it by its place
         if (r.spec.era == "???") ctx.tap(AD_OTHER_TAB) else tapText(r, eraLabel(r.spec.era))
@@ -741,6 +780,18 @@ object AnotherDungeon {
         val (keys, tickets) = keysAndTickets(counters, red)
         if (keys == null || tickets == null || counters.size < 3) MacroLog.i("panel counters read: ${bottom.joinToString(" | ") { it.text }} → $counters")
         MacroLog.i("keys (${if (red) "red" else "green"}): ${keys ?: "not read"}; Cat Express Tickets: ${tickets ?: "not read"}")
+        return Panel(keys, tickets)
+    }
+
+    private fun enterInner(r: Run): String? {
+        val ctx = r.ctx
+        val red = r.key == "red"
+        val difficulty = if (red) "Very Hard" else "Hard"
+        if (!waitForField(ctx)) ctx.stop("not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
+        task(r, "Entering ${r.spec.name} ($difficulty)")
+        val panel = openPanel(r)
+        if (panel == null) return "a White Key is held (the Phantom Crystal Dimension is open): not entering"
+        val (keys, tickets) = panel.keys to panel.tickets
         if (keys != null && keys < r.spec.keyCost) {
             // the panel offers to buy keys: never; the loop ends here
             closePanel(ctx)
