@@ -187,7 +187,7 @@ object HowItWorks {
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
                 ", Yes, and wait for the field", note = MacroSteps.optionsIn("destination", o)),
             Step("The label gives no travel dialog (already there, or the party is on a map that counts as the same place): with the map still open, " +
-                "travel through another place first (the nearest other labels in view, up to ${Teleport.HOP_TRIES}, else a place known on the same era and continent), " +
+                "travel through another place first (the other labels in view, the farthest from the target first and not the map the party is on, up to ${Teleport.HOP_TRIES}, else a place known on the same era and continent), " +
                 "then run the trip again, so it ends at the arrival point. Once per trip; the stop reason and the log say it hopped"),
         )
     }
