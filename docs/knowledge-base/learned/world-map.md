@@ -65,3 +65,16 @@ and [dungeons/README.md](dungeons/README.md).
   to start on the label (the label itself never moves under the finger).
 - Short labels read with a swapped letter: "Izana" is read "lzana" (similarity 0.8, below the
   0.85 match threshold). Letters l, 1 and i, and 0 and o, are treated as the same when matching.
+
+## A label with no travel dialog (2026-11-30)
+
+- Tapping a place's label gives no "travel here?" dialog when the party is already on that map (by hand
+  2026-11-29: Specter Palace from Kunlun Mountains and from inside the palace, "Specter Palace - 1F
+  Entrance"). A place that isn't a travel point gives none either.
+- The area map's title can't tell whether the party is at the arrival point: from the palace's 1F
+  Entrance the title still names the palace, but the party is not where a fixed route starts.
+- So `teleport` always hops when there is no dialog: with the map still open it travels to another
+  place (the nearest labels in view first, three tries, skipping names that match the target's map;
+  else a place known on the same era and continent), then runs the trip again. One hop per trip; a
+  second "no dialog" stops with "no travel dialog for X even after a hop to Y". Cost about 20 s, only
+  in this case. Not yet run on the phone.

@@ -42,4 +42,28 @@ class TeleportTest {
         assertEquals("not on Garulea Continent; found on Migleina Continent, remembered",
             Teleport.searchOf(Teleport.ARRIVED + "Zarbo" + Teleport.SEARCHED + "not on Garulea Continent; found on Migleina Continent, remembered)"))
     }
+
+    private fun label(text: String, x: Double, y: Double) = macroforge.Ocr.Line(text, macroforge.Region(x - 0.05, y - 0.02, 0.1, 0.04))
+
+    @Test fun aHopPicksTheNearestOtherPlaceLabels() {
+        val lines = listOf(
+            label("Specter Palace", 0.50, 0.50), label("Kunlun Mountains", 0.30, 0.50), label("Nagsham", 0.58, 0.55),
+            label("Specter Palace - 1F Entrance", 0.52, 0.52), label("Far Place", 0.10, 0.80), label("Third One", 0.40, 0.40),
+            label("Fourth One", 0.20, 0.35), label("World Map", 0.5, 0.05))
+        val picks = Teleport.hopCandidates(lines, "Specter Palace", macroforge.Point(0.50, 0.50)).map { it.text }
+        // never the target or a name of its map; nearest first; at most HOP_TRIES
+        assertEquals(listOf("Nagsham", "Third One", "Kunlun Mountains"), picks)
+        assertEquals(Teleport.HOP_TRIES, picks.size)
+    }
+
+    @Test fun aHopSkipsLabelsNearTheMapsButtons() {
+        val lines = listOf(label("Expand Place", 0.9, 0.9), label("Nagsham", 0.5, 0.5))
+        assertEquals(listOf("Nagsham"), Teleport.hopCandidates(lines, "Baruoki", null).map { it.text })
+    }
+
+    @Test fun anArrivalTellsWhenTheTripHopped() {
+        assertEquals(null, Teleport.hopOf(Teleport.ARRIVED + "Baruoki"))
+        assertEquals("Nagsham: no travel dialog at Specter Palace",
+            Teleport.hopOf(Teleport.ARRIVED + "Specter Palace" + Teleport.HOPPED + "Nagsham: no travel dialog at Specter Palace)"))
+    }
 }
