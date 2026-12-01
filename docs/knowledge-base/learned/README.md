@@ -26,6 +26,7 @@ and what the user told it. Facts taken from outside sources (the wiki, Altema) a
 | [dungeons/dogma-tower.md](dungeons/dogma-tower.md) | Dogma Tower |
 | [dungeons/moonlight-forest.md](dungeons/moonlight-forest.md) | Moonlight Forest |
 | [dungeons/sea-of-ice.md](dungeons/sea-of-ice.md) | Sea of Ice |
+| [dungeons/toto-theater-world.md](dungeons/toto-theater-world.md) | Toto Theater World (Secret Factory run, the Lab, Souvenir Sams, the exit) |
 | [dungeons/underworld.md](dungeons/underworld.md) | Underworld (Demon's Den, Dimensional Cathedral, Mark of God's Tomb, Ark of the Underworld) |
 | [world-map.md](world-map.md) | The World Map: era tabs (greyed out by continent), Expand, panning, islands; behind the basic macro teleport |
 | [phantom-crystal.md](phantom-crystal.md) | The Phantom Crystal Dimension (White Key) |

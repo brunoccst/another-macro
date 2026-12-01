@@ -43,5 +43,5 @@ unknown:
     then:
       - stop: the game is not in front
   - run: back-to-field
-  - if: result != 'on the field' and result != 'the game is not in front'
-    then: [{stop: "could not reach the field to close the game ({result})"}]
+  - if: "result != 'on the field' and result != 'failed: the game is not in front'"
+    then: [{stop: "failed: could not reach the field to close the game ({result})"}]

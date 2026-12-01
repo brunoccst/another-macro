@@ -1,0 +1,80 @@
+# Toto Theater World: what the project saw on the phone
+
+Wiki facts: [knowledge base](../../external/dungeons/toto-theater-world.md). Everything here was
+seen on the phone on 2026-12-01 (run 1, Very Hard, Red Key, party 10, Secret Factory, hand-driven)
+unless it says "not seen yet". Nothing here is a route yet.
+
+## How it is entered
+
+- Era tab Future → label "Toto Theater World" → Very Hard → Red Key (Move). The macro cannot read
+  anything before paying the key: the medal count and the shop only show inside.
+- Central Theater (start map): a guide "!" (How to Play / Mission Book / Toto Medal / Cancel), the
+  portal "!" ("Which movie world": Magical Forest / Secret Factory / Cancel, then "Upon entering
+  you will not be able to return" Yes/No) and the Souvenir Shop "!" right of the portal. At the
+  start the shop sold only the Souvenir Pass (10 medals), so every other item was already bought.
+  The user held 14 Toto Medals before run 1.
+- Item bar on top: 7 passive items plus the mission book (rightmost). Tapping an item shows its text
+  and an OK; the mission book shows "[Mission] ... (Total: n/m)" and an OK.
+
+## Safe zone: Toto's Research Lab (Factory)
+
+- Arrival text "Welcome to Toto's Secret Factory", "Here's your mission!", "Obtained Mission Book".
+  The party shows as the leader plus the cat only here.
+- Three streets: the top street (the Toto statue), the middle street (the exit door at its far west,
+  the glass-orb mission swap pedestal just east of it, then four Souvenir Sam machines), and a lower
+  street (the cafe door). A door symbol left of the statue leads into a hall with the scientist
+  guide, a big robot and the medal vendor machine; its way back is the door symbol at the hall's
+  lower left. A stair arrow at the statue's x leads from the top street down to the middle street.
+- The statue ("!" bubble) opens "Select a destination": Secret Factory Northwest, Southwest,
+  Southeast (the 4th corner is "Current Location" wherever the party stands), Toto's Research Lab,
+  Cancel. All four corners were usable on the user's account at once. Choosing the Lab fades
+  straight to the statue street of the Lab. The statue is also the way back after the mission.
+- Souvenir Sams: four pink dog machines, each with a hat (red, black, purple, black in run 1). Stand
+  in front so the leader is under the machine, then a "!" bubble shows; tap it and the item shows at
+  once. Run 1 gave: red hat Toto Medal x2, black Murmur Script x3, purple High Class Scroll x3,
+  black Prayer Script x2. No prompt appeared although a Souvenir Pass from a chest was held, so it is
+  unclear whether the pass was used. After a Sam's item the next tap dismisses the toast; a toast
+  that stays blocks walking until it is tapped.
+- Exit: the "!" over the glowing door at the middle street's far west → toast "You can return to the
+  Spacetime Rift through here." (tap it) → "Leave the dungeon?" No / Yes (Yes). Then: Voice Guide
+  "Mission cleared. Nice work!" → "Obtained Toto Medal x5." → "Back for more, eh?" → black
+  "Connecting" → "Congratulations" (counters and 3 halved Badges x1) → "A Gate Has Appeared:
+  Obtained White Key." (a White Key dropped; one run is not enough to give a rate) → the Spacetime
+  Rift town. About 6 taps from the exit door's question.
+
+## Exploration map: Secret Factory
+
+- A grid of 12 street rows (area-map y about 66 + 29.75 × row), joined by short stair links. The area
+  map shifts a few tens of pixels between visits, so read marker and icons relative to each other.
+  The extracted row runs and link x's of the first picture are in the project notes, not here: icons
+  cover parts of the streets and links, so that graph is incomplete.
+- Stairs are ground arrows (down arrow at the bottom of the screen, up arrow in the background). Stand
+  on the arrow (0 to 100 px past the leader) and flick: drag x 0.5 from y 0.42 to 0.74 for down and
+  from 0.74 to 0.42 for up, 150 ms. The `walk` tool's up/down talks to NPCs instead.
+- A new row's arrows only show within about one screen. Walking is slower than it looks on the map:
+  count in seconds from a known arrow, not in map pixels.
+- Area-map icons (as seen): bag with "!" = chest or Mimic (tap its "!" bubble: a chest gives an item
+  banner, a Mimic starts a battle); plain "!" circle = an NPC or event; spiky "!" = an enemy robot;
+  triangle = a moving actor; blue spiky arrow = medal spot; gear = warp statue; hand = hologram; the
+  "!" robots walk the streets and come at the party; poison mist stands on a street behind the
+  party's street (not on the walked one in this run).
+- Medal spot (3 shown): the sparkle shows in the scene near the street end; tap the sparkle ("Obtained
+  Toto Medal x2" at the first spot, x1 at the second). The mission book counts at once. One blue star
+  vanished on arrival without any sparkle (row 6 east end): not collectable, reason unknown.
+- Robots: walk into them or let them come; the battle screen appears a few seconds later. The `battle`
+  macro won each fight in one turn (about 7 s). Mimic (Level 80): won in one turn, 7 s.
+- Chests seen: one at the west end of row 6 (Souvenir Pass x1), one at the east end of row 5 (a Mimic).
+- Real gaps: some streets end at a platform edge or crates with another piece of the same row beyond;
+  such pieces connect only through stairs elsewhere (row 5 has a west piece and an east piece, joined
+  through rows 4 and 6).
+- Mission 2 of 2 ended with the Voice Guide "Mission accomplished! The exit to Toto's Research Lab has
+  been unlocked." The item bar and minimap hide for a few seconds after it.
+- Menu on the field: Party / Food / Quit / Other. Quit leaves the dungeon (never used by the macro).
+- A walk-back worked by this order: row 5 west piece, down arrow, row 6 east, up arrow, row 5 east
+  piece west end, up arrow, row 4, up arrow about 3 s from it, row 3, up arrow, row 2, statue.
+
+## Not seen yet
+
+- The Forest as a whole, Horror fights, hologram, "open chests" and "defeat Mimics" missions, the
+  mission swap machine, buying anything with medals, the Pro Toto Watch, hidden one-time items.
+- Whether the Sams need the Souvenir Pass; whether the other missions' exits behave the same.

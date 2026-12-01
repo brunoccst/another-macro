@@ -58,7 +58,7 @@ object AnotherEdenPlugin : GamePlugin {
                     val prefix = step["fight"]?.toString()?.takeIf { it != "true" } ?: "skill_"
                     val outcome = Battle.fight(ctx) { Battle.Setup.from(ctx.params, prefix) }
                     macro.vars["outcome"] = outcome.name.lowercase()
-                    if (outcome == Battle.Outcome.LOST) ctx.stop("party was defeated")
+                    if (outcome == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED)
                 }
                 "another_dungeon" -> ctx.stop(AnotherDungeon.run(ctx, step["another_dungeon"].toString()))
                 "phantom_crystal" -> ctx.stop(PhantomCrystal.run(ctx))

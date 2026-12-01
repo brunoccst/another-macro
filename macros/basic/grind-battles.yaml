@@ -57,8 +57,8 @@ handlers:
   # any battle screen: the basic macro battle fights it to the end
   battle_command: &fight
     - run: battle
-    - if: result == 'party was defeated'
-      then: [{stop: party was defeated}]
+    - if: "result == 'failed: party was defeated'"
+      then: [{stop: "failed: party was defeated"}]
     - if: result == 'won'
       then:
         - set: {walked: false, still: 0, quiet: 0}
@@ -85,4 +85,4 @@ handlers:
     - wait: 5
 
   defeat:
-    - stop: party was defeated
+    - stop: "failed: party was defeated"

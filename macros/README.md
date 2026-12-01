@@ -12,7 +12,7 @@ One folder per group, the same as the app's tabs (a macro's `group:` must match 
 |---|---|---|
 | `basic/` | Basic | building blocks other macros run: `watch-ad`, `battle`, `grind-battles`, `open-menu`, `open-menu-page`, `back-to-field`, `pick-party`, `teleport` |
 | `daily/` | Daily | `daily-routine`, `daily-ads`, `shop-ad`, `cat-scratchbook`, `inbox` |
-| `dungeon/` | Another Dungeon | `dogma-tower`, `burning-beast-kings-castle`, `sea-of-ice`, `moonlight-forest`, `underworld` (Demon's Den), `phantom-crystal` |
+| `dungeon/` | Another Dungeon | `dogma-tower`, `burning-beast-kings-castle`, `sea-of-ice`, `moonlight-forest`, `toto-theater-world`, `underworld` (Demon's Den), `phantom-crystal` |
 | `game/` | Game | `start-game`, `stop-game` |
 
 ## Basic macros: reuse them, don't copy them
@@ -37,7 +37,7 @@ A macro runs another one with `run:` and goes on when it ends:
 | Basic macro | What it does | Used by |
 |---|---|---|
 | `watch-ad` | waits out the commercial that just started, presses Back to close it (again if needed), taps the reward dialog's OK (or the premium thank-you's Close) | `start-game`, `daily-ads`, `shop-ad` |
-| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed); ends with `won` / `none` / `party was defeated` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
+| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed); ends with `won` / `none` / `failed: party was defeated` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
 | `grind-battles` | walks back and forth and runs `battle` for every encounter, until `battles` are won | for clearing a map |
 | `open-menu` | from the field, opens the game's menu | `open-menu-page`, `pick-party` |
 | `open-menu-page` | opens one page of the menu (`page`: `ads` = the commercials chest, `shop`, `inbox`) from wherever the game is: runs `start-game` if the game isn't open, `open-menu` on the field, then taps the page's button; ends with `<page> open` (or `no commercials left today` for `ads`) | `daily-ads`, `shop-ad`, `inbox` |
@@ -52,7 +52,7 @@ options among its own, as `<macro>.<option>` (`battle.skill_1`), without declari
 dungeon macro has its own battle skills, set in its own options under "Battle options". Unset,
 they are the basic macro's own setting, and that starts as "Global": the Global parameters'
 skill (System → Settings, game.yaml `globals:`). The dungeons' `party` follows the Global
-parameters' party the same way (`global: party`) when set to "Global". Options the caller always passes in `params:`, or has
+parameters' party the same way (`global: party`) when set to "Global"; all dungeons start on Global. System → Settings → Global parameters has "Reset all to Global" per setting and "Reset every macro to Global", to put every macro's own value back on the global. Options the caller always passes in `params:`, or has
 itself under the same name, are left out. Details: [writing macros](../../../../macro-forge/blob/main/docs/writing-macros.md#inner-macros-options-come-along-by-themselves).
 So a basic macro runs with its own options as the user set them, then the caller's settings for
 it, then the caller's `params:`.

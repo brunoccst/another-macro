@@ -108,7 +108,7 @@ unknown:
   - if: not game_in_front()
     then:
       - if: done or game_starts > 0
-        then: [{stop: "the game is not in front"}]
+        then: [{stop: "failed: the game is not in front"}]
       - set: {game_starts: game_starts + 1}
       - run: {macro: open-menu-page, params: {page: "'inbox'"}}
       - if: result != 'inbox open'
