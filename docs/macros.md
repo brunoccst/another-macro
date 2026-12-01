@@ -20,6 +20,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [dogma-tower](../macros/dungeon/dogma-tower.yaml) | Dogma Tower runs. |
 | Another Dungeon | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) | Burning Beast King's Castle runs. |
 | Another Dungeon | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) | Sea of Ice runs (Very Hard). |
+| Another Dungeon | [toto-theater-world](../macros/dungeon/toto-theater-world.yaml) | Toto Theater World runs (Very Hard, 1 red key): the Secret Factory's medal missions, the Souvenir Sams, the exit. Other missions and the Forest are not built yet. |
 | Another Dungeon | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) | Moonlight Forest runs. |
 | Another Dungeon | [underworld](../macros/dungeon/underworld.yaml) | Underworld runs (2 green keys a run). |
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
@@ -226,4 +227,4 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `temporal_surveillance_ship_kairos_holy_meadow` | Temporal Surveillance Ship Kairos - Holy Meadow | kairos | todo |
 | `temporal_surveillance_ship_kairos_institute_of_despair` | Temporal Surveillance Ship Kairos - Institute of Despair | kairos | todo |
 | `temporal_surveillance_ship_kairos_ruins_of_glory` | Temporal Surveillance Ship Kairos - Ruins of Glory | kairos | todo |
-| `toto_theater_world` | Toto Theater World | standard | todo |
+| `toto_theater_world` | Toto Theater World | standard | [toto-theater-world](../macros/dungeon/toto-theater-world.yaml) |

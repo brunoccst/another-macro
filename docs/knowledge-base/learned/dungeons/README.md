@@ -15,6 +15,7 @@ in [the knowledge base](../../README.md) instead
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
+| Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | [knowledge base](../../external/dungeons/toto-theater-world.md) |
 | Underworld | [underworld.md](underworld.md) | not shared yet |
 
 ## Every dungeon (seen on the phone)

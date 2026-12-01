@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
 KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas"}
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
-            "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "walk_scale", "portal"}
+            "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "walk_scale", "portal",
+            "sparkle_icon", "exit_steps", "mission_sparkles"}
 
 
 def specs():
@@ -58,7 +59,9 @@ def test_dungeon_block_keys(name):
         for m in data["maps"]:
             assert set(m) <= MAP_KEYS, (did, set(m) - MAP_KEYS)
             assert m["names"], did
-        assert sum(1 for m in data["maps"] if m.get("boss")) == 1, f"{did}: one boss map"
+        # (a dungeon without a boss, like Toto Theater World, has no boss map and an empty boss name)
+        bosses = sum(1 for m in data["maps"] if m.get("boss"))
+        assert bosses == 1 if data.get("boss") else bosses <= 1, f"{did}: one boss map when the dungeon names a boss"
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps"}, (name, a)
 
@@ -67,10 +70,10 @@ def test_known_dungeons_load_as_before():
     """The routes each macro runs (spot checks of the data moved out of the old shared file)."""
     loaded = {did: d for f in dr.dungeon_files() for did, d in dr.dungeons(f)}
     assert set(loaded) == {"dogma-tower", "burning-beast-kings-castle", "sea-of-ice", "moonlight-forest", "underworld",
-                           "underworld/cathedral", "underworld/tomb", "underworld/ark"}
+                           "underworld/cathedral", "underworld/tomb", "underworld/ark", "toto-theater-world"}
     assert {did: len(d["maps"]) for did, d in loaded.items()} == {
         "dogma-tower": 4, "burning-beast-kings-castle": 5, "sea-of-ice": 4, "moonlight-forest": 4,
-        "underworld": 4, "underworld/cathedral": 6, "underworld/tomb": 4, "underworld/ark": 4}
+        "underworld": 4, "underworld/cathedral": 6, "underworld/tomb": 4, "underworld/ark": 4, "toto-theater-world": 4}
     assert loaded["dogma-tower"]["requires"] == ["Poporo"]
     assert loaded["burning-beast-kings-castle"]["requires"] == ["Deirdre"]
     assert loaded["dogma-tower"]["maps"][0]["path"][0] == ["chest 2", "L 5250", "U", "L 1320", "U", "R 1970"]
