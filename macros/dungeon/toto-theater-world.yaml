@@ -49,6 +49,7 @@ unknown:
         else: [{tap: [0.5, 0.93]}, {wait: 1.5}]
 
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt).
+# The maps' titles on the phone read "Toto Dreamland - <map>" (the dungeon's list name differs), so each map names the whole title too.
 # The fields: docs/dungeon-data.md. Mapping notes: docs/knowledge-base/learned/dungeons/toto-theater-world.md
 # Only the Secret Factory is mapped; the Magical Forest and the other mission kinds are not built yet.
 dungeon:
@@ -57,16 +58,16 @@ dungeon:
   area_map_scrolls: true
   maps:
     # the start map: the portal's "!", the Secret Factory, its question (Yes)
-    - names: [Central Theater]
+    - names: ["Toto Dreamland - Central Theater", Central Theater]
       enemies: false
       steps: [wait 2, bubble, text Secret Factory, wait 1, yes]
     # the safe zone: the mission book is read (medal search only), then the warp statue's menu to the Factory's
     # north-west corner
-    - names: ["Toto's Research Lab"]
+    - names: ["Toto Dreamland - Toto's Research Lab", "Toto's Research Lab"]
       enemies: false
       steps: [wait 3, ok, ok, ok, ok, mission, bubble, text Northwest, wait 3]
     # the Factory: the medal spots (blue star icons), then back to the corner statue and its menu: the Lab
-    - names: [Secret Factory]
+    - names: ["Toto Dreamland - Secret Factory", Secret Factory]
       enemies: false
       sparkle_icons: true
       sparkle_icon: area_map_medal.png
@@ -76,6 +77,6 @@ dungeon:
       exit: [0.341, 0.272]
       exit_steps: [bubble, text Research Lab, wait 3]
     # the safe zone again: the four Souvenir Sams, the exit door at the far west, Leave the dungeon: Yes
-    - names: ["Toto's Research Lab"]
+    - names: ["Toto Dreamland - Toto's Research Lab", "Toto's Research Lab"]
       enemies: false
       steps: [wait 2, d, wait 2, l 800, bubble, ok, l 500, bubble, ok, l 500, bubble, ok, l 500, bubble, ok, l 6000, bubble, text Spacetime Rift, yes]
