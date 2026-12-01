@@ -2285,6 +2285,21 @@ object AnotherDungeon {
                     r.expect = r.map + 1; r.moved = true
                     return
                 }
+                // "ask": tap the "!" nearby and leave what it opens (a menu, a question) on screen for the
+                // next steps ("bubble" would tap it away); up to 8 s for the "!" to show
+                "ASK" -> {
+                    var tapped = false
+                    val until = System.currentTimeMillis() + 8000
+                    while (System.currentTimeMillis() < until) {
+                        ctx.refresh()
+                        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                        if (b != null) { ctx.tap(b); tapped = true; break }
+                        ctx.wait(0.4)
+                    }
+                    if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here") }
+                    ctx.wait(1.5)
+                    MacroLog.i("ask: ${seen(ctx).take(160)}")
+                }
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
                 "TEXT" -> {
                     val want = parts.drop(1).joinToString(" ")
