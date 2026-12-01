@@ -23,7 +23,8 @@ params:
   sparkles: {default: true, type: bool, help: "pick up the Toto Medal spots of the Secret Factory (blue sparkles); off = no medals, and the mission is not done"}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
   # battle by the app (not declared here; they start as the battle macro's own skills)
-  # the engine reads the boss options even for a dungeon with no boss: declared, not used
+  # the engine reads these options for every dungeon: declared, not used here
+  cat_ticket: {default: false, type: bool, help: "not used: this dungeon has no Cat Express Ticket skip (the engine reads the option)"}
   boss_setup: {default: false, help: "not used: this dungeon has no boss (the engine reads the option)"}
 screens: [field, battle_command, battle, battle_result]
 unknown_timeout_s: 120
