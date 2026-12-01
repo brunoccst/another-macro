@@ -210,6 +210,12 @@ object Route {
      */
     @Volatile var loose = false
 
+    /**
+     * Called when a hold stopped with no battle (something on the street may block it, e.g. weeds to cut):
+     * true if it cleared the way, and the walk goes on.
+     */
+    @Volatile var stallHook: (() -> Boolean)? = null
+
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
     @Volatile var disturbed = false
     /** The last hold ran its full time, but a battle was there right after it (not seen during it). */
@@ -300,7 +306,8 @@ object Route {
                 val seen = seen(ctx, l, listOf(p), "the view barely moved") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                 if (seen != null && abs(seen.x - p.x) < 0.006 && abs(seen.y - p.y) < AreaNav.ROW_TOL) {
-                    // it didn't: wait, press a little higher, hold again
+                    // it didn't: something may block the street (weeds), else wait, press a little higher, hold again
+                    if (stallHook?.invoke() == true) return@repeat
                     noEffect++
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs walked nothing (view change ${"%.1f".format(moved)}, map x ${"%.3f".format(seen.x)}): again from (0.5, 0.55)")
                     press = Point(0.5, 0.55)
@@ -369,7 +376,20 @@ object Route {
                 }
                 val waitAt = System.currentTimeMillis()
                 val came = fight() || (stoppedEarly && awaitBattle(ctx, 6.0) && fight())
-                if (stoppedEarly && !came) MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view last moved at ${lastField}ms; no battle came (waited ${System.currentTimeMillis() - waitAt}ms)")
+                if (stoppedEarly && !came) {
+                    MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view last moved at ${lastField}ms; no battle came (waited ${System.currentTimeMillis() - waitAt}ms)")
+                    if (stallHook?.invoke() == true) {
+                        // the way is clear: hold the rest from where the view stopped
+                        val w = (lastField - t.lagMs - lateStart).coerceIn(0L, holdMs)
+                        val dw = t.distance(w.toDouble())
+                        p = walked(l, pBefore, right, dw)
+                        left = leftBefore - dw
+                        disturbed = true
+                        if (left < t.minWalk) return p
+                        holdMs = t.holdMs(left).toLong()
+                        return@repeat
+                    }
+                }
                 if (came) {
                     MacroLog.i("hold trace (ms:brightness/change):$trace")
                     if (stoppedEarly) {
@@ -414,6 +434,7 @@ object Route {
                 val look = { seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } } }
                 var seen = look()
+                val cleared = stallHook?.invoke() == true
                 // no party marker: a battle that is starting hides it. Fight it first, then read again
                 if (seen == null && fight()) {
                     MacroLog.i("walk ${if (right) "right" else "left"} stood still: no party marker, a battle was starting; fought it, reading the map again")
@@ -424,7 +445,7 @@ object Route {
                 if (seen == null) return p
                 val s = segOf(l, seen)!!
                 p = Point(seen.x.coerceIn(s.x1, s.x2), s.y)
-                val atEnd = if (right) p.x >= s.x2 - t.minWalk else p.x <= s.x1 + t.minWalk
+                val atEnd = !cleared && (if (right) p.x >= s.x2 - t.minWalk else p.x <= s.x1 + t.minWalk)
                 if (atEnd) { readAtEnd = true; return p }
                 // not at the street's end: the camera stopped, the party didn't; hold the rest, watching for a battle
                 // like any other hold (a battle in this part is fought, and the spot after it is read, never assumed)
