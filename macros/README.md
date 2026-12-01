@@ -52,7 +52,7 @@ options among its own, as `<macro>.<option>` (`battle.skill_1`), without declari
 dungeon macro has its own battle skills, set in its own options under "Battle options". Unset,
 they are the basic macro's own setting, and that starts as "Global": the Global parameters'
 skill (System → Settings, game.yaml `globals:`). The dungeons' `party` follows the Global
-parameters' party the same way (`global: party`) when set to "Global". Options the caller always passes in `params:`, or has
+parameters' party the same way (`global: party`) when set to "Global"; all dungeons start on Global. System → Settings → Global parameters has "Reset all to Global" per setting and "Reset every macro to Global", to put every macro's own value back on the global. Options the caller always passes in `params:`, or has
 itself under the same name, are left out. Details: [writing macros](../../../../macro-forge/blob/main/docs/writing-macros.md#inner-macros-options-come-along-by-themselves).
 So a basic macro runs with its own options as the user set them, then the caller's settings for
 it, then the caller's `params:`.
