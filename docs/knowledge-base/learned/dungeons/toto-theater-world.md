@@ -74,6 +74,14 @@ unless it says "not seen yet". Nothing here is a route yet.
 - A walk-back worked by this order: row 5 west piece, down arrow, row 6 east, up arrow, row 5 east
   piece west end, up arrow, row 4, up arrow about 3 s from it, row 3, up arrow, row 2, statue.
 
+- Weeds block streets in the Secret Factory (seen 12-01, the middle of rows 2 to 4 around x 0.45): the
+  party stops in front, a "!" shows above a patch of glowing blue weeds, and tapping it asks "Use T.
+  Toto's Sabre to cut the weeds?" (No / Yes). Yes clears them for the rest of the run, at no cost. The
+  area map shows nothing there, so a stalled walk at a spot with no visible gap means weeds. A chest at
+  a street's end also showed a "!" on the same spot (Gold Lump x4 seen in the row 4 pocket).
+- Wiki Factory legend: cats, wood, hologram, poisonous mist and strong poisonous mist marks; no gate or
+  switch is listed (external page).
+
 ## Not seen yet
 
 - The Forest as a whole, Horror fights, hologram, "open chests" and "defeat Mimics" missions, the

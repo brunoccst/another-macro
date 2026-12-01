@@ -116,7 +116,7 @@ object HowItWorks {
                     }
                 }
                 else -> {
-                    if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up" +
+                    if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up (a walk that stops at a \"!\" with weeds in the way cuts them: Yes)" +
                         (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
                         (if (on(o["sparkles"], true)) "" else " (left out)"), skipped = !on(o["sparkles"], true), note = opt(listOf("sparkles")))
                     if (m.chests.isNotEmpty()) sub += Step("Walk to its ${m.chests.size} chest(s), nearest first, and open each one (a chest not found gets one more try before the exit)")

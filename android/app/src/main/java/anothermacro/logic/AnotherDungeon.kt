@@ -368,7 +368,8 @@ object AnotherDungeon {
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore }
                 Route.cameraLags = spec.cameraLags
-                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false }
+                Route.stallHook = { cutWeeds(r) }
+                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false; Route.stallHook = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
                     OutOfKeys.mark(key)
@@ -1817,6 +1818,28 @@ object AnotherDungeon {
             Thread.sleep(200)
         }
         MacroLog.i("no \"!\" in ${seconds}s ($frames frames, best bubble score ${"%.2f".format(best)})")
+        return false
+    }
+
+    /**
+     * A walk stopped with no battle: a "!" in front may be weeds to cut ("Use ... to cut the weeds?" Yes).
+     * True if the weeds were cut (the way is clear). Any other "!" is opened like openBubble does.
+     */
+    private fun cutWeeds(r: Run): Boolean {
+        val ctx = r.ctx
+        ctx.refresh()
+        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: return false
+        ctx.tap(b); ctx.wait(1.2)
+        val text = ctx.readText().joinToString(" ") { it.text }
+        if ("weed" in Ocr.norm(text)) {
+            val yes = tapText(r, "Yes", exact = true, tries = 3)
+            MacroLog.i("weeds in the way: ${text.take(80)} -> ${if (yes != null) "cut" else "no Yes button found"}")
+            if (yes == null) return false
+            ctx.wait(2.5)
+            return true
+        }
+        MacroLog.i("a \"!\" where the walk stopped: ${text.take(80)}")
+        if ("obtained" in Ocr.norm(text)) { ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6) }
         return false
     }
 
