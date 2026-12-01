@@ -1,0 +1,78 @@
+# One run of the Toto Theater World Another Dungeon (Future era, Very Hard only, 1 red key), medal missions
+# first: Central Theater's portal to the Secret Factory, the Lab's mission book, the Factory's medal spots
+# (read off the area map as blue stars, picked up by the walk to each), back by the warp statue to the Lab,
+# the four Souvenir Sams and the exit. Any other mission than "Find Toto Medals" stops the run and says so.
+# Never buys keys and never spends premium currency: a purchase offer stops it. Stops when the run ends,
+# and says so when a White Key opened the Phantom Crystal Dimension. Start it anywhere on the field: away
+# from the Another Dungeon door it travels to the Spacetime Rift (go_to_door) and walks to the door.
+# Notes: docs/knowledge-base/learned/dungeons/toto-theater-world.md. Not yet seen on the phone as a macro run.
+name: toto-theater-world
+group: dungeon
+icon: chest
+description: "Another Dungeon: Toto Theater World (Very Hard, 1 red key). Secret Factory medal missions, the Souvenir Sams, the exit."
+templates: [another_dungeon, daily_ads]
+params:
+  red_key: {default: true, type: bool, help: "use red keys: Toto Theater World is Very Hard only (off = only pick the party)"}
+  # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops
+  runs: {default: 1, type: number, help: "runs in a row, any number; switch All keys on (beside it) to run until the keys run out"}
+  all_keys: {default: false, type: bool, beside: runs, help: "run until the switched-on keys run out (runs above not used)"}
+  white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "when a White Key drops: phantom = run the Phantom Crystal Dimension, then back to the runs; stop = stop for you; keep_going = ignore it"}
+  go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dungeon)"}
+  party: {default: 10, global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
+  # what to collect on the way
+  sparkles: {default: true, type: bool, help: "pick up the Toto Medal spots of the Secret Factory (blue sparkles); off = no medals, and the mission is not done"}
+  # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
+  # battle by the app (not declared here; they start as the battle macro's own skills)
+screens: [field, battle_command, battle, battle_result]
+unknown_timeout_s: 120
+
+# the whole run is one action (AnotherDungeon.kt); it starts from the field or inside the dungeon
+handlers:
+  field: [{another_dungeon: toto-theater-world}]
+  battle_command: [{another_dungeon: toto-theater-world}]
+  battle: [{another_dungeon: toto-theater-world}]
+  battle_result: [{another_dungeon: toto-theater-world}]
+
+# nothing recognised for a few seconds (a question, the area map left open):
+# the run itself looks at the screen's text; the area map closes with a tap at the bottom
+setup: [{set: {unknown_ticks: 0}}]
+unknown:
+  - set: {unknown_ticks: unknown_ticks + 1}
+  - if: unknown_ticks >= 8
+    then:
+      - set: {unknown_ticks: 0}
+      - if: text_has('Leave the dungeon') or text_has('Which movie world')
+        then: [{another_dungeon: toto-theater-world}]
+        else: [{tap: [0.5, 0.93]}, {wait: 1.5}]
+
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt).
+# The fields: docs/dungeon-data.md. Mapping notes: docs/knowledge-base/learned/dungeons/toto-theater-world.md
+# Only the Secret Factory is mapped; the Magical Forest and the other mission kinds are not built yet.
+dungeon:
+  name: Toto Theater World
+  era: Future
+  area_map_scrolls: true
+  maps:
+    # the start map: the portal's "!", the Secret Factory, its question (Yes)
+    - names: [Central Theater]
+      enemies: false
+      steps: [wait 2, bubble, text Secret Factory, wait 1, yes]
+    # the safe zone: the mission book is read (medal search only), then the warp statue's menu to the Factory's
+    # north-west corner
+    - names: ["Toto's Research Lab"]
+      enemies: false
+      steps: [wait 3, ok, ok, ok, ok, mission, bubble, text Northwest, wait 3]
+    # the Factory: the medal spots (blue star icons), then back to the corner statue and its menu: the Lab
+    - names: [Secret Factory]
+      enemies: false
+      sparkle_icons: true
+      sparkle_icon: area_map_medal.png
+      mission_sparkles: true
+      segs: [[0.143, 0.356, 0.491], [0.208, 0.361, 0.490], [0.208, 0.581, 0.630], [0.272, 0.341, 0.639], [0.337, 0.336, 0.654], [0.401, 0.345, 0.651], [0.466, 0.353, 0.445], [0.466, 0.471, 0.617], [0.466, 0.634, 0.651], [0.530, 0.344, 0.654], [0.595, 0.345, 0.654], [0.659, 0.355, 0.663], [0.724, 0.360, 0.659], [0.789, 0.524, 0.646], [0.853, 0.564, 0.628]]
+      links: [[0.381, 0.143, 0.208], [0.471, 0.143, 0.208], [0.430, 0.208, 0.272], [0.626, 0.208, 0.272], [0.364, 0.272, 0.337], [0.520, 0.272, 0.337], [0.610, 0.272, 0.337], [0.414, 0.337, 0.401], [0.479, 0.337, 0.401], [0.561, 0.337, 0.401], [0.643, 0.337, 0.401], [0.610, 0.401, 0.466], [0.396, 0.466, 0.530], [0.438, 0.466, 0.530], [0.479, 0.466, 0.530], [0.527, 0.466, 0.530], [0.569, 0.466, 0.530], [0.643, 0.466, 0.530], [0.356, 0.530, 0.595], [0.413, 0.595, 0.659], [0.479, 0.595, 0.659], [0.561, 0.595, 0.659], [0.643, 0.595, 0.659], [0.381, 0.659, 0.724], [0.454, 0.659, 0.724], [0.602, 0.659, 0.724], [0.536, 0.724, 0.789], [0.643, 0.724, 0.789], [0.594, 0.789, 0.853]]
+      exit: [0.341, 0.272]
+      exit_steps: [bubble, text Research Lab, wait 3]
+    # the safe zone again: the four Souvenir Sams, the exit door at the far west, Leave the dungeon: Yes
+    - names: ["Toto's Research Lab"]
+      enemies: false
+      steps: [wait 2, d, wait 2, l 800, bubble, ok, l 500, bubble, ok, l 500, bubble, ok, l 500, bubble, ok, l 6000, bubble, text Spacetime Rift, yes]

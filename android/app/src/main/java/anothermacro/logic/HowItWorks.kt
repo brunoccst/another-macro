@@ -117,10 +117,12 @@ object HowItWorks {
                 }
                 else -> {
                     if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up" +
+                        (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
                         (if (on(o["sparkles"], true)) "" else " (left out)"), skipped = !on(o["sparkles"], true), note = opt(listOf("sparkles")))
                     if (m.chests.isNotEmpty()) sub += Step("Walk to its ${m.chests.size} chest(s), nearest first, and open each one (a chest not found gets one more try before the exit)")
                     if (m.exit != null) enemiesLeft?.let { sub += it }
                     if (m.exit != null) sub += Step(if (m.exitWalk) "Walk off the edge of the map to the next one" else "Walk to the exit and take it")
+                    m.exitSteps?.forEach { sub += fixedStep(it, spec) }
                 }
             }
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
@@ -164,6 +166,11 @@ object HowItWorks {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"
             "CHEST" -> "Walk ${dir()} until the chest's \"!\" shows and open it"
+            "TEXT" -> "Tap the text \"${p.drop(1).joinToString(" ")}\" on the screen"
+            "OK" -> "Tap away a toast or a message box"
+            "WAIT" -> "Wait ${p.getOrNull(1) ?: "1"} s"
+            "MISSION" -> "Read the mission book; a mission other than the medal search stops the run"
+            "YES" -> "Answer the question with Yes"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"

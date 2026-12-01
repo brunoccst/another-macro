@@ -55,7 +55,13 @@ object AnotherDungeon {
                        /** This area map's zoom against walk.yaml's: the same hold walks this many times the table's distance on it. */
                        val walkScale: Double = 1.0,
                        /** A side trip that shows only some runs: a door icon on the area map near [Portal.sign] (read with the sparkles). */
-                       val portal: Portal? = null) {
+                       val portal: Portal? = null,
+                       /** The area-map icon template (a file name in templates/another_dungeon/) the sparkles are read off, instead of the bag; drawn on the street itself. */
+                       val sparkleIcon: String? = null,
+                       /** Fixed steps run once the party stands at [exit] (after the walk there), instead of looking for the exit's ground arrow. */
+                       val exitSteps: List<String>? = null,
+                       /** The sparkles are medal spots of a mission: after each one the mission is checked, and the rest are left out once it is done. */
+                       val missionSparkles: Boolean = false) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -171,6 +177,9 @@ object AnotherDungeon {
                     val at = nums(p["at"]) ?: return@let null
                     Portal(Point(sign[0], sign[1]), Point(at[0], at[1]), p["what"]?.toString() ?: "portal")
                 },
+                sparkleIcon = m["sparkle_icon"]?.toString(),
+                exitSteps = (m["exit_steps"] as? List<*>)?.map { it.toString() },
+                missionSparkles = m["mission_sparkles"] == true,
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -1133,13 +1142,15 @@ object AnotherDungeon {
         var doors: List<Point> = emptyList()
         val view = AreaNav.look(ctx) { f ->
             if (ms.portal != null) doors = AreaNav.findIcons(ctx, f, DOOR_ICON)
-            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, BAG_ICON) else emptyList()
+            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.88 else 0.75) else emptyList()
         }
+        // a bag icon is drawn above its street; a custom icon sits on the street itself
+        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
         val portal = ms.portal?.takeIf { p -> doors.any { abs(it.x - p.sign.x) < 0.03 && abs(it.y - p.sign.y) < 0.04 } }
         if (ms.portal != null) MacroLog.i("${ms.portal.what} portal: ${if (portal != null) "open (its door icon is on the area map)" else "not open"}" +
             " (door icons: ${doors.joinToString { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }})")
         val bags = view.targets.mapNotNull { p ->
-            val y = p.y + BAG_ABOVE
+            val y = p.y + above
             val seg = l.segs.filter { abs(it.y - y) < 0.05 && p.x >= it.x1 - 0.02 && p.x <= it.x2 + 0.02 }.minByOrNull { abs(it.y - y) }
             seg?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
         }
@@ -1170,6 +1181,49 @@ object AnotherDungeon {
         if (leg != null) walkLeg(r, ms, leg, at) else searchWalk(r, ms.layout!!, at, "sparkle (party not seen on the map)")
         fight(r)
         pickSparkle(r, ms, at)
+        if (ms.missionSparkles) missionCheck(r)
+    }
+
+    /**
+     * After a medal spot: the voice guide's "Mission accomplished" shows for a few seconds. Seen: the
+     * rest of the spots are left out (the exit is unlocked), the run goes to the exit.
+     */
+    private fun missionCheck(r: Run) {
+        val ctx = r.ctx
+        val until = System.currentTimeMillis() + 4000
+        while (System.currentTimeMillis() < until) {
+            val all = ctx.readText().joinToString(" ") { Ocr.norm(it.text) }
+            if ("accomplished" in all || "has been unlocked" in all) {
+                MacroLog.i("mission accomplished: the rest of the medal spots are left out")
+                r.live = mutableListOf()
+                // tap the voice guide's box away
+                ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                return
+            }
+            ctx.wait(0.4)
+        }
+    }
+
+    /**
+     * The mission book, the rightmost item of the bar at the top: its text says the mission. Only
+     * the medal search is built; any other mission stops the run and names it.
+     */
+    private fun missionRead(r: Run) {
+        val ctx = r.ctx
+        val bookAt = Point(0.684, 0.082)
+        var text = ""
+        for (attempt in 0 until 3) {
+            ctx.tap(bookAt); ctx.wait(1.2)
+            text = ctx.readText().joinToString(" ") { it.text }
+            if ("mission" in Ocr.norm(text)) break
+            ctx.wait(1.0)
+        }
+        MacroLog.i("mission book: ${text.take(160)}")
+        ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
+        if (!Ocr.norm(text).contains("medal")) {
+            ctx.stop("${r.spec.name}: the mission is not the medal search ('${text.take(120)}'): only that kind is built so far. " +
+                "Do it by hand (the exit unlocks when it is done); the key is spent")
+        }
     }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
@@ -1888,6 +1942,12 @@ object AnotherDungeon {
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
         if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit) else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
+        if (ms.exitSteps != null) {
+            // the exit is a thing on the field (a warp statue's "!"), used by its own steps; the next map follows
+            fight(r)
+            runSteps(r, ms, ms.exitSteps)
+            return
+        }
         if (ms.exitWalk) {
             // off the screen's edge: hold on that way until the next map shows
             val dir = if (exit.x > 0.5) 1.0 else -1.0
@@ -2147,10 +2207,10 @@ object AnotherDungeon {
      * party is still here the steps run again (a chest already open shows no "!", so it costs only
      * a look).
      */
-    private fun runSteps(r: Run, ms: MapSpec) {
+    private fun runSteps(r: Run, ms: MapSpec, steps: List<String> = ms.steps!!) {
         val ctx = r.ctx
         task(r, "Map ${r.map + 1}: ${ms.names.first()}")
-        for (step in ms.steps!!) {
+        for (step in steps) {
             // the boss came up during an earlier step: the run is over, no more steps
             if (r.bossBeaten) return
             val parts = step.trim().split(Regex("\\s+"))
@@ -2225,6 +2285,22 @@ object AnotherDungeon {
                     r.expect = r.map + 1; r.moved = true
                     return
                 }
+                // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
+                "TEXT" -> {
+                    val want = parts.drop(1).joinToString(" ")
+                    if (tapText(r, want, tries = 5) == null) {
+                        r.searched += "map ${r.map + 1}: step '$step': text not on screen"
+                        MacroLog.i("step text: '$want' not on screen: ${seen(ctx)}")
+                    }
+                    ctx.wait(1.5)
+                }
+                // "ok": tap away a toast or a box (the dialog's lower middle)
+                "OK" -> { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                // "wait 2.5"
+                "WAIT" -> ctx.wait(parts.getOrNull(1)?.toDoubleOrNull() ?: 1.0)
+                // "mission": reads the mission book (rightmost of the item bar); a mission that is not the
+                // medal search stops the run and says so (the other kinds are not built yet)
+                "MISSION" -> missionRead(r)
                 "U" -> AreaNav.flick(ctx, up = true)
                 "D" -> AreaNav.flick(ctx, up = false)
                 "L", "R" -> {
