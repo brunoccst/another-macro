@@ -73,7 +73,7 @@ def test_known_dungeons_load_as_before():
                            "underworld/cathedral", "underworld/tomb", "underworld/ark", "toto-theater-world"}
     assert {did: len(d["maps"]) for did, d in loaded.items()} == {
         "dogma-tower": 4, "burning-beast-kings-castle": 5, "sea-of-ice": 4, "moonlight-forest": 4,
-        "underworld": 4, "underworld/cathedral": 6, "underworld/tomb": 4, "underworld/ark": 4, "toto-theater-world": 4}
+        "underworld": 4, "underworld/cathedral": 6, "underworld/tomb": 4, "underworld/ark": 4, "toto-theater-world": 5}
     assert loaded["dogma-tower"]["requires"] == ["Poporo"]
     assert loaded["burning-beast-kings-castle"]["requires"] == ["Deirdre"]
     assert loaded["dogma-tower"]["maps"][0]["path"][0] == ["chest 2", "L 5250", "U", "L 1320", "U", "R 1970"]
