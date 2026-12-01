@@ -40,5 +40,5 @@ handlers:
 
 unknown:
   - if: not game_in_front()
-    then: [{stop: the game is not in front}]
+    then: [{stop: "failed: the game is not in front"}]
   - wait: 1

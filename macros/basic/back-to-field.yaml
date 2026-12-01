@@ -24,7 +24,7 @@ handlers:
 unknown:
   # the game is landscape-only: a portrait app in front means it isn't
   - if: not game_in_front()
-    then: [{stop: the game is not in front}]
+    then: [{stop: "failed: the game is not in front"}]
   # a leftover animation (e.g. a chest opening) ignores Back: one tap on the middle clears it
   - if: centre_tapped == 0
     then:
@@ -34,7 +34,7 @@ unknown:
       - wait: 1.5
   - set: {backs: backs + 1}
   - if: backs > max_backs
-    then: [{stop: "could not reach the field after {max_backs} Backs"}]
+    then: [{stop: "failed: could not reach the field after {max_backs} Backs"}]
   - status: "pressing Back to reach the field ({backs}/{max_backs})"
   - back: true
   - wait: 1.5

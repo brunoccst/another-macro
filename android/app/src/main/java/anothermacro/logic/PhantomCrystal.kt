@@ -225,7 +225,7 @@ object PhantomCrystal {
         if (hard == null) {
             // close the Another Dungeon screen, so the next macro of a routine starts from the field
             ctx.tapExact(AD_CLOSE); ctx.wait(1.5)
-            ctx.stop("no Hard entry for the Phantom Crystal Dimension")
+            ctx.stop("failed: no Hard entry for the Phantom Crystal Dimension")
         }
         ctx.tapExact(hard.center); ctx.wait(2.0)
         val lines = ctx.readText()
@@ -234,10 +234,10 @@ object PhantomCrystal {
             ctx.stop("the entry doesn't use a White Key: ${lines.joinToString(" | ") { it.text }.take(200)}")
         }
         // never Skip here: it would spend a Cat Express Ticket
-        val move = lines.firstOrNull { Ocr.norm(it.text) == "move" } ?: ctx.stop("no Move button")
+        val move = lines.firstOrNull { Ocr.norm(it.text) == "move" } ?: ctx.stop("failed: no Move button")
         ctx.tapExact(move.center)
         ctx.count("entered")
-        waitForWorld(ctx, 30) || ctx.stop("didn't arrive in the Phantom Crystal Dimension")
+        waitForWorld(ctx, 30) || ctx.stop("failed: didn't arrive in the Phantom Crystal Dimension")
     }
 
     // --- 2-4. a world -------------------------------------------------------------------
@@ -724,7 +724,7 @@ object PhantomCrystal {
             }
             if (!stride(r, dir, 500)) { if (++ends > 2) break; dir = -dir }
         }
-        ctx.stop("no way out of world ${r.world} found")
+        ctx.stop("failed: no way out of world ${r.world} found")
     }
 
     /** After a tap that wasn't an item/stamp/menu: did we leave the world (or the dimension)? */

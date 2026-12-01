@@ -37,7 +37,7 @@ A macro runs another one with `run:` and goes on when it ends:
 | Basic macro | What it does | Used by |
 |---|---|---|
 | `watch-ad` | waits out the commercial that just started, presses Back to close it (again if needed), taps the reward dialog's OK (or the premium thank-you's Close) | `start-game`, `daily-ads`, `shop-ad` |
-| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed); ends with `won` / `none` / `party was defeated` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
+| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed); ends with `won` / `none` / `failed: party was defeated` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
 | `grind-battles` | walks back and forth and runs `battle` for every encounter, until `battles` are won | for clearing a map |
 | `open-menu` | from the field, opens the game's menu | `open-menu-page`, `pick-party` |
 | `open-menu-page` | opens one page of the menu (`page`: `ads` = the commercials chest, `shop`, `inbox`) from wherever the game is: runs `start-game` if the game isn't open, `open-menu` on the field, then taps the page's button; ends with `<page> open` (or `no commercials left today` for `ads`) | `daily-ads`, `shop-ad`, `inbox` |

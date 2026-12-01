@@ -25,25 +25,34 @@ how:
   - {run: watch-ad, text: "Watch the commercial, close it and take the reward"}
   - "Tap OK on \"You have been rewarded 10 Chronos Stones\" (noted for the outcome message)"
   - "Again while the play button stays (until {max_ads} rewards were received; a commercial that gave no reward is tried again, at most {max_tries} taps), then close the shop and the menu and stop"
-  - "Play button still there after {max_tries} taps: stop with a failure"
+  - "When the taps or rewards are used up, give the shop two 4-second rounds to settle (a late reward dialog is taken first)"
+  - "Play button still there after {max_tries} taps and the settling: stop with a failure"
   - "Nothing in the shop itself is ever tapped, so nothing can be bought"
 screens: [premium_thanks, shop_ok_dialog, close_app, shop, menu_open, field]
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0}
+  - set: {game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0, settled: 0}
 
 handlers:
   shop:
     - if: done or stats.ad_rewards >= max_ads or stats.ads_started >= max_tries
       then:
-        # the guard tripped while the play button is still there: say so (the reward never came)
-        - if: not done
-          then: [{set: {still_there: found('shop_watch_button') and stats.ad_rewards < max_ads}}]
-        - status: "closing the shop"
-        - tap: shop_close_button
-        - set: {done: true}
-        - wait: 2
+        # the play button only counts as "still there" once the shop has settled and a reward dialog that
+        # comes late (after the last commercial) was taken: wait two rounds, the dialog has its own handler
+        - if: not done and settled < 2
+          then:
+            - set: {settled: settled + 1}
+            - status: "waiting for the shop to settle before deciding ({settled}/2)"
+            - wait: 4
+          else:
+            # the guard tripped while the play button is still there: say so (the reward never came)
+            - if: not done
+              then: [{set: {still_there: found('shop_watch_button') and stats.ad_rewards < max_ads}}]
+            - status: "closing the shop"
+            - tap: shop_close_button
+            - set: {done: true}
+            - wait: 2
       else:
         - if: found('shop_watch_button')
           then:
@@ -122,7 +131,7 @@ unknown:
   - if: not game_in_front()
     then:
       - if: game_starts > 0
-        then: [{stop: "the game is not in front"}]
+        then: [{stop: "failed: the game is not in front"}]
       - set: {game_starts: game_starts + 1}
       - if: done
         then: [{stop: "shop: {stats.ad_rewards} commercial reward(s) this run (then the game closed)"}]
