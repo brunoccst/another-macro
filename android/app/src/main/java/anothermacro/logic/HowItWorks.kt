@@ -166,6 +166,7 @@ object HowItWorks {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"
             "CHEST" -> "Walk ${dir()} until the chest's \"!\" shows and open it"
+            "ASK" -> "Tap the \"!\" here and leave its menu or question open for the next step"
             "TEXT" -> "Tap the text \"${p.drop(1).joinToString(" ")}\" on the screen"
             "OK" -> "Tap away a toast or a message box"
             "WAIT" -> "Wait ${p.getOrNull(1) ?: "1"} s"
