@@ -510,7 +510,8 @@ object AreaNav {
      * Walk to [goal] over a known [layout]: read the party marker, plan, do the first move,
      * look again. [onStep] runs after every move and says whether a battle interrupted it.
      */
-    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24): Boolean {
+    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24, onFirstRead: ((Point) -> Unit)? = null): Boolean {
+        var firstRead = onFirstRead
         var stuck = 0
         var nudge = 0
         var climbedAt: Point? = null
@@ -543,6 +544,8 @@ object AreaNav {
                 if (ms > 400 && moved > 0.01 && moved < abs(d) * 1.6) speed = (0.5 * speed + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
                 pendingSpeed = null
             }
+            // (the walk's first read of the party, for callers that report how far it stood from the goal)
+            firstRead?.let { it(party); firstRead = null }
             val moves = route(layout, party, goal) ?: return false.also { MacroLog.i("no route from $party to $goal") }
             MacroLog.i("at (${"%.3f".format(party.x)}, ${"%.3f".format(party.y)}) → (${"%.3f".format(goal.x)}, ${"%.3f".format(goal.y)}): ${moves.joinToString(" ")}")
             // a walk can be skipped when we're nearly there, but stairs only take the party standing on them
