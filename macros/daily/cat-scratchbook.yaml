@@ -96,8 +96,8 @@ handlers:
   # a random encounter while hunting outside a town: the basic macro battle fights it
   battle_command: &encounter
     - run: battle
-    - if: result == 'party was defeated'
-      then: [{stop: party was defeated}]
+    - if: "result == 'failed: party was defeated'"
+      then: [{stop: "failed: party was defeated"}]
     - reset_view: true
   skill_list: *encounter
   battle: *encounter

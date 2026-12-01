@@ -16,6 +16,9 @@ import macroforge.*
  * the battle speed toggle, not Auto, and the speed is the player's choice.
  */
 object Battle {
+    /** The stop reason of a lost battle: a problem, so the run counts as failed. */
+    const val DEFEATED = "failed: party was defeated"
+
     /** The four front-row portraits on the command screen (2400x1080, 20:9). */
     val PORTRAIT_X = listOf(0.161, 0.267, 0.373, 0.479)
     const val PORTRAIT_Y = 0.917
@@ -112,7 +115,7 @@ object Battle {
             // 0.3 s: the result screens take a tap each, and each poll was ~0.25 s of waiting on average
             ctx.wait(0.3)
         }
-        ctx.stop("a battle lasted more than 15 minutes")
+        ctx.stop("failed: a battle lasted more than 15 minutes")
     }
 
     /** Poll every 0.1 s until [ok] or [seconds] have passed. */

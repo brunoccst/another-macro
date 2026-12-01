@@ -70,7 +70,7 @@ handlers:
       else:
         - set: {button_waits: 0, taps: taps + 1}
         - if: taps > max_page_taps
-          then: [{stop: "the menu's {page} button didn't open the {page} page"}]
+          then: [{stop: "failed: the menu's {page} button didn't open the {page} page"}]
         - status: "menu: opening the {page} page"
         - if: page == 'ads'
           then: [{tap: menu_ad_icon}, {wait: 2.5}]
@@ -89,7 +89,7 @@ unknown:
   - if: not game_in_front()
     then:
       - if: game_starts > 0
-        then: [{stop: "the game is not in front"}]
+        then: [{stop: "failed: the game is not in front"}]
       - set: {game_starts: game_starts + 1}
       - run: start-game
     else:

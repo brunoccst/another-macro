@@ -22,13 +22,13 @@ handlers:
   # the whole battle is one step: the chosen skills on the first turn (the game keeps them), Attack every turn
   battle_command: &fight
     - fight: skill_
-    - stop: "{outcome}"     # won / none (a defeat stops with "party was defeated")
+    - stop: "{outcome}"     # won / none (a defeat stops with "failed: party was defeated")
   skill_list: *fight
   battle: *fight
   battle_result: *fight
 
   defeat:
-    - stop: party was defeated
+    - stop: "failed: party was defeated"
 
   field:
     - stop: none            # no battle on screen

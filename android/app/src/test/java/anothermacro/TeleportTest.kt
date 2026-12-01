@@ -72,4 +72,22 @@ class TeleportTest {
         assertEquals("Nagsham: no travel dialog at Specter Palace",
             Teleport.hopOf(Teleport.ARRIVED + "Specter Palace" + Teleport.HOPPED + "Nagsham: no travel dialog at Specter Palace)"))
     }
+
+    @Test fun aLabelInsideAnIslandPanelIsTappedWhereItIsWithNoDrag() {
+        // near the top buttons: a map label is dragged to the middle, a panel's label (the panel doesn't pan) is not
+        val high = macroforge.Point(0.5, 0.17)
+        assertEquals(true, Teleport.needsDrag(high, inPanel = false))
+        assertEquals(false, Teleport.needsDrag(high, inPanel = true))
+        assertEquals(false, Teleport.needsDrag(macroforge.Point(0.5, 0.5), inPanel = false))
+    }
+
+    @Test fun aPanelLabelIsNeverTappedOnThePanelsOwnX() {
+        val far = label("Snake Skull Mescita", 0.5, 0.17)
+        assertEquals(far.center, Teleport.panelTapPoint(far))
+        // a label under the X: the tap moves to the label's left end, clear of the X
+        val under = macroforge.Ocr.Line("Snake Skull Mescita", macroforge.Region(0.70, 0.08, 0.14, 0.04))
+        val p = Teleport.panelTapPoint(under)
+        assertEquals(true, Math.hypot(p.x - 0.825, p.y - 0.10) > 0.06)
+        assertEquals(true, p.x in 0.70..0.84)
+    }
 }

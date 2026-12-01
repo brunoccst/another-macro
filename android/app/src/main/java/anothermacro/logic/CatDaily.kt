@@ -93,6 +93,8 @@ object CatDaily {
                 missed[next.key] = "${next.location} (${next.era}): $miss"
                 step("missed: $miss")
                 MacroLog.i("MISSED cat: ${missed[next.key]}")
+                // the next cat starts from the field, whatever the missed trip left open
+                backToField(ctx)
             }
         }
         cat = ""
@@ -121,7 +123,7 @@ object CatDaily {
         // a battle on the fixed route (also asked when there may be none): the battle macro's step
         // with the skills this macro has for it (battle.skill_*), not plain auto attacks
         val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
-        val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop("party was defeated") } == Battle.Outcome.WON }
+        val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
         // "X (Enter from Y)": travel to Y, then walk across into X
         val via = ENTER_FROM.find(clue.location)
         val walkTo = spot?.walkTo ?: via?.groupValues?.get(1)?.trim()
@@ -443,7 +445,17 @@ object CatDaily {
 
     // --- helpers -----------------------------------------------------------------
     private fun ensureField(ctx: Context) {
-        if (!waitForField(ctx, 20)) ctx.stop("not on the field (open the game on any map first)")
+        if (!waitForField(ctx, 20)) {
+            // a trip that failed can leave a panel or a map open: Back presses clear it; only a game that stays away stops the run
+            MacroLog.i("cat-scratchbook: the field isn't showing: back-to-field")
+            ctx.runBasic("back-to-field")
+            if (!waitForField(ctx, 10)) ctx.stop("failed: not on the field (open the game on any map first)")
+        }
+    }
+
+    /** The field again after a missed cat (quick when it is showing already). */
+    private fun backToField(ctx: Context) {
+        if (!waitForField(ctx, 3)) ctx.runBasic("back-to-field")
     }
 
     private fun waitForField(ctx: Context, seconds: Int): Boolean {
@@ -463,6 +475,6 @@ object CatDaily {
         ctx.refresh()
         if (!Battle.inBattle(ctx)) return
         val why = ctx.runBasic("battle")
-        if (why == "party was defeated") ctx.stop(why)
+        if (why == Battle.DEFEATED) ctx.stop(why)
     }
 }

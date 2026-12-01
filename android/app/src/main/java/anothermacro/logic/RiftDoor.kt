@@ -42,17 +42,17 @@ object RiftDoor {
         var door = bubble(ctx)
         if (door == null) {
             if (!go) ctx.stop("no \"!\" over the Another Dungeon door: start next to it (Spacetime Rift), or switch on \"go to door\"")
-            door = travel(ctx) ?: ctx.stop("couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}")
+            door = travel(ctx) ?: ctx.stop("failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}")
             travelled = true
         }
         if (tapDoor(ctx, door)) return
         // the "!" in view was over something else (a chest, a sign) and the field is back: go to the door
         if (go && !travelled && AnotherDungeon.waitForField(ctx, 3)) {
             MacroLog.i("that \"!\" didn't open the Another Dungeon map: going to the door")
-            door = travel(ctx) ?: ctx.stop("couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}")
+            door = travel(ctx) ?: ctx.stop("failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}")
             if (tapDoor(ctx, door)) return
         }
-        ctx.stop("the door didn't open the Another Dungeon map: ${seen(ctx)}")
+        ctx.stop("failed: the door didn't open the Another Dungeon map: ${seen(ctx)}")
     }
 
     /** Tap the "!" and give the Another Dungeon map a few reads to fade in. */

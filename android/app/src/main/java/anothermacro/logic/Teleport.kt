@@ -122,7 +122,23 @@ object Teleport {
     // --- the step ---------------------------------------------------------------------------
 
     /** The whole trip, from the field; the stop reason ([ARRIVED] + the place, or why not). */
-    fun go(ctx: Context, trip: Trip): String = go(ctx, trip, null)
+    fun go(ctx: Context, trip: Trip): String = go(ctx, trip, null).also {
+        // a trip that didn't arrive leaves nothing open: the caller starts its next step from the field
+        if (!it.startsWith(ARRIVED)) leaveMap(ctx)
+    }
+
+    /** Whether an island's panel is open on the World Map (so its X can be tapped to close it). */
+    private var panelOpen = false
+
+    /** Close the island panel and the World Map, and get the game back to the field (Back presses if it takes more). */
+    internal fun leaveMap(ctx: Context) {
+        if (panelOpen) { panelOpen = false; ctx.tap(PANEL_CLOSE); ctx.wait(1.5) }
+        if (onWorldMap(ctx)) closeMap(ctx)
+        if (!waitForField(ctx, 3)) {
+            MacroLog.i("teleport: the field isn't showing after the trip: back-to-field")
+            ctx.runBasic("back-to-field")
+        }
+    }
 
     /**
      * [hopped]: the place a first try went through because the label gave no travel dialog (then a
@@ -388,6 +404,7 @@ object Teleport {
 
     /** Close the World Map (after saying No to a trip prompt a stray tap opened). */
     internal fun closeMap(ctx: Context) {
+        panelOpen = false
         sayNo(ctx)
         ctx.tap(CLOSE); ctx.wait(1.5)
     }
@@ -411,6 +428,20 @@ object Teleport {
         val right = Point(minOf(b.x + b.w + 0.03, 0.915), b.y + b.h * 0.3)
         fun d(p: Point) = (p.x - EXPAND.x).let { it * it } + (p.y - EXPAND.y).let { it * it }
         return if (d(right) > d(left)) right else left
+    }
+
+    /**
+     * Whether a label at [p] must be dragged to the middle before it is tapped: not inside an island's
+     * panel (it doesn't pan, so a drag moves nothing), only on the map itself.
+     */
+    internal fun needsDrag(p: Point, inPanel: Boolean) = !inPanel && nearButtons(p)
+
+    /** Where to tap a label inside an island's panel: where it is, but never on the panel's own X. */
+    internal fun panelTapPoint(l: Ocr.Line): Point {
+        fun d(p: Point) = Math.hypot(p.x - PANEL_CLOSE.x, p.y - PANEL_CLOSE.y)
+        if (d(l.center) > 0.06) return l.center
+        val b = l.box
+        return Point(b.x + b.w * 0.1, b.y + b.h * 0.5)
     }
 
     private fun nearButtons(p: Point) = (p.x > 0.7 && p.y > 0.75) || p.x > 0.85 || p.y < 0.28 || (p.x < 0.25 && p.y > 0.8)
@@ -448,6 +479,7 @@ object Teleport {
         var went: Outcome? = null
         sweep(ctx) { first ->
             var read = first
+            var inPanel = false
             MacroLog.i("map labels: " + read.filter { it.center.y > 0.12 }.joinToString { it.text }.take(300))
             fun placeLabel() = withWrapped(read).firstOrNull { it.center.y > 0.12 && isPlace(it, place) }
             var label = placeLabel()
@@ -462,11 +494,13 @@ object Teleport {
                     ctx.tap(island.center); ctx.wait(2.0)
                     read = ctx.readText()
                     label = placeLabel()
-                    if (label == null) { MacroLog.i("$place not in the $region panel: ${read.joinToString { it.text }.take(200)}"); ctx.tap(PANEL_CLOSE); ctx.wait(1.5) }
+                    inPanel = true
+                    panelOpen = true
+                    if (label == null) { MacroLog.i("$place not in the $region panel: ${read.joinToString { it.text }.take(200)}"); ctx.tap(PANEL_CLOSE); ctx.wait(1.5); panelOpen = false; inPanel = false }
                 }
             }
             if (label == null) return@sweep false
-            if (nearButtons(label.center)) {
+            if (needsDrag(label.center, inPanel)) {
                 // too close to Expand / the era icons / the side buttons: drag it to the middle first
                 // (the drag starts in the safe area beside the labels, never on this label: the map moves wherever it starts)
                 val map = MapView(ctx)
@@ -480,7 +514,8 @@ object Teleport {
                 }
                 if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
             }
-            went = goVia(ctx, label, place, sub)
+            went = goVia(ctx, label, place, sub, inPanel)
+            if (went == Outcome.TRAVELLED) panelOpen = false
             true
         }
         return went
@@ -584,9 +619,9 @@ object Teleport {
      * Tap a place's [label] on the world map, pick [sub] in its destinations panel if one opens, confirm the trip.
      * With no travel dialog the map stays open ([Outcome.NO_DIALOG]) for the caller to hop.
      */
-    internal fun goVia(ctx: Context, label: Ocr.Line, place: String, sub: String): Outcome {
+    internal fun goVia(ctx: Context, label: Ocr.Line, place: String, sub: String, inPanel: Boolean = false): Outcome {
         lastTap = label.center
-        ctx.tap(tapPoint(label)); ctx.wait(2.0)
+        ctx.tap(if (inPanel) panelTapPoint(label) else tapPoint(label)); ctx.wait(2.0)
         var lines = ctx.readText()
         if (lines.none { isYes(it) } && lines.none { it.text.startsWith("Moving to") }) {
             // some places open a panel of destinations

@@ -23,12 +23,12 @@ handlers:
   field:
     - set: {taps: taps + 1}
     - if: taps > max_taps
-      then: [{stop: "the Menu button didn't open the menu"}]
+      then: [{stop: "failed: the Menu button didn't open the menu"}]
     - status: "opening the menu"
     - tap: field_menu_button
     - wait: 2
 
 unknown:
   - if: not game_in_front()
-    then: [{stop: the game is not in front}]
+    then: [{stop: "failed: the game is not in front"}]
   - wait: 1

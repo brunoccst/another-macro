@@ -37,10 +37,10 @@ handlers:
     - set: {picked: result}
     - run: back-to-field
     - if: result != 'on the field'
-      then: [{stop: "{picked}; then {result}"}]
+      then: [{stop: "failed: {picked}; then {result}"}]
     - stop: "{picked}"
 
 unknown:
   - if: not game_in_front()
-    then: [{stop: the game is not in front}]
+    then: [{stop: "failed: the game is not in front"}]
   - wait: 1

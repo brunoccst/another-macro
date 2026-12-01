@@ -190,6 +190,8 @@ object HowItWorks {
             Step("The label gives no travel dialog (already there, or the party is on a map that counts as the same place): with the map still open, " +
                 "travel through another place first (the other labels in view, the farthest from the target first and not the map the party is on, up to ${Teleport.HOP_TRIES}, else a place known on the same era and continent), " +
                 "then run the trip again, so it ends at the arrival point. Once per trip; the stop reason and the log say it hopped"),
+            Step("A label inside an island's panel is tapped where it is (the panel doesn't pan, so no drag; never on the panel's own X). " +
+                "A trip that doesn't arrive closes the panel and the World Map and gets the game back to the field (Back presses if needed)"),
         )
     }
 

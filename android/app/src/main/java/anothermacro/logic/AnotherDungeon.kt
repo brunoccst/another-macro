@@ -333,7 +333,7 @@ object AnotherDungeon {
                 MacroLog.i("party $n: started inside a dungeon, keeping the party in front")
             } else if (waitForField(ctx, 5)) {
                 val got = ctx.runBasic("pick-party", mapOf("party" to "$n"))
-                if (got != "party $n picked") ctx.stop("party $n: $got")
+                if (got != "party $n picked") ctx.stop("failed: party $n: $got")
             } else MacroLog.i("party $n: not on the field (a battle?), keeping the party in front")
         } ?: ctx.params["party"]?.trim()?.takeIf { it.isNotEmpty() && it.lowercase() != "current" }?.let {
             MacroLog.i("the party option takes a number (1 = the first party of the list): keeping the party in front")
@@ -765,11 +765,11 @@ object AnotherDungeon {
         val area = r.spec.area
         if (area != null) {
             // (0.8: how far left the Present map can pan that label)
-            mapLabel(r, arrayOf(area), 0.8) ?: ctx.stop("$area not on the ${r.spec.era} map: ${seen(ctx)}")
+            mapLabel(r, arrayOf(area), 0.8) ?: ctx.stop("failed: $area not on the ${r.spec.era} map: ${seen(ctx)}")
             ctx.wait(1.5)
         }
         mapLabel(r, listOfNotNull(r.spec.name, r.spec.label).toTypedArray(), if (area != null) 0.85 else 0.62)
-            ?: ctx.stop("${r.spec.name} not on the ${r.spec.era} map${area?.let { " ($it)" } ?: ""}: ${seen(ctx)}")
+            ?: ctx.stop("failed: ${r.spec.name} not on the ${r.spec.era} map${area?.let { " ($it)" } ?: ""}: ${seen(ctx)}")
         ctx.wait(2.0)
         // the panel's counters at the bottom, left to right: green keys, red keys, Cat Express Tickets
         val bottom = LiveLog.without { ctx.readText() }.filter { it.center.y > 0.85 && it.center.x > 0.5 }
@@ -787,7 +787,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         val red = r.key == "red"
         val difficulty = if (red) "Very Hard" else "Hard"
-        if (!waitForField(ctx)) ctx.stop("not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
+        if (!waitForField(ctx)) ctx.stop("failed: not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
         task(r, "Entering ${r.spec.name} ($difficulty)")
         val panel = openPanel(r)
         if (panel == null) return "a White Key is held (the Phantom Crystal Dimension is open): not entering"
@@ -800,7 +800,7 @@ object AnotherDungeon {
         }
         val skip = ctx.bool("cat_ticket") && (tickets ?: 0) > 0
         if (ctx.bool("cat_ticket") && !skip) MacroLog.i("no Cat Express Ticket to use: walking the dungeon instead")
-        tapText(r, difficulty, exact = true, minX = 0.6) ?: ctx.stop("no '$difficulty' entry for ${r.spec.name}: ${seen(ctx)}")
+        tapText(r, difficulty, exact = true, minX = 0.6) ?: ctx.stop("failed: no '$difficulty' entry for ${r.spec.name}: ${seen(ctx)}")
         ctx.wait(2.0)
         // "Using Green Key×1 to move to <dungeon> (Hard)."
         val lines = ctx.readText()
@@ -832,7 +832,7 @@ object AnotherDungeon {
             ctx.wait(3.0)
             return finish(r)
         }
-        tapText(r, "Move", exact = true) ?: ctx.stop("no Move button: ${seen(ctx)}")
+        tapText(r, "Move", exact = true) ?: ctx.stop("failed: no Move button: ${seen(ctx)}")
         ctx.count("entered")
         r.entered = true
         ctx.wait(6.0)
@@ -842,7 +842,7 @@ object AnotherDungeon {
             clearPopup(r)
             talkThrough(r)
         }
-        if (!waitForField(ctx, 20)) ctx.stop("didn't arrive in ${r.spec.name}: ${seen(ctx)}")
+        if (!waitForField(ctx, 20)) ctx.stop("failed: didn't arrive in ${r.spec.name}: ${seen(ctx)}")
         return null
     }
 
@@ -2266,7 +2266,7 @@ object AnotherDungeon {
             if (wasBoss) r.bossSetup else r.mobs
         }
         when (out) {
-            Battle.Outcome.LOST -> ctx.stop("party was defeated in ${r.spec.name}")
+            Battle.Outcome.LOST -> ctx.stop("${Battle.DEFEATED} in ${r.spec.name}")
             Battle.Outcome.NONE -> {
                 // the boss's question pops up where the walk triggers it
                 if (r.onBossMap && ctx.find("field_menu_button") == null && bossGate(r)) return fight(r)
