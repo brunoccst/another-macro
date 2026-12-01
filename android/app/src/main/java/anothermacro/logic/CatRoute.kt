@@ -161,6 +161,7 @@ object CatRoute {
      */
     fun walk(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
         if (!s.fixedWalk) return null
+        featherX = null
         settle(ctx)
         for (up in s.enter) {
             // the trip lands on another floor than the cat's: flick there first
@@ -192,7 +193,10 @@ object CatRoute {
         val hi = minOf(catSeg.x2, cat.x + s.driftRight) + 0.02
         // the data wins over the icons (the cat's spot is fixed); a mismatch is only logged, and the
         // caller steers by the map only if the sweep there doesn't find the cat
-        if (feather != null && (abs(feather.y - catSeg.y) > AreaNav.ROW_TOL * 2 || feather.x < lo - 0.03 || feather.x > hi + 0.03))
+        val featherFits = feather != null && abs(feather.y - catSeg.y) <= AreaNav.ROW_TOL * 2 && feather.x >= lo - 0.03 && feather.x <= hi + 0.03
+        // where the sweep goes first: toward the icon the area map showed (a look-alike icon is no hint)
+        featherX = if (featherFits) feather!!.x else null
+        if (feather != null && !featherFits)
             MacroLog.i("${s.location}: the feather icon read at ${fmt(feather)} isn't where this cat starts or wanders " +
                 "(a look-alike icon, or fix area.cat/drift); following the path anyway")
         // the trip didn't land at the usual arrival (Baruoki: two different spots on two days) but the
@@ -230,7 +234,7 @@ object CatRoute {
                 is Route.Step.Flick -> if (!flick(ctx, w, st.up, fight)) return null
             }
         }
-        if (Route.disturbed) { resync(ctx, w, "at the cat after a battle"); walkTo(ctx, w, w.plan.x, fight) }
+        if (Route.disturbed) { resync(ctx, w, "at the cat after a battle", fight); walkTo(ctx, w, w.plan.x, fight) }
         val seg = Route.segOf(l, w.p) ?: return null
         if (seg != Route.segOf(l, cat)) { MacroLog.i("${s.location}: not on the cat's street at the end of the path"); return null }
         return Triple(maxOf(seg.x1, cat.x - s.driftLeft), minOf(seg.x2, cat.x + s.driftRight), seg.y)
@@ -257,7 +261,7 @@ object CatRoute {
         if (Route.unseen) {
             // a battle came during the hold without being seen: read the spot and walk the rest
             Route.unseen = false
-            resync(ctx, w, "a battle came during the hold")
+            resync(ctx, w, "a battle came during the hold", fight)
             val rest = x - w.p.x
             if (abs(rest) >= w.t.minWalk) w.p = Route.hold(ctx, w.l, w.t, w.p, rest > 0, w.t.holdMs(abs(rest)).toLong(), fight)
         }
@@ -277,10 +281,15 @@ object CatRoute {
         ctx.wait(1.0)
     }
 
-    private fun resync(ctx: Context, w: Walk, why: String) {
+    private fun resync(ctx: Context, w: Walk, why: String, fight: () -> Boolean) {
         Route.disturbed = false
-        val seen = AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(w.l, it) != null }
-            .minByOrNull { abs(it.x - w.p.x) + 2 * abs(it.y - w.p.y) } ?: return
+        fun read() = AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(w.l, it) != null }
+            .minByOrNull { abs(it.x - w.p.x) + 2 * abs(it.y - w.p.y) }
+        // no party marker: a battle that is starting hides it. Fight it first, then read again
+        val seen = read() ?: run {
+            if (fight()) MacroLog.i("$why: no party marker on the map, a battle was starting: fought it, reading the map again")
+            read()
+        } ?: return
         val seg = Route.segOf(w.l, seen)!!
         MacroLog.i("$why: the map shows ${fmt(seen)}, followed ${fmt(w.p)}")
         w.p = Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y)
@@ -288,7 +297,7 @@ object CatRoute {
 
     /** Take the stairs the plan is at: a flick from on them, a little either side when it doesn't take. */
     private fun flick(ctx: Context, w: Walk, up: Boolean, fight: () -> Boolean): Boolean {
-        if (Route.disturbed) resync(ctx, w, "before the stairs after a battle")
+        if (Route.disturbed) resync(ctx, w, "before the stairs after a battle", fight)
         val next = Route.climbed(w.l, w.plan, up) ?: run { MacroLog.i("no stairs ${if (up) "up" else "down"} at ${fmt(w.plan)} in the layout"); return false }
         for ((i, off) in listOf(0.0, -0.006, 0.006, -0.012, 0.012).withIndex()) {
             walkTo(ctx, w, w.plan.x + off, fight)
@@ -323,7 +332,8 @@ object CatRoute {
         val l = AreaNav.Layout(listOf(AreaNav.Seg(y, lo - 0.05, hi + 0.05)), emptyList())
         val t = table(ctx, s.walkScale)
         var p = Point(s.cat!!.x.coerceIn(lo, hi), y)
-        var goal = hi
+        var goal = firstGoal(lo, hi, p.x, featherX)
+        MacroLog.i("${s.location}: sweeping ${if (goal == lo) "left" else "right"} first" + (featherX?.let { " (the feather icon on the map is at x ${"%.3f".format(it)})" } ?: ": no feather icon to go by"))
         // short walks (half the range at most): the bubble is looked for between them
         val step = ((hi - lo) / 2).coerceAtLeast(0.01)
         return { _ ->
@@ -332,6 +342,13 @@ object CatRoute {
             if (abs(d) >= t.minWalk) p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight)
         }
     }
+
+    /** The feather icon's x from the last [walk] on the area map, when it fits the cat's street range (else null). */
+    @Volatile var featherX: Double? = null
+
+    /** The end of the range [lo]..[hi] the sweep goes to first: the side of [from] the feather icon is on (right when none). */
+    internal fun firstGoal(lo: Double, hi: Double, from: Double, featherX: Double?): Double =
+        if (featherX != null && featherX < from) lo else hi
 
     private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
 }

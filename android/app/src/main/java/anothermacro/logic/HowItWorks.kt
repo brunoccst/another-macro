@@ -47,6 +47,7 @@ object HowItWorks {
         val opt = { keys: List<String> -> MacroSteps.optionsIn(keys.joinToString(" "), o) }
 
         // 1. the party
+        out += Step("A key colour an earlier pass ran out of: first look at the key count at the Another Dungeon door; no key left: stop here, no party picked")
         val n = Party.number(o["party"])
         out += if (n != null) Step("Put party $n in front (Menu → Party), from the field", env.steps("pick-party", mapOf("party" to "$n")).orEmpty(),
             macro = "pick-party", note = opt(listOf("party")), label = "macro pick-party")
@@ -101,7 +102,7 @@ object HowItWorks {
                 else Step("Don't stop for the enemies left: straight to the exit once the stops are done", note = opt(listOf("defeat_all")))
             } else null
             if (m.enemies && !m.boss && m.layout != null && m.steps == null)
-                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and looked at once more when the first look shows no party marker)")
+                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and when the first look shows no party marker, a battle that was starting is fought first, then it looks again)")
             when {
                 m.steps != null -> m.steps.forEach { sub += fixedStep(it, spec) }
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
@@ -180,8 +181,8 @@ object HowItWorks {
         val place = t.place.ifEmpty { "the place" }
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
-                "continent in view: another continent first, then the tab)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Expand → $it, then look" } ?: "Look") + " for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels)" +
+                "continent in view: another continent first, then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
+            Step((t.continent?.let { "Expand → $it (not when its places are in view already), then look" } ?: "Look") + " for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
