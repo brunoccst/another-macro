@@ -8,7 +8,8 @@ unless it says "not seen yet". Nothing here is a route yet.
 
 - Era tab Future → label "Toto Theater World" → Very Hard → Red Key (Move). The macro cannot read
   anything before paying the key: the medal count and the shop only show inside.
-- Central Theater (start map): a guide "!" (How to Play / Mission Book / Toto Medal / Cancel), the
+- The map titles on the phone read "Toto Dreamland - <map>" (Central Theater, Toto's Research Lab, Secret Factory); the Another Dungeon list calls it Toto Theater World. Seen 2026-12-01 (macro run).
+- Central Theater (start map): the party starts a little left of the middle with the guide's "!" (How to Play / Mission Book / Toto Medal / Cancel) right next to it and the portal vortex at the far right; the first "!" bubble found from the start spot is the guide's, so walk right first. A guide "!" (How to Play / Mission Book / Toto Medal / Cancel), the
   portal "!" ("Which movie world": Magical Forest / Secret Factory / Cancel, then "Upon entering
   you will not be able to return" Yes/No) and the Souvenir Shop "!" right of the portal. At the
   start the shop sold only the Souvenir Pass (10 medals), so every other item was already bought.
