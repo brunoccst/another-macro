@@ -2309,6 +2309,13 @@ object AnotherDungeon {
             val lines = ctx.readText()
             if (lines.isEmpty() || lines.any { val t = Ocr.norm(it.text); t == "yes" || t == "no" }) return tapped > 0
             if (buyWords(r.ctx).any { w -> lines.any { w in Ocr.norm(it.text) } }) return tapped > 0
+            // the mission swap box (spends medals): never confirmed, closed with Cancel (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+            if (lines.any { "swap missions" in Ocr.norm(it.text) }) {
+                lines.firstOrNull { Ocr.norm(it.text) == "cancel" }?.let { ctx.tapExact(it.center) }
+                MacroLog.i("talk: the mission swap box was cancelled, nothing spent")
+                r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
+                return tapped > 0
+            }
             if (tapped == 0) MacroLog.i("talk: ${lines.joinToString(" ") { it.text }.take(100)}")
             ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
             tapped++
