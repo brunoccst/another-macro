@@ -133,3 +133,11 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 
 - On the middle street of row 6 the party cannot go right past about x 0.59 (a street gap, just before the stair at x 0.61). The hand on the east end of row 5 is reached the long way: left and down at the first junction, right and up at the first junction, left and up at the first junction, then right to the hand.
 - The user's red rectangles are rough references, not exact sizes. Positions in the dungeon data are read from them and corrected with live runs.
+
+## Medal sparkle at a street end, mission finished (seen 2026-12-02)
+
+- A hand icon sits at a street's end on the area map. The blue sparkle shows in the scene only once the party stands at the very end of that street: about 1.5 s of walking (0.04 map units) past where the map marker shows the party. Tap the sparkle then: "Obtained Toto Medal x1".
+- The mission "Find Toto Medals at 2 areas" ended at 2/2 with the second medal. The Voice Guide then says "Mission accomplished! Nice work! The exit to Toto's Research Lab has been unlocked." The scene fades to white once before it shows. Two medals were enough: the third hand (west end of the middle street of row 6) is not needed for the mission.
+- Walking speed on the area map is about 0.027 map units per second.
+- The hand on the west end of row 6 sits where its icon overlaps the white street line; the icon matcher at its old threshold (0.88) did not see it. The threshold is now 0.82 (to confirm on the phone).
+- Route to the east hand from the north-east statue corner: down the stairs at x 0.61 (row 3 to 4), east, down at x 0.643 to row 5, east to the end.

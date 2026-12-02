@@ -1316,7 +1316,7 @@ object AnotherDungeon {
     private fun discoverSparkles(r: Run, ms: MapSpec) {
         val ctx = r.ctx
         val icon = ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
-        val min = if (ms.sparkleIcon != null) 0.88 else 0.75
+        val min = if (ms.sparkleIcon != null) 0.82 else 0.75
         val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
         val picked = ArrayList<Point>()
         var before: Point? = null
@@ -1523,7 +1523,11 @@ object AnotherDungeon {
         val picked = (ctx.stats["sparkles"] ?: 0) - (r.base["sparkles"] ?: 0)
         val glance = !star && picked == 0 && r.emptySparkles >= GLANCE_AFTER
         if (glance) { end = System.currentTimeMillis() + 1500; MacroLog.i("sparkle: ${r.emptySparkles} stops in a row had none: a glance only") }
-        val looks = if (glance) mutableListOf() else mutableListOf(-1.0, 1.0, 1.0)
+        // on a map with sparkle icons the icon sits at a street's end and the sparkle shows only once the party stands
+        // at that end (up to ~1.5 s of walking past the map marker): longer steps, one more to the right
+        // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+        val stepMs = if (star) SPARKLE_STAR_STEP_MS else SPARKLE_STEP_MS
+        val looks = if (glance) mutableListOf() else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
         while (taps < 3) {
             if (System.currentTimeMillis() >= end) {
                 if (taps > 0 || looks.isEmpty()) break
@@ -1531,7 +1535,7 @@ object AnotherDungeon {
                 MacroLog.i("no sparkle in sight: a step ${if (dir < 0) "left" else "right"} and a look again")
                 // the steps move the party off its followed spot: the next leg reads it on the map first
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), SPARKLE_STEP_MS); ctx.wait(0.6)
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), stepMs); ctx.wait(0.6)
                 fight(r)
                 end = System.currentTimeMillis() + 1500
                 continue
@@ -2303,6 +2307,7 @@ object AnotherDungeon {
     private const val SPARKLE_NEAR = 0.06
     /** That step: a short walk. */
     private const val SPARKLE_STEP_MS = 350L
+    private const val SPARKLE_STAR_STEP_MS = 800L
     /** Empty sparkle stops in a row (none picked up yet in the run) after which a stop gets a glance only. */
     private const val GLANCE_AFTER = 1
 
