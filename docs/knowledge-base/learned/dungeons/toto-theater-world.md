@@ -194,3 +194,9 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - The four Sams stand east of the swap pedestal on the Lab's middle street; the hats this run, west to east: red, purple, black, purple. A "!" shows over a Sam only while the party is within about a screen width of it, and not over a Sam already used; the party walks to the machine by itself after the tap. The camera follows the party, so one 700 ms walk step moves the view by hundreds of pixels: steps of 250 ms are needed to catch each "!".
 - Without a Pass: the red-hat Sam gave Toto Medal x2 and the black-hat Sam gave Murmur Script x3. The two purple-hat Sams showed no "!" (nothing on tapping the machine), probably because the Pass is needed for them, not confirmed.
 - A walk east past the Sams ends at the hall with the scientist guide (a different scene). From there the exit door is reached again with a long walk west (the street ends at the door).
+
+## East hand: the sparkle stands far past the map marker (seen 2026-12-02, night)
+- On the east hand (east end of the fifth street row) the party stops at a steel tower where the map marker meets the hand; the street goes on past it. The sparkle stood by blue crates about 3.5 s of walking further east, and showed first at the screen's right edge behind the app's round buttons. Walking 1.5 s was not enough.
+- The sparkle there looks blue-white on a dark blue background, not green-white: the star finder's colour ranges were widened (core hue up to 115, glow up to 125).
+- The party can stand right at the crates and hide the sparkle: a short step back west shows it. Tapping it gave "Obtained Toto Medal x1".
+- The macro's search now walks up to six steps toward the street's end, then back the other way (to confirm on the phone).
