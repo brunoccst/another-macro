@@ -92,3 +92,7 @@ unless it says "not seen yet". Nothing here is a route yet.
 - The Forest as a whole, Horror fights, hologram, "open chests" and "defeat Mimics" missions, the
   mission swap machine, buying anything with medals, the Pro Toto Watch, hidden one-time items.
 - Whether the Sams need the Souvenir Pass; whether the other missions' exits behave the same.
+
+## Area map street colour (seen 2026-12-02)
+
+The area map's street grey changes tint from look to look: measured saturation on the Secret Factory streets was 17 to 32 (hue about 100). A street mask limited to saturation 25 lost whole rows (two of eleven) and the party looked stranded on a short piece. The reader now accepts saturation up to 48.

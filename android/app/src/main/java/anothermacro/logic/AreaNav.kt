@@ -269,7 +269,8 @@ object AreaNav {
     /** The streets on the area map: light grey, unsaturated lines (the side buttons are cut off). */
     private fun pathMask(bgr: Mat): Mat {
         val hsv = Mat(); Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
-        val mask = Mat(); Core.inRange(hsv, Scalar(0.0, 0.0, 125.0), Scalar(180.0, 25.0, 215.0), mask)
+        // street grey: saturation up to 48 (the map tint pulses; why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+        val mask = Mat(); Core.inRange(hsv, Scalar(0.0, 0.0, 125.0), Scalar(180.0, 48.0, 215.0), mask)
         hsv.release()
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, Mat.ones(9, 9, org.opencv.core.CvType.CV_8U))
         val right = (mask.cols() * 0.93).toInt()
