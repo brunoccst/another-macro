@@ -2674,6 +2674,12 @@ object AnotherDungeon {
                     }
                     ctx.wait(1.5)
                 }
+                // "tap 0.59 0.28": tap a fixed screen spot (fractions), for a "!" that sits next to another one
+                "TAP" -> {
+                    val x = parts.getOrNull(1)?.toDoubleOrNull(); val y = parts.getOrNull(2)?.toDoubleOrNull()
+                    if (x == null || y == null) MacroLog.i("step '$step': needs x and y") else { ctx.tap(Point(x, y)); ctx.wait(1.5) }
+                    MacroLog.i("tap: ${seen(ctx).take(160)}")
+                }
                 // "ok": tap away a toast or a box (the dialog's lower middle)
                 "OK" -> { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
                 // "wait 2.5"

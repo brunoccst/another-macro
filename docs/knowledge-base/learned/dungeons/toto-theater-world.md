@@ -175,3 +175,9 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 ### Hologram search, first live results (2026-12-02)
 
 Lone "!" icons tried in the Factory so far: one answered with the weeds question (Sabre), one with the tree question (Sabre), one with "There is no response. It appears to be damaged.", and one had no "!" in reach. None was the working hologram yet; the search is still going. The search loop had a budget of 20 steps that failed walks also used up, so it ended before all icons were tried; for the hologram search the budget is now 80.
+
+### Hologram mission solved, and leaving (2026-12-02)
+
+- The working hologram was the lone "!" icon at the bottom of the Factory's area map (about x 0.56, y 0.855 on the map, the last of the icons the search visited). Pressing it did not say "damaged": it showed the mission book at 1/1. Other icons visited: a damaged machine twice, a weeds blockage and a tree blockage (both asked to use the Sabre), and one with no "!" in reach.
+- Back in the Research Lab the exit door glowed. Its "!" sits beside the mission swap machine's "!": the machine asks "Spend 5 Toto Medals to swap missions?" with Swap / Cancel (always Cancel). The door's "!" (screen x 0.59, y 0.28 when the party stands in front of it) says "You can return to the Spacetime Rift through here", then "Leave the dungeon?" Yes.
+- After Yes: "Mission cleared" and 5 Toto Medals, then the guide's spell raised a character's Shadow by 1 ("<name>'s Shadow has raised by 1!"; the Light/Shadow gain is announced as a line here), then the Congratulations screen (rewards that run: Gold Lump, a PWR+/SPD Halved Badge, a Hecatoncheires Codex), then the party is back at the Spacetime Rift.
