@@ -2756,7 +2756,9 @@ object AnotherDungeon {
                     ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 900); ctx.wait(0.5)
                     var sams = 0
                     // short steps: a machine's "!" shows only while the party is near it (a long step skips it)
+                    var lastPress = 0
                     sam@ for (i in 0 until 80) {
+                        if (i - lastPress > 30) break@sam
                         if (fight(r) && r.bossBeaten) return
                         ctx.wait(0.5)
                         ctx.refresh()
@@ -2768,6 +2770,7 @@ object AnotherDungeon {
                         val text = lines0.joinToString(" ") { it.text }
                         val norm = Ocr.norm(text)
                         MacroLog.i("sams: \"!\" says: ${text.take(140)}")
+                        lastPress = i
                         when {
                             "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
                                 // the exit door, not a machine: back out with No
@@ -2786,6 +2789,32 @@ object AnotherDungeon {
                         ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 250)
                     }
                     MacroLog.i("sams: the walk east is over, $sams machine(s) pressed")
+                }
+                // "leave": at the exit door, press the "!" bubbles in turn: the mission swap machine's box is cancelled,
+                // the door's question gets Yes. Nudges the party a little between presses so the other bubble is the nearest
+                "LEAVE" -> {
+                    var dir = 1.0
+                    var left = false
+                    leave@ for (i in 0 until 14) {
+                        fight(r)
+                        ctx.wait(0.5)
+                        ctx.refresh()
+                        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir; continue }
+                        ctx.tap(b)
+                        ctx.wait(1.0)
+                        val text = ctx.readText().joinToString(" ") { it.text }
+                        val norm = Ocr.norm(text)
+                        MacroLog.i("leave: \"!\" says: ${text.take(140)}")
+                        if ("return to the spacetime rift" in norm || "leave the dungeon" in norm || "which movie world" in norm) {
+                            if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                            if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
+                        } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                            talkThrough(r, 8)
+                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
+                    }
+                    if (!left) MacroLog.i("leave: no exit door answered")
                 }
                 // "tap 0.59 0.28": tap a fixed screen spot (fractions), for a "!" that sits next to another one
                 "TAP" -> {
