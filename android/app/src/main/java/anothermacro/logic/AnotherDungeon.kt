@@ -1578,6 +1578,7 @@ object AnotherDungeon {
         // scenery and the party for sparkles, and the party isn't always in the middle near a street's end
         val star = ms.sparkleIcons
         var steps = 0
+        var approach = 0
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
         // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
@@ -1606,6 +1607,17 @@ object AnotherDungeon {
             }
             val p = if (star) sparkleStar(ctx) else sparkle(ctx)
             if (p == null) { ctx.wait(0.2); continue }
+            // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
+            // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+            if (star && approach < 12 && abs(p.x - 0.55) > 0.12) {
+                approach++
+                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it")
+                r.unsure = true
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > 0.55) 1.0 else -1.0), 0.65), 350); ctx.wait(0.6)
+                fight(r)
+                end = maxOf(end, System.currentTimeMillis() + 2000)
+                continue
+            }
             if (taps > 0 && steps < 2 && abs(p.x - 0.5) < SPARKLE_NEAR) {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) right by the party: a step away first")
                 val away = if (p.x < 0.5) 1.0 else -1.0
