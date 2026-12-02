@@ -1520,7 +1520,7 @@ object AnotherDungeon {
      */
     private fun tryHologram(r: Run) {
         val ctx = r.ctx
-        var bubble: Point? = null
+        var bubble: Match? = null
         val look = System.currentTimeMillis() + 4000
         while (System.currentTimeMillis() < look && bubble == null) {
             ctx.refresh()
