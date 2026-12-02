@@ -1588,8 +1588,9 @@ object AnotherDungeon {
         // at that end (up to ~1.5 s of walking past the map marker): longer steps, one more to the right
         // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
         val stepMs = if (star) SPARKLE_STAR_STEP_MS else SPARKLE_STEP_MS
-        // with the street's end known (endDir): two steps toward it (about 1.5 s), then back past the spot the other way
-        val looks = if (glance) mutableListOf() else if (star && endDir != 0.0) mutableListOf(endDir, endDir, -endDir, -endDir, -endDir, -endDir)
+        // with the street's end known (endDir): six steps toward it (about 5 s: the sparkle can stand that far past the
+        // spot the map shows), then back past the spot the other way (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+        val looks = if (glance) mutableListOf() else if (star && endDir != 0.0) mutableListOf(endDir, endDir, endDir, endDir, endDir, endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir)
             else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
         while (taps < 3) {
             if (System.currentTimeMillis() >= end) {
@@ -1894,8 +1895,8 @@ object AnotherDungeon {
         val bgr = ctx.colorMat() ?: return null
         val hsv = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.cvtColor(bgr, hsv, org.opencv.imgproc.Imgproc.COLOR_BGR2HSV)
         val core = org.opencv.core.Mat(); val glow = org.opencv.core.Mat()
-        org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(45.0, 10.0, 215.0), org.opencv.core.Scalar(82.0, 75.0, 255.0), core)
-        org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(74.0, 85.0, 70.0), org.opencv.core.Scalar(102.0, 255.0, 200.0), glow)
+        org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(45.0, 10.0, 215.0), org.opencv.core.Scalar(115.0, 75.0, 255.0), core)
+        org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(74.0, 85.0, 70.0), org.opencv.core.Scalar(125.0, 255.0, 200.0), glow)
         val w = bgr.cols(); val h = bgr.rows(); val s = w / 1024.0
         val labels = org.opencv.core.Mat(); val stats = org.opencv.core.Mat(); val cents = org.opencv.core.Mat()
         val n = org.opencv.imgproc.Imgproc.connectedComponentsWithStats(core, labels, stats, cents)
