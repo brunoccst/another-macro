@@ -1578,6 +1578,7 @@ object AnotherDungeon {
         // scenery and the party for sparkles, and the party isn't always in the middle near a street's end
         val star = ms.sparkleIcons
         var steps = 0
+        var approach = 0
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
         // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
@@ -1606,6 +1607,17 @@ object AnotherDungeon {
             }
             val p = if (star) sparkleStar(ctx) else sparkle(ctx)
             if (p == null) { ctx.wait(0.2); continue }
+            // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
+            // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+            if (star && approach < 12 && abs(p.x - 0.55) > 0.12) {
+                approach++
+                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it")
+                r.unsure = true
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > 0.55) 1.0 else -1.0), 0.65), 350); ctx.wait(0.6)
+                fight(r)
+                end = maxOf(end, System.currentTimeMillis() + 2000)
+                continue
+            }
             if (taps > 0 && steps < 2 && abs(p.x - 0.5) < SPARKLE_NEAR) {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) right by the party: a step away first")
                 val away = if (p.x < 0.5) 1.0 else -1.0
@@ -2706,11 +2718,28 @@ object AnotherDungeon {
                 // and told in the run outcome (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
                 "SHOP" -> {
                     val item = parts.drop(1).joinToString(" ").ifBlank { "Souvenir Pass" }
-                    var b: Match? = null
-                    val until = System.currentTimeMillis() + 6000
-                    while (b == null && System.currentTimeMillis() < until) { ctx.refresh(); b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (b == null) ctx.wait(0.4) }
-                    if (b == null) { MacroLog.i("step shop: no \"!\" here"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found, $item not bought"; continue }
-                    ctx.tap(b); ctx.wait(1.5)
+                    // the portal's and the guide's "!" stand beside the shop's: one that asks something else is cancelled and the
+                    // party steps a little (right first, then left) to make another bubble the nearest
+                    var shopOpen = false
+                    var nudge = 1.0
+                    for (attempt in 0 until 5) {
+                        var b: Match? = null
+                        val until = System.currentTimeMillis() + 6000
+                        while (b == null && System.currentTimeMillis() < until) { ctx.refresh(); b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (b == null) ctx.wait(0.4) }
+                        if (b == null) break
+                        ctx.tap(b); ctx.wait(1.5)
+                        val first = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                        if ("movie world" in first || "how to play" in first || "mission book" in first) {
+                            MacroLog.i("shop: that \"!\" is not the shop (${first.take(60)}), cancelled and a step ${if (nudge > 0) "right" else "left"}")
+                            tapText(ctx, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
+                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 300); ctx.wait(0.6)
+                            if (attempt == 1) nudge = -1.0
+                            continue
+                        }
+                        shopOpen = true
+                        break
+                    }
+                    if (!shopOpen) { MacroLog.i("step shop: no shop \"!\" here"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found, $item not bought"; continue }
                     // the welcome line, then the item list
                     for (i in 0 until 4) {
                         val t = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
