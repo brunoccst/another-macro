@@ -43,7 +43,9 @@ object AreaNav {
     /** What one look at the area map showed. */
     class View(val targets: List<Point>, val party: Point?, val text: List<Ocr.Line>, private val paths: Mat?, private val w: Int, private val h: Int,
                /** Every blob that could be the party marker, best first (gold things on screen can look like it). */
-               val candidates: List<Point> = listOfNotNull(party)) {
+               val candidates: List<Point> = listOfNotNull(party),
+               /** Pixels of map icons (white or coloured discs and glyphs): they hide parts of the streets under them. */
+               private val icons: Mat? = null) {
         /** x of the paths leaving the party's street up (or down), normalized. */
         fun connectors(up: Boolean): List<Double> {
             val p = party ?: return emptyList()
@@ -71,10 +73,11 @@ object AreaNav {
             if (w == 0 || h == 0) return null
             val bytes = ByteArray(w * h)
             m.clone().also { c -> c.get(0, 0, bytes); c.release() }
-            return streetsOf(bytes, w, h)
+            val iconBytes = icons?.let { ic -> ByteArray(w * h).also { b -> ic.clone().also { c -> c.get(0, 0, b); c.release() } } }
+            return streetsOf(bytes, w, h, iconBytes)
         }
 
-        fun release() { paths?.release() }
+        fun release() { paths?.release(); icons?.release() }
     }
 
     private var last: View? = null
@@ -121,7 +124,8 @@ object AreaNav {
             Imgcodecs.imwrite(java.io.File(ctx.debugDir, "area-map.png").path, bgr)
         }
         val paths = bgr?.let { pathMask(it) }
-        val view = View(found, party, text, paths, bgr?.cols() ?: 0, bgr?.rows() ?: 0, cands)
+        val icons = bgr?.let { iconMask(it) }
+        val view = View(found, party, text, paths, bgr?.cols() ?: 0, bgr?.rows() ?: 0, cands, icons)
         bgr?.release()
         last = view
         return view
@@ -249,6 +253,19 @@ object AreaNav {
         return if (ok) bestDy else 0.0
     }
 
+    /** Map icons: white or coloured pixels (discs, glyphs, the party marker, the medal stars). */
+    private fun iconMask(bgr: Mat): Mat {
+        val hsv = Mat(); Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
+        val white = Mat(); Core.inRange(hsv, Scalar(0.0, 0.0, 216.0), Scalar(180.0, 60.0, 255.0), white)
+        val color = Mat(); Core.inRange(hsv, Scalar(0.0, 60.0, 110.0), Scalar(180.0, 255.0, 255.0), color)
+        Core.bitwise_or(white, color, white)
+        Imgproc.morphologyEx(white, white, Imgproc.MORPH_CLOSE, Mat.ones(7, 7, org.opencv.core.CvType.CV_8U))
+        hsv.release(); color.release()
+        val right = (white.cols() * 0.93).toInt()
+        white.submat(0, white.rows(), right, white.cols()).setTo(Scalar(0.0))
+        return white
+    }
+
     /** The streets on the area map: light grey, unsaturated lines (the side buttons are cut off). */
     private fun pathMask(bgr: Mat): Mat {
         val hsv = Mat(); Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
@@ -356,8 +373,10 @@ object AreaNav {
      * cover parts of a street, so short gaps are bridged. Approximate (a stone floor is noisy):
      * it is what the cat survey starts from, checked by a person before it becomes a route.
      */
-    fun streetsOf(mask: ByteArray, w: Int, h: Int): Layout {
+    fun streetsOf(mask: ByteArray, w: Int, h: Int, icons: ByteArray? = null): Layout {
         fun on(x: Int, y: Int) = mask[y * w + x].toInt() != 0
+        // an icon drawn on a street hides its pixels: next to a street, icon pixels count as street (a gap with no icon is a real gap)
+        fun ic(x: Int, y: Int) = icons != null && icons[y * w + x].toInt() != 0
         val gap = (w * 0.03).toInt()
         val xMax = (w * 0.93).toInt()
         val yTop = (h * 0.12).toInt()
@@ -387,7 +406,15 @@ object AreaNav {
             while (y < yBot && (streetRow[y] || (y + 1 < yBot && streetRow[y + 1]))) { if (streetRow[y]) bottom = y; y++ }
             val thick = bottom - top + 1
             if (thick < h * 0.008 || thick > h * 0.07) continue  // a speck, or a plaza / big grey area
-            val cols = BooleanArray(xMax) { x -> (top..bottom).count { on(x, it) } * 2 >= thick }
+            val cOn = BooleanArray(xMax) { x -> (top..bottom).count { on(x, it) } * 2 >= thick }
+            val cols = if (icons == null) cOn else {
+                val pre = IntArray(xMax + 1); for (x in 0 until xMax) pre[x + 1] = pre[x] + (if (cOn[x]) 1 else 0)
+                val r = gap * 3 / 2
+                BooleanArray(xMax) { x ->
+                    cOn[x] || ((top..bottom).count { ic(x, it) }.toDouble() >= maxOf(1.0, thick * 0.15) &&
+                        pre[minOf(xMax, x + r + 1)] - pre[maxOf(0, x - r)] > 0)
+                }
+            }
             val segs = runs(cols, (w * 0.03).toInt())
             if (segs.isNotEmpty()) bands += Band(top, bottom, segs)
         }
@@ -402,7 +429,7 @@ object AreaNav {
             if (rows.size < 3) continue
             val cols = BooleanArray(xMax) { x ->
                 covers(a, x, gap) && covers(b, x, gap) && (i + 1 until j).none { covers(bands[it], x, 0) } &&
-                    rows.count { on(x, it) } >= rows.size * 0.7
+                    (rows.count { on(x, it) } >= rows.size * 0.7 || (icons != null && rows.count { on(x, it) || ic(x, it) } >= rows.size * 0.9))
             }
             val groups = ArrayList<IntArray>()
             for (x in 0 until xMax) if (cols[x]) {
