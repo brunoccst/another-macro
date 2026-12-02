@@ -152,3 +152,11 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - Arriving at the spot's x (party 0.463), no sparkle showed. After walking left another 1.5 s the blue sparkle appeared at the party's left; tapping it gave "Obtained Toto Medal x1" (the third medal; the mission was already complete at 2/2, so extra medals still count as items).
 - The macro dropped the spot from its list once the party stood on it and never searched for the sparkle: the discovery step must keep pushing west at a street end and look for the sparkle before giving up (not done yet).
 - Still not mapped: blocked "!" areas (Fan/holograms), the chests and mimics, the in-field enemy icons, the guard robot, and the other icons on the north rows. The first Factory visit ended before they were visited.
+
+## Souvenir Sams without a Pass, and a hologram mission (seen 2026-12-02, run 2)
+
+- The Lab holds four Souvenir Vending Machines in a row on the middle street, east of the glass-orb mission swap pedestal and the exit door: a red hat first, then three green hats (run 1 listed red, black, purple, black; the shades may be misread). A "!" shows over a machine when the party stands before it.
+- Tapping the red-hat machine without a Souvenir Pass: "Howdy! I'm Souvenir Vending Machine. Simply hold up your pass for your very own souvenir! Oh? It looks ..." and nothing is given. So the machines need the Pass; the Pass is bought for 10 Toto Medals at the Souvenir Shop in Central Theater before entering a movie world (the shop sold only the Pass at the start). A Pass can also come from a chest.
+- The mission of run 2 was "Find 1 undamaged hologram (Total 0/1)", a type not seen before (the Mission Book text). The exit stays locked until it is done. The Lab's scientist guide says an item "blinks white when it senses something nearby".
+- The Lab's middle street: the way up to the statue street is not found by hand yet (flicks along the street did not climb); the macro only goes down from the statue at arrival.
+- Not mapped yet: what each Sam gives per hat, the hologram mission, and the Pass use.
