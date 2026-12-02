@@ -68,13 +68,13 @@ object AreaNav {
         }
 
         /** The streets and stairs this look's street mask shows (see [streetsOf]); null if the map didn't open. */
-        fun streets(): Layout? {
+        fun streets(relaxed: Boolean = false): Layout? {
             val m = paths ?: return null
             if (w == 0 || h == 0) return null
             val bytes = ByteArray(w * h)
             m.clone().also { c -> c.get(0, 0, bytes); c.release() }
             val iconBytes = icons?.let { ic -> ByteArray(w * h).also { b -> ic.clone().also { c -> c.get(0, 0, b); c.release() } } }
-            return streetsOf(bytes, w, h, iconBytes)
+            return streetsOf(bytes, w, h, iconBytes, if (relaxed) 0.45 else 0.7)
         }
 
         fun release() { paths?.release(); icons?.release() }
@@ -373,7 +373,7 @@ object AreaNav {
      * cover parts of a street, so short gaps are bridged. Approximate (a stone floor is noisy):
      * it is what the cat survey starts from, checked by a person before it becomes a route.
      */
-    fun streetsOf(mask: ByteArray, w: Int, h: Int, icons: ByteArray? = null): Layout {
+    fun streetsOf(mask: ByteArray, w: Int, h: Int, icons: ByteArray? = null, linkCover: Double = 0.7): Layout {
         fun on(x: Int, y: Int) = mask[y * w + x].toInt() != 0
         // an icon drawn on a street hides its pixels: next to a street, icon pixels count as street (a gap with no icon is a real gap)
         fun ic(x: Int, y: Int) = icons != null && icons[y * w + x].toInt() != 0
@@ -429,7 +429,7 @@ object AreaNav {
             if (rows.size < 3) continue
             val cols = BooleanArray(xMax) { x ->
                 covers(a, x, gap) && covers(b, x, gap) && (i + 1 until j).none { covers(bands[it], x, 0) } &&
-                    (rows.count { on(x, it) } >= rows.size * 0.7 || (icons != null && rows.count { on(x, it) || ic(x, it) } >= rows.size * 0.9))
+                    (rows.count { on(x, it) } >= rows.size * linkCover || (icons != null && rows.count { on(x, it) || ic(x, it) } >= rows.size * (if (linkCover < 0.7) 0.7 else 0.9)))
             }
             val groups = ArrayList<IntArray>()
             for (x in 0 until xMax) if (cols[x]) {
