@@ -2748,11 +2748,13 @@ object AnotherDungeon {
                     // off the door's own "!" first
                     ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 900); ctx.wait(0.5)
                     var sams = 0
-                    sam@ for (i in 0 until 40) {
+                    // short steps: a machine's "!" shows only while the party is near it (a long step skips it)
+                    sam@ for (i in 0 until 80) {
                         if (fight(r) && r.bossBeaten) return
+                        ctx.wait(0.5)
                         ctx.refresh()
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 500); ctx.wait(0.4); continue }
+                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 250); continue }
                         ctx.tap(b)
                         ctx.wait(1.0)
                         val lines0 = ctx.readText()
@@ -2774,8 +2776,7 @@ object AnotherDungeon {
                                 if (sams >= 4) break@sam
                             }
                         }
-                        // on past this machine before the next look
-                        ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 700); ctx.wait(0.4)
+                        ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 250)
                     }
                     MacroLog.i("sams: the walk east is over, $sams machine(s) pressed")
                 }
