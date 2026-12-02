@@ -1329,7 +1329,7 @@ object AnotherDungeon {
         r.discovered += "map ${r.map + 1}: ${if (holo) "hologram machines" else "medal spots"} by the live area map"
         repeat(if (holo) 80 else 20) {
             var seen = emptyList<Point>()
-            val view = AreaNav.look(ctx) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
+            val view = AreaNav.look(ctx, partyOverTargets = holo) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
             var cur = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             if (cur == null || party == null) {
