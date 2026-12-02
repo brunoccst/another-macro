@@ -1226,6 +1226,12 @@ object AnotherDungeon {
         return AreaNav.Layout(segs, l.links)
     }
 
+    /** The live map's streets and stairs in the log (for working out why a plan found no route). */
+    private fun dumpLive(l: AreaNav.Layout) {
+        MacroLog.i("discovery: live streets: " + l.segs.sortedBy { it.y }.joinToString(" ") { "y${"%.3f".format(it.y)}[${"%.3f".format(it.x1)}-${"%.3f".format(it.x2)}]" })
+        MacroLog.i("discovery: live stairs: " + l.links.sortedBy { it.y1 }.joinToString(" ") { "x${"%.3f".format(it.x)}(${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" })
+    }
+
     /** Which way the plan's first walk goes from [party]: +1 right, -1 left, 0 if it starts with stairs or has no walk. */
     private fun firstDir(moves: List<Pair<Boolean?, Double>>?, party: Point): Double {
         val first = moves?.firstOrNull() ?: return 0.0
@@ -1286,6 +1292,7 @@ object AnotherDungeon {
             if (reachable.isEmpty()) {
                 val line = "no route from ${fmt(party)} to the ${spots.size} spot(s) ${spots.joinToString { fmt(it) }} (${live.segs.size} streets)"
                 MacroLog.i("discovery: $line"); r.discovered += line
+                dumpLive(live)
                 return
             }
             val target = reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
@@ -1330,6 +1337,7 @@ object AnotherDungeon {
                 return@repeat
             }
             val moves = AreaNav.moves(live, party, target)
+            if (moves == null && stalls == 0) dumpLive(live)
             val line = "$what: party ${fmt(party)} → ${fmt(target)}: ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
             if (abs(party.x - target.x) < 0.012 && abs(party.y - target.y) < AreaNav.ROW_TOL) { r.discovered += line; return true }
