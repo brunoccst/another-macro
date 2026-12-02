@@ -235,6 +235,8 @@ object AnotherDungeon {
         val searched = mutableListOf<String>()
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
         val discovered = mutableListOf<String>()
+        /** Street ends found by discovery: (y, x, direction) where the party stalled with nothing blocking; cut out of every live map. */
+        val walls = mutableListOf<Triple<Double, Double, Double>>()
         /** The questions the blocked-walk hook answered on the way (rule phrases, game.yaml `blockers:`). */
         val unblocked = mutableListOf<String>()
         var skipped = false
@@ -1196,11 +1198,43 @@ object AnotherDungeon {
         l.segs.filter { abs(it.y - p.y) < 0.08 && p.x >= it.x1 - 0.03 && p.x <= it.x2 + 0.03 }.minByOrNull { abs(it.y - p.y) }
             ?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
 
-    /** The party stood where it was a look before: the hook may clear what blocks it. True if it did. */
-    private fun unstick(r: Run, party: Point, before: Point?): Boolean {
-        if (before == null || abs(before.x - party.x) > 0.006 || abs(before.y - party.y) > AreaNav.ROW_TOL) return false
-        return blockedWalk(r)
+    /** The live map without the street ends discovery learned: each wall splits its street (the picture draws the two pieces as one). */
+    private fun cutWalls(l: AreaNav.Layout, walls: List<Triple<Double, Double, Double>>): AreaNav.Layout {
+        var segs = l.segs
+        for ((y, x, dir) in walls) {
+            segs = segs.flatMap { sg ->
+                if (abs(sg.y - y) > AreaNav.ROW_TOL || x < sg.x1 || x > sg.x2) listOf(sg)
+                else if (dir > 0) listOfNotNull(AreaNav.Seg(sg.y, sg.x1, x + 0.003), if (sg.x2 > x + 0.015) AreaNav.Seg(sg.y, x + 0.015, sg.x2) else null)
+                else listOfNotNull(if (sg.x1 < x - 0.015) AreaNav.Seg(sg.y, sg.x1, x - 0.015) else null, AreaNav.Seg(sg.y, x - 0.003, sg.x2))
+            }
+        }
+        return AreaNav.Layout(segs, l.links)
     }
+
+    /** Which way the plan's first walk goes from [party]: +1 right, -1 left, 0 if it starts with stairs or has no walk. */
+    private fun firstDir(moves: List<Pair<Boolean?, Double>>?, party: Point): Double {
+        val first = moves?.firstOrNull() ?: return 0.0
+        if (first.first != null) return 0.0
+        return Math.signum(first.second - party.x)
+    }
+
+    /**
+     * The party stood where it was a look before. First the hook may clear what blocks it (true: go on). If
+     * nothing blocks, the street ends here (the area map draws the two pieces joined): the end is learned
+     * as a wall, told in the report, and the plan is made again without it (true). False: no way found to go on.
+     */
+    private fun stalled(r: Run, party: Point, moves: List<Pair<Boolean?, Double>>?, what: String): Boolean {
+        if (blockedWalk(r)) return true
+        val dir = firstDir(moves, party)
+        if (dir == 0.0 || r.walls.size >= 8) return false
+        r.walls += Triple(party.y, party.x, dir)
+        val line = "street ends at ${fmt(party)} going ${if (dir > 0) "right" else "left"} (nothing blocks it; $what): planned without it"
+        MacroLog.i("discovery: $line")
+        r.discovered += line
+        return true
+    }
+
+    private fun same(a: Point?, b: Point) = a != null && abs(a.x - b.x) < 0.006 && abs(a.y - b.y) < AreaNav.ROW_TOL
 
     /**
      * Discovery (map option `discover_sparkles`, a reported fallback, not the fixed path): the street graph is
@@ -1223,7 +1257,7 @@ object AnotherDungeon {
         repeat(20) {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
-            val live = view.streets()
+            val live = view.streets()?.let { cutWalls(it, r.walls) }
             val party = view.party
             if (live == null || party == null) {
                 MacroLog.i("discovery: the area map shows no ${if (live == null) "streets" else "party marker"}")
@@ -1233,15 +1267,21 @@ object AnotherDungeon {
             }
             val spots = seen.mapNotNull { onLive(live, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
             if (spots.isEmpty()) { MacroLog.i("discovery: no medal spot left on the map"); return }
-            val target = spots.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+            val reachable = spots.filter { AreaNav.moves(live, party, it) != null }
+            if (reachable.isEmpty()) {
+                val line = "no route from ${fmt(party)} to the ${spots.size} spot(s) ${spots.joinToString { fmt(it) }} (${live.segs.size} streets)"
+                MacroLog.i("discovery: $line"); r.discovered += line
+                return
+            }
+            val target = reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
             val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
-            r.discovered += line
-            if (unstick(r, party, before)) { before = null; return@repeat }
-            if (before != null && abs(before!!.x - party.x) < 0.006 && abs(before!!.y - party.y) < AreaNav.ROW_TOL && ++stalls >= 3) {
-                r.discovered += "gave up: the party does not move at ${fmt(party)}"; return
+            if (same(before, party)) {
+                if (stalled(r, party, moves, "spot ${fmt(target)}")) { before = null; return@repeat }
+                if (++stalls >= 2) { r.discovered += "gave up: the party does not move at ${fmt(party)}"; return }
             }
+            r.discovered += line
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
             if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) {
@@ -1265,7 +1305,7 @@ object AnotherDungeon {
         r.discovered += "map ${r.map + 1}: $what by the live area map"
         repeat(12) {
             val view = AreaNav.look(ctx) { emptyList() }
-            val live = view.streets()
+            val live = view.streets()?.let { cutWalls(it, r.walls) }
             val party = view.party
             val target = live?.let { onLive(it, goal) }
             if (live == null || party == null || target == null) {
@@ -1274,14 +1314,15 @@ object AnotherDungeon {
                 if (++stalls >= 4) { r.discovered += "gave up on the $what: the map was not readable"; return false }
                 return@repeat
             }
-            val line = "$what: party ${fmt(party)} → ${fmt(target)}: ${fmtMoves(AreaNav.moves(live, party, target))}"
+            val moves = AreaNav.moves(live, party, target)
+            val line = "$what: party ${fmt(party)} → ${fmt(target)}: ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
-            r.discovered += line
-            if (abs(party.x - target.x) < 0.012 && abs(party.y - target.y) < AreaNav.ROW_TOL) return true
-            if (unstick(r, party, before)) { before = null; return@repeat }
-            if (before != null && abs(before!!.x - party.x) < 0.006 && abs(before!!.y - party.y) < AreaNav.ROW_TOL && ++stalls >= 3) {
-                r.discovered += "gave up on the $what: the party does not move at ${fmt(party)}"; return false
+            if (abs(party.x - target.x) < 0.012 && abs(party.y - target.y) < AreaNav.ROW_TOL) { r.discovered += line; return true }
+            if (same(before, party)) {
+                if (stalled(r, party, moves, what)) { before = null; return@repeat }
+                if (++stalls >= 2) { r.discovered += "gave up on the $what: the party does not move at ${fmt(party)}"; return false }
             }
+            r.discovered += line
             before = party
             if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) return true
             fight(r)
