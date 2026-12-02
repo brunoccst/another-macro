@@ -2,6 +2,7 @@ package anothermacro
 
 import anothermacro.logic.AnotherDungeon
 import anothermacro.logic.AreaNav
+import macroforge.Point
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,5 +46,16 @@ class StreetGapsTest {
         val row = cut.segs.filter { it.y == 0.5 }
         assertEquals(1, row.size)
         assertEquals(0.7, row[0].x2, 1e-9)
+    }
+
+    @Test fun aStairLandsOnTheNearestPieceNotTheFirstWithinReach() {
+        val l = AreaNav.Layout(
+            listOf(AreaNav.Seg(0.5, 0.3, 0.59), AreaNav.Seg(0.5, 0.608, 0.7), AreaNav.Seg(0.6, 0.3, 0.7)),
+            listOf(AreaNav.Link(0.61, 0.5, 0.6)),
+        )
+        // from the west piece the east piece (and the stair on it) is not reachable
+        assertEquals(null, AreaNav.moves(l, Point(0.5, 0.5), Point(0.65, 0.6)))
+        // from the east piece it is
+        assertEquals(true, AreaNav.moves(l, Point(0.65, 0.5), Point(0.65, 0.6)) != null)
     }
 }
