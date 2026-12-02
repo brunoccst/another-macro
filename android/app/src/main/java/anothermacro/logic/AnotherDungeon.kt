@@ -1220,7 +1220,14 @@ object AnotherDungeon {
             l.links.filter { k -> k.x in x1..x2 && (abs(k.y1 - y) <= AreaNav.ROW_TOL || abs(k.y2 - y) <= AreaNav.ROW_TOL) }
                 .map { k -> AreaNav.Seg(if (abs(k.y1 - y) <= AreaNav.ROW_TOL) k.y1 else k.y2, k.x - 0.012, k.x + 0.012) }
         }
-        return AreaNav.Layout(segs + stubs, l.links)
+        // each stub joins the street pieces it touches into one street again (the planner links only within one piece)
+        var out = segs
+        for (st in stubs) {
+            val hit = out.filter { abs(it.y - st.y) < AreaNav.ROW_TOL && it.x2 >= st.x1 - 0.002 && it.x1 <= st.x2 + 0.002 }
+            val joined = AreaNav.Seg(st.y, minOf(st.x1, hit.minOfOrNull { it.x1 } ?: st.x1), maxOf(st.x2, hit.maxOfOrNull { it.x2 } ?: st.x2))
+            out = out.filter { it !in hit } + joined
+        }
+        return AreaNav.Layout(out, l.links)
     }
 
     /** The live map [l] without the learned walls and the listed gaps of the map the run is on. */

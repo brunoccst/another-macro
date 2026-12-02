@@ -39,4 +39,11 @@ class StreetGapsTest {
         assertEquals(true, off.segs.any { it.y == 0.5 && it.x1 < 0.35 && it.x2 > 0.35 })
         assertEquals(false, cut.segs.any { it.y == 0.5 && it.x1 < 0.31 })
     }
+
+    @Test fun aStubJoinsTheTouchedPiecesIntoOneStreet() {
+        val cut = AnotherDungeon.cutGaps(layout, listOf(Triple(0.5, 0.345, 0.357)))
+        val row = cut.segs.filter { it.y == 0.5 }
+        assertEquals(1, row.size)
+        assertEquals(0.7, row[0].x2, 1e-9)
+    }
 }
