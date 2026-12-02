@@ -4,6 +4,7 @@
 # and the two-arrow door icon (upscaled from a 1024-wide screenshot).
 # area_map_medal.png (PNG only, same use): the blue star icon of a Toto Theater World medal spot (average of three, upscaled the same way).
 # area_map_hand.png (PNG only, same use): the white hand icon of a Toto Theater World medal spot (cut from one screenshot, upscaled the same way).
+# area_map_hand_core.png (PNG only, same use): only the white palm of the hand icon, so the street line behind the icon does not change the match (used by Toto Theater World).
 # The maps' layouts are in each dungeon macro's `dungeon:` block (docs/dungeon-data.md).
 templates:
   field_interact_bubble:

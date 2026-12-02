@@ -1157,7 +1157,7 @@ object AnotherDungeon {
         var doors: List<Point> = emptyList()
         val view = AreaNav.look(ctx) { f ->
             if (ms.portal != null) doors = AreaNav.findIcons(ctx, f, DOOR_ICON)
-            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.88 else 0.75) else emptyList()
+            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75).filter { it.x < ICON_MAP_RIGHT } else emptyList()
         }
         // a bag icon is drawn above its street; a custom icon sits on the street itself
         val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
@@ -1316,7 +1316,7 @@ object AnotherDungeon {
     private fun discoverSparkles(r: Run, ms: MapSpec) {
         val ctx = r.ctx
         val icon = ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
-        val min = if (ms.sparkleIcon != null) 0.82 else 0.75
+        val min = if (ms.sparkleIcon != null) 0.86 else 0.75
         val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
         val picked = ArrayList<Point>()
         var before: Point? = null
@@ -1326,7 +1326,7 @@ object AnotherDungeon {
         r.discovered += "map ${r.map + 1}: medal spots by the live area map"
         repeat(20) {
             var seen = emptyList<Point>()
-            val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
+            val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
             var cur = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             if (cur == null || party == null) {
@@ -2308,6 +2308,8 @@ object AnotherDungeon {
     /** That step: a short walk. */
     private const val SPARKLE_STEP_MS = 350L
     private const val SPARKLE_STAR_STEP_MS = 800L
+    // icons right of this x are the app's own buttons, not map icons
+    private const val ICON_MAP_RIGHT = 0.88
     /** Empty sparkle stops in a row (none picked up yet in the run) after which a stop gets a glance only. */
     private const val GLANCE_AFTER = 1
 

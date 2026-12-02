@@ -141,3 +141,7 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - Walking speed on the area map is about 0.027 map units per second.
 - The hand on the west end of row 6 sits where its icon overlaps the white street line; the icon matcher at its old threshold (0.88) did not see it. The threshold is now 0.82 (to confirm on the phone).
 - Route to the east hand from the north-east statue corner: down the stairs at x 0.61 (row 3 to 4), east, down at x 0.643 to row 5, east to the end.
+
+## Hand icon matching (seen 2026-12-02)
+
+- The whole-icon hand template scored only 0.76 to 0.81 on a hand sitting on a street line, against about 0.85 for the "!" circle icons. A template of just the white palm scores 0.89 to 1.0 on every hand and at most 0.82 on anything else on the map; it also matches the app's round buttons at the right edge (x above 0.88), which the macro ignores. The macro now uses the palm with a threshold of 0.86 (to confirm on the phone).
