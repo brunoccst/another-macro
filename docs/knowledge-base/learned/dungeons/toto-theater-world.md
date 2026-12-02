@@ -188,3 +188,9 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - The app asks the user on the phone before the Exchange tap (a spend); the question moves to a notification when nobody answers, so a macro buying the Pass stops there until the user allows it.
 - The Pass only lasts for the run (it disappears on Quit or Clear), so it is bought once per run.
 - User 2026-12-02: Toto Medals are not real currency, so the macro may buy the Souvenir Pass with them (an exception to the no-spending rule). The phone connector (Claude's own taps) still asks the user before an "Exchange" tap; the macro's own taps are not expected to go through that question (to be confirmed by the first run of the shop step).
+
+### Souvenir Sams without the Pass (2026-12-02)
+
+- The four Sams stand east of the swap pedestal on the Lab's middle street; the hats this run, west to east: red, purple, black, purple. A "!" shows over a Sam only while the party is within about a screen width of it, and not over a Sam already used; the party walks to the machine by itself after the tap. The camera follows the party, so one 700 ms walk step moves the view by hundreds of pixels: steps of 250 ms are needed to catch each "!".
+- Without a Pass: the red-hat Sam gave Toto Medal x2 and the black-hat Sam gave Murmur Script x3. The two purple-hat Sams showed no "!" (nothing on tapping the machine), probably because the Pass is needed for them, not confirmed.
+- A walk east past the Sams ends at the hall with the scientist guide (a different scene). From there the exit door is reached again with a long walk west (the street ends at the door).
