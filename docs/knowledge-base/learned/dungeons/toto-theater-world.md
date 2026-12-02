@@ -96,3 +96,7 @@ unless it says "not seen yet". Nothing here is a route yet.
 ## Area map street colour (seen 2026-12-02)
 
 The area map's street grey changes tint from look to look: measured saturation on the Secret Factory streets was 17 to 32 (hue about 100). A street mask limited to saturation 25 lost whole rows (two of eleven) and the party looked stranded on a short piece. The reader now accepts saturation up to 48.
+
+## Warp statue at the Factory's north-west corner (seen 2026-12-02)
+
+The walk by the live map ends about 0.013 of the map's width short of the statue (the street as read starts there), and the statue's "!" only shows when the party stands close: a push of about 2 s further west brought it up. The "ask" step now pushes toward the exit when no "!" shows.
