@@ -40,6 +40,23 @@ class AreaStreetsTest {
         assertEquals(0.40, minOf(s.y1, s.y2), 0.005); assertEquals(0.60, maxOf(s.y1, s.y2), 0.005)
     }
 
+    @Test fun aWideIconHoleIsBridgedOnlyWhereIconPixelsAre() {
+        val m = ByteArray(w * h); val ic = ByteArray(w * h)
+        fun fill(a: ByteArray, x1: Double, x2: Double, y1: Double, y2: Double) {
+            for (y in (y1 * h).toInt() until (y2 * h).toInt()) for (x in (x1 * w).toInt() until (x2 * w).toInt()) a[y * w + x] = 1
+        }
+        // a street with a wide hole (icons side by side) and a real gap further on
+        fill(m, 0.20, 0.40, 0.39, 0.41); fill(m, 0.50, 0.60, 0.39, 0.41); fill(m, 0.70, 0.80, 0.39, 0.41)
+        fill(ic, 0.40, 0.50, 0.385, 0.415)
+        val plain = AreaNav.streetsOf(m, w, h)
+        assertEquals(3, plain.segs.size)
+        val l = AreaNav.streetsOf(m, w, h, ic)
+        assertEquals(2, l.segs.size)
+        val (left, right) = l.segs.sortedBy { it.x1 }
+        assertEquals(0.20, left.x1, 0.01); assertEquals(0.60, left.x2, 0.01)
+        assertEquals(0.70, right.x1, 0.01)
+    }
+
     @Test fun emptyMaskHasNoStreets() {
         val l = AreaNav.streetsOf(ByteArray(w * h), w, h)
         assertTrue(l.segs.isEmpty() && l.links.isEmpty())
