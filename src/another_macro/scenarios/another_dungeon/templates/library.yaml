@@ -3,6 +3,7 @@
 # area_map_bag.png / area_map_door.png (PNG only, used by AnotherDungeon.kt on the area map): the bag icon
 # and the two-arrow door icon (upscaled from a 1024-wide screenshot).
 # area_map_medal.png (PNG only, same use): the blue star icon of a Toto Theater World medal spot (average of three, upscaled the same way).
+# area_map_hand.png (PNG only, same use): the white hand icon of a Toto Theater World medal spot (cut from one screenshot, upscaled the same way).
 # The maps' layouts are in each dungeon macro's `dungeon:` block (docs/dungeon-data.md).
 templates:
   field_interact_bubble:

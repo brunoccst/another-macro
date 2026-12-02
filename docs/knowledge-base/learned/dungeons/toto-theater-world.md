@@ -111,3 +111,12 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 
 - Row 5 (area-map y about 0.466) is three pieces: west (x 0.353 to 0.445), middle (0.471 to 0.617) and a short east stub (0.634 to 0.651). The party arrives at the west end of the middle piece. The icons sitting in the gaps make the live reader see one street.
 - The way from the middle piece to the west piece: down at x 0.479 to row 6, west, up at x 0.439.
+
+## Medal spots are the hand icons (the user, seen on the phone 2026-12-02)
+
+- The three active medal spots of a Factory run show as white hand icons on the area map. The blue star icons are not the spots (the macro followed them first and never got a medal).
+- At a spot's street end a blue sparkle shows in the scene; tapping it gives "Obtained Toto Medal x1" and the mission book count goes up (0/2 to 1/2 at the first spot, same day). Its hand leaves the map afterwards.
+- A hand may be reachable over open streets, or behind a blocker: poison mist (Handy Fan, walk into the cloud), grass or trees (Sabre), or nothing at all. Clouds are not tied to hands. Plan over open streets first and use an item only when a walk is blocked.
+- First spot found: the west end of the second-lowest street row, reached from the south-east corner statue by going down one stair, then west along the row (a cloud stood on it, cleared by the Handy Fan).
+- A guard robot with a "!" walks the south rows (seen once; it was gone after one tap on its "!" without a fight screen: not understood yet).
+- Later item (the user, 2026-12-02): swapping missions becomes an option chosen by a parameter, with the user choosing which missions may be swapped. Not now.
