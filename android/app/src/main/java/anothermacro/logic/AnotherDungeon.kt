@@ -62,10 +62,13 @@ object AnotherDungeon {
                        /** Fixed steps run once the party stands at [exit] (after the walk there), instead of looking for the exit's ground arrow. */
                        val exitSteps: List<String>? = null,
                        /** The sparkles are medal spots of a mission: after each one the mission is checked, and the rest are left out once it is done. */
-                       val missionSparkles: Boolean = false) {
+                       val missionSparkles: Boolean = false,
+                       /** Street gaps the area map draws as one street: (row y, from x, to x), cut out of every layout of this map (the dungeon data's `gaps:`). */
+                       val gaps: List<Triple<Double, Double, Double>> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
+            gaps = gaps.map { Triple(it.first, it.second + dx, it.third + dx) },
             chests = chests.map { Point(it.x + dx, it.y) }, exit = exit?.let { Point(it.x + dx, it.y) },
             sparkles = sparkles.map { Point(it.x + dx, it.y) },
             portal = portal?.let { it.copy(sign = Point(it.sign.x + dx, it.sign.y), at = Point(it.at.x + dx, it.at.y)) },
@@ -156,7 +159,7 @@ object AnotherDungeon {
             val links = lists(m["links"]).map { AreaNav.Link(it[0], it[1], it[2]) }
             MapSpec(
                 (m["names"] as List<*>).map { it.toString() },
-                if (segs.isEmpty()) null else AreaNav.Layout(segs, links),
+                if (segs.isEmpty()) null else cutGaps(AreaNav.Layout(segs, links), lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) }),
                 lists(m["chests"]).map { Point(it[0], it[1]) },
                 nums(m["exit"])?.let { Point(it[0], it[1]) },
                 m["boss"] == true,
@@ -181,6 +184,7 @@ object AnotherDungeon {
                 sparkleIcon = m["sparkle_icon"]?.toString(),
                 exitSteps = (m["exit_steps"] as? List<*>)?.map { it.toString() },
                 missionSparkles = m["mission_sparkles"] == true,
+                gaps = lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) },
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -1198,6 +1202,25 @@ object AnotherDungeon {
         l.segs.filter { abs(it.y - p.y) < 0.08 && p.x >= it.x1 - 0.03 && p.x <= it.x2 + 0.03 }.minByOrNull { abs(it.y - p.y) }
             ?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
 
+    /** [l] with the street gaps the dungeon data lists cut out (the picture draws the pieces on either side as one street). */
+    internal fun cutGaps(l: AreaNav.Layout, gaps: List<Triple<Double, Double, Double>>): AreaNav.Layout {
+        if (gaps.isEmpty()) return l
+        var segs = l.segs
+        for ((y, x1, x2) in gaps) {
+            segs = segs.flatMap { sg ->
+                if (abs(sg.y - y) > AreaNav.ROW_TOL || sg.x2 <= x1 || sg.x1 >= x2) listOf(sg)
+                else listOfNotNull(
+                    if (x1 - sg.x1 > 0.01) AreaNav.Seg(sg.y, sg.x1, x1) else null,
+                    if (sg.x2 - x2 > 0.01) AreaNav.Seg(sg.y, x2, sg.x2) else null,
+                )
+            }
+        }
+        return AreaNav.Layout(segs, l.links)
+    }
+
+    /** The live map [l] without the learned walls and the listed gaps of the map the run is on. */
+    private fun cutKnown(r: Run, l: AreaNav.Layout): AreaNav.Layout = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
+
     /** The live map without the street ends discovery learned: each wall splits its street (the picture draws the two pieces as one). */
     private fun cutWalls(l: AreaNav.Layout, walls: List<Triple<Double, Double, Double>>): AreaNav.Layout {
         var segs = l.segs
@@ -1293,7 +1316,7 @@ object AnotherDungeon {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
             val party = view.party
-            var cur = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
+            var cur = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             if (cur == null || party == null) {
                 MacroLog.i("discovery: the area map shows no ${if (cur == null) "streets" else "party marker"}")
                 if (fight(r)) return@repeat
@@ -1307,7 +1330,7 @@ object AnotherDungeon {
             var reachable = spots.filter { AreaNav.moves(base, party, it) != null }
             if (reachable.isEmpty()) {
                 // stairs under icons can be missed: read the map again with a looser rule and say so
-                val loose = view.streets(relaxed = true)?.let { l -> cutWalls(withParty(l, party), r.walls) }
+                val loose = view.streets(relaxed = true)?.let { l -> cutKnown(r, withParty(l, party)) }
                 val looseSpots = if (loose == null) emptyList() else seen.mapNotNull { onLive(loose, Point(it.x, it.y + above)) }
                     .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
                 if (loose != null && looseSpots.any { AreaNav.moves(loose, party, it) != null }) {
@@ -1369,13 +1392,13 @@ object AnotherDungeon {
         repeat(12) {
             val view = AreaNav.look(ctx) { emptyList() }
             val party = view.party
-            val usual = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
+            val usual = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             var live = usual
             if (usual != null && party != null) {
                 val t0 = onLive(usual, goal)
                 if (t0 != null && AreaNav.moves(usual, party, t0) == null) {
                     // stairs under icons can be missed: a looser reading, told in the report
-                    val loose = view.streets(relaxed = true)?.let { l -> cutWalls(withParty(l, party), r.walls) }
+                    val loose = view.streets(relaxed = true)?.let { l -> cutKnown(r, withParty(l, party)) }
                     val t1 = loose?.let { onLive(it, goal) }
                     if (loose != null && t1 != null && AreaNav.moves(loose, party, t1) != null) {
                         MacroLog.i("discovery: no route with the usual stairs; a looser reading of the stairs finds one")
