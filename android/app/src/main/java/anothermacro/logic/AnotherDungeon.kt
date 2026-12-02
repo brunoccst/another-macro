@@ -1327,7 +1327,7 @@ object AnotherDungeon {
         var stalls = 0
         MacroLog.i("discovery used: the ${if (holo) "hologram machines (lone \"!\" icons)" else "medal spots"} are found on the live area map, no fixed path")
         r.discovered += "map ${r.map + 1}: ${if (holo) "hologram machines" else "medal spots"} by the live area map"
-        repeat(20) {
+        repeat(if (holo) 80 else 20) {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
@@ -1341,7 +1341,7 @@ object AnotherDungeon {
             val base: AreaNav.Layout = cur
             var chosen = base
             var spots = seen.mapNotNull { onLive(base, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
-            if (spots.isEmpty()) { MacroLog.i("discovery: no medal spot left on the map"); return }
+            if (spots.isEmpty()) { MacroLog.i("discovery: no ${if (holo) "lone icon" else "medal spot"} left on the map"); return }
             var reachable = spots.filter { AreaNav.moves(base, party, it) != null }
             if (reachable.isEmpty()) {
                 // stairs under icons can be missed: read the map again with a looser rule and say so
