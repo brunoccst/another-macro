@@ -77,6 +77,17 @@ globals:
   skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 3: auto or skill 1-4"}
   skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 4: auto or skill 1-4"}
 
+# a walk that stops with no battle and a "!" in front: the question is answered when it holds one of
+# these phrases (macro-forge BlockedWalk, core/docs/game-profile.md). Each phrase: why in
+# docs/knowledge-base/learned/dungeons/toto-theater-world.md. A rule with an option is used only while
+# that dungeon macro option is on (items the game uses up)
+blockers:
+  bubble: [field_interact_bubble, field_interact_bubble_core]
+  rules:
+    - {phrase: "cut the weeds", button: "Yes"}
+    - {phrase: "blow away", button: "Yes"}
+    - {phrase: "firework", button: "Yes", option: use_fireworks}
+
 # the run reports macros write (one per dungeon run): how the outcome card and Statistics show
 # them (RunStats.kt). A field is a switch (true/false), a number or a text, shown in this order.
 #   show:  the field in a report's line ({value} = its value; a switch shows it when on)

@@ -19,6 +19,8 @@ params:
   go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dungeon)"}
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
   cat_ticket: {default: false, type: bool, help: "use a Cat Express Ticket if you have one (Skip: straight to the clear screen with the chest and enemy loot)"}
+  use_fireworks: {default: false, type: bool, help: "let a walk that is blocked use a Firework on guards and rubble when the game asks (it uses the item up: off by default); the Sabre on weeds and the Handy Fan on poison mist are free and always used"}
+  discover_sparkles: {default: false, type: bool, help: "find the sparkles (and the exit) on the live area map instead of the fixed street graph, and tell the run outcome so (discovery, a reported fallback)"}
   # what to collect on the way besides the chests
   sparkles: {default: true, type: bool, help: "pick up the Sea-Drift sparkles in Zero Point on the way"}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
