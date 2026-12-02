@@ -128,3 +128,8 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - A triangle with an exclamation mark: a chest that is really a mimic (an enemy).
 - A star-like icon with an exclamation mark: an in-field enemy that starts a battle when approached. With the bomb item owned, the bomb is used and the enemy is killed at once.
 - Not yet checked against live screens; confirm each when first seen.
+
+## Factory row 6 east gap (user, 2026-12-02)
+
+- On the middle street of row 6 the party cannot go right past about x 0.59 (a street gap, just before the stair at x 0.61). The hand on the east end of row 5 is reached the long way: left and down at the first junction, right and up at the first junction, left and up at the first junction, then right to the hand.
+- The user's red rectangles are rough references, not exact sizes. Positions in the dungeon data are read from them and corrected with live runs.

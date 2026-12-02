@@ -90,7 +90,7 @@ dungeon:
       exit: [0.341, 0.272]
       exit_steps: [ask, text Research Lab, wait 3]
       # the 13 street gaps the area map draws as one street (the user's marking, 2026-12-02): [row y, from x, to x]
-      gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.465, 0.610, 0.623], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
+      gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.465, 0.592, 0.608], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
     # the safe zone again: the party arrives at the statue; down the stairs, west along the middle street to the
     # exit door (the four Souvenir Sams are not visited yet), Leave the dungeon: Yes
     - names: ["Toto Dreamland - Toto's Research Lab", "Toto's Research Lab"]
