@@ -100,3 +100,14 @@ The area map's street grey changes tint from look to look: measured saturation o
 ## Warp statue at the Factory's north-west corner (seen 2026-12-02)
 
 The walk by the live map ends about 0.013 of the map's width short of the statue (the street as read starts there), and the statue's "!" only shows when the party stands close: a push of about 2 s further west brought it up. The "ask" step now pushes toward the exit when no "!" shows.
+
+## Mission swap machine and the second Lab visit (seen 2026-12-02)
+
+- The machine in the Lab (west of the exit door's street, a "!" over it) opens the Voice Guide: "Here, you can swap out the mission you received for a new one. What'll it be?", then a box "Spend 5 Toto Medals to swap missions? (Currently held: x24)" with Swap and Cancel. Cancel closes it, nothing is spent. It was never confirmed; what a swap offers is not known yet.
+- Walking west along the Lab's lower street from the arrival point runs into this machine; the macro's old exit path (west 3390 ms) opened its box. The user wants swapping left alone for now and made a parameter later (the user picks which missions may be swapped). Not built.
+- Medals held after the first Factory visit: 24. The mission book still read "Find Toto Medals at 2 areas (Total 0/2)" after the discovery passes, although both blue stars had left the map: reaching the star's spot alone does not count; the sparkle in the scene has to be tapped (not yet confirmed on the phone).
+
+## Factory street graph facts the live reader needs (seen 2026-12-02)
+
+- Row 5 (area-map y about 0.466) is three pieces: west (x 0.353 to 0.445), middle (0.471 to 0.617) and a short east stub (0.634 to 0.651). The party arrives at the west end of the middle piece. The icons sitting in the gaps make the live reader see one street.
+- The way from the middle piece to the west piece: down at x 0.479 to row 6, west, up at x 0.439.
