@@ -1398,7 +1398,11 @@ object AnotherDungeon {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
-                if (holo) tryHologram(r) else pickSparkle(r, ms, target)
+                // the street's end nearest the spot: the sparkle shows only once the party stands there
+                val endDir = live.segs.filter { abs(it.y - target.y) < AreaNav.ROW_TOL && target.x >= it.x1 - 0.03 && target.x <= it.x2 + 0.03 }
+                    .minByOrNull { minOf(abs(target.x - it.x1), abs(it.x2 - target.x)) }
+                    ?.let { if (abs(target.x - it.x1) <= abs(it.x2 - target.x)) -1.0 else 1.0 } ?: 0.0
+                if (holo) tryHologram(r) else pickSparkle(r, ms, target, endDir)
                 picked += target
                 before = null
                 if (ms.missionSparkles) { missionCheck(r); if (r.live != null) return }
@@ -1563,7 +1567,7 @@ object AnotherDungeon {
     }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
-    private fun pickSparkle(r: Run, ms: MapSpec, at: Point) {
+    private fun pickSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double = 0.0) {
         val ctx = r.ctx
         // up to three taps: a tap that got no banner is tried again; from the 2nd try a sparkle right
         // by the party is first stepped away from, so the tap lands on it and not on the party
@@ -1584,7 +1588,9 @@ object AnotherDungeon {
         // at that end (up to ~1.5 s of walking past the map marker): longer steps, one more to the right
         // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
         val stepMs = if (star) SPARKLE_STAR_STEP_MS else SPARKLE_STEP_MS
-        val looks = if (glance) mutableListOf() else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
+        // with the street's end known (endDir): two steps toward it (about 1.5 s), then back past the spot the other way
+        val looks = if (glance) mutableListOf() else if (star && endDir != 0.0) mutableListOf(endDir, endDir, -endDir, -endDir, -endDir, -endDir)
+            else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
         while (taps < 3) {
             if (System.currentTimeMillis() >= end) {
                 if (taps > 0 || looks.isEmpty()) break
