@@ -1523,6 +1523,13 @@ object AnotherDungeon {
         if (!waitBubble(r, 4.0)) { MacroLog.i("hologram: no \"!\" at this icon (a blockage that needs an item, or the icon is elsewhere)"); r.discovered += "lone icon with no \"!\" in reach"; return }
         val text = ctx.readText().joinToString(" ") { it.text }
         MacroLog.i("hologram icon says: ${text.take(160)}")
+        if (Ocr.norm(text).contains("cut the")) {
+            // a tree or weeds, not a machine: the item cuts them at no cost (why: the knowledge base page)
+            MacroLog.i("hologram: a blockage, answered Yes")
+            r.discovered += "lone icon: a blockage (${text.take(50)}), cut"
+            ctx.tap(Point(0.587, 0.549)); ctx.wait(1.5)
+            return
+        }
         val damaged = Ocr.norm(text).contains("damaged")
         r.discovered += "lone icon: ${if (damaged) "damaged" else text.take(60)}"
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.8)
