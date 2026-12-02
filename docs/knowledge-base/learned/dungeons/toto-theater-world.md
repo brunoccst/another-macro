@@ -145,3 +145,10 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 ## Hand icon matching (seen 2026-12-02)
 
 - The whole-icon hand template scored only 0.76 to 0.81 on a hand sitting on a street line, against about 0.85 for the "!" circle icons. A template of just the white palm scores 0.89 to 1.0 on every hand and at most 0.82 on anything else on the map; it also matches the app's round buttons at the right edge (x above 0.88), which the macro ignores. The macro now uses the palm with a threshold of 0.86 (to confirm on the phone).
+
+## West hand collected, and what the live run showed (seen 2026-12-02)
+
+- The palm template found the west hand (spot x 0.464 on the middle street of row 6 west end). The route from the north-east statue corner: down at x 0.610 and x 0.643, then up at x 0.569 and west to 0.464.
+- Arriving at the spot's x (party 0.463), no sparkle showed. After walking left another 1.5 s the blue sparkle appeared at the party's left; tapping it gave "Obtained Toto Medal x1" (the third medal; the mission was already complete at 2/2, so extra medals still count as items).
+- The macro dropped the spot from its list once the party stood on it and never searched for the sparkle: the discovery step must keep pushing west at a street end and look for the sparkle before giving up (not done yet).
+- Still not mapped: blocked "!" areas (Fan/holograms), the chests and mimics, the in-field enemy icons, the guard robot, and the other icons on the north rows. The first Factory visit ended before they were visited.
