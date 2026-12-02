@@ -2549,13 +2549,21 @@ object AnotherDungeon {
                 // next steps ("bubble" would tap it away); up to 8 s for the "!" to show
                 "ASK" -> {
                     var tapped = false
+                    var nudged = 0
                     val until = System.currentTimeMillis() + 8000
                     while (System.currentTimeMillis() < until) {
                         ctx.refresh()
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b != null) { ctx.tap(b); tapped = true; break }
+                        // a walk to the exit can stop a little short of the thing: a short push toward it
+                        val side = ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
+                        if (side != null && until - System.currentTimeMillis() < 6000) {
+                            ctx.drag(Point(0.5, 0.65), Point(side, 0.65), 400)
+                            nudged++
+                        }
                         ctx.wait(0.4)
                     }
+                    if (nudged > 0) MacroLog.i("step ask: pushed toward the exit $nudged times to reach the \"!\"")
                     if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here") }
                     ctx.wait(1.5)
                     MacroLog.i("ask: ${seen(ctx).take(160)}")
