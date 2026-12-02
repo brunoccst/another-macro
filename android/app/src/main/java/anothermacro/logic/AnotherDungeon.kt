@@ -1279,16 +1279,31 @@ object AnotherDungeon {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
             val party = view.party
-            val live = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
-            if (live == null || party == null) {
-                MacroLog.i("discovery: the area map shows no ${if (live == null) "streets" else "party marker"}")
+            var cur = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
+            if (cur == null || party == null) {
+                MacroLog.i("discovery: the area map shows no ${if (cur == null) "streets" else "party marker"}")
                 if (fight(r)) return@repeat
                 if (++blind >= 4) { r.discovered += "gave up: the map was not readable"; return }
                 return@repeat
             }
-            val spots = seen.mapNotNull { onLive(live, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+            val base: AreaNav.Layout = cur
+            var chosen = base
+            var spots = seen.mapNotNull { onLive(base, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
             if (spots.isEmpty()) { MacroLog.i("discovery: no medal spot left on the map"); return }
-            val reachable = spots.filter { AreaNav.moves(live, party, it) != null }
+            var reachable = spots.filter { AreaNav.moves(base, party, it) != null }
+            if (reachable.isEmpty()) {
+                // stairs under icons can be missed: read the map again with a looser rule and say so
+                val loose = view.streets(relaxed = true)?.let { l -> cutWalls(withParty(l, party), r.walls) }
+                val looseSpots = if (loose == null) emptyList() else seen.mapNotNull { onLive(loose, Point(it.x, it.y + above)) }
+                    .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+                if (loose != null && looseSpots.any { AreaNav.moves(loose, party, it) != null }) {
+                    MacroLog.i("discovery: no route with the usual stairs; a looser reading of the stairs finds one")
+                    r.discovered += "looser stair reading at ${fmt(party)}"
+                    chosen = loose; spots = looseSpots
+                    reachable = spots.filter { AreaNav.moves(loose, party, it) != null }
+                }
+            }
+            val live = chosen
             if (reachable.isEmpty()) {
                 val line = "no route from ${fmt(party)} to the ${spots.size} spot(s) ${spots.joinToString { fmt(it) }} (${live.segs.size} streets)"
                 MacroLog.i("discovery: $line"); r.discovered += line
@@ -1328,7 +1343,21 @@ object AnotherDungeon {
         repeat(12) {
             val view = AreaNav.look(ctx) { emptyList() }
             val party = view.party
-            val live = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
+            val usual = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
+            var live = usual
+            if (usual != null && party != null) {
+                val t0 = onLive(usual, goal)
+                if (t0 != null && AreaNav.moves(usual, party, t0) == null) {
+                    // stairs under icons can be missed: a looser reading, told in the report
+                    val loose = view.streets(relaxed = true)?.let { l -> cutWalls(withParty(l, party), r.walls) }
+                    val t1 = loose?.let { onLive(it, goal) }
+                    if (loose != null && t1 != null && AreaNav.moves(loose, party, t1) != null) {
+                        MacroLog.i("discovery: no route with the usual stairs; a looser reading of the stairs finds one")
+                        r.discovered += "looser stair reading at ${fmt(party)}"
+                        live = loose
+                    }
+                }
+            }
             val target = live?.let { onLive(it, goal) }
             if (live == null || party == null || target == null) {
                 MacroLog.i("discovery: the $what is not on the live map (streets ${live?.segs?.size}, party ${party?.let { fmt(it) }}, goal ${target?.let { fmt(it) }})")
