@@ -31,4 +31,10 @@ class StreetGapsTest {
         assertEquals(1, cut.segs.count { it.y == 0.5 })
         assertEquals(0.6, cut.segs.first { it.y == 0.5 }.x2, 1e-9)
     }
+
+    @Test fun aStairLandingInsideAGapKeepsAStub() {
+        val cut = AnotherDungeon.cutGaps(layout, listOf(Triple(0.5, 0.3, 0.4)))
+        assertEquals(true, cut.segs.any { it.y == 0.5 && it.x1 < 0.35 && it.x2 > 0.35 })
+        assertEquals(false, cut.segs.any { it.y == 0.5 && it.x1 < 0.31 })
+    }
 }
