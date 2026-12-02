@@ -1218,7 +1218,7 @@ object AnotherDungeon {
         // a stair that lands inside a gap keeps a short stub of street under its foot, so the stair stays usable
         val stubs = gaps.flatMap { (y, x1, x2) ->
             l.links.filter { k -> k.x in x1..x2 && (abs(k.y1 - y) <= AreaNav.ROW_TOL || abs(k.y2 - y) <= AreaNav.ROW_TOL) }
-                .map { k -> AreaNav.Seg(y, k.x - 0.012, k.x + 0.012) }
+                .map { k -> AreaNav.Seg(if (abs(k.y1 - y) <= AreaNav.ROW_TOL) k.y1 else k.y2, k.x - 0.012, k.x + 0.012) }
         }
         return AreaNav.Layout(segs + stubs, l.links)
     }
