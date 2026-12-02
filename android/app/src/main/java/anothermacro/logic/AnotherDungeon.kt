@@ -1211,6 +1211,21 @@ object AnotherDungeon {
         return AreaNav.Layout(segs, l.links)
     }
 
+    /**
+     * The street under the party marker can be missing from the live map (the marker and icons cover its pixels):
+     * the street piece on the party's row nearest to it is stretched to the party, or a short piece is added there.
+     */
+    private fun withParty(l: AreaNav.Layout, party: Point): AreaNav.Layout {
+        if (l.segs.any { abs(it.y - party.y) < AreaNav.ROW_TOL && party.x >= it.x1 - 0.002 && party.x <= it.x2 + 0.002 }) return l
+        val near = l.segs.filter { abs(it.y - party.y) < AreaNav.ROW_TOL }.minByOrNull { maxOf(it.x1 - party.x, party.x - it.x2) }
+        val gap = near?.let { maxOf(it.x1 - party.x, party.x - it.x2) } ?: 1.0
+        MacroLog.i("discovery: no street under the party at ${fmt(party)} on the live map: " + if (near != null && gap < 0.06) "the street nearby is stretched to it" else "a short piece is added")
+        val segs = if (near != null && gap < 0.06)
+            l.segs.map { if (it === near) AreaNav.Seg(it.y, minOf(it.x1, party.x - 0.004), maxOf(it.x2, party.x + 0.004)) else it }
+        else l.segs + AreaNav.Seg(party.y, party.x - 0.03, party.x + 0.03)
+        return AreaNav.Layout(segs, l.links)
+    }
+
     /** Which way the plan's first walk goes from [party]: +1 right, -1 left, 0 if it starts with stairs or has no walk. */
     private fun firstDir(moves: List<Pair<Boolean?, Double>>?, party: Point): Double {
         val first = moves?.firstOrNull() ?: return 0.0
@@ -1257,8 +1272,8 @@ object AnotherDungeon {
         repeat(20) {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
-            val live = view.streets()?.let { cutWalls(it, r.walls) }
             val party = view.party
+            val live = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
             if (live == null || party == null) {
                 MacroLog.i("discovery: the area map shows no ${if (live == null) "streets" else "party marker"}")
                 if (fight(r)) return@repeat
@@ -1305,8 +1320,8 @@ object AnotherDungeon {
         r.discovered += "map ${r.map + 1}: $what by the live area map"
         repeat(12) {
             val view = AreaNav.look(ctx) { emptyList() }
-            val live = view.streets()?.let { cutWalls(it, r.walls) }
             val party = view.party
+            val live = view.streets()?.let { l -> cutWalls(if (party != null) withParty(l, party) else l, r.walls) }
             val target = live?.let { onLive(it, goal) }
             if (live == null || party == null || target == null) {
                 MacroLog.i("discovery: the $what is not on the live map (streets ${live?.segs?.size}, party ${party?.let { fmt(it) }}, goal ${target?.let { fmt(it) }})")
