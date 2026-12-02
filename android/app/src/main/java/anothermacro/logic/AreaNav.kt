@@ -472,8 +472,11 @@ object AreaNav {
         nodes += Node(a, from.x.coerceIn(a.x1, a.x2)); nodes += Node(b, to.x.coerceIn(b.x1, b.x2))
         val linkEnds = HashMap<Int, Pair<Int, Int>>()
         for ((k, ln) in l.links.withIndex()) {
-            val s1 = l.segs.firstOrNull { abs(it.y - ln.y1) < 0.02 && ln.x in it.x1 - 0.02..it.x2 + 0.02 } ?: continue
-            val s2 = l.segs.firstOrNull { abs(it.y - ln.y2) < 0.02 && ln.x in it.x1 - 0.02..it.x2 + 0.02 } ?: continue
+            // a stair lands on the street piece nearest to it (pieces can end just short of a stair)
+            fun landing(y: Double) = l.segs.filter { abs(it.y - y) < 0.02 && ln.x in it.x1 - 0.02..it.x2 + 0.02 }
+                .minByOrNull { maxOf(0.0, it.x1 - ln.x, ln.x - it.x2) }
+            val s1 = landing(ln.y1) ?: continue
+            val s2 = landing(ln.y2) ?: continue
             nodes += Node(s1, ln.x); nodes += Node(s2, ln.x)
             linkEnds[k] = (nodes.size - 2) to (nodes.size - 1)
         }
