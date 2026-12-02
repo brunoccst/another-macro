@@ -1520,18 +1520,36 @@ object AnotherDungeon {
      */
     private fun tryHologram(r: Run) {
         val ctx = r.ctx
-        if (!waitBubble(r, 4.0)) { MacroLog.i("hologram: no \"!\" at this icon (a blockage that needs an item, or the icon is elsewhere)"); r.discovered += "lone icon with no \"!\" in reach"; return }
-        val text = ctx.readText().joinToString(" ") { it.text }
-        MacroLog.i("hologram icon says: ${text.take(160)}")
-        if (Ocr.norm(text).contains("cut the")) {
+        var bubble: Point? = null
+        val look = System.currentTimeMillis() + 4000
+        while (System.currentTimeMillis() < look && bubble == null) {
+            ctx.refresh()
+            bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+            if (bubble == null) { if (Battle.inBattle(ctx) && fight(r)) continue; ctx.wait(0.2) }
+        }
+        if (bubble == null) { MacroLog.i("hologram: no \"!\" at this icon"); r.discovered += "lone icon with no \"!\" in reach"; return }
+        ctx.tap(bubble)
+        // the answer is a short banner at the top (or a question): read the top of the screen often and keep what shows
+        val seen = LinkedHashSet<String>()
+        var question = false
+        val until = System.currentTimeMillis() + 3500
+        while (System.currentTimeMillis() < until) {
+            val t = ctx.readText(POPUP).joinToString(" ") { it.text }.trim()
+            val n = Ocr.norm(t)
+            if (t.isNotBlank() && !n.startsWith("menu")) seen += t
+            if ("cut the" in n) { question = true; break }
+            ctx.wait(0.15)
+        }
+        val all = seen.joinToString(" | ")
+        val n = Ocr.norm(all)
+        MacroLog.i("hologram icon says: ${all.take(160).ifBlank { "(nothing read)" }}")
+        if (question) {
             // a tree or weeds, not a machine: the item cuts them at no cost (why: the knowledge base page)
-            MacroLog.i("hologram: a blockage, answered Yes")
-            r.discovered += "lone icon: a blockage (${text.take(50)}), cut"
+            r.discovered += "lone icon: a blockage (${all.take(50)}), cut"
             ctx.tap(Point(0.587, 0.549)); ctx.wait(1.5)
             return
         }
-        val damaged = Ocr.norm(text).contains("damaged")
-        r.discovered += "lone icon: ${if (damaged) "damaged" else text.take(60)}"
+        r.discovered += "lone icon: ${if ("damaged" in n) "damaged" else all.take(60).ifBlank { "no answer read" }}"
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.8)
     }
 
