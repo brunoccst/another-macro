@@ -79,6 +79,11 @@ unless it says "not seen yet". Nothing here is a route yet.
   Toto's Sabre to cut the weeds?" (No / Yes). Yes clears them for the rest of the run, at no cost. The
   area map shows nothing there, so a stalled walk at a spot with no visible gap means weeds. A chest at
   a street's end also showed a "!" on the same spot (Gold Lump x4 seen in the row 4 pocket).
+- The macro answers such questions by the phrases in `game.yaml` `blockers:` (12-02): "cut the weeds"
+  was read on the phone; "blow away" (Handy Fan, poison mist) and "firework" (guards, rubble) are taken
+  from the wiki's item list and NOT seen on the phone yet: the exact question text is still to be noted
+  the first time one shows (the run log says "a \"!\" where the walk stopped: ..." for a question no
+  rule matched).
 - Wiki Factory legend: cats, wood, hologram, poisonous mist and strong poisonous mist marks; no gate or
   switch is listed (external page).
 

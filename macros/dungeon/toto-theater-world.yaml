@@ -25,6 +25,8 @@ params:
   # battle by the app (not declared here; they start as the battle macro's own skills)
   # the engine reads these options for every dungeon: declared, not used here
   cat_ticket: {default: false, type: bool, help: "not used: this dungeon has no Cat Express Ticket skip (the engine reads the option)"}
+  use_fireworks: {default: false, type: bool, help: "let a walk that is blocked use a Firework on guards and rubble when the game asks (it uses the item up: off by default); the Sabre on weeds and the Handy Fan on poison mist are free and always used"}
+  discover_sparkles: {default: true, type: bool, help: "find the medal spots (and the exit) on the live area map instead of the fixed street graph, and tell the run outcome so (discovery, a reported fallback: its numbers become the fixed path)"}
   boss_setup: {default: false, help: "not used: this dungeon has no boss (the engine reads the option)"}
 screens: [field, battle_command, battle, battle_result]
 unknown_timeout_s: 120

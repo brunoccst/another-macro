@@ -52,6 +52,8 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_sign` | only this sign template counts as the exit |
 | `sparkle_icon` | with `sparkle_icons`: the area-map icon template (file in `templates/another_dungeon/`) the stops are read off, instead of the bag icon; drawn on the street itself |
 | `mission_sparkles` | with `sparkle_icons`: the stops are a mission's spots; after each one the run looks for the voice guide's "Mission accomplished" and leaves the rest out |
+| | **Discovery** (macro option `discover_sparkles`, off unless a macro turns it on): on a `sparkle_icons` map the street graph is ignored. Every step reads the live area map, takes the streets and stairs it shows, walks to the nearest spot and picks it up; the exit is walked the same way. Every look is logged and the run outcome says "discovery used" with the party's position, the spot and the stairs planned. A reported fallback: its numbers become the fixed path |
+| | **Blocked walks:** a walk that stops with no battle and a "!" in front is answered by macro-forge's `BlockedWalk`, with the rules in `game.yaml` `blockers:` (weeds, poison mist, and fireworks only while the macro option `use_fireworks` is on); the run outcome lists what was cleared |
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |
 | `area_map_scrolls` | this map's area map scrolls with the party |
 | `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it |

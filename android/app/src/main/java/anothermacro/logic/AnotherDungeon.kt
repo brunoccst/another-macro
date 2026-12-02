@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.logic.Game
+import macroforge.logic.BlockedWalk
 import macroforge.logic.MapSweep
 
 import macroforge.*
@@ -232,6 +233,10 @@ object AnotherDungeon {
         val missed = mutableListOf<String>()
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
         val searched = mutableListOf<String>()
+        /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
+        val discovered = mutableListOf<String>()
+        /** The questions the blocked-walk hook answered on the way (rule phrases, game.yaml `blockers:`). */
+        val unblocked = mutableListOf<String>()
         var skipped = false
         /** What the run is doing (the live log shows it again after a battle). */
         var task = ""
@@ -368,7 +373,7 @@ object AnotherDungeon {
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore }
                 Route.cameraLags = spec.cameraLags
-                Route.stallHook = { cutWeeds(r) }
+                Route.stallHook = { blockedWalk(r) }
                 val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false; Route.stallHook = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
@@ -499,6 +504,7 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
+                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { discoverSparkles(r, ms); r.live = mutableListOf() }
                 ms.sparkleIcons && ms.layout != null && r.live == null -> ctx.timed("read sparkles") { readSparkles(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live!!.isNotEmpty() -> ctx.timed("sparkle") { takeSparkleAt(r, ms, r.live!!.removeAt(0)) }
                 // on a path: its legs in order (chests, sparkles), then the exit
@@ -707,13 +713,15 @@ object AnotherDungeon {
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
+            (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
+            (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
             (if (r.skipped) "" else "chest items: $items; ") + "rewards: $rewards; White Key: ${if (r.phantom) "yes" else "no"}" +
             timeByKind(r).takeIf { it.isNotEmpty() }?.let { k -> "; time: " + k.take(8).joinToString(", ") { "${it.first} ${it.second / 1000}s" } }.orEmpty()
         runCatching {
             val o = org.json.JSONObject().put("when", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.start)))
                 .put("dungeon", r.spec.name).put("key", r.key).put("seconds", secs).put("outcome", outcome)
                 .put("skipped", r.skipped).put("chests", st["chests"] ?: 0).put("chests_total", r.chestsTotal)
-                .put("missed", org.json.JSONArray(r.missed)).put("searched", org.json.JSONArray(r.searched.distinct())).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
+                .put("missed", org.json.JSONArray(r.missed)).put("searched", org.json.JSONArray(r.searched.distinct())).put("discovered", org.json.JSONArray(r.discovered)).put("unblocked", org.json.JSONArray(r.unblocked)).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
                 .put("time_s", org.json.JSONObject(timeByKind(r).associate { it.first to it.second / 1000 } as Map<*, *>)).put("rewards", org.json.JSONObject(r.rewards as Map<*, *>))
             java.io.File(r.ctx.debugDir.parentFile, "runs.log").appendText(o.toString() + "\n")
         }.onFailure { MacroLog.e("could not save the run report", it) }
@@ -1172,6 +1180,113 @@ object AnotherDungeon {
         r.live = order.toMutableList()
         // the party's spot from this look: the legs to the sparkles and the exit are walked as fixed steps from it
         view.party?.let { p -> Route.segOf(l, p)?.let { seg -> r.pos = Point(p.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false } }
+    }
+
+    /** The macro's switch for discovery: the medal spots (and the exit) of a sparkle map are found on the live area map (default off). */
+    private fun discovers(ctx: Context, ms: MapSpec): Boolean = ms.sparkleIcons && ms.portal == null &&
+        ctx.params["discover_sparkles"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
+
+    private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
+
+    private fun fmtMoves(m: List<Pair<Boolean?, Double>>?): String =
+        m?.joinToString(" ") { (up, x) -> when (up) { null -> "walk ${"%.3f".format(x)}"; true -> "up@${"%.3f".format(x)}"; false -> "down@${"%.3f".format(x)}" } } ?: "no route"
+
+    /** A spot on the live map's nearest street (null: no street near it). */
+    private fun onLive(l: AreaNav.Layout, p: Point): Point? =
+        l.segs.filter { abs(it.y - p.y) < 0.08 && p.x >= it.x1 - 0.03 && p.x <= it.x2 + 0.03 }.minByOrNull { abs(it.y - p.y) }
+            ?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
+
+    /** The party stood where it was a look before: the hook may clear what blocks it. True if it did. */
+    private fun unstick(r: Run, party: Point, before: Point?): Boolean {
+        if (before == null || abs(before.x - party.x) > 0.006 || abs(before.y - party.y) > AreaNav.ROW_TOL) return false
+        return blockedWalk(r)
+    }
+
+    /**
+     * Discovery (map option `discover_sparkles`, a reported fallback, not the fixed path): the street graph is
+     * ignored. Every step reads the live area map, takes the streets and stairs it shows, walks to the nearest
+     * medal spot (blue star icon), and picks it up. Every look is logged and told in the run's outcome
+     * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
+     * can be worked out from the numbers.
+     */
+    private fun discoverSparkles(r: Run, ms: MapSpec) {
+        val ctx = r.ctx
+        val icon = ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
+        val min = if (ms.sparkleIcon != null) 0.88 else 0.75
+        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
+        val picked = ArrayList<Point>()
+        var before: Point? = null
+        var blind = 0
+        var stalls = 0
+        MacroLog.i("discovery used: the medal spots are found on the live area map, no fixed path")
+        r.discovered += "map ${r.map + 1}: medal spots by the live area map"
+        repeat(20) {
+            var seen = emptyList<Point>()
+            val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).also { seen = it } }
+            val live = view.streets()
+            val party = view.party
+            if (live == null || party == null) {
+                MacroLog.i("discovery: the area map shows no ${if (live == null) "streets" else "party marker"}")
+                if (fight(r)) return@repeat
+                if (++blind >= 4) { r.discovered += "gave up: the map was not readable"; return }
+                return@repeat
+            }
+            val spots = seen.mapNotNull { onLive(live, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+            if (spots.isEmpty()) { MacroLog.i("discovery: no medal spot left on the map"); return }
+            val target = spots.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+            val moves = AreaNav.moves(live, party, target)
+            val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
+            MacroLog.i("discovery: $line")
+            r.discovered += line
+            if (unstick(r, party, before)) { before = null; return@repeat }
+            if (before != null && abs(before!!.x - party.x) < 0.006 && abs(before!!.y - party.y) < AreaNav.ROW_TOL && ++stalls >= 3) {
+                r.discovered += "gave up: the party does not move at ${fmt(party)}"; return
+            }
+            before = party
+            task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) {
+                fight(r)
+                MacroLog.i("discovery: reached the spot ${fmt(target)}")
+                r.discovered += "reached ${fmt(target)}"
+                pickSparkle(r, ms, target)
+                picked += target
+                before = null
+                if (ms.missionSparkles) { missionCheck(r); if (r.live != null) return }
+            } else fight(r)
+        }
+    }
+
+    /** Discovery walk to a fixed point ([goal], the exit) over the live area map; true when the party got there. */
+    private fun discoverTo(r: Run, goal: Point, what: String): Boolean {
+        val ctx = r.ctx
+        var before: Point? = null
+        var stalls = 0
+        MacroLog.i("discovery used: the $what is walked to on the live area map")
+        r.discovered += "map ${r.map + 1}: $what by the live area map"
+        repeat(12) {
+            val view = AreaNav.look(ctx) { emptyList() }
+            val live = view.streets()
+            val party = view.party
+            val target = live?.let { onLive(it, goal) }
+            if (live == null || party == null || target == null) {
+                MacroLog.i("discovery: the $what is not on the live map (streets ${live?.segs?.size}, party ${party?.let { fmt(it) }}, goal ${target?.let { fmt(it) }})")
+                if (fight(r)) return@repeat
+                if (++stalls >= 4) { r.discovered += "gave up on the $what: the map was not readable"; return false }
+                return@repeat
+            }
+            val line = "$what: party ${fmt(party)} → ${fmt(target)}: ${fmtMoves(AreaNav.moves(live, party, target))}"
+            MacroLog.i("discovery: $line")
+            r.discovered += line
+            if (abs(party.x - target.x) < 0.012 && abs(party.y - target.y) < AreaNav.ROW_TOL) return true
+            if (unstick(r, party, before)) { before = null; return@repeat }
+            if (before != null && abs(before!!.x - party.x) < 0.006 && abs(before!!.y - party.y) < AreaNav.ROW_TOL && ++stalls >= 3) {
+                r.discovered += "gave up on the $what: the party does not move at ${fmt(party)}"; return false
+            }
+            before = party
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) return true
+            fight(r)
+        }
+        return false
     }
 
     /** Walk to a sparkle read off the area map and pick it up (or, at the open portal's spot, take its trip). */
@@ -1822,24 +1937,17 @@ object AnotherDungeon {
     }
 
     /**
-     * A walk stopped with no battle: a "!" in front may be weeds to cut ("Use ... to cut the weeds?" Yes).
-     * True if the weeds were cut (the way is clear). Any other "!" is opened like openBubble does.
+     * A walk stopped with no battle: a "!" in front may block the street. The generic hook
+     * ([BlockedWalk], rules in game.yaml `blockers:`) taps it and answers the questions the profile lists
+     * (weeds, poison mist, ...). True if one was answered (the way is clear). Any other "!" is read and left.
      */
-    private fun cutWeeds(r: Run): Boolean {
+    private fun blockedWalk(r: Run): Boolean {
         val ctx = r.ctx
-        ctx.refresh()
-        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: return false
-        ctx.tap(b); ctx.wait(1.2)
-        val text = ctx.readText().joinToString(" ") { it.text }
-        if ("weed" in Ocr.norm(text)) {
-            val yes = tapText(r, "Yes", exact = true, tries = 3)
-            MacroLog.i("weeds in the way: ${text.take(80)} -> ${if (yes != null) "cut" else "no Yes button found"}")
-            if (yes == null) return false
-            ctx.wait(2.5)
-            return true
-        }
-        MacroLog.i("a \"!\" where the walk stopped: ${text.take(80)}")
-        if ("obtained" in Ocr.norm(text)) { ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6) }
+        val res = BlockedWalk.clear(ctx)
+        if (res.cleared) { r.unblocked += res.rule; return true }
+        if (!res.sawBubble) return false
+        MacroLog.i("a \"!\" where the walk stopped: ${res.text.take(80)}")
+        if ("obtained" in res.text) { ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6) }
         return false
     }
 
@@ -1964,7 +2072,8 @@ object AnotherDungeon {
         MacroLog.i("to the exit at (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})")
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
-        if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit) else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
+        if (ms.sparkleIcons && discovers(ctx, ms)) discoverTo(r, exit, "exit")
+        else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit) else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
         if (ms.exitSteps != null) {
             // the exit is a thing on the field (a warp statue's "!"), used by its own steps; the next map follows
             fight(r)
