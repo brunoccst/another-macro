@@ -237,6 +237,8 @@ object AnotherDungeon {
         val points = LinkedHashSet<String>()
         /** What each Souvenir Sam gave (the screen's text). */
         val sams = mutableListOf<String>()
+        /** Toto Medals spent in the shop this run (the report names them). */
+        val shopSpent = mutableListOf<String>()
         var chestsTotal = 0
         /** Chests the search gave up on, with where the map showed the party (the report names them: the log rolls over). */
         val missed = mutableListOf<String>()
@@ -728,6 +730,7 @@ object AnotherDungeon {
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
             (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
+            (if (r.shopSpent.isNotEmpty()) "Toto Medals spent: ${r.shopSpent.joinToString("; ")}; " else "") +
             (if (r.sams.isNotEmpty()) "Souvenir Sams: ${r.sams.joinToString(" | ")}; " else "") +
             (if (r.points.isNotEmpty()) "Light/Shadow: ${r.points.joinToString("; ")}; " else "") +
             (if (r.skipped) "" else "chest items: $items; ") + "rewards: $rewards; White Key: ${if (r.phantom) "yes" else "no"}" +
@@ -2689,6 +2692,51 @@ object AnotherDungeon {
                         MacroLog.i("step text: '$want' not on screen: ${seen(ctx)}")
                     }
                     ctx.wait(1.5)
+                }
+                // "shop Souvenir Pass": the Souvenir Shop's "!" (nearest bubble), the shop's item for Toto Medals
+                // (an allowed spend: the user's rule, AGENTS.md 5.3). Skipped when the Pass is held or the shop shows
+                // anything but Toto Medals as the price; the run goes on without it and says so. Medals spent are logged
+                // and told in the run outcome (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                "SHOP" -> {
+                    val item = parts.drop(1).joinToString(" ").ifBlank { "Souvenir Pass" }
+                    var b: Match? = null
+                    val until = System.currentTimeMillis() + 6000
+                    while (b == null && System.currentTimeMillis() < until) { ctx.refresh(); b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (b == null) ctx.wait(0.4) }
+                    if (b == null) { MacroLog.i("step shop: no \"!\" here"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found, $item not bought"; continue }
+                    ctx.tap(b); ctx.wait(1.5)
+                    // the welcome line, then the item list
+                    for (i in 0 until 4) {
+                        val t = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                        if ("required materials" in t) break
+                        ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                    }
+                    val shown = ctx.readText()
+                    val all = Ocr.norm(shown.joinToString(" ") { it.text })
+                    MacroLog.i("shop: ${all.take(160)}")
+                    val held = Regex("held:?\\s*(\\d+)").find(all)?.groupValues?.get(1)?.toIntOrNull()
+                    when {
+                        "toto medal" !in all || buyWords(ctx).any { it in all } || Game.of(ctx).premiumWords.any { it in all } -> {
+                            MacroLog.i("shop: the price is not Toto Medals only, nothing bought")
+                            r.searched += "map ${r.map + 1}: $item not bought (the shop's price was not Toto Medals only)"
+                        }
+                        held != null && held > 0 -> MacroLog.i("shop: $item already held ($held)")
+                        else -> if (tapText(ctx, "Exchange", exact = true, tries = 2) != null) {
+                            ctx.wait(1.5)
+                            val q = ctx.readText()
+                            val qt = Ocr.norm(q.joinToString(" ") { it.text })
+                            MacroLog.i("shop: after Exchange: ${qt.take(140)}")
+                            val yes = q.firstOrNull { Ocr.norm(it.text) == "yes" }
+                            if (yes != null && "toto medal" in qt && Game.of(ctx).premiumWords.none { it in qt }) { ctx.tapExact(yes.center); ctx.wait(1.5) }
+                            r.shopSpent += "$item for Toto Medals"
+                            MacroLog.i("shop: $item exchanged for Toto Medals")
+                            // tap away the result until the shop list or the field shows
+                            for (i in 0 until 3) { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                        } else MacroLog.i("shop: no Exchange button on screen")
+                    }
+                    // the shop's X (top right), then the field
+                    ctx.tap(Point(0.88, 0.03)); ctx.wait(1.5)
+                    ctx.refresh()
+                    if (ctx.find("field_menu_button") == null) { ctx.tap(Point(0.88, 0.03)); ctx.wait(1.5) }
                 }
                 // "sams": from the exit door walk east along the Lab's middle street in short steps and press every
                 // "!" on the way (the swap pedestal's box is cancelled, each Souvenir Sam gives an item), up to four

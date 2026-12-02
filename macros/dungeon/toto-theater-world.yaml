@@ -62,7 +62,7 @@ dungeon:
     # the start map: walk right past the guide's "!" to the portal (the vortex at the right), its "!", the Secret Factory, its question (Yes)
     - names: ["Toto Dreamland - Central Theater", Central Theater]
       enemies: false
-      steps: [wait 2, r 1400, ask, text Secret Factory, wait 1, yes]
+      steps: [wait 2, r 1800, shop Souvenir Pass, L 500, ask, text Secret Factory, wait 1, yes]
     # the safe zone: the party arrives at the exit door on the middle street. The mission book is read (medal
     # search only)
     - names: ["Toto Dreamland - Toto's Research Lab", "Toto's Research Lab"]
