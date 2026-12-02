@@ -152,3 +152,18 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - Arriving at the spot's x (party 0.463), no sparkle showed. After walking left another 1.5 s the blue sparkle appeared at the party's left; tapping it gave "Obtained Toto Medal x1" (the third medal; the mission was already complete at 2/2, so extra medals still count as items).
 - The macro dropped the spot from its list once the party stood on it and never searched for the sparkle: the discovery step must keep pushing west at a street end and look for the sparkle before giving up (not done yet).
 - Still not mapped: blocked "!" areas (Fan/holograms), the chests and mimics, the in-field enemy icons, the guard robot, and the other icons on the north rows. The first Factory visit ended before they were visited.
+
+## Hologram mission: the lone "!" icons (seen 2026-12-02, run 2)
+
+- Hands are the medal spots in a hologram-mission run too (the east hand gave "Obtained Toto Medal x1" and its sparkle stood by crates at the street end).
+- A lone "!" icon at the east end of row 5 is a machine with a book on top; its "!" says "There is no response. It appears to be damaged." The mission "Find 1 undamaged hologram" needs one machine that reacts differently.
+- The user says: not every lone "!" icon is a machine (some are blockages that need an item, like weeds or trees, cut with the Sabre); only 3 or 4 are holograms, one per quarter of the map (north, south, west, east); nothing tells them apart, so each is tried until one lights up and says something else.
+- The area map showed 10 lone "!" circles in this run. A match on the disc only (street behind it left out) finds all ten.
+- A guard robot with a "!" stood on the row 4 street; tapping its "!" made it vanish without a battle (the bomb item, as the user said for in-field enemies).
+- The macro now visits the lone "!" icons one by one in a hologram run, taps each "!", logs the answer, and stops at the mission's "accomplished" (to confirm on the phone).
+
+## Lone "!" positions, run 2 (seen 2026-12-02)
+
+- Area-map positions (fraction of the screen, x then y, read from the picture; the map shifts a few tens of pixels between looks) of the 10 lone "!" circles on the Secret Factory map of run 2: (0.438, 0.134), (0.553, 0.273), (0.365, 0.434), (0.504, 0.434), (0.659, 0.456), (0.341, 0.521), (0.504, 0.562), (0.610, 0.564), (0.431, 0.725), (0.561, 0.844).
+- Kept to compare with the next runs: whether the icons (and which are holograms) stay in the same place from run to run is not known yet (the user thinks they stay, maybe not).
+- The one at (0.659, 0.456) (east end of row 5) is a machine and said "damaged".

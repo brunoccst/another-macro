@@ -3,6 +3,7 @@ package anothermacro.logic
 import macroforge.*
 
 import org.opencv.core.Core
+import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
 import org.opencv.core.Scalar
@@ -360,6 +361,40 @@ object AreaNav {
             s.release(); r.release()
         }
         // the sizes find the same icons: keep one per spot
+        val out = ArrayList<Point>()
+        for ((_, p) in hits.sortedByDescending { it.first }) if (out.none { abs(it.x - p.x) < 0.02 && abs(it.y - p.y) < 0.03 }) out += p
+        return out
+    }
+
+    /**
+     * Every place a round icon (an asset PNG, its disc only) shows on the grey [frame], at a few sizes, best
+     * first. The match counts the disc only, so the street behind the icon does not change the score.
+     */
+    fun findDiscs(ctx: Context, frame: Frame, asset: String, min: Double = 0.8): List<Point> {
+        val t = icons.getOrPut(asset) {
+            runCatching { ctx.assets.open(asset).use { it.readBytes() } }.getOrNull()
+                ?.let { Imgcodecs.imdecode(MatOfByte(*it), Imgcodecs.IMREAD_GRAYSCALE) } ?: Mat()
+        }
+        if (t.empty()) return emptyList()
+        val hits = ArrayList<Pair<Double, Point>>()
+        for (k in listOf(0.8, 1.0, 1.25)) {
+            val s = Mat(); Imgproc.resize(t, s, Size(0.0, 0.0), k, k)
+            if (s.rows() >= frame.gray.rows() || s.cols() >= frame.gray.cols()) { s.release(); continue }
+            val m = Mat.zeros(s.size(), CvType.CV_8U)
+            Imgproc.circle(m, org.opencv.core.Point(s.cols() / 2.0, s.rows() / 2.0), s.cols() / 2 - 1, Scalar(255.0), -1)
+            val r = Mat(); Imgproc.matchTemplate(frame.gray, s, r, Imgproc.TM_SQDIFF_NORMED, m)
+            Core.patchNaNs(r, 1.0)
+            val q = Mat(); Core.subtract(Mat(r.size(), CvType.CV_32F, Scalar(1.0)), r, q)
+            repeat(16) {
+                val mm = Core.minMaxLoc(q)
+                if (mm.maxVal < min) return@repeat
+                val p = Point((mm.maxLoc.x + s.cols() / 2.0) / frame.width, (mm.maxLoc.y + s.rows() / 2.0) / frame.height)
+                hits += mm.maxVal to p
+                Imgproc.rectangle(q, org.opencv.core.Point(mm.maxLoc.x - s.cols() / 2.0, mm.maxLoc.y - s.rows() / 2.0),
+                    org.opencv.core.Point(mm.maxLoc.x + s.cols() / 2.0, mm.maxLoc.y + s.rows() / 2.0), Scalar(0.0), -1)
+            }
+            s.release(); r.release(); q.release(); m.release()
+        }
         val out = ArrayList<Point>()
         for ((_, p) in hits.sortedByDescending { it.first }) if (out.none { abs(it.x - p.x) < 0.02 && abs(it.y - p.y) < 0.03 }) out += p
         return out
