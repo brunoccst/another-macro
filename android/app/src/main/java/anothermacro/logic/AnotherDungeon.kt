@@ -1232,6 +1232,20 @@ object AnotherDungeon {
         MacroLog.i("discovery: live stairs: " + l.links.sortedBy { it.y1 }.joinToString(" ") { "x${"%.3f".format(it.x)}(${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" })
     }
 
+    /**
+     * The fixed layout's stairs that the live read lacks (stairs under the party marker and icons are not seen):
+     * each is added when both its streets are on the live map. Told in the report; a last resort after the looser reading.
+     */
+    private fun withHints(live: AreaNav.Layout, fixed: AreaNav.Layout?): Pair<AreaNav.Layout, List<AreaNav.Link>> {
+        if (fixed == null) return live to emptyList()
+        fun segAt(y: Double, x: Double) = live.segs.any { abs(it.y - y) < 0.02 && x >= it.x1 - 0.03 && x <= it.x2 + 0.03 }
+        val added = fixed.links.filter { k ->
+            segAt(k.y1, k.x) && segAt(k.y2, k.x) &&
+                live.links.none { abs(it.x - k.x) < 0.03 && abs(it.y1 - k.y1) < 0.02 && abs(it.y2 - k.y2) < 0.02 }
+        }
+        return AreaNav.Layout(live.segs, live.links + added) to added
+    }
+
     /** Which way the plan's first walk goes from [party]: +1 right, -1 left, 0 if it starts with stairs or has no walk. */
     private fun firstDir(moves: List<Pair<Boolean?, Double>>?, party: Point): Double {
         val first = moves?.firstOrNull() ?: return 0.0
@@ -1303,6 +1317,18 @@ object AnotherDungeon {
                     reachable = spots.filter { AreaNav.moves(loose, party, it) != null }
                 }
             }
+            if (reachable.isEmpty()) {
+                val (hinted, added) = withHints(chosen, ms.layout)
+                val hintSpots = seen.mapNotNull { onLive(hinted, Point(it.x, it.y + above)) }
+                    .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+                if (added.isNotEmpty() && hintSpots.any { AreaNav.moves(hinted, party, it) != null }) {
+                    val what = added.joinToString { "x${"%.3f".format(it.x)} (${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" }
+                    MacroLog.i("discovery: no route in the live read; stairs of the earlier map data added: $what")
+                    r.discovered += "stairs from the earlier map data added: $what"
+                    chosen = hinted; spots = hintSpots
+                    reachable = spots.filter { AreaNav.moves(hinted, party, it) != null }
+                }
+            }
             val live = chosen
             if (reachable.isEmpty()) {
                 val line = "no route from ${fmt(party)} to the ${spots.size} spot(s) ${spots.joinToString { fmt(it) }} (${live.segs.size} streets)"
@@ -1334,7 +1360,7 @@ object AnotherDungeon {
     }
 
     /** Discovery walk to a fixed point ([goal], the exit) over the live area map; true when the party got there. */
-    private fun discoverTo(r: Run, goal: Point, what: String): Boolean {
+    private fun discoverTo(r: Run, goal: Point, what: String, fixed: AreaNav.Layout? = null): Boolean {
         val ctx = r.ctx
         var before: Point? = null
         var stalls = 0
@@ -1355,6 +1381,15 @@ object AnotherDungeon {
                         MacroLog.i("discovery: no route with the usual stairs; a looser reading of the stairs finds one")
                         r.discovered += "looser stair reading at ${fmt(party)}"
                         live = loose
+                    } else {
+                        val (hinted, added) = withHints(loose ?: usual, fixed)
+                        val t2 = onLive(hinted, goal)
+                        if (added.isNotEmpty() && t2 != null && AreaNav.moves(hinted, party, t2) != null) {
+                            val what = added.joinToString { "x${"%.3f".format(it.x)} (${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" }
+                            MacroLog.i("discovery: no route in the live read; stairs of the earlier map data added: $what")
+                            r.discovered += "stairs from the earlier map data added: $what"
+                            live = hinted
+                        }
                     }
                 }
             }
@@ -2165,7 +2200,7 @@ object AnotherDungeon {
         MacroLog.i("to the exit at (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})")
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
-        if (ms.sparkleIcons && discovers(ctx, ms)) discoverTo(r, exit, "exit")
+        if (ms.sparkleIcons && discovers(ctx, ms)) discoverTo(r, exit, "exit", ms.layout)
         else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit) else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
         if (ms.exitSteps != null) {
             // the exit is a thing on the field (a warp statue's "!"), used by its own steps; the next map follows
