@@ -233,6 +233,10 @@ object AnotherDungeon {
         val start = System.currentTimeMillis()
         val items = LinkedHashMap<String, Int>()
         val rewards = LinkedHashMap<String, Int>()
+        /** "<name>'s Shadow|Light has raised by n" lines seen at the run's end (the report names them). */
+        val points = LinkedHashSet<String>()
+        /** What each Souvenir Sam gave (the screen's text). */
+        val sams = mutableListOf<String>()
         var chestsTotal = 0
         /** Chests the search gave up on, with where the map showed the party (the report names them: the log rolls over). */
         val missed = mutableListOf<String>()
@@ -724,6 +728,8 @@ object AnotherDungeon {
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
             (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
+            (if (r.sams.isNotEmpty()) "Souvenir Sams: ${r.sams.joinToString(" | ")}; " else "") +
+            (if (r.points.isNotEmpty()) "Light/Shadow: ${r.points.joinToString("; ")}; " else "") +
             (if (r.skipped) "" else "chest items: $items; ") + "rewards: $rewards; White Key: ${if (r.phantom) "yes" else "no"}" +
             timeByKind(r).takeIf { it.isNotEmpty() }?.let { k -> "; time: " + k.take(8).joinToString(", ") { "${it.first} ${it.second / 1000}s" } }.orEmpty()
         runCatching {
@@ -2406,6 +2412,7 @@ object AnotherDungeon {
                 r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
                 return tapped > 0
             }
+            notePoints(r, lines.joinToString(" ") { it.text })
             if (tapped == 0) MacroLog.i("talk: ${lines.joinToString(" ") { it.text }.take(100)}")
             ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
             tapped++
@@ -2506,11 +2513,20 @@ object AnotherDungeon {
     private val POPUP = Region(0.15, 0.0, 0.7, 0.25)
 
     /** One read of the screen after a win: the map's enemies gone, the White Key. */
+    /** A Shadow or Light point gain line ("<name>'s Shadow has raised by 1!"): kept for the run's report and logged. */
+    private fun notePoints(r: Run, text: String) {
+        for (m in Regex("([A-Za-z][\\w-]{0,24})['\u2019]s (Shadow|Light) has raised by (\\d+)", RegexOption.IGNORE_CASE).findAll(text)) {
+            val line = "${m.groupValues[1].trim()} ${m.groupValues[2].lowercase()} +${m.groupValues[3]}"
+            if (r.points.add(line)) MacroLog.i("point gain: $line")
+        }
+    }
+
     private fun readAfterWin(r: Run, quick: Boolean = false): String {
         // the banner sits at the top middle: reading only there is quicker (it shows for a moment)
         val lines = if (quick) r.ctx.readText(BANNER) else r.ctx.readText()
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
         if (!quick) { noteRewards(r, lines); endNotSkip(r, lines) }
+        notePoints(r, lines.joinToString(" ") { it.text })
         if (!r.cleared && noEnemiesLeft(all)) { MacroLog.i("the enemies have disappeared"); r.cleared = true; r.ctx.count("maps_cleared") }
         if ("white key" in all || "phantom crystal" in all) {
             if (!r.phantom) MacroLog.i("White Key: the Phantom Crystal Dimension is open")
@@ -2673,6 +2689,47 @@ object AnotherDungeon {
                         MacroLog.i("step text: '$want' not on screen: ${seen(ctx)}")
                     }
                     ctx.wait(1.5)
+                }
+                // "sams": from the exit door walk east along the Lab's middle street in short steps and press every
+                // "!" on the way (the swap pedestal's box is cancelled, each Souvenir Sam gives an item), up to four
+                // Sams. Told in the run outcome as a walk by looking
+                // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                "SAMS" -> {
+                    r.searched += "map ${r.map + 1}: the Souvenir Sams were found by pressing every \"!\" while walking east from the exit door"
+                    MacroLog.i("discovery used: the Souvenir Sams are found by pressing every \"!\" on the way east")
+                    // off the door's own "!" first
+                    ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 900); ctx.wait(0.5)
+                    var sams = 0
+                    sam@ for (i in 0 until 40) {
+                        if (fight(r) && r.bossBeaten) return
+                        ctx.refresh()
+                        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 500); ctx.wait(0.4); continue }
+                        ctx.tap(b)
+                        ctx.wait(1.0)
+                        val lines0 = ctx.readText()
+                        val text = lines0.joinToString(" ") { it.text }
+                        val norm = Ocr.norm(text)
+                        MacroLog.i("sams: \"!\" says: ${text.take(140)}")
+                        when {
+                            "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
+                                // the exit door, not a machine: back out with No
+                                ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0)
+                                tapText(r, "No", exact = true, tries = 3)
+                            }
+                            "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
+                            else -> {
+                                noteItems(r, lines0)
+                                r.sams += text.take(80)
+                                sams++
+                                ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
+                                if (sams >= 4) break@sam
+                            }
+                        }
+                        // on past this machine before the next look
+                        ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 700); ctx.wait(0.4)
+                    }
+                    MacroLog.i("sams: the walk east is over, $sams machine(s) pressed")
                 }
                 // "tap 0.59 0.28": tap a fixed screen spot (fractions), for a "!" that sits next to another one
                 "TAP" -> {
