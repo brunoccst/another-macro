@@ -171,3 +171,7 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 ## A lone "!" that is a tree (seen 2026-12-02, run 2)
 
 - Somewhere in the Factory a lone "!" stood before glowing blue trees: "Use T. Toto's Sabre to cut the tree?" (No / Yes). Yes cleared the tree for the rest of the run at no cost and showed a stair down behind it. The profile's blocker rule lists "cut the weeds" only; the hologram step answers "cut the" questions itself.
+
+### Hologram search, first live results (2026-12-02)
+
+Lone "!" icons tried in the Factory so far: one answered with the weeds question (Sabre), one with the tree question (Sabre), one with "There is no response. It appears to be damaged.", and one had no "!" in reach. None was the working hologram yet; the search is still going. The search loop had a budget of 20 steps that failed walks also used up, so it ended before all icons were tried; for the hologram search the budget is now 80.
