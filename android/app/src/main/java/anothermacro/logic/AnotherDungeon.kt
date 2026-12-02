@@ -1499,7 +1499,11 @@ object AnotherDungeon {
         }
         MacroLog.i("mission book: ${text.take(160)}")
         ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
-        if (!Ocr.norm(text).contains("medal")) {
+        if (Ocr.norm(text).contains("hologram")) {
+            // tried as the same search over the map's hand icons; whether a hand is a hologram is not known yet
+            MacroLog.i("mission is the hologram search: the hand icons are tried as its spots (not confirmed)")
+            r.discovered += "hologram mission: the hand icons were tried as its spots"
+        } else if (!Ocr.norm(text).contains("medal")) {
             ctx.stop("${r.spec.name}: the mission is not the medal search ('${text.take(120)}'): only that kind is built so far. " +
                 "Do it by hand (the exit unlocks when it is done); the key is spent")
         }
