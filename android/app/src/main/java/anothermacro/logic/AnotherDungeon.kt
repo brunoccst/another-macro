@@ -92,6 +92,7 @@ object AnotherDungeon {
     )
 
     private const val BUBBLE = "field_interact_bubble"
+    private const val HOLOGRAM_ICON = "templates/another_dungeon/area_map_excl.png"
     /** A sparkle's bag icon on the area map. */
     private const val BAG_ICON = "templates/another_dungeon/area_map_bag.png"
     /** The area map's door icon (two arrows), a way to another map. */
@@ -267,6 +268,8 @@ object AnotherDungeon {
         var exitTries = 0
         /** The followed position is unsure (a chest was looked for around its spot): read it on the map before the next leg. */
         var unsure = false
+        /** The mission book's kind once read: "medal" or "hologram". */
+        var mission: String? = null
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
@@ -510,7 +513,7 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
-                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { discoverSparkles(r, ms); r.live = mutableListOf() }
+                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); discoverSparkles(r, ms, holo = r.mission == "hologram"); r.live = mutableListOf() }
                 ms.sparkleIcons && ms.layout != null && r.live == null -> ctx.timed("read sparkles") { readSparkles(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live!!.isNotEmpty() -> ctx.timed("sparkle") { takeSparkleAt(r, ms, r.live!!.removeAt(0)) }
                 // on a path: its legs in order (chests, sparkles), then the exit
@@ -1313,20 +1316,20 @@ object AnotherDungeon {
      * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
      * can be worked out from the numbers.
      */
-    private fun discoverSparkles(r: Run, ms: MapSpec) {
+    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false) {
         val ctx = r.ctx
-        val icon = ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
-        val min = if (ms.sparkleIcon != null) 0.86 else 0.75
-        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
+        val icon = if (holo) HOLOGRAM_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
+        val min = if (holo) 0.8 else if (ms.sparkleIcon != null) 0.86 else 0.75
+        val above = if (ms.sparkleIcon != null || holo) 0.0 else BAG_ABOVE
         val picked = ArrayList<Point>()
         var before: Point? = null
         var blind = 0
         var stalls = 0
-        MacroLog.i("discovery used: the medal spots are found on the live area map, no fixed path")
-        r.discovered += "map ${r.map + 1}: medal spots by the live area map"
+        MacroLog.i("discovery used: the ${if (holo) "hologram machines (lone \"!\" icons)" else "medal spots"} are found on the live area map, no fixed path")
+        r.discovered += "map ${r.map + 1}: ${if (holo) "hologram machines" else "medal spots"} by the live area map"
         repeat(20) {
             var seen = emptyList<Point>()
-            val view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
+            val view = AreaNav.look(ctx) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
             var cur = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             if (cur == null || party == null) {
@@ -1386,7 +1389,7 @@ object AnotherDungeon {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
-                pickSparkle(r, ms, target)
+                if (holo) tryHologram(r) else pickSparkle(r, ms, target)
                 picked += target
                 before = null
                 if (ms.missionSparkles) { missionCheck(r); if (r.live != null) return }
@@ -1500,13 +1503,29 @@ object AnotherDungeon {
         MacroLog.i("mission book: ${text.take(160)}")
         ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
         if (Ocr.norm(text).contains("hologram")) {
-            // tried as the same search over the map's hand icons; whether a hand is a hologram is not known yet
-            MacroLog.i("mission is the hologram search: the hand icons are tried as its spots (not confirmed)")
-            r.discovered += "hologram mission: the hand icons were tried as its spots"
-        } else if (!Ocr.norm(text).contains("medal")) {
+            MacroLog.i("mission is the hologram search: the lone \"!\" icons are visited one by one")
+            r.mission = "hologram"
+        } else if (Ocr.norm(text).contains("medal")) {
+            r.mission = "medal"
+        } else {
             ctx.stop("${r.spec.name}: the mission is not the medal search ('${text.take(120)}'): only that kind is built so far. " +
                 "Do it by hand (the exit unlocks when it is done); the key is spent")
         }
+    }
+
+    /**
+     * At a lone "!" icon of the area map: open its "!" and read the answer. "Damaged" is the usual one
+     * (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); any other answer is logged whole and
+     * the mission check then tells whether it was the working hologram.
+     */
+    private fun tryHologram(r: Run) {
+        val ctx = r.ctx
+        if (!waitBubble(r, 4.0)) { MacroLog.i("hologram: no \"!\" at this icon (a blockage that needs an item, or the icon is elsewhere)"); r.discovered += "lone icon with no \"!\" in reach"; return }
+        val text = ctx.readText().joinToString(" ") { it.text }
+        MacroLog.i("hologram icon says: ${text.take(160)}")
+        val damaged = Ocr.norm(text).contains("damaged")
+        r.discovered += "lone icon: ${if (damaged) "damaged" else text.take(60)}"
+        ctx.tap(Point(0.5, 0.75)); ctx.wait(0.8)
     }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
