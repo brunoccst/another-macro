@@ -200,3 +200,7 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - The sparkle there looks blue-white on a dark blue background, not green-white: the star finder's colour ranges were widened (core hue up to 115, glow up to 125).
 - The party can stand right at the crates and hide the sparkle: a short step back west shows it. Tapping it gave "Obtained Toto Medal x1".
 - The macro's search now walks up to six steps toward the street's end, then back the other way (to confirm on the phone).
+
+## The shop's "!" is not the nearest one (seen 2026-12-02, night)
+- Run with the shop step: from the spot after walking right, the nearest "!" was the portal's ("Which movie world"), not the shop's, so no Pass was bought. The step now cancels a "!" that asks something else (portal, guide) and steps right, then left, to make the next bubble the nearest.
+- The Pass is lost on Clear, so each run buys it again.
