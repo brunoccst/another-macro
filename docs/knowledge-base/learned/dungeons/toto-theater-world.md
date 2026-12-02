@@ -120,3 +120,11 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - First spot found: the west end of the second-lowest street row, reached from the south-east corner statue by going down one stair, then west along the row (a cloud stood on it, cleared by the Handy Fan).
 - A guard robot with a "!" walks the south rows (seen once; it was gone after one tap on its "!" without a fight screen: not understood yet).
 - Later item (the user, 2026-12-02): swapping missions becomes an option chosen by a parameter, with the user choosing which missions may be swapped. Not now.
+
+## Area map icons with an exclamation mark (user, 2026-12-02)
+
+- A lone exclamation mark: an area that is blocked and needs an item to open (the Fan, the holograms).
+- A sack with an exclamation mark: a chest with items.
+- A triangle with an exclamation mark: a chest that is really a mimic (an enemy).
+- A star-like icon with an exclamation mark: an in-field enemy that starts a battle when approached. With the bomb item owned, the bomb is used and the enemy is killed at once.
+- Not yet checked against live screens; confirm each when first seen.
