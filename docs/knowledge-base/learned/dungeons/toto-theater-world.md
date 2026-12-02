@@ -167,3 +167,7 @@ The walk by the live map ends about 0.013 of the map's width short of the statue
 - Area-map positions (fraction of the screen, x then y, read from the picture; the map shifts a few tens of pixels between looks) of the 10 lone "!" circles on the Secret Factory map of run 2: (0.438, 0.134), (0.553, 0.273), (0.365, 0.434), (0.504, 0.434), (0.659, 0.456), (0.341, 0.521), (0.504, 0.562), (0.610, 0.564), (0.431, 0.725), (0.561, 0.844).
 - Kept to compare with the next runs: whether the icons (and which are holograms) stay in the same place from run to run is not known yet (the user thinks they stay, maybe not).
 - The one at (0.659, 0.456) (east end of row 5) is a machine and said "damaged".
+
+## A lone "!" that is a tree (seen 2026-12-02, run 2)
+
+- Somewhere in the Factory a lone "!" stood before glowing blue trees: "Use T. Toto's Sabre to cut the tree?" (No / Yes). Yes cleared the tree for the rest of the run at no cost and showed a stair down behind it. The profile's blocker rule lists "cut the weeds" only; the hologram step answers "cut the" questions itself.
