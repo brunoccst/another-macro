@@ -93,12 +93,13 @@ object AreaNav {
 
     /**
      * Open the area map, find the [targets] (given the grey frame) and the party marker, close it.
-     * [readText] also OCRs the map (its title names the area).
+     * [readText] also OCRs the map (its title names the area). [partyOverTargets]: the party marker
+     * may sit on a target (for targets that are not gold like the marker).
      */
-    fun look(ctx: Context, readText: Boolean = false, targets: (Frame) -> List<Point>): View =
-        ctx.timed("area map look") { lookInner(ctx, readText, targets) }
+    fun look(ctx: Context, readText: Boolean = false, partyOverTargets: Boolean = false, targets: (Frame) -> List<Point>): View =
+        ctx.timed("area map look") { lookInner(ctx, readText, partyOverTargets, targets) }
 
-    private fun lookInner(ctx: Context, readText: Boolean, targets: (Frame) -> List<Point>): View {
+    private fun lookInner(ctx: Context, readText: Boolean, partyOverTargets: Boolean, targets: (Frame) -> List<Point>): View {
         last?.release(); last = null
         // only from the field: a battle that just started would take these taps (the close tap at
         // the bottom middle lands on the 4th character's portrait)
@@ -118,7 +119,7 @@ object AreaNav {
         val found = targets(frame)
         ctx.tap(MAP_CLOSE); ctx.wait(1.0)
         val dy = align?.let { l -> bgr?.let { verticalShift(it, l) } } ?: 0.0
-        val cands = (bgr?.let { findPartyMarkers(it, found) } ?: emptyList()).map { if (dy != 0.0) Point(it.x, it.y - dy) else it }
+        val cands = (bgr?.let { findPartyMarkers(it, if (partyOverTargets) emptyList() else found) } ?: emptyList()).map { if (dy != 0.0) Point(it.x, it.y - dy) else it }
         val party = cands.firstOrNull()
         if (party == null && bgr != null) {
             // keep the map for debugging (app storage, not shared)
