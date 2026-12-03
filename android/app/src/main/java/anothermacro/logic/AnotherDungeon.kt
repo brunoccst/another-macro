@@ -2741,6 +2741,22 @@ object AnotherDungeon {
                         val b2 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b2 != null) { ctx.tap(b2); ctx.wait(1.5) }
                     }
+                    // "ask which movie world": a "!" that says something else is cancelled and the party steps right, then left, to
+                    // make another bubble the nearest
+                    val needle = Ocr.norm(parts.drop(1).joinToString(" "))
+                    if (needle.isNotBlank()) {
+                        var dirN = 1.0
+                        for (tryN in 0 until 8) {
+                            if (needle in Ocr.norm(seen(ctx))) break
+                            MacroLog.i("step ask: that \"!\" is not the one asked for (${seen(ctx).take(60)}), cancelled and a step ${if (dirN > 0) "right" else "left"}")
+                            tapText(r, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
+                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dirN, 0.65), 500); ctx.wait(0.6)
+                            if (tryN % 2 == 1) dirN = -dirN
+                            ctx.refresh()
+                            val b3 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                            if (b3 != null) { ctx.tap(b3); ctx.wait(1.5) }
+                        }
+                    }
                     MacroLog.i("ask: ${seen(ctx).take(160)}")
                 }
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
