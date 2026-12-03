@@ -365,7 +365,10 @@ object Route {
                 // last walking frame comes early: there an early stop counts only from [EARLY_LAGGING_MS]
                 // before the end)
                 val earlyBefore = holdMs - if (cameraLags) EARLY_LAGGING_MS else 250L
-                val stoppedEarly = frames > 5 && lastField < earlyBefore && !(cameraLags && lastField == 0L)
+                // (a hold whose view changed overall but never showed a walking frame, as on a map whose camera
+                // barely moves, is no early stop either: waiting for a battle there only delays the next step)
+                val stoppedEarly = frames > 5 && lastField < earlyBefore && !(cameraLags && lastField == 0L) &&
+                    !(lastField == 0L && moved >= t.flickChange)
                 if (stoppedEarly && !fight()) {
                     // the view's last walking frame came early, but the party is at the hold's goal: no encounter
                     // stopped it (the walk slows into its stop, the camera stops at a map's edge)
