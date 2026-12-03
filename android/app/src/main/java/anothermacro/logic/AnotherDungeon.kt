@@ -278,6 +278,8 @@ object AnotherDungeon {
         var unsure = false
         /** The mission book's kind once read: "medal" or "hologram". */
         var mission: String? = null
+        /** The mission book already shows its total reached (Total: n/n): the search is skipped, the exit is walked to. */
+        var missionDone = false
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
@@ -506,7 +508,7 @@ object AnotherDungeon {
                 }
                 // the path is walked at once and the battles on the way are fought where they come (the
                 // walk reads its spot on the area map after each one); the enemies left, if any, after it
-                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
+                r.map = idx; r.missionDone = false; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
                 r.retryLater.clear(); r.retried.clear()
                 r.onBossMap = spec.maps[idx].boss
                 r.chestsTotal += spec.maps[idx].chests.size.takeIf { it > 0 } ?: spec.maps[idx].chestsCount
@@ -521,7 +523,7 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
-                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); discoverSparkles(r, ms, holo = r.mission == "hologram"); r.live = mutableListOf() }
+                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) discoverSparkles(r, ms, holo = r.mission == "hologram"); r.live = mutableListOf() }
                 ms.sparkleIcons && ms.layout != null && r.live == null -> ctx.timed("read sparkles") { readSparkles(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live!!.isNotEmpty() -> ctx.timed("sparkle") { takeSparkleAt(r, ms, r.live!!.removeAt(0)) }
                 // on a path: its legs in order (chests, sparkles), then the exit
@@ -1533,6 +1535,12 @@ object AnotherDungeon {
             ctx.wait(1.0)
         }
         MacroLog.i("mission book: ${text.take(160)}")
+        Regex("""total:?\s*(\d+)\s*/\s*(\d+)""", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+            if (m.groupValues[2].toInt() > 0 && m.groupValues[1].toInt() >= m.groupValues[2].toInt()) {
+                r.missionDone = true
+                MacroLog.i("mission book shows the total reached: no search on this map")
+            }
+        }
         ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
         if (Ocr.norm(text).contains("hologram")) {
             MacroLog.i("mission is the hologram search: the lone \"!\" icons are visited one by one")
