@@ -2808,10 +2808,26 @@ object AnotherDungeon {
                             }
                             "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
                             else -> {
-                                noteItems(r, lines0)
-                                r.sams += text.take(80)
-                                sams++
+                                // a Sam talks for several lines first: tap through, note the items, stop when it wants a pass
+                                var all = text
+                                var noPass = false
+                                for (k in 0 until 6) {
+                                    ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                                    val l = ctx.readText()
+                                    val t = l.joinToString(" ") { it.text }
+                                    noteItems(r, l)
+                                    all += " | $t"
+                                    if ("have a" in Ocr.norm(t) && "pass" in Ocr.norm(t)) { noPass = true; break }
+                                    if (t.isBlank()) break
+                                }
                                 ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
+                                if (noPass) {
+                                    MacroLog.i("sams: no Souvenir Pass: the Sams give nothing")
+                                    r.sams += "no Souvenir Pass: a Sam gave nothing"
+                                    break@sam
+                                }
+                                r.sams += all.take(120)
+                                sams++
                                 if (sams >= 4) break@sam
                             }
                         }
@@ -2822,8 +2838,10 @@ object AnotherDungeon {
                 // "leave": at the exit door, press the "!" bubbles in turn: the mission swap machine's box is cancelled,
                 // the door's question gets Yes. Nudges the party a little between presses so the other bubble is the nearest
                 "LEAVE" -> {
-                    var dir = 1.0
+                    var dir = -1.0
                     var left = false
+                    // the west end first: the Sams stand east of the door
+                    ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
                     leave@ for (i in 0 until 14) {
                         fight(r)
                         ctx.wait(0.5)
@@ -2840,7 +2858,7 @@ object AnotherDungeon {
                             if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
                         } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
                             talkThrough(r, 8)
-                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = -1.0; ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 600); continue }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
                     }
                     if (!left) MacroLog.i("leave: no exit door answered")
