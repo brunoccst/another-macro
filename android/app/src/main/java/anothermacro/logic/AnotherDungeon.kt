@@ -2717,10 +2717,10 @@ object AnotherDungeon {
                         ctx.refresh()
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b != null) { ctx.tap(b); tapped = true; break }
-                        // a walk to the exit can stop a little short of the thing: a short push toward it
+                        // a walk to the exit can stop short of the thing (the map's exit spot is approximate): pushes toward it, longer each time
                         val side = ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
                         if (side != null && until - System.currentTimeMillis() < 6000) {
-                            ctx.drag(Point(0.5, 0.65), Point(side, 0.65), 400)
+                            ctx.drag(Point(0.5, 0.65), Point(side, 0.65), (400L + 300L * nudged).coerceAtMost(1500L))
                             nudged++
                         }
                         ctx.wait(0.4)
