@@ -2776,7 +2776,8 @@ object AnotherDungeon {
                     val shown = ctx.readText()
                     val all = Ocr.norm(shown.joinToString(" ") { it.text })
                     MacroLog.i("shop: ${all.take(160)}")
-                    val held = Regex("held:?\\s*(\\d+)").find(all)?.groupValues?.get(1)?.toIntOrNull()
+                    // the item's own "Held" count stands above "Required materials"; the "Held" below it is the Toto Medals
+                    val held = Regex("held:?\\s*(\\d+)").find(all.substringBefore("required materials"))?.groupValues?.get(1)?.toIntOrNull()
                     when {
                         "toto medal" !in all || buyWords(ctx).any { it in all } || Game.of(ctx).premiumWords.any { it in all } -> {
                             MacroLog.i("shop: the price is not Toto Medals only, nothing bought")
