@@ -2826,16 +2826,18 @@ object AnotherDungeon {
                         val text = lines0.joinToString(" ") { it.text }
                         val norm = Ocr.norm(text)
                         MacroLog.i("sams: \"!\" says: ${text.take(140)}")
-                        lastPress = i
                         when {
                             "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
-                                // the exit door, not a machine: back out with No
+                                // the exit door, not a machine: back out with No, and walk well east of it (it does not count as a press)
                                 ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0)
                                 tapText(r, "No", exact = true, tries = 3)
+                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1500); ctx.wait(0.5)
+                                continue@sam
                             }
-                            "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
+                            "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { lastPress = i; talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
                             else -> {
                                 // a Sam talks for several lines first: tap through, note the items, stop when it wants a pass
+                                lastPress = i
                                 var all = text
                                 var noPass = false
                                 for (k in 0 until 6) {
