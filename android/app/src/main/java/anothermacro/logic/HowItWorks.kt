@@ -191,7 +191,7 @@ object HowItWorks {
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
                 "continent in view: another continent first, then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Expand → $it (not when its places are in view already), then look" } ?: "Look") + " for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels)" +
+            Step((t.continent?.let { "Expand → $it, then follow the fixed path learned for the label (the pans from that view; no searching)" } ?: "Look") + ". Only when there is no path yet, or it doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +

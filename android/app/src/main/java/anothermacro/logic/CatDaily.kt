@@ -137,6 +137,7 @@ object CatDaily {
         val arrived = Teleport.via(ctx, if (spot != null && spot.fixedTravel) CatRoute.trip(spot) else trip(tripClue))
         if (!arrived) return "couldn't travel there"
         Teleport.lastSearch?.let { looked += "${clue.location} (world map: $it)" }
+        Teleport.takeSearches()
         if (spot != null && spot.enter.isNotEmpty() && !spot.fixedWalk) {
             // a door or stairs right at the arrival (the fixed route flicks these itself)
             for (up in spot.enter) {

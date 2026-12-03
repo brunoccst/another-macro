@@ -92,3 +92,20 @@ and [dungeons/README.md](dungeons/README.md).
   Specter Palace" (the one-hop limit). So Kunlun Mountains is probably not a travel point.
   Not yet tested: Specter Palace from Kunlun Mountains with the party's-map skip; the next Specter
   Palace or Kunlun cat clue will test it.
+
+## Fixed paths to place labels (2026-12-03)
+
+- Searching a continent for a label (corner first, row by row, OCR at every view) took about 22 s for
+  Hidden Village Itoise on Garulea. So each place now keeps a fixed path in `known_places.yaml` (and
+  the app's own copy): the pans from the view that Expand → the continent opens on, to the view where
+  the label sits, and the spot the label had there.
+- A trip always goes through Expand → continent (never skipping it because the labels in view look
+  right), so the path starts from the same view. After the pans it reads the screen once, finds the
+  label by its text near the spot, and taps it.
+- The path is learned the first time a place is found by search (the pans that moved the view while
+  searching), and by `teleport` mode `map_places` for every label it sees clear of the map's buttons.
+  An island's places use the path to the island's own label, then the label in its panel.
+- A trip with no path, or whose path doesn't reach the label, searches. It says so in the log and in
+  the run outcome ("searched the World Map: no fixed path to X yet" / "the fixed path to X didn't reach
+  its label"), and learns the path again, so the next trip is direct. Not yet confirmed on the phone:
+  that a continent opens on the same view every time.

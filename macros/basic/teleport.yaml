@@ -1,6 +1,6 @@
 # Basic macro: travel by the World Map. Open the map, pick the era's tab (another continent first
 # when that tab doesn't open from the continent in view), Expand → the continent, find the place's
-# label (panning the map corner-first, row by row; opening the `area` label first when the place sits in its panel or
+# label (by its fixed path: the pans learned for it, else, and said in the run outcome, panning the map corner-first, row by row; opening the `area` label first when the place sits in its panel or
 # mini map; else the map the tab shows, then every Expand entry), pick the
 # destination in its panel if it opens one, Yes, and wait for the field (logic/Teleport.kt).
 # A label with no travel dialog (the party is already on that map): hop through another place on

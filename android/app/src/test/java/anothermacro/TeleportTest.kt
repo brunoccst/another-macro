@@ -36,6 +36,17 @@ class TeleportTest {
         assertEquals(setOf("Present", "Antiquity"), m.filterKeys { it.startsWith("konium") }.values.map { it.era }.toSet())
     }
 
+    @Test fun aSeedEntryCanCarryItsFixedPath() {
+        val m = KnownPlaces.parseSeed("Itoise: {era: Antiquity, continent: Garulea Continent, path: [[0.5, 0.6, 0.1, 0.6], [0.5, 0.7, 0.5, 0.4]], spot: [0.4, 0.5]}\nBaruoki: {era: Present, continent: Migleina Continent}\n")
+        val e = m.values.first { it.path != null }
+        assertEquals(2, e.path!!.size)
+        assertEquals(macroforge.Point(0.1, 0.6), e.path!![0].to)
+        assertEquals(macroforge.Point(0.4, 0.5), e.spot)
+        assertEquals(null, m.values.first { it.path == null }.spot)
+        // a path that isn't rows of four numbers is no path
+        assertEquals(null, KnownPlaces.pathOf(listOf(listOf(0.1, 0.2))))
+    }
+
     @Test fun anArrivalTellsWhenThePlaceWasSearchedFor() {
         assertEquals(null, Teleport.searchOf(Teleport.ARRIVED + "Baruoki"))
         assertEquals(null, Teleport.searchOf("couldn't travel to Baruoki" + Teleport.SEARCHED + "x)"))
