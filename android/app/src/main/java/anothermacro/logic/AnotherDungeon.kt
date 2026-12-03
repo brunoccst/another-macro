@@ -248,6 +248,8 @@ object AnotherDungeon {
         val discovered = mutableListOf<String>()
         /** Street ends found by discovery: (y, x, direction) where the party stalled with nothing blocking; cut out of every live map. */
         val walls = mutableListOf<Triple<Double, Double, Double>>()
+        /** Stairs (x, y of the street they leave from) the party could not reach although the street was cut at its wall: left out of every live map. */
+        val deadStairs = mutableListOf<Pair<Double, Double>>()
         /** The questions the blocked-walk hook answered on the way (rule phrases, game.yaml `blockers:`). */
         val unblocked = mutableListOf<String>()
         var skipped = false
@@ -504,7 +506,7 @@ object AnotherDungeon {
                 }
                 // the path is walked at once and the battles on the way are fought where they come (the
                 // walk reads its spot on the area map after each one); the enemies left, if any, after it
-                r.map = idx; r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
+                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
                 r.retryLater.clear(); r.retried.clear()
                 r.onBossMap = spec.maps[idx].boss
                 r.chestsTotal += spec.maps[idx].chests.size.takeIf { it > 0 } ?: spec.maps[idx].chestsCount
@@ -1243,7 +1245,11 @@ object AnotherDungeon {
     }
 
     /** The live map [l] without the learned walls and the listed gaps of the map the run is on. */
-    private fun cutKnown(r: Run, l: AreaNav.Layout): AreaNav.Layout = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
+    private fun cutKnown(r: Run, l: AreaNav.Layout): AreaNav.Layout {
+        val cut = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
+        if (r.deadStairs.isEmpty()) return cut
+        return AreaNav.Layout(cut.segs, cut.links.filterNot { k -> r.deadStairs.any { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } })
+    }
 
     /** The live map without the street ends discovery learned: each wall splits its street (the picture draws the two pieces as one). */
     private fun cutWalls(l: AreaNav.Layout, walls: List<Triple<Double, Double, Double>>): AreaNav.Layout {
@@ -1309,6 +1315,17 @@ object AnotherDungeon {
         if (blockedWalk(r)) return true
         val dir = firstDir(moves, party)
         if (dir == 0.0 || r.walls.size >= 8) return false
+        // the same wall again: cutting the street did not change the plan, so the first stairs of the plan are
+        // out of reach from here: leave them out
+        val again = r.walls.any { (y, x, d) -> d == dir && abs(x - party.x) < 0.02 && abs(y - party.y) < AreaNav.ROW_TOL }
+        val stairX = moves?.firstOrNull { it.first != null }?.second
+        if (again && stairX != null) {
+            r.deadStairs += stairX to party.y
+            val line = "stairs at x ${"%.3f".format(stairX)} are out of reach from ${fmt(party)} (the wall there stays; $what): planned without them"
+            MacroLog.i("discovery: $line")
+            r.discovered += line
+            return true
+        }
         r.walls += Triple(party.y, party.x, dir)
         val line = "street ends at ${fmt(party)} going ${if (dir > 0) "right" else "left"} (nothing blocks it; $what): planned without it"
         MacroLog.i("discovery: $line")
@@ -1457,6 +1474,7 @@ object AnotherDungeon {
             MacroLog.i("discovery: $line")
             if (abs(party.x - target.x) < 0.012 && abs(party.y - target.y) < AreaNav.ROW_TOL) { r.discovered += line; return true }
             if (same(before, party)) {
+                dumpLive(live)
                 if (stalled(r, party, moves, what)) { before = null; return@repeat }
                 if (++stalls >= 2) { r.discovered += "gave up on the $what: the party does not move at ${fmt(party)}"; return false }
             }
