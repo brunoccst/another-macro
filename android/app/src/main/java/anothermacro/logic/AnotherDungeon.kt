@@ -2789,10 +2789,21 @@ object AnotherDungeon {
                             val q = ctx.readText()
                             val qt = Ocr.norm(q.joinToString(" ") { it.text })
                             MacroLog.i("shop: after Exchange: ${qt.take(140)}")
+                            // the confirmation box ("Confirm Exchange ... Cancel / Exchange"): the box's own Exchange button is the one
+                            // right of Cancel and above the list's Exchange button; it names the item and asks nothing else
                             val yes = q.firstOrNull { Ocr.norm(it.text) == "yes" }
-                            if (yes != null && "toto medal" in qt && Game.of(ctx).premiumWords.none { it in qt }) { ctx.tapExact(yes.center); ctx.wait(1.5) }
-                            r.shopSpent += "$item for Toto Medals"
-                            MacroLog.i("shop: $item exchanged for Toto Medals")
+                            val confirm = q.filter { Ocr.norm(it.text) == "exchange" && it.center.y < 0.8 && it.center.x > 0.5 }.maxByOrNull { it.center.x }
+                            val okToPay = Game.of(ctx).premiumWords.none { it in qt } && buyWords(ctx).none { it in qt }
+                            var paid = false
+                            if (okToPay && "confirm exchange" in qt && Ocr.norm(item).substringBefore(" ") in qt && confirm != null) { ctx.tapExact(confirm.center); ctx.wait(1.5); paid = true }
+                            else if (okToPay && yes != null && "toto medal" in qt) { ctx.tapExact(yes.center); ctx.wait(1.5); paid = true }
+                            if (paid) {
+                                r.shopSpent += "$item for 10 Toto Medals"
+                                MacroLog.i("shop: $item exchanged for Toto Medals")
+                            } else {
+                                r.searched += "map ${r.map + 1}: $item was not bought (the exchange box was not recognised)"
+                                MacroLog.i("shop: the exchange box was not recognised, nothing bought")
+                            }
                             // tap away the result until the shop list or the field shows
                             for (i in 0 until 3) { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
                         } else MacroLog.i("shop: no Exchange button on screen")
