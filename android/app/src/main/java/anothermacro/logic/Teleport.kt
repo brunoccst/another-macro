@@ -45,6 +45,12 @@ object Teleport {
     var lastSearch: String? = null
         private set
 
+    private val searches = ArrayList<String>()
+
+    /** The trips since the last call that had to search the World Map (no fixed path), for the run outcome; empties the list. */
+    @Synchronized
+    fun takeSearches(): List<String> = searches.toList().also { searches.clear() }
+
     /** How an arrival's stop reason ends when the label gave no travel dialog and the trip went through another place first. */
     const val HOPPED = " (hopped via "
 
@@ -56,7 +62,10 @@ object Teleport {
     fun via(ctx: Context, trip: Trip): Boolean {
         val why = ctx.runBasic(MACRO, trip.params())
         lastSearch = searchOf(why)
-        lastSearch?.let { MacroLog.status("teleport to ${trip.place}: searched the World Map ($it)") }
+        lastSearch?.let {
+            MacroLog.status("teleport to ${trip.place}: searched the World Map ($it)")
+            searches += "${trip.place} ($it)"
+        }
         lastHop = hopOf(why)
         lastHop?.let { MacroLog.status("teleport to ${trip.place}: hopped via $it") }
         return why.startsWith(ARRIVED).also { if (!it) MacroLog.i("teleport to ${trip.place}: $why") }
@@ -158,11 +167,8 @@ object Teleport {
             MacroLog.i("$place: on $known")
             // the era tab can open on that continent already: one look before Expand
             labelInView(ctx, place)?.let { return settle(ctx, trip, goVia(ctx, it, place, sub), place, where, "", hopped) }
-            // the labels in view are already that continent's (known places of this era): no Expand step
-            val shown = KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })
-            val already = shown != null && shown.era.equals(trip.era, true) && shown.continent.equals(known, true)
-            if (already) MacroLog.i("$place: $known is showing already: no Expand step")
-            var opened = already || openContinent(ctx, known)
+            // always through Expand: a fixed path starts from the view the continent opens on
+            var opened = openContinent(ctx, known)
             if (!opened) {
                 // the era tab tap may not have switched the tab (the map was still opening): again
                 MacroLog.i("no '$known' in the Expand list: the ${trip.era} tab again")
@@ -172,8 +178,20 @@ object Teleport {
                 opened = openContinent(ctx, known)
             }
             if (opened) {
+                // the fixed path first: the pans learned for this label, no searching
+                val target = region ?: place
+                var why = "no fixed path to $target yet"
+                if (KnownPlaces.path(ctx, target, trip.era, known) != null) {
+                    step("going to $target by its fixed path")
+                    followPath(ctx, trip.era, known, place, sub, region)?.let { return settle(ctx, trip, it, place, where, "", hopped) }
+                    why = "the fixed path to $target didn't reach its label"
+                    MacroLog.i("$place: $why; searching ($known opened again)")
+                    openContinent(ctx, known)
+                }
                 step("looking for $place on $known")
-                searchAndGo(ctx, place, sub, region)?.let { return settle(ctx, trip, it, place, where, "", hopped) }
+                searchAndGo(ctx, place, sub, region, Rec(trip.era, known))?.let {
+                    return settle(ctx, trip, it, place, where, SEARCHED + "$why; searched $known, path recorded)", hopped)
+                }
                 MacroLog.i("$place wasn't on $known; searching")
             } else {
                 MacroLog.i("$place: no '$known' in the Expand list; looking on this map")
@@ -199,7 +217,7 @@ object Teleport {
             val line = ctx.readText().firstOrNull { it.text == name } ?: continue
             step("looking for $place on $name")
             ctx.tap(line.center); ctx.wait(2.0)
-            searchAndGo(ctx, place, sub, region)?.let {
+            searchAndGo(ctx, place, sub, region, Rec(trip.era, name))?.let {
                 KnownPlaces.learn(ctx, place, trip.era, name)
                 return settle(ctx, trip, it, place, where, SEARCHED + "$why; found on $name, remembered)", hopped)
             }
@@ -471,13 +489,54 @@ object Teleport {
      * Sweep the map shown: this view first, then from the top-left corner row by row until the view
      * stops moving (any map size), calling [visit] with each view's text until it returns true (then true).
      */
-    private fun sweep(ctx: Context, visit: (List<Ocr.Line>) -> Boolean): Boolean =
-        MapSweep.sweep(MapView(ctx), MAP_SAFE, log = { MacroLog.i(it) }, visit = visit)
+    private fun sweep(ctx: Context, view: MapSweep.View = MapView(ctx), visit: (List<Ocr.Line>) -> Boolean): Boolean =
+        MapSweep.sweep(view, MAP_SAFE, log = { MacroLog.i(it) }, visit = visit)
+
+    /** Where a search's pans are learned from: the era and the continent the sweep started on (freshly opened by Expand). */
+    internal class Rec(val era: String, val continent: String)
+
+    /**
+     * Follow the pans learned for [place]'s label (or its [region]'s label) from the freshly opened
+     * continent, then tap what is there: the outcome, or null when the label isn't where the path
+     * leads (the caller searches).
+     */
+    private fun followPath(ctx: Context, era: String, continent: String, place: String, sub: String, region: String?): Outcome? {
+        val target = region ?: place
+        val learned = KnownPlaces.path(ctx, target, era, continent) ?: return null
+        val moved = MapSweep.replay(MapView(ctx), learned.path.orEmpty())
+        MacroLog.i("fixed path to $target: ${learned.path.orEmpty().size} pans, $moved moved the view")
+        var read = ctx.readText()
+        fun near(l: Ocr.Line) = learned.spot?.let { Math.hypot(l.center.x - it.x, l.center.y - it.y) } ?: 0.0
+        if (region == null) {
+            val label = withWrapped(read).filter { it.center.y > 0.12 && isPlace(it, place) }.minByOrNull { near(it) } ?: return null
+            if (nearButtons(label.center)) return null
+            return goVia(ctx, label, place, sub)
+        }
+        val island = regionLabel(read, region) ?: return null
+        MacroLog.i("opening $region")
+        ctx.tap(island.center); ctx.wait(2.0)
+        read = ctx.readText()
+        panelOpen = true
+        val label = withWrapped(read).firstOrNull { it.center.y > 0.12 && isPlace(it, place) }
+        if (label == null) {
+            MacroLog.i("$place not in the $region panel: ${read.joinToString { it.text }.take(200)}")
+            ctx.tap(PANEL_CLOSE); ctx.wait(1.5); panelOpen = false
+            return null
+        }
+        return goVia(ctx, label, place, sub, true).also { if (it == Outcome.TRAVELLED) panelOpen = false }
+    }
+
+    /** The label of the area (an island) [region] among [read]. */
+    private fun regionLabel(read: List<Ocr.Line>, region: String): Ocr.Line? = read.firstOrNull {
+        it.center.y > 0.12 && (Ocr.similarity(it.text, region) >= 0.8 ||
+            (Ocr.norm(it.text).length >= 8 && Ocr.norm(region).startsWith(Ocr.norm(it.text))))
+    }
 
     /** Pan around the visible map looking for [place]'s label; tap it and confirm the trip. */
-    internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null): Outcome? {
+    internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null, record: Rec? = null): Outcome? {
         var went: Outcome? = null
-        sweep(ctx) { first ->
+        val rec = MapSweep.Recording(MapView(ctx))
+        sweep(ctx, rec) { first ->
             var read = first
             var inPanel = false
             MacroLog.i("map labels: " + read.filter { it.center.y > 0.12 }.joinToString { it.text }.take(300))
@@ -485,11 +544,10 @@ object Teleport {
             var label = placeLabel()
             if (label == null && region != null) {
                 // an area (an island) is one label on the map: it opens a panel or mini map of its places
-                val island = read.firstOrNull {
-                    it.center.y > 0.12 && (Ocr.similarity(it.text, region) >= 0.8 ||
-                        (Ocr.norm(it.text).length >= 8 && Ocr.norm(region).startsWith(Ocr.norm(it.text))))
-                }
+                val island = regionLabel(read, region)
                 if (island != null) {
+                    // the fixed path to the island's label, for the next trip
+                    record?.let { KnownPlaces.learnPath(ctx, region, it.era, it.continent, rec.drags.toList(), island.center) }
                     MacroLog.i("opening $region")
                     ctx.tap(island.center); ctx.wait(2.0)
                     read = ctx.readText()
@@ -503,7 +561,7 @@ object Teleport {
             if (needsDrag(label.center, inPanel)) {
                 // too close to Expand / the era icons / the side buttons: drag it to the middle first
                 // (the drag starts in the safe area beside the labels, never on this label: the map moves wherever it starts)
-                val map = MapView(ctx)
+                val map = rec
                 for (attempt in 0 until 2) {
                     val dx = (0.45 - label!!.center.x).coerceIn(-0.7, 0.7)
                     val dy = (0.55 - label.center.y).coerceIn(-0.45, 0.45)
@@ -514,6 +572,7 @@ object Teleport {
                 }
                 if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
             }
+            if (!inPanel) record?.let { KnownPlaces.learnPath(ctx, place, it.era, it.continent, rec.drags.toList(), label!!.center, region) }
             went = goVia(ctx, label, place, sub, inPanel)
             if (went == Outcome.TRAVELLED) panelOpen = false
             true
@@ -566,17 +625,25 @@ object Teleport {
                 }
                 step("mapping $era / ${name.ifEmpty { "the map shown" }}")
                 val counts = LinkedHashMap<String, Pair<String, Int>>()
-                sweep(ctx) { read ->
+                // the pans from the opened continent to the first view where a label sits clear of the buttons
+                val paths = LinkedHashMap<String, Pair<List<MapSweep.Drag>, Point>>()
+                val rec = MapSweep.Recording(MapView(ctx))
+                sweep(ctx, rec) { read ->
                     for (l in withWrapped(read)) if (placeLike(l)) {
                         val k = Ocr.norm(l.text)
                         counts[k] = (counts[k]?.first ?: l.text.trim()) to ((counts[k]?.second ?: 0) + 1)
+                        if (k !in paths && !nearButtons(l.center)) paths[k] = rec.drags.toList() to l.center
                     }
                     false
                 }
                 // a wrapped label is also read as its two halves: keep the joined one
                 val found = counts.values.filter { it.second >= 2 }.map { it.first }
                 val kept = found.filterNot { a -> found.any { b -> b != a && Ocr.norm(b).length > Ocr.norm(a).length && Ocr.norm(b).contains(Ocr.norm(a)) } }
-                for (p in kept) KnownPlaces.learn(ctx, p, era, name, quiet = true)
+                for (p in kept) {
+                    KnownPlaces.learn(ctx, p, era, name, quiet = true)
+                    // a map with no Expand entry has no fresh start: no fixed path
+                    if (name.isNotEmpty()) paths[Ocr.norm(p)]?.let { (path, spot) -> KnownPlaces.learnPath(ctx, p, era, name, path, spot, quiet = true) }
+                }
                 MacroLog.i("MAPPED $era / ${name.ifEmpty { "-" }}: ${kept.joinToString(" | ")}")
                 maps++; places += kept.size
             }
@@ -666,7 +733,12 @@ object Teleport {
  * (files/known_places.json) and wins over the seed. One entry per place and era.
  */
 object KnownPlaces {
-    data class Entry(val era: String, val continent: String, val area: String? = null)
+    /**
+     * [path]: the pans from the view the continent opens on (Expand → its entry) to the view where the
+     * place's label is, and [spot] where the label sat there (fractions of the screen); both null until learned.
+     */
+    data class Entry(val era: String, val continent: String, val area: String? = null,
+                     val path: List<MapSweep.Drag>? = null, val spot: Point? = null)
 
     private var cache: MutableMap<String, Entry>? = null
 
@@ -679,7 +751,24 @@ object KnownPlaces {
         val era = e["era"]?.toString()?.trim().orEmpty()
         val continent = e["continent"]?.toString()?.trim().orEmpty()
         if (era.isEmpty()) return null
-        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() })
+        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]))
+    }
+
+    /** `[x, y]` as a point, or null. */
+    private fun pointOf(v: Any?): Point? {
+        val l = (v as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() ?: it?.toString()?.toDoubleOrNull() } ?: return null
+        return if (l.size == 2) Point(l[0], l[1]) else null
+    }
+
+    /** `[[fromX, fromY, toX, toY], ...]` as pans, or null when it isn't that. */
+    internal fun pathOf(v: Any?): List<MapSweep.Drag>? {
+        val rows = (v as? List<*>) ?: return null
+        val out = rows.map { r ->
+            val l = (r as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() ?: it?.toString()?.toDoubleOrNull() } ?: return null
+            if (l.size != 4) return null
+            MapSweep.Drag(Point(l[0], l[1]), Point(l[2], l[3]))
+        }
+        return out
     }
 
     /** The seed's entries: `<place>: {era, continent, area}` or a list of them. */
@@ -703,7 +792,9 @@ object KnownPlaces {
                 val o = org.json.JSONObject(f.readText())
                 for (k in o.keys()) {
                     val j = o.getJSONObject(k)
-                    val e = Entry(j.getString("era"), j.optString("continent"), j.optString("area").takeIf { it.isNotEmpty() })
+                    val e = Entry(j.getString("era"), j.optString("continent"), j.optString("area").takeIf { it.isNotEmpty() },
+                        j.optJSONArray("path")?.let { a -> pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } }) },
+                        j.optJSONArray("spot")?.let { a -> pointOf((0 until a.length()).map { a.getDouble(it) }) })
                     // files written before one entry per era: the key is the place alone
                     m[if ('|' in k) k else key(k, e.era)] = e
                 }
@@ -720,6 +811,10 @@ object KnownPlaces {
             .map { it.key.substringBefore('|') } // normalised (lower case): the label search compares normalised text
 
     fun area(ctx: Context, place: String, era: String): String? = all(ctx)[key(place, era)]?.area
+
+    /** The learned pans to [place]'s label on [continent]'s map (null: none learned, or learned for another continent). */
+    fun path(ctx: Context, place: String, era: String, continent: String): Entry? =
+        all(ctx)[key(place, era)]?.takeIf { it.path != null && it.spot != null && it.continent.equals(continent, true) }
 
     /** The era and continent a map showing [labels] is, by the known places among them (see [viewOf]). */
     fun inView(ctx: Context, labels: List<String>): Entry? = viewOf(labels, all(ctx))
@@ -748,16 +843,36 @@ object KnownPlaces {
     fun learn(ctx: Context, place: String, era: String, continent: String, area: String? = null, quiet: Boolean = false) {
         val m = all(ctx)
         val k = key(place, era)
-        val e = Entry(era, continent, area ?: m[k]?.area)
+        val old = m[k]
+        // a path is only good for the continent it was learned on
+        val e = Entry(era, continent, area ?: old?.area, old?.path.takeIf { old?.continent == continent }, old?.spot.takeIf { old?.continent == continent })
         if (m[k] == e) return
         m[k] = e
         save(ctx, m)
         if (!quiet) MacroLog.i("learned: $place is on $continent ($era)" + (e.area?.let { ", in $it" } ?: ""))
     }
 
+    /** Remember the pans from the opened [continent] to [place]'s label and where it sat ([spot]). */
+    @Synchronized
+    fun learnPath(ctx: Context, place: String, era: String, continent: String, path: List<MapSweep.Drag>, spot: Point, area: String? = null, quiet: Boolean = false) {
+        val m = all(ctx)
+        val k = key(place, era)
+        val e = Entry(era, continent, area ?: m[k]?.area, path, spot)
+        if (m[k] == e) return
+        m[k] = e
+        save(ctx, m)
+        if (!quiet) MacroLog.i("learned the fixed path to $place on $continent ($era): ${path.size} pans")
+    }
+
     private fun save(ctx: Context, m: Map<String, Entry>) {
         val o = org.json.JSONObject()
-        m.forEach { (k, e) -> o.put(k, org.json.JSONObject().put("era", e.era).put("continent", e.continent).also { j -> e.area?.let { j.put("area", it) } }) }
+        m.forEach { (k, e) ->
+            o.put(k, org.json.JSONObject().put("era", e.era).put("continent", e.continent).also { j ->
+                e.area?.let { j.put("area", it) }
+                e.path?.let { p -> j.put("path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }
+                e.spot?.let { j.put("spot", org.json.JSONArray(listOf(it.x, it.y))) }
+            })
+        }
         runCatching { file(ctx).writeText(o.toString(1)) }.onFailure { MacroLog.e("could not save known places", it) }
     }
 }
