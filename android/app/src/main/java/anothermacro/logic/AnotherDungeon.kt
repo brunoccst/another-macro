@@ -278,7 +278,7 @@ object AnotherDungeon {
         var unsure = false
         /** The mission book's kind once read: "medal" or "hologram". */
         var mission: String? = null
-        /** The mission book already shows its total reached (Total: n/n): the search is skipped, the exit is walked to. */
+        /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
         var missionDone = false
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
@@ -508,7 +508,7 @@ object AnotherDungeon {
                 }
                 // the path is walked at once and the battles on the way are fought where they come (the
                 // walk reads its spot on the area map after each one); the enemies left, if any, after it
-                r.map = idx; r.missionDone = false; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
+                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
                 r.retryLater.clear(); r.retried.clear()
                 r.onBossMap = spec.maps[idx].boss
                 r.chestsTotal += spec.maps[idx].chests.size.takeIf { it > 0 } ?: spec.maps[idx].chestsCount
