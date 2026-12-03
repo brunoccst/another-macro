@@ -2804,8 +2804,8 @@ object AnotherDungeon {
                                 r.searched += "map ${r.map + 1}: $item was not bought (the exchange box was not recognised)"
                                 MacroLog.i("shop: the exchange box was not recognised, nothing bought")
                             }
-                            // tap away the result until the shop list or the field shows
-                            for (i in 0 until 3) { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                            // the "Exchange was completed" box: its OK button
+                            if (paid) { tapText(ctx, "OK", exact = true, tries = 3); ctx.wait(1.0) }
                         } else MacroLog.i("shop: no Exchange button on screen")
                     }
                     // the shop's X (top right), then the field
