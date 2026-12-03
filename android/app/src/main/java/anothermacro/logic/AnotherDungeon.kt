@@ -2883,10 +2883,23 @@ object AnotherDungeon {
                     var left = false
                     // the west end first: the Sams stand east of the door
                     ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
-                    leave@ for (i in 0 until 14) {
+                    leave@ for (i in 0 until 24) {
                         fight(r)
                         ctx.wait(0.5)
                         ctx.refresh()
+                        // the door's "!" is the one right of the pedestal's: tap its own spot first, never the pedestal
+                        // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                        if (i % 2 == 0) {
+                            ctx.tap(Point(0.59, 0.28)); ctx.wait(1.0)
+                            val dn = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                            if ("return to the spacetime rift" in dn || "leave the dungeon" in dn) {
+                                MacroLog.i("leave: the door answered")
+                                if ("leave the dungeon" !in dn) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                                if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
+                            } else if ("swap missions" in dn || "what'll it be" in dn || "swap out the" in dn) {
+                                talkThrough(r, 8)
+                            } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.5) }
+                        }
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir; continue }
                         ctx.tap(b)
@@ -2898,7 +2911,9 @@ object AnotherDungeon {
                             if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                             if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
                         } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                            // the pedestal stands east of the door: after its box is cancelled, walk west past it
                             talkThrough(r, 8)
+                            ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 900); ctx.wait(0.5); dir = -1.0; continue
                         } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = -1.0; ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 600); continue }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
                     }
