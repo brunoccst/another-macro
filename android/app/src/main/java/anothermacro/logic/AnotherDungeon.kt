@@ -2894,6 +2894,7 @@ object AnotherDungeon {
                 "LEAVE" -> {
                     var dir = -1.0
                     var left = false
+                    val doorX = listOf(0.62, 0.59, 0.65)
                     // the west end first: the Sams stand east of the door
                     ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
                     leave@ for (i in 0 until 24) {
@@ -2903,7 +2904,8 @@ object AnotherDungeon {
                         // the door's "!" is the one right of the pedestal's: tap its own spot first, never the pedestal
                         // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
                         if (i % 2 == 0) {
-                            ctx.tap(Point(0.59, 0.28)); ctx.wait(1.0)
+                            // the spot moves a little with where the party stands: three x positions in turn
+                            ctx.tap(Point(doorX[(i / 2) % doorX.size], 0.28)); ctx.wait(1.0)
                             val dn = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
                             if ("return to the spacetime rift" in dn || "leave the dungeon" in dn) {
                                 MacroLog.i("leave: the door answered")
