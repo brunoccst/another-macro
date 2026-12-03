@@ -2749,9 +2749,12 @@ object AnotherDungeon {
                         for (tryN in 0 until 8) {
                             if (needle in Ocr.norm(seen(ctx))) break
                             MacroLog.i("step ask: that \"!\" is not the one asked for (${seen(ctx).take(60)}), cancelled and a step ${if (dirN > 0) "right" else "left"}")
-                            tapText(r, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
-                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dirN, 0.65), 500); ctx.wait(0.6)
-                            if (tryN % 2 == 1) dirN = -dirN
+                            // a shop list has no Cancel: its X (top right) closes it
+                            val shopScreen = Ocr.norm(seen(ctx)).let { "souvenir shop" in it || "no items available" in it }
+                            if (shopScreen) { ctx.tap(Point(0.88, 0.03)); ctx.wait(1.5) }
+                            else { tapText(r, "Cancel", exact = true, tries = 2); ctx.wait(1.0) }
+                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dirN, 0.65), 700); ctx.wait(0.6)
+                            if (tryN == 3) dirN = -dirN
                             ctx.refresh()
                             val b3 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                             if (b3 != null) { ctx.tap(b3); ctx.wait(1.5) }
