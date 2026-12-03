@@ -2857,6 +2857,7 @@ object AnotherDungeon {
                     var sams = 0
                     // short steps: a machine's "!" shows only while the party is near it (a long step skips it)
                     var lastPress = 0
+                    var doorPresses = 0
                     sam@ for (i in 0 until 80) {
                         if (i - lastPress > 30) break@sam
                         if (fight(r) && r.bossBeaten) return
@@ -2875,7 +2876,10 @@ object AnotherDungeon {
                                 // the exit door, not a machine: back out with No, and walk well east of it (it does not count as a press)
                                 ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0)
                                 tapText(r, "No", exact = true, tries = 3)
-                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1500); ctx.wait(0.5)
+                                // the box fades out first: a drag started at once does not move the party (seen on the phone)
+                                ctx.wait(1.5)
+                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), (1500L + 700L * doorPresses).coerceAtMost(4000L)); ctx.wait(0.5)
+                                doorPresses++
                                 continue@sam
                             }
                             "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { lastPress = i; talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
