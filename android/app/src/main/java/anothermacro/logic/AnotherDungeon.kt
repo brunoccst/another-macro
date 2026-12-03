@@ -2728,6 +2728,19 @@ object AnotherDungeon {
                     if (nudged > 0) MacroLog.i("step ask: pushed toward the exit $nudged times to reach the \"!\"")
                     if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here") }
                     ctx.wait(1.5)
+                    // weeds (or the like) standing in front of the thing: the item cuts them at no cost, then the thing's own "!" again
+                    for (again in 0 until 3) {
+                        val q = Ocr.norm(seen(ctx))
+                        if (!("cut the" in q)) break
+                        if (tapText(r, "Yes", exact = true, tries = 3) == null) break
+                        MacroLog.i("step ask: the way was blocked, cut ($q)")
+                        r.unblocked += "weeds before the ask"
+                        ctx.wait(2.0)
+                        ctx.drag(Point(0.5, 0.65), Point(if ((ms.exit?.x ?: 0.0) > 0.5) 0.6 else 0.4, 0.65), 900); ctx.wait(0.8)
+                        ctx.refresh()
+                        val b2 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                        if (b2 != null) { ctx.tap(b2); ctx.wait(1.5) }
+                    }
                     MacroLog.i("ask: ${seen(ctx).take(160)}")
                 }
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
