@@ -1289,11 +1289,12 @@ object AnotherDungeon {
      * The fixed layout's stairs that the live read lacks (stairs under the party marker and icons are not seen):
      * each is added when both its streets are on the live map. Told in the report; a last resort after the looser reading.
      */
-    private fun withHints(live: AreaNav.Layout, fixed: AreaNav.Layout?): Pair<AreaNav.Layout, List<AreaNav.Link>> {
+    private fun withHints(r: Run, live: AreaNav.Layout, fixed: AreaNav.Layout?): Pair<AreaNav.Layout, List<AreaNav.Link>> {
         if (fixed == null) return live to emptyList()
         fun segAt(y: Double, x: Double) = live.segs.any { abs(it.y - y) < 0.02 && x >= it.x1 - 0.03 && x <= it.x2 + 0.03 }
         val added = fixed.links.filter { k ->
             segAt(k.y1, k.x) && segAt(k.y2, k.x) &&
+                r.deadStairs.none { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } &&
                 live.links.none { abs(it.x - k.x) < 0.03 && abs(it.y1 - k.y1) < 0.02 && abs(it.y2 - k.y2) < 0.02 }
         }
         return AreaNav.Layout(live.segs, live.links + added) to added
@@ -1382,7 +1383,7 @@ object AnotherDungeon {
                 }
             }
             if (reachable.isEmpty()) {
-                val (hinted, added) = withHints(chosen, ms.layout)
+                val (hinted, added) = withHints(r, chosen, ms.layout)
                 val hintSpots = seen.mapNotNull { onLive(hinted, Point(it.x, it.y + above)) }
                     .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
                 if (added.isNotEmpty() && hintSpots.any { AreaNav.moves(hinted, party, it) != null }) {
@@ -1450,7 +1451,7 @@ object AnotherDungeon {
                         r.discovered += "looser stair reading at ${fmt(party)}"
                         live = loose
                     } else {
-                        val (hinted, added) = withHints(loose ?: usual, fixed)
+                        val (hinted, added) = withHints(r, loose ?: usual, fixed)
                         val t2 = onLive(hinted, goal)
                         if (added.isNotEmpty() && t2 != null && AreaNav.moves(hinted, party, t2) != null) {
                             val what = added.joinToString { "x${"%.3f".format(it.x)} (${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" }
