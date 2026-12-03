@@ -205,3 +205,7 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - Run with the shop step: from the spot after walking right, the nearest "!" was the portal's ("Which movie world"), not the shop's, so no Pass was bought. The step now cancels a "!" that asks something else (portal, guide) and steps right, then left, to make the next bubble the nearest.
 - The Pass is lost on Clear, so each run buys it again.
 - A sparkle far from the party (seen at the screen's right third) is not picked up by a tap: the tap did nothing until the party stood beside it. The macro walks toward the sparkle in short steps until it is close to the party, then taps.
+
+## Sams without the Pass, and the result screen (seen 2026-12-03)
+- A Souvenir Sam talks for three lines ("I'm Souvenir Sam", "hold up your pass") and then says "Oh? It looks like you don't have a pass yet. Come back when you have one": nothing is given. The Sams give items only with the run's Pass.
+- The exit door's "!" shows only at the west end (a Sam's "!" can be the nearest bubble a little east of it); the door says "You can return to the Spacetime Rift through here", then asks "Leave the dungeon?" (Yes). Mission cleared, the medals line, then the Congratulations screen with the Light and Shadow totals (412 and 95 that night) and, on some runs, the Another Bonus line.
