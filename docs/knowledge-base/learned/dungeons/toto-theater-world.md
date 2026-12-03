@@ -209,3 +209,8 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 ## Sams without the Pass, and the result screen (seen 2026-12-03)
 - A Souvenir Sam talks for three lines ("I'm Souvenir Sam", "hold up your pass") and then says "Oh? It looks like you don't have a pass yet. Come back when you have one": nothing is given. The Sams give items only with the run's Pass.
 - The exit door's "!" shows only at the west end (a Sam's "!" can be the nearest bubble a little east of it); the door says "You can return to the Spacetime Rift through here", then asks "Leave the dungeon?" (Yes). Mission cleared, the medals line, then the Congratulations screen with the Light and Shadow totals (412 and 95 that night) and, on some runs, the Another Bonus line.
+
+## Walls the area map hides (seen 2026-12-03, Secret Factory)
+
+- The area map draws some street pieces joined where the game has a wall: the party stops short (seen at the west end of the second street, x about 0.418, and at the east end of the lowest street, x about 0.435). A walk toward a stair there looks stuck for about 90 s before the run learns the wall.
+- Walls are per map and are forgotten when the map changes. When the cut street does not change the plan, the plan's first stairs are marked out of reach from that spot and left out.
