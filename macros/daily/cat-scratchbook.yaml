@@ -11,6 +11,7 @@ description: "daily: find all of today's cats; read: report today's clues; hunt:
 templates: [cat_scratchbook]
 params:
   mode: {default: daily, help: "daily = travel to and find every cat; read = report today's clues; hunt = find the cat on this map; trips = travel to every cat spot without hunting and list arrived/failed; measured = log the spots this phone measured"}
+  spots: {default: "", help: "trips: only the spots whose name contains one of these comma-separated words; empty = every spot"}
   first_walk: {default: -1, help: "hunt: direction of the first walk, -1 = left, 1 = right"}
   pulse_ms: {default: 300, help: "hunt: length of each short walk"}
   max_walks: {default: 120, help: "hunt: give up after this many walks"}
