@@ -110,7 +110,9 @@ object CatDaily {
         looked.clear()
         val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
         val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
-        val spots = CatRoute.spots(ctx)
+        // option `spots`: only the spots whose name contains one of these comma-separated words (empty = all)
+        val only = ctx.params["spots"].orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val spots = CatRoute.spots(ctx).filter { (name, _) -> only.isEmpty() || only.any { name.contains(it, ignoreCase = true) } }
         val arrived = ArrayList<String>()
         val failed = LinkedHashMap<String, String>()
         for ((name, spot) in spots) {
@@ -121,13 +123,21 @@ object CatDaily {
             val why = try { arrive(ctx, Clue(name, "", name, spot.era), spot, fight, flickEnter = true) }
                 catch (e: StopScenario) { throw e }
                 catch (e: Exception) { "error: ${e.message}" }
-            if (why == null) { arrived += name; MacroLog.i("TRIP ok: $name") }
+            if (why == null) {
+                // the map the trip ended on, to check against the cat's map
+                val title = mapTitle(ctx)
+                arrived += if (title.isEmpty() || Teleport.sameMap(title, name)) name else "$name (on '$title')"
+                MacroLog.i("TRIP ok: $name (on '${title.ifEmpty { "?" }}')")
+            }
             else { failed[name] = why; MacroLog.i("TRIP FAILED: $name: $why") }
             backToField(ctx)
         }
         cat = ""
+        val elsewhere = arrived.filter { it.contains(" (on '") }
         return "trip check: arrived ${arrived.size} of ${spots.size}" +
-            (if (failed.isEmpty()) "" else "; failed ${failed.size}: " + failed.entries.joinToString(", ") { "${it.key} (${it.value})" })
+            (if (elsewhere.isEmpty()) "" else "; ended on another map: " + elsewhere.joinToString(", ")) +
+            (if (failed.isEmpty()) "" else "; failed ${failed.size}: " + failed.entries.joinToString(", ") { "${it.key} (${it.value})" }) +
+            lookedText(looked)
     }
 
     /** "; measured for a fixed route: Konium" or "" (the log has each spot's MEASURED line to import). */
@@ -191,7 +201,9 @@ object CatDaily {
     private fun arrive(ctx: Context, clue: Clue, spot: CatRoute.Spot?, fight: () -> Boolean, flickEnter: Boolean = false): String? {
         // "X (Enter from Y)": travel to Y, then walk across into X
         val via = ENTER_FROM.find(clue.location)
-        val walkTo = spot?.walkTo ?: via?.groupValues?.get(1)?.trim()
+        // a spot with its own fixed way in (enter / approach) never walks across by looking around
+        val walkTo = spot?.walkTo
+            ?: if (spot != null && (spot.enter.isNotEmpty() || spot.approach.isNotEmpty())) null else via?.groupValues?.get(1)?.trim()
         val tripClue = when {
             via != null -> clue.copy(location = via.groupValues[2].trim())
             // the spot's travel point when the cat's map isn't one (walk_to, or a door: enter)
@@ -305,6 +317,8 @@ object CatDaily {
         val origin = mapTitle(ctx)
         MacroLog.i("walking across from '${origin.ifEmpty { "?" }}' to $target")
         if (names(origin, target)) return true
+        // no fixed way in for this map yet: said in the run outcome (LOOKED AROUND)
+        looked += "$target (walked across: no fixed way in yet)"
         val first = ACROSS_SIDE[Ocr.norm(target)] ?: -1.0
         for (dir in listOf(first, -first)) {
             for (i in 1..6) {

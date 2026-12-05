@@ -93,6 +93,21 @@ and [dungeons/README.md](dungeons/README.md).
   Not yet tested: Specter Palace from Kunlun Mountains with the party's-map skip; the next Specter
   Palace or Kunlun cat clue will test it.
 
+## Field names on the map (2026-12-05)
+
+- Place labels come in two looks: a boxed label (a dark plate with a border) and plain small text
+  straight on the map. The plain ones seen with no travel dialog are fields between towns: Kuruchi
+  Cove, Talgana Mountain Trail, Kunlun Mountains, Snake Spine Gabaraki, Zero Point. Others drawn
+  the same way: Hokishi Forest, Valley of the Ancients, Route 99, Elzion Airport, Wasteland, Nuaru
+  Uplands, Rucyana Sands, Charol Plains, Vasu Mountains, Zol Plains, Lake Tiilen, Vermilion Road,
+  Karek Swampland, Serena Coast, Snake Neck Igoma, Keruri Highroad, Corinda Plains, Derismo
+  Highroad, Inanari Plateau, Stairway to the Ark.
+- Not every plain label lacks a dialog: the 2026-12-05 trip check reached Corinda Plains by its
+  label. So `known_places.yaml` marks `travel: false` only where the missing dialog was seen.
+- Doors and floor exits right by an arrival point often lead to the field next door (Moonlight
+  Forest → Nuaru Uplands, Industrial Ruins → Route 99, Funeral Cavern → Talgana Mountain Trail,
+  Snake Liver Damaku → Snake Spine Gabaraki).
+
 ## Fixed paths to place labels (2026-12-03)
 
 - Searching a continent for a label (corner first, row by row, OCR at every view) took about 22 s for

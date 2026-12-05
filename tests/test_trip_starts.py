@@ -12,10 +12,14 @@ KNOWN = cr.SPOTS.parent / "known_places.yaml"
 # Cat spots whose place has no World Map label (yet): each needs a walk-in mapped on the phone
 # (`enter`, `approach` or `walk_to` in cat_spots.yaml), then leaves this list. Never add to it.
 UNMAPPED = {
-    "Tower of Time 7F",
     "Xeno-Domain 2F Research Sector (1F below Xianhua's Lab)",
-    "Beast King-s Castle, Throne Room",
-    "Demon's Den Lv 1",
+}
+
+# Cat spots whose trip still goes to a field's name (`travel: false` in known_places.yaml: not a travel point), which
+# has no travel dialog: each needs a neighbouring place and a walk-in mapped on the phone, then
+# leaves this list. Never add to it.
+TO_FIELD = {
+    "Zero Point - East",
 }
 
 
@@ -33,6 +37,15 @@ def test_every_cat_spot_starts_from_a_world_map_place():
         elif not walks_in:
             bad.append(name)
     assert set(bad) == UNMAPPED, f"unmapped spots changed: {sorted(set(bad) ^ UNMAPPED)}"
+
+
+def test_no_cat_trip_goes_to_a_field_name():
+    places, bad = known(), []
+    for name, s in cr.load_spots().items():
+        entries = [p for p in places.get(s["place"], []) if p["era"] == s["era"]]
+        if any(p.get("travel") is False for p in entries):
+            bad.append(name)
+    assert set(bad) == TO_FIELD, f"trips to a field name changed: {sorted(set(bad) ^ TO_FIELD)}"
 
 
 def test_code_trips_start_from_a_world_map_place():

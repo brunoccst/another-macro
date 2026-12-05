@@ -3,6 +3,9 @@
 # or a list of those when the label is on more than one era's map. Mapped on the phone with
 # `teleport` mode map_places on 2026-11-23 (only the places that account has unlocked), plus
 # what trips learned before. The app adds what it learns to its own copy.
+# travel: false = not a travel point: tapping the label gives no travel dialog, so a trip goes to a
+# neighbouring place and walks in (seen on the phone; these are drawn as plain text without a label
+# box, but not every plain label lacks a dialog: docs/knowledge-base/learned/world-map.md).
 
 Merlot Ward: {era: Antiquity, continent: Zerberiya Continent}
 Lightning Haven: {era: Antiquity, continent: Zerberiya Continent}
@@ -16,7 +19,7 @@ Spirit Sanctuary: {era: Antiquity, continent: Zerberiya Continent}
 Atlantica: {era: Antiquity, continent: Zerberiya Continent}
 Tower of Stars: {era: Antiquity, continent: Migleina Continent}
 Corinda Plains: {era: Antiquity, continent: Migleina Continent}
-Keruri Highroad: {era: Antiquity, continent: Migleina Continent}
+Keruri Highroad: {era: Antiquity, continent: Migleina Continent, travel: false}
 Kira Beach: {era: Antiquity, continent: Migleina Continent}
 Palsifal Palace: {era: Antiquity, continent: Migleina Continent}
 Amatias Arena: {era: Antiquity, continent: Migleina Continent}
@@ -39,15 +42,15 @@ Sarupa: {era: Antiquity, continent: Migleina Continent}
 Citadel of Time Ruins: {era: Antiquity, continent: Migleina Continent}
 Tower of Time: {era: Antiquity, continent: Migleina Continent}
 "Demon's Den": {era: Antiquity, continent: Garulea Continent}
-Kuruchi Cove: {era: Antiquity, continent: Garulea Continent}
+Kuruchi Cove: {era: Antiquity, continent: Garulea Continent, travel: false}
 Ship Graveyard: {era: Antiquity, continent: Garulea Continent}
 Zami: {era: Antiquity, continent: Garulea Continent}
 Gadaro: {era: Antiquity, continent: Garulea Continent}
-Talgana Mountain Trail: {era: Antiquity, continent: Garulea Continent}
+Talgana Mountain Trail: {era: Antiquity, continent: Garulea Continent, travel: false}
 "Dragon God's Swamp": {era: Antiquity, continent: Garulea Continent}
 Pador: {era: Antiquity, continent: Garulea Continent}
 Hokishi Forest: {era: Antiquity, continent: Garulea Continent}
-Valley of the Ancients: {era: Antiquity, continent: Garulea Continent}
+Valley of the Ancients: {era: Antiquity, continent: Garulea Continent, travel: false}
 Funeral Cavern: {era: Antiquity, continent: Garulea Continent}
 Snake Bone Island: {era: Present, continent: Migleina Continent}
 Moonlight Forest: {era: Present, continent: Migleina Continent}
@@ -69,14 +72,14 @@ Lucniva: {era: Present, continent: Migleina Continent}
 Kurosagi Castle: {era: Present, continent: Garulea Continent}
 Jiraiya Fortress: {era: Present, continent: Garulea Continent}
 Vermilion Road: {era: Present, continent: Garulea Continent}
-Inanari Plateau: {era: Present, continent: Garulea Continent}
+Inanari Plateau: {era: Present, continent: Garulea Continent, travel: false}
 Nagsham: {era: Present, continent: Garulea Continent}
 Cat Shrine: {era: Present, continent: Garulea Continent}
 Temple Ruins: {era: Present, continent: Garulea Continent}
 "Light's Fading": {era: Present, continent: Garulea Continent}
 Specter Citadel: {era: Present, continent: Garulea Continent}
 Demon Sea Caverns: {era: Present, continent: Garulea Continent}
-Kunlun Mountains: {era: Present, continent: Garulea Continent}
+Kunlun Mountains: {era: Present, continent: Garulea Continent, travel: false}
 Hidden Village Itoise: {era: Present, continent: Garulea Continent}
 Specter Palace: {era: Present, continent: Garulea Continent}
 Izana: {era: Present, continent: Garulea Continent}
@@ -113,13 +116,13 @@ Nopaew Emporium: {era: "???", continent: Illusion World}
 Manifestation Chamber: {era: "???", continent: Illusion World}
 Temporal Surveillance Ship Kairos: {era: "???", continent: Illusion World}
 "Arat: Maze Village": {era: "???", continent: Illusion World}
-Zero Point: {era: "???", continent: Underworld}
+Zero Point: {era: "???", continent: Underworld, travel: false}
 Dimensional Cathedral: {era: "???", continent: Underworld}
 Ark of the Underworld: {era: "???", continent: Underworld}
 Stairway to the Ark: {era: "???", continent: Underworld}
 "Nazrik, City of Shadows": {era: "???", continent: Underworld}
 Snake Tail Corabel: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
-Snake Spine Gabaraki: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
+Snake Spine Gabaraki: {era: Present, continent: Migleina Continent, area: Snake Bone Island, travel: false}
 Konium: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
 Konium Bridge: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
 Snake Liver Damaku: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
