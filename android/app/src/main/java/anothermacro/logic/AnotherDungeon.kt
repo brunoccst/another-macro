@@ -276,8 +276,8 @@ object AnotherDungeon {
         var exitTries = 0
         /** The followed position is unsure (a chest was looked for around its spot): read it on the map before the next leg. */
         var unsure = false
-        /** The mission book's kind once read: "medal" or "hologram". */
-        var mission: String? = null
+        /** The mission book's kind once read. */
+        var mission: String? = null // "medal", "hologram" or "chests"
         /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
         var missionDone = false
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
@@ -523,7 +523,7 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
-                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) discoverSparkles(r, ms, holo = r.mission == "hologram"); r.live = mutableListOf() }
+                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests"); r.live = mutableListOf() }
                 ms.sparkleIcons && ms.layout != null && r.live == null -> ctx.timed("read sparkles") { readSparkles(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live!!.isNotEmpty() -> ctx.timed("sparkle") { takeSparkleAt(r, ms, r.live!!.removeAt(0)) }
                 // on a path: its legs in order (chests, sparkles), then the exit
@@ -1346,18 +1346,19 @@ object AnotherDungeon {
      * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
      * can be worked out from the numbers.
      */
-    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false) {
+    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false) {
         val ctx = r.ctx
-        val icon = if (holo) HOLOGRAM_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
-        val min = if (holo) 0.8 else if (ms.sparkleIcon != null) 0.86 else 0.75
-        val above = if (ms.sparkleIcon != null || holo) 0.0 else BAG_ABOVE
+        val icon = if (holo) HOLOGRAM_ICON else if (chests) BAG_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
+        val min = if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75
+        val above = if ((ms.sparkleIcon != null && !chests) || holo) 0.0 else BAG_ABOVE
         val picked = ArrayList<Point>()
         var before: Point? = null
         var blind = 0
         var stalls = 0
-        MacroLog.i("discovery used: the ${if (holo) "hologram machines (lone \"!\" icons)" else "medal spots"} are found on the live area map, no fixed path")
-        r.discovered += "map ${r.map + 1}: ${if (holo) "hologram machines" else "medal spots"} by the live area map"
-        repeat(if (holo) 80 else 20) {
+        val kind = if (holo) "hologram machines (lone \"!\" icons)" else if (chests) "chest spots (sack icons)" else "medal spots"
+        MacroLog.i("discovery used: the $kind are found on the live area map, no fixed path")
+        r.discovered += "map ${r.map + 1}: $kind by the live area map"
+        repeat(if (holo) 80 else if (chests) 30 else 20) {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx, partyOverTargets = holo) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
@@ -1423,7 +1424,7 @@ object AnotherDungeon {
                 val endDir = live.segs.filter { abs(it.y - target.y) < AreaNav.ROW_TOL && target.x >= it.x1 - 0.03 && target.x <= it.x2 + 0.03 }
                     .minByOrNull { minOf(abs(target.x - it.x1), abs(it.x2 - target.x)) }
                     ?.let { if (abs(target.x - it.x1) <= abs(it.x2 - target.x)) -1.0 else 1.0 } ?: 0.0
-                if (holo) tryHologram(r) else pickSparkle(r, ms, target, endDir)
+                if (holo) tryHologram(r) else if (chests) { repeat(3) { openBubble(r, small = true) } } else pickSparkle(r, ms, target, endDir)
                 picked += target
                 before = null
                 if (ms.missionSparkles) { missionCheck(r); if (r.live != null) return }
@@ -1548,8 +1549,11 @@ object AnotherDungeon {
             r.mission = "hologram"
         } else if (Ocr.norm(text).contains("medal")) {
             r.mission = "medal"
+        } else if (Ocr.norm(text).contains("chest")) {
+            MacroLog.i("mission is opening chests: the sack icons of the area map are visited one by one")
+            r.mission = "chests"
         } else {
-            ctx.stop("${r.spec.name}: the mission is not the medal search ('${text.take(120)}'): only that kind is built so far. " +
+            ctx.stop("${r.spec.name}: the mission is not the medal search, the hologram search or opening chests ('${text.take(120)}'): only those are built so far. " +
                 "Do it by hand (the exit unlocks when it is done); the key is spent")
         }
     }

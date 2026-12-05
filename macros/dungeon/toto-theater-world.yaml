@@ -1,7 +1,7 @@
 # One run of the Toto Theater World Another Dungeon (Future era, Very Hard only, 1 red key), medal missions
 # first: Central Theater's portal to the Secret Factory, the Lab's mission book, the Factory's medal spots
 # (read off the area map as blue stars, picked up by the walk to each), back by the warp statue to the Lab,
-# the four Souvenir Sams and the exit. Any other mission than "Find Toto Medals" or the hologram search stops the run and says so.
+# the four Souvenir Sams and the exit. Any other mission than "Find Toto Medals", "Open 2 chests" or the hologram search stops the run and says so.
 # Never buys keys and never spends premium currency: a purchase offer stops it. Stops when the run ends,
 # and says so when a White Key opened the Phantom Crystal Dimension. Start it anywhere on the field: away
 # from the Another Dungeon door it travels to the Spacetime Rift (go_to_door) and walks to the door.
