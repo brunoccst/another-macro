@@ -117,7 +117,10 @@ object CatDaily {
             cat = "trip ${arrived.size + failed.size + 1}/${spots.size} · $name"
             ensureField(ctx)
             step("travelling")
-            val why = runCatching { arrive(ctx, Clue(name, "", name, spot.era), spot, fight, flickEnter = true) }.getOrElse { "error: ${it.message}" }
+            // a stop request must end the whole check; any other error only fails this trip
+            val why = try { arrive(ctx, Clue(name, "", name, spot.era), spot, fight, flickEnter = true) }
+                catch (e: StopScenario) { throw e }
+                catch (e: Exception) { "error: ${e.message}" }
             if (why == null) { arrived += name; MacroLog.i("TRIP ok: $name") }
             else { failed[name] = why; MacroLog.i("TRIP FAILED: $name: $why") }
             backToField(ctx)
