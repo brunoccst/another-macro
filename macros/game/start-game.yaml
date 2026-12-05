@@ -165,6 +165,10 @@ unknown:
                   - launch: "'games.wfs.anothereden'"
                   - wait: 3
                 else:
+                  # the field's bar (Quests, Tomes, Diary) read as text: a dark or misty map can hide the Menu
+                  # button from the field template, and a tap here would then hit what stands on the map
+                  - if: continued and text_has('tomes') and text_has('diary')
+                    then: [{stop: "the game is on and on the field (read from the bar: {pick(1 + stats.ad_rewards + 2 * stats.premium_skips, 'no login-bonus ad seen', 'login-bonus ad watched', 'premium: no ad')})"}]
                   # loading screens and the login bonus. A popup that ignores taps is closed with Back: after 8 taps that changed nothing once the ad was taken, Back
                   # (25 before it: a cold start's loading screens can take ~40 s of taps)
                   - set: {taps: taps + 1}
