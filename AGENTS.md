@@ -54,6 +54,7 @@ Run these from the repository root.
 | `src/another_macro/` | Python data tools and the template libraries |
 | `docs/knowledge-base/` | ALL game knowledge (section 5.2) |
 | `docs/macros.md` | The table of all macros and all dungeons (tests check it) |
+| `docs/recording-conversion.md` | Turning a recording of a run played by hand into a map's layout (`another-macro dungeon-from-recording`) |
 | `docs/writing-scenarios.md` | This game's macro steps and input notes |
 | `docs/setup-android.md` | Phone setup |
 | `docs/releases/<tag>.md` | Release notes for a version |

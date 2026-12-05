@@ -1,0 +1,5 @@
+# Rules for turning a recording of a dungeon map into map data (docs/recording-conversion.md).
+# An "Obtained ..." banner whose text matches a pattern here is that kind of stop; any other one is a
+# chest when the move before it was a tap (the chest's "!"), else a sparkle.
+fish: ['\bfish\b', 'shrimp']
+jars: ['\bjar\b', 'bait']

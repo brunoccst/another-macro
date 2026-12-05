@@ -61,6 +61,29 @@ Write their answers into `docs/knowledge-base/learned/dungeons/<dungeon>.md` (th
 steps also go into the data as `era:` / `area:` / `label:`), and save anything that applies to
 more dungeons in project memory.
 
+## Recorded mode (the user plays each map once)
+
+For a dungeon with many maps or items, the user can play each map once by hand and the app records
+it (macro-forge `record-run` skill, `core/.claude/skills/record-run/SKILL.md`; setup and tools:
+`core/docs/recording.md`). Use it when the user is at the phone and says so, or when mapping alone
+would take many runs. Steps 0, 1 (wiki page: still read it, its map and conditions guide what to
+collect) and 4 (write the data) stay; steps 2 and 3 are replaced:
+
+1. Follow `record-run`: record **one map per recording** (`<dungeon>-map-<n>`), the user opening the
+   area map once on arrival, collecting every item, and leaving by the exit. Only one agent drives
+   the phone at a time; never test on it without the user's OK.
+2. `read_recording`, save the JSON outside the repository, then
+   `another-macro dungeon-from-recording /tmp/<name>/recording.json --arrival X Y --name "<area name>"`
+   (arrival from the map view; `--walk-scale` if the map's zoom differs; `--exit X Y` if the
+   recording didn't end at the exit). The rules and what to check are in
+   `docs/recording-conversion.md`.
+3. Check the draft against the recorded area map views (picture with `read_recording` `map_view`)
+   and against the wiki's minimap: street rows, links, every item. Fix the numbers by hand where
+   they differ, then add the map to the macro's `dungeon:` block and run
+   `another-macro dungeon-routes --write` as in step 4.
+4. A check run (keys only; `white_key: stop`) confirms every item is collected. Log the result in
+   `docs/knowledge-base/learned/dungeons/<dungeon>.md` with the date, and `delete_recording`.
+
 ## 1. Read the wiki page
 
 The user sends the saved page (an .mht or .html upload; an .mht is MIME: split it on its
