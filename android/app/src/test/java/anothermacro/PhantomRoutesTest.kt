@@ -106,4 +106,24 @@ class PhantomRoutesTest {
         assertEquals(0.0, PhantomCrystal.correctionMs(0.01, 0.0002), 0.0)
         assertEquals(600.0, PhantomCrystal.correctionMs(0.5, 0.0002), 1e-9)
     }
+
+    @Test fun aResumeKeepsTheWorldNameWhenNoFadeHappened() {
+        val r = PhantomCrystal.resumeState("Phantom Crystal Dimension World II", "", 2, false)
+        assertEquals("Phantom Crystal Dimension World II", r.title)
+        assertEquals(2, r.world)
+    }
+
+    @Test fun aFadeBeforeTheResumeMeansTheNextWorld() {
+        val r = PhantomCrystal.resumeState("Phantom Crystal Dimension World II", "Phantom Crystal Dimension World III", 2, true)
+        assertEquals("Phantom Crystal Dimension World III", r.title)
+        assertEquals(3, r.world)
+        // the next title wasn't read: it is looked around (title empty), not given the old name
+        assertEquals("", PhantomCrystal.resumeState("World II", "", 2, true).title)
+    }
+
+    @Test fun aBannerOnTheBlackOfAFadeIsRecognised() {
+        assertEquals(PhantomCrystal.Banner.STAMP, PhantomCrystal.bannerIn("you got 20 stamps"))
+        assertEquals(PhantomCrystal.Banner.ITEM, PhantomCrystal.bannerIn("obtained medium class scroll x5"))
+        assertNull(PhantomCrystal.bannerIn("phantom crystal dimension world i"))
+    }
 }
