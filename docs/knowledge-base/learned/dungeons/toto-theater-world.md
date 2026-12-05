@@ -218,3 +218,8 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 ## The "Open 2 chests" mission (seen 2026-12-03)
 - The mission book can say "Open 2 chests Containing items" instead of the medal search. The exit stays locked until both chests are opened; a run seen that day stopped there and the user opened them by hand.
 - The macro reads the book, then visits the sack icons of the live area map one by one (a discovery, reported in the log and the run outcome) and opens the "!" at each, checking for "Mission accomplished" after each spot. Not yet seen working on the phone.
+
+## Lab layout at the exit (seen 2026-12-05)
+- West to east in the Lab: the mission swap pedestal, then the exit door (its "!" shows when the party stands under it, about the middle of the screen), then the four Souvenir Sams further east.
+- With the mission done the voice guide at the pedestal says "You've already completed your mission? Hot dog!" and the door glows open. A walk west ends left of the pedestal, where the nearest "!" is the pedestal's: from there a short walk east (about 0.6 s) puts the party under the door. The door says "You can return to the Spacetime Rift through here", asks "Leave the dungeon?", then "Mission cleared" with 5 Toto Medals and the Congratulations screen (417 and 97 that day).
+- The Factory's second medal spot was found by a second search after the first pass ended with the area map unreadable (the fix in the macro searches again when "Mission accomplished" was not seen).

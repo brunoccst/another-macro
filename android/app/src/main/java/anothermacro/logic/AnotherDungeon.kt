@@ -2936,7 +2936,7 @@ object AnotherDungeon {
                 "LEAVE" -> {
                     var dir = -1.0
                     var left = false
-                    val doorX = listOf(0.62, 0.59, 0.65)
+                    val doorX = listOf(0.52, 0.62, 0.59, 0.65)
                     // the west end first: the Sams stand east of the door
                     ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
                     leave@ for (i in 0 until 24) {
@@ -2968,10 +2968,11 @@ object AnotherDungeon {
                             if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                             if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
                         } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
-                            // the pedestal stands east of the door: after its box is cancelled, walk west past it
+                            // the pedestal stands west of the door (docs/knowledge-base/learned/dungeons/toto-theater-world.md):
+                            // after its box is cancelled, a short walk east puts the party under the door
                             talkThrough(r, 8)
-                            ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 900); ctx.wait(0.5); dir = -1.0; continue
-                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = -1.0; ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 600); continue }
+                            ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 600); ctx.wait(0.5); dir = 1.0; continue
+                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = 1.0; ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 600); continue }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
                     }
                     if (!left) MacroLog.i("leave: no exit door answered")
