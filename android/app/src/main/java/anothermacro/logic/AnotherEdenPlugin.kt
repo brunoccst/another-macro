@@ -16,13 +16,14 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  * and systems is reached from here; the generic steps are in [FlowRun].
  */
 object AnotherEdenPlugin : GamePlugin {
-    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_measured", "find_feather", "read_cat_clues", "teleport")
+    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_trips", "cat_measured", "find_feather", "read_cat_clues", "teleport")
 
     /** Keep in step with the code: each step here runs these macros (ctx.runBasic / ctx.innerOptions). */
     override val stepUses = mapOf(
         // every fight: the battle macro's step with its skills; the party option: the basic macro pick-party
         "another_dungeon" to listOf("battle", "pick-party"),
-        "cat_daily" to listOf("battle"),         // encounters on the way to a cat
+        "cat_daily" to listOf("battle"),
+        "cat_trips" to listOf("battle"),         // encounters on the way to a cat
         // the trips (basic macro teleport, Teleport.via) are left out: the caller always gives all
         // of teleport's options (era, place, continent, destination), so none would show
     )
@@ -34,6 +35,7 @@ object AnotherEdenPlugin : GamePlugin {
         "find_feather" -> "Look for the feather bubble and tap it"
         "read_cat_clues" -> "Read today's clues"
         "cat_measured" -> "Log every cat spot this phone has measured, then stop"
+        "cat_trips" -> "Travel to every cat spot without hunting, then stop with which trips arrived and which failed"
         "cat_daily" -> "Read the clues, travel to each place and find what they describe, then stop"
         "another_dungeon" -> "Play the Another Dungeon run \"${arg.toString().replace('-', ' ')}\" (its steps are listed above), then stop"
         "phantom_crystal" -> "Play the Phantom Crystal Dimension world by world, then stop"
@@ -53,6 +55,7 @@ object AnotherEdenPlugin : GamePlugin {
                 "find_feather" -> findFeather(ctx, macro.vars)
                 "read_cat_clues" -> macro.vars["report"] = readCatClues(ctx)
                 "cat_daily" -> ctx.stop(CatDaily.run(ctx))
+                "cat_trips" -> ctx.stop(CatDaily.tripCheck(ctx))
                 "cat_measured" -> ctx.stop(CatSurvey.logSaved(ctx))
                 "fight" -> {
                     val prefix = step["fight"]?.toString()?.takeIf { it != "true" } ?: "skill_"

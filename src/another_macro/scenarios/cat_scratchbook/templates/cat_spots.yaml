@@ -263,12 +263,6 @@ Karek Swampland (Enter from Baruoki):
   sub: null
   walk_to: Karek Swampland
   area: null
-Elzion Gamma District:
-  era: Future
-  continent: null
-  place: Elzion Gamma District
-  sub: null
-  area: null
 Palsifal Palace:
   era: Antiquity
   continent: null
@@ -430,8 +424,8 @@ Beast King-s Castle, Throne Room:
 Museum - Library:
   era: Future
   continent: null
-  place: Museum
-  sub: Library
+  place: Nilva
+  sub: Museum - Library
   area: null
 Ancient Battlefield:
   era: Present
@@ -548,7 +542,7 @@ Dragon God's Swamp:
 Light's Fading, Garulea:
   era: Present
   continent: null
-  place: Light's Fading, Garulea
+  place: Light's Fading
   sub: null
   area:
     # measured by the app's survey 2026-11-24 (map 'Light's Fading'): check it, then test it live
@@ -648,7 +642,10 @@ Gadaro:
 Inanari Plateau:
   era: Present
   continent: null
-  place: Inanari Plateau
+  # not a World Map place: the way in is Cat Shrine's lower exit, one flick down
+  # (docs/knowledge-base/learned/cat-scratchbook.md, Inanari Plateau). The holds to that exit
+  # are not mapped yet: until then the trip check only arrives at Cat Shrine.
+  place: Cat Shrine
   sub: null
   area: null
 Temple Ruins - Main Hall Front:
