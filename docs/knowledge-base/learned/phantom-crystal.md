@@ -128,3 +128,11 @@ the planned spots: World II's last chest showed at x 0.50 (planned 0.55) and its
 300 ms nudge left; the Cape's cat showed at x 0.23 after a 300 ms nudge left, and the stairs at
 x 0.48 after a net 600 ms right. The routes were tuned to those spots.
 
+
+## World changes the run missed (2026-12-01 log, fixed 2026-12-05)
+
+- A bonus world (the cat world) can open with a stamp banner ("You got 20 stamps") right after the
+  screen goes dark. That banner is the arrival in a new world, not a late banner of the old one.
+- Some worlds (the cat world, the Cat Daruma room) move on by themselves while the party looks
+  around: the screen fades with no tap. The look-around now checks for a dark screen each step.
+- A restart inside the dimension keeps the world's name when no fade happened since it was read.

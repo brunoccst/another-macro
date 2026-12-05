@@ -87,7 +87,9 @@ object PhantomCrystal {
         var offset = 0.0
         /** How far a "!" moves on screen per ms of hold (fraction of the screen width), once measured by a nudge. */
         var perMs: Double? = null
-        fun newWorld() { offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
+        /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
+        var fadeSeen = false
+        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     /** The macro file the `worlds:` routes are read from. */
@@ -198,6 +200,26 @@ object PhantomCrystal {
         return text
     }
 
+    /** The world a resumed run starts from: [title] and its place [world] in the run. */
+    internal data class ResumeState(val title: String, val world: Int)
+
+    /**
+     * Where a resume stands. With no fade since the world was read, it is the same world (name kept).
+     * After a fade the party is in the next world: its title is the one read during the fade ([nextTitle],
+     * "" = not read, then the world is looked around) and the place moves on by one.
+     */
+    internal fun resumeState(title: String, nextTitle: String, world: Int, fadeSeen: Boolean) =
+        if (fadeSeen) ResumeState(nextTitle, world + 1) else ResumeState(title, world)
+
+    /** A banner shown on the black of a fade (or right after it): an item list or a stamp notice. */
+    internal enum class Banner { ITEM, STAMP }
+
+    internal fun bannerIn(all: String): Banner? = when {
+        "obtained" in all -> Banner.ITEM
+        "stamp" in all && ("you got" in all || "filled out" in all) -> Banner.STAMP
+        else -> null
+    }
+
     /** Get the field ready for another go from where the party stands: banner closed, no remembered spots, the world read again. */
     private fun prepareResume(r: Run) {
         val ctx = r.ctx
@@ -205,9 +227,11 @@ object PhantomCrystal {
         if (bannerOpen(ctx)) dismiss(ctx)
         // a portal wrongly put on the skip list is a likely cause of "no way out"
         r.skip.clear()
-        // where in the run the party is is no longer known: the title is read again, else the world is looked around
-        r.entered = false
-        r.title = ""
+        // (no fade since the world was read: still the same world, so its name and place are kept)
+        val resumed = resumeState(r.title, r.nextTitle, r.world, r.fadeSeen)
+        r.title = resumed.title
+        r.world = resumed.world
+        r.fadeSeen = false
         r.nextTitle = ""
         r.routed = false
         r.offset = 0.0
@@ -401,6 +425,7 @@ object PhantomCrystal {
         var steps = 0
         while (ends < 2 && steps < 40) {
             steps++
+            fadeCheck(r)?.let { return it }
             // chests first, then cats
             when (takeNearby(r)) {
                 Taken.LEFT -> return Next.WORLD
@@ -416,6 +441,7 @@ object PhantomCrystal {
                 continue
             }
             if (!stride(r, dir, 700)) { ends++; dir = -dir }
+            fadeCheck(r)?.let { return it }
         }
         // the Last World: its chests are taken; the Sensationalist's reward is the user's choice
         if (r.last) ctx.stop(LAST_WORLD_STOP)
@@ -828,6 +854,21 @@ object PhantomCrystal {
         ctx.stop("World's Cape: no Sensationalist here, but the stairs out weren't found: take them yourself")
     }
 
+    /**
+     * A world that moves on by itself (a bonus world's timer) fades while the party looks around: when the
+     * screen is dark, watch the new world arrive instead of walking on. Null = no fade.
+     */
+    private fun fadeCheck(r: Run): Next? {
+        r.ctx.refresh()
+        if (!dark(r.ctx)) return null
+        MacroLog.i("World ${r.world}: the screen faded while looking around: the world moved on by itself")
+        return when (afterLeaving(r)) {
+            Taken.LEFT -> Next.WORLD
+            Taken.END -> Next.END
+            else -> null
+        }
+    }
+
     /** Take any "!" left (not a known menu): a portal, the stairs out. */
     private fun leave(r: Run): Next {
         val ctx = r.ctx
@@ -838,6 +879,7 @@ object PhantomCrystal {
         var dir = 1.0
         var ends = 0
         for (step in 0 until 40) {
+            fadeCheck(r)?.let { return it }
             val left = bubbles(ctx, ctx.refresh()).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
             for (b in left.sortedBy { abs(it.x - 0.5) }) {
                 MacroLog.status("World ${r.world}: taking the way on")
@@ -848,6 +890,7 @@ object PhantomCrystal {
                 }
             }
             if (!stride(r, dir, 500)) { if (++ends > 2) break; dir = -dir }
+            fadeCheck(r)?.let { return it }
         }
         ctx.stop("failed: no way out of world ${r.world} found")
     }
@@ -867,13 +910,20 @@ object PhantomCrystal {
             if ("autosaving" in all) { MacroLog.i("autosave: a new world"); ctx.wait(1.5); return Taken.LEFT }
             if (lines.any { Ocr.norm(it.text) == "another dungeon" }) return Taken.END
             // a late item or stamp banner (it hides the field's buttons, so no new world would ever be seen)
-            if (!faded && ("obtained" in all || ("stamp" in all && ("you got" in all || "filled out" in all)))) {
-                if ("obtained" in all) { noteItem(r, lines); r.chests++; ctx.count("chests") } else r.stamps++
-                MacroLog.i("World ${r.world}: a late banner: ${lines.joinToString(" | ") { it.text }.take(80)}")
+            val banner = bannerIn(all)
+            if (banner != null) {
+                if (banner == Banner.ITEM) { noteItem(r, lines); r.chests++; ctx.count("chests") } else r.stamps++
                 dismiss(ctx)
-                return Taken.SOME
+                if (!faded) {
+                    MacroLog.i("World ${r.world}: a late banner: ${lines.joinToString(" | ") { it.text }.take(80)}")
+                    return Taken.SOME
+                }
+                // a banner right after the screen went dark (a bonus world's "You got 20 stamps"): the arrival in a new world
+                MacroLog.i("a new world (its banner: ${lines.joinToString(" | ") { it.text }.take(80)})")
+                ctx.wait(1.0)
+                return Taken.LEFT
             }
-            if (dark(ctx)) faded = true
+            if (dark(ctx)) { faded = true; r.fadeSeen = true }
             else if (faded) {
                 // the new world's title banner shows (and hides the field's buttons) right after the fade
                 val title = lines.filter { it.center.y < 0.3 && it.center.x in 0.1..0.9 && Ocr.norm(it.text) != "am" }.joinToString(" ") { it.text.trim() }
