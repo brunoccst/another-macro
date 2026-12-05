@@ -214,3 +214,7 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 
 - The area map draws some street pieces joined where the game has a wall: the party stops short (seen at the west end of the second street, x about 0.418, and at the east end of the lowest street, x about 0.435). A walk toward a stair there looks stuck for about 90 s before the run learns the wall.
 - Walls are per map and are forgotten when the map changes. When the cut street does not change the plan, the plan's first stairs are marked out of reach from that spot and left out.
+
+## The "Open 2 chests" mission (seen 2026-12-03)
+- The mission book can say "Open 2 chests Containing items" instead of the medal search. The exit stays locked until both chests are opened; a run seen that day stopped there and the user opened them by hand.
+- The macro reads the book, then visits the sack icons of the live area map one by one (a discovery, reported in the log and the run outcome) and opens the "!" at each, checking for "Mission accomplished" after each spot. Not yet seen working on the phone.
