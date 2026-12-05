@@ -280,6 +280,8 @@ object AnotherDungeon {
         var mission: String? = null // "medal", "hologram" or "chests"
         /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
         var missionDone = false
+        /** The voice guide said "Mission accomplished" on this map. */
+        var missionAccomplished = false
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
@@ -523,7 +525,16 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
-                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests"); r.live = mutableListOf() }
+                ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
+                    // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
+                    for (pass in 0 until 2) {
+                        discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests")
+                        if (r.missionAccomplished) break
+                        MacroLog.i("mission not accomplished after the search (pass ${pass + 1} of 2)")
+                        if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search, searching again"
+                    }
+                }
+                r.live = mutableListOf() }
                 ms.sparkleIcons && ms.layout != null && r.live == null -> ctx.timed("read sparkles") { readSparkles(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live!!.isNotEmpty() -> ctx.timed("sparkle") { takeSparkleAt(r, ms, r.live!!.removeAt(0)) }
                 // on a path: its legs in order (chests, sparkles), then the exit
@@ -1366,7 +1377,9 @@ object AnotherDungeon {
             if (cur == null || party == null) {
                 MacroLog.i("discovery: the area map shows no ${if (cur == null) "streets" else "party marker"}")
                 if (fight(r)) return@repeat
-                if (++blind >= 4) { r.discovered += "gave up: the map was not readable"; return }
+                if (++blind >= 8) { r.discovered += "gave up: the map was not readable"; return }
+                // a box over the field (the voice guide's or a medal's) hides the map: tap it away and look again
+                ctx.tap(Point(0.5, 0.85)); ctx.wait(1.5)
                 return@repeat
             }
             val base: AreaNav.Layout = cur
@@ -1513,6 +1526,7 @@ object AnotherDungeon {
             val all = ctx.readText().joinToString(" ") { Ocr.norm(it.text) }
             if ("accomplished" in all || "has been unlocked" in all) {
                 MacroLog.i("mission accomplished: the rest of the medal spots are left out")
+                r.missionAccomplished = true
                 r.live = mutableListOf()
                 // tap the voice guide's box away
                 ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
