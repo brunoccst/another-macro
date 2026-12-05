@@ -101,6 +101,32 @@ object CatDaily {
         return "stopped after 8 rounds; found ${done.size}" + missedText(missed) + surveyText(surveyed) + lookedText(looked)
     }
 
+    /**
+     * Trip check: travel to every cat spot in cat_spots.yaml (place, panel entry, door, walk-in)
+     * without hunting, and list which arrived and which failed. Starts and ends on the field.
+     */
+    fun tripCheck(ctx: Context): String {
+        cat = ""
+        looked.clear()
+        val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
+        val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
+        val spots = CatRoute.spots(ctx)
+        val arrived = ArrayList<String>()
+        val failed = LinkedHashMap<String, String>()
+        for ((name, spot) in spots) {
+            cat = "trip ${arrived.size + failed.size + 1}/${spots.size} · $name"
+            ensureField(ctx)
+            step("travelling")
+            val why = runCatching { arrive(ctx, Clue(name, "", name, spot.era), spot, fight, flickEnter = true) }.getOrElse { "error: ${it.message}" }
+            if (why == null) { arrived += name; MacroLog.i("TRIP ok: $name") }
+            else { failed[name] = why; MacroLog.i("TRIP FAILED: $name: $why") }
+            backToField(ctx)
+        }
+        cat = ""
+        return "trip check: arrived ${arrived.size} of ${spots.size}" +
+            (if (failed.isEmpty()) "" else "; failed ${failed.size}: " + failed.entries.joinToString(", ") { "${it.key} (${it.value})" })
+    }
+
     /** "; measured for a fixed route: Konium" or "" (the log has each spot's MEASURED line to import). */
     internal fun surveyText(spots: List<String>) =
         if (spots.isEmpty()) "" else "; measured for a fixed route: " + spots.joinToString()
@@ -124,40 +150,7 @@ object CatDaily {
         // with the skills this macro has for it (battle.skill_*), not plain auto attacks
         val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
         val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
-        // "X (Enter from Y)": travel to Y, then walk across into X
-        val via = ENTER_FROM.find(clue.location)
-        val walkTo = spot?.walkTo ?: via?.groupValues?.get(1)?.trim()
-        val tripClue = when {
-            via != null -> clue.copy(location = via.groupValues[2].trim())
-            // the spot's travel point when the cat's map isn't one (walk_to, or a door: enter)
-            spot != null && (spot.walkTo != null || spot.enter.isNotEmpty() || spot.approach.isNotEmpty()) -> clue.copy(location = spot.place)
-            else -> clue
-        }
-        // the spot's own trip where cat_spots.yaml has it, else the clue's place (basic macro teleport)
-        val arrived = Teleport.via(ctx, if (spot != null && spot.fixedTravel) CatRoute.trip(spot) else trip(tripClue))
-        if (!arrived) return "couldn't travel there"
-        Teleport.lastSearch?.let { looked += "${clue.location} (world map: $it)" }
-        Teleport.takeSearches()
-        if (spot != null && spot.enter.isNotEmpty() && !spot.fixedWalk) {
-            // a door or stairs right at the arrival (the fixed route flicks these itself)
-            for (up in spot.enter) {
-                MacroLog.i("${clue.location}: flick ${if (up) "U" else "D"} from the arrival")
-                AreaNav.flick(ctx, up)
-                ctx.wait(2.5)
-                waitForField(ctx, 15)
-            }
-        }
-        if (spot != null && spot.approach.isNotEmpty()) {
-            // the fixed way across maps that have no area map (their own moves, not the cat's path)
-            step("walking the approach to ${clue.location}")
-            if (!CatRoute.approach(ctx, spot, fight)) MacroLog.i("${clue.location}: the field isn't showing after the approach")
-            val title = mapTitle(ctx)
-            MacroLog.i("${clue.location}: after the approach on '${title.ifEmpty { "?" }}'")
-            if (title.isNotEmpty() && !names(title, clue.location)) {
-                looked += "${clue.location} (approach ended on '$title')"
-            }
-        }
-        if (walkTo != null && !walkAcross(ctx, walkTo)) return "couldn't walk across to $walkTo"
+        arrive(ctx, clue, spot, fight)?.let { return it }
         if (spot != null && spot.fixedWalk) {
             ctx.count("fixed_routes")
             step("following the fixed route to the cat")
@@ -186,6 +179,48 @@ object CatDaily {
             return search(ctx).also { if (it == null) CatSurvey.recordFoundAt(ctx, clue.location) }
         }
         return search(ctx)
+    }
+
+    /**
+     * Travel to the clue's map and walk in to where its cat's map starts (the trip, the door or
+     * stairs, the approach, the walk across); null when there, else why not. No hunting.
+     */
+    private fun arrive(ctx: Context, clue: Clue, spot: CatRoute.Spot?, fight: () -> Boolean, flickEnter: Boolean = false): String? {
+        // "X (Enter from Y)": travel to Y, then walk across into X
+        val via = ENTER_FROM.find(clue.location)
+        val walkTo = spot?.walkTo ?: via?.groupValues?.get(1)?.trim()
+        val tripClue = when {
+            via != null -> clue.copy(location = via.groupValues[2].trim())
+            // the spot's travel point when the cat's map isn't one (walk_to, or a door: enter)
+            spot != null && (spot.walkTo != null || spot.enter.isNotEmpty() || spot.approach.isNotEmpty()) -> clue.copy(location = spot.place)
+            else -> clue
+        }
+        // the spot's own trip where cat_spots.yaml has it, else the clue's place (basic macro teleport)
+        val arrived = Teleport.via(ctx, if (spot != null && spot.fixedTravel) CatRoute.trip(spot) else trip(tripClue))
+        if (!arrived) return "couldn't travel there"
+        Teleport.lastSearch?.let { looked += "${clue.location} (world map: $it)" }
+        Teleport.takeSearches()
+        if (spot != null && spot.enter.isNotEmpty() && (flickEnter || !spot.fixedWalk)) {
+            // a door or stairs right at the arrival (the fixed route flicks these itself)
+            for (up in spot.enter) {
+                MacroLog.i("${clue.location}: flick ${if (up) "U" else "D"} from the arrival")
+                AreaNav.flick(ctx, up)
+                ctx.wait(2.5)
+                waitForField(ctx, 15)
+            }
+        }
+        if (spot != null && spot.approach.isNotEmpty()) {
+            // the fixed way across maps that have no area map (their own moves, not the cat's path)
+            step("walking the approach to ${clue.location}")
+            if (!CatRoute.approach(ctx, spot, fight)) MacroLog.i("${clue.location}: the field isn't showing after the approach")
+            val title = mapTitle(ctx)
+            MacroLog.i("${clue.location}: after the approach on '${title.ifEmpty { "?" }}'")
+            if (title.isNotEmpty() && !names(title, clue.location)) {
+                looked += "${clue.location} (approach ended on '$title')"
+            }
+        }
+        if (walkTo != null && !walkAcross(ctx, walkTo)) return "couldn't walk across to $walkTo"
+        return null
     }
 
     private fun supported(c: Clue) = c.era in Teleport.ERA && !c.location.contains("quick destination")
