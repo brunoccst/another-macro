@@ -60,6 +60,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |
 | `area_map_scrolls` | this map's area map scrolls with the party |
 | `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it |
+| `par` | seconds one run of this map should take, from a recording of a run played by hand (`another-macro`'s `docs/recording-conversion.md`). The run outcome has an "Over par:" line naming each map that took more than 1.5 times its par, and Statistics lists them. Without it the map has no par |
 | `portal` | a side trip open only some runs: `{sign: [x, y], at: [x, y], what: <name>}`. When the area map (read on arrival with the sparkles) shows a door icon near `sign`, the run plans `at` as one more stop, taps the field's door sign there, taps the "!" on the trip's map, comes back and goes on; the report says `<what>: taken` (or what went wrong) |
 | | **Every map with a layout gets an `arrival` and a generated `path`** (the user's rule, 2026-11-24): the run walks fixed steps and never looks its way around, except as a fallback that the run's report lists ("off the fixed path"). Stops that move every run (`sparkle_icons`) are read once on arrival, then walked by steps worked out from that read |
 
