@@ -55,6 +55,8 @@ object AnotherDungeon {
                        val exitSign: String? = null,
                        /** This area map's zoom against walk.yaml's: the same hold walks this many times the table's distance on it. */
                        val walkScale: Double = 1.0,
+                       /** How long a run of this map should take, in seconds, from a recording of a run played by hand (the dungeon data's `par:`); 0 = none. The run's outcome names a map that took over 1.5 times it. */
+                       val parSec: Int = 0,
                        /** A side trip that shows only some runs: a door icon on the area map near [Portal.sign] (read with the sparkles). */
                        val portal: Portal? = null,
                        /** The area-map icon template (a file name in templates/another_dungeon/) the sparkles are read off, instead of the bag; drawn on the street itself. */
@@ -181,7 +183,8 @@ object AnotherDungeon {
                 m["area_map_scrolls"] == true,
                 m["exit_sign"]?.toString(),
                 (m["walk_scale"] as? Number)?.toDouble() ?: 1.0,
-                (m["portal"] as? Map<String, Any?>)?.let { p ->
+                parSec = (m["par"] as? Number)?.toInt() ?: 0,
+                portal = (m["portal"] as? Map<String, Any?>)?.let { p ->
                     val sign = nums(p["sign"]) ?: return@let null
                     val at = nums(p["at"]) ?: return@let null
                     Portal(Point(sign[0], sign[1]), Point(at[0], at[1]), p["what"]?.toString() ?: "portal")
@@ -538,7 +541,7 @@ object AnotherDungeon {
             }
             val ms = spec.maps[idx].shifted(r.shift)
             // where the time goes (the app's Statistics): each map, and each stop on it
-            val mapPart = ctx.timings.begin("map ${idx + 1}")
+            val mapPart = ctx.timings.begin("map ${idx + 1}", ms.parSec * 1000L)
             try { when {
                 ms.steps != null -> ctx.timed("steps") { runSteps(r, ms) }
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
