@@ -8,6 +8,13 @@
 # area_map_excl.png (PNG only, same use): the lone "!" round icon of the area map (a hologram machine or a blockage), matched by its disc only.
 # The maps' layouts are in each dungeon macro's `dungeon:` block (docs/dungeon-data.md).
 templates:
+  area_map_title_mark:
+    notes: The line and flourish under the map's name at the top left while the area map is open (the same for every map); the recorder uses it to find the frames where the player had the area map open (game.yaml recording.map_view_templates).
+    file: area_map_title_mark.png
+    ref: [2400, 1080]
+    region: [0.0, 0.05, 0.3, 0.15]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
   field_interact_bubble:
     notes: The "!" bubble over something the party can use when close (a chest of any look, the Another Dungeon door).
     file: field_interact_bubble.png
