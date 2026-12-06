@@ -64,7 +64,9 @@ object AnotherDungeon {
                        /** The sparkles are medal spots of a mission: after each one the mission is checked, and the rest are left out once it is done. */
                        val missionSparkles: Boolean = false,
                        /** Street gaps the area map draws as one street: (row y, from x, to x), cut out of every layout of this map (the dungeon data's `gaps:`). */
-                       val gaps: List<Triple<Double, Double, Double>> = emptyList()) {
+                       val gaps: List<Triple<Double, Double, Double>> = emptyList(),
+                       /** Lone "!" icons of the area map answered in earlier runs: (x, y, answer kind), the dungeon data's `lone_icons:`. The hologram search tries unknown icons first. */
+                       val loneIcons: List<Triple<Double, Double, String>> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -188,6 +190,11 @@ object AnotherDungeon {
                 exitSteps = (m["exit_steps"] as? List<*>)?.map { it.toString() },
                 missionSparkles = m["mission_sparkles"] == true,
                 gaps = lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) },
+                loneIcons = (m["lone_icons"] as? List<*>)?.mapNotNull { e ->
+                    val l = e as? List<*> ?: return@mapNotNull null
+                    if (l.size < 3) return@mapNotNull null
+                    Triple((l[0] as? Number)?.toDouble() ?: return@mapNotNull null, (l[1] as? Number)?.toDouble() ?: return@mapNotNull null, l[2].toString())
+                } ?: emptyList(),
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -351,6 +358,7 @@ object AnotherDungeon {
      */
     fun run(ctx: Context, id: String): String {
         val spec = spec(ctx, id)
+        ensureGameOpen(ctx)
         val plan = keyPlan(ctx.params)
         // a colour an earlier pass ran out of: look at the door's key count before anything else; the party is
         // picked only when a key is there (the commercials can give keys, so the pass isn't skipped outright)
@@ -1453,8 +1461,15 @@ object AnotherDungeon {
                 dumpLive(live)
                 return
             }
+            // the hologram search: icons no earlier run found damaged or blocked come first, so the search does not start with answers already known
+            val reachableRanked = if (holo) {
+                val best = reachable.minOf { loneRank(r, it) }
+                reachable.filter { loneRank(r, it) == best }.also {
+                    if (best > 0 && "known answers only" !in r.discovered.joinToString()) r.discovered += "hologram search: only icons with a known answer are left (known answers only)"
+                }
+            } else reachable
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
-                ?: reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+                ?: reachableRanked.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
             val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
@@ -1474,10 +1489,15 @@ object AnotherDungeon {
                     .minByOrNull { minOf(abs(target.x - it.x1), abs(it.x2 - target.x)) }
                     ?.let { if (abs(target.x - it.x1) <= abs(it.x2 - target.x)) -1.0 else 1.0 } ?: 0.0
                 var got = true
-                if (holo) tryHologram(r) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
+                var holoAnswer = ""
+                if (holo) holoAnswer = tryHologram(r, target) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
                 before = null
                 // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
                 val rose = if (ms.missionSparkles) missionCheck(r) else false
+                if (holo && rose) {
+                    MacroLog.i("hologram found: the icon at ${fmt(target)} was the working one (answer: ${holoAnswer.ifBlank { "none read" }}); mission book ${missionProgress(r)}")
+                    r.discovered += "hologram found at ${fmt(target)}: ${holoAnswer.take(60).ifBlank { "no answer read" }} (add it to this map's lone_icons)"
+                }
                 if (got || rose || (tries.merge("${"%.2f".format(target.x)},${"%.2f".format(target.y)}", 1, Int::plus) ?: 0) >= 2) picked += target
                 else MacroLog.i("discovery: the spot ${fmt(target)} gave nothing (book ${missionProgress(r)}): it stays listed for one more try")
                 if (ms.missionSparkles && r.live != null) return
@@ -1676,7 +1696,7 @@ object AnotherDungeon {
      * (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); any other answer is logged whole and
      * the mission check then tells whether it was the working hologram.
      */
-    private fun tryHologram(r: Run) {
+    private fun tryHologram(r: Run, at: Point): String {
         val ctx = r.ctx
         var bubble: Match? = null
         val look = System.currentTimeMillis() + 4000
@@ -1685,7 +1705,7 @@ object AnotherDungeon {
             bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
             if (bubble == null) { if (Battle.inBattle(ctx) && fight(r)) continue; ctx.wait(0.2) }
         }
-        if (bubble == null) { MacroLog.i("hologram: no \"!\" at this icon"); r.discovered += "lone icon with no \"!\" in reach"; return }
+        if (bubble == null) { MacroLog.i("hologram: no \"!\" at the icon at ${fmt(at)}"); r.discovered += "lone icon at ${fmt(at)} with no \"!\" in reach"; return "" }
         ctx.tap(bubble)
         // the answer is a short banner at the top (or a question): read the top of the screen often and keep what shows
         val seen = LinkedHashSet<String>()
@@ -1700,15 +1720,23 @@ object AnotherDungeon {
         }
         val all = seen.joinToString(" | ")
         val n = Ocr.norm(all)
-        MacroLog.i("hologram icon says: ${all.take(160).ifBlank { "(nothing read)" }}")
+        val known = r.spec.maps.getOrNull(r.map)?.loneIcons?.firstOrNull { abs(it.first - at.x) < 0.04 && abs(it.second - at.y) < 0.05 }?.third
+        MacroLog.i("hologram: the icon at ${fmt(at)} (${known?.let { "earlier runs: $it" } ?: "not seen before"}) says: ${all.take(160).ifBlank { "(nothing read)" }}")
         if (question) {
             // a tree or weeds, not a machine: the item cuts them at no cost (why: the knowledge base page)
-            r.discovered += "lone icon: a blockage (${all.take(50)}), cut"
+            r.discovered += "lone icon at ${fmt(at)}: a blockage (${all.take(50)}), cut"
             ctx.tap(Point(0.587, 0.549)); ctx.wait(1.5)
-            return
+            return all
         }
-        r.discovered += "lone icon: ${if ("damaged" in n) "damaged" else all.take(60).ifBlank { "no answer read" }}"
+        r.discovered += "lone icon at ${fmt(at)}: ${if ("damaged" in n) "damaged" else all.take(60).ifBlank { "no answer read" }}"
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.8)
+        return all
+    }
+
+    /** How likely a lone icon at [p] is the working hologram by earlier runs: 0 unknown or a hologram once, 1 changed its answer, 2 damaged or a blockage. */
+    private fun loneRank(r: Run, p: Point): Int {
+        val kind = r.spec.maps.getOrNull(r.map)?.loneIcons?.firstOrNull { abs(it.first - p.x) < 0.04 && abs(it.second - p.y) < 0.05 }?.third
+        return when (kind) { null, "hologram" -> 0; "varies" -> 1; else -> 2 }
     }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
@@ -2887,7 +2915,7 @@ object AnotherDungeon {
                     }
                     if (listAlready) MacroLog.i("step ask: the destination list is already open")
                     if (nudged > 0) MacroLog.i("step ask: pushed toward the exit $nudged times to reach the \"!\"")
-                    if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here") }
+                    if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here after ${nudged} pushes; the screen reads: ${seen(ctx).take(140)}") }
                     ctx.wait(1.5)
                     // weeds (or the like) standing in front of the thing: the item cuts them at no cost, then the thing's own "!" again
                     for (again in 0 until 3) {
@@ -2942,24 +2970,33 @@ object AnotherDungeon {
                     // party steps a little (right first, then left) to make another bubble the nearest
                     var shopOpen = false
                     var nudge = 1.0
-                    for (attempt in 0 until 5) {
+                    val tried = mutableListOf<String>()
+                    for (attempt in 0 until 8) {
                         var b: Match? = null
-                        val until = System.currentTimeMillis() + 6000
+                        val until = System.currentTimeMillis() + 4000
                         while (b == null && System.currentTimeMillis() < until) { ctx.refresh(); b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (b == null) ctx.wait(0.4) }
-                        if (b == null) break
-                        ctx.tap(b); ctx.wait(1.5)
-                        val first = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
-                        if ("movie world" in first || "how to play" in first || "mission book" in first) {
-                            MacroLog.i("shop: that \"!\" is not the shop (${first.take(60)}), cancelled and a step ${if (nudge > 0) "right" else "left"}")
-                            tapText(ctx, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
-                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 300); ctx.wait(0.6)
-                            if (attempt == 1) nudge = -1.0
+                        if (b == null) {
+                            // no "!" in reach: a step the other way (right first, then left) brings one into reach
+                            MacroLog.i("shop: attempt ${attempt + 1}: no \"!\" on screen, a step ${if (nudge > 0) "right" else "left"}")
+                            tried += "no \"!\" ${if (nudge > 0) "right" else "left"}"
+                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 400); ctx.wait(0.6)
+                            if (attempt % 2 == 1) nudge = -nudge
                             continue
                         }
-                        shopOpen = true
-                        break
+                        ctx.tap(b); ctx.wait(1.5)
+                        val first = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                        // the shop opens with its welcome line or its list; any other box is another "!" (portal, guide, a Sam): cancelled
+                        if ("souvenir shop" in first || "required materials" in first || "souvenir pass" in first || "welcome" in first) {
+                            shopOpen = true
+                            break
+                        }
+                        MacroLog.i("shop: attempt ${attempt + 1}: that \"!\" is not the shop (${first.take(60).ifBlank { "nothing read" }}), cancelled and a step ${if (nudge > 0) "right" else "left"}")
+                        tried += first.take(40).ifBlank { "unread box" }
+                        tapText(ctx, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
+                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 400); ctx.wait(0.6)
+                        if (attempt % 2 == 1) nudge = -nudge
                     }
-                    if (!shopOpen) { MacroLog.i("step shop: no shop \"!\" here"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found, $item not bought"; continue }
+                    if (!shopOpen) { MacroLog.i("step shop: no shop \"!\" found after ${tried.size} tries (${tried.joinToString("; ")}); the screen reads: ${seen(ctx).take(100)}"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found (${tried.joinToString("; ").take(120)}), $item not bought"; continue }
                     // the welcome line, then the item list
                     for (i in 0 until 4) {
                         val t = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
@@ -3355,6 +3392,18 @@ object AnotherDungeon {
     }
 
     private fun seen(ctx: Context) = ctx.readText().joinToString(" | ") { it.text }.take(300)
+
+    /** Opens the game when another app (or none of the game) is in front, then waits for the field; a loading or login screen is left to the later steps. */
+    private fun ensureGameOpen(ctx: Context) {
+        val pkg = GameProfile.current.packageName
+        if (ctx.foreground == pkg) return
+        MacroLog.status("Opening ${GameProfile.current.name}")
+        MacroLog.i("the game is not in front (${ctx.foreground ?: "unknown app"}): opening it")
+        ctx.launchApp(pkg)
+        ctx.wait(5.0)
+        if (waitForField(ctx, 60)) MacroLog.i("the game is open and on the field")
+        else MacroLog.i("the game was opened but the field did not show within 60 s: the run goes on and looks at the screen")
+    }
 
     internal fun waitForField(ctx: Context, seconds: Int = 20): Boolean {
         val end = System.currentTimeMillis() + seconds * 1000

@@ -239,3 +239,14 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
   screen; the list's words, not the "!", tell that the statue answered.
 - The Factory's walk to its exit statue took about 7 minutes on the live area map and stuck near
   (0.559, 0.402); the fixed street graph is used first, the live map is a fallback of at most 2 minutes.
+
+## Hologram spots and run 2026-12-06 (logic pack 0.0.1294)
+
+- The lone "!" icons keep their place from run to run (2026-12-02 and 2026-12-06 read the same positions within about 0.01). What each answers:
+  - damaged ("There is no response. It appears to be damaged."): (0.439, 0.144), (0.659, 0.456); (0.561, 0.855) was damaged on 12-06 but the working hologram on 12-02, so the working one changes between runs.
+  - Sabre blockages (weeds or trees, cut at no cost): (0.553, 0.273), (0.431, 0.726), (0.504, 0.596), (0.610, 0.596).
+  - never answered "damaged" or a blockage yet, the candidates: (0.365, 0.434), (0.504, 0.434), (0.341, 0.521). The 12-06 hologram answered inside x 0.34 to 0.46, y 0.47 to 0.73.
+- The run's hologram search took 26 of 35 minutes (two passes, about 11 icons, about 190 looks at the area map) because icons were visited by distance only. The data is `lone_icons:` of the Factory map; the search tries the candidates first and the log names the icon that answered.
+- Shop on the start map: the shop's "!" was not found on 12-06 (no log of the screen), so no Pass was bought and the Sams gave nothing. The shop step now steps right and left in turns (up to 8 tries) and logs what each "!" or empty try showed.
+- The Factory exit's fixed walk gave up near the stairs at x 0.559, y 0.402 (the live map then did it in 1 min 29 s). Cause not known yet; the log lines of that walk are needed.
+- The macro did not open the game: it stalled 2 minutes on an unknown screen with the game off. Dungeon macros now open the game first when it is not in front.
