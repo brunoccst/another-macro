@@ -17,6 +17,10 @@ daily_reset: "15:00"
 # a routine runs this macro after one of its steps fails, so a screen the failed step left behind
 # doesn't make the next steps fail too
 recovery_macro: back-to-field
+# what a recording of a run played by hand keeps (core/docs/recording.md): the area map shows no
+# words, only the map's name with a mark under it, so its frames are found by that mark
+recording:
+  map_view_templates: [area_map_title_mark]
 # the GitHub repo that hosts this app's builds and packs
 repo: brunoccst/another-macro
 # the relay setup guide the app links to (the relay is macro-forge's)
