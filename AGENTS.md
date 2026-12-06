@@ -176,6 +176,10 @@ These hold for macros you write and for any phone work you do.
     "Include <step>" option, made by the app from the routine's `steps:` (default on). A step
     that is off is skipped and listed as "skipped (off)". Never hard-wire a step into a routine
     without it.
+12. **Logs say exactly what is going on.** Every step sets a status line (the floating log) that
+    names the area and the real action in plain words (user, 2026-12-06). Never reuse a generic
+    or leftover label that doesn't match what the step does (e.g. "stairs down" when the exit is
+    a warp statue). When you add or change a step, check its status text matches.
 
 ## 7. Phone work and testing on the phone
 
