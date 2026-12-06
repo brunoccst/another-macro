@@ -70,7 +70,9 @@ object AnotherDungeon {
                        /** Lone "!" icons of the area map answered in earlier runs: (x, y, answer kind), the dungeon data's `lone_icons:`. The hologram search tries unknown icons first. */
                        val loneIcons: List<Triple<Double, Double, String>> = emptyList(),
                        /** Recorded walks to a hologram machine, one per statue corner (the dungeon data's `hologram_tours:`), tried before any live search. */
-                       val holoTours: List<HoloTour> = emptyList()) {
+                       val holoTours: List<HoloTour> = emptyList(),
+                       /** The map's warp statues (the dungeon data's `statues:`): each one's entry name in the statue's list and its street spot. A target nearer another statue is reached by it. */
+                       val statues: List<Statue> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -206,6 +208,11 @@ object AnotherDungeon {
                     HoloTour(Point(ic[0], ic[1]), t["from"]?.toString() ?: "",
                         (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList())
                 } ?: emptyList(),
+                statues = (m["statues"] as? List<*>)?.mapNotNull { e ->
+                    val l = e as? List<*> ?: return@mapNotNull null
+                    if (l.size < 3) return@mapNotNull null
+                    Statue(l[0].toString(), Point((l[1] as? Number)?.toDouble() ?: return@mapNotNull null, (l[2] as? Number)?.toDouble() ?: return@mapNotNull null))
+                } ?: emptyList(),
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -225,6 +232,8 @@ object AnotherDungeon {
      * machine whose icon is at [at]; [back] are the steps from there to the statue that leaves the map. Where the walk comes from:
      * docs/knowledge-base/learned/dungeons/toto-theater-world.md.
      */
+    data class Statue(val name: String, val at: Point)
+
     data class HoloTour(val at: Point, val from: String, val go: List<String>, val back: List<String>)
 
     private class Run(val ctx: Context, val spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
@@ -315,6 +324,8 @@ object AnotherDungeon {
         var tourBack: List<String>? = null
         /** Which way an "ask" pushes while the exit's "!" is not on screen (0.4 left, 0.6 right); null: by the map's exit spot. */
         var exitSide: Double? = null
+        /** Warp statue hops taken on this map (a cap against a loop). */
+        var hops = 0
         /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
         var missionDone = false
         /** The voice guide said "Mission accomplished" on this map. */
@@ -1504,6 +1515,8 @@ object AnotherDungeon {
                 if (stalled(r, party, moves, "spot ${fmt(target)}")) { before = null; return@repeat }
                 if (++stalls >= 2) { r.discovered += "gave up: the party does not move at ${fmt(party)}"; return }
             }
+            // a statue nearer the target than the walk: walk to the statue the party is near and take the entry of the statue nearest the target
+            if (statueHop(r, ms, live, party, target)) { before = null; return@repeat }
             r.discovered += line
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
@@ -1520,7 +1533,7 @@ object AnotherDungeon {
                 if (holo) holoAnswer = tryHologram(r, target) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
                 before = null
                 // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
-                val rose = if (ms.missionSparkles) missionCheck(r) else false
+                val rose = if (ms.missionSparkles) missionCheck(r, pickedUp = got && !holo && !chests) else false
                 if (holo && rose) {
                     MacroLog.i("hologram found: the icon at ${fmt(target)} was the working one (answer: ${holoAnswer.ifBlank { "none read" }}); mission book ${missionProgress(r)}")
                     r.discovered += "hologram found at ${fmt(target)}: ${holoAnswer.take(60).ifBlank { "no answer read" }} (add it to this map's lone_icons)"
@@ -1530,6 +1543,39 @@ object AnotherDungeon {
                 if (ms.missionSparkles && r.live != null) return
             } else fight(r)
         }
+    }
+
+
+    /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
+    private const val HOP_SAVES = 0.3
+
+    /**
+     * The party is at [party] and walks on to [target]: when another warp statue's entry (the dungeon data's `statues:`) reaches it with
+     * a shorter walk (walk to the statue nearest the party, take the entry of the statue nearest the target), do that. True when a hop was
+     * taken (the party then stands at the other statue: the caller looks again). Told in the log and the run outcome.
+     */
+    private fun statueHop(r: Run, ms: MapSpec, live: AreaNav.Layout, party: Point, target: Point): Boolean {
+        if (ms.statues.size < 2 || r.hops >= 6) return false
+        val on = ms.statues.mapNotNull { st -> onLive(live, st.at)?.let { st to it } }
+        if (on.size < 2) return false
+        val direct = AreaNav.pathCost(live, party, target)
+        var best: Triple<Pair<Statue, Point>, Pair<Statue, Point>, Double>? = null
+        for (a in on) for (b in on) {
+            if (a.first.name == b.first.name) continue
+            val c = AreaNav.pathCost(live, party, a.second) + AreaNav.pathCost(live, b.second, target)
+            if (best == null || c < best.third) best = Triple(a, b, c)
+        }
+        val h = best ?: return false
+        if (h.third + HOP_SAVES >= direct) return false
+        val ctx = r.ctx
+        r.hops++
+        MacroLog.i("statue hop: the walk to ${fmt(target)} costs ${"%.2f".format(direct)}, by the ${h.first.first.name} statue and the ${h.second.first.name} entry ${"%.2f".format(h.third)}")
+        r.discovered += "map ${r.map + 1}: statue hop ${h.first.first.name} to ${h.second.first.name} (walk ${"%.2f".format(direct)} against ${"%.2f".format(h.third)})"
+        task(r, "Map ${r.map + 1}: walking to the ${h.first.first.name} statue to travel to the ${h.second.first.name} one")
+        if (!AreaNav.walkLayout(ctx, live, h.first.second, onStep(r), tries = 8)) { fight(r); return true }
+        fight(r)
+        runSteps(r, ms, listOf("ask", "text ${h.second.first.name}", "settle"), last = false)
+        return true
     }
 
     /** Longest one pass of the live hologram search may take before it gives up and says so. */
@@ -1606,8 +1652,8 @@ object AnotherDungeon {
         val leg = plannedLeg(r, ms, at, "sparkle")
         if (leg != null) walkLeg(r, ms, leg, at) else searchWalk(r, ms.layout!!, at, "sparkle (party not seen on the map)")
         fight(r)
-        pickSparkle(r, ms, at)
-        if (ms.missionSparkles) missionCheck(r)
+        val got = pickSparkle(r, ms, at)
+        if (ms.missionSparkles) missionCheck(r, pickedUp = got)
     }
 
     /** "n/m" of the mission book as last read, or "not read". */
@@ -1630,6 +1676,9 @@ object AnotherDungeon {
         }
     }
 
+    /** The item bar's x where the mission book was last found, kept between runs: tried first, so the bar is not tapped through item by item. */
+    private var lastBookX: Double? = null
+
     /** The mission book's text: its kind line, and the count (done of needed, null when no "Total n/m" showed). */
     private class Book(val text: String, val kind: String, val done: Int?, val needed: Int?)
 
@@ -1641,12 +1690,16 @@ object AnotherDungeon {
     private fun readBook(r: Run): Book? {
         val ctx = r.ctx
         val xs = (0 until 8).map { 0.684 - 0.052 * it }
-        val order = (listOfNotNull(r.bookX) + xs).distinct()
+        val order = (listOfNotNull(r.bookX ?: lastBookX) + xs).distinct()
         var partial: Book? = null
+        // the item bar hides a few seconds after the last tap: a tap that opens nothing twice in a row means it is hidden, and the rest
+        // of the bar is not tapped through (the caller reads the book again later)
+        var blank = 0
         for (x in order) {
             ctx.tap(Point(x, 0.082)); ctx.wait(1.0)
             val text = stableText(ctx)
             val n = Ocr.norm(text)
+            if (n.isBlank()) { if (++blank >= 2) { MacroLog.i("mission book: two taps on the item bar opened nothing (the bar is hidden): not tapping the rest"); break } } else blank = 0
             if ("mission" !in n) { ctx.tap(Point(0.5, 0.61)); ctx.wait(0.6); continue }
             val m = Regex("""total\D{0,3}(\d+)\s*/\s*(\d+)""", RegexOption.IGNORE_CASE).find(text)
             // the kind is read between "[Mission]" and "Total": the rest of the box may name rewards
@@ -1655,7 +1708,7 @@ object AnotherDungeon {
             val book = Book(text, n.substring(from, to), m?.groupValues?.get(1)?.toIntOrNull(), m?.groupValues?.get(2)?.toIntOrNull())
             ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
             if (m != null) {
-                r.bookX = x
+                r.bookX = x; lastBookX = x
                 MacroLog.i("mission book: ${text.take(160)}")
                 return book
             }
@@ -1670,8 +1723,18 @@ object AnotherDungeon {
      * "Mission accomplished" banner shows only a few seconds and can be missed). True when its count rose.
      * Total reached: the rest of the spots are left out, the run goes to the exit.
      */
-    private fun missionCheck(r: Run): Boolean {
+    private fun missionCheck(r: Run, pickedUp: Boolean = false): Boolean {
         val ctx = r.ctx
+        // a medal's own banner showed and the count is still short of the total: counted here, the item bar is not tapped through
+        // (the book is opened when the count reaches the total, or when no banner showed)
+        if (pickedUp && r.mission == "medal") {
+            val n = r.missionN; val need = r.missionNeeded
+            if (n != null && need != null && n + 1 < need) {
+                r.missionN = n + 1
+                MacroLog.i("mission: the pickup banner showed, counted ${n + 1}/$need without opening the book")
+                return true
+            }
+        }
         val before = r.missionN ?: 0
         // the banner, if it is still up, hides the item bar: a short look, then it is tapped away
         var banner = false
