@@ -2449,7 +2449,12 @@ object AnotherDungeon {
     private fun leave(r: Run, ms: MapSpec, idx: Int) {
         val ctx = r.ctx
         r.moved = true
-        task(r, "Map ${idx + 1}: to the stairs down")
+        val where = ms.names.first()
+        task(r, when {
+            ms.exitSteps != null -> "$where: walking to the exit spot (its steps follow)"
+            ms.exitWalk -> "$where: walking off the screen's edge to the next map"
+            else -> "$where: walking to the exit (ground arrow)"
+        })
         val exit = ms.exit!!
         MacroLog.i("to the exit at (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})")
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
@@ -2741,6 +2746,27 @@ object AnotherDungeon {
      * party is still here the steps run again (a chest already open shows no "!", so it costs only
      * a look).
      */
+    /** Plain words for a map step's status line (the step's own text when it has no wording here). */
+    private fun stepLabel(step: String): String {
+        val parts = step.trim().split(Regex("\\s+"))
+        val rest = parts.drop(1).joinToString(" ")
+        return when (parts[0].lowercase()) {
+            "ask" -> "tapping the exit's \"!\" for its question"
+            "text" -> "choosing \"$rest\" in the menu"
+            "wait" -> "waiting ${rest}s"
+            "ok" -> "closing a box with OK"
+            "sams" -> "pressing the \"!\" bubbles along the street"
+            "leave" -> "leaving the dungeon (Yes)"
+            "l", "r", "u", "d" -> "walking ${mapOf("l" to "left", "r" to "right", "u" to "up", "d" to "down")[parts[0].lowercase()]}${if (rest.isNotEmpty()) " $rest ms" else ""}"
+            "bubble" -> "looking for a \"!\" here"
+            "boss" -> "walking to the boss"
+            "chest" -> "walking to a chest"
+            "gate" -> "taking the gate (uses an item)"
+            "mission" -> "reading the active mission"
+            else -> "step \"$step\""
+        }
+    }
+
     private fun runSteps(r: Run, ms: MapSpec, steps: List<String> = ms.steps!!) {
         val ctx = r.ctx
         task(r, "Map ${r.map + 1}: ${ms.names.first()}")
@@ -2748,6 +2774,7 @@ object AnotherDungeon {
             // the boss came up during an earlier step: the run is over, no more steps
             if (r.bossBeaten) return
             val parts = step.trim().split(Regex("\\s+"))
+            task(r, "${ms.names.first()}: ${stepLabel(step)}")
             when (parts[0].uppercase()) {
                 "BUBBLE" -> {
                     // a chest's "!" can show a few seconds after arriving: watch for up to 8 s
