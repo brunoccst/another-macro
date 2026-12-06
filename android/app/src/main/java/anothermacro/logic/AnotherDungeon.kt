@@ -92,6 +92,8 @@ object AnotherDungeon {
     )
 
     private const val BUBBLE = "field_interact_bubble"
+    /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
+    private val KNOWN_MEDAL_ENDS = listOf(Point(0.660, 0.660))
     private const val HOLOGRAM_ICON = "templates/another_dungeon/area_map_excl.png"
     /** A sparkle's bag icon on the area map. */
     private const val BAG_ICON = "templates/another_dungeon/area_map_bag.png"
@@ -287,6 +289,8 @@ object AnotherDungeon {
         var missionNeeded: Int? = null
         /** The item bar's x where the mission book was found (tried first next time). */
         var bookX: Double? = null
+        /** Spots a discovery search has been to, by map: a second search does not walk to them again. */
+        val visited = HashMap<Int, ArrayList<Point>>()
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
@@ -1378,14 +1382,14 @@ object AnotherDungeon {
         // tries per spot: a spot whose pickup did not show in the mission book stays listed for one more try
         val tries = HashMap<String, Int>()
         val above = if ((ms.sparkleIcon != null && !chests) || holo) 0.0 else BAG_ABOVE
-        val picked = ArrayList<Point>()
+        val picked = r.visited.getOrPut(r.map) { ArrayList() }
         var before: Point? = null
         var blind = 0
         var stalls = 0
         val kind = if (holo) "hologram machines (lone \"!\" icons)" else if (chests) "chest spots (sack icons)" else "medal spots"
         MacroLog.i("discovery used: the $kind are found on the live area map, no fixed path")
         r.discovered += "map ${r.map + 1}: $kind by the live area map"
-        repeat(if (holo) 80 else if (chests) 30 else 20) {
+        repeat(if (holo) 80 else if (chests) 30 else if (loose) 40 else 20) {
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx, partyOverTargets = holo) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
@@ -1401,6 +1405,19 @@ object AnotherDungeon {
             val base: AreaNav.Layout = cur
             var chosen = base
             var spots = seen.mapNotNull { onLive(base, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+            var ends = false
+            if (spots.isEmpty() && loose && ms.missionSparkles && !holo && !chests && !r.missionAccomplished) {
+                // the mission is short and no icon is left: the street ends not visited yet are tried, the places a medal was
+                // found before first (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md), told in the report
+                val known = KNOWN_MEDAL_ENDS.mapNotNull { onLive(base, it) }
+                val all = base.segs.flatMap { sg -> listOf(Point(sg.x1, sg.y), Point(sg.x2, sg.y)) }
+                spots = (known + all).filter { s -> picked.none { abs(it.x - s.x) < 0.03 && abs(it.y - s.y) < 0.04 } }
+                if (spots.isNotEmpty()) {
+                    ends = true
+                    MacroLog.i("discovery: no medal icon left but the mission is short (${missionProgress(r)}): trying the street ends not visited, ${spots.size} left")
+                    if ("street ends tried" !in r.discovered.joinToString()) r.discovered += "no medal icon left with ${missionProgress(r)}: street ends tried"
+                }
+            }
             if (spots.isEmpty()) { MacroLog.i("discovery: no ${if (holo) "lone icon" else "medal spot"} left on the map"); return }
             var reachable = spots.filter { AreaNav.moves(base, party, it) != null }
             if (reachable.isEmpty()) {
@@ -1434,7 +1451,8 @@ object AnotherDungeon {
                 dumpLive(live)
                 return
             }
-            val target = reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+            val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
+                ?: reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
             val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
