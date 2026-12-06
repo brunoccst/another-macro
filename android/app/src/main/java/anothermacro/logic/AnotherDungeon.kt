@@ -1461,15 +1461,8 @@ object AnotherDungeon {
                 dumpLive(live)
                 return
             }
-            // the hologram search: icons no earlier run found damaged or blocked come first, so the search does not start with answers already known
-            val reachableRanked = if (holo) {
-                val best = reachable.minOf { loneRank(r, it) }
-                reachable.filter { loneRank(r, it) == best }.also {
-                    if (best > 0 && "known answers only" !in r.discovered.joinToString()) r.discovered += "hologram search: only icons with a known answer are left (known answers only)"
-                }
-            } else reachable
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
-                ?: reachableRanked.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+                ?: reachable.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
             val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
@@ -1733,11 +1726,6 @@ object AnotherDungeon {
         return all
     }
 
-    /** How likely a lone icon at [p] is the working hologram by earlier runs: 0 unknown or a hologram once, 1 changed its answer, 2 damaged or a blockage. */
-    private fun loneRank(r: Run, p: Point): Int {
-        val kind = r.spec.maps.getOrNull(r.map)?.loneIcons?.firstOrNull { abs(it.first - p.x) < 0.04 && abs(it.second - p.y) < 0.05 }?.third
-        return when (kind) { null, "hologram" -> 0; "varies" -> 1; else -> 2 }
-    }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
     private fun pickSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double = 0.0): Boolean {
