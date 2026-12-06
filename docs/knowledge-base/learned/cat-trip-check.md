@@ -62,9 +62,20 @@ Still open (need more mapping, or the user's help):
   area map is big, and the way out south wasn't found by hand.
 - **Kunlun Mountains**: not a travel point; the way in (from Specter Palace's outside street, R
   3000 then the exit bubble, see cat-scratchbook.md) needs a tap step the approach doesn't have.
-- **Lake Tiilen, Zol Plains, Charol Plains, Vasu Mountains, Hokishi Forest, Elzion Airport,
-  Zero Point - East**: field names on the World Map (plain text labels); each needs a neighbouring
-  travel point and a walk-in. Seen: Charol Plains lies between Vega Forest and Sarupa, Vasu
-  Mountains by Nadara Volcano and Purgatory, Zol Plains south of Ratle, Lake Tiilen by Man-eating
-  Marsh, Hokishi Forest north of Gadaro, Elzion Airport east of Elzion, Zero Point west of
-  Nazrik. Sarupa's way west wasn't found by hand (its streets need flicks at the right spots).
+- **Hokishi Forest, Elzion Airport, Zero Point - East**: field names on the World Map (plain text
+  labels); each needs a neighbouring travel point and a walk-in. Seen: Hokishi Forest north of
+  Gadaro (Gadaro's arrival street ends at a dead end to the west; Pador is the other neighbour),
+  Elzion Airport east of Elzion (Elzion Gamma District's east end didn't lead out by walking), Zero
+  Point west of Nazrik.
+
+## Mapped by hand on the phone (2026-12-06, night)
+
+- **Charol Plains**: Vega Forest's arrival has a door below the party; it opens onto Charol
+  Plains. `place: Vega Forest`, `enter: [D]`.
+- **Vasu Mountains**: Nadara Volcano's arrival has a door below the party; it opens onto Vasu
+  Mountains. `place: Nadara Volcano`, `enter: [D]`.
+- **Zol Plains**: from Ratle's arrival, right about 0.5 s to the stairs, down one street, then
+  right past Ratle's east end. `approach: [R 500, D, R 6000, R 6000]`. (Vulga Mountain Road's
+  entrance map doesn't lead to it.)
+- **Lake Tiilen**: Ratle's arrival street runs out west into Lake Tiilen. `approach: [L 6000,
+  L 6000]`. (Man-eating Marsh's arrival end doesn't lead to it.)
