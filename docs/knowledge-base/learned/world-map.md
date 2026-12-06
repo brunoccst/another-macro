@@ -108,6 +108,11 @@ and [dungeons/README.md](dungeons/README.md).
   Forest → Nuaru Uplands, Industrial Ruins → Route 99, Funeral Cavern → Talgana Mountain Trail,
   Snake Liver Damaku → Snake Spine Gabaraki).
 
+- Seen 2026-12-06: with the party on Vasu Mountains, `teleport` to Vulga Mountain Road and to
+  Ratle stopped with "couldn't find ... on the world map", although both labels were in view when
+  the World Map was opened by hand right after (its log read sea region names: Dragon Palace,
+  Atlantica, Siren's Village). Not looked into yet.
+
 ## Fixed paths to place labels (2026-12-03)
 
 - Searching a continent for a label (corner first, row by row, OCR at every view) took about 22 s for
