@@ -657,7 +657,7 @@ object AreaNav {
                 }
             }
         }
-        MacroLog.i("gave up walking to $goal")
+        MacroLog.i("gave up walking to $goal after $tries looks (the last move may have been a climb: the next walk plans from where the party stands)")
         return false
     }
 

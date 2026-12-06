@@ -1480,7 +1480,7 @@ object AnotherDungeon {
             r.discovered += line
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
-            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) {
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8)) {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
@@ -1563,7 +1563,7 @@ object AnotherDungeon {
             }
             r.discovered += line
             before = party
-            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 4)) return true
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8)) return true
             fight(r)
         }
         return false
