@@ -405,11 +405,23 @@ object Teleport {
 
     /** Expand → tap [continent]'s entry (by its text). */
     internal fun openContinent(ctx: Context, continent: String): Boolean {
+        fun listShown(lines: List<Ocr.Line>) = lines.any { l -> l.text.contains("Continent", true) || REGION_NAMES.any { Ocr.similarity(l.text, it) >= 0.8 } }
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
         ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0)
-        val line = ctx.readText().firstOrNull { Ocr.similarity(it.text, continent) >= 0.8 } ?: return false
-        ctx.tap(line.center); ctx.wait(2.0)
-        return true
+        var read = ctx.readText()
+        // no list after the tap: Expand folded a list that was open already: tap it again
+        if (!listShown(read)) { ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0); read = ctx.readText() }
+        // a list that shows other entries only (regions): its rest is above or below, so scroll it
+        for (attempt in 0..2) {
+            val line = read.firstOrNull { Ocr.similarity(it.text, continent) >= 0.8 }
+            if (line != null) { ctx.tap(line.center); ctx.wait(2.0); return true }
+            if (!listShown(read)) return false
+            MacroLog.i("no '$continent' among: ${read.filter { it.center.y > 0.12 }.joinToString { it.text }.take(200)}")
+            val up = attempt % 2 == 0
+            ctx.drag(Point(0.5, if (up) 0.3 else 0.7), Point(0.5, if (up) 0.7 else 0.3), 500); ctx.wait(1.0)
+            read = ctx.readText()
+        }
+        return false
     }
 
     /** The Expand list left open (one of its entries shows): Expand again folds it. */
@@ -462,7 +474,7 @@ object Teleport {
         return Point(b.x + b.w * 0.1, b.y + b.h * 0.5)
     }
 
-    private fun nearButtons(p: Point) = (p.x > 0.7 && p.y > 0.75) || p.x > 0.85 || p.y < 0.28 || (p.x < 0.25 && p.y > 0.8)
+    internal fun nearButtons(p: Point) = (p.x > 0.7 && p.y > 0.75) || p.x > 0.85 || (p.y < 0.28 && p.x < 0.52) || (p.x < 0.25 && p.y > 0.8)
 
     private fun isYes(l: Ocr.Line) = Ocr.norm(l.text) == "yes" && l.center.y > 0.4
 

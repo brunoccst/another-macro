@@ -92,6 +92,13 @@ class TeleportTest {
         assertEquals(false, Teleport.needsDrag(macroforge.Point(0.5, 0.5), inPanel = false))
     }
 
+    @Test fun aLabelAtTheTopMiddleIsClearOfTheButtons() {
+        // the era tabs sit top left and the buttons right: a label at the top middle needs no drag (it could not be dragged further down at the map's edge)
+        assertEquals(false, Teleport.nearButtons(macroforge.Point(0.62, 0.2)))
+        assertEquals(true, Teleport.nearButtons(macroforge.Point(0.3, 0.2)))
+        assertEquals(true, Teleport.nearButtons(macroforge.Point(0.9, 0.5)))
+    }
+
     @Test fun aPanelLabelIsNeverTappedOnThePanelsOwnX() {
         val far = label("Snake Skull Mescita", 0.5, 0.17)
         assertEquals(far.center, Teleport.panelTapPoint(far))

@@ -32,7 +32,7 @@ unknown_timeout_s: 180
 max_visits: {title: 4}
 
 setup:
-  - set: {continued: false, left_once: false, ad_tries: 0, ad_waits: 0, taps: 0}
+  - set: {continued: false, left_once: false, ad_tries: 0, ad_waits: 0, taps: 0, bar_seen: 0}
   - status: opening the game
   - launch: "'games.wfs.anothereden'"
   - count: launches
@@ -166,20 +166,28 @@ unknown:
                   - wait: 3
                 else:
                   # the field's bar (Quests, Tomes, Diary) read as text: a dark or misty map can hide the Menu
-                  # button from the field template, and a tap here would then hit what stands on the map
-                  - if: continued and text_has('tomes') and text_has('diary')
-                    then: [{stop: "the game is on and on the field (read from the bar: {pick(1 + stats.ad_rewards + 2 * stats.premium_skips, 'no login-bonus ad seen', 'login-bonus ad watched', 'premium: no ad')})"}]
-                  # loading screens and the login bonus. A popup that ignores taps is closed with Back: after 8 taps that changed nothing once the ad was taken, Back
-                  # (25 before it: a cold start's loading screens can take ~40 s of taps)
-                  - set: {taps: taps + 1}
-                  - if: taps >= 25 or (stats.ads_accepted > 0 and taps >= 8)
+                  # button from the field template, and a tap here would then hit what stands on the map.
+                  # After Continue it counts at once; a game that was already running (no title screen) must show it twice in a row
+                  - if: text_has('tomes') and text_has('diary')
                     then:
-                      - count: popup_backs
-                      - status: "a popup the taps don't close: pressing Back"
-                      - set: {taps: 0}
-                      - back: true
+                      - set: {bar_seen: bar_seen + 1}
+                      - if: continued or bar_seen >= 2
+                        then: [{stop: "the game is on and on the field (read from the bar: {pick(1 + stats.ad_rewards + 2 * stats.premium_skips, 'no login-bonus ad seen', 'login-bonus ad watched', 'premium: no ad')})"}]
                       - wait: 1.5
                     else:
-                      - status: "loading (tapping through the login bonus)"
-                      - tap: [0.5, 0.3]
-                      - wait: 1.5
+                      - set: {bar_seen: 0}
+                      # loading screens and the login bonus. A popup that ignores taps is closed with Back: after 8 taps that changed nothing once the ad was taken, Back
+                      # (25 before it: a cold start's loading screens can take ~40 s of taps)
+                      - set: {taps: taps + 1}
+                      - if: taps >= 25 or (stats.ads_accepted > 0 and taps >= 8)
+                        then:
+                          - count: popup_backs
+                          - status: "a popup the taps don't close: pressing Back"
+                          - set: {taps: 0}
+                          - back: true
+                          - wait: 1.5
+                        else:
+                          - status: "loading (tapping through the login bonus)"
+                          - tap: [0.5, 0.3]
+                          - wait: 1.5
+

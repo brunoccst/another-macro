@@ -111,7 +111,12 @@ and [dungeons/README.md](dungeons/README.md).
 - Seen 2026-12-06: with the party on Vasu Mountains, `teleport` to Vulga Mountain Road and to
   Ratle stopped with "couldn't find ... on the world map", although both labels were in view when
   the World Map was opened by hand right after (its log read sea region names: Dragon Palace,
-  Atlantica, Siren's Village). Not looked into yet.
+  Atlantica, Siren's Village). Looked into 2026-12-06 without the phone: the log means the trip
+  never found the continent's Expand entry and fell back to reading the list's other entries. Two
+  causes were found in the code and fixed: the Expand tap could fold a list that was open already
+  (now tapped again), and the list was never scrolled (now it is, up to twice). Also, a label at the
+  top middle of the map counted as "near the buttons" (the era tabs only sit top left), so it was
+  dragged down, which fails at the map's edge: only the top-left now counts. Needs a phone check.
 
 ## Fixed paths to place labels (2026-12-03)
 

@@ -79,3 +79,9 @@ Still open (need more mapping, or the user's help):
   entrance map doesn't lead to it.)
 - **Lake Tiilen**: Ratle's arrival street runs out west into Lake Tiilen. `approach: [L 6000,
   L 6000]`. (Man-eating Marsh's arrival end doesn't lead to it.)
+
+## start-game on a dark map (2026-12-06)
+
+The 2026-12-05 fix read the field's bar only after Continue. A game that was already running on a
+dark map never shows the title screen, so its login-bonus taps still hit the map. The bar is now
+also read without Continue (twice in a row, and no tap while it shows). Needs a phone check.
