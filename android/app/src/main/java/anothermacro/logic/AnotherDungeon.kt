@@ -3054,14 +3054,15 @@ object AnotherDungeon {
                             }
                             else -> {
                                 // not the door: the swap pedestal (its box is cancelled by talkThrough, nothing is spent). Talk through
-                                // it, wait for the field (a drag while a text box is open does nothing), then a short step to the other side
+                                // it, wait for the field (a drag while a text box is open does nothing), then a step east to the door
                                 if (++pedestalTalks > 3) {
                                     r.discovered += "the exit door was not found: only the pedestal answered"
                                     ctx.stop("${r.spec.name}: the exit door was not found after ${pedestalTalks - 1} tries (only the mission swap pedestal answered): leave by hand (the run is otherwise done)")
                                 }
                                 talkThrough(r, 40)
                                 for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
-                                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 600); ctx.wait(0.5); dir = -dir
+                                // the door's "!" is ~0.27 of the width east of the pedestal's (seen 2026-12-06): a step east
+                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); ctx.wait(0.5); dir = 1.0
                                 continue@leave
                             }
                         }
