@@ -66,7 +66,9 @@ object AnotherDungeon {
                        /** Street gaps the area map draws as one street: (row y, from x, to x), cut out of every layout of this map (the dungeon data's `gaps:`). */
                        val gaps: List<Triple<Double, Double, Double>> = emptyList(),
                        /** Lone "!" icons of the area map answered in earlier runs: (x, y, answer kind), the dungeon data's `lone_icons:`. The hologram search tries unknown icons first. */
-                       val loneIcons: List<Triple<Double, Double, String>> = emptyList()) {
+                       val loneIcons: List<Triple<Double, Double, String>> = emptyList(),
+                       /** Recorded walks to a hologram machine, one per statue corner (the dungeon data's `hologram_tours:`), tried before any live search. */
+                       val holoTours: List<HoloTour> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -195,6 +197,12 @@ object AnotherDungeon {
                     if (l.size < 3) return@mapNotNull null
                     Triple((l[0] as? Number)?.toDouble() ?: return@mapNotNull null, (l[1] as? Number)?.toDouble() ?: return@mapNotNull null, l[2].toString())
                 } ?: emptyList(),
+                holoTours = (m["hologram_tours"] as? List<*>)?.mapNotNull { e ->
+                    val t = e as? Map<*, *> ?: return@mapNotNull null
+                    val ic = nums(t["icon"]) ?: return@mapNotNull null
+                    HoloTour(Point(ic[0], ic[1]), t["from"]?.toString() ?: "",
+                        (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList())
+                } ?: emptyList(),
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -208,6 +216,13 @@ object AnotherDungeon {
      * tap the "!" there, tap through, then the door sign back. [what] names it in the report.
      */
     data class Portal(val sign: Point, val at: Point, val what: String)
+
+    /**
+     * A recorded walk to a hologram machine: from the statue's [from] corner entry, the steps [go] (the map step words) end in front of the
+     * machine whose icon is at [at]; [back] are the steps from there to the statue that leaves the map. Where the walk comes from:
+     * docs/knowledge-base/learned/dungeons/toto-theater-world.md.
+     */
+    data class HoloTour(val at: Point, val from: String, val go: List<String>, val back: List<String>)
 
     private class Run(val ctx: Context, val spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
         // every fight is the basic macro battle's step with its skills as this dungeon macro has them
@@ -289,6 +304,14 @@ object AnotherDungeon {
         var unsure = false
         /** The mission book's kind once read. */
         var mission: String? = null // "medal", "hologram" or "chests"
+        /** The warp statue's corner entry taken to the Factory ("corner" step), null before. */
+        var corner: String? = null
+        /** The recorded hologram walk was tried on this visit of the map. */
+        var tourDone = false
+        /** The recorded way back to the statue after a hologram found by the recorded walk; the exit runs it first. */
+        var tourBack: List<String>? = null
+        /** Which way an "ask" pushes while the exit's "!" is not on screen (0.4 left, 0.6 right); null: by the map's exit spot. */
+        var exitSide: Double? = null
         /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
         var missionDone = false
         /** The voice guide said "Mission accomplished" on this map. */
@@ -544,6 +567,8 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
+                // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
+                ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
                 ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
                     for (pass in 0 until 2) {
@@ -1399,7 +1424,13 @@ object AnotherDungeon {
         val kind = if (holo) "hologram machines (lone \"!\" icons)" else if (chests) "chest spots (sack icons)" else "medal spots"
         MacroLog.i("discovery used: the $kind are found on the live area map, no fixed path")
         r.discovered += "map ${r.map + 1}: $kind by the live area map"
+        val holoLimit = System.currentTimeMillis() + HOLO_SEARCH_MS
         repeat(if (holo) 80 else if (chests) 30 else if (loose) 40 else 20) {
+            if (holo && System.currentTimeMillis() > holoLimit) {
+                r.discovered += "gave up on the hologram search: the time limit of ${HOLO_SEARCH_MS / 1000} s is over"
+                MacroLog.i("discovery: the hologram search time limit is over")
+                return
+            }
             var seen = emptyList<Point>()
             val view = AreaNav.look(ctx, partyOverTargets = holo) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
             val party = view.party
@@ -1497,6 +1528,9 @@ object AnotherDungeon {
             } else fight(r)
         }
     }
+
+    /** Longest one pass of the live hologram search may take before it gives up and says so. */
+    private const val HOLO_SEARCH_MS = 240_000L
 
     /** Longest the live area map may take to walk to the exit before the run goes on and says so. */
     private const val EXIT_DISCOVERY_MS = 120_000L
@@ -2468,11 +2502,146 @@ object AnotherDungeon {
         return Route.plan(l, table(r.ctx, ms), from, goal, target)
     }
 
+
+    /**
+     * A Souvenir Sam's "!" was pressed and said [first]: tap through its lines, noting the items. True when it wanted a Souvenir Pass
+     * (it gives nothing without one), told in the run outcome.
+     */
+    private fun takeSam(r: Run, first: String): Boolean {
+        val ctx = r.ctx
+        var all = first
+        var noPass = false
+        for (k in 0 until 6) {
+            ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+            val l = ctx.readText()
+            val t = l.joinToString(" ") { it.text }
+            noteItems(r, l)
+            all += " | $t"
+            if ("have a" in Ocr.norm(t) && "pass" in Ocr.norm(t)) { noPass = true; break }
+            if (t.isBlank()) break
+        }
+        ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
+        if (noPass) {
+            MacroLog.i("sams: no Souvenir Pass: the Sams give nothing")
+            r.sams += "no Souvenir Pass: a Sam gave nothing"
+            return true
+        }
+        r.sams += all.take(120)
+        return false
+    }
+
+    /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
+    private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
+
+    /**
+     * The Lab's one walk west from the stair (recorded by hand, 2026-12-06: four Sams in hops of 0.35 to 0.8 s, the exit door's "!"
+     * right after the last): hop, and when a "!" shows press it and tell it by its words: a Sam gives its item, the swap pedestal's box
+     * is cancelled, the exit door gets Yes. Nothing is walked twice.
+     */
+    private fun labWest(r: Run) {
+        val ctx = r.ctx
+        MacroLog.i("lab: one walk west from the stair, pressing each \"!\" (Sams, then the exit door)")
+        var sams = 0
+        var idle = 0
+        var locked = 0
+        var pedestal = 0
+        var hopMs = 700L
+        walk@ for (i in 0 until 60) {
+            fight(r)
+            if (r.leftDungeon) return
+            ctx.refresh()
+            val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+            if (b == null) {
+                if (++idle > 24) { MacroLog.i("lab: no \"!\" for 24 hops: the walk west is over"); break@walk }
+                hop(r, -1.0, hopMs)
+                continue@walk
+            }
+            idle = 0
+            ctx.tap(b); ctx.wait(0.8)
+            val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
+            val norm = Ocr.norm(text)
+            MacroLog.i("lab: \"!\" says: ${text.take(140)}")
+            when {
+                "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
+                    if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                    if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $sams Sam(s)"); break@walk }
+                }
+                // the locked door's own words: the mission is not done
+                "clear the mission" in norm || "unlock it" in norm || "path leading to the exit" in norm -> {
+                    ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
+                    if (++locked >= 2) {
+                        val book = readBook(r)
+                        if (book?.done != null && book.needed != null) { r.missionN = book.done; r.missionNeeded = book.needed }
+                        r.discovered += "the exit door is locked: ${missionProgress(r)}"
+                        ctx.stop("${r.spec.name}: the exit door is locked (\"Clear the mission to unlock it\"), ${missionProgress(r)}. Finish the mission by hand (the key is spent)")
+                    }
+                }
+                "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> {
+                    talkThrough(r, 8)
+                    for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
+                    if (++pedestal == 1) r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
+                    hop(r, -1.0, 900)
+                    continue@walk
+                }
+                else -> {
+                    if (sams >= 4) { hop(r, -1.0, 600); continue@walk }
+                    if (takeSam(r, text)) { r.discovered += "map ${r.map + 1}: the Sams gave nothing (no Souvenir Pass)"; sams = 4 } else sams++
+                    hopMs = 450
+                }
+            }
+            if (r.leftDungeon) return
+            hop(r, -1.0, hopMs)
+        }
+        if (sams < 4 && !r.leftDungeon) r.searched += "map ${r.map + 1}: $sams of the 4 Souvenir Sams were pressed on the walk west"
+        else if (sams < 4) r.searched += "map ${r.map + 1}: only $sams of the 4 Souvenir Sams were pressed before the door"
+    }
+
+    /**
+     * The hologram mission, recorded walk: from the statue corner entry the walk to a machine as the user played it (the dungeon data's
+     * `hologram_tours:`), no look at the area map. The machine is pressed and the mission book read; when the mission is done the
+     * recorded way back is kept for the exit. When the machine did not work (the working one can change) the live search follows,
+     * told in the run outcome.
+     */
+    private fun holoTour(r: Run, ms: MapSpec) {
+        r.tourDone = true
+        val corner = r.corner ?: "Northwest"
+        val tours = ms.holoTours.filter { it.from.equals(corner, ignoreCase = true) }
+        if (tours.isEmpty()) {
+            r.discovered += "map ${r.map + 1}: no recorded hologram walk from the $corner corner: live area map search"
+            MacroLog.i("hologram tour: no recorded walk from the $corner corner: the live search follows")
+            return
+        }
+        for ((n, t) in tours.withIndex()) {
+            task(r, "Map ${r.map + 1}: recorded walk to the hologram machine ${n + 1}/${tours.size}")
+            MacroLog.i("hologram tour: from the $corner corner to the icon at ${fmt(t.at)}: ${t.go.joinToString(", ")}")
+            runSteps(r, ms, t.go, last = false)
+            if (r.bossBeaten || r.leftDungeon) return
+            val answer = tryHologram(r, t.at)
+            missionCheck(r)
+            if (r.missionAccomplished) {
+                r.tourBack = t.back
+                r.exitSide = 0.6
+                MacroLog.i("hologram tour: the machine at ${fmt(t.at)} worked (${answer.take(60).ifBlank { "no answer read" }}); the recorded way back follows")
+                return
+            }
+            r.discovered += "recorded hologram walk ${n + 1} to ${fmt(t.at)} did not finish the mission (${answer.take(60).ifBlank { "no answer read" }}; ${missionProgress(r)}): " +
+                (if (n + 1 < tours.size) "next recorded walk" else "live area map search follows")
+        }
+    }
+
     /** Walk to the map's exit and take its ground arrow (tap it); flick as a fallback. */
     private fun leave(r: Run, ms: MapSpec, idx: Int) {
         val ctx = r.ctx
         r.moved = true
         val where = ms.names.first()
+        // the recorded walk found the hologram: the recorded way back to the statue, then the exit's own steps (no live map)
+        r.tourBack?.let { back ->
+            r.tourBack = null
+            task(r, "$where: recorded walk back to the statue")
+            MacroLog.i("exit: the recorded walk back to the statue: ${back.joinToString(", ")}")
+            runSteps(r, ms, back + (ms.exitSteps ?: emptyList()))
+            return
+        }
         task(r, when {
             ms.exitSteps != null -> "$where: walking to the exit spot (its steps follow)"
             ms.exitWalk -> "$where: walking off the screen's edge to the next map"
@@ -2797,11 +2966,15 @@ object AnotherDungeon {
             "chest" -> "walking to a chest"
             "gate" -> "taking the gate (uses an item)"
             "mission" -> "reading the active mission"
+            "settle" -> "waiting for the next map to show"
+            "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
+            "corner" -> "choosing the warp statue's corner for the mission"
+            "west" -> "walking west along the Lab's street, pressing each \"!\" (Sams, then the exit door)"
             else -> "step \"$step\""
         }
     }
 
-    private fun runSteps(r: Run, ms: MapSpec, steps: List<String> = ms.steps!!) {
+    private fun runSteps(r: Run, ms: MapSpec, steps: List<String> = ms.steps!!, last: Boolean = true) {
         val ctx = r.ctx
         task(r, "Map ${r.map + 1}: ${ms.names.first()}")
         for (step in steps) {
@@ -2894,7 +3067,7 @@ object AnotherDungeon {
                         // the exit's destination list can already be open (the "!" was pressed by the walk): read the list, not the "!"
                         if (destinationListOpen(ctx)) { tapped = true; listAlready = true; break }
                         // a walk to the exit can stop short of the thing (the map's exit spot is approximate): pushes toward it, longer each time
-                        val side = ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
+                        val side = r.exitSide ?: ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
                         if (side != null && until - System.currentTimeMillis() < 6000) {
                             ctx.drag(Point(0.5, 0.65), Point(side, 0.65), (400L + 300L * nudged).coerceAtMost(1500L))
                             nudged++
@@ -2984,6 +3157,7 @@ object AnotherDungeon {
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 400); ctx.wait(0.6)
                         if (attempt % 2 == 1) nudge = -nudge
                     }
+                    if (shopOpen && tried.isNotEmpty()) r.searched += "map ${r.map + 1}: the shop's \"!\" was found only after ${tried.size} tries (${tried.joinToString("; ").take(120)}): the recorded steps did not stop at it"
                     if (!shopOpen) { MacroLog.i("step shop: no shop \"!\" found after ${tried.size} tries (${tried.joinToString("; ")}); the screen reads: ${seen(ctx).take(100)}"); r.searched += "map ${r.map + 1}: the shop's \"!\" was not found (${tried.joinToString("; ").take(120)}), $item not bought"; continue }
                     // the welcome line, then the item list
                     for (i in 0 until 4) {
@@ -3070,26 +3244,8 @@ object AnotherDungeon {
                             }
                             "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { lastPress = i; talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
                             else -> {
-                                // a Sam talks for several lines first: tap through, note the items, stop when it wants a pass
                                 lastPress = i
-                                var all = text
-                                var noPass = false
-                                for (k in 0 until 6) {
-                                    ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
-                                    val l = ctx.readText()
-                                    val t = l.joinToString(" ") { it.text }
-                                    noteItems(r, l)
-                                    all += " | $t"
-                                    if ("have a" in Ocr.norm(t) && "pass" in Ocr.norm(t)) { noPass = true; break }
-                                    if (t.isBlank()) break
-                                }
-                                ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
-                                if (noPass) {
-                                    MacroLog.i("sams: no Souvenir Pass: the Sams give nothing")
-                                    r.sams += "no Souvenir Pass: a Sam gave nothing"
-                                    break@sam
-                                }
-                                r.sams += all.take(120)
+                                if (takeSam(r, text)) break@sam
                                 sams++
                                 if (sams >= 4) break@sam
                             }
@@ -3177,6 +3333,29 @@ object AnotherDungeon {
                 "MISSION" -> missionRead(r)
                 "U" -> AreaNav.flick(ctx, up = true)
                 "D" -> AreaNav.flick(ctx, up = false)
+                // "up" / "down": a flick on a stair, then on as soon as the picture holds still (at most 2.5 s)
+                "UP" -> AreaNav.flickSettled(ctx, up = true)
+                "DOWN" -> AreaNav.flickSettled(ctx, up = false)
+                // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
+                "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
+                // "corner hologram=Southeast medal=Northwest chests=Northwest": the warp statue's entry for the mission (the corner
+                // nearest its first target); Northwest when the wanted entry is not in the list
+                "CORNER" -> {
+                    val byMission = parts.drop(1).mapNotNull { p -> p.split("=", limit = 2).takeIf { it.size == 2 } }.associate { it[0].lowercase() to it[1] }
+                    val want = byMission[r.mission ?: ""] ?: "Northwest"
+                    MacroLog.i("corner: the mission is ${r.mission ?: "unknown"}: the statue's $want entry")
+                    var chosen = want
+                    if (tapText(r, want, tries = 5) == null) {
+                        r.searched += "map ${r.map + 1}: the statue's $want entry was not on screen, Northwest taken"
+                        chosen = "Northwest"
+                        if (want != chosen) tapText(r, chosen, tries = 3)
+                    }
+                    r.corner = chosen
+                    ctx.wait(1.0)
+                }
+                // "west": the Lab's one walk west from the stair: every "!" on the way is pressed (each Souvenir Sam, the swap pedestal's box
+                // cancelled), the exit door's last, then Yes
+                "WEST" -> { labWest(r); if (r.leftDungeon) return }
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
                     ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
@@ -3188,8 +3367,7 @@ object AnotherDungeon {
             if (r.bossBeaten || r.leftDungeon) return
         }
         // the next map may share this one's title: the next one is expected
-        r.expect = r.map + 1
-        r.moved = true
+        if (last) { r.expect = r.map + 1; r.moved = true }
     }
 
     /** Fight a battle if one is on screen: boss setup for the boss. True if there was one. */
