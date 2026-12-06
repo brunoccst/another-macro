@@ -8,6 +8,7 @@ params:
   max_backs: {default: 12, help: "give up after this many Backs"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
+  - "If the field's bar (Quests, Tomes, Diary) can be read, it is the field: stop there (a dark map can hide the Menu button)"
   - "On a screen it doesn't know, tap the middle of the screen once (clears a leftover chest animation)"
   - "Press Back every 1.5 s until the field shows (this closes menus and dialogs)"
   - "Give up after {max_backs} Backs, or when the game isn't in front"
@@ -22,6 +23,10 @@ handlers:
     - stop: on the field
 
 unknown:
+  # the field's bar (Quests, Tomes, Diary) read as text: a dark or misty map can hide the Menu button from the
+  # field template, and Back on the field asks to close the game
+  - if: text_has('tomes') and text_has('diary')
+    then: [{stop: "on the field (read from the bar)"}]
   # the game is landscape-only: a portrait app in front means it isn't
   - if: not game_in_front()
     then: [{stop: "failed: the game is not in front"}]
