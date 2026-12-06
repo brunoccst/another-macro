@@ -2971,6 +2971,9 @@ object AnotherDungeon {
                             // the pedestal stands west of the door (docs/knowledge-base/learned/dungeons/toto-theater-world.md):
                             // after its box is cancelled, a short walk east puts the party under the door
                             talkThrough(r, 8)
+                            // a drag while a text box is still open does nothing: wait for the field, then walk east
+                            // (its long talk ends with "just take this exit")
+                            for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
                             ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); ctx.wait(0.5); dir = 1.0; continue
                         } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = 1.0; ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); continue }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
