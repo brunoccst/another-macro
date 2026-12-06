@@ -118,7 +118,7 @@ object HowItWorks {
                 }
                 else -> {
                     if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up (a walk that stops at a \"!\" answers the questions game.yaml lists, like weeds to cut: Yes)" +
-                        (if (on(o["discover_sparkles"], false)) " (discovery is on: no fixed street graph, the spots and exit are found on the live area map and the run outcome says so)" else "") +
+                        (if (on(o["discover_sparkles"], false)) " (discovery is on: no fixed street graph, the spots are found on the live area map and the run outcome says so; the exit takes its fixed path when the party's spot is known, else the live map for at most 2 minutes)" else "") +
                         (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
                         (if (on(o["sparkles"], true)) "" else " (left out)"), skipped = !on(o["sparkles"], true), note = opt(listOf("sparkles")))
                     if (m.chests.isNotEmpty()) sub += Step("Walk to its ${m.chests.size} chest(s), nearest first, and open each one (a chest not found gets one more try before the exit)")

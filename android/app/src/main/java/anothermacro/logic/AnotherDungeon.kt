@@ -226,6 +226,8 @@ object AnotherDungeon {
         /** Looks in a row that found no map of the dungeon while its boss wasn't beaten yet. */
         var notOnAMap = 0
         var bossBeaten = false
+        /** The exit door's question was answered Yes: no more map steps, the run goes to its end screens. */
+        var leftDungeon = false
         var phantom = false
         var entered = false
         /** The map may have changed (after taking stairs): read its name again. */
@@ -472,7 +474,7 @@ object AnotherDungeon {
             if (r.phantom) return phantomDone(r)
             // the boss was beaten in a fight that ended the last step early (e.g. its question met
             // while not on the map's own steps): the run is over
-            if (r.bossBeaten) return finish(r)
+            if (r.bossBeaten || r.leftDungeon) return finish(r)
             val idx = r.nextMap ?: if (r.map >= 0 && !r.moved) r.map else whereAmI(r)
             r.moved = false
             r.nextMap = null
@@ -585,7 +587,7 @@ object AnotherDungeon {
                 ms.exit != null -> ctx.timed("exit") { leave(r, ms, idx) }
                 else -> ctx.timed("sweep") { sweep(r) }
             } } finally { ctx.timings.end(mapPart) }
-            if (r.bossBeaten) return finish(r)
+            if (r.bossBeaten || r.leftDungeon) return finish(r)
         }
         return "${spec.name}: gave up after 300 steps"
     }
@@ -1483,14 +1485,19 @@ object AnotherDungeon {
         }
     }
 
+    /** Longest the live area map may take to walk to the exit before the run goes on and says so. */
+    private const val EXIT_DISCOVERY_MS = 120_000L
+
     /** Discovery walk to a fixed point ([goal], the exit) over the live area map; true when the party got there. */
-    private fun discoverTo(r: Run, goal: Point, what: String, fixed: AreaNav.Layout? = null): Boolean {
+    private fun discoverTo(r: Run, goal: Point, what: String, fixed: AreaNav.Layout? = null, maxMs: Long = Long.MAX_VALUE): Boolean {
         val ctx = r.ctx
+        val limit = if (maxMs == Long.MAX_VALUE) Long.MAX_VALUE else System.currentTimeMillis() + maxMs
         var before: Point? = null
         var stalls = 0
         MacroLog.i("discovery used: the $what is walked to on the live area map")
         r.discovered += "map ${r.map + 1}: $what by the live area map"
         repeat(12) {
+            if (System.currentTimeMillis() > limit) { r.discovered += "gave up on the $what: the time limit of ${maxMs / 1000} s is over"; return false }
             val view = AreaNav.look(ctx) { emptyList() }
             val party = view.party
             val usual = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
@@ -2459,8 +2466,15 @@ object AnotherDungeon {
         MacroLog.i("to the exit at (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})")
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
-        if (ms.sparkleIcons && discovers(ctx, ms)) discoverTo(r, exit, "exit", ms.layout)
-        else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit) else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
+        // the fixed path first (fixed-path rule); the live area map only when the spot is unknown or the fixed walk is not possible,
+        // and then with a time limit, told in the run outcome
+        if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit)
+        else if (ms.sparkleIcons && discovers(ctx, ms)) {
+            if (!discoverTo(r, exit, "exit", ms.layout, maxMs = EXIT_DISCOVERY_MS)) {
+                r.discovered += "map ${r.map + 1}: the exit was not reached by the live area map: the exit step goes on from where the party stands"
+                MacroLog.i("discovery: the exit was not reached: the exit step goes on from here")
+            }
+        } else searchWalk(r, ms.layout!!, exit, "exit (no fixed path)")
         if (ms.exitSteps != null) {
             // the exit is a thing on the field (a warp statue's "!"), used by its own steps; the next map follows
             fight(r)
@@ -2747,6 +2761,10 @@ object AnotherDungeon {
      * a look).
      */
     /** Plain words for a map step's status line (the step's own text when it has no wording here). */
+    /** True while a warp statue's "Select a destination" list is on screen. */
+    private fun destinationListOpen(ctx: Context): Boolean =
+        "select a destination" in Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+
     private fun stepLabel(step: String): String {
         val parts = step.trim().split(Regex("\\s+"))
         val rest = parts.drop(1).joinToString(" ")
@@ -2772,7 +2790,7 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: ${ms.names.first()}")
         for (step in steps) {
             // the boss came up during an earlier step: the run is over, no more steps
-            if (r.bossBeaten) return
+            if (r.bossBeaten || r.leftDungeon) return
             val parts = step.trim().split(Regex("\\s+"))
             task(r, "${ms.names.first()}: ${stepLabel(step)}")
             when (parts[0].uppercase()) {
@@ -2850,12 +2868,15 @@ object AnotherDungeon {
                 // next steps ("bubble" would tap it away); up to 8 s for the "!" to show
                 "ASK" -> {
                     var tapped = false
+                    var listAlready = false
                     var nudged = 0
                     val until = System.currentTimeMillis() + 8000
                     while (System.currentTimeMillis() < until) {
                         ctx.refresh()
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b != null) { ctx.tap(b); tapped = true; break }
+                        // the exit's destination list can already be open (the "!" was pressed by the walk): read the list, not the "!"
+                        if (destinationListOpen(ctx)) { tapped = true; listAlready = true; break }
                         // a walk to the exit can stop short of the thing (the map's exit spot is approximate): pushes toward it, longer each time
                         val side = ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
                         if (side != null && until - System.currentTimeMillis() < 6000) {
@@ -2864,6 +2885,7 @@ object AnotherDungeon {
                         }
                         ctx.wait(0.4)
                     }
+                    if (listAlready) MacroLog.i("step ask: the destination list is already open")
                     if (nudged > 0) MacroLog.i("step ask: pushed toward the exit $nudged times to reach the \"!\"")
                     if (!tapped) { r.searched += "map ${r.map + 1}: step 'ask': no \"!\" here"; MacroLog.i("step ask: no \"!\" here") }
                     ctx.wait(1.5)
@@ -3085,7 +3107,7 @@ object AnotherDungeon {
                         when {
                             "return to the spacetime rift" in norm || "leave the dungeon" in norm || "which movie world" in norm -> {
                                 if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                                if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
+                                if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; r.leftDungeon = true; MacroLog.i("leave: the dungeon is left"); break@leave }
                             }
                             // the locked door's own words: the mission is not done (the book is read again for the count)
                             "clear the mission" in norm || "unlock it" in norm || "path leading to the exit" in norm -> {
@@ -3138,7 +3160,7 @@ object AnotherDungeon {
                 else -> MacroLog.i("unknown step '$step'")
             }
             fight(r)
-            if (r.bossBeaten) return
+            if (r.bossBeaten || r.leftDungeon) return
         }
         // the next map may share this one's title: the next one is expected
         r.expect = r.map + 1
@@ -3221,7 +3243,7 @@ object AnotherDungeon {
         repeat(25) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) {
-                if (whereAmI(r) != null) return "${r.spec.name}: the boss is beaten but the party is still inside"
+                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else "the boss is beaten"} but the party is still inside"
                 return if (r.phantom) phantomDone(r) else "${r.spec.name} done"
             }
             if (Battle.inBattle(ctx)) { fight(r); return@repeat }

@@ -230,3 +230,12 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - The locked exit door says "A path leading to the exit. Clear the mission to unlock it." The pedestal's talk starts "Toto's Voice Guide Hey there! Here, you can swap out the mission...". The two "!" signs were seen about 0.08 apart (door x about 0.39, pedestal about 0.47 with the party at the west end), so a "!" is told by its words, not its place.
 - Phone check 2026-12-06: the door's "!" is about 0.27 of the width east of the pedestal's, both at y 0.28. The pedestal talks in a bottom box ("Toto's Voice Guide", swap question, Swap/Cancel); the door talks in a top banner without a name tag. The book reads "(Total: n/m)"; the area count in its text can be misread by OCR, so the need is taken from the total only.
 - 2026-12-06: a mission of 3 medals ended 2/3 because the third hand icon was never matched by the icon finder (threshold 0.86). The medal's sparkle sat at the right end of the middle-low street (row y 0.661, x 0.532 to 0.662, party marker about (0.66, 0.66)); walking right about 700 ms past the map marker and tapping the sparkle at the party's feet gave "Obtained Toto Medal x1" and "Mission accomplished". The macro now, when the book is short and no icon is left in the second search, tries that known end first and then the other street ends not visited, and says so in the run outcome.
+
+## Run end and exit (2026-12-06, from the user's phone run)
+
+- After "Leave the dungeon?" Yes the run is over: the Congratulations screen and the results follow. Walking
+  steps of the map must stop at once (they ran on over that screen before).
+- The warp statue's "Select a destination" list can already be open when its "!" is not found on the
+  screen; the list's words, not the "!", tell that the statue answered.
+- The Factory's walk to its exit statue took about 7 minutes on the live area map and stuck near
+  (0.559, 0.402); the fixed street graph is used first, the live map is a fallback of at most 2 minutes.
