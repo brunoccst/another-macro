@@ -1430,6 +1430,7 @@ object AnotherDungeon {
         val min = (if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75) - (if (loose) 0.08 else 0.0)
         // tries per spot: a spot whose pickup did not show in the mission book stays listed for one more try
         val tries = HashMap<String, Int>()
+        val walkFails = HashMap<String, Int>()
         val above = if ((ms.sparkleIcon != null && !chests) || holo) 0.0 else BAG_ABOVE
         val picked = r.visited.getOrPut(r.map) { ArrayList() }
         var before: Point? = null
@@ -1541,7 +1542,12 @@ object AnotherDungeon {
                 if (got || rose || (tries.merge("${"%.2f".format(target.x)},${"%.2f".format(target.y)}", 1, Int::plus) ?: 0) >= 2) picked += target
                 else MacroLog.i("discovery: the spot ${fmt(target)} gave nothing (book ${missionProgress(r)}): it stays listed for one more try")
                 if (ms.missionSparkles && r.live != null) return
-            } else fight(r)
+            } else {
+                fight(r)
+                // the walk to this spot gave up twice: a statue hop instead of the same walk again (reported)
+                val key = "${"%.2f".format(target.x)},${"%.2f".format(target.y)}"
+                if ((walkFails.merge(key, 1, Int::plus) ?: 0) >= 2 && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
+            }
         }
     }
 
@@ -1554,7 +1560,7 @@ object AnotherDungeon {
      * a shorter walk (walk to the statue nearest the party, take the entry of the statue nearest the target), do that. True when a hop was
      * taken (the party then stands at the other statue: the caller looks again). Told in the log and the run outcome.
      */
-    private fun statueHop(r: Run, ms: MapSpec, live: AreaNav.Layout, party: Point, target: Point): Boolean {
+    private fun statueHop(r: Run, ms: MapSpec, live: AreaNav.Layout, party: Point, target: Point, force: Boolean = false): Boolean {
         if (ms.statues.size < 2 || r.hops >= 6) return false
         val on = ms.statues.mapNotNull { st -> onLive(live, st.at)?.let { st to it } }
         if (on.size < 2) return false
@@ -1562,13 +1568,17 @@ object AnotherDungeon {
         var best: Triple<Pair<Statue, Point>, Pair<Statue, Point>, Double>? = null
         for (a in on) for (b in on) {
             if (a.first.name == b.first.name) continue
-            val c = AreaNav.pathCost(live, party, a.second) + AreaNav.pathCost(live, b.second, target)
+            val toA = AreaNav.pathCost(live, party, a.second)
+            val c = toA + AreaNav.pathCost(live, b.second, target)
+            // a forced hop (the walk to the target failed twice) needs a statue the party can reach
+            if (force && toA >= 9.0) continue
             if (best == null || c < best.third) best = Triple(a, b, c)
         }
         val h = best ?: return false
-        if (h.third + HOP_SAVES >= direct) return false
+        if (!force && h.third + HOP_SAVES >= direct) return false
         val ctx = r.ctx
         r.hops++
+        if (force) MacroLog.i("statue hop: the walk to ${fmt(target)} failed twice, so a statue is tried")
         MacroLog.i("statue hop: the walk to ${fmt(target)} costs ${"%.2f".format(direct)}, by the ${h.first.first.name} statue and the ${h.second.first.name} entry ${"%.2f".format(h.third)}")
         r.discovered += "map ${r.map + 1}: statue hop ${h.first.first.name} to ${h.second.first.name} (walk ${"%.2f".format(direct)} against ${"%.2f".format(h.third)})"
         task(r, "Map ${r.map + 1}: walking to the ${h.first.first.name} statue to travel to the ${h.second.first.name} one")
