@@ -282,6 +282,11 @@ object AnotherDungeon {
         var missionDone = false
         /** The voice guide said "Mission accomplished" on this map. */
         var missionAccomplished = false
+        /** The mission book's count (done / needed) as last read; null while unread. */
+        var missionN: Int? = null
+        var missionNeeded: Int? = null
+        /** The item bar's x where the mission book was found (tried first next time). */
+        var bookX: Double? = null
         /** Sparkles read off the area map on a map whose sparkles move ([MapSpec.sparkleIcons]), in walking order; null: not read yet. */
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
@@ -528,10 +533,19 @@ object AnotherDungeon {
                 ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
                     for (pass in 0 until 2) {
-                        discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests")
+                        // the second pass matches the icons more loosely
+                        discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests", loose = pass > 0)
                         if (r.missionAccomplished) break
                         MacroLog.i("mission not accomplished after the search (pass ${pass + 1} of 2)")
-                        if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search, searching again"
+                        if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search (${missionProgress(r)}), searching again with a looser icon match"
+                    }
+                    if (!r.missionAccomplished) {
+                        // the book is the truth: read it once more before giving up (the exit stays locked until the total is reached)
+                        missionCheck(r)
+                        if (!r.missionAccomplished && r.missionNeeded != null) {
+                            r.discovered += "mission not done: ${missionProgress(r)}"
+                            ctx.stop("${r.spec.name}: mission not done, ${missionProgress(r)}: the exit stays locked. The search found no more spots; finish it by hand (the key is spent)")
+                        }
                     }
                 }
                 r.live = mutableListOf() }
@@ -1357,10 +1371,12 @@ object AnotherDungeon {
      * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
      * can be worked out from the numbers.
      */
-    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false) {
+    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false, loose: Boolean = false) {
         val ctx = r.ctx
         val icon = if (holo) HOLOGRAM_ICON else if (chests) BAG_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
-        val min = if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75
+        val min = (if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75) - (if (loose) 0.08 else 0.0)
+        // tries per spot: a spot whose pickup did not show in the mission book stays listed for one more try
+        val tries = HashMap<String, Int>()
         val above = if ((ms.sparkleIcon != null && !chests) || holo) 0.0 else BAG_ABOVE
         val picked = ArrayList<Point>()
         var before: Point? = null
@@ -1437,10 +1453,14 @@ object AnotherDungeon {
                 val endDir = live.segs.filter { abs(it.y - target.y) < AreaNav.ROW_TOL && target.x >= it.x1 - 0.03 && target.x <= it.x2 + 0.03 }
                     .minByOrNull { minOf(abs(target.x - it.x1), abs(it.x2 - target.x)) }
                     ?.let { if (abs(target.x - it.x1) <= abs(it.x2 - target.x)) -1.0 else 1.0 } ?: 0.0
-                if (holo) tryHologram(r) else if (chests) { repeat(3) { openBubble(r, small = true) } } else pickSparkle(r, ms, target, endDir)
-                picked += target
+                var got = true
+                if (holo) tryHologram(r) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
                 before = null
-                if (ms.missionSparkles) { missionCheck(r); if (r.live != null) return }
+                // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
+                val rose = if (ms.missionSparkles) missionCheck(r) else false
+                if (got || rose || (tries.merge("${"%.2f".format(target.x)},${"%.2f".format(target.y)}", 1, Int::plus) ?: 0) >= 2) picked += target
+                else MacroLog.i("discovery: the spot ${fmt(target)} gave nothing (book ${missionProgress(r)}): it stays listed for one more try")
+                if (ms.missionSparkles && r.live != null) return
             } else fight(r)
         }
     }
@@ -1515,59 +1535,113 @@ object AnotherDungeon {
         if (ms.missionSparkles) missionCheck(r)
     }
 
+    /** "n/m" of the mission book as last read, or "not read". */
+    private fun missionProgress(r: Run): String = if (r.missionN != null && r.missionNeeded != null) "mission ${r.missionN}/${r.missionNeeded}" else "mission count not read"
+
     /**
-     * After a medal spot: the voice guide's "Mission accomplished" shows for a few seconds. Seen: the
-     * rest of the spots are left out (the exit is unlocked), the run goes to the exit.
+     * Reads the screen's text until two reads in a row are the same (a box types its words out, so a
+     * first read is cut), up to [maxMs]. Decide on the text this returns, never on the first read.
      */
-    private fun missionCheck(r: Run) {
-        val ctx = r.ctx
-        val until = System.currentTimeMillis() + 4000
-        while (System.currentTimeMillis() < until) {
-            val all = ctx.readText().joinToString(" ") { Ocr.norm(it.text) }
-            if ("accomplished" in all || "has been unlocked" in all) {
-                MacroLog.i("mission accomplished: the rest of the medal spots are left out")
-                r.missionAccomplished = true
-                r.live = mutableListOf()
-                // tap the voice guide's box away
-                ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
-                return
-            }
-            ctx.wait(0.4)
+    private fun stableText(ctx: Context, maxMs: Long = 4500, gapS: Double = 0.5): String {
+        val end = System.currentTimeMillis() + maxMs
+        var prev = ""
+        while (true) {
+            val t = ctx.readText().joinToString(" ") { it.text }
+            val n = Ocr.norm(t)
+            if (n.isNotBlank() && n == prev) return t
+            prev = n
+            if (System.currentTimeMillis() >= end) return t
+            ctx.wait(gapS)
         }
     }
 
+    /** The mission book's text: its kind line, and the count (done of needed, null when no "Total n/m" showed). */
+    private class Book(val text: String, val kind: String, val done: Int?, val needed: Int?)
+
     /**
-     * The mission book, the rightmost item of the bar at the top: its text says the mission. Only
-     * the medal search is built; any other mission stops the run and names it.
+     * The item bar's items from the right, tapped in turn until the box shows "[Mission]" and "Total n/m"
+     * (the book is the rightmost item, but a bar of another length moves it). The box is read until its text
+     * stops typing, then closed. Null when no item showed a mission book.
+     */
+    private fun readBook(r: Run): Book? {
+        val ctx = r.ctx
+        val xs = (0 until 8).map { 0.684 - 0.052 * it }
+        val order = (listOfNotNull(r.bookX) + xs).distinct()
+        var partial: Book? = null
+        for (x in order) {
+            ctx.tap(Point(x, 0.082)); ctx.wait(1.0)
+            val text = stableText(ctx)
+            val n = Ocr.norm(text)
+            if ("mission" !in n) { ctx.tap(Point(0.5, 0.61)); ctx.wait(0.6); continue }
+            val m = Regex("""total\D{0,3}(\d+)\s*/\s*(\d+)""", RegexOption.IGNORE_CASE).find(text)
+            // the kind is read between "[Mission]" and "Total": the rest of the box may name rewards
+            val from = n.indexOf("mission")
+            val to = n.indexOf("total", from).let { if (it < 0) n.length else it }
+            val book = Book(text, n.substring(from, to), m?.groupValues?.get(1)?.toIntOrNull(), m?.groupValues?.get(2)?.toIntOrNull())
+            ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
+            if (m != null) {
+                r.bookX = x
+                MacroLog.i("mission book: ${text.take(160)}")
+                return book
+            }
+            partial = book
+        }
+        partial?.let { MacroLog.i("mission book (no total read): ${it.text.take(160)}") }
+        return partial
+    }
+
+    /**
+     * After a medal, chest or hologram: the mission book is read again (it is the truth; the voice guide's
+     * "Mission accomplished" banner shows only a few seconds and can be missed). True when its count rose.
+     * Total reached: the rest of the spots are left out, the run goes to the exit.
+     */
+    private fun missionCheck(r: Run): Boolean {
+        val ctx = r.ctx
+        val before = r.missionN ?: 0
+        // the banner, if it is still up, hides the item bar: a short look, then it is tapped away
+        var banner = false
+        val until = System.currentTimeMillis() + 1500
+        while (System.currentTimeMillis() < until) {
+            val all = ctx.readText().joinToString(" ") { Ocr.norm(it.text) }
+            if ("accomplished" in all || "has been unlocked" in all) { banner = true; break }
+            ctx.wait(0.4)
+        }
+        if (banner) { ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0) }
+        val book = readBook(r)
+        if (book?.done != null && book.needed != null) { r.missionN = book.done; r.missionNeeded = book.needed }
+        val reached = (book?.done != null && book.needed != null && book.needed > 0 && book.done >= book.needed) || (banner && book?.needed == null)
+        if (reached) {
+            MacroLog.i("mission accomplished (${missionProgress(r)}): the rest of the spots are left out")
+            r.missionAccomplished = true
+            r.live = mutableListOf()
+        }
+        return (r.missionN ?: 0) > before
+    }
+
+    /**
+     * The mission book: its kind and count. Only the medal search, the hologram search and opening chests
+     * are built; any other mission (Horrors, Mimics, a new one) stops the run at the start and names it.
      */
     private fun missionRead(r: Run) {
         val ctx = r.ctx
-        val bookAt = Point(0.684, 0.082)
-        var text = ""
-        for (attempt in 0 until 3) {
-            ctx.tap(bookAt); ctx.wait(1.2)
-            text = ctx.readText().joinToString(" ") { it.text }
-            if ("mission" in Ocr.norm(text)) break
-            ctx.wait(1.0)
+        val book = readBook(r)
+        if (book == null) {
+            ctx.stop("${r.spec.name}: the mission book was not found on the item bar (no box with \"[Mission]\" showed): do the mission by hand (the key is spent)")
+            return
         }
-        MacroLog.i("mission book: ${text.take(160)}")
-        Regex("""total:?\s*(\d+)\s*/\s*(\d+)""", RegexOption.IGNORE_CASE).find(text)?.let { m ->
-            if (m.groupValues[2].toInt() > 0 && m.groupValues[1].toInt() >= m.groupValues[2].toInt()) {
-                r.missionDone = true
-                MacroLog.i("mission book shows the total reached: no search on this map")
-            }
+        if (book.done != null && book.needed != null) { r.missionN = book.done; r.missionNeeded = book.needed }
+        if (book.done != null && book.needed != null && book.needed > 0 && book.done >= book.needed) {
+            r.missionDone = true
+            MacroLog.i("mission book shows the total reached: no search on this map")
         }
-        ctx.tap(Point(0.5, 0.61)); ctx.wait(0.8)
-        if (Ocr.norm(text).contains("hologram")) {
-            MacroLog.i("mission is the hologram search: the lone \"!\" icons are visited one by one")
-            r.mission = "hologram"
-        } else if (Ocr.norm(text).contains("medal")) {
-            r.mission = "medal"
-        } else if (Ocr.norm(text).contains("chest")) {
-            MacroLog.i("mission is opening chests: the sack icons of the area map are visited one by one")
-            r.mission = "chests"
-        } else {
-            ctx.stop("${r.spec.name}: the mission is not the medal search, the hologram search or opening chests ('${text.take(120)}'): only those are built so far. " +
+        val k = book.kind
+        when {
+            "hologram" in k -> { MacroLog.i("mission is the hologram search: the lone \"!\" icons are visited one by one"); r.mission = "hologram" }
+            "chest" in k -> { MacroLog.i("mission is opening chests: the sack icons of the area map are visited one by one"); r.mission = "chests" }
+            "horror" in k || "mimic" in k -> ctx.stop("${r.spec.name}: the mission is the ${if ("horror" in k) "Horror" else "Mimic"} hunt ('${book.text.take(120)}'): its map icons are not captured yet, so it is not built. " +
+                "Do it by hand (the exit unlocks when it is done); the key is spent")
+            "medal" in k -> r.mission = "medal"
+            else -> ctx.stop("${r.spec.name}: the mission is not the medal search, the hologram search or opening chests ('${book.text.take(120)}'): only those are built so far. " +
                 "Do it by hand (the exit unlocks when it is done); the key is spent")
         }
     }
@@ -1613,7 +1687,7 @@ object AnotherDungeon {
     }
 
     /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
-    private fun pickSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double = 0.0) {
+    private fun pickSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double = 0.0): Boolean {
         val ctx = r.ctx
         // up to three taps: a tap that got no banner is tried again; from the 2nd try a sparkle right
         // by the party is first stepped away from, so the tap lands on it and not on the party
@@ -1688,13 +1762,13 @@ object AnotherDungeon {
                     noteItems(r, read)
                     ctx.count("sparkles")
                     ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5)
-                    if (!waitForField(ctx, 6)) { fight(r); return }
+                    if (!waitForField(ctx, 6)) { fight(r); return true }
                     // the tap walked the party onto the sparkle: it stands at the sparkle's spot, so no area-map
                     // look before the next leg
                     ms.layout?.let { l -> Route.segOf(l, at)?.let { seg ->
                         r.pos = Point(at.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0
                     } }
-                    return
+                    return true
                 }
                 ctx.wait(0.2)
             }
@@ -1709,9 +1783,10 @@ object AnotherDungeon {
             }
             waitForField(ctx, 4)
         }
-        if (taps > 0) { r.emptySparkles = 0; return }
+        if (taps > 0) { r.emptySparkles = 0; return false }
         r.emptySparkles++
         MacroLog.i("no sparkle by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
+        return false
     }
 
     /**
@@ -2934,47 +3009,61 @@ object AnotherDungeon {
                 // "leave": at the exit door, press the "!" bubbles in turn: the mission swap machine's box is cancelled,
                 // the door's question gets Yes. Nudges the party a little between presses so the other bubble is the nearest
                 "LEAVE" -> {
-                    var dir = -1.0
                     var left = false
-                    val doorX = listOf(0.52, 0.62, 0.59, 0.65)
+                    // the book first: a mission not done keeps the door locked, so the run stops with the count instead of trying the door
+                    val book = readBook(r)
+                    if (book?.done != null && book.needed != null) {
+                        r.missionN = book.done; r.missionNeeded = book.needed
+                        if (book.needed > 0 && book.done < book.needed) {
+                            r.discovered += "mission not done at the exit: ${missionProgress(r)}"
+                            ctx.stop("${r.spec.name}: mission not done at the exit, ${missionProgress(r)}: the door stays locked. Finish the mission by hand (the key is spent)")
+                        }
+                    }
+                    var dir = -1.0
+                    var pedestalTalks = 0
+                    var locked = 0
                     // the west end first: the Sams stand east of the door
                     ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
-                    leave@ for (i in 0 until 24) {
+                    leave@ for (i in 0 until 16) {
                         fight(r)
                         ctx.wait(0.5)
                         ctx.refresh()
-                        // the door's "!" is the one right of the pedestal's: tap its own spot first, never the pedestal
+                        // the nearest "!" is pressed and told by its words (read until they stop typing), never by where it sits
                         // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-                        if (i % 2 == 0) {
-                            // the spot moves a little with where the party stands: three x positions in turn
-                            ctx.tap(Point(doorX[(i / 2) % doorX.size], 0.28)); ctx.wait(1.0)
-                            val dn = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
-                            if ("return to the spacetime rift" in dn || "leave the dungeon" in dn) {
-                                MacroLog.i("leave: the door answered")
-                                if ("leave the dungeon" !in dn) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                                if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
-                            } else if ("swap missions" in dn || "what'll it be" in dn || "swap out the" in dn) {
-                                talkThrough(r, 8)
-                            } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.5) }
-                        }
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir; continue }
                         ctx.tap(b)
                         ctx.wait(1.0)
-                        val text = ctx.readText().joinToString(" ") { it.text }
+                        val text = stableText(ctx)
                         val norm = Ocr.norm(text)
                         MacroLog.i("leave: \"!\" says: ${text.take(140)}")
-                        if ("return to the spacetime rift" in norm || "leave the dungeon" in norm || "which movie world" in norm) {
-                            if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                            if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
-                        } else {
-                            // any other "!" is the swap pedestal's (its text is read while it types, so the words may be cut):
-                            // the pedestal stands west of the door (docs/knowledge-base/learned/dungeons/toto-theater-world.md).
-                            // Talk through its whole box (it ends with "just take this exit"), wait for the field (a drag
-                            // while a text box is open does nothing), then walk east so the door's "!" is the nearest
-                            talkThrough(r, 40)
-                            for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
-                            ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); ctx.wait(0.5); dir = 1.0; continue
+                        when {
+                            "return to the spacetime rift" in norm || "leave the dungeon" in norm || "which movie world" in norm -> {
+                                if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                                if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
+                            }
+                            // the locked door's own words: the mission is not done (the book is read again for the count)
+                            "clear the mission" in norm || "unlock it" in norm || "path leading to the exit" in norm -> {
+                                ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
+                                if (++locked >= 2) {
+                                    val b2 = readBook(r)
+                                    if (b2?.done != null && b2.needed != null) { r.missionN = b2.done; r.missionNeeded = b2.needed }
+                                    r.discovered += "the exit door is locked: ${missionProgress(r)}"
+                                    ctx.stop("${r.spec.name}: the exit door is locked (\"Clear the mission to unlock it\"), ${missionProgress(r)}. Finish the mission by hand (the key is spent)")
+                                }
+                            }
+                            else -> {
+                                // not the door: the swap pedestal (its box is cancelled by talkThrough, nothing is spent). Talk through
+                                // it, wait for the field (a drag while a text box is open does nothing), then a short step to the other side
+                                if (++pedestalTalks > 3) {
+                                    r.discovered += "the exit door was not found: only the pedestal answered"
+                                    ctx.stop("${r.spec.name}: the exit door was not found after ${pedestalTalks - 1} tries (only the mission swap pedestal answered): leave by hand (the run is otherwise done)")
+                                }
+                                talkThrough(r, 40)
+                                for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
+                                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 600); ctx.wait(0.5); dir = -dir
+                                continue@leave
+                            }
                         }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
                     }

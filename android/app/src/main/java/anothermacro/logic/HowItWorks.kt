@@ -172,7 +172,7 @@ object HowItWorks {
             "TEXT" -> "Tap the text \"${p.drop(1).joinToString(" ")}\" on the screen"
             "OK" -> "Tap away a toast or a message box"
             "WAIT" -> "Wait ${p.getOrNull(1) ?: "1"} s"
-            "MISSION" -> "Read the mission book; a mission other than the medal search stops the run"
+            "MISSION" -> "Read the mission book (kind and Total n/m); a mission other than the medal search, the hologram search or opening chests stops the run"
             "YES" -> "Answer the question with Yes"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
