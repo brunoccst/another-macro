@@ -272,3 +272,9 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - Lab, second visit (131 to 158 s): flick down (the stair at the statue), then west in holds of 0.74, 0.42, 0.35, 0.40 and 0.8 s; each hold ended with a "!" tapped: four Souvenir Sams (Murmur Script x3 twice, Gold Lump x3, Toto Medal x2; one banner tap each), then the exit door's "!" and Yes. The pedestal's "!" was never pressed.
 - Mission done, Toto Medal x5, back at the Rift: 158 to 193 s.
 - The macro's 12-06 run took 35 min: about 190 area-map looks and 11 icons visited, the corner always north-west, the Lab street walked three times. The macro now takes the recorded legs (another-macro #291) and uses the live search only as a reported fallback, limited to 240 s a pass.
+
+## Warp statues and the item bar (seen 2026-12-06, macro run on the phone)
+
+- The Secret Factory's area map shows the four warp statues as gear icons at the street ends: north-west (x 0.341, y 0.272), north-east (0.569, 0.272), south-west (0.415, 0.724), south-east (0.659, 0.724). The statue's list names them Northwest, Northeast, Southwest, Southeast, and "Current Location" for the one the party stands at. The recorded south-east walk (left 1.0, down, left 1.8, down, left 1.9 s) fits these numbers: it ends on the lowest street at x about 0.56, where the bottom lone icon stands.
+- The item bar on top (8 items, the mission book rightmost at x about 0.684) shows after the area map closes and hides again a few seconds later; a tap on it while hidden opens nothing.
+- A medal run seen live: Central Theater took 37 s, the Lab arrival 17 s, the corner walk to the statue 7 s; then the live search took over 20 minutes for 1 of 3 medal areas (the user's hand-played hologram run needed 53 s in the Factory). Medal missions have no recorded walk yet.
