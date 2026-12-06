@@ -250,3 +250,8 @@ Lone "!" icons tried in the Factory so far: one answered with the weeds question
 - Shop on the start map: the shop's "!" was not found on 12-06 (no log of the screen), so no Pass was bought and the Sams gave nothing. The shop step now steps right and left in turns (up to 8 tries) and logs what each "!" or empty try showed.
 - The Factory exit's fixed walk gave up near the stairs at x 0.559, y 0.402 (the live map then did it in 1 min 29 s). Cause not known yet; the log lines of that walk are needed.
 - The macro did not open the game: it stalled 2 minutes on an unknown screen with the game off. Dungeon macros now open the game first when it is not in front.
+
+## Stairs at x 0.561 on the Factory exit walk (seen 2026-12-06)
+
+- The exit walk from (0.610, 0.467) climbs at x 0.610, then walks west along the street at y 0.403 to the stairs at x 0.561. Each walk of 0.049 moved the party only about 0.026 (look at 0.584, then 0.557), so the walk needed three looks before the party stood on the stairs; the fourth look flicked up and the look budget of 4 ended right after it, reported as "gave up". The next plan, from (0.561, 0.340), worked: the climb itself was fine.
+- The look budget of the discovery walks is now 8, and the give-up line says the last move may have been a climb. Why the walk covers only about half the planned distance at that spot is not known.
