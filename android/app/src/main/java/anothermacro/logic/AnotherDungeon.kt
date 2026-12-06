@@ -2967,15 +2967,15 @@ object AnotherDungeon {
                         if ("return to the spacetime rift" in norm || "leave the dungeon" in norm || "which movie world" in norm) {
                             if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                             if (tapText(r, "Yes", exact = true, tries = 3) != null) { left = true; MacroLog.i("leave: the dungeon is left"); break@leave }
-                        } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
-                            // the pedestal stands west of the door (docs/knowledge-base/learned/dungeons/toto-theater-world.md):
-                            // after its box is cancelled, a short walk east puts the party under the door
-                            talkThrough(r, 8)
-                            // a drag while a text box is still open does nothing: wait for the field, then walk east
-                            // (its long talk ends with "just take this exit")
+                        } else {
+                            // any other "!" is the swap pedestal's (its text is read while it types, so the words may be cut):
+                            // the pedestal stands west of the door (docs/knowledge-base/learned/dungeons/toto-theater-world.md).
+                            // Talk through its whole box (it ends with "just take this exit"), wait for the field (a drag
+                            // while a text box is open does nothing), then walk east so the door's "!" is the nearest
+                            talkThrough(r, 40)
                             for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
                             ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); ctx.wait(0.5); dir = 1.0; continue
-                        } else { ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8); dir = 1.0; ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); continue }
+                        }
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
                     }
                     if (!left) MacroLog.i("leave: no exit door answered")
