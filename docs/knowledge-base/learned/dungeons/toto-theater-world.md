@@ -328,3 +328,6 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 ## One look for every icon kind, chests in the same route, nearest statue out (2026-12-07)
 - With the option `all_chests`, a look at the area map reads the mission's icons and the chest icons (sack with "!") from the same picture. The chests join the mission's spots and the route takes whatever is cheapest next; once the mission is done only the chests are left. Mimic icons (triangle) are never read. The hologram mission's recorded walk (no area-map look) does not collect chests: its way back to the statue is kept for the exit.
 - The Factory exit now goes to the warp statue with the shortest walk from where the party stands (all four statues list the Lab; not yet seen on the phone from the north-east and south-west statues), and the run outcome says when it was not the north-west one.
+
+## The stair at x 0.398 on the Factory's middle street (2026-12-07, phone)
+- From (0.418, 0.531) the party did not move left, so the planned route to the icon at (0.365, 0.467) (left to the stair at x 0.398, up, left) looped through 19 area-map looks in one minute until stopped. The macro now leaves a spot after two failed walks when no statue shortens it, and says so in the run outcome. Cause of the blocked way is not known yet (a pillar at the screen's left edge was in view).

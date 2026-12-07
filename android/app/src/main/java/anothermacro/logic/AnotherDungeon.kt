@@ -1611,7 +1611,16 @@ object AnotherDungeon {
                 }
                 // the walk to this spot gave up twice: a statue hop instead of the same walk again (reported)
                 val key = "${"%.2f".format(target.x)},${"%.2f".format(target.y)}"
-                if ((walkFails.merge(key, 1, Int::plus) ?: 0) >= 2 && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
+                val fails = walkFails.merge(key, 1, Int::plus) ?: 0
+                if (fails >= 2 && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
+                else if (fails >= 2) {
+                    // no statue shortens it and the party does not get there: the spot is left (the search goes on with the others), told in the outcome
+                    picked += target
+                    val line = "gave up the spot ${fmt(target)}: the walk from ${fmt(party)} did not move the party in $fails tries (a wall or a blockage the map does not show)"
+                    MacroLog.i("discovery: $line")
+                    r.discovered += line
+                    before = null
+                }
             }
         }
     }
