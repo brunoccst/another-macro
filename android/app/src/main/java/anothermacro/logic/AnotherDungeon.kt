@@ -3201,7 +3201,13 @@ object AnotherDungeon {
                 }
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
                 "TEXT" -> {
-                    val want = parts.drop(1).joinToString(" ")
+                    // "text $world": the macro's option `world` (default Secret Factory); only the Secret Factory is mapped
+                    val want = parts.drop(1).joinToString(" ").let { w ->
+                        if (w != "\$world") w else (ctx.params["world"]?.trim()?.ifBlank { null } ?: "Secret Factory").also { chosen ->
+                            if ("forest" in chosen.lowercase()) ctx.stop("${r.spec.name}: the world \"$chosen\" is not mapped yet, only the Secret Factory is: nothing was entered (set the option world to Secret Factory)")
+                            MacroLog.i("world: $chosen")
+                        }
+                    }
                     if (tapText(r, want, tries = 5) == null) {
                         r.searched += "map ${r.map + 1}: step '$step': text not on screen"
                         MacroLog.i("step text: '$want' not on screen: ${seen(ctx)}")

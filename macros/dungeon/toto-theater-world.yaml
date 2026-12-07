@@ -22,6 +22,7 @@ params:
   party: {default: 10, global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
   # the Souvenir Pass costs 10 Toto Medals (an allowed spend, AGENTS.md 5.3)
   buy_pass: {default: true, type: bool, help: "buy the Souvenir Pass in the start map's shop for 10 Toto Medals (off = the shop is not visited, the Sams give nothing)"}
+  world: {default: Secret Factory, choices: [Secret Factory, Magical Forest], help: "the movie world to enter from the Central Theater; only the Secret Factory is mapped (the Magical Forest stops the run before entering)"}
   # what to collect on the way
   sparkles: {default: true, type: bool, help: "pick up the Toto Medal spots of the Secret Factory (blue sparkles); off = no medals, and the mission is not done"}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
@@ -65,7 +66,7 @@ dungeon:
     # the start map as recorded by hand (2026-12-06): right 2.0 s to the shop's "!" (right of the portal), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
     - names: [Central Theater, "Toto Dreamland - Central Theater"]
       enemies: false
-      steps: [wait 2, r 2000, shop Souvenir Pass, l 900, ask which movie world, text Secret Factory, wait 1, yes]
+      steps: [wait 2, r 2000, shop Souvenir Pass, l 900, ask which movie world, text $world, wait 1, yes]
     # the safe zone: the party arrives at the exit door on the middle street. The mission book is read (medal
     # search only)
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
