@@ -284,6 +284,8 @@ object AnotherDungeon {
         val searched = mutableListOf<String>()
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
         val discovered = mutableListOf<String>()
+        /** The planned legs already counted in this run (a leg counts once per run). */
+        val legsCounted = mutableSetOf<String>()
         /** Street ends found by discovery: (y, x, direction) where the party stalled with nothing blocking; cut out of every live map. */
         val walls = mutableListOf<Triple<Double, Double, Double>>()
         /** Stairs (x, y of the street they leave from) the party could not reach although the street was cut at its wall: left out of every live map. */
@@ -1301,6 +1303,32 @@ object AnotherDungeon {
     private fun discovers(ctx: Context, ms: MapSpec): Boolean = ms.sparkleIcons && ms.portal == null &&
         ctx.params["discover_sparkles"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
 
+    /**
+     * Counts a planned leg across runs (the macro's store): the same leg (map, kind, start, spot and moves) in [LEG_RUNS] runs in a
+     * row is reported as "ready to fix: ..." in the log and the run outcome, so it can be added to the dungeon data by hand.
+     * A different leg from the same start resets the count. Nothing is promoted automatically.
+     */
+    private fun countLeg(r: Run, kind: String, party: Point, target: Point, moves: List<Pair<Boolean?, Double>>?) {
+        val map = r.spec.maps.getOrNull(r.map)?.names?.firstOrNull() ?: "map ${r.map + 1}"
+        fun q(p: Point) = "%.2f,%.2f".format(java.util.Locale.ROOT, p.x, p.y)
+        val key = "leg.$map.$kind.${q(party)}"
+        if (!r.legsCounted.add(key)) return
+        val sig = "${q(target)} ${fmtMoves(moves)}"
+        val streak = runCatching {
+            val old = r.ctx.store.get(key)?.split("|", limit = 2)
+            val n = if (old != null && old.size == 2 && old[1] == sig) (old[0].toIntOrNull() ?: 0) + 1 else 1
+            r.ctx.store.put(key, "$n|$sig")
+            n
+        }.getOrDefault(1)
+        if (streak >= LEG_RUNS) {
+            val line = "ready to fix: $map, $kind leg from ${fmt(party)} to ${fmt(target)} came back the same in $streak runs in a row: ${fmtMoves(moves)}"
+            MacroLog.i("discovery: $line")
+            r.discovered += line
+        }
+    }
+
+    private const val LEG_RUNS = 3
+
     private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
 
     private fun fmtMoves(m: List<Pair<Boolean?, Double>>?): String =
@@ -1532,6 +1560,7 @@ object AnotherDungeon {
             val moves = AreaNav.moves(live, party, target)
             val line = "planned leg (${if (holo) "hologram icon" else if (chests) "chest" else "medal"}, repeatable: a candidate for a fixed leg when it comes back the same) party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
+            countLeg(r, if (holo) "hologram" else if (chests) "chest" else "medal", party, target, moves)
             if (same(before, party)) {
                 if (stalled(r, party, moves, "spot ${fmt(target)}")) { before = null; return@repeat }
                 if (++stalls >= 2) { r.discovered += "gave up: the party does not move at ${fmt(party)}"; return }
