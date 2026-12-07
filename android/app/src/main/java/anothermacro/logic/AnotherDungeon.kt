@@ -2820,10 +2820,10 @@ object AnotherDungeon {
 
     /** Walk to the map's exit and take its ground arrow (tap it); flick as a fallback. */
     /** The statue of this map (the dungeon data's `statues:`) with the shortest walk from where the party stands; null when unknown. */
-    private fun nearestStatue(r: Run, ms: MapSpec): Point? {
+    private fun nearestStatue(r: Run, ms: MapSpec, seen: Point? = null): Point? {
         if (ms.exitSteps == null || ms.statues.size < 2) return null
         val l = ms.layout ?: return null
-        val from = r.pos ?: return null
+        val from = r.pos ?: seen ?: return null
         return ms.statues.map { it.at }.filter { AreaNav.pathCost(l, from, it) < 9.0 }.minByOrNull { AreaNav.pathCost(l, from, it) }
     }
 
@@ -2845,7 +2845,9 @@ object AnotherDungeon {
             else -> "$where: walking to the exit (ground arrow)"
         })
         // an exit that is a warp statue: the statue nearest the party (every statue's menu lists the same places), told in the log
-        val near = nearestStatue(r, ms)
+        // the live-map search leaves the party's spot unknown: one look tells it, so the nearest statue can be picked
+        val seen = if (r.pos == null && ms.exitSteps != null && ms.statues.size >= 2) AreaNav.look(ctx) { emptyList() }.party else null
+        val near = nearestStatue(r, ms, seen)
         val exit = near ?: ms.exit!!
         if (near != null && (abs(near.x - ms.exit!!.x) > 0.01 || abs(near.y - ms.exit.y) > 0.01)) {
             MacroLog.i("exit: the warp statue nearest the party is at (${"%.3f".format(near.x)}, ${"%.3f".format(near.y)}), not the corner one")
