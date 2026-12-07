@@ -306,3 +306,11 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 ## Hologram walk stopped short (phone run 2026-12-07)
 
 - The recorded walk from the Southeast statue ended with the party at about (0.570, 0.854), just right of the bottom lone icon at (0.561, 0.855), and no "!" showed; the live search then stood at (0.570, 0.854) again with the same result. The machine's "!" shows only when the party stands within a short step of it. After a walk the macro now takes up to six short steps (two left, then four right) with a look after each before it calls the icon out of reach.
+
+## Lone icons seen in the phone run 2026-12-07 (hologram mission)
+
+- With the exact last walk (within 0.005) the party stood at x 0.502 for the icon at 0.504 and the "!" showed at once.
+- (0.504, 0.596): a tree (Sabre question). (0.504, 0.467): a tree, not seen before. (0.341, 0.532): the "!" was pressed and nothing was read, answer unknown (mission stayed 0/1). The bottom icon (0.561, 0.855) never showed a "!" when the party stood at 0.570; it was tried only before the exact walk existed.
+- A walk that stopped in front of a chest's "!" pressed it and picked the chest up (Medium Class Scroll x4); the weed rule's press also collects chests that stand in the way.
+- A walk to (0.365, 0.467) from (0.418, 0.530) did not move the party at the street's stair x 0.398 for several looks (cause not found).
+- The 4-minute limit of one hologram pass ended the search after 4 icons; the walks between icons cost 30 to 60 s each.
