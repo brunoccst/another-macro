@@ -297,6 +297,36 @@ def g_restart(n):
     return m
 
 
+def cam_body(n):
+    m = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(m)
+    d.rounded_rectangle([0.25 * n, 0.38 * n, 0.62 * n, 0.66 * n], radius=n * 0.04, fill=255)   # body
+    d.polygon([(0.645 * n, 0.52 * n), (0.77 * n, 0.42 * n), (0.77 * n, 0.62 * n)], fill=255)  # lens hood
+    for cx, r in ((0.33, 0.075), (0.50, 0.085)):                                               # reels
+        d.ellipse([(cx - r) * n, (0.29 - r) * n, (cx + r) * n, (0.29 + r) * n], fill=255)
+    return m
+
+
+def centred(m):
+    """Centre the shape's bounding box, then nudge it right and up so it also looks centred."""
+    n = m.size[0]
+    x0, y0, x1, y1 = m.getbbox()
+    return ImageChops.offset(m, round(n / 2 - (x0 + x1) / 2 + n * 0.03), round(n / 2 - (y0 + y1) / 2 - n * 0.03))
+
+
+def g_record(n):
+    return centred(cam_body(n))
+
+
+def g_record_stop(n):
+    m = cam_body(n)
+    d = ImageDraw.Draw(m)
+    # a small square cut into the body
+    d.rounded_rectangle([0.355 * n, 0.445 * n, 0.515 * n, 0.595 * n], radius=n * 0.015, fill=0)
+    d.rounded_rectangle([0.39 * n, 0.48 * n, 0.48 * n, 0.56 * n], radius=n * 0.01, fill=255)
+    return centred(m)
+
+
 def g_am(n):
     f = font("Regular", int(n * 0.46))
     return text_mask((n, n), "AM", f, (n / 2, n * 0.50), tracking=-n * 0.015, weight=0.010)
@@ -349,7 +379,8 @@ def legacy_launcher(px: int, style: str = "words") -> Image.Image:
 # ---------------------------------------------------------------- main
 
 DENSITIES = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-OVERLAY = {"bubble": g_am, "play": g_play, "pause": g_pause, "stop": g_stop, "home": g_home, "restart": g_restart}
+OVERLAY = {"bubble": g_am, "play": g_play, "pause": g_pause, "stop": g_stop, "home": g_home, "restart": g_restart,
+           "record": g_record, "record_stop": g_record_stop}
 
 
 def main():
