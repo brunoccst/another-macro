@@ -1496,6 +1496,8 @@ object AnotherDungeon {
             if (cur == null || party == null) {
                 MacroLog.i("discovery: the area map shows no ${if (cur == null) "streets" else "party marker"}")
                 if (fight(r)) return@repeat
+                // what the screen says instead of the map (a box, a question), so the cause shows in the log
+                MacroLog.i("discovery: the screen reads: ${ctx.readText().joinToString(" | ") { it.text }.take(160).ifBlank { "nothing" }}")
                 if (++blind >= 8) { r.discovered += "gave up: the map was not readable"; return }
                 // a box over the field (the voice guide's or a medal's) hides the map: tap it away and look again
                 ctx.tap(Point(0.5, 0.85)); ctx.wait(1.5)
@@ -1718,6 +1720,7 @@ object AnotherDungeon {
             if (live == null || party == null || target == null) {
                 MacroLog.i("discovery: the $what is not on the live map (streets ${live?.segs?.size}, party ${party?.let { fmt(it) }}, goal ${target?.let { fmt(it) }})")
                 if (fight(r)) return@repeat
+                if (live == null) MacroLog.i("discovery: the screen reads: ${ctx.readText().joinToString(" | ") { it.text }.take(160).ifBlank { "nothing" }}")
                 if (++stalls >= 4) { r.discovered += "gave up on the $what: the map was not readable"; return false }
                 return@repeat
             }
