@@ -23,6 +23,7 @@ params:
   # the Souvenir Pass costs 10 Toto Medals (an allowed spend, AGENTS.md 5.3)
   buy_pass: {default: true, type: bool, help: "buy the Souvenir Pass in the start map's shop for 10 Toto Medals (off = the shop is not visited, the Sams give nothing)"}
   world: {default: Secret Factory, choices: [Secret Factory, Magical Forest], help: "the movie world to enter from the Central Theater; only the Secret Factory is mapped (the Magical Forest stops the run before entering)"}
+  all_chests: {default: false, type: bool, help: "also open every chest (sack icon with \"!\", never a mimic) on the maps the mission takes the party to, after the mission is done; needs the Pro Toto Watch to show them on the area map"}
   # what to collect on the way
   sparkles: {default: true, type: bool, help: "pick up the Toto Medal spots of the Secret Factory (blue sparkles); off = no medals, and the mission is not done"}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
