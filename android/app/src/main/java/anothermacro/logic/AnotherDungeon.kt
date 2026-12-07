@@ -3214,6 +3214,12 @@ object AnotherDungeon {
                 // and told in the run outcome (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
                 "SHOP" -> {
                     val item = parts.drop(1).joinToString(" ").ifBlank { "Souvenir Pass" }
+                    // the macro's option `buy_pass` (default on): off = the shop is not visited
+                    if (ctx.params["buy_pass"]?.trim()?.lowercase() in setOf("0", "false", "no", "off", "n")) {
+                        MacroLog.i("shop: the option buy_pass is off: the $item is not bought")
+                        r.searched += "map ${r.map + 1}: $item not bought (option buy_pass is off)"
+                        continue
+                    }
                     // the portal's and the guide's "!" stand beside the shop's: one that asks something else is cancelled and the
                     // party steps a little (right first, then left) to make another bubble the nearest
                     var shopOpen = false
@@ -3255,6 +3261,8 @@ object AnotherDungeon {
                     val shown = ctx.readText()
                     val all = Ocr.norm(shown.joinToString(" ") { it.text })
                     MacroLog.i("shop: ${all.take(160)}")
+                    // the Toto Medals held (the "Held" after "Required materials"): logged; the game itself refuses an exchange with fewer than 10
+                    Regex("held:?\\s*(\\d+)").find(all.substringAfter("required materials", ""))?.groupValues?.get(1)?.let { MacroLog.i("shop: Toto Medals held: $it (the Pass costs 10)") }
                     // the item's own "Held" count stands above "Required materials"; the "Held" below it is the Toto Medals
                     val held = Regex("held:?\\s*(\\d+)").find(all.substringBefore("required materials"))?.groupValues?.get(1)?.toIntOrNull()
                     when {

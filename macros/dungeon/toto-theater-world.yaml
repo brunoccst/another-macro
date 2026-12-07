@@ -20,6 +20,8 @@ params:
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "when a White Key drops: phantom = run the Phantom Crystal Dimension, then back to the runs; stop = stop for you; keep_going = ignore it"}
   go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dungeon)"}
   party: {default: 10, global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
+  # the Souvenir Pass costs 10 Toto Medals (an allowed spend, AGENTS.md 5.3)
+  buy_pass: {default: true, type: bool, help: "buy the Souvenir Pass in the start map's shop for 10 Toto Medals (off = the shop is not visited, the Sams give nothing)"}
   # what to collect on the way
   sparkles: {default: true, type: bool, help: "pick up the Toto Medal spots of the Secret Factory (blue sparkles); off = no medals, and the mission is not done"}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
