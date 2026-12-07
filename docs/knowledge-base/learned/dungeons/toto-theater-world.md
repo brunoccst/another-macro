@@ -334,3 +334,7 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 ## The Factory's middle street stops at x 0.418, not 0.344 (2026-12-07, phone)
 - On the row at y 0.531 the party stops at x 0.418 when walking left, though the stored street runs to 0.344. The icons at (0.341, 0.532) and (0.365, 0.467) lie beyond that stop, so the walk that "trusted" the street's end counted the first one as reached and the hologram try found no "!" there. A final walk to an icon now ends with a look at the area map, so a wall the street data does not know is seen. Their real way in is not known yet (the stair at x 0.396-0.398 left of the stop).
+
+## Recording "toto-holo": all holograms by hand (2026-12-07, 144 s)
+- The user played from the Factory's top street through eight lone "!" icons and pressed each; the last one, the bottom icon at (0.561, 0.855), was the one that worked (the same one as on 2026-12-06). Reading the area map at 142 s shows the party on it. Another icon was the tree/blockage kind (the Sabre question appeared at 70 s) and a guard fight started at 44 s. The icons at (0.341, 0.532) (map view at 89 s) and the bottom one were both reached on foot.
+- The stored street layout and walk table do not reproduce the recorded holds (the simulation drifted by more than a street at the first stairs), so the walks are not turned into fixed legs yet; the macro lets an icon that worked before win only a near tie (the nearest icon still goes first).
