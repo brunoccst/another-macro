@@ -3071,7 +3071,7 @@ object AnotherDungeon {
         val rest = parts.drop(1).joinToString(" ")
         return when (parts[0].lowercase()) {
             "ask" -> "tapping the exit's \"!\" for its question"
-            "text" -> "choosing \"$rest\" in the menu"
+            "text" -> if (rest == "\$world") "choosing the chosen movie world in the menu" else "choosing \"$rest\" in the menu"
             "wait" -> "waiting ${rest}s"
             "ok" -> "closing a box with OK"
             "sams" -> "pressing the \"!\" bubbles along the street"
@@ -3296,8 +3296,10 @@ object AnotherDungeon {
                     val shown = ctx.readText()
                     val all = Ocr.norm(shown.joinToString(" ") { it.text })
                     MacroLog.i("shop: ${all.take(160)}")
-                    // the Toto Medals held (the "Held" after "Required materials"): logged; the game itself refuses an exchange with fewer than 10
-                    Regex("held:?\\s*(\\d+)").find(all.substringAfter("required materials", ""))?.groupValues?.get(1)?.let { MacroLog.i("shop: Toto Medals held: $it (the Pass costs 10)") }
+                    // the Toto Medals held (the "Held" after "Required materials", read right on the phone 2026-12-07): the Pass costs 10, so
+                    // fewer than that is not bought (the game would refuse too); a count that could not be read leaves the game's own check
+                    val medals = Regex("held:?\\s*(\\d+)").find(all.substringAfter("required materials", ""))?.groupValues?.get(1)?.toIntOrNull()
+                    medals?.let { MacroLog.i("shop: Toto Medals held: $it (the Pass costs 10)") }
                     // the item's own "Held" count stands above "Required materials"; the "Held" below it is the Toto Medals
                     val held = Regex("held:?\\s*(\\d+)").find(all.substringBefore("required materials"))?.groupValues?.get(1)?.toIntOrNull()
                     when {
@@ -3306,6 +3308,10 @@ object AnotherDungeon {
                             r.searched += "map ${r.map + 1}: $item not bought (the shop's price was not Toto Medals only)"
                         }
                         held != null && held > 0 -> MacroLog.i("shop: $item already held ($held)")
+                        medals != null && medals < 10 -> {
+                            MacroLog.i("shop: only $medals Toto Medals held, the $item costs 10: not bought")
+                            r.searched += "map ${r.map + 1}: $item not bought (only $medals Toto Medals held, it costs 10)"
+                        }
                         else -> if (tapText(ctx, "Exchange", exact = true, tries = 2) != null) {
                             ctx.wait(1.5)
                             val q = ctx.readText()
