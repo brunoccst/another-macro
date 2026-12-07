@@ -577,7 +577,7 @@ object AreaNav {
      * Walk to [goal] over a known [layout]: read the party marker, plan, do the first move,
      * look again. [onStep] runs after every move and says whether a battle interrupted it.
      */
-    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24, tolerance: Double = 0.012): Boolean {
+    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24, tolerance: Double = 0.012, verifyEnd: Boolean = false): Boolean {
         var stuck = 0
         var nudge = 0
         var climbedAt: Point? = null
@@ -639,8 +639,11 @@ object AreaNav {
                     val seg = segOf(layout, party)
                     val toEnd = seg != null && (abs(first.x - seg.x1) < 0.006 || abs(first.x - seg.x2) < 0.006)
                     if (!battle && toEnd && moves.getOrNull(idx + 1) !is Move.Climb) {
-                        known = Point(first.x, party.y)
-                        if (idx == moves.size - 1) return true
+                        // (a final walk that must really arrive, [verifyEnd], is checked on the map: a wall the layout does not know stops the party early)
+                        if (!(verifyEnd && idx == moves.size - 1)) {
+                            known = Point(first.x, party.y)
+                            if (idx == moves.size - 1) return true
+                        }
                     }
                 }
                 is Move.Climb -> {

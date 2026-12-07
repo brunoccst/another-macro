@@ -1577,7 +1577,7 @@ object AnotherDungeon {
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
             // the last walk to an icon is exact (0.005, not 0.012): a machine's "!" and a medal show only within a short step
-            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005)) {
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005, verifyEnd = true)) {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
