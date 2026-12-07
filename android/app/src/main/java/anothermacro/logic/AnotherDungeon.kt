@@ -1431,6 +1431,7 @@ object AnotherDungeon {
         // tries per spot: a spot whose pickup did not show in the mission book stays listed for one more try
         val tries = HashMap<String, Int>()
         val walkFails = HashMap<String, Int>()
+        var blockerTaps = 0
         val above = if ((ms.sparkleIcon != null && !chests) || holo) 0.0 else BAG_ABOVE
         val picked = r.visited.getOrPut(r.map) { ArrayList() }
         var before: Point? = null
@@ -1544,6 +1545,15 @@ object AnotherDungeon {
                 if (ms.missionSparkles && r.live != null) return
             } else {
                 fight(r)
+                // the walk stopped in front of a "!" (a weed or tree blockage asks to cut it with the Sabre: the profile's blocker
+                // rule answers Yes): press it and walk on, at most 4 times a map (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                if (blockerTaps < 4 && openBubble(r, small = true)) {
+                    blockerTaps++
+                    MacroLog.i("discovery: the walk to ${fmt(target)} stopped at a \"!\" and it was pressed (blockage $blockerTaps)")
+                    r.discovered += "pressed a \"!\" that blocked the walk at ${fmt(party)} (add the blockage to this map's data)"
+                    before = null
+                    return@repeat
+                }
                 // the walk to this spot gave up twice: a statue hop instead of the same walk again (reported)
                 val key = "${"%.2f".format(target.x)},${"%.2f".format(target.y)}"
                 if ((walkFails.merge(key, 1, Int::plus) ?: 0) >= 2 && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
