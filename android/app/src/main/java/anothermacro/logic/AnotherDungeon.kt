@@ -1530,7 +1530,7 @@ object AnotherDungeon {
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
                 ?: choices.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
-            val line = "party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
+            val line = "planned leg (${if (holo) "hologram icon" else if (chests) "chest" else "medal"}, repeatable: a candidate for a fixed leg when it comes back the same) party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
             if (same(before, party)) {
                 if (stalled(r, party, moves, "spot ${fmt(target)}")) { before = null; return@repeat }
