@@ -2606,6 +2606,18 @@ object AnotherDungeon {
             return true
         }
         if (fight(r)) return true // the boss (or a guard) behind it
+        // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
+        val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
+        if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null) {
+            val button = read.firstOrNull { Ocr.norm(it.text) == Ocr.norm(rule.button) }
+            if (button != null) {
+                ctx.tapExact(button.center)
+                MacroLog.i("\"!\": \"${rule.phrase}\" -> ${rule.button}")
+                ctx.wait(2.5)
+                waitForField(ctx, 6)
+                return true
+            }
+        }
         ctx.tap(Point(0.5, 0.75)); ctx.wait(1.2)
         waitForField(ctx, 6)
         return true
