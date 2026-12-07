@@ -324,3 +324,7 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 ## Legs that repeat become fixed-leg candidates (2026-12-07)
 - The user asked that a path the macro plans again and again becomes fixed. The macro keeps, in its store (app-private, per macro), the last planned leg for each map, kind (hologram, chest, medal) and start spot. A leg that comes back identical (same spot, same moves) in 3 runs in a row is reported as "ready to fix: ..." in the log and the run outcome. A different leg from the same start resets the count. Nothing is added to the data automatically: the user or a thread adds the leg by hand. Needs the app build that has the store (macro-forge #43).
+
+## One look for every icon kind, chests in the same route, nearest statue out (2026-12-07)
+- With the option `all_chests`, a look at the area map reads the mission's icons and the chest icons (sack with "!") from the same picture. The chests join the mission's spots and the route takes whatever is cheapest next; once the mission is done only the chests are left. Mimic icons (triangle) are never read. The hologram mission's recorded walk (no area-map look) does not collect chests: its way back to the statue is kept for the exit.
+- The Factory exit now goes to the warp statue with the shortest walk from where the party stands (all four statues list the Lab; not yet seen on the phone from the north-east and south-west statues), and the run outcome says when it was not the north-west one.

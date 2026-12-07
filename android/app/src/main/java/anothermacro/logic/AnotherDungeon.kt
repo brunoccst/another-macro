@@ -589,16 +589,11 @@ object AnotherDungeon {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
                     for (pass in 0 until 2) {
                         // the second pass matches the icons more loosely
-                        discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests", loose = pass > 0)
+                        discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests", loose = pass > 0,
+                            mix = r.mission != "chests" && ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y"))
                         if (r.missionAccomplished) break
                         MacroLog.i("mission not accomplished after the search (pass ${pass + 1} of 2)")
                         if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search (${missionProgress(r)}), searching again with a looser icon match"
-                    }
-                    // the option all_chests: every chest (sack icon, never a mimic's triangle) on this map too, after the mission
-                    if (r.missionAccomplished && r.mission != "chests" && ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")) {
-                        MacroLog.i("all_chests: the mission is done, the chests of this map follow")
-                        r.discovered += "map ${r.map + 1}: option all_chests: chests collected after the mission"
-                        discoverSparkles(r, ms, chests = true, extraChests = true)
                     }
                     if (!r.missionAccomplished) {
                         // the book is the truth: read it once more before giving up (the exit stays locked until the total is reached)
@@ -1466,7 +1461,7 @@ object AnotherDungeon {
      * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
      * can be worked out from the numbers.
      */
-    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false, loose: Boolean = false, extraChests: Boolean = false) {
+    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false, loose: Boolean = false, extraChests: Boolean = false, mix: Boolean = false) {
         val ctx = r.ctx
         val icon = if (holo) HOLOGRAM_ICON else if (chests) BAG_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
         val min = (if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75) - (if (loose) 0.08 else 0.0)
@@ -1490,7 +1485,12 @@ object AnotherDungeon {
                 return
             }
             var seen = emptyList<Point>()
-            val view = AreaNav.look(ctx, partyOverTargets = holo) { f -> (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it } }
+            var seenBags = emptyList<Point>()
+            // one look reads every icon kind: the mission's icons and, with the option all_chests, the chests (sack icons) too
+            val view = AreaNav.look(ctx, partyOverTargets = holo) { f ->
+                if (mix) seenBags = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
+                (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
+            }
             val party = view.party
             var cur = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             if (cur == null || party == null) {
@@ -1503,7 +1503,13 @@ object AnotherDungeon {
             }
             val base: AreaNav.Layout = cur
             var chosen = base
-            var spots = seen.mapNotNull { onLive(base, Point(it.x, it.y + above)) }.filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+            // the spots to visit on a layout: the mission's icons (none once the mission is done, with the option all_chests) and the chests
+            fun spotsOn(l: AreaNav.Layout): List<Point> {
+                val mission = if (mix && r.missionAccomplished) emptyList() else seen.mapNotNull { onLive(l, Point(it.x, it.y + above)) }
+                val bags = seenBags.mapNotNull { onLive(l, Point(it.x, it.y + BAG_ABOVE)) }
+                return (mission + bags).filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+            }
+            var spots = spotsOn(base)
             var ends = false
             if (spots.isEmpty() && loose && ms.missionSparkles && !holo && !chests && !r.missionAccomplished) {
                 // the mission is short and no icon is left: the street ends not visited yet are tried, the places a medal was
@@ -1522,8 +1528,7 @@ object AnotherDungeon {
             if (reachable.isEmpty()) {
                 // stairs under icons can be missed: read the map again with a looser rule and say so
                 val loose = view.streets(relaxed = true)?.let { l -> cutKnown(r, withParty(l, party)) }
-                val looseSpots = if (loose == null) emptyList() else seen.mapNotNull { onLive(loose, Point(it.x, it.y + above)) }
-                    .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+                val looseSpots = if (loose == null) emptyList() else spotsOn(loose)
                 if (loose != null && looseSpots.any { AreaNav.moves(loose, party, it) != null }) {
                     MacroLog.i("discovery: no route with the usual stairs; a looser reading of the stairs finds one")
                     r.discovered += "looser stair reading at ${fmt(party)}"
@@ -1533,8 +1538,7 @@ object AnotherDungeon {
             }
             if (reachable.isEmpty()) {
                 val (hinted, added) = withHints(r, chosen, ms.layout)
-                val hintSpots = seen.mapNotNull { onLive(hinted, Point(it.x, it.y + above)) }
-                    .filter { s -> picked.none { abs(it.x - s.x) < 0.02 && abs(it.y - s.y) < 0.04 } }
+                val hintSpots = spotsOn(hinted)
                 if (added.isNotEmpty() && hintSpots.any { AreaNav.moves(hinted, party, it) != null }) {
                     val what = added.joinToString { "x${"%.3f".format(it.x)} (${"%.3f".format(it.y1)}-${"%.3f".format(it.y2)})" }
                     MacroLog.i("discovery: no route in the live read; stairs of the earlier map data added: $what")
@@ -1558,9 +1562,11 @@ object AnotherDungeon {
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
                 ?: choices.minByOrNull { AreaNav.pathCost(live, party, it) }!!
             val moves = AreaNav.moves(live, party, target)
-            val line = "planned leg (${if (holo) "hologram icon" else if (chests) "chest" else "medal"}, repeatable: a candidate for a fixed leg when it comes back the same) party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
+            // a chest among the mission's spots (option all_chests): same route, picked by the bubble like a chest mission
+            val tChest = chests || seenBags.mapNotNull { onLive(live, Point(it.x, it.y + BAG_ABOVE)) }.any { abs(it.x - target.x) < 0.01 && abs(it.y - target.y) < 0.02 }
+            val line = "planned leg (${if (tChest) "chest" else if (holo) "hologram icon" else "medal"}, repeatable: a candidate for a fixed leg when it comes back the same) party ${fmt(party)} → spot ${fmt(target)} (${spots.size} on the map, ${live.segs.size} streets, ${live.links.size} stairs): ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
-            countLeg(r, if (holo) "hologram" else if (chests) "chest" else "medal", party, target, moves)
+            countLeg(r, if (tChest) "chest" else if (holo) "hologram" else "medal", party, target, moves)
             if (same(before, party)) {
                 if (stalled(r, party, moves, "spot ${fmt(target)}")) { before = null; return@repeat }
                 if (++stalls >= 2) { r.discovered += "gave up: the party does not move at ${fmt(party)}"; return }
@@ -1581,17 +1587,17 @@ object AnotherDungeon {
                     ?.let { if (abs(target.x - it.x1) <= abs(it.x2 - target.x)) -1.0 else 1.0 } ?: 0.0
                 var got = true
                 var holoAnswer = ""
-                if (holo) holoAnswer = tryHologram(r, target) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
+                if (tChest) { repeat(3) { openBubble(r, small = true) } } else if (holo) holoAnswer = tryHologram(r, target) else got = pickSparkle(r, ms, target, endDir)
                 before = null
                 // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
-                val rose = if (ms.missionSparkles && !extraChests) missionCheck(r, pickedUp = got && !holo && !chests) else false
+                val rose = if (ms.missionSparkles && !extraChests && (chests || !tChest)) missionCheck(r, pickedUp = got && !holo && !chests) else false
                 if (holo && rose) {
                     MacroLog.i("hologram found: the icon at ${fmt(target)} was the working one (answer: ${holoAnswer.ifBlank { "none read" }}); mission book ${missionProgress(r)}")
                     r.discovered += "hologram found at ${fmt(target)}: ${holoAnswer.take(60).ifBlank { "no answer read" }} (add it to this map's lone_icons)"
                 }
                 if (got || rose || (tries.merge("${"%.2f".format(target.x)},${"%.2f".format(target.y)}", 1, Int::plus) ?: 0) >= 2) picked += target
                 else MacroLog.i("discovery: the spot ${fmt(target)} gave nothing (book ${missionProgress(r)}): it stays listed for one more try")
-                if (ms.missionSparkles && !extraChests && r.live != null) return
+                if (ms.missionSparkles && !extraChests && !mix && r.live != null) return
             } else {
                 fight(r)
                 // the walk stopped in front of a "!" (a weed or tree blockage asks to cut it with the Sabre: the profile's blocker
@@ -2783,6 +2789,14 @@ object AnotherDungeon {
     }
 
     /** Walk to the map's exit and take its ground arrow (tap it); flick as a fallback. */
+    /** The statue of this map (the dungeon data's `statues:`) with the shortest walk from where the party stands; null when unknown. */
+    private fun nearestStatue(r: Run, ms: MapSpec): Point? {
+        if (ms.exitSteps == null || ms.statues.size < 2) return null
+        val l = ms.layout ?: return null
+        val from = r.pos ?: return null
+        return ms.statues.map { it.at }.filter { AreaNav.pathCost(l, from, it) < 9.0 }.minByOrNull { AreaNav.pathCost(l, from, it) }
+    }
+
     private fun leave(r: Run, ms: MapSpec, idx: Int) {
         val ctx = r.ctx
         r.moved = true
@@ -2800,7 +2814,13 @@ object AnotherDungeon {
             ms.exitWalk -> "$where: walking off the screen's edge to the next map"
             else -> "$where: walking to the exit (ground arrow)"
         })
-        val exit = ms.exit!!
+        // an exit that is a warp statue: the statue nearest the party (every statue's menu lists the same places), told in the log
+        val near = nearestStatue(r, ms)
+        val exit = near ?: ms.exit!!
+        if (near != null && (abs(near.x - ms.exit!!.x) > 0.01 || abs(near.y - ms.exit.y) > 0.01)) {
+            MacroLog.i("exit: the warp statue nearest the party is at (${"%.3f".format(near.x)}, ${"%.3f".format(near.y)}), not the corner one")
+            r.discovered += "map ${r.map + 1}: left by the statue at ${fmt(near)}, the nearest one"
+        }
         MacroLog.i("to the exit at (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})")
         // the path's exit leg starts at its last stop: only the first walk to the exit takes it
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
