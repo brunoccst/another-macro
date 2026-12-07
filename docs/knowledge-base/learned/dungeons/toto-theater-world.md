@@ -295,3 +295,10 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - Chests can be collected on every mission, not only on "open chests" missions: a medal or hologram run can still pick up all chests.
 - The area map shows chest, mimic and blockage icons only while the party holds the Pro Toto Watch. A sack of money with an exclamation mark in the middle is a chest. A triangle with an exclamation mark is a mimic, but the same icon can also mean a blockage, for example the purple cloud in the Secret Factory. A triangle is therefore not a chest and must not be walked to as one.
 - Planned use: an option to collect every chest that is not a mimic adds the sack icons to the stops of the one planned route, next to the mission targets.
+
+## Hand-played 2-area medal run from the Lab ("toto-run-3", recorded 2026-12-07)
+
+- From the Lab's statue to the end of the run: 173 s. Timeline (seconds from the recording's start): statue ask at 12.7 (Northwest entry), area map opened twice at 20.5 and 22.0 (no walking before it), Northeast statue entry at 24.6, first medal at 41.5 (about 17 s after the Northeast arrival: walks of 2.9, 2.3, 0.9 s and short taps), Southeast statue entry at 59.2, second medal at 85 (about 26 s after arrival: walks of 1.0, 1.5, 3.5, 3.6 s), statue back to the Lab at about 106 to 110.
+- The user took the Northwest entry first only because the macro's first area entry is always the first one offered; from there one look at the map was enough to see the medal icons and to hop to the nearest statue instead of walking.
+- Sams from 120 s: Prayer Script x2 at 122, Murmur Script x3 at 128, Gold Lump x2 at 135, exit door "Yes" at 146.9, Toto Medal x5 at 151 (the last Sam's reward), then the closing screens (dungeon items banner at 163) and two taps (165 and 169) to leave.
+- Whole Factory part about 80 s with two statue hops; the run played here needed no fight.
