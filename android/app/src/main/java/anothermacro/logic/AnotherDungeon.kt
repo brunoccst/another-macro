@@ -1558,11 +1558,11 @@ object AnotherDungeon {
             // blockage follows when none else is left; a machine "damaged" before can work in this run, so it is not put last)
             val knownIcons = if (holo) r.spec.maps.getOrNull(r.map)?.loneIcons.orEmpty() else emptyList()
             val unanswered = if (holo) reachable.filter { c -> knownIcons.none { k -> abs(k.first - c.x) < 0.04 && abs(k.second - c.y) < 0.05 && k.third == "blockage" } } else emptyList()
-            // an icon that worked in an earlier run (answer "hologram" in the list) is tried first; it is only an order, the rest follow
-            val worked = if (holo) unanswered.filter { c -> knownIcons.any { k -> abs(k.first - c.x) < 0.04 && abs(k.second - c.y) < 0.05 && k.third == "hologram" } } else emptyList()
-            val choices = if (worked.isNotEmpty()) worked else if (unanswered.isNotEmpty()) unanswered else reachable
+            // an icon that worked in an earlier run (answer "hologram" in the list) wins only a near tie: the nearest icon still goes first
+            fun workedBonus(c: Point) = if (holo && knownIcons.any { k -> abs(k.first - c.x) < 0.04 && abs(k.second - c.y) < 0.05 && k.third == "hologram" }) WORKED_BONUS else 0.0
+            val choices = if (unanswered.isNotEmpty()) unanswered else reachable
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
-                ?: choices.minByOrNull { AreaNav.pathCost(live, party, it) }!!
+                ?: choices.minByOrNull { AreaNav.pathCost(live, party, it) - workedBonus(it) }!!
             val moves = AreaNav.moves(live, party, target)
             // a chest among the mission's spots (option all_chests): same route, picked by the bubble like a chest mission
             val tChest = chests || seenBags.mapNotNull { onLive(live, Point(it.x, it.y + BAG_ABOVE)) }.any { abs(it.x - target.x) < 0.01 && abs(it.y - target.y) < 0.02 }
@@ -1630,6 +1630,9 @@ object AnotherDungeon {
 
     /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
     private const val HOP_SAVES = 0.3
+
+    /** Walk length (map widths) an icon that worked before counts as shorter when the hologram icons are ordered: a tie-break only. */
+    private const val WORKED_BONUS = 0.25
 
     /**
      * The party is at [party] and walks on to [target]: when another warp statue's entry (the dungeon data's `statues:`) reaches it with

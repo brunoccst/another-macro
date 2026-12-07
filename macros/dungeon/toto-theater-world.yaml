@@ -102,7 +102,7 @@ dungeon:
       hologram_tours:
         - {from: Southeast, icon: [0.561, 0.855], go: [L 1000, down, L 1800, bubble, L 1900, down, L 1900], back: [R 1900, up, R 3300, up, R 1000]}
       # lone "!" icons of the area map and what each answered in earlier runs (the log names the answer next to this list; the
-      # answers change from run to run, so the list is only an order: an icon that worked before is tried first, none is skipped)
+      # answers change from run to run, so the list is only an order: an icon that worked before wins only a near tie, none is skipped)
       lone_icons: [[0.439, 0.144, damaged], [0.659, 0.456, damaged], [0.561, 0.855, hologram], [0.553, 0.273, blockage], [0.431, 0.726, blockage], [0.504, 0.596, blockage], [0.610, 0.596, blockage], [0.504, 0.467, blockage]]
       # the 13 street gaps the area map draws as one street (the user's marking, 2026-12-02): [row y, from x, to x]
       gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.465, 0.592, 0.608], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
