@@ -3334,7 +3334,16 @@ object AnotherDungeon {
                     for (attempt in 0 until 8) {
                         var b: Match? = null
                         val until = System.currentTimeMillis() + 4000
-                        while (b == null && System.currentTimeMillis() < until) { ctx.refresh(); b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (b == null) ctx.wait(0.4) }
+                        // the menu buttons' own "!" badges (bottom left) are not field bubbles; a shop box that is already open is the shop
+                        fun fieldBubble(): Match? = (ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE))?.takeIf { !(it.center.x < 0.45 && it.center.y > 0.8) }
+                        while (b == null && System.currentTimeMillis() < until) {
+                            ctx.refresh()
+                            val open = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                            if ("souvenir shop" in open || "required materials" in open || "welcome to the" in open) { shopOpen = true; break }
+                            b = fieldBubble()
+                            if (b == null) ctx.wait(0.4)
+                        }
+                        if (shopOpen) break
                         if (b == null) {
                             // no "!" in reach: a step the other way (right first, then left) brings one into reach
                             MacroLog.i("shop: attempt ${attempt + 1}: no \"!\" on screen, a step ${if (nudge > 0) "right" else "left"}")
