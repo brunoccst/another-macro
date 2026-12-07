@@ -314,3 +314,9 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - A walk that stopped in front of a chest's "!" pressed it and picked the chest up (Medium Class Scroll x4); the weed rule's press also collects chests that stand in the way.
 - A walk to (0.365, 0.467) from (0.418, 0.530) did not move the party at the street's stair x 0.398 for several looks (cause not found).
 - The 4-minute limit of one hologram pass ended the search after 4 icons; the walks between icons cost 30 to 60 s each.
+
+## Why Toto is planned from icons (the user, 2026-12-07)
+
+- The Toto Theater World area map draws icons for the things to collect (medal hands, chests, lone "!" machines and blockages), so its macro reads the icons on the area map, keeps the ones the mission needs (plus chests when the option is on), plans one route and walks it. This differs from the fixed-path rule for ordinary dungeons.
+- Dungeons whose area map shows only exits and entrances, not collectibles (for example Dogma Tower), keep fixed pre-mapped paths. Icon-driven planning does not carry over to them.
+- What may carry over: a run that picks up from wherever the party stands (read the map title, then continue from there), where the dungeon's data lets it.
