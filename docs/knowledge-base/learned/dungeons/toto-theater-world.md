@@ -284,3 +284,8 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - Whole run 214.8 s (the Factory part about 100 s). The user entered the Factory from the Southeast statue, opened the area map at 64.7 s (3 hand icons showed), took the first medal at 86.7 s, then hopped to the Northeast statue at about 108 s and took the second medal at 138.3 s. Back to the Lab by statue at 157.8 s; Sams from about 164 s; the pass items at 186.8 s.
 - Walks between statue and medal were short holds (0.5 to 2.3 s, a few of 3.7 to 3.8 s) with one flick each. A second map look at 91.7 s showed the remaining hands near (0.46, 0.46) and (0.66, 0.39).
 - Missions are assigned at random (user, 2026-12-07), so one recording per mission type cannot be planned for; medal walks go by the hand icons on the area map.
+
+## Weeds stopped the medal walk (phone run 2026-12-07)
+
+- From the Northwest statue entry the walk right along the top street stopped at x 0.551 in front of the weeds (the blockage at (0.553, 0.273) above): each look planned the same walk and the party did not move, for 8 looks twice. A "!" showed above the weeds; pressing it asks to cut them with the Sabre. This is also the likely cause of the 12-06 loop on the third medal.
+- The user (2026-12-07): the first Factory map is always entered at the same place, so no area map look is needed to start; medal spots move, so one look is still needed to read the hand icons.
