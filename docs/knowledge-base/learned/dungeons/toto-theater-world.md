@@ -289,3 +289,9 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 - From the Northwest statue entry the walk right along the top street stopped at x 0.551 in front of the weeds (the blockage at (0.553, 0.273) above): each look planned the same walk and the party did not move, for 8 looks twice. A "!" showed above the weeds; pressing it asks to cut them with the Sabre. This is also the likely cause of the 12-06 loop on the third medal.
 - The user (2026-12-07): the first Factory map is always entered at the same place, so no area map look is needed to start; medal spots move, so one look is still needed to read the hand icons.
+
+## Chests, mimics and map icons (the user, 2026-12-07)
+
+- Chests can be collected on every mission, not only on "open chests" missions: a medal or hologram run can still pick up all chests.
+- The area map shows chest, mimic and blockage icons only while the party holds the Pro Toto Watch. A sack of money with an exclamation mark in the middle is a chest. A triangle with an exclamation mark is a mimic, but the same icon can also mean a blockage, for example the purple cloud in the Secret Factory. A triangle is therefore not a chest and must not be walked to as one.
+- Planned use: an option to collect every chest that is not a mimic adds the sack icons to the stops of the one planned route, next to the mission targets.
