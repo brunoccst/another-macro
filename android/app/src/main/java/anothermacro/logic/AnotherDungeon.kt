@@ -592,6 +592,12 @@ object AnotherDungeon {
                         MacroLog.i("mission not accomplished after the search (pass ${pass + 1} of 2)")
                         if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search (${missionProgress(r)}), searching again with a looser icon match"
                     }
+                    // the option all_chests: every chest (sack icon, never a mimic's triangle) on this map too, after the mission
+                    if (r.missionAccomplished && r.mission != "chests" && ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")) {
+                        MacroLog.i("all_chests: the mission is done, the chests of this map follow")
+                        r.discovered += "map ${r.map + 1}: option all_chests: chests collected after the mission"
+                        discoverSparkles(r, ms, chests = true, extraChests = true)
+                    }
                     if (!r.missionAccomplished) {
                         // the book is the truth: read it once more before giving up (the exit stays locked until the total is reached)
                         missionCheck(r)
@@ -1424,7 +1430,7 @@ object AnotherDungeon {
      * ("discovery used"), with the party's position, the spot and the stairs planned, so the fixed path
      * can be worked out from the numbers.
      */
-    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false, loose: Boolean = false) {
+    private fun discoverSparkles(r: Run, ms: MapSpec, holo: Boolean = false, chests: Boolean = false, loose: Boolean = false, extraChests: Boolean = false) {
         val ctx = r.ctx
         val icon = if (holo) HOLOGRAM_ICON else if (chests) BAG_ICON else ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON
         val min = (if (holo) 0.8 else if (chests) 0.75 else if (ms.sparkleIcon != null) 0.86 else 0.75) - (if (loose) 0.08 else 0.0)
@@ -1541,14 +1547,14 @@ object AnotherDungeon {
                 if (holo) holoAnswer = tryHologram(r, target) else if (chests) { repeat(3) { openBubble(r, small = true) } } else got = pickSparkle(r, ms, target, endDir)
                 before = null
                 // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
-                val rose = if (ms.missionSparkles) missionCheck(r, pickedUp = got && !holo && !chests) else false
+                val rose = if (ms.missionSparkles && !extraChests) missionCheck(r, pickedUp = got && !holo && !chests) else false
                 if (holo && rose) {
                     MacroLog.i("hologram found: the icon at ${fmt(target)} was the working one (answer: ${holoAnswer.ifBlank { "none read" }}); mission book ${missionProgress(r)}")
                     r.discovered += "hologram found at ${fmt(target)}: ${holoAnswer.take(60).ifBlank { "no answer read" }} (add it to this map's lone_icons)"
                 }
                 if (got || rose || (tries.merge("${"%.2f".format(target.x)},${"%.2f".format(target.y)}", 1, Int::plus) ?: 0) >= 2) picked += target
                 else MacroLog.i("discovery: the spot ${fmt(target)} gave nothing (book ${missionProgress(r)}): it stays listed for one more try")
-                if (ms.missionSparkles && r.live != null) return
+                if (ms.missionSparkles && !extraChests && r.live != null) return
             } else {
                 fight(r)
                 // the walk stopped in front of a "!" (a weed or tree blockage asks to cut it with the Sabre: the profile's blocker
