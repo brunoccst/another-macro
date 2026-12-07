@@ -41,8 +41,9 @@ The Home page shows what is still missing.
 
 1. Open **Macros**. The app downloads the macro library from GitHub by itself the first time
    (it needs internet once, then checks for updates every 15 minutes).
-2. The tabs group the macros: **In use**, **Daily**, **Another Dungeon**, **Farming**,
-   **Game**, **Basic**, **Other** and **Custom**. Each macro's switch decides whether it is in
+2. The tabs group the macros: **In use**, **My macros** (your own macros and recorded runs: ask Claude to
+   save a macro, or record a run by hand), **Daily**, **Another Dungeon**, **Farming**,
+   **Game**, **Basic** and **Other**. Each macro's switch decides whether it is in
    use; the macros in use form the "In use" tab and the floating buttons' list.
 3. Tap a macro to see what it does (a diagram), set its options and tap **Select this macro**.
    Options are kept per macro. Set the party's skills once on **Basic → battle**: every macro
