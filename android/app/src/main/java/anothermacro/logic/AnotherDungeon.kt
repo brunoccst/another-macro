@@ -1603,8 +1603,8 @@ object AnotherDungeon {
             } else {
                 fight(r)
                 // the walk stopped in front of a "!" (a weed or tree blockage asks to cut it with the Sabre: the profile's blocker
-                // rule answers Yes): press it and walk on, at most 4 times a map (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-                if (blockerTaps < 4 && openBubble(r, small = true)) {
+                // rule answers Yes): press it and walk on, at most BLOCKER_TAPS times a map (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                if (blockerTaps < BLOCKER_TAPS && openBubble(r, small = true)) {
                     blockerTaps++
                     MacroLog.i("discovery: the walk to ${fmt(target)} stopped at a \"!\" and it was pressed (blockage $blockerTaps)")
                     r.discovered += "pressed a \"!\" that blocked the walk at ${fmt(party)} (add the blockage to this map's data)"
@@ -1614,8 +1614,8 @@ object AnotherDungeon {
                 // the walk to this spot gave up twice: a statue hop instead of the same walk again (reported)
                 val key = "${"%.2f".format(target.x)},${"%.2f".format(target.y)}"
                 val fails = walkFails.merge(key, 1, Int::plus) ?: 0
-                if (fails >= 2 && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
-                else if (fails >= 2) {
+                if (fails >= GIVE_UP_FAILS && statueHop(r, ms, live, party, target, force = true)) { walkFails.remove(key); before = null }
+                else if (fails >= GIVE_UP_FAILS) {
                     // no statue shortens it and the party does not get there: the spot is left (the search goes on with the others), told in the outcome
                     picked += target
                     val line = "gave up the spot ${fmt(target)}: the walk from ${fmt(party)} did not move the party in $fails tries (a wall or a blockage the map does not show)"
@@ -1630,6 +1630,10 @@ object AnotherDungeon {
 
     /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
     private const val HOP_SAVES = 0.3
+
+    /** "!" presses (blockages, chests) per map before a stalled walk stops pressing; walks that fail this often give the spot up. */
+    private const val BLOCKER_TAPS = 12
+    private const val GIVE_UP_FAILS = 4
 
     /** Walk length (map widths) an icon that worked before counts as shorter when the hologram icons are ordered: a tie-break only. */
     private const val WORKED_BONUS = 0.25
