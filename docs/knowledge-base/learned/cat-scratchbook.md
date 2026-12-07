@@ -263,6 +263,13 @@ app's survey); the data itself stays in the YAML.
 
 - `continent`: learned on the phone (known_places.yaml)
 - `place`: on Snake Bone Island: its label on the continent map opens a panel with Konium (2026-11-03)
+- by hand, recorded 2026-12-07 (run recorder, the user's own find): World Map > Expand > Migleina
+  Continent, two drags left/up, tap the Snake Bone Island label, tap Konium, confirm Yes. On the
+  arrival street the party held right 3.5 s from rest and the cat stood just ahead on the same
+  street (no stairs), in tap range of the party; the user tapped its feather bubble. This matches the
+  surveyed route (cat on the arrival street to the right, x about 0.59 on the area map). The
+  stored hold is longer (R 5270, walk_scale 1.1) because the recorded drag was a different size, so
+  the two holds are not comparable. No area map was opened, so nothing new was measured.
 
 ### Purgatory
 
@@ -317,6 +324,13 @@ app's survey); the data itself stays in the YAML.
 - `cat`: feather 0.452-0.458 at y 0.348, above its street
 - `drift`: x 0.442-0.456 over ~2 min
 - `walk_scale`: L 2000 walked 0.048, L 1500 0.035 (table 0.0480 / 0.0362)
+- by hand, recorded 2026-12-07 (the user's own find): World Map > Future tab > Expand > Garulea
+  Continent, pan down, tap the Satellite Stadium label, confirm Yes. On the map: a short move left
+  on the arrival street, flick up the stairs, hold left 1.2 s, flick up the next stairs, then tap
+  the feather bubble. The cat's bubble sat right above the party at the poster, so no step right was
+  needed after the last stairs. This matches the stored route's shape (up, left, up, cat above the
+  third street); the recorded drag was wider than the app's, so hold times are not comparable.
+  No area map was opened, so nothing new was measured.
 
 ### Elzion (Gamma District)
 
