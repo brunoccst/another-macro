@@ -577,7 +577,7 @@ object AreaNav {
      * Walk to [goal] over a known [layout]: read the party marker, plan, do the first move,
      * look again. [onStep] runs after every move and says whether a battle interrupted it.
      */
-    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24): Boolean {
+    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24, tolerance: Double = 0.012): Boolean {
         var stuck = 0
         var nudge = 0
         var climbedAt: Point? = null
@@ -615,7 +615,7 @@ object AreaNav {
             // a walk can be skipped when we're nearly there, but stairs only take the party standing on them
             val first = moves.withIndex().firstOrNull { (i, m) ->
                 // (the shortest step moves ~0.01: once a step overshot the stairs, take them from here)
-                val tol = if (moves.getOrNull(i + 1) is Move.Climb) (if (overshot) 0.012 else 0.005) else 0.012
+                val tol = if (moves.getOrNull(i + 1) is Move.Climb) (if (overshot) 0.012 else 0.005) else tolerance
                 !(m is Move.Walk && abs(m.x - party.x) < tol)
             }?.value ?: return true
             if (lastParty != null && abs(lastParty!!.x - party.x) < 0.005 && abs(lastParty!!.y - party.y) < 0.01) stuck++ else stuck = 0

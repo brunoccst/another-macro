@@ -1522,7 +1522,8 @@ object AnotherDungeon {
             r.discovered += line
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
-            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8)) {
+            // the last walk to an icon is exact (0.005, not 0.012): a machine's "!" and a medal show only within a short step
+            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005)) {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
@@ -1810,7 +1811,7 @@ object AnotherDungeon {
      * (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); any other answer is logged whole and
      * the mission check then tells whether it was the working hologram.
      */
-    private fun tryHologram(r: Run, at: Point): String {
+    private fun tryHologram(r: Run, at: Point, nudge: Boolean = true): String {
         val ctx = r.ctx
         var bubble: Match? = null
         val look = System.currentTimeMillis() + 4000
@@ -1819,9 +1820,11 @@ object AnotherDungeon {
             bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
             if (bubble == null) { if (Battle.inBattle(ctx) && fight(r)) continue; ctx.wait(0.2) }
         }
-        // the walk can stop a little short of (or past) the machine: short steps left and then right, a look after each
+        // FALLBACK (reported in the run outcome): the exact walk to the icon (planned on the area map, within 0.005) ended with no "!" in sight:
+        // short steps left and then right, a look after each
         // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md, the phone run of 2026-12-07)
-        if (bubble == null) {
+        if (bubble == null && nudge) {
+            r.discovered += "fallback: no \"!\" at the icon at ${fmt(at)} after the exact walk: short steps left and right"
             var stepped = 0
             for (dir in listOf(-1.0, -1.0, 1.0, 1.0, 1.0, 1.0)) {
                 MacroLog.i("hologram: no \"!\" at the icon at ${fmt(at)}: a short step ${if (dir < 0) "left" else "right"} and a look again")
@@ -2717,7 +2720,8 @@ object AnotherDungeon {
             MacroLog.i("hologram tour: from the $corner corner to the icon at ${fmt(t.at)}: ${t.go.joinToString(", ")}")
             runSteps(r, ms, t.go, last = false)
             if (r.bossBeaten || r.leftDungeon) return
-            val answer = tryHologram(r, t.at)
+            // the recorded walk ends near the icon: no steps here, the exact walk planned on the area map follows when no "!" shows
+            val answer = tryHologram(r, t.at, nudge = false)
             missionCheck(r)
             if (r.missionAccomplished) {
                 r.tourBack = t.back
