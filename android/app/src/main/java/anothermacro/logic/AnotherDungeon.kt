@@ -1633,6 +1633,9 @@ object AnotherDungeon {
     /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
     private const val HOP_SAVES = 0.3
 
+    /** Where a Sam's "!" sits over its machine (recorded by hand) for the blind press. */
+    private val BLIND_SAM = Point(0.50, 0.27)
+
     /** "!" presses (blockages, chests) per map before a stalled walk stops pressing; walks that fail this often give the spot up. */
     private const val BLOCKER_TAPS = 12
     private const val GIVE_UP_FAILS = 4
@@ -2743,15 +2746,24 @@ object AnotherDungeon {
             if (r.leftDungeon) return
             ctx.refresh()
             val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-            if (b == null) {
+            // the first hops: the template did not see the first two Sams' "!" in the 12-07 runs (the user's recording pressed it over
+            // the machine at the top of the screen), so a press there is tried when no "!" is seen (it does nothing without one)
+            val blind = b == null && sams < 4 && idle < 14
+            if (b == null && !blind) {
                 if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk west is over"); break@walk }
                 hop(r, -1.0, hopMs)
                 continue@walk
             }
-            idle = 0
-            ctx.tap(b); ctx.wait(0.8)
+            if (b != null) ctx.tap(b) else ctx.tap(BLIND_SAM)
+            ctx.wait(0.8)
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
             val norm = Ocr.norm(text)
+            if (b == null) {
+                if ("obtained" !in norm && "pass" !in norm && "souvenir" !in norm) { idle++; hop(r, -1.0, hopMs); continue@walk }
+                MacroLog.i("lab: a press at the top of the screen found a Sam the template did not see")
+                r.discovered += "map ${r.map + 1}: a Sam was pressed blind at the top of the screen (the \"!\" was not seen)"
+            }
+            idle = 0
             MacroLog.i("lab: \"!\" says: ${text.take(140)}")
             when {
                 "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
