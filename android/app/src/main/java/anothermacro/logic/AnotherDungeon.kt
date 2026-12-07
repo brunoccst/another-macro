@@ -2733,14 +2733,15 @@ object AnotherDungeon {
         var idle = 0
         var locked = 0
         var pedestal = 0
-        var hopMs = 700L
-        walk@ for (i in 0 until 60) {
+        // short hops while Sams are left: a Sam's "!" shows only when the party is near, and the 12-07 run walked past two of them
+        var hopMs = 400L
+        walk@ for (i in 0 until 90) {
             fight(r)
             if (r.leftDungeon) return
             ctx.refresh()
             val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
             if (b == null) {
-                if (++idle > 24) { MacroLog.i("lab: no \"!\" for 24 hops: the walk west is over"); break@walk }
+                if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk west is over"); break@walk }
                 hop(r, -1.0, hopMs)
                 continue@walk
             }
@@ -2774,7 +2775,7 @@ object AnotherDungeon {
                 else -> {
                     if (sams >= 4) { hop(r, -1.0, 600); continue@walk }
                     if (takeSam(r, text)) { r.discovered += "map ${r.map + 1}: the Sams gave nothing (no Souvenir Pass)"; sams = 4 } else sams++
-                    hopMs = 450
+                    hopMs = 350
                 }
             }
             if (r.leftDungeon) return
