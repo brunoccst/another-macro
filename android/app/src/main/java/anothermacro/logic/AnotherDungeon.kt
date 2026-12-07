@@ -1514,10 +1514,10 @@ object AnotherDungeon {
                 dumpLive(live)
                 return
             }
-            // the hologram search tries the icons that earlier runs did not answer with a blockage or "damaged" first (the list is
-            // only an order: the others follow when none of these is left); blockages stay on the list because a tree blocks a street
+            // the hologram search tries the icons that earlier runs did not answer with a blockage first (the list is only an order: a
+            // blockage follows when none else is left; a machine "damaged" before can work in this run, so it is not put last)
             val knownIcons = if (holo) r.spec.maps.getOrNull(r.map)?.loneIcons.orEmpty() else emptyList()
-            val unanswered = if (holo) reachable.filter { c -> knownIcons.none { k -> abs(k.first - c.x) < 0.04 && abs(k.second - c.y) < 0.05 && k.third in setOf("blockage", "damaged") } } else emptyList()
+            val unanswered = if (holo) reachable.filter { c -> knownIcons.none { k -> abs(k.first - c.x) < 0.04 && abs(k.second - c.y) < 0.05 && k.third == "blockage" } } else emptyList()
             val choices = if (unanswered.isNotEmpty()) unanswered else reachable
             val target = (if (ends) reachable.firstOrNull { c -> KNOWN_MEDAL_ENDS.mapNotNull { onLive(live, it) }.any { abs(it.x - c.x) < 0.03 && abs(it.y - c.y) < 0.04 } } else null)
                 ?: choices.minByOrNull { AreaNav.pathCost(live, party, it) }!!
