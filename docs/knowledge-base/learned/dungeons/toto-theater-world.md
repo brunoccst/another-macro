@@ -302,3 +302,7 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - The user took the Northwest entry first only because the macro's first area entry is always the first one offered; from there one look at the map was enough to see the medal icons and to hop to the nearest statue instead of walking.
 - Sams from 120 s: Prayer Script x2 at 122, Murmur Script x3 at 128, Gold Lump x2 at 135, exit door "Yes" at 146.9, Toto Medal x5 at 151 (the last Sam's reward), then the closing screens (dungeon items banner at 163) and two taps (165 and 169) to leave.
 - Whole Factory part about 80 s with two statue hops; the run played here needed no fight.
+
+## Hologram walk stopped short (phone run 2026-12-07)
+
+- The recorded walk from the Southeast statue ended with the party at about (0.570, 0.854), just right of the bottom lone icon at (0.561, 0.855), and no "!" showed; the live search then stood at (0.570, 0.854) again with the same result. The machine's "!" shows only when the party stands within a short step of it. After a walk the macro now takes up to six short steps (two left, then four right) with a look after each before it calls the icon out of reach.
