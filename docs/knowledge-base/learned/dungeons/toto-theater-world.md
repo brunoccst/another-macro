@@ -331,3 +331,6 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 ## The stair at x 0.398 on the Factory's middle street (2026-12-07, phone)
 - From (0.418, 0.531) the party did not move left, so the planned route to the icon at (0.365, 0.467) (left to the stair at x 0.398, up, left) looped through 19 area-map looks in one minute until stopped. The macro now leaves a spot after two failed walks when no statue shortens it, and says so in the run outcome. Cause of the blocked way is not known yet (a pillar at the screen's left edge was in view).
+
+## The Factory's middle street stops at x 0.418, not 0.344 (2026-12-07, phone)
+- On the row at y 0.531 the party stops at x 0.418 when walking left, though the stored street runs to 0.344. The icons at (0.341, 0.532) and (0.365, 0.467) lie beyond that stop, so the walk that "trusted" the street's end counted the first one as reached and the hologram try found no "!" there. A final walk to an icon now ends with a look at the area map, so a wall the street data does not know is seen. Their real way in is not known yet (the stair at x 0.396-0.398 left of the stop).
