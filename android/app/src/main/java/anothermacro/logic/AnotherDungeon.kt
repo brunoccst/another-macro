@@ -1819,6 +1819,20 @@ object AnotherDungeon {
             bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
             if (bubble == null) { if (Battle.inBattle(ctx) && fight(r)) continue; ctx.wait(0.2) }
         }
+        // the walk can stop a little short of (or past) the machine: short steps left and then right, a look after each
+        // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md, the phone run of 2026-12-07)
+        if (bubble == null) {
+            var stepped = 0
+            for (dir in listOf(-1.0, -1.0, 1.0, 1.0, 1.0, 1.0)) {
+                MacroLog.i("hologram: no \"!\" at the icon at ${fmt(at)}: a short step ${if (dir < 0) "left" else "right"} and a look again")
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 300); ctx.wait(0.8)
+                stepped++
+                r.unsure = true
+                val until = System.currentTimeMillis() + 1500
+                while (System.currentTimeMillis() < until && bubble == null) { ctx.refresh(); bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE); if (bubble == null) ctx.wait(0.2) }
+                if (bubble != null) { r.discovered += "lone icon at ${fmt(at)}: its \"!\" showed after $stepped short step(s) from the walk's end"; break }
+            }
+        }
         if (bubble == null) { MacroLog.i("hologram: no \"!\" at the icon at ${fmt(at)}"); r.discovered += "lone icon at ${fmt(at)} with no \"!\" in reach"; return "" }
         ctx.tap(bubble)
         // the answer is a short banner at the top (or a question): read the top of the screen often and keep what shows
