@@ -664,5 +664,29 @@ object AreaNav {
         return false
     }
 
+    /**
+     * Walks stored [moves] (null = walk to x, true/false = climb up/down at x) from street position [startX] without any map look.
+     * False when a battle interrupted a move (the position is then unknown: the caller walks live from a fresh look).
+     */
+    fun walkMoves(ctx: Context, startX: Double, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean): Boolean {
+        var x = startX
+        for ((up, at) in moves) {
+            if (up == null) {
+                val d = at - x
+                if (abs(d) > 0.004) {
+                    val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                    ctx.wait(0.5)
+                    if (onStep()) return false
+                }
+                x = at
+            } else {
+                flick(ctx, up)
+                if (onStep()) return false
+            }
+        }
+        return true
+    }
+
     private var pendingSpeed: Triple<Double, Long, Double>? = null
 }

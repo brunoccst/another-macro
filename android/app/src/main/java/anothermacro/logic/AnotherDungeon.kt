@@ -72,7 +72,9 @@ object AnotherDungeon {
                        /** Recorded walks to a hologram machine, one per statue corner (the dungeon data's `hologram_tours:`), tried before any live search. */
                        val holoTours: List<HoloTour> = emptyList(),
                        /** The map's warp statues (the dungeon data's `statues:`): each one's entry name in the statue's list and its street spot. A target nearer another statue is reached by it. */
-                       val statues: List<Statue> = emptyList()) {
+                       val statues: List<Statue> = emptyList(),
+                       /** Medal legs planned the same in several runs (the dungeon data's `known_legs:`): walked from the stored moves without a map look. */
+                       val knownLegs: List<KnownLeg> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -208,6 +210,17 @@ object AnotherDungeon {
                     HoloTour(Point(ic[0], ic[1]), t["from"]?.toString() ?: "",
                         (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList())
                 } ?: emptyList(),
+                knownLegs = (m["known_legs"] as? List<*>)?.mapNotNull { e ->
+                    val t = e as? Map<*, *> ?: return@mapNotNull null
+                    val from = nums(t["from"]) ?: return@mapNotNull null
+                    val to = nums(t["to"]) ?: return@mapNotNull null
+                    val moves = (t["moves"] as? List<*>)?.mapNotNull { mv ->
+                        val w = mv.toString().trim().split(Regex("\\s+"))
+                        val x = w.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
+                        when (w[0].uppercase()) { "W" -> null to x; "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
+                    } ?: return@mapNotNull null
+                    KnownLeg(Point(from[0], from[1]), Point(to[0], to[1]), moves)
+                } ?: emptyList(),
                 statues = (m["statues"] as? List<*>)?.mapNotNull { e ->
                     val l = e as? List<*> ?: return@mapNotNull null
                     if (l.size < 3) return@mapNotNull null
@@ -226,6 +239,9 @@ object AnotherDungeon {
      * tap the "!" there, tap through, then the door sign back. [what] names it in the report.
      */
     data class Portal(val sign: Point, val at: Point, val what: String)
+
+    /** A leg of the dungeon data's `known_legs:`: the party at [from] walks to [to] by [moves] (null = walk to x, true/false = climb up/down at x). */
+    data class KnownLeg(val from: Point, val to: Point, val moves: List<Pair<Boolean?, Double>>)
 
     /**
      * A recorded walk to a hologram machine: from the statue's [from] corner entry, the steps [go] (the map step words) end in front of the
@@ -284,6 +300,8 @@ object AnotherDungeon {
         val searched = mutableListOf<String>()
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
         val discovered = mutableListOf<String>()
+        /** Known legs that failed in this run: not tried again, the live walk is used. */
+        val legsFailed = HashSet<String>()
         /** The planned legs already counted in this run (a leg counts once per run). */
         val legsCounted = mutableSetOf<String>()
         /** Street ends found by discovery: (y, x, direction) where the party stalled with nothing blocking; cut out of every live map. */
@@ -1535,7 +1553,22 @@ object AnotherDungeon {
             before = party
             task(r, "Map ${r.map + 1}: discovery, spot ${fmt(target)}")
             // the last walk to an icon is exact (0.005, not 0.012): a machine's "!" and a medal show only within a short step
-            if (AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005, verifyEnd = true)) {
+            // a leg stored in the data (planned the same in earlier runs) is walked without a map look; when it fails the live walk takes over, told in the report
+            val known = ms.knownLegs.firstOrNull { k -> abs(k.from.x - party.x) < 0.015 && abs(k.from.y - party.y) < 0.03 && abs(k.to.x - target.x) < 0.01 && abs(k.to.y - target.y) < 0.03 }
+            val knownKey = "${fmt(party)}>${fmt(target)}"
+            var viaKnown = false
+            if (known != null && knownKey !in r.legsFailed) {
+                MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
+                viaKnown = AreaNav.walkMoves(ctx, known.from.x, known.moves, onStep(r))
+                if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
+                else {
+                    r.legsFailed += knownKey
+                    val line = "known leg from ${fmt(party)} to ${fmt(target)} was interrupted: the live walk takes over"
+                    MacroLog.i("discovery: $line"); r.discovered += line
+                    fight(r)
+                }
+            }
+            if (viaKnown || AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005, verifyEnd = true)) {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
                 r.discovered += "reached ${fmt(target)}"
