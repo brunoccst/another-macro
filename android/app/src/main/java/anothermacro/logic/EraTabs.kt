@@ -60,7 +60,19 @@ object EraTabs {
         private val ctx: Context, private val era: String,
         private val tapTab: () -> Unit, private val alreadyOnEra: () -> Boolean = { false },
     ) : Port {
+        /** Wait until the view holds still (a panel or map that is still fading in would read as a changed view). */
+        private fun settle() {
+            repeat(5) {
+                val a = ctx.refresh().gray.clone()
+                ctx.wait(1.0)
+                val still = Route.change(a, ctx.refresh().gray) < Teleport.MAP_MOVED / 2
+                a.release()
+                if (still) return
+            }
+        }
+
         override fun tapTab(): Boolean {
+            settle()
             val before = ctx.refresh().gray.clone()
             tapTab.invoke()
             val change = Route.change(before, ctx.refresh().gray)
