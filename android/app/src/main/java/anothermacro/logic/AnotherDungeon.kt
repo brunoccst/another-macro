@@ -1650,8 +1650,8 @@ object AnotherDungeon {
             if (best == null || c < best.third) best = Triple(a, b, c)
         }
         val h = best ?: return false
-        // a hop is taken when it saves path; a forced one (the walk failed twice) still needs to be the shorter way
-        if (if (force) h.third >= direct else h.third + HOP_SAVES >= direct) return false
+        // (a forced hop is another way round the stalled walk: it need not be shorter than the walk that failed, only reachable)
+        if (!force && h.third + HOP_SAVES >= direct) return false
         val ctx = r.ctx
         r.hops++
         if (force) MacroLog.i("statue hop: the walk to ${fmt(target)} failed twice, so a statue is tried")
