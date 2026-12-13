@@ -1646,7 +1646,7 @@ object AnotherDungeon {
 
     /** "!" presses (blockages, chests) per map before a stalled walk stops pressing; walks that fail this often give the spot up. */
     private const val BLOCKER_TAPS = 12
-    private const val GIVE_UP_FAILS = 4
+    private const val GIVE_UP_FAILS = 3
 
     /** Walk length (map widths) an icon that worked before counts as shorter when the hologram icons are ordered: a tie-break only. */
     private const val WORKED_BONUS = 0.25
@@ -2757,6 +2757,8 @@ object AnotherDungeon {
             // the first hops: the template did not see the first two Sams' "!" in the 12-07 runs (the user's recording pressed it over
             // the machine at the top of the screen), so a press there is tried when no "!" is seen (it does nothing without one)
             val blind = b == null && sams < 4 && idle < 14
+            // each hop without a "!" is logged with the template's best score, to find where the fourth Sam's "!" shows
+            if (b == null) MacroLog.i("lab: hop $i, $sams Sam(s) so far, no \"!\" seen (best bubble score ${"%.2f".format(ctx.vision.library.templates[BUBBLE]?.lastScore ?: 0.0)})")
             if (b == null && !blind) {
                 if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk west is over"); break@walk }
                 hop(r, -1.0, hopMs)
