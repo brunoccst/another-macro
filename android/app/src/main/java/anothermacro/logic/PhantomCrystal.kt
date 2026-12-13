@@ -17,7 +17,7 @@ import kotlin.math.roundToLong
  * The Phantom Crystal Dimension, entered with a White Key:
  *
  *  1. the "!" over the Another Dungeon door (from anywhere on the field with the `go_to_door`
- *     option: RiftDoor.kt) → the glowing "???" tab → "Phantom Crystal
+ *     option: DungeonDoor.kt) → the glowing "???" tab → "Phantom Crystal
  *     Dimension" → Hard ("Using White Key×1") → Move;
  *  2. every world: open every chest (each shows a "!" when the party is close), tap the cats,
  *     then take a portal (any other "!"). A "!" that opens the paw stamp menu is cancelled
@@ -38,8 +38,6 @@ import kotlin.math.roundToLong
 object PhantomCrystal {
     private const val ICONS = "templates/another_dungeon/"
     private val AD_CLOSE = Point(0.88, 0.03)
-    private val PHANTOM_TAB = Point(0.375, 0.165)
-    private val EXPAND = Point(0.844, 0.9)
 
     private class Run(val ctx: Context) {
         val start = System.currentTimeMillis()
@@ -338,26 +336,17 @@ object PhantomCrystal {
     private fun enter(r: Run) {
         val ctx = r.ctx
         MacroLog.status("Entering the Phantom Crystal Dimension")
-        // the door's "!", or (option go_to_door, on by default) the trip to it from anywhere on the field
-        RiftDoor.open(ctx)
-        ctx.tapExact(PHANTOM_TAB); ctx.wait(2.0)
-        fun phantomLabel() = ctx.readText().firstOrNull { Ocr.similarity(it.text, "Phantom Crystal") >= 0.7 || Ocr.norm(it.text).startsWith("phantom crystal") }
-        var label = phantomLabel()
-        // the "???" tab opens on the continent of its last trip (Underworld after an Underworld run, 2026-11-23:
-        // the run stopped with "no White Key" while one was held): Expand, then Illusion World
-        if (label == null) {
-            MacroLog.i("no Phantom Crystal Dimension in view: Expand -> Illusion World")
-            val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" }
-            if (expand != null) ctx.tapExact(expand.center) else ctx.tapExact(EXPAND)
-            ctx.wait(2.0)
-            ctx.readText().firstOrNull { Ocr.norm(it.text) == "illusion world" }?.let { ctx.tapExact(it.center); ctx.wait(2.0) }
-            label = phantomLabel()
+        // the basic macro dungeon-door (DungeonDoor.kt): the door's "!" (the trip to it from anywhere on the field
+        // with go_to_door on), the "???" tab, Expand -> Illusion World when the label isn't in view, the label
+        val v = DungeonDoor.via(ctx, DungeonDoor.Door(DungeonDoor.PHANTOM, "???", "Illusion World", null, "Phantom Crystal", 0.9), whiteKey = false)
+        if (!v.ok) {
+            if (v.notFound) {
+                ctx.tapExact(AD_CLOSE); ctx.wait(1.5)
+                ctx.stop("no White Key: the Phantom Crystal Dimension isn't open (${v.reason.removePrefix("failed: ").take(160)})")
+            }
+            ctx.stop(v.reason)
         }
-        if (label == null) {
-            ctx.tapExact(AD_CLOSE); ctx.wait(1.5)
-            ctx.stop("no White Key: the Phantom Crystal Dimension isn't open")
-        }
-        ctx.tapExact(label.center); ctx.wait(2.0)
+        v.searched?.let { MacroLog.i("off the fixed path (door map): $it") }
         // the level's icon in front of "Hard" can be read into the word ("OHard", 2026-11-23: the run stopped
         // with the entry on screen), and the panel slides in from the right: look for up to 8 s
         fun hardEntry() = ctx.readText().firstOrNull { val t = Ocr.norm(it.text).replace(" ", ""); t.endsWith("hard") && t.length <= 6 && it.center.x > 0.6 }

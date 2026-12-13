@@ -84,8 +84,11 @@ object HowItWorks {
         val opt = { keys: List<String> -> MacroSteps.optionsIn(keys.joinToString(" "), o) }
         out += toDoor(env, "inside ${spec.name}")
         val era = if (spec.era == "???") "\"???\"" else spec.era
-        out += Step("Tap the \"!\" over the door, pick the $era tab (a tab that ignores the tap: another continent first, Migleina, then the next ones, then the tab again)" + (spec.area?.let { ", open $it" } ?: "") +
-            ", tap ${spec.name} and pick the difficulty of the key (green: Hard, red: Very Hard)")
+        out += Step("Open the door's panel for ${spec.name}: the \"!\" over the door, the $era tab (a tab that ignores the tap: another continent first, Migleina, then the next ones, then the tab again)" + (spec.area?.let { ", $it" } ?: "") +
+            ", the label (stored door list; a label that isn't where it was stored is searched for and the outcome says so)",
+            env.steps(DungeonDoor.MACRO, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label).params(DungeonDoor.enabled(o), true)).orEmpty(),
+            macro = DungeonDoor.MACRO, label = "macro ${DungeonDoor.MACRO}")
+        out += Step("Pick the difficulty of the key (green: Hard, red: Very Hard)")
         out += Step("Check the key the game asks for (never bought; with none left these runs end). A White Key already held is dealt with first (White Key option)")
         val ticket = on(o["cat_ticket"])
         out += if (ticket) Step("Tap Skip with a Cat Express Ticket (when there is one): straight to the clear screen, the maps below are skipped; with no ticket, Move as usual",
@@ -211,13 +214,13 @@ object HowItWorks {
 
     // --- Phantom Crystal Dimension -------------------------------------------------------------
 
-    /** The way to the Another Dungeon door (RiftDoor.kt), by the go_to_door option. */
+    /** The way to the Another Dungeon door (DungeonDoor.kt), by the go_to_door option. */
     private fun toDoor(env: MacroSteps.Env, inside: String): Step {
         val o = env.options
-        val note = MacroSteps.optionsIn(RiftDoor.OPTION, o)
-        return if (RiftDoor.enabled(o))
+        val note = MacroSteps.optionsIn(DungeonDoor.OPTION, o)
+        return if (DungeonDoor.enabled(o))
             Step("If not next to the Another Dungeon door or $inside: travel to the Spacetime Rift (\"???\" tab, Illusion World) " +
-                "and walk left to the door", env.steps(Teleport.MACRO, RiftDoor.RIFT.params()).orEmpty(),
+                "and walk left to the door", env.steps(Teleport.MACRO, DungeonDoor.RIFT.params()).orEmpty(),
                 macro = Teleport.MACRO, note = note, label = "macro ${Teleport.MACRO}")
         else Step("Start next to the Another Dungeon door or $inside: the macro doesn't travel there by itself", note = note)
     }

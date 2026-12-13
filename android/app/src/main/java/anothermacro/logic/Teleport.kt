@@ -9,7 +9,7 @@ import macroforge.logic.MapSweep
  * by panning the map → the destination in the panel a label can open → Yes → the field.
  *
  * Other macros run it with [via] (`ctx.runBasic`): the cat scratchbook (CatDaily.kt) and the way
- * to the Another Dungeon door (RiftDoor.kt). Where it can't find the place, it tries the map the
+ * to the Another Dungeon door (DungeonDoor.kt). Where it can't find the place, it tries the map the
  * era tab shows and then every entry of the Expand list, and remembers the continent it found
  * the place on ([KnownPlaces]). The places: docs/knowledge-base/learned/world-map.md.
  */

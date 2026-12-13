@@ -1,0 +1,381 @@
+package anothermacro.logic
+
+import macroforge.*
+import macroforge.logic.MapSweep
+import org.snakeyaml.engine.v2.api.Load
+import org.snakeyaml.engine.v2.api.LoadSettings
+
+/**
+ * The way into every dungeon macro's run (AnotherDungeon.kt, PhantomCrystal.kt): the basic macro
+ * `dungeon-door`, run with [via]. It ends with the dungeon's panel open on the Another Dungeon map.
+ *
+ * With the `go_to_door` option on (the default, and when a macro doesn't declare it) a run
+ * started anywhere on the field gets to the door by itself: the basic macro teleport to the Spacetime
+ * Rift ("???" tab, Illusion World; Teleport.kt), then a walk left from the arrival point until the
+ * door's "!" shows near the middle. Off: the run must start next to the door. Then the door map:
+ * the era tab ([EraTabs]), the continent and the area label when the dungeon's entry in the stored
+ * door list ([KnownDoors]) says so, then the dungeon's own label. A label that isn't in the clear is
+ * brought there by the pan stored for it; only a label not found that way is searched for, and the
+ * stop reason ([SEARCHED]) and the run outcome say so. The places: docs/knowledge-base/learned/dungeons/README.md.
+ */
+object DungeonDoor {
+    /** The basic macro that runs [go]. */
+    const val MACRO = "dungeon-door"
+
+    /** The option every dungeon macro declares (default true). */
+    const val OPTION = "go_to_door"
+
+    /** The stop reason when the panel is open: `at <dungeon>'s door panel`. */
+    const val ARRIVED = "at "
+    private const val PANEL = "'s door panel"
+    /** How the stop reason ends when the label had to be searched for. */
+    const val SEARCHED = " (searched: "
+    /** The stop reason when the "???" tab glows (a White Key is held) and the check is on. */
+    const val HELD = "white key held"
+
+    private const val BUBBLE = "field_interact_bubble"
+    /** A "!" higher than this is over an NPC's head, not the door. */
+    private const val DOOR_MIN_Y = 0.13
+    private const val RIFT_STEP_MS = 350L
+
+    /**
+     * One dungeon's door: [era] = the door map's era tab, [continent] = the Expand entry (null: the
+     * tab's own view), [area] = the label whose map holds the dungeon, [label] = the dungeon's label when
+     * it isn't its name, [maxX] = how far right the label may sit, [pan] = the pan that brings the label into the clear.
+     */
+    data class Door(val dungeon: String, val era: String, val continent: String? = null, val area: String? = null,
+                    val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null) {
+        /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
+        fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
+            "mode" to "travel", "dungeon" to dungeon, OPTION to "$goToDoor", "white_key_check" to "$whiteKeyCheck",
+            "era" to era, "continent" to (continent ?: ""), "area" to (area ?: ""), "label" to (label ?: ""))
+    }
+
+    /** What [via] got: the macro's stop reason, read. */
+    class Via(val reason: String) {
+        val ok get() = reason.startsWith(ARRIVED)
+        val held get() = reason == HELD
+        /** The search note ("door map searched for ..."), or null when every label was where it was stored. */
+        val searched: String? get() = if (ok && SEARCHED in reason) reason.substringAfter(SEARCHED).removeSuffix(")") else null
+        /** The dungeon's label wasn't on the map (the stop reason names the dungeon: "<dungeon> not on the ..."). */
+        val notFound get() = reason.startsWith("failed:") && " not on the " in reason
+    }
+
+    private val searches = ArrayList<String>()
+
+    /** The door searches since the last call (the labels that weren't where they were stored), for the run outcome; empties the list. */
+    @Synchronized
+    fun takeSearches(): List<String> = searches.toList().also { searches.clear() }
+
+    /**
+     * Run the basic macro dungeon-door for [door] inside the calling macro. [whiteKey]: stop with [HELD]
+     * (the panel closed again) when the "???" tab glows. A failure is in [Via.reason] ("failed: ..."): the caller stops with it.
+     */
+    fun via(ctx: Context, door: Door, whiteKey: Boolean = true): Via {
+        val v = Via(ctx.runBasic(MACRO, door.params(enabled(ctx.params), whiteKey)))
+        v.searched?.let {
+            MacroLog.status("Door map: ${door.dungeon}: searched ($it)")
+            synchronized(this) { searches += "${door.dungeon} ($it)" }
+        }
+        if (!v.ok && !v.held) MacroLog.i("dungeon door for ${door.dungeon}: ${v.reason}")
+        return v
+    }
+
+    /** Off only when the option says so: macros (and steps) that don't pass it travel too. */
+    internal fun enabled(params: Map<String, String>): Boolean =
+        params[OPTION]?.trim()?.lowercase()?.let { it !in setOf("0", "false", "no", "off", "n") } ?: true
+
+    /** The door of [dungeon]: its entry in the stored list, else the options the caller gave (null: neither). */
+    internal fun doorFor(ctx: Context, dungeon: String): Door? {
+        KnownDoors.find(ctx, dungeon)?.let { return it }
+        val p = ctx.params
+        fun opt(k: String) = p[k]?.trim()?.takeIf { it.isNotEmpty() }
+        val era = opt("era") ?: return null
+        return Door(dungeon, era, opt("continent"), opt("area"), opt("label"))
+    }
+
+    /** The macro's step: open the panel of the dungeon in the options, or (mode map_doors) check every stored door. */
+    fun go(ctx: Context): String {
+        if (ctx.params["mode"] == "map_doors") return mapDoors(ctx)
+        val dungeon = ctx.params["dungeon"]?.trim().orEmpty()
+        val door = doorFor(ctx, dungeon) ?: return "failed: no door entry for '$dungeon': add it to the stored door list (known_doors.yaml)"
+        return openPanel(ctx, door, ctx.bool("white_key_check"))
+    }
+
+    // --- the door map ------------------------------------------------------------------------
+    private fun openPanel(ctx: Context, door: Door, whiteKey: Boolean): String {
+        openDoor(ctx)?.let { return it }
+        if (whiteKey && AnotherDungeon.phantomTabGlows(ctx)) {
+            ctx.tap(AnotherDungeon.AD_CLOSE); ctx.wait(1.5)
+            return HELD
+        }
+        val blocked = !switchEra(ctx, door.era)
+        val notes = ArrayList<String>()
+        val wants = listOfNotNull(door.dungeon, door.label).toTypedArray()
+        // a dungeon inside a place of the era's map: open that place's map first (a box over the
+        // map; the label can sit right of the middle there)
+        if (door.area != null) {
+            MacroLog.status("Door map: opening ${door.area}")
+            // (0.8: how far left the Present map can pan that label)
+            val a = mapLabel(ctx, arrayOf(door.area), 0.8, null)
+            if (a.line == null) return "failed: ${door.area} not on the ${door.era} map: ${seen(ctx)}"
+            if (a.searched) notes += "door map searched for ${door.area}"
+            ctx.wait(1.5)
+        } else if (door.continent != null && !inView(ctx, wants)) {
+            // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
+            MacroLog.status("Door map: ${door.continent}")
+            MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
+            openContinent(ctx, door.continent)
+        }
+        MacroLog.status("Door map: ${door.dungeon}'s panel")
+        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, door.pan)
+        if (f.line == null) {
+            return "failed: ${door.dungeon} not on the ${door.era} map${door.area?.let { " ($it)" } ?: ""}" +
+                (if (blocked) " (the ${door.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}"
+        }
+        if (f.searched) {
+            notes += "door map searched for ${wants.last()}"
+            KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + f.drags)
+        }
+        ctx.wait(2.0)
+        return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
+    }
+
+    /** The era's tab on the door map, another continent or era first when it ignores the tap; true when it is open. */
+    private fun switchEra(ctx: Context, era: String): Boolean {
+        MacroLog.status("Door map: $era tab")
+        // the "???" tab has no text OCR can read: tap it by its place
+        return EraTabs.switch(EraTabs.WorldMapPort(ctx, era, tapTab = {
+            if (era == "???") ctx.tap(AnotherDungeon.AD_OTHER_TAB) else AnotherDungeon.tapText(ctx, eraLabel(era))
+            ctx.wait(1.5)
+        }, selected = { tabMarkerShows(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) },
+            openEra = { other ->
+                AnotherDungeon.tapText(ctx, eraLabel(other)); ctx.wait(1.5)
+                tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
+            }), era)
+    }
+
+    private fun eraLabel(era: String) = when (era.lowercase()) { "present" -> "Pres."; "antiquity" -> "Antiq."; "future" -> "Fut."; else -> era }
+
+    /** Is one of [wants] on screen as a label? */
+    private fun inView(ctx: Context, wants: Array<String>) = ctx.readText().any { l ->
+        val t = Ocr.norm(l.text)
+        wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
+    }
+
+    private fun openContinent(ctx: Context, continent: String) {
+        val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
+        ctx.tapExact(expand?.center ?: Teleport.EXPAND); ctx.wait(2.0)
+        ctx.readText().firstOrNull { Ocr.norm(it.text) == Ocr.norm(continent) }?.let { ctx.tapExact(it.center); ctx.wait(2.0) }
+    }
+
+    /** A label found ([line], null: not found); [searched]: it took the blind sweep; [drags]: the sweep's pans. */
+    private class Found(val line: Ocr.Line?, val searched: Boolean, val drags: List<MapSweep.Drag>)
+
+    /**
+     * Tap a place's label on the Another Dungeon map. The map keeps its last pan, so a label can sit
+     * half hidden under the era icons at the top right or cut by the left edge: then the label's stored
+     * [pan] brings it into the clear; with none (or one that doesn't work) the map is searched: drag what
+     * shows of the label (else the map) toward the middle and look again.
+     */
+    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?): Found {
+        AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
+        if (!pan.isNullOrEmpty()) {
+            MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
+            for (d in pan) { ctx.drag(d.from, d.to, 700); ctx.wait(1.2) }
+            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
+            MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
+        }
+        val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
+        // a few drags: the map keeps its last pan, so the label can be off either side or at the
+        // right edge under this app's floating buttons. When part of it reads, drag that part to the
+        // middle; else drag blind: left once, then right three times (back to the start and on past
+        // it), so a label off either side comes into view
+        val blind = listOf(-1, 1, 1, 1)
+        val done = ArrayList<MapSweep.Drag>()
+        for (attempt in blind.indices) {
+            val part = ctx.readText().firstOrNull { l -> val t = Ocr.norm(l.text); words.isNotEmpty() && words.count { it in t } >= (words.size + 1) / 2 }
+            MacroLog.i("${wants.first()} label not in the clear (${part?.text ?: "not seen"}): dragging the map")
+            // blind drags start over open sea (a drag that starts on the middle islands doesn't pan the
+            // map); each moves it about a third of the screen (a part cut by the top edge sits on the
+            // map's title bar: the drag starts lower, same way and length)
+            val from: Point
+            val to: Point
+            if (part != null) {
+                // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
+                val dx = (0.45 - part.center.x).coerceIn(-0.7, 0.7)
+                val dy = (0.5 - part.center.y).coerceIn(-0.45, 0.45)
+                from = MapSweep.dragStarts(dx, dy, ctx.readText(), Teleport.MAP_SAFE).first()
+                to = Point(from.x + dx, from.y + dy)
+            } else if (blind[attempt] < 0) { from = Point(0.6, 0.43); to = Point(0.25, 0.5) }
+            else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
+            ctx.drag(from, to, 700)
+            done += MapSweep.Drag(from, to)
+            ctx.wait(1.2)
+            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, true, done) }
+        }
+        return Found(null, true, done)
+    }
+
+    /**
+     * Mode map_doors: open the panel of every stored door (no key spent, a White Key's "???" tab left
+     * alone), close the map each time, and say which labels were found where they were stored, which
+     * had to be searched for (their pan is stored now) and which weren't found.
+     */
+    private fun mapDoors(ctx: Context): String {
+        val out = ArrayList<String>()
+        var found = 0
+        val doors = KnownDoors.doors(ctx)
+        for (door in doors) {
+            // Phantom Crystal Dimension shows only with a White Key: nothing to check without one
+            if (door.dungeon == PHANTOM) continue
+            MacroLog.status("Door map: checking ${door.dungeon}")
+            val why = openPanel(ctx, door, false)
+            if (why.startsWith(ARRIVED)) found++
+            out += "${door.dungeon}: ${if (why.startsWith(ARRIVED)) "found" + (why.substringAfter(SEARCHED, "").takeIf { it.isNotEmpty() }?.let { ", searched (${it.removeSuffix(")")})" } ?: "") else why.take(120)}"
+            AnotherDungeon.closePanel(ctx)
+            if (bubble(ctx) == null) {
+                MacroLog.i("no door \"!\" after closing the map: stopping the check")
+                out += "stopped: no door \"!\" in view after ${door.dungeon}"
+                break
+            }
+        }
+        return "doors found $found/${doors.count { it.dungeon != PHANTOM }}: ${out.joinToString("; ")}"
+    }
+
+    /** Phantom Crystal Dimension's entry in the stored list. */
+    const val PHANTOM = "Phantom Crystal Dimension"
+
+    // --- the way to the door -----------------------------------------------------------------
+    /** The "!" over the Another Dungeon door, not too far from the party (a "!" over an NPC sits higher). */
+    fun bubble(ctx: Context): Point? {
+        ctx.refresh()
+        return ctx.find(BUBBLE)?.center?.takeIf { it.y > DOOR_MIN_Y }
+    }
+
+    /**
+     * Open the Another Dungeon map from the field: tap the door's "!" (travelling to it first
+     * when the option is on and none is in view, see [travel]). The failure reason, or null when the map is open.
+     */
+    private fun openDoor(ctx: Context): String? {
+        val go = enabled(ctx.params)
+        var travelled = false
+        var door = bubble(ctx)
+        if (door == null) {
+            if (!go) return "failed: no \"!\" over the Another Dungeon door: start next to it (Spacetime Rift), or switch on \"go to door\""
+            door = travel(ctx) ?: return "failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}"
+            travelled = true
+        }
+        if (tapDoor(ctx, door)) return null
+        // the "!" in view was over something else (a chest, a sign) and the field is back: go to the door
+        if (go && !travelled && AnotherDungeon.waitForField(ctx, 3)) {
+            MacroLog.i("that \"!\" didn't open the Another Dungeon map: going to the door")
+            door = travel(ctx) ?: return "failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}"
+            if (tapDoor(ctx, door)) return null
+        }
+        return "failed: the door didn't open the Another Dungeon map: ${seen(ctx)}"
+    }
+
+    /** Tap the "!" and give the Another Dungeon map a few reads to fade in. */
+    private fun tapDoor(ctx: Context, door: Point): Boolean {
+        ctx.tap(door); ctx.wait(2.5)
+        for (i in 0 until 6) {
+            if (ctx.readText().any { Ocr.norm(it.text) == "another dungeon" }) return true
+            ctx.wait(1.0)
+        }
+        return false
+    }
+
+    /** The trip to the Spacetime Rift, for the basic macro teleport. */
+    internal val RIFT = Teleport.Trip("???", "Spacetime Rift", "Illusion World")
+
+    /**
+     * The basic macro teleport to the Spacetime Rift ([RIFT]), then a walk left from the arrival
+     * point until the door's "!" shows near the middle. The door's "!", or null if that didn't work.
+     */
+    internal fun travel(ctx: Context): Point? {
+        MacroLog.status("Going to the Another Dungeon door (Spacetime Rift)")
+        if (!Teleport.via(ctx, RIFT)) return null
+        AnotherDungeon.waitForField(ctx, 5)
+        ctx.wait(1.0)
+        // the door is a short walk left of the arrival point
+        repeat(16) {
+            bubble(ctx)?.let { if (it.x in 0.25..0.75) { MacroLog.i("at the Another Dungeon door"); return it } }
+            ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), RIFT_STEP_MS)
+            ctx.wait(0.5)
+        }
+        return null.also { MacroLog.i("walked left in the Rift and found no door \"!\"") }
+    }
+
+    private fun seen(ctx: Context) = ctx.readText().joinToString(" | ") { it.text }.take(300)
+}
+
+/**
+ * Where each Another Dungeon sits on the door map (era, continent, area, label), so a run doesn't
+ * search for it. Seeded from the pack (templates/another_dungeon/known_doors.yaml:
+ * `<dungeon>: {era, continent, area, label, max_x}`); the pan that brings a label into the clear,
+ * learned when the label had to be searched for, goes to the app's own storage (files/known_doors.json)
+ * and wins over the seed.
+ */
+object KnownDoors {
+    private var cache: MutableMap<String, DungeonDoor.Door>? = null
+
+    private fun file(ctx: Context) = java.io.File(ctx.debugDir.parentFile, "known_doors.json")
+
+    private fun key(dungeon: String) = Ocr.norm(dungeon)
+
+    /** The seed's doors, by dungeon name as written. */
+    internal fun parseSeed(text: String): List<DungeonDoor.Door> {
+        val out = ArrayList<DungeonDoor.Door>()
+        (Load(LoadSettings.builder().build()).loadFromString(text) as? Map<*, *>)?.forEach { (k, v) ->
+            val e = v as? Map<*, *> ?: return@forEach
+            fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val era = s("era") ?: return@forEach
+            out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
+                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]))
+        }
+        return out
+    }
+
+    @Synchronized
+    private fun all(ctx: Context): MutableMap<String, DungeonDoor.Door> = cache ?: LinkedHashMap<String, DungeonDoor.Door>().also { m ->
+        runCatching {
+            parseSeed(ctx.assets.open("templates/another_dungeon/known_doors.yaml").bufferedReader().use { it.readText() })
+                .forEach { m[key(it.dungeon)] = it }
+        }.onFailure { MacroLog.e("known doors seed unreadable", it) }
+        runCatching {
+            val f = file(ctx)
+            if (f.exists()) {
+                val o = org.json.JSONObject(f.readText())
+                for (k in o.keys()) {
+                    val pan = o.getJSONObject(k).optJSONArray("pan")?.let { a ->
+                        KnownPlaces.pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } })
+                    }
+                    m[k]?.let { m[k] = it.copy(pan = pan ?: it.pan) }
+                }
+            }
+        }.onFailure { MacroLog.e("known doors file unreadable", it) }
+        cache = m
+    }
+
+    /** The stored door of [dungeon], or null. */
+    fun find(ctx: Context, dungeon: String): DungeonDoor.Door? = all(ctx)[key(dungeon)]
+
+    /** Every stored door, in the seed's order. */
+    fun doors(ctx: Context): List<DungeonDoor.Door> = all(ctx).values.toList()
+
+    /** Remember the pan that brought [door]'s label into the clear. */
+    @Synchronized
+    fun learnPan(ctx: Context, door: DungeonDoor.Door, pan: List<MapSweep.Drag>) {
+        if (pan.isEmpty()) return
+        val m = all(ctx)
+        val k = key(door.dungeon)
+        m[k] = (m[k] ?: door).copy(pan = pan)
+        val o = org.json.JSONObject()
+        m.forEach { (name, d) ->
+            d.pan?.let { p -> o.put(name, org.json.JSONObject().put("pan", org.json.JSONArray(p.map { x -> org.json.JSONArray(listOf(x.from.x, x.from.y, x.to.x, x.to.y)) }))) }
+        }
+        runCatching { file(ctx).writeText(o.toString(1)) }.onFailure { MacroLog.e("could not save known doors", it) }
+        MacroLog.i("learned the fixed pan to ${door.dungeon}'s label: ${pan.size} drags")
+    }
+}

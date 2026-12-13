@@ -689,7 +689,7 @@ object AnotherDungeon {
      * Close the Another Dungeon panel and map back to the field. A place's box can still be open
      * over the panel, so the close misses it: Back until the screen's title is gone.
      */
-    private fun closePanel(ctx: Context) {
+    internal fun closePanel(ctx: Context) {
         ctx.tap(AD_CLOSE); ctx.wait(1.5)
         repeat(3) {
             if (ctx.readText(Region(0.3, 0.0, 0.4, 0.08)).none { Ocr.norm(it.text).contains("another dungeon") }) return
@@ -814,6 +814,7 @@ object AnotherDungeon {
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
+            DungeonDoor.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the door map (no stored pan yet): ${it.joinToString("; ")}; " }.orEmpty() +
             (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
             (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
             (if (r.shopSpent.isNotEmpty()) "Toto Medals spent: ${r.shopSpent.joinToString("; ")}; " else "") +
@@ -872,35 +873,16 @@ object AnotherDungeon {
     private fun openPanel(r: Run): Panel? {
         val ctx = r.ctx
         val red = r.key == "red"
-        // the door's "!", or (option go_to_door, on by default) the trip to it from anywhere on the field
-        RiftDoor.open(ctx)
-        if (!r.ignoreHeldKey && phantomTabGlows(ctx)) {
-            ctx.tap(AD_CLOSE); ctx.wait(1.5)
+        // the basic macro dungeon-door (DungeonDoor.kt): the door's "!" (the trip to it from anywhere
+        // on the field with go_to_door on), the White Key check, the era tab, the area and the dungeon's label
+        val spec = r.spec
+        val v = DungeonDoor.via(ctx, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label), whiteKey = !r.ignoreHeldKey)
+        if (v.held) {
             r.heldKey = true
             return null
         }
-        // the "???" tab has no text OCR can read: tap it by its place
-        // a tab that ignores the tap (blocked from the continent in view): another continent first
-        val blocked = !EraTabs.switch(EraTabs.WorldMapPort(ctx, r.spec.era, tapTab = {
-            if (r.spec.era == "???") ctx.tap(AD_OTHER_TAB) else tapText(r, eraLabel(r.spec.era))
-            ctx.wait(1.5)
-        }, selected = { tabMarkerShows(ctx, Teleport.ERA[r.spec.era]?.x ?: AD_OTHER_TAB.x) },
-            openEra = { other ->
-                tapText(r, eraLabel(other)); ctx.wait(1.5)
-                tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
-            }), r.spec.era)
-        // a dungeon inside a place of the era's map: open that place's map first (a box over the
-        // map; the label can sit right of the middle there)
-        val area = r.spec.area
-        if (area != null) {
-            // (0.8: how far left the Present map can pan that label)
-            mapLabel(r, arrayOf(area), 0.8) ?: ctx.stop("failed: $area not on the ${r.spec.era} map: ${seen(ctx)}")
-            ctx.wait(1.5)
-        }
-        mapLabel(r, listOfNotNull(r.spec.name, r.spec.label).toTypedArray(), if (area != null) 0.85 else 0.62)
-            ?: ctx.stop("failed: ${r.spec.name} not on the ${r.spec.era} map${area?.let { " ($it)" } ?: ""}" +
-                (if (blocked) " (the ${r.spec.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}")
-        ctx.wait(2.0)
+        if (!v.ok) ctx.stop(v.reason)
+        v.searched?.let { MacroLog.i("off the fixed path (door map): $it") }
         // the panel's counters at the bottom, left to right: green keys, red keys, Cat Express Tickets
         val bottom = LiveLog.without { ctx.readText() }.filter { it.center.y > 0.85 && it.center.x > 0.5 }
         // OCR reads 0 as O at times ("16/5O")
@@ -976,42 +958,6 @@ object AnotherDungeon {
         return null
     }
 
-    /**
-     * Tap a place's label on the Another Dungeon map. The map keeps its last pan, so a label can sit
-     * half hidden under the era icons at the top right or cut by the left edge: then drag what shows
-     * of it (else the map) toward the middle and look again.
-     */
-    private fun mapLabel(r: Run, wants: Array<String>, maxX: Double): Ocr.Line? {
-        val ctx = r.ctx
-        tapText(r, *wants, minY = 0.2, maxX = maxX, tries = 2)?.let { return it }
-        val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
-        // a few drags: the map keeps its last pan, so the label can be off either side or at the
-        // right edge under this app's floating buttons. When part of it reads, drag that part to the
-        // middle; else drag blind: left once, then right three times (back to the start and on past
-        // it), so a label off either side comes into view
-        val blind = listOf(-1, 1, 1, 1)
-        for (attempt in blind.indices) {
-            val part = ctx.readText().firstOrNull { l -> val t = Ocr.norm(l.text); words.isNotEmpty() && words.count { it in t } >= (words.size + 1) / 2 }
-            MacroLog.i("${wants.first()} label not in the clear (${part?.text ?: "not seen"}): dragging the map")
-            // blind drags start over open sea (a drag that starts on the middle islands doesn't pan the
-            // map); each moves it about a third of the screen (a part cut by the top edge sits on the
-            // map's title bar: the drag starts lower, same way and length)
-            if (part != null) {
-                // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
-                val dx = (0.45 - part.center.x).coerceIn(-0.7, 0.7)
-                val dy = (0.5 - part.center.y).coerceIn(-0.45, 0.45)
-                val from = MapSweep.dragStarts(dx, dy, ctx.readText(), Teleport.MAP_SAFE).first()
-                ctx.drag(from, Point(from.x + dx, from.y + dy), 700)
-            }
-            else if (blind[attempt] < 0) ctx.drag(Point(0.6, 0.43), Point(0.25, 0.5), 700)
-            else ctx.drag(Point(0.25, 0.43), Point(0.6, 0.5), 700)
-            ctx.wait(1.2)
-            tapText(r, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return it }
-        }
-        return null
-    }
-
-    private fun eraLabel(era: String) = when (era.lowercase()) { "present" -> "Pres."; "antiquity" -> "Antiq."; "future" -> "Fut."; else -> era }
 
     /** A dialog over the field: the free daily ad ("Watch Video"), thank-you / OK / Close. */
     private fun clearPopup(r: Run) {
@@ -3752,7 +3698,7 @@ object AnotherDungeon {
     }
 
     /** On the Another Dungeon map: the "???" tab glows cyan while a White Key is held. */
-    private fun phantomTabGlows(ctx: Context): Boolean {
+    internal fun phantomTabGlows(ctx: Context): Boolean {
         val bgr = ctx.colorMat() ?: return false
         val roi = bgr.submat((bgr.rows() * 0.037).toInt(), (bgr.rows() * 0.185).toInt(), (bgr.cols() * 0.342).toInt(), (bgr.cols() * 0.417).toInt())
         val hsv = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.cvtColor(roi, hsv, org.opencv.imgproc.Imgproc.COLOR_BGR2HSV)
@@ -3762,9 +3708,9 @@ object AnotherDungeon {
         return frac > 0.15
     }
 
-    private val AD_CLOSE = Point(0.88, 0.03)
+    internal val AD_CLOSE = Point(0.88, 0.03)
     /** The Another Dungeon map's "???" tab (it glows with a White Key: see [phantomTabGlows]). */
-    private val AD_OTHER_TAB = Point(0.38, 0.11)
+    internal val AD_OTHER_TAB = Point(0.38, 0.11)
 
     private fun readPhantom(r: Run, lines: List<Ocr.Line>) {
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
@@ -3789,7 +3735,7 @@ object AnotherDungeon {
         minY: Double = 0.0, minX: Double = 0.0, maxX: Double = 1.0,
     ): Ocr.Line? = tapText(r.ctx, *wants, exact = exact, tries = tries, minY = minY, minX = minX, maxX = maxX)
 
-    /** [tapText] outside a run (RiftDoor.kt): the same purchase guard. */
+    /** [tapText] outside a run (DungeonDoor.kt): the same purchase guard. */
     internal fun tapText(
         ctx: Context, vararg wants: String, exact: Boolean = false, tries: Int = 3,
         minY: Double = 0.0, minX: Double = 0.0, maxX: Double = 1.0,

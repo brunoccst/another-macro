@@ -1,0 +1,13 @@
+# Where each Another Dungeon sits on the door map, for the basic macro dungeon-door (logic/DungeonDoor.kt):
+# <dungeon>: {era: the door map's era tab, continent: the Expand entry (only where the tab doesn't open on it),
+# area: the label whose map holds the dungeon, label: the dungeon's label when it isn't its name,
+# max_x: how far right the label may sit (the app's own buttons cover the right edge)}.
+# The pan that brings a label into the clear is learned on the phone (files/known_doors.json) and wins over
+# this seed. This list wins over the `dungeon:` block's era/area/label, which are the fallback for a dungeon not listed here (docs/dungeon-data.md).
+Sea of Ice: {era: Antiquity, area: Glacial Place}
+Toto Theater World: {era: Future}
+Underworld: {era: "???"}
+Moonlight Forest: {era: Present}
+Dogma Tower: {era: Present}
+Burning Beast King's Castle: {era: Present, area: Parallel Time Layer, label: Burning Beast King's}
+Phantom Crystal Dimension: {era: "???", continent: Illusion World, label: Phantom Crystal, max_x: 0.9}
