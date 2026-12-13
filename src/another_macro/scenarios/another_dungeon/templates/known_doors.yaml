@@ -8,6 +8,6 @@ Sea of Ice: {era: Antiquity, area: Glacial Place}
 Toto Theater World: {era: Future}
 Underworld: {era: "???"}
 Moonlight Forest: {era: Present}
-Dogma Tower: {era: Present}
+Dogma Tower: {era: Antiquity, continent: Migleina Continent}
 Burning Beast King's Castle: {era: Present, area: Parallel Time Layer, label: Burning Beast King's}
 Phantom Crystal Dimension: {era: "???", continent: Illusion World, label: Phantom Crystal, max_x: 0.9}
