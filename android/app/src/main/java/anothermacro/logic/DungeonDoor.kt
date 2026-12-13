@@ -234,6 +234,8 @@ object DungeonDoor {
             if (why.startsWith(ARRIVED)) found++
             out += "${door.dungeon}: ${if (why.startsWith(ARRIVED)) "found" + (why.substringAfter(SEARCHED, "").takeIf { it.isNotEmpty() }?.let { ", searched (${it.removeSuffix(")")})" } ?: "") else why.take(120)}"
             AnotherDungeon.closePanel(ctx)
+            // the field fades back in after the map closes: wait for it before looking for the "!"
+            AnotherDungeon.waitForField(ctx, 8)
             if (bubble(ctx) == null) {
                 MacroLog.i("no door \"!\" after closing the map: stopping the check")
                 out += "stopped: no door \"!\" in view after ${door.dungeon}"

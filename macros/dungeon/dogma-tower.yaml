@@ -1,4 +1,4 @@
-# One run of the Dogma Tower Another Dungeon (Present era): every chest by the map's fixed path,
+# One run of the Dogma Tower Another Dungeon (Antiquity era, Migleina): every chest by the map's fixed path,
 # fighting the battles on the way (defeat_all on: then the enemies left, until they disappear), then the boss.
 # Stops when the run ends, and says so when a White Key opened the Phantom Crystal Dimension.
 # Never buys keys: a purchase offer stops it.
@@ -56,7 +56,7 @@ unknown:
 # `another-macro dungeon-routes --write`. Mapping notes: docs/knowledge-base/learned/dungeons/dogma-tower.md
 dungeon:
   name: Dogma Tower
-  era: Present
+  era: Antiquity
   requires: [Poporo]
   boss: Ancient Sentry
   maps:
