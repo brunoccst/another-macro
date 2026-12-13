@@ -86,9 +86,9 @@ object Teleport {
     // "???" is the fourth tab, right of Future
     internal val ERA = mapOf("Antiquity" to Point(0.1525, 0.135), "Present" to Point(0.2283, 0.135), "Future" to Point(0.3029, 0.135),
         "???" to Point(0.378, 0.15))
-    private val EXPAND = Point(0.844, 0.935)
+    internal val EXPAND = Point(0.844, 0.935)
     /** Mean grey change (0-255) above which a world-map drag moved the view. */
-    private const val MAP_MOVED = 4.0
+    internal const val MAP_MOVED = 4.0
 
     /** Places on islands that the Expand view lists apart from the continents. */
     private val REGIONS = mapOf(
@@ -359,43 +359,27 @@ object Teleport {
 
     /**
      * The [era] tab. A tab that is greyed out (the continent in view has no map in that era)
-     * doesn't take the tap and the view stays the same: then a continent first (Expand →
-     * [BRIDGE], else the first other "... Continent" entry), and the tab again. The same unchanged
-     * view also shows when the tab was already open; the continent switch then costs a few seconds.
+     * doesn't take the tap and the view stays the same: [EraTabs.switch] then tries continents
+     * (Migleina first) before the tab, until the view changes. Unchanged view with the labels of
+     * that era in view: the tab was open already, no continent detour.
      */
     internal fun tapEra(ctx: Context, era: String) {
-        val before = ctx.refresh().gray.clone()
-        ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
-        // a label under the tab took the tap: say No to the trip it offers
-        if (sayNo(ctx)) {
-            MacroLog.i("the $era tab tap opened a trip prompt: No")
+        val port = EraTabs.WorldMapPort(ctx, era, tapTab = {
             ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
-        }
-        val change = Route.change(before, ctx.refresh().gray)
-        before.release()
-        if (change >= MAP_MOVED) return
-        // the labels in view are known places of this era: the tab was open already, no continent detour
-        KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })?.takeIf { it.era.equals(era, true) }?.let {
-            MacroLog.i("the $era tab is open already (the labels in view are on ${it.continent})")
-            return
-        }
-        MacroLog.i("the $era tab didn't change the view (change ${"%.1f".format(change)}): a continent first, then the tab")
-        val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
-        ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0)
-        val entries = ctx.readText().filter { it.text.contains("Continent", true) }
-        val pick = entries.firstOrNull { Ocr.similarity(it.text, BRIDGE) >= 0.8 } ?: entries.firstOrNull()
-        if (pick == null) { MacroLog.i("no continent in the Expand list"); closeExpand(ctx); return }
-        MacroLog.i("continent first: ${pick.text}")
-        ctx.tap(pick.center); ctx.wait(2.0)
-        ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
-        sayNo(ctx)
+            // a label under the tab took the tap: say No to the trip it offers
+            if (sayNo(ctx)) {
+                MacroLog.i("the $era tab tap opened a trip prompt: No")
+                ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
+            }
+        }, alreadyOnEra = {
+            KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })?.takeIf { it.era.equals(era, true) }
+                ?.also { MacroLog.i("the $era tab is open already (the labels in view are on ${it.continent})") } != null
+        })
+        EraTabs.switch(port, era)
     }
 
-    /** The continent picked before an era tab that doesn't open from the continent in view (see [tapEra]). */
-    private const val BRIDGE = "Migleina Continent"
-
     /** "Moving to ...?" on screen: No. Whether it was there. */
-    private fun sayNo(ctx: Context): Boolean {
+    internal fun sayNo(ctx: Context): Boolean {
         val lines = ctx.readText()
         if (lines.none { it.text.startsWith("Moving to") }) return false
         val no = lines.firstOrNull { Ocr.norm(it.text) == "no" && it.center.y > 0.4 }
@@ -425,7 +409,7 @@ object Teleport {
     }
 
     /** The Expand list left open (one of its entries shows): Expand again folds it. */
-    private fun closeExpand(ctx: Context) {
+    internal fun closeExpand(ctx: Context) {
         val open = ctx.readText().any { l -> l.text.contains("Continent", true) || REGION_NAMES.any { Ocr.similarity(l.text, it) >= 0.8 } }
         if (!open) return
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }

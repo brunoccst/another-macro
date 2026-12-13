@@ -1,0 +1,84 @@
+package anothermacro.logic
+
+import macroforge.Context
+import macroforge.MacroLog
+
+/**
+ * Picks an era tab on a map that has them (the World Map, the Another Dungeon door's map).
+ * A tab is blocked when the continent in view has nothing in that era: it ignores the tap and the
+ * view stays the same. Then another continent first (Expand list, [PREFERRED] first), then the tab
+ * again, until the view changes. Any continent and era can be blocked this way
+ * (why: docs/knowledge-base/learned/world-map.md).
+ */
+object EraTabs {
+    /** Tried first: it has a map in every era. */
+    const val PREFERRED = "Migleina Continent"
+    /** Continents tried before giving up. */
+    const val MAX_HOPS = 3
+
+    /** What [switch] needs from the screen (a fake in tests). */
+    interface Port {
+        /** Tap the era's tab; true when the view changed. */
+        fun tapTab(): Boolean
+        /** The tab didn't change the view because it is open already. */
+        fun alreadyOnEra(): Boolean
+        /** Open the Expand list and return its continent entries. */
+        fun continents(): List<String>
+        /** Tap a continent's entry in the open list. */
+        fun pickContinent(name: String)
+        /** Fold the Expand list when it is still open. */
+        fun closeList()
+        /** A line for the log and the status line. */
+        fun say(text: String)
+    }
+
+    /** Continents to try, in order: [PREFERRED] first, then the list's order, at most [MAX_HOPS]. */
+    fun order(entries: List<String>): List<String> =
+        (entries.filter { it.equals(PREFERRED, true) } + entries.filterNot { it.equals(PREFERRED, true) }).take(MAX_HOPS)
+
+    /** True when the [era] tab is open at the end (it was, or a continent hop unblocked it). */
+    fun switch(port: Port, era: String): Boolean {
+        if (port.tapTab()) return true
+        if (port.alreadyOnEra()) return true
+        port.say("$era tab blocked from the continent in view: another continent first")
+        val tried = ArrayList<String>()
+        repeat(MAX_HOPS) {
+            val next = order(port.continents()).firstOrNull { c -> tried.none { it.equals(c, true) } }
+            if (next == null) { port.closeList(); port.say("$era tab stayed blocked: no other continent in the Expand list"); return false }
+            tried += next
+            port.say("$era tab blocked: $next first")
+            port.pickContinent(next)
+            if (port.alreadyOnEra()) return true
+            if (port.tapTab()) return true
+        }
+        port.say("$era tab stayed blocked after ${tried.joinToString()}")
+        return false
+    }
+
+    /** The real screen: taps by [tapTab] (which waits), the view change read from the frames. */
+    class WorldMapPort(
+        private val ctx: Context, private val era: String,
+        private val tapTab: () -> Unit, private val alreadyOnEra: () -> Boolean = { false },
+    ) : Port {
+        override fun tapTab(): Boolean {
+            val before = ctx.refresh().gray.clone()
+            tapTab.invoke()
+            val change = Route.change(before, ctx.refresh().gray)
+            before.release()
+            if (change < Teleport.MAP_MOVED) MacroLog.i("the $era tab didn't change the view (change ${"%.1f".format(change)})")
+            return change >= Teleport.MAP_MOVED
+        }
+        override fun alreadyOnEra() = alreadyOnEra.invoke()
+        override fun continents(): List<String> {
+            val expand = ctx.readText().firstOrNull { macroforge.Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
+            ctx.tap(expand?.center ?: Teleport.EXPAND); ctx.wait(2.0)
+            return ctx.readText().filter { it.text.contains("Continent", true) }.map { it.text }
+        }
+        override fun pickContinent(name: String) {
+            val line = ctx.readText().firstOrNull { it.text.equals(name, true) } ?: return
+            ctx.tap(line.center); ctx.wait(2.0)
+        }
+        override fun closeList() = Teleport.closeExpand(ctx)
+        override fun say(text: String) { MacroLog.i(text); MacroLog.status(text) }
+    }
+}
