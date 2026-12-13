@@ -321,6 +321,7 @@ object DungeonDoor {
  */
 object KnownDoors {
     private var cache: MutableMap<String, DungeonDoor.Door>? = null
+    private var cachedSeed: String? = null
 
     private fun file(ctx: Context) = java.io.File(ctx.debugDir.parentFile, "known_doors.json")
 
@@ -340,10 +341,17 @@ object KnownDoors {
     }
 
     @Synchronized
-    private fun all(ctx: Context): MutableMap<String, DungeonDoor.Door> = cache ?: LinkedHashMap<String, DungeonDoor.Door>().also { m ->
+    private fun all(ctx: Context): MutableMap<String, DungeonDoor.Door> {
+        // a newer seed (a macro pack downloaded while the app kept running) replaces the cached list
+        val seed = runCatching { ctx.assets.open("templates/another_dungeon/known_doors.yaml").bufferedReader().use { it.readText() } }.getOrNull()
+        cache?.let { if (seed == cachedSeed) return it }
+        cachedSeed = seed
+        return load(ctx, seed).also { cache = it }
+    }
+
+    private fun load(ctx: Context, seed: String?): MutableMap<String, DungeonDoor.Door> = LinkedHashMap<String, DungeonDoor.Door>().also { m ->
         runCatching {
-            parseSeed(ctx.assets.open("templates/another_dungeon/known_doors.yaml").bufferedReader().use { it.readText() })
-                .forEach { m[key(it.dungeon)] = it }
+            if (seed != null) parseSeed(seed).forEach { m[key(it.dungeon)] = it }
         }.onFailure { MacroLog.e("known doors seed unreadable", it) }
         runCatching {
             val f = file(ctx)
@@ -357,7 +365,6 @@ object KnownDoors {
                 }
             }
         }.onFailure { MacroLog.e("known doors file unreadable", it) }
-        cache = m
     }
 
     /** The stored door of [dungeon], or null. */
