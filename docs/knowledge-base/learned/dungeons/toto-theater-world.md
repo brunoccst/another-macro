@@ -349,3 +349,6 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 ## The spot (0.520, 0.790) stalls on a different stair each run (2026-12-13, phone)
 - Run 1 reached row 0.726 at x 0.455 and then did not move on the stair at x 0.537 (4 tries). Run 2 stopped at (0.354, 0.531) on the stair at x 0.357 (3 tries). Both gave the spot up after about 6 minutes of map looks and the mission stayed 1/2, so the exit stayed locked.
 - The south-west statue (0.415, 0.724) lies about 0.2 of path from that spot, so a statue hop after a failed walk is the way round the stalled stairs. Cause of the stalls not found.
+
+## Party standing on the medal icon (2026-12-13, phone)
+- Resuming a run with the party on the south-west medal spot (0.536, 0.789): the area map showed the gold party marker exactly over the blue medal icon, so the run read "no party marker" in every look and could not go on. On screen a sparkle ring showed for a moment under the party; a tap on it did nothing. The mission stayed 1/2.

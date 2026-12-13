@@ -1459,7 +1459,8 @@ object AnotherDungeon {
             var seen = emptyList<Point>()
             var seenBags = emptyList<Point>()
             // one look reads every icon kind: the mission's icons and, with the option all_chests, the chests (sack icons) too
-            val view = AreaNav.look(ctx, partyOverTargets = holo) { f ->
+            // (a party standing on a medal or machine icon hides under it: those icons are not gold like the party's marker, so a gold blob there is the party)
+            val view = AreaNav.look(ctx, partyOverTargets = holo || (ms.sparkleIcon != null && !chests && !mix)) { f ->
                 if (mix) seenBags = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
                 (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
             }
