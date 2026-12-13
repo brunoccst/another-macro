@@ -26,6 +26,11 @@ object EraTabs {
         fun continents(): List<String>
         /** Tap a continent's entry in the open list. */
         fun pickContinent(name: String)
+        /**
+         * A tab of another era that opens (the Expand list of a view like "???" or a lone continent has
+         * no other continent; another era's view has). True when one opened.
+         */
+        fun openOtherEra(): Boolean = false
         /** Fold the Expand list when it is still open. */
         fun closeList()
         /** A line for the log and the status line. */
@@ -42,8 +47,17 @@ object EraTabs {
         if (port.alreadyOnEra()) return true
         port.say("$era tab blocked from the continent in view: another continent first")
         val tried = ArrayList<String>()
+        var otherEra = false
         repeat(MAX_HOPS) {
-            val next = order(port.continents()).firstOrNull { c -> tried.none { it.equals(c, true) } }
+            var list = port.continents()
+            // no other continent here (the "???" view has one): another era's tab first, then its continents
+            if (list.none { c -> tried.none { it.equals(c, true) } } && !otherEra) {
+                otherEra = true
+                port.closeList()
+                port.say("$era tab blocked and no other continent to pick here: another era's tab first")
+                if (port.openOtherEra()) list = port.continents()
+            }
+            val next = order(list).firstOrNull { c -> tried.none { it.equals(c, true) } }
             if (next == null) { port.closeList(); port.say("$era tab stayed blocked: no other continent in the Expand list"); return false }
             tried += next
             port.say("$era tab blocked: $next first")
@@ -61,6 +75,8 @@ object EraTabs {
         private val tapTab: () -> Unit, private val alreadyOnEra: () -> Boolean = { false },
         /** Tells a tab selected from the screen itself (the marker over it), when the map's view change can't (an animated map). */
         private val selected: (() -> Boolean)? = null,
+        /** Tap the tab of the era [other] and tell whether it opened (null: no such step). */
+        private val openEra: ((String) -> Boolean)? = null,
     ) : Port {
         /** Wait until the view holds still (a panel or map that is still fading in would read as a changed view). */
         private fun settle() {
@@ -93,6 +109,14 @@ object EraTabs {
         override fun pickContinent(name: String) {
             val line = ctx.readText().firstOrNull { it.text.equals(name, true) } ?: return
             ctx.tap(line.center); ctx.wait(2.0)
+        }
+        override fun openOtherEra(): Boolean {
+            val open = openEra ?: return false
+            for (other in listOf("Present", "Antiquity", "Future")) {
+                if (other.equals(era, true)) continue
+                if (open(other)) { MacroLog.i("the $other tab opened"); return true }
+            }
+            return false
         }
         override fun closeList() = Teleport.closeExpand(ctx)
         override fun say(text: String) { MacroLog.i(text); MacroLog.status(text) }
