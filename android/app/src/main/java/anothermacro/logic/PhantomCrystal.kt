@@ -128,8 +128,8 @@ object PhantomCrystal {
 
     /**
      * The route for world number [world] whose banner read [title]: its title words in the banner,
-     * else a close read; when the title wasn't read (or for the first world, whose numeral OCR
-     * misreads), the route kept for that place in the run.
+     * else a close read; when the title wasn't read or only its bare word "World" was (the numeral
+     * lost), or for the first world, whose numeral OCR misreads, the route kept for that place in the run.
      */
     internal fun routeFor(routes: List<WorldRoute>, title: String, world: Int = 0): WorldRoute? {
         val t = worldName(title)
@@ -137,7 +137,7 @@ object PhantomCrystal {
             routes.firstOrNull { val w = worldName(it.title); w.isNotEmpty() && Regex("(^| )${Regex.escape(w)}( |$)").containsMatchIn(t) }
                 ?: routes.map { it to Ocr.similarity(worldName(it.title), t) }.filter { it.second >= 0.8 }.maxByOrNull { it.second }?.first
         if (byTitle != null) return byTitle
-        return if (world > 0 && (t.isEmpty() || world == 1)) routes.firstOrNull { it.world == world } else null
+        return if (world > 0 && (t.isEmpty() || t == "world" || world == 1)) routes.firstOrNull { it.world == world } else null
     }
 
     /** How many times a run that stopped inside the dimension starts again from where the party stands. */
