@@ -117,9 +117,13 @@ object DungeonDoor {
         if (door.area != null) {
             MacroLog.status("Door map: opening ${door.area}")
             // (0.8: how far left the Present map can pan that label)
-            val a = mapLabel(ctx, arrayOf(door.area), 0.8, null)
+            // (the stored pan is the area label's: the dungeon's own label sits inside the area's map)
+            val a = mapLabel(ctx, arrayOf(door.area), 0.8, door.pan)
             if (a.line == null) return "failed: ${door.area} not on the ${door.era} map: ${seen(ctx)}"
-            if (a.searched) notes += "door map searched for ${door.area}"
+            if (a.searched) {
+                notes += "door map searched for ${door.area}"
+                KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + a.drags)
+            }
             ctx.wait(1.5)
         } else if (door.continent != null && !inView(ctx, wants)) {
             // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
@@ -128,14 +132,14 @@ object DungeonDoor {
             openContinent(ctx, door.continent)
         }
         MacroLog.status("Door map: ${door.dungeon}'s panel")
-        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, door.pan)
+        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan)
         if (f.line == null) {
             return "failed: ${door.dungeon} not on the ${door.era} map${door.area?.let { " ($it)" } ?: ""}" +
                 (if (blocked) " (the ${door.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}"
         }
         if (f.searched) {
             notes += "door map searched for ${wants.last()}"
-            KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + f.drags)
+            if (door.area == null) KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + f.drags)
         }
         ctx.wait(2.0)
         return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
