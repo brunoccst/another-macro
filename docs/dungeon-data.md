@@ -18,7 +18,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | Key | Meaning |
 |---|---|
 | `name` | the dungeon's name as the Another Dungeon panel lists it |
-| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name) |
+| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name). The stored door list (`templates/another_dungeon/known_doors.yaml`, read by the basic macro `dungeon-door`) wins; `era`, `area` and `label` here are the fallback for a dungeon the list lacks, and a test keeps both the same |
 | `area` | a place on the era's map that opens a smaller map holding the dungeon's label |
 | `label` | the label's first line when the game wraps the name |
 | `requires` | characters the game asks for in the party; the run's stop names a missing one |

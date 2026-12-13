@@ -98,7 +98,7 @@ def test_dungeons_take_battle_options_from_the_battle_macro():
 
 def test_every_dungeon_macro_goes_to_the_door_by_itself():
     # the user's rule: every dungeon macro gets to the Another Dungeon door from anywhere on the
-    # field (RiftDoor.kt), behind one switch that is on by default
+    # field (DungeonDoor.kt), behind one switch that is on by default
     found = 0
     for name, (_, spec) in macro_pack.macros().items():
         handlers = yaml.safe_dump(spec.get("handlers") or {})

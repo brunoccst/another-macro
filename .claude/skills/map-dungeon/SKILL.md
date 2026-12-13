@@ -58,7 +58,7 @@ answers:
    (only one thread drives it at a time; never test on the phone without their OK).
 
 Write their answers into `docs/knowledge-base/learned/dungeons/<dungeon>.md` (the project's mapping notes; the reach
-steps also go into the data as `era:` / `area:` / `label:`), and save anything that applies to
+steps also go into the data as `era:` / `area:` / `label:` and into the stored door list `src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml`, which the basic macro `dungeon-door` reads), and save anything that applies to
 more dungeons in project memory.
 
 ## Recorded mode (the user plays each map once)

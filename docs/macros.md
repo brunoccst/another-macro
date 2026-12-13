@@ -34,6 +34,7 @@ A test checks that this table names every macro in `macros/`.
 | Basic | [pick-party](../macros/basic/pick-party.yaml) | Puts party N (its number in the game's party list) in front. |
 | Basic | [back-to-field](../macros/basic/back-to-field.yaml) | Presses Back until the field shows. |
 | Basic | [teleport](../macros/basic/teleport.yaml) | Travels by the World Map to a place (era, continent, place, destination). Every trip of the other macros goes through it. |
+| Basic | [dungeon-door](../macros/basic/dungeon-door.yaml) | Goes to the Another Dungeon door and opens one dungeon's panel (era tab, area, label from the stored door list). Every dungeon macro runs it. |
 
 Every Another Dungeon run (except the Phantom Crystal Dimension) works the same way: it enters
 with the chosen key (or skips with a Cat Express Ticket), walks fixed routes to every chest
@@ -59,10 +60,12 @@ dungeon shares, so a fix to the shared flow reaches every dungeon at once:
 - **To the door** (`go_to_door`, on by default, on every dungeon macro including the Phantom
   Crystal Dimension): started anywhere on the field, the macro opens the World Map's "???" tab
   (Expand → Illusion World when it shows another continent), travels to the Spacetime Rift and
-  walks left to the Another Dungeon door (`logic/RiftDoor.kt`, the trip itself is the basic macro `teleport`); a "!" in view that opens something
+  walks left to the Another Dungeon door (`logic/DungeonDoor.kt`, the trip itself is the basic macro `teleport`); a "!" in view that opens something
   else sends it there too. Off: start it next to the door (or inside the dungeon).
-- **Entry**: Spacetime Rift door "!" → era tab → (optional `area:` sub-map such as
-  "Parallel Time Layer") → the dungeon's label (`label:` when it wraps) → Hard/Very Hard
+- **Entry**: the basic macro `dungeon-door` (`DungeonDoor.via`): Spacetime Rift door "!" → era tab →
+  (optional `area:` sub-map such as "Parallel Time Layer") → the dungeon's label (`label:` when it
+  wraps), all from the stored door list `templates/another_dungeon/known_doors.yaml` (a label not
+  where it was stored is searched for and the outcome says so) → Hard/Very Hard
   (`key: green/red`) → Move, or Skip with a Cat Express Ticket.
 - **Stops first**: the map's fixed `path:` (from `another-macro dungeon-routes --write`) to
   every chest and pickup at once, fighting the battles met on the way with the basic `battle`
