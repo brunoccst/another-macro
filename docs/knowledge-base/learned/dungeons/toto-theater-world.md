@@ -345,3 +345,7 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - The leg to the spot (0.520, 0.790) was planned the same too, but the party never reached it (a Guard Drone stopped it at x 0.418, then the walk stalled), so it is not stored.
 - Run of 12-13 (21 min 53 s): 99 map looks took 6 min of the 9 min 18 s spent on the medal search.
 
+
+## The spot (0.520, 0.790) stalls on a different stair each run (2026-12-13, phone)
+- Run 1 reached row 0.726 at x 0.455 and then did not move on the stair at x 0.537 (4 tries). Run 2 stopped at (0.354, 0.531) on the stair at x 0.357 (3 tries). Both gave the spot up after about 6 minutes of map looks and the mission stayed 1/2, so the exit stayed locked.
+- The south-west statue (0.415, 0.724) lies about 0.2 of path from that spot, so a statue hop after a failed walk is the way round the stalled stairs. Cause of the stalls not found.
