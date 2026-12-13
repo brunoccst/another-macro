@@ -884,7 +884,11 @@ object AnotherDungeon {
         val blocked = !EraTabs.switch(EraTabs.WorldMapPort(ctx, r.spec.era, tapTab = {
             if (r.spec.era == "???") ctx.tap(AD_OTHER_TAB) else tapText(r, eraLabel(r.spec.era))
             ctx.wait(1.5)
-        }, selected = { tabMarkerShows(ctx, Teleport.ERA[r.spec.era]?.x ?: AD_OTHER_TAB.x) }), r.spec.era)
+        }, selected = { tabMarkerShows(ctx, Teleport.ERA[r.spec.era]?.x ?: AD_OTHER_TAB.x) },
+            openEra = { other ->
+                tapText(r, eraLabel(other)); ctx.wait(1.5)
+                tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
+            }), r.spec.era)
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
         // map; the label can sit right of the middle there)
         val area = r.spec.area

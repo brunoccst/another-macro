@@ -18,7 +18,27 @@ class EraTabsTest {
         override fun continents(): List<String> { open = true; return list }
         override fun pickContinent(name: String) { picks += name; view = name; open = false }
         override fun closeList() { open = false }
+        var otherEras = 0
+        override fun openOtherEra(): Boolean { otherEras++; return true }
         override fun say(text: String) {}
+    }
+
+    /** A "???"-like view: its Expand list has no other continent until another era's tab is opened. */
+    private class Lone(val after: List<String>, val opensFrom: Set<String>) : EraTabs.Port {
+        var view = "Illusion World"; val picks = ArrayList<String>(); var otherOpened = false
+        override fun tapTab() = view in opensFrom
+        override fun alreadyOnEra() = false
+        override fun continents() = if (otherOpened) after else emptyList()
+        override fun pickContinent(name: String) { picks += name; view = name }
+        override fun openOtherEra() = true.also { otherOpened = true }
+        override fun closeList() {}
+        override fun say(text: String) {}
+    }
+
+    @Test fun aViewWithNoOtherContinentOpensAnotherEraFirst() {
+        val f = Lone(listOf("Zerberiya Continent", "Migleina Continent"), setOf("Migleina Continent"))
+        assertTrue(EraTabs.switch(f, "Future"))
+        assertEquals(listOf("Migleina Continent"), f.picks)
     }
 
     private val all = listOf("Zerberiya Continent", "Garulea Continent", "Migleina Continent")
