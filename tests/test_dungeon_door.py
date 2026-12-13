@@ -32,3 +32,9 @@ def test_phantom_crystal_has_a_door_entry():
 def test_every_entry_has_an_era_tab():
     for name, e in doors().items():
         assert e.get("era") in {"Antiquity", "Present", "Future", "???"}, name
+
+
+def test_dungeon_door_loads_the_door_templates():
+    # the door's "!" (field_interact_bubble) is in the another_dungeon folder: without it the macro crashed on the phone
+    spec = yaml.safe_load((ROOT / "macros/basic/dungeon-door.yaml").read_text(encoding="utf-8"))
+    assert "another_dungeon" in spec["templates"]
