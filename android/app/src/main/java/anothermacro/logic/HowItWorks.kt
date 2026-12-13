@@ -84,7 +84,7 @@ object HowItWorks {
         val opt = { keys: List<String> -> MacroSteps.optionsIn(keys.joinToString(" "), o) }
         out += toDoor(env, "inside ${spec.name}")
         val era = if (spec.era == "???") "\"???\"" else spec.era
-        out += Step("Tap the \"!\" over the door, pick the $era tab" + (spec.area?.let { ", open $it" } ?: "") +
+        out += Step("Tap the \"!\" over the door, pick the $era tab (a tab that ignores the tap: another continent first, Migleina, then the next ones, then the tab again)" + (spec.area?.let { ", open $it" } ?: "") +
             ", tap ${spec.name} and pick the difficulty of the key (green: Hard, red: Very Hard)")
         out += Step("Check the key the game asks for (never bought; with none left these runs end). A White Key already held is dealt with first (White Key option)")
         val ticket = on(o["cat_ticket"])
@@ -195,7 +195,7 @@ object HowItWorks {
         val place = t.place.ifEmpty { "the place" }
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
-                "continent in view: another continent first, then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
+                "continent in view: another continent first (Migleina, then up to two others), then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
             Step((t.continent?.let { "Expand → $it, then follow the fixed path learned for the label (the pans from that view; no searching)" } ?: "Look") + ". Only when there is no path yet, or it doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),

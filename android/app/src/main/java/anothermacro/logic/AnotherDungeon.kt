@@ -880,8 +880,11 @@ object AnotherDungeon {
             return null
         }
         // the "???" tab has no text OCR can read: tap it by its place
-        if (r.spec.era == "???") ctx.tap(AD_OTHER_TAB) else tapText(r, eraLabel(r.spec.era))
-        ctx.wait(1.5)
+        // a tab that ignores the tap (blocked from the continent in view): another continent first
+        val blocked = !EraTabs.switch(EraTabs.WorldMapPort(ctx, r.spec.era, tapTab = {
+            if (r.spec.era == "???") ctx.tap(AD_OTHER_TAB) else tapText(r, eraLabel(r.spec.era))
+            ctx.wait(1.5)
+        }), r.spec.era)
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
         // map; the label can sit right of the middle there)
         val area = r.spec.area
@@ -891,7 +894,8 @@ object AnotherDungeon {
             ctx.wait(1.5)
         }
         mapLabel(r, listOfNotNull(r.spec.name, r.spec.label).toTypedArray(), if (area != null) 0.85 else 0.62)
-            ?: ctx.stop("failed: ${r.spec.name} not on the ${r.spec.era} map${area?.let { " ($it)" } ?: ""}: ${seen(ctx)}")
+            ?: ctx.stop("failed: ${r.spec.name} not on the ${r.spec.era} map${area?.let { " ($it)" } ?: ""}" +
+                (if (blocked) " (the ${r.spec.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}")
         ctx.wait(2.0)
         // the panel's counters at the bottom, left to right: green keys, red keys, Cat Express Tickets
         val bottom = LiveLog.without { ctx.readText() }.filter { it.center.y > 0.85 && it.center.x > 0.5 }

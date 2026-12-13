@@ -113,3 +113,10 @@ is off. Fix it and run again.
 - **Safety words**: talk in dungeons uses "buy" without any sale, so "buy " is not one of the
   words the dungeon run stops on.
 - **Walk table** (`walk.yaml`): right holds measured in Dogma Tower map 1 on 2026-11-02.
+
+## Era tab blocked at the door (the user, 2026-12-13)
+
+The door map's era tabs can ignore taps: after a dungeon in Antiquity > Zerberiya the Future tab
+did nothing, because no other area of that continent has dungeons. Pick another continent first
+(e.g. Migleina), then the era. Any continent/era with nothing else unlocked can do this; see
+[../world-map.md](../world-map.md).
