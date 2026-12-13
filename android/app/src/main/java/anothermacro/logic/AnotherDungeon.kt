@@ -1559,7 +1559,7 @@ object AnotherDungeon {
             var viaKnown = false
             if (known != null && knownKey !in r.legsFailed) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
-                viaKnown = AreaNav.walkMoves(ctx, known.from.x, known.moves, onStep(r))
+                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r))
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
                 else {
                     r.legsFailed += knownKey
