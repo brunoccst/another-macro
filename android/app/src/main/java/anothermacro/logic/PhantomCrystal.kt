@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.*
+import macroforge.logic.Parts
 
 import org.opencv.core.Core
 import org.opencv.core.Mat
@@ -42,6 +43,13 @@ object PhantomCrystal {
     private class Run(val ctx: Context) {
         val start = System.currentTimeMillis()
         var world = 1
+        /** The part run asked for (from, to, repeat, dry_run: macroforge.logic.Parts), by world; null = the whole dimension. */
+        var parts: Parts.Range? = null
+        var partOptions = true
+        /** The part run's start world was checked. */
+        var partChecked = false
+        /** The part run reached the end of its last world: it stops there, before the way on. */
+        var partEnd = false
         /** The run entered the dimension itself, so [world] is the world's real place in it (started inside, it isn't known). */
         var entered = false
         val items = LinkedHashMap<String, Int>()
@@ -89,6 +97,8 @@ object PhantomCrystal {
         var fadeSeen = false
         fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
+
+    private val Run.dry: Boolean get() = parts?.dryRun == true
 
     /** The macro file the `worlds:` routes are read from. */
     private const val MACRO = "phantom-crystal"
@@ -155,8 +165,10 @@ object PhantomCrystal {
             "last world:", "world's cape: the sensationalist", "an npc offers").none { t.startsWith(it) }
     }
 
-    fun run(ctx: Context): String {
+    /** [partOptions]: read the part run options (from, to, ...) from the params; off when a dungeon macro runs it after a White Key (its own from/to are for its maps). */
+    fun run(ctx: Context, partOptions: Boolean = true): String {
         val r = Run(ctx)
+        r.partOptions = partOptions
         var outcome: String
         var windowEnd = 0L
         while (true) {
@@ -167,7 +179,7 @@ object PhantomCrystal {
                 logDraft(r)
                 val why = s.message ?: "stopped"
                 outcome = why
-                if (!r.within || !resumable(why)) break
+                if (!r.within || !resumable(why) || r.parts != null) break
                 if (r.resumed.isEmpty()) windowEnd = System.currentTimeMillis() + RESUME_WINDOW_MS
                 if (r.resumed.size >= MAX_RESUMES || System.currentTimeMillis() > windowEnd) {
                     outcome = lastResort(r, why)
@@ -186,7 +198,8 @@ object PhantomCrystal {
             "chests ${r.chests}, stamps ${r.stamps}; items: $items" +
             (if (r.swept.isEmpty()) "" else "; LOOKED AROUND (no fixed path) in: ${r.swept.joinToString("; ")} (draft routes in the log)") +
             (if (r.resumed.isEmpty()) "" else "; RESUMED ${r.resumed.size}× after: ${r.resumed.joinToString("; ")}")
-        runCatching {
+        // (a part run is left out of the run log that the Statistics and par times read)
+        if (r.parts == null) runCatching {
             val o = org.json.JSONObject().put("when", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.start)))
                 .put("dungeon", "Phantom Crystal Dimension").put("seconds", secs).put("outcome", outcome).put("worlds", r.world)
                 .put("cape", r.cape).put("chests", r.chests).put("stamps", r.stamps).put("items", org.json.JSONObject(r.items as Map<*, *>))
@@ -288,6 +301,15 @@ object PhantomCrystal {
 
     private fun inner(r: Run): String {
         val ctx = r.ctx
+        // part run options (from, to, repeat, dry_run), by world: checked before anything is tapped
+        if (r.partOptions) Parts.parse(ctx.params, r.routes.map { listOf(worldName(it.title)) }).let { p ->
+            p.error?.let { ctx.stop("failed: $it") }
+            r.parts = p.range!!.takeIf { it.partial }
+        }
+        r.parts?.let { p ->
+            if (p.repeat > 1) ctx.stop("failed: repeat is not built for the Phantom Crystal Dimension yet (no walk back to a world's arrival spot)")
+            MacroLog.i("Phantom Crystal Dimension: part run, ${Parts.outcome(p, 1, "world")}")
+        }
         // a world's title or an item banner hides the field's buttons for a few seconds: look again before
         // taking this for the outside
         // started inside: the world's title banner may still show (it hides the bar), and is only read now
@@ -308,6 +330,8 @@ object PhantomCrystal {
         if (!isInside) {
             // a resume never enters again (it would spend a White Key): the party is no longer inside
             if (r.resumed.isNotEmpty()) { r.within = false; ctx.stop("not inside the dimension any more (after ${r.resumed.size} resume(s))") }
+            // a part run past the first world never enters (it would spend a White Key)
+            if (r.parts?.neverEnters == true) ctx.stop("failed: part run: ${Parts.startError(r.parts!!, null, "world")}")
             enter(r); r.entered = true
         }
         r.within = true
@@ -315,7 +339,7 @@ object PhantomCrystal {
             MacroLog.status("Phantom Crystal Dimension: world ${r.world}${if (r.cape) " (the Cape)" else ""}")
             when (clearWorld(r)) {
                 Next.WORLD -> { logDraft(r); r.world++; r.newWorld() }
-                Next.END -> { logDraft(r); return finish(r) }
+                Next.END -> { logDraft(r); return if (r.partEnd) Parts.outcome(r.parts!!, 1, "world") else finish(r) }
             }
         }
     }
@@ -396,6 +420,21 @@ object PhantomCrystal {
             ctx.stop("no way out of world ${r.world} found (test_stuck_world)")
         }
         val route = routeFor(r.routes, r.title, if (r.entered) r.world else 0)
+        val parts = r.parts
+        val at = route?.let { r.routes.indexOf(it) }?.takeIf { it >= 0 }
+        if (parts != null) {
+            if (!r.partChecked) { r.partChecked = true; Parts.startError(parts, at, "world")?.let { ctx.stop("failed: part run: $it") } }
+            if (at != null && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
+            if (r.dry && route == null) ctx.stop("failed: dry run: this world has no fixed route (a look around would tap its chests)")
+        }
+        if (route != null && parts != null && parts.stopsBeforeExit && at == parts.to) {
+            // the part's last world: its chests and cats, but not the way on
+            val keep = route.steps.takeWhile { it.substringBefore(' ').lowercase() !in setOf("portal", "stairs", "sensationalist", "moves_on") }
+            when (followRoute(r, route.copy(steps = keep))) {
+                RouteOut.DONE -> { r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END }
+                else -> ctx.stop("failed: part run: world ${r.world}'s route did not finish (a \"!\" was missing or the world moved on)")
+            }
+        }
         if (route == null) sweptNote(r, "no fixed route")
         else {
             r.routed = true
@@ -497,6 +536,12 @@ object PhantomCrystal {
                     val at = if (x != null && y != null) Point(x, y) else null
                     val exit = (word == "portal" || word == "stairs") && (!r.cape || checked)
                     val b = routeBubble(r, word, at)
+                    // a dry run looks at each chest and cat and never taps it
+                    if (r.dry && (word == "chest" || word == "cat")) {
+                        MacroLog.i(Parts.dryStop(word, i + 1, route.steps.size, b?.x ?: at?.x ?: 0.5, b?.y ?: at?.y ?: 0.5, b != null))
+                        if (b != null && at != null) r.offset = offsetOf(b.x, at.x)
+                        continue
+                    }
                     if (b == null) {
                         MacroLog.i("World ${r.world}: route step ${i + 1} '$step': no \"!\" there: " +
                             if (exit) "looking for the way out only" else "looking around instead")

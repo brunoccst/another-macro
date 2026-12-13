@@ -3,6 +3,7 @@ package anothermacro.logic
 import macroforge.logic.Game
 import macroforge.logic.BlockedWalk
 import macroforge.logic.MapSweep
+import macroforge.logic.Parts
 
 import macroforge.*
 
@@ -369,6 +370,15 @@ object AnotherDungeon {
         var portalAt: Point? = null
         /** Side trips taken (or missed) this run, for the report. */
         val trips = mutableListOf<String>()
+        /** The part run asked for (from, to, repeat, dry_run: macroforge.logic.Parts); null = the whole run. */
+        var parts: Parts.Range? = null
+        /** The pass of a part run this is (1-based). */
+        var pass = 1
+        /** The part run's last pass reached the end of its part: the run stops here. */
+        var partEnd = false
+        /** A part run: left out of the par times and the Statistics totals. */
+        val partial: Boolean get() = parts?.partial == true
+        val dry: Boolean get() = parts?.dryRun == true
     }
 
     private fun task(r: Run, text: String) { r.task = text; MacroLog.status(text) }
@@ -415,11 +425,24 @@ object AnotherDungeon {
      */
     fun run(ctx: Context, id: String): String {
         val spec = spec(ctx, id)
+        // part run options (from, to, repeat, dry_run): checked before anything is tapped
+        val parts = Parts.parse(ctx.params, spec.maps.map { it.names }).let { p ->
+            p.error?.let { ctx.stop("failed: $it") }
+            p.range!!.takeIf { it.partial }
+        }
+        if (parts != null) {
+            if (spec.maps.getOrNull(parts.to)?.steps != null && parts.stopsBeforeExit)
+                ctx.stop("failed: part run: map ${parts.to + 1} is done by fixed steps and cannot be stopped before its exit yet")
+            MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
+        }
         ensureGameOpen(ctx)
-        val plan = keyPlan(ctx.params)
+        // a part run is one pass with the first switched-on key (it enters only from the first map, where the key is spent)
+        val plan = keyPlan(ctx.params).let { k ->
+            if (parts == null) k else KeyPlan(listOf(k.keys.firstOrNull() ?: "green"), 1)
+        }
         // a colour an earlier pass ran out of: look at the door's key count before anything else; the party is
         // picked only when a key is there (the commercials can give keys, so the pass isn't skipped outright)
-        val spent = plan.keys.filter { OutOfKeys.recently(it) }
+        val spent = if (parts?.neverEnters == true) emptyList() else plan.keys.filter { OutOfKeys.recently(it) }
         if (spent.isNotEmpty() && waitForField(ctx, 5) && !PhantomCrystal.inside(ctx)) {
             val none = spent.filter { key ->
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = true }
@@ -438,7 +461,7 @@ object AnotherDungeon {
         }
         // the party first, from the field (the menu's Party page)
         // (by its number in the game's list, through the basic macro pick-party)
-        Party.number(ctx.params["party"])?.let { n ->
+        Party.number(ctx.params["party"]).takeIf { parts?.neverEnters != true }?.let { n ->
             // inside a dungeon the menu has no party list: a run started there keeps the party in front
             if (waitForField(ctx, 5) && PhantomCrystal.inside(ctx)) {
                 MacroLog.i("party $n: started inside a dungeon, keeping the party in front")
@@ -446,7 +469,7 @@ object AnotherDungeon {
                 val got = ctx.runBasic("pick-party", mapOf("party" to "$n"))
                 if (got != "party $n picked") ctx.stop("failed: party $n: $got")
             } else MacroLog.i("party $n: not on the field (a battle?), keeping the party in front")
-        } ?: ctx.params["party"]?.trim()?.takeIf { it.isNotEmpty() && it.lowercase() != "current" }?.let {
+        } ?: ctx.params["party"]?.trim()?.takeIf { parts?.neverEnters != true && it.isNotEmpty() && it.lowercase() != "current" }?.let {
             MacroLog.i("the party option takes a number (1 = the first party of the list): keeping the party in front")
         }
         // no key switched on: only the party is picked
@@ -468,7 +491,7 @@ object AnotherDungeon {
             while (legDone < total) {
                 val count = if (total == Int.MAX_VALUE) "" else "/$total"
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
-                val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore }
+                val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { blockedWalk(r) }
                 val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false; Route.stallHook = null }
@@ -487,15 +510,17 @@ object AnotherDungeon {
                         else -> { ignore = true; continue }
                     }
                 }
-                val ok = outcome.startsWith("${spec.name} done") || r.phantom
+                val ok = outcome.startsWith("${spec.name} done") || r.phantom || r.partEnd
                 // a run that stopped before entering (or skipping) isn't a run
                 if (!ok && !r.entered && !r.skipped) { end = if (done > 0) "stopped after run $done: $outcome" else outcome; break@legs }
                 lines += "run ${done + 1} ($key key): " + report(r, outcome)
                 done++
                 legDone++
-                OutOfKeys.clear(key)
-                ctx.count("runs")
-                ctx.count("runs_$key")
+                if (!r.partial) {
+                    OutOfKeys.clear(key)
+                    ctx.count("runs")
+                    ctx.count("runs_$key")
+                }
                 if (!ok) { end = "stopped after run $done: $outcome"; break@legs }
                 if (r.phantom) when (onWhiteKey) {
                     "phantom" -> { if (!phantom(ctx, lines)) { end = "the Phantom Crystal Dimension run failed"; break@legs }; phantoms++ }
@@ -519,7 +544,7 @@ object AnotherDungeon {
     /** The Phantom Crystal Dimension, from next to the door; back to the loop afterwards. */
     private fun phantom(ctx: Context, lines: MutableList<String>): Boolean {
         MacroLog.status("White Key: on to the Phantom Crystal Dimension")
-        val out = PhantomCrystal.run(ctx)
+        val out = PhantomCrystal.run(ctx, partOptions = false)
         lines += "Phantom Crystal Dimension: $out"
         return out.startsWith("Phantom Crystal Dimension done")
     }
@@ -532,10 +557,16 @@ object AnotherDungeon {
         // started on the boss gate's question, or outside: else already inside. A dungeon's first
         // map can be a town also open outside a run (Underworld's Nazrik): inside, the field's bar
         // has only Menu and Rewards
-        if (!bossGate(r) && (whereAmI(r) == null || !PhantomCrystal.inside(ctx)) && !Battle.inBattle(ctx)) {
+        val parts = r.parts
+        if (parts != null && parts.neverEnters) {
+            // a part run past the first map never enters: the party must already be on that map (no key spent)
+            val at = if (PhantomCrystal.inside(ctx)) (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } } else null
+            Parts.startError(parts, at)?.let { ctx.stop("failed: part run: $it") }
+        } else if (!bossGate(r) && (whereAmI(r) == null || !PhantomCrystal.inside(ctx)) && !Battle.inBattle(ctx)) {
             enter(r)?.let { return it }
         }
-        repeat(300) {
+        // a part run's passes take more steps
+        repeat(300 * (parts?.repeat ?: 1)) {
             if (r.phantom) return phantomDone(r)
             // the boss was beaten in a fight that ended the last step early (e.g. its question met
             // while not on the map's own steps): the run is over
@@ -555,6 +586,8 @@ object AnotherDungeon {
                 return finish(r)
             }
             r.notOnAMap = 0
+            if (parts != null && r.map < 0) Parts.startError(parts, idx)?.let { ctx.stop("failed: part run: $it") }
+            if (parts != null && idx > parts.to) ctx.stop("failed: part run: the party is on map ${idx + 1}, past map ${parts.to + 1}")
             if (idx != r.map) {
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null
                 r.live = null; r.expect = null; r.portalAt = null
@@ -595,7 +628,10 @@ object AnotherDungeon {
             }
             val ms = spec.maps[idx].shifted(r.shift)
             // where the time goes (the app's Statistics): each map, and each stop on it
-            val mapPart = ctx.timings.begin("map ${idx + 1}", ms.parSec * 1000L)
+            // (a part run is not timed as a map: it stays out of the par times)
+            val mapPart = ctx.timings.begin(if (r.partial) "" else "map ${idx + 1}", ms.parSec * 1000L)
+            if (r.dry && (ms.steps != null || ms.layout == null || ms.sparkleIcons))
+                ctx.stop("failed: dry run: map ${idx + 1} is walked by steps, live icons or a sweep, which would tap: no dry run there")
             try { when {
                 ms.steps != null -> ctx.timed("steps") { runSteps(r, ms) }
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
@@ -652,12 +688,44 @@ object AnotherDungeon {
                     // the fights moved the party a little: read its spot once before the exit
                     if (r.pos != null) { r.unsure = true; r.lastDir = 0.0 }
                 }
+                // a part run stops here, before the exit: another pass starts again from the arrival spot
+                parts != null && parts.stopsBeforeExit && idx == parts.to -> {
+                    if (r.pass < parts.repeat) nextPass(r, ms, parts) else { r.partEnd = true; MacroLog.status("Map ${idx + 1}: part run done, stopped before the exit") }
+                }
                 ms.exit != null -> ctx.timed("exit") { leave(r, ms, idx) }
                 else -> ctx.timed("sweep") { sweep(r) }
             } } finally { ctx.timings.end(mapPart) }
+            if (r.partEnd) return Parts.outcome(parts!!, r.pass)
             if (r.bossBeaten || r.leftDungeon) return finish(r)
         }
         return "${spec.name}: gave up after 300 steps"
+    }
+
+    /** A repeat pass of a dry run: walk back to the map's arrival spot and count the map's stops again. */
+    private fun nextPass(r: Run, ms: MapSpec, parts: Parts.Range) {
+        val ctx = r.ctx
+        val arrival = ms.arrival ?: ctx.stop("failed: part run: map ${r.map + 1} has no stored arrival spot to walk back to")
+        task(r, "Map ${r.map + 1}: pass ${r.pass}/${parts.repeat} done, walking back to the arrival spot")
+        val leg = plannedLeg(r, ms, arrival, "arrival") ?: ctx.stop("failed: part run: no way back to the arrival spot (the party's spot is not known)")
+        walkLeg(r, ms, leg, arrival)
+        r.pass++
+        r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = false; r.unsure = false
+        r.retryLater.clear(); r.retried.clear(); r.cleared = !ms.enemies
+        r.pos = arrival; r.planPos = arrival
+        r.order = ms.path?.mapNotNull { it.chest } ?: r.order
+        MacroLog.i("part run: pass ${r.pass}/${parts.repeat} starts at the arrival spot ${fmt(arrival)}")
+    }
+
+    /** Dry run: is a "!" bubble in view now (looked at for [seconds], never tapped)? */
+    private fun bubbleSeen(r: Run, seconds: Double): Boolean {
+        val end = System.currentTimeMillis() + (seconds * 1000).toLong()
+        while (System.currentTimeMillis() < end) {
+            r.ctx.refresh()
+            if ((r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE) ?: r.ctx.find(BUBBLE_SMALL) ?: r.ctx.find(JAR_BUBBLE)) != null) return true
+            if (Battle.inBattle(r.ctx) && fight(r)) continue
+            Thread.sleep(200)
+        }
+        return false
     }
 
     /** The chests in the order that makes the shortest walk from [from] through all of them to the exit. */
@@ -840,7 +908,7 @@ object AnotherDungeon {
             (if (r.points.isNotEmpty()) "Light/Shadow: ${r.points.joinToString("; ")}; " else "") +
             (if (r.skipped) "" else "chest items: $items; ") + "rewards: $rewards; White Key: ${if (r.phantom) "yes" else "no"}" +
             timeByKind(r).takeIf { it.isNotEmpty() }?.let { k -> "; time: " + k.take(8).joinToString(", ") { "${it.first} ${it.second / 1000}s" } }.orEmpty()
-        runCatching {
+        if (!r.partial) runCatching {
             val o = org.json.JSONObject().put("when", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.start)))
                 .put("dungeon", r.spec.name).put("key", r.key).put("seconds", secs).put("outcome", outcome)
                 .put("skipped", r.skipped).put("chests", st["chests"] ?: 0).put("chests_total", r.chestsTotal)
@@ -1081,6 +1149,11 @@ object AnotherDungeon {
             searchWalk(r, ms.layout!!, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (no fixed path)")
             AreaNav.look(ctx) { emptyList() }.party
         }
+        if (r.dry) {
+            MacroLog.i(Parts.dryStop("chest", r.chestsDone + 1, ms.chests.size, chest.x, chest.y, bubbleSeen(r, 3.0)))
+            r.chestsDone++
+            return
+        }
         // test hook (never in a macro's options): param test_miss_chest = "map.chest" (1-based, in the
         // order taken) treats that chest's first try as missed, to exercise the second try live
         if (chest !in r.retried && ms.layout != null &&
@@ -1222,6 +1295,7 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: ${leg.target}")
         walkLeg(r, ms, leg, at)
         fight(r)
+        if (r.dry) { MacroLog.i(Parts.dryStop("sparkle", r.legsDone + 1, ms.path?.size ?: 0, at.x, at.y, null)); return }
         pickSparkle(r, ms, at)
     }
 
@@ -2044,6 +2118,7 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: ${leg.target}")
         walkLeg(r, ms, leg, at)
         fight(r)
+        if (r.dry) { MacroLog.i(Parts.dryStop("fish", r.legsDone + 1, ms.path?.size ?: 0, at.x, at.y, fishShadow(ctx) != null)); return }
         var steps = 0
         var walked = false
         var battles = 0
@@ -2153,6 +2228,7 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: ${leg.target}")
         walkLeg(r, ms, leg, at)
         fight(r)
+        if (r.dry) { MacroLog.i(Parts.dryStop("jar", r.legsDone + 1, ms.path?.size ?: 0, at.x, at.y, bubbleSeen(r, 3.0))); return }
         var b: Point? = null
         val end = System.currentTimeMillis() + 3000
         while (b == null && System.currentTimeMillis() < end) {
