@@ -59,6 +59,8 @@ object EraTabs {
     class WorldMapPort(
         private val ctx: Context, private val era: String,
         private val tapTab: () -> Unit, private val alreadyOnEra: () -> Boolean = { false },
+        /** Tells a tab selected from the screen itself (the marker over it), when the map's view change can't (an animated map). */
+        private val selected: (() -> Boolean)? = null,
     ) : Port {
         /** Wait until the view holds still (a panel or map that is still fading in would read as a changed view). */
         private fun settle() {
@@ -77,8 +79,10 @@ object EraTabs {
             tapTab.invoke()
             val change = Route.change(before, ctx.refresh().gray)
             before.release()
-            if (change < Teleport.MAP_MOVED) MacroLog.i("the $era tab didn't change the view (change ${"%.1f".format(change)})")
-            return change >= Teleport.MAP_MOVED
+            val moved = change >= Teleport.MAP_MOVED
+            val sel = selected?.invoke()
+            MacroLog.i("the $era tab: view change ${"%.1f".format(change)}" + (sel?.let { ", marker over the tab: $it" } ?: ""))
+            return sel ?: moved
         }
         override fun alreadyOnEra() = alreadyOnEra.invoke()
         override fun continents(): List<String> {
@@ -93,4 +97,14 @@ object EraTabs {
         override fun closeList() = Teleport.closeExpand(ctx)
         override fun say(text: String) { MacroLog.i(text); MacroLog.status(text) }
     }
+}
+
+/** Is the white marker over the era tab at [x] (the selected tab's triangle, above the tab icons) on screen? */
+internal fun tabMarkerShows(ctx: Context, x: Double): Boolean {
+    val g = ctx.refresh().gray
+    val roi = g.submat((g.rows() * 0.06).toInt(), (g.rows() * 0.095).toInt(), (g.cols() * (x - 0.013)).toInt(), (g.cols() * (x + 0.013)).toInt())
+    val mask = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.threshold(roi, mask, 200.0, 255.0, org.opencv.imgproc.Imgproc.THRESH_BINARY)
+    val frac = org.opencv.core.Core.countNonZero(mask).toDouble() / (mask.rows() * mask.cols()).coerceAtLeast(1)
+    mask.release(); roi.release()
+    return frac > 0.12
 }
