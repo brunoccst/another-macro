@@ -51,6 +51,8 @@ class PhantomRoutesTest {
         assertNull(PhantomCrystal.routeFor(placed, "", 3))
         // the first world's numeral is often misread
         assertEquals("World I", PhantomCrystal.routeFor(placed, "HARD Phantom Crystal Dimension World!I", 1)?.title)
+        // a title whose numeral was lost ("World" alone) also falls back to the place
+        assertEquals("World II", PhantomCrystal.routeFor(placed, "HARD Phantom Crystal Dimension World", 2)?.title)
         // a title that was read but matches no route never falls back to the place
         assertNull(PhantomCrystal.routeFor(placed, "Phantom Crystal Dimension Somewhere Else", 2))
     }
