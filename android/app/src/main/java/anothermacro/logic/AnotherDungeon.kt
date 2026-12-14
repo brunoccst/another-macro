@@ -1087,6 +1087,8 @@ object AnotherDungeon {
             r.map in tied -> r.map
             // a run that starts on a map that comes back later (the Lab, once before and once after the area): the mission
             // book says which visit this is, a finished mission means the last one (the way to the exit)
+            // a part run starting past the first map says which visit it means: no mission book needed
+            r.map < 0 && r.parts?.neverEnters == true && r.parts!!.from in tied -> r.parts!!.from
             r.map < 0 -> {
                 if (r.mission == null) missionRead(r)
                 val last = r.missionDone || r.missionAccomplished
