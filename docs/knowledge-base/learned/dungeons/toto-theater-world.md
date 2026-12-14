@@ -363,3 +363,7 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 - After the mission is finished there are 4 Sam rewards: one is always given, the other 3 only with the Souvenir Pass. The macro must press all 4 machines; a run that logs 3 (or 2) missed one.
 - Which of the four machines gives the free one is not known (the 2026-12-02 no-Pass run gave items from 2 machines before the mission was done).
 - The exit door's "!" can show before the last Sam was pressed; the macro then answers No and walks back east for the missing Sams.
+
+## Lab layout, fixed Sams path (user, 2026-12-14)
+- Toto's Research Lab, left to right: the party spawns at the exit door (it shows a "!"); to its right the first Sam (always gives a reward; "!" shown); a gap; then the three Sams that give only with the Pass (each shows a "!"). The user is not sure whether those "!" show always or only with the Pass: treated as always shown.
+- This replaces the older note "Lab: down, then west, door right after the last Sam" (recording of 2026-12-06; the Sams were thought to lie west of the stair). The macro's Lab step `sams` now walks east from the door in short hops pressing every "!" (the door's own "!" at the start gets No), then back west to the door and Yes. Phone-untested.

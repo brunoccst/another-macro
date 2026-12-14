@@ -2848,19 +2848,19 @@ object AnotherDungeon {
     private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
 
     /**
-     * The Lab's one walk west from the stair (recorded by hand, 2026-12-06: four Sams in hops of 0.35 to 0.8 s, the exit door's "!"
-     * right after the last): hop, and when a "!" shows press it and tell it by its words: a Sam gives its item, the swap pedestal's box
-     * is cancelled, the exit door gets Yes. Nothing is walked twice.
+     * The Lab's fixed walk (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): the party starts at the exit door, the
+     * first Sam is east of it, then a gap, then three more. Walk east in short hops pressing each "!" by its words: the door's own "!" at
+     * the start gets No, a Sam gives its item, the swap pedestal's box is cancelled. After the 4th Sam walk back west to the door: Yes.
      */
-    private fun labWest(r: Run) {
+    private fun labSams(r: Run) {
         val ctx = r.ctx
-        MacroLog.i("lab: one walk west from the stair, pressing each \"!\" (Sams, then the exit door)")
+        MacroLog.i("lab: from the exit door east, pressing each \"!\" (4 Sams), then back west to the door")
         var sams = 0
         var idle = 0
         var locked = 0
         var pedestal = 0
-        // -1 west, +1 east: the walk turns east when the exit door comes before all 4 Sams were pressed (the door then waits)
-        var dir = -1.0
+        // -1 west, +1 east: east from the door to the Sams, west again to the door once all 4 were pressed
+        var dir = 1.0
         var doorBacks = 0
         // short hops while Sams are left: a Sam's "!" shows only when the party is near, and the 12-07 run walked past two of them
         var hopMs = 400L
@@ -2877,7 +2877,7 @@ object AnotherDungeon {
             if (b == null && !blind) {
                 // east of the door with Sams left: after 14 hops without a "!" the walk gives up and returns to the door
                 if (dir > 0 && idle >= 14) { dir = -1.0; idle = 0; doorBacks = 3; MacroLog.i("lab: no more \"!\" east of the door: back to the door with $sams of 4 Sams"); continue@walk }
-                if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk west is over"); break@walk }
+                if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk is over"); break@walk }
                 hop(r, dir, hopMs)
                 continue@walk
             }
@@ -2895,13 +2895,13 @@ object AnotherDungeon {
             when {
                 "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
                     if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                    // the door came before the 4th Sam (one Sam is free, the other 3 need the Pass): No, then back east to the missing Sams
+                    // the door's "!" at the start, or before the 4th Sam (one Sam is free, the other 3 need the Pass): No, then east to the Sams
                     if (sams < 4 && (dir > 0 || doorBacks < 3) && tapText(r, "No", exact = true, tries = 3) != null) {
                         if (dir < 0) {
                             doorBacks++; dir = 1.0; idle = 0
-                            MacroLog.i("lab: the exit door came after only $sams of 4 Souvenir Sams: said No, walking back east to the missing ones")
+                            MacroLog.i("lab: the exit door came back after only $sams of 4 Souvenir Sams: said No, walking back east to the missing ones")
                             r.discovered += "map ${r.map + 1}: the exit door was reached after $sams of 4 Souvenir Sams: went back east for the rest"
-                        }
+                        } else MacroLog.i("lab: the exit door's \"!\" at the start: said No, walking east to the Sams")
                         hop(r, dir, hopMs)
                         continue@walk
                     }
@@ -2934,7 +2934,7 @@ object AnotherDungeon {
             if (r.leftDungeon) return
             hop(r, dir, hopMs)
         }
-        if (sams < 4 && !r.leftDungeon) r.searched += "map ${r.map + 1}: $sams of the 4 Souvenir Sams were pressed on the walk west"
+        if (sams < 4 && !r.leftDungeon) r.searched += "map ${r.map + 1}: $sams of the 4 Souvenir Sams were pressed on the walk from the door"
         else if (sams < 4) r.searched += "map ${r.map + 1}: only $sams of the 4 Souvenir Sams were pressed before the door"
     }
 
@@ -3341,7 +3341,7 @@ object AnotherDungeon {
             "settle" -> "waiting for the next map to show"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
             "corner" -> "choosing the warp statue's corner for the mission"
-            "west" -> "walking west along the Lab's street, pressing each \"!\" (Sams, then the exit door)"
+            "sams" -> "walking east from the exit door, pressing each Souvenir Sam's \"!\", then back to the door"
             else -> "step \"$step\""
         }
     }
@@ -3754,9 +3754,9 @@ object AnotherDungeon {
                     r.corner = chosen
                     ctx.wait(1.0)
                 }
-                // "west": the Lab's one walk west from the stair: every "!" on the way is pressed (each Souvenir Sam, the swap pedestal's box
-                // cancelled), the exit door's last, then Yes
-                "WEST" -> { labWest(r); if (r.leftDungeon) return }
+                // "sams": the Lab's fixed walk: east from the exit door pressing each Souvenir Sam's "!" (the swap pedestal's box cancelled),
+                // then back west to the door, then Yes
+                "SAMS" -> { labSams(r); if (r.leftDungeon) return }
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
                     ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
