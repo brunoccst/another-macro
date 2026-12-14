@@ -131,7 +131,7 @@ unknown:
       - count: ad_chip_taps
       - log: "commercial {ads} shows its Google Play chip: tapping it once"
       - status: "tapping the commercial's Google Play chip"
-      - tap: {x: text_x('google play', 0, 0, 0.35, 0.2), y: text_y('google play', 0, 0, 0.35, 0.2)}
+      - tap: {x: "text_x('google play', 0, 0, 0.35, 0.2)", y: "text_y('google play', 0, 0, 0.35, 0.2)"}
       - wait: 3
   # right after the chip: Google Play (the app, or a sheet over the commercial) is in front: Back
   # returns to the commercial; nothing is tapped in Play
