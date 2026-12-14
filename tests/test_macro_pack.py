@@ -170,8 +170,8 @@ def test_check_catches_empty_set_expression(tmp_path):
 
 
 def test_watch_ad_leaves_commercials_that_wont_close():
-    # a playable commercial can have no close X and ignore Back: watch-ad leaves it with the
-    # leave_ad step (Home, then the game's own screen) instead of tapping it; the step is known
+    # a playable commercial can have no close X and ignore Back: watch-ad force-closes the
+    # game over the app's ADB (force_close) instead of tapping it; the step is known
     # to the logic pack, and callers never tap while a commercial is still in front
     # (generic steps: FlowRun.STEPS, which Entry.ACTIONS includes)
     flow = (ROOT / "core/android/core/src/main/java/macroforge/logic/FlowRun.kt").read_text()
@@ -182,15 +182,15 @@ def test_watch_ad_leaves_commercials_that_wont_close():
     _, spec = all_macros["watch-ad"]
     acts = list(_flat(spec["unknown"]))
     leave = [a for a in acts if "tries >= leave_after" in str(a.get("if", ""))]
-    assert leave and any(a.get("leave_ad") for a in _flat(leave[0]["then"]))
-    # left once and still on: the game is closed from recent apps
+    assert leave and not any(a.get("leave_ad") for a in _flat(leave[0]["then"]))
     assert any(a.get("force_close") for a in _flat(leave[0]["then"]))
     assert not any("tap" in a or "tap_exact" in a for a in _flat(leave[0]["then"]))
     for name in ("daily-ads", "start-game"):
         _, caller = all_macros[name]
         guards = [a for a in _flat(caller["unknown"]) if a.get("if") == "ad_in_front()"]
         assert guards, name
-        assert any(a.get("leave_ad") for a in _flat(guards[0]["then"])), name
+        assert any(a.get("force_close") for a in _flat(guards[0]["then"])), name
+        assert not any(a.get("leave_ad") for a in _flat(guards[0]["then"])), name
         assert not any("tap" in a for a in _flat(guards[0]["then"])), name
 
 

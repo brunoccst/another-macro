@@ -121,23 +121,18 @@ handlers:
 
 unknown:
   # a commercial still in front (watch-ad gave up on it, or it came back; portrait ones too): never
-  # tap it (that plays it). Leave it once (Home, then the game); still there the next time: close
-  # the game from recent apps (the game is then started again and Watch Video is tapped again).
-  # Up to 3 tries, then fail: the ad must be watched, never skipped
+  # tap it (that plays it). Close the game over the app's ADB (the game is then started again and
+  # Watch Video is tapped again). Up to 3 tries, then fail: the ad must be watched, never skipped
   - if: ad_in_front()
     then:
       - if: ad_tries >= 3
         then: [{stop: "failed: login ad not watched (a commercial did not close, even after force-closing the game)"}]
       - count: ads_left_here
-      - if: left_once
-        then:
-          - set: {ad_tries: ad_tries + 1, left_once: false}
-          - status: "force-closing the game: a commercial won't close"
-          - force_close: true
-        else:
-          - set: {left_once: true}
-          - status: "leaving a commercial that won't close"
-          - leave_ad: true
+      - set: {ad_tries: ad_tries + 1}
+      - status: "force-closing the game: a commercial won't close"
+      - force_close: true
+      - if: not closed
+        then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
     else:
       # "Confirming Downloaded Data: Do you wish to download the required data? ... Download Size:
       # ..." (a game update): Yes on Wi-Fi (or always, wifi_only off), else stop and say so.
