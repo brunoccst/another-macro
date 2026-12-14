@@ -265,3 +265,19 @@ def test_teleport_is_the_basic_macro_for_every_trip():
     assert set(spec["params"]) == {"mode", "era", "continent", "area", "place", "destination"}
     assert spec["params"]["era"]["choices"] == ["Antiquity", "Present", "Future", "???"]
     assert "teleport" in yaml.safe_dump(spec["handlers"])
+
+
+def test_watch_ad_taps_only_the_chip_and_the_end_screen_x():
+    # the only taps inside a commercial: its top-left "Google Play" chip (once per commercial) and
+    # the round X of its "Interested / Not interested" end screen (a fixed point top right)
+    _, spec = macro_pack.macros()["watch-ad"]
+    taps = [a for a in _flat(spec["unknown"]) if "tap" in a or "tap_exact" in a]
+    assert len(taps) == 2
+    chip = [a for a in taps if "text_x" in str(a)]
+    assert chip and "text_y" in str(chip[0])
+    x = [a for a in taps if "text_x" not in str(a)][0]["tap"]
+    assert x["x"] > 0.9 and x["y"] < 0.15
+    guard = [a for a in spec["unknown"] if "chip_ad != ads" in str(a.get("if", ""))]
+    assert guard and "tap_chip" in guard[0]["if"] and "ad_in_front()" in guard[0]["if"]
+    xg = [a for a in spec["unknown"] if "'interested'" in str(a.get("if", ""))]
+    assert xg and "ad_in_front()" in xg[0]["if"]
