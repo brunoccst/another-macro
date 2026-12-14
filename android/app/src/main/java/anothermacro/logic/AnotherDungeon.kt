@@ -1923,7 +1923,9 @@ object AnotherDungeon {
         if (banner) { ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0) }
         val book = readBook(r)
         if (book?.done != null && book.needed != null) { r.missionN = book.done; r.missionNeeded = book.needed }
-        val reached = (book?.done != null && book.needed != null && book.needed > 0 && book.done >= book.needed) || (banner && book?.needed == null)
+        // the voice guide's "Mission accomplished!" came up late, over the item bar tap: its talk is read in place of the book
+        val talk = book != null && book.done == null && "accomplished" in Ocr.norm(book.text)
+        val reached = (book?.done != null && book.needed != null && book.needed > 0 && book.done >= book.needed) || ((banner || talk) && book?.needed == null)
         if (reached) {
             MacroLog.i("mission accomplished (${missionProgress(r)}): the rest of the spots are left out")
             r.missionAccomplished = true
