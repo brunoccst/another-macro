@@ -427,6 +427,8 @@ object AnotherDungeon {
         var tourDone = false
         /** The fixed medal tour was tried on this visit of the map. */
         var medalTourDone = false
+        /** The option `all_chests` ran the stored chest tour over every chest spot of the map (the live icon search then leaves the chests out). */
+        var allChestsTourDone = false
         /** The fixed way back to the statue after the medal tour: where it starts and its moves; the exit walks it first. */
         var medalBack: Pair<Point, List<Pair<Boolean?, Double>>>? = null
         /** The recorded way back to the statue after a hologram found by the recorded walk; the exit runs it first. */
@@ -743,6 +745,9 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
+                // the option all_chests on a map with a stored chest tour: every chest spot first, whatever the mission, then back to the entry statue
+                ms.chestTour != null && r.mission != "chests" && allChests(ctx) && !r.allChestsTourDone && r.live == null && !r.missionDone ->
+                    ctx.timed("all chests tour") { allChestsTour(r, ms, ms.chestTour) }
                 // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
                 ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
                 // the medal mission: the fixed tour of the medal spots first (they are the same every run, no look at the area map), the live search only when it did not finish the mission
@@ -758,7 +763,7 @@ object AnotherDungeon {
                     for (pass in 0 until 2) {
                         // the second pass matches the icons more loosely
                         discoverSparkles(r, ms, holo = r.mission == "hologram", chests = r.mission == "chests", loose = pass > 0,
-                            mix = r.mission != "chests" && ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y"))
+                            mix = r.mission != "chests" && !r.allChestsTourDone && allChests(ctx))
                         if (r.missionAccomplished) break
                         MacroLog.i("mission not accomplished after the search (pass ${pass + 1} of 2)")
                         if (pass == 0) r.discovered += "map ${r.map + 1}: mission not done after the first search (${missionProgress(r)}), searching again with a looser icon match"
@@ -3185,6 +3190,68 @@ object AnotherDungeon {
             r.discovered += "recorded hologram walk ${n + 1} to ${fmt(t.at)} did not finish the mission (${answer.take(60).ifBlank { "no answer read" }}; ${missionProgress(r)}): " +
                 (if (n + 1 < tours.size) "next recorded walk" else "live area map search follows")
         }
+    }
+
+    /** The macro option `all_chests` (off unless switched on): open every chest of the map, whatever the mission. */
+    private fun allChests(ctx: Context): Boolean =
+        ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
+
+    /**
+     * The option `all_chests` with a stored chest tour: after the statue entry one look at the area map tells which chest spots show their
+     * sack, and the party walks the stored moves to each in the stored order and opens it, then walks back to the entry statue so the mission's
+     * own walk starts from there. No discovery: a leg that fails, a chest that did not open or a sack the tour does not know is told in the
+     * log and the run outcome, and the live icon search of the option takes over for what is left. A spot with no sack on the look is not an error
+     * (the chest is already open). Another entry statue than the tour's: no tour, the live icon search does it.
+     */
+    private fun allChestsTour(r: Run, ms: MapSpec, tour: FixedTour) {
+        r.allChestsTourDone = true
+        val ctx = r.ctx
+        fun hand(line: String) { MacroLog.i("all chests tour: $line"); r.discovered += line }
+        if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
+            MacroLog.i("all chests tour: the stored tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: the live icon search opens the chests")
+            r.allChestsTourDone = false
+            return
+        }
+        var seen = emptyList<Point>()
+        task(r, "Map ${r.map + 1}: reading which chest spots show a sack (one look at the area map)")
+        AreaNav.look(ctx) { f ->
+            AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
+        }
+        fun isSpot(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + BAG_ABOVE - sp.at.y) < 0.05
+        val active = tour.spots.filter { sp -> seen.any { isSpot(sp, it) } }
+        val unknown = seen.filter { i -> tour.spots.none { isSpot(it, i) } }
+        MacroLog.i("all chests tour: the look shows ${seen.size} sack(s), ${active.size} at stored spots (${active.joinToString { it.id }}), ${tour.spots.size - active.size} spot(s) with no sack")
+        if (unknown.isNotEmpty()) hand("map ${r.map + 1}: chest sack(s) at ${unknown.joinToString { fmt(it) }} are not in the stored chest tour (add them to this map's chest_tour)")
+        var from = "@${tour.entry}"
+        var at = tour.start
+        var opened = 0
+        val missed = mutableListOf<String>()
+        for ((n, sp) in active.withIndex()) {
+            val moves = tour.legs["$from>${sp.id}"]
+            if (moves == null) { hand("no stored leg $from>${sp.id}: the live icon search takes over"); return }
+            task(r, "Map ${r.map + 1}: opening all chests, chest ${n + 1} of ${active.size} at ${fmt(sp.at)}")
+            MacroLog.i("all chests tour: chest ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+            if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
+                fight(r)
+                hand("map ${r.map + 1}: the fixed walk to chest ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live icon search takes over")
+                return
+            }
+            fight(r)
+            at = sp.at
+            from = sp.id
+            if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; opened++; ctx.count("chests") }
+            else missed += "${sp.id} at ${fmt(sp.at)}"
+            if (r.bossBeaten || r.leftDungeon) return
+        }
+        if (missed.isNotEmpty()) hand("map ${r.map + 1}: chest(s) not opened: ${missed.joinToString()}")
+        MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the ${tour.entry} statue follows")
+        val back = tour.legs["$from>@${tour.entry}"]
+        if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
+            fight(r)
+            hand("map ${r.map + 1}: the walk back to the ${tour.entry} statue after the chests did not get there: the live area map search takes over")
+            return
+        }
+        fight(r)
     }
 
     /**
