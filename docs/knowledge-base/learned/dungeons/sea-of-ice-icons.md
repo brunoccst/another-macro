@@ -1,0 +1,56 @@
+# Sea of Ice: icons on the maps' area maps (learned)
+
+Source: three screenshots of the wiki's area-map pictures (Sea of Rigor, Sea of Heat, Sea of
+Splendor) that the user shared on 2026-12-14. Text only, no image. Wiki labels on them: START,
+FEAR (a Horror), BOSS, and red arrows for the way between maps. Sea of Splendor is map 3's rare
+name (the same layout as Sea of Color). Wiki facts: [external page](../../external/dungeons/sea-of-ice.md).
+Stored data compared against: `macros/dungeon/sea-of-ice.yaml` (AGENTS.md 6.9a).
+
+## Conversion
+
+Each wiki picture is ~1000 px wide. Phone coordinates (x, y = fractions of the screen) were fitted to
+the stored streets: x = x0 + (px - px0) / 1235 and y = y0 + (py - py0) / 560, with anchors
+Rigor (307,188) = (0.345,0.334); Heat (415,270) = (0.428,0.474); Splendor (365,175) = (0.389,0.310).
+Check: every stored chest, street end and exit lands within 0.02 of its icon, so the layouts agree.
+Icons for a bag, fish, jar or Horror are drawn ~0.03-0.05 above their street spot; the numbers
+below are the spot ON the street (icon position moved down). Chests sit on the street. Read by
+eye, +-0.015. Not checked on the phone.
+
+## Map 1, Sea of Rigor
+
+- START label and a lone "!" at (0.400, 0.283); arrival eye at (0.430, 0.334) on the top street's right end.
+- chests (2): (0.360, 0.590), (0.674, 0.728)
+- bags with "!" (3): (0.418, 0.475), (0.449, 0.586), (0.658, 0.618)
+- jar (shrimp icon) (1): (0.514, 0.475)
+- fish (1): (0.612, 0.618)
+- exit (double arrow, red arrow in): under the last street's left end, (0.610, 0.790); the street end is (0.590-0.615, 0.727)
+- no FEAR mark, no door sign
+
+## Map 2, Sea of Heat
+
+- arrival: double arrow (0.585, 0.284) with the eye on (0.584, 0.333) (top right, red arrow in)
+- chests (2): (0.581, 0.474), (0.426, 0.686)
+- bags with "!" (3): (0.605, 0.333), (0.503, 0.474), (0.503, 0.672)
+- fish (2): (0.424, 0.474), (0.521, 0.586)
+- FEAR fish icon on the short stub above the second street: (0.473, 0.333)
+- door sign at the top (0.499, 0.333), a down arrow just below it at (0.499, 0.405)
+- exit: double arrow at the bottom (0.473, 0.735), red arrow in
+
+## Map 3, Sea of Splendor (Color)
+
+- arrival: double arrow (0.610, 0.239) with the eye on (0.610, 0.289) (top right, red arrow in)
+- chests (2): (0.389, 0.310), (0.548, 0.530)
+- bags with "!" (5): (0.577, 0.405), (0.450, 0.405), (0.517, 0.530), (0.404, 0.642), (0.577, 0.783)
+- fish (2): (0.514, 0.279), (0.610, 0.642)
+- FEAR mark on a white sprite on the third street: (0.478, 0.642)
+- door sign at the top (0.498, 0.346), a down arrow below it at (0.498, 0.405)
+- exit: double arrow at the bottom (0.476, 0.790), labelled BOSS (leads to The Abyss)
+
+## Against the stored data (2026-12-14)
+
+- **Matches**: all 6 chests, all fish icons except the FEAR ones below, map 1's jar, both sparkle spots on maps 1 and 3 that the data keeps, map 2's two bag spots, every exit, every street end.
+- **FEAR = the "fish" icons the macro left out**: map 2's stub icon (0.476) and map 3's (0.483, 0.642) are the Horror marked FEAR, not a catchable common fish (notes: [sea-of-ice.md](sea-of-ice.md)). Keep them out of the fish list; a Horror is a battle, not a harpoon stop.
+- **Bags the data does not store** (the data keeps 2 per map): map 1 (0.449, 0.586); map 2 (0.503, 0.474); map 3 (0.450, 0.405), (0.404, 0.642), (0.577, 0.783). The wiki shows 3, 3 and 5 bag spots. The wiki says as many sparkles show as the Pip count, so the spots are probably candidates and which ones show may change per run. This could be why the stored spots found nothing since 2026-11-17. Needs a phone look; the data is not changed.
+- **Map 1 arrival**: the eye sits at (0.430, 0.334); the data's arrival is (0.366, 0.334). Maps 2 and 3 agree within 0.02. The START "!" is at (0.400, 0.283); the data's fish 1 is at (0.436, 0.334), whose icon would be at about (0.436, 0.29): possibly the START "!" is that fish icon covered by the label. Not resolved.
+- **Door sign** at the top middle of maps 2 and 3 (x 0.50): not in the data. The stored exits are the bottom double arrows. Meaning of the sign on the area map is unknown (the wiki does not label it).
+- Map 1 chest 2: icon (0.674) vs data (0.652): the street ends at 0.655, the icon overhangs it.

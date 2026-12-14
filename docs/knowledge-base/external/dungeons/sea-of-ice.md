@@ -30,7 +30,10 @@ Milsha, Clarte 1.1x.
 | 3 | Sea of Color | Sea of Splendor | 2 (chest 5 left, chest 6 right) |
 | 4 | The Abyss (boss) | - | 1 |
 
-The wiki has minimaps for maps 1 to 3.
+The wiki has minimaps for maps 1 to 3 (read icon by icon in
+[learned/dungeons/sea-of-ice-icons.md](../../learned/dungeons/sea-of-ice-icons.md)). On them: map 1 has
+START and no FEAR mark; maps 2 and 3 each mark one Horror (FEAR) and show a door sign at the top;
+map 3's bottom exit is labelled BOSS. Bag icons with "!" are drawn at 3, 3 and 5 spots.
 
 - **T. Black Pearls** are picked up as sparkles, like Black Pearls; as many can be found on a
   map as the Pip count at the map's start. 50 T. Black Pearls upgrade Otohime's Trident.
