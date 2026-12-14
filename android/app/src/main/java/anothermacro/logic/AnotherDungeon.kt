@@ -2028,6 +2028,7 @@ object AnotherDungeon {
         val star = ms.sparkleIcons
         var steps = 0
         var approach = 0
+        var lastNoBanner: Point? = null
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
         // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
@@ -2056,6 +2057,11 @@ object AnotherDungeon {
             }
             val p = if (star) sparkleStar(ctx) else sparkle(ctx)
             if (p == null) { ctx.wait(0.2); continue }
+            // the same spot again after a tap that got no banner: not a pickup, so no further taps here
+            if (taps > 0 && lastNoBanner != null && abs(p.x - lastNoBanner.x) < 0.03 && abs(p.y - lastNoBanner.y) < 0.03) {
+                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) again after a tap with no banner: left alone")
+                break
+            }
             // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
             // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
             if (star && approach < 12 && abs(p.x - 0.55) > 0.12) {
@@ -2101,6 +2107,7 @@ object AnotherDungeon {
                 }
                 ctx.wait(0.2)
             }
+            lastNoBanner = p
             MacroLog.i("tapped the sparkle, no \"Obtained\" banner: ${ctx.readText().joinToString(" | ") { it.text }.take(160)}")
             // a picture of the screen for working out why (the app's own storage, never shared)
             if (taps == 1) runCatching {
