@@ -2,6 +2,7 @@
 
 What the project found on the phone while mapping Dogma Tower (data and macro: `macros/dungeon/dogma-tower.yaml`, its `dungeon:` block). The wiki's facts: [knowledge base](../../external/dungeons/dogma-tower.md).
 
+- **Area-map icons** (the user's screenshots, 2026-12-14): [dogma-tower-icons.md](dogma-tower-icons.md); they match the stored layouts.
 - **Reach**: the Present tab of the Another Dungeon map, the "Dogma Tower" label.
 - **Party**: the game's "please include: Poporo" box: Poporo must be in the party (the wiki
   doesn't list it). Kept as `requires: [Poporo]`.
