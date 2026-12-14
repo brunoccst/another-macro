@@ -46,7 +46,8 @@ base: [learned/playing-on-the-phone.md](knowledge-base/learned/playing-on-the-ph
   skip?" box, the boss gate, the area map's quirks, what never to tap).
 - **Cat Scratchbook routes:** `scenarios/cat_scratchbook/templates/cat_spots.yaml` holds, per
   clue location, the era, continent, place, sub-location, and on the area map the arrival spot,
-  the streets, the cat's start and drift, and the map's `walk_scale`. Trips start at point zero
+  the streets, the cat's start and drift, and the map's `walk_scale`. A dark map whose view barely changes while walking
+  takes `camera_lags: true` (the walk's lagging-camera mode, as in dungeon data). Trips start at point zero
   (World Map on Present with Baruoki on screen), then the era tab, Expand → continent where
   needed, and the label by OCR. `another-macro cat-routes --write` turns the area data into each
   spot's fixed `path`; `--todo` lists what each spot still needs measured. The app

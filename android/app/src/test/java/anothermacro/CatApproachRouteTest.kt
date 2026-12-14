@@ -31,4 +31,9 @@ class CatApproachRouteTest {
             "area" to mapOf("segs" to listOf(listOf(0.5, 0.2, 0.8)))))
         assertFalse(s.approachRoute)
     }
+
+    @Test fun cameraLagsIsOffUnlessTheSpotSaysSo() {
+        assertFalse(spot(emptyMap()).cameraLags)
+        assertTrue(spot(mapOf("camera_lags" to true)).cameraLags)
+    }
 }
