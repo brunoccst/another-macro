@@ -1,7 +1,8 @@
 # Moonlight Forest: mapping notes
 
 What the project found on the phone (data and macro: `macros/dungeon/moonlight-forest.yaml`, its `dungeon:` block). The wiki's facts:
-[knowledge base](../../external/dungeons/moonlight-forest.md).
+[knowledge base](../../external/dungeons/moonlight-forest.md). Every icon of the three wiki minimaps in
+phone coordinates: [moonlight-forest-icons.md](moonlight-forest-icons.md).
 
 - **Reach**: the Present tab shows its label straight away (no sub-map), on one line. Hard = 1
   green key, Very Hard = 1 red key. No "please include" box (seen 2026-11-20). The user runs it
