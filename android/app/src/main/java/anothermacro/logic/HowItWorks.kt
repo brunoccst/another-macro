@@ -120,6 +120,7 @@ object HowItWorks {
                     }
                 }
                 else -> {
+                    if (m.medalTour != null) sub += Step("Medal mission: walk the fixed tour of the medal spots from the ${m.medalTour.entry} statue entry (the spots are the same every run: stored walks, no look at the area map, as many spots as the book needs), then back to the nearest statue; a walk that fails or a mission still short hands over to the live area map, and the run outcome says so")
                     if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up (a walk that stops at a \"!\" answers the questions game.yaml lists, like weeds to cut: Yes)" +
                         (if (on(o["discover_sparkles"], false)) " (discovery is on: no fixed street graph, the spots are found on the live area map and the run outcome says so; the exit takes its fixed path when the party's spot is known, else the live map for at most 2 minutes)" else "") +
                         (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
