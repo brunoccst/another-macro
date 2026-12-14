@@ -667,13 +667,15 @@ object AreaNav {
     /**
      * Walks stored [moves] (null = walk to x, true/false = climb up/down at x) from street position [start] without map looks,
      * except one look after each climb: the party's row must have changed (else the climb missed and false is returned), and its
-     * x is read again so the next walk starts from the real spot. False also when a battle interrupted a move; the caller then
+     * x is read again so the next walk starts from the real spot; the last walk is checked on the map the same way (up to 4 x
+     * corrections), as a hold stops short of its target. False also when a battle interrupted a move; the caller then
      * walks live from a fresh look.
      */
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
         var x = start.x
         var y = start.y
-        for ((up, at) in moves) {
+        for ((idx, mv) in moves.withIndex()) {
+            val (up, at) = mv
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
@@ -683,6 +685,25 @@ object AreaNav {
                     if (onStep()) return false
                 }
                 x = at
+                // the last walk ends at a machine's "!" (the hold stops short of the target by ~0.02): looks correct it, as before a climb
+                if (idx == moves.lastIndex) {
+                    var gain = 1.0
+                    var lastD = 0.0
+                    var fixes = 0
+                    var here = look(ctx) { emptyList() }.party
+                    while (here != null && abs(here.x - at) > 0.005 && fixes < 4) {
+                        val d = at - here.x
+                        if (lastD * d < 0) gain *= 0.5
+                        lastD = d
+                        val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
+                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                        ctx.wait(0.5)
+                        if (onStep()) return false
+                        here = look(ctx) { emptyList() }.party
+                        fixes++
+                    }
+                    if (here != null) { x = here.x; y = here.y }
+                }
             } else {
                 // the stairs take the party only standing on them: looks correct the walk's drift first, as often as
                 // needed (shorter steps after an overshoot), and a climb that missed is retried after a small shuffle either
