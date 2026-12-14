@@ -34,7 +34,7 @@ unknown:
 # so: LOOKED AROUND ...); the log has a "route draft for world ..." line to check and copy here.
 # `world` (optional): the world's place in the run, used only when its title wasn't read.
 # From the swept runs' drafts of 2026-11-25; World I, World II and World's Cape walked as fixed
-# routes on 2026-11-30 (spots and holds tuned from that run's log); World III not walked yet.
+# routes on 2026-11-30 (spots and holds tuned from that run's log); World III from the 2026-12-14 run (its last hold, L 500, is a first guess: tune it from the next draft).
 worlds:
   - title: "World I"
     world: 1
@@ -44,6 +44,6 @@ worlds:
     route: [chest 0.56 0.34, L 350, chest 0.50 0.34, R 700, cat 0.67 0.37, L 500, chest 0.50 0.36, L 800, portal 0.44 0.37]
   - title: "World III"
     world: 3
-    route: [L 350, chest 0.33 0.32, L 350, chest 0.31 0.32, chest 0.42 0.32, R 550, cat 0.48 0.32, L 500, portal 0.26 0.33]
+    route: [L 350, chest 0.33 0.32, L 350, chest 0.31 0.32, chest 0.43 0.32, L 350, cat 0.33 0.32, L 500, portal 0.48 0.33]
   - title: "World's Cape"
-    route: [chest 0.50 0.28, chest 0.63 0.26, R 350, chest 0.64 0.28, R 1100, chest 0.64 0.28, R 250, cat 0.23 0.30, sensationalist, R 600, stairs 0.48 0.24]
+    route: [chest 0.50 0.28, chest 0.63 0.26, R 350, chest 0.64 0.28, R 1100, chest 0.64 0.28, R 250, cat 0.17 0.30, sensationalist, R 600, stairs 0.48 0.24]
