@@ -2,7 +2,8 @@
 
 What the project found on the phone (data and macro: `macros/dungeon/underworld.yaml`, its `dungeon:` block with the
 `cathedral`, `tomb` and `ark` areas). No wiki page has been shared for it yet (see
-[the knowledge base](../../external/README.md#missing)), so everything here comes from the phone.
+[the knowledge base](../../external/README.md#missing)), so everything here comes from the phone. The icons on nine area maps the user shared on
+2026-12-14 are in [underworld-icons.md](underworld-icons.md).
 
 ## Reach and cost
 
