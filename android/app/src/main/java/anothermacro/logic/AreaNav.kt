@@ -670,7 +670,7 @@ object AreaNav {
      * x is read again so the next walk starts from the real spot. False also when a battle interrupted a move; the caller then
      * walks live from a fresh look.
      */
-    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean): Boolean {
+    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
         var x = start.x
         var y = start.y
         for ((up, at) in moves) {
@@ -684,18 +684,27 @@ object AreaNav {
                 }
                 x = at
             } else {
-                // the stairs take the party only standing on them: one look corrects the walk's drift first
-                val here = look(ctx) { emptyList() }.party
-                if (here != null && abs(here.x - at) > 0.006) {
-                    val d = at - here.x
-                    val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
-                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
-                    ctx.wait(0.5)
+                // the stairs take the party only standing on them: one look corrects the walk's drift first. A climb that
+                // does not move the party may stand in front of a "!" (weeds): it is pressed ([onBlocked]) and the climb tried again
+                var now: Point? = null
+                var blockerPresses = 0
+                while (true) {
+                    val here = look(ctx) { emptyList() }.party
+                    if (here != null && abs(here.x - at) > 0.006) {
+                        val d = at - here.x
+                        val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                        ctx.wait(0.5)
+                        if (onStep()) return false
+                    }
+                    flick(ctx, up)
                     if (onStep()) return false
+                    now = look(ctx) { emptyList() }.party
+                    if (now != null && abs(now.y - y) >= 0.03) break
+                    if (blockerPresses >= 3 || !onBlocked()) break
+                    blockerPresses++
+                    MacroLog.i("known leg: a \"!\" in front of the climb at x ${"%.3f".format(at)} was pressed ($blockerPresses)")
                 }
-                flick(ctx, up)
-                if (onStep()) return false
-                val now = look(ctx) { emptyList() }.party
                 if (now == null || abs(now.y - y) < 0.03) {
                     MacroLog.i("known leg: the climb at x ${"%.3f".format(at)} did not change the row (party ${now?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "not seen"})")
                     return false

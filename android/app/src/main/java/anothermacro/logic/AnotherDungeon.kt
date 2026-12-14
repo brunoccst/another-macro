@@ -589,6 +589,19 @@ object AnotherDungeon {
                 // the boss not beaten yet: the map's title can still be coming in (just arrived, a
                 // fade): look again a few times before taking the run as over
                 if (!r.bossBeaten && r.notOnAMap < 5) { r.notOnAMap++; ctx.wait(1.5); return@repeat }
+                // no title read, the exit not taken, the boss not beaten: the party can still be inside (a fade or talk hides the
+                // title), so the run waits and looks longer instead of ending "done" inside the dungeon
+                if (!r.bossBeaten && !r.leftDungeon && r.notOnAMap < TITLE_TRIES && PhantomCrystal.inside(ctx)) {
+                    r.notOnAMap++
+                    if (r.notOnAMap == 6) {
+                        MacroLog.i("${spec.name}: the map title is not read yet, waiting (screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})")
+                        r.searched += "map title not read after ${r.notOnAMap} looks: waiting longer"
+                    }
+                    ctx.wait(3.0); return@repeat
+                }
+                if (!r.bossBeaten && !r.leftDungeon && PhantomCrystal.inside(ctx)) {
+                    return "${spec.name}: stopped, the map title was not read after $TITLE_TRIES looks (screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})"
+                }
                 // not on one of the dungeon's maps any more: the run ended
                 return finish(r)
             }
@@ -1384,6 +1397,9 @@ object AnotherDungeon {
 
     private const val LEG_RUNS = 3
 
+    /** Looks for a map title (about 3 s apart after the first 5) before a run with no title read, still inside, stops. */
+    private const val TITLE_TRIES = 20
+
     private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
 
     private fun fmtMoves(m: List<Pair<Boolean?, Double>>?): String =
@@ -1648,7 +1664,7 @@ object AnotherDungeon {
             var viaKnown = false
             if (known != null && knownKey !in r.legsFailed) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
-                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r))
+                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r)) { openBubble(r, small = true) }
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
                 else {
                     r.legsFailed += knownKey
