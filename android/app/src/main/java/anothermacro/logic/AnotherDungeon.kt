@@ -2080,17 +2080,19 @@ object AnotherDungeon {
             val p = if (star) sparkleStar(ctx) else sparkle(ctx)
             if (p == null) { ctx.wait(0.2); continue }
             // the same spot again after a tap that got no banner: not a pickup, so no further taps here
-            if (taps > 0 && lastNoBanner != null && abs(p.x - lastNoBanner.x) < 0.03 && abs(p.y - lastNoBanner.y) < 0.03) {
+            // (a sparkle still off to one side is walked up to first, below: the tap may have missed only for reach)
+            val offSide = star && taps > 0 && approach < 12 && abs(p.x - 0.5) > 0.06
+            if (!offSide && taps > 0 && lastNoBanner != null && abs(p.x - lastNoBanner.x) < 0.03 && abs(p.y - lastNoBanner.y) < 0.03) {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) again after a tap with no banner: left alone")
                 break
             }
             // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
             // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-            if (star && approach < 12 && abs(p.x - 0.55) > 0.12) {
+            if (star && approach < 12 && (abs(p.x - 0.55) > 0.12 || offSide)) {
                 approach++
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it")
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > 0.55) 1.0 else -1.0), 0.65), 350); ctx.wait(0.6)
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0), 0.65), 350); ctx.wait(0.6)
                 fight(r)
                 end = maxOf(end, System.currentTimeMillis() + 2000)
                 continue
