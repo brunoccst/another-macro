@@ -3,6 +3,7 @@
 What the project found on the phone (data and macro: `macros/dungeon/burning-beast-kings-castle.yaml`, its `dungeon:` block). The wiki's facts:
 [knowledge base](../../external/dungeons/burning-beast-kings-castle.md).
 
+- **Area-map icons** (the user's screenshots, 2026-12-14): [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md); they match the stored layouts.
 - **Reach**: the Present tab, "Parallel Time Layer" opens a smaller map with the castle; its
   label wraps onto two lines ("Burning Beast King's").
 - **Party**: the game's "please include" box asks for Deirdre (seen 2026-11-18).
