@@ -219,7 +219,8 @@ object AnotherDungeon {
                     val t = e as? Map<*, *> ?: return@mapNotNull null
                     val ic = nums(t["icon"]) ?: return@mapNotNull null
                     HoloTour(Point(ic[0], ic[1]), t["from"]?.toString() ?: "",
-                        (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList())
+                        (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList(),
+                        parseMoves(t["moves"]), parseMoves(t["back_moves"]))
                 } ?: emptyList(),
                 knownLegs = (m["known_legs"] as? List<*>)?.mapNotNull { e ->
                     val t = e as? Map<*, *> ?: return@mapNotNull null
@@ -294,7 +295,9 @@ object AnotherDungeon {
      */
     data class Statue(val name: String, val at: Point)
 
-    data class HoloTour(val at: Point, val from: String, val go: List<String>, val back: List<String>)
+    /** [moves] / [backMoves] (W/U/D, like a medal stop): from the corner statue to the icon and back, each climb taken at its stair x; they replace the timed [go] / [back] when given. */
+    data class HoloTour(val at: Point, val from: String, val go: List<String>, val back: List<String>,
+                        val moves: List<Pair<Boolean?, Double>> = emptyList(), val backMoves: List<Pair<Boolean?, Double>> = emptyList())
 
     private class Run(val ctx: Context, val spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
         // every fight is the basic macro battle's step with its skills as this dungeon macro has them
@@ -3078,13 +3081,26 @@ object AnotherDungeon {
         for ((n, t) in tours.withIndex()) {
             task(r, "Map ${r.map + 1}: recorded walk to the hologram machine ${n + 1}/${tours.size}")
             MacroLog.i("hologram tour: from the $corner corner to the icon at ${fmt(t.at)}: ${t.go.joinToString(", ")}")
-            runSteps(r, ms, t.go, last = false)
-            if (r.bossBeaten || r.leftDungeon) return
+            if (t.moves.isNotEmpty()) {
+                val start = ms.statues.firstOrNull { it.name.equals(corner, ignoreCase = true) }?.at
+                val ok = start != null && AreaNav.walkMoves(r.ctx, start, t.moves, onStep(r)) { openBubble(r, small = true) }
+                fight(r)
+                if (r.bossBeaten || r.leftDungeon) return
+                if (!ok) {
+                    val line = "the fixed hologram walk ${n + 1} to ${fmt(t.at)} did not get there from the $corner statue (${fmtMoves(t.moves)}): " +
+                        (if (n + 1 < tours.size) "next recorded walk" else "live area map search follows")
+                    MacroLog.i("hologram tour: $line"); r.discovered += line
+                    continue
+                }
+            } else {
+                runSteps(r, ms, t.go, last = false)
+                if (r.bossBeaten || r.leftDungeon) return
+            }
             // the recorded walk ends near the icon: no steps here, the exact walk planned on the area map follows when no "!" shows
             val answer = tryHologram(r, t.at, nudge = false)
             missionCheck(r)
             if (r.missionAccomplished) {
-                r.tourBack = t.back
+                if (t.backMoves.isNotEmpty()) r.medalBack = t.at to t.backMoves else r.tourBack = t.back
                 r.exitSide = 0.6
                 MacroLog.i("hologram tour: the machine at ${fmt(t.at)} worked (${answer.take(60).ifBlank { "no answer read" }}); the recorded way back follows")
                 return
