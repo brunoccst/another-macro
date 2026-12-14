@@ -22,6 +22,7 @@ params:
   to: {default: "", help: "part run: stop on this map before its exit (number or name; empty = the last)"}
   repeat: {default: 1, type: number, help: "part run: passes over one map (from = to), each walking back to the map's arrival spot; needs Dry run"}
   dry_run: {default: false, type: bool, help: "part run: walk the fixed route and stop at each chest, pickup, fish and jar without tapping it; the log tells whether its \"!\" showed (battles still happen)"}
+  hunt_horrors: {default: false, type: bool, help: "also fight each Horror on the maps whose data stores its spot; a Horror that is not there is reported and skipped. Off = the usual route, no detour. Only maps with stored Horror spots are affected"}
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
   cat_ticket: {default: false, type: bool, help: "use a Cat Express Ticket if you have one (Skip: straight to the clear screen with the chest and enemy loot)"}
   use_fireworks: {default: false, type: bool, help: "let a walk that is blocked use a Firework on guards and rubble when the game asks (it uses the item up: off by default); the Sabre on weeds and the Handy Fan on poison mist are free and always used"}

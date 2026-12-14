@@ -33,7 +33,7 @@ def test_every_chest_of_the_wiki_map_is_a_stored_spot_and_every_hand_too():
 
 def test_a_leg_exists_for_every_way_the_tour_walks():
     m = factory_map()
-    for key in ("medal_tour", "chest_tour"):
+    for key in ("medal_tour", "chest_tour", "mimic_tour", "horror_tour"):
         t = m[key]
         ids = [s["id"] for s in t["spots"]]
         names = [s[0] for s in m["statues"]]
@@ -46,7 +46,7 @@ def test_a_leg_exists_for_every_way_the_tour_walks():
 
 def test_every_leg_is_well_formed_and_ends_at_its_target():
     m = factory_map()
-    for key in ("medal_tour", "chest_tour"):
+    for key in ("medal_tour", "chest_tour", "mimic_tour", "horror_tour"):
         t = m[key]
         at = {s["id"]: s["at"] for s in t["spots"]}
         at.update({f"@{s[0]}": (s[1], s[2]) for s in m["statues"]})

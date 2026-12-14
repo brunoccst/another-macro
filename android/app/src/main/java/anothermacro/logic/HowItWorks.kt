@@ -111,7 +111,8 @@ object HowItWorks {
                 m.steps != null -> m.steps.forEach { sub += fixedStep(it, spec) }
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
                 m.path != null -> {
-                    for (leg in m.path) {
+                    // the option hunt_horrors walks the path planned with the Horrors
+                    for (leg in (if (on(o["hunt_horrors"], false) && m.horrorPath != null) m.horrorPath else m.path)) {
                         if (leg.target == "exit") {
                             if (m.chests.isNotEmpty()) sub += Step("A chest not found on the way: one more try, walking to it by the area map")
                             enemiesLeft?.let { sub += it }
@@ -122,6 +123,8 @@ object HowItWorks {
                 else -> {
                     if (m.medalTour != null) sub += Step("Medal mission: one look at the area map tells which of the stored medal spots are active, then walk the stored moves to them in the stored order from the ${m.medalTour.entry} statue entry (as many as the book needs, no discovery), then the stored way back to the nearest statue; an icon that is not stored, a walk that fails or a mission still short hands over to the live area map, and the run outcome says so")
                     if (m.chestTour != null) sub += Step("Chest mission: one look at the area map tells which of the stored chest sacks are shown, then walk the stored moves to them in the stored order from the ${m.chestTour.entry} statue entry and press each chest's \"!\" (as many as the book needs), then the stored way back to the nearest statue; a walk that fails or a mission still short hands over to the live area map, and the run outcome says so")
+                    if (m.mimicTour != null) sub += Step("Mimic mission: no icon look (a Mimic can be any triangle and moves), so walk the stored moves to every stored triangle spot in the stored order from the ${m.mimicTour.entry} statue entry; at each spot fight what came, press a \"!\" that shows, fight its battle and read the mission book; stop when the count is reached, then the stored way back to the nearest statue; a second pass follows when the first ended short, and the run stops, told in the outcome, when two passes were not enough")
+                    if (m.horrorTour != null) sub += Step("Horror mission: the same over every stored star spot from the ${m.horrorTour.entry} statue entry, fighting each Horror met, until the book's count is reached")
                     if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up (a walk that stops at a \"!\" answers the questions game.yaml lists, like weeds to cut: Yes)" +
                         (if (on(o["discover_sparkles"], false)) " (discovery is on: no fixed street graph, the spots are found on the live area map and the run outcome says so; the exit takes its fixed path when the party's spot is known, else the live map for at most 2 minutes)" else "") +
                         (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
@@ -159,6 +162,7 @@ object HowItWorks {
             leg.chest != null -> Step("Walk to chest ${leg.chest + 1} and open it")
             leg.sparkle != null -> collect("sparkles", "Walk to sparkle ${leg.sparkle + 1} and pick it up")
             leg.fish != null -> collect("fish", "Walk to fish ${leg.fish + 1} and throw the harpoon (one try)")
+            leg.horror != null -> Step("Walk to Horror ${leg.horror + 1} and fight it (a Horror that is not there is reported and skipped)")
             leg.jar != null -> collect("jars", "Walk to bait jar ${leg.jar + 1} and empty it if it is full")
             leg.target == "exit" -> Step("Walk to the exit and take it to the next map")
             else -> Step("Walk to ${leg.target}")

@@ -82,6 +82,14 @@ object AnotherDungeon {
                        val medalTour: FixedTour? = null,
                        /** The same for the chest mission (`chest_tour:`): the chest sacks are the same every run. */
                        val chestTour: FixedTour? = null,
+                       /** The Mimic hunt (`mimic_tour:`): every triangle spot of the area map, walked in a stored order until the book's count is reached. */
+                       val mimicTour: FixedTour? = null,
+                       /** The Horror hunt (`horror_tour:`): the same over every star spot. */
+                       val horrorTour: FixedTour? = null,
+                       /** Horrors to fight (the dungeon data's `horrors:`, a map can have several): stops of [horrorPath], used only with the option `hunt_horrors`. */
+                       val horrors: List<Point> = emptyList(),
+                       /** The path planned with the Horrors as stops (`horror_path:`); [path] stays the route without them. */
+                       val horrorPath: List<Route.Leg>? = null,
                        /** The Lab's Souvenir Sams as fixed stops east of the exit door (the dungeon data's `sam_tour:`). */
                        val samTour: SamTour? = null) {
         /** The same map drawn [dx] further right. */
@@ -92,6 +100,7 @@ object AnotherDungeon {
             sparkles = sparkles.map { Point(it.x + dx, it.y) },
             portal = portal?.let { it.copy(sign = Point(it.sign.x + dx, it.sign.y), at = Point(it.at.x + dx, it.at.y)) },
             fish = fish.map { Point(it.x + dx, it.y) }, jars = jars.map { Point(it.x + dx, it.y) },
+            horrors = horrors.map { Point(it.x + dx, it.y) },
         )
     }
     data class Spec(
@@ -147,8 +156,15 @@ object AnotherDungeon {
         val data = dungeonOf(file.spec, macro)
         val area = area(ctx.params)
         if (area != null && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
-        return spec(data, macro, area)
+        val dungeon = spec(data, macro, area)
+        // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
+        if (!huntsHorrors(ctx)) return dungeon
+        return dungeon.copy(maps = dungeon.maps.map { m -> if (m.horrorPath != null) m.copy(path = m.horrorPath) else m })
     }
+
+    /** The macro option `hunt_horrors` (off unless switched on): fight the Horrors a map's data lists. */
+    internal fun huntsHorrors(ctx: Context): Boolean =
+        ctx.params["hunt_horrors"]?.trim()?.lowercase()?.let { it in setOf("1", "true", "yes", "on", "y") } ?: false
 
     /** The `area` option as an `areas:` key ("Demon's Den" -> "demon_s_den"), or null. */
     internal fun area(params: Map<String, String>): String? =
@@ -240,6 +256,10 @@ object AnotherDungeon {
                 } ?: emptyList(),
                 medalTour = parseTour(m["medal_tour"], ::nums, ::parseMoves),
                 chestTour = parseTour(m["chest_tour"], ::nums, ::parseMoves),
+                mimicTour = parseTour(m["mimic_tour"], ::nums, ::parseMoves),
+                horrorTour = parseTour(m["horror_tour"], ::nums, ::parseMoves),
+                horrors = lists(m["horrors"]).map { Point(it[0], it[1]) },
+                horrorPath = (m["horror_path"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
                 samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
                     val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
                         val st = e as? Map<*, *> ?: return@mapNotNull null
@@ -357,6 +377,10 @@ object AnotherDungeon {
         val missed = Trail.FallbackList(ctx, "missed", { trailFields() })
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
         val searched = Trail.FallbackList(ctx, "searched", { trailFields() }, NOTES)
+        /** Horror spots (the `hunt_horrors` option) where nothing came: "map n (x, y)" (told in the run outcome). */
+        val horrorsMissing = Trail.FallbackList(ctx, "horror_missing", { trailFields() })
+        /** Horrors fought this run. */
+        var horrorsFought = 0
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
         val discovered = Trail.FallbackList(ctx, "discovered", { trailFields() })
         /** Where the trail says the run is: the dungeon, the map (1-based) and the followed position. */
@@ -396,7 +420,7 @@ object AnotherDungeon {
         /** The followed position is unsure (a chest was looked for around its spot): read it on the map before the next leg. */
         var unsure = false
         /** The mission book's kind once read. */
-        var mission: String? = null // "medal", "hologram" or "chests"
+        var mission: String? = null // "medal", "hologram", "chests", "mimic" or "horror"
         /** The warp statue's corner entry taken to the Factory ("corner" step), null before. */
         var corner: String? = null
         /** The recorded hologram walk was tried on this visit of the map. */
@@ -722,8 +746,13 @@ object AnotherDungeon {
                 // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
                 ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
                 // the medal mission: the fixed tour of the medal spots first (they are the same every run, no look at the area map), the live search only when it did not finish the mission
-                ms.medalTour != null && r.mission == "medal" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("medal tour") { fixedTour(r, ms, ms.medalTour, medal = true) }
-                ms.chestTour != null && r.mission == "chests" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("chest tour") { fixedTour(r, ms, ms.chestTour, medal = false) }
+                ms.medalTour != null && r.mission == "medal" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("medal tour") { fixedTour(r, ms, ms.medalTour, "medal") }
+                ms.chestTour != null && r.mission == "chests" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("chest tour") { fixedTour(r, ms, ms.chestTour, "chest") }
+                // the Mimic and Horror hunts: every stored spot in the stored order (no icon look: a Mimic can be any triangle and moves), until the book's count is reached
+                ms.mimicTour != null && r.mission == "mimic" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("mimic tour") { fixedTour(r, ms, ms.mimicTour, "mimic") }
+                ms.horrorTour != null && r.mission == "horror" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("horror tour") { fixedTour(r, ms, ms.horrorTour, "horror") }
+                (r.mission == "mimic" || r.mission == "horror") && !r.missionDone && ms.layout != null && ms.sparkleIcons ->
+                    ctx.stop("${r.spec.name}: the mission is the ${r.mission} hunt and map ${idx + 1} has no stored ${r.mission} tour: do it by hand (the exit unlocks when it is done); the key is spent")
                 ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
                     for (pass in 0 until 2) {
@@ -757,6 +786,7 @@ object AnotherDungeon {
                         leg.sparkle != null && leg.sparkle < ms.sparkles.size -> takeSparkle(r, ms, leg, ms.sparkles[leg.sparkle])
                         leg.fish != null && leg.fish < ms.fish.size -> takeFish(r, ms, leg, ms.fish[leg.fish])
                         leg.jar != null && leg.jar < ms.jars.size -> takeJar(r, ms, leg, ms.jars[leg.jar])
+                        leg.horror != null && leg.horror < ms.horrors.size -> takeHorror(r, ms, leg, ms.horrors[leg.horror])
                         else -> MacroLog.i("path leg ${leg.target}: nothing to do")
                     } }
                     r.legsDone++
@@ -984,6 +1014,7 @@ object AnotherDungeon {
             (if (r.skipped) "skipped with a Cat Express Ticket; " else "chests ${st["chests"] ?: 0}/${r.chestsTotal}" +
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
+            (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
             DungeonDoor.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the door map (no stored pan yet): ${it.joinToString("; ")}; " }.orEmpty() +
@@ -2038,8 +2069,8 @@ object AnotherDungeon {
         when {
             "hologram" in k -> { MacroLog.i("mission is the hologram search: the lone \"!\" icons are visited one by one"); r.mission = "hologram" }
             "chest" in k -> { MacroLog.i("mission is opening chests: the sack icons of the area map are visited one by one"); r.mission = "chests" }
-            "horror" in k || "mimic" in k -> ctx.stop("${r.spec.name}: the mission is the ${if ("horror" in k) "Horror" else "Mimic"} hunt ('${book.text.take(120)}'): its map icons are not captured yet, so it is not built. " +
-                "Do it by hand (the exit unlocks when it is done); the key is spent")
+            "horror" in k -> { MacroLog.i("mission is the Horror hunt: the stored star spots are visited in order"); r.mission = "horror" }
+            "mimic" in k -> { MacroLog.i("mission is the Mimic hunt: the stored triangle spots are visited in order"); r.mission = "mimic" }
             "medal" in k -> r.mission = "medal"
             else -> ctx.stop("${r.spec.name}: the mission is not the medal search, the hologram search or opening chests ('${book.text.take(120)}'): only those are built so far. " +
                 "Do it by hand (the exit unlocks when it is done); the key is spent")
@@ -2215,6 +2246,36 @@ object AnotherDungeon {
         r.emptySparkles++
         MacroLog.i("no sparkle by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
         return false
+    }
+
+    /**
+     * The shared Horror step: [walk] to the spot, fight what comes (a Horror starts its battle when the party reaches it, or shows a "!" to press),
+     * and say whether there was one. True when a battle was fought. Used by the path's Horror stops ([takeHorror]) and the Toto Horror hunt
+     * ([huntTour]); only the decision which spot to visit differs.
+     */
+    private fun horrorStop(r: Run, walk: () -> Unit): Boolean {
+        walk()
+        var hit = fight(r)
+        if (waitBubble(r, 1.5)) { hit = true; if (!fight(r)) openBubble(r, small = true) }
+        return fight(r) || hit
+    }
+
+    /** A Horror stop on the path (option `hunt_horrors`): walk there and fight it; one that is not there is reported and skipped, no search. */
+    private fun takeHorror(r: Run, ms: MapSpec, leg: Route.Leg, at: Point) {
+        task(r, "Map ${r.map + 1}: ${leg.target}")
+        if (r.dry) {
+            walkLeg(r, ms, leg, at); fight(r)
+            MacroLog.i(Parts.dryStop("Horror", r.legsDone + 1, ms.path?.size ?: 0, at.x, at.y, null)); return
+        }
+        if (horrorStop(r) { walkLeg(r, ms, leg, at) }) {
+            r.horrorsFought++
+            r.ctx.count("horrors")
+            MacroLog.i("Horror at ${fmt(at)} fought")
+        } else {
+            val line = "map ${r.map + 1} ${fmt(at)}"
+            MacroLog.i("Horror at ${fmt(at)} is not there: skipped")
+            r.horrorsMissing += line
+        }
     }
 
     /**
@@ -3134,15 +3195,16 @@ object AnotherDungeon {
      * tour does not know or a mission still short at the end hands over to the live search, told in the run outcome. Why the spots are fixed:
      * docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
      */
-    private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, medal: Boolean) {
+    private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
         r.medalTourDone = true
         val ctx = r.ctx
-        val kind = if (medal) "medal" else "chest"
+        val medal = kind == "medal"
         fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
         if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
             hand("map ${r.map + 1}: the fixed $kind tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: live area map search")
             return
         }
+        if (kind == "mimic" || kind == "horror") { huntTour(r, ms, tour, kind); return }
         val need = ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
         // the one look: which of the stored spots show their icon now
         val above = if (medal) 0.0 else BAG_ABOVE
@@ -3191,6 +3253,59 @@ object AnotherDungeon {
             }
         }
         hand("map ${r.map + 1}: the fixed $kind tour ended with the mission not done (${missionProgress(r)}): live area map search")
+    }
+
+    /**
+     * The Mimic and Horror hunts: the stored spots of every triangle (Mimic) or star (Horror) icon, walked in the stored order from the entry
+     * statue. A Mimic can be any triangle and moves between runs, so there is no icon look: at each spot the party fights what came, presses a
+     * "!" that shows (a Mimic's chest), fights its battle and reads the book; the walk stops when the count is reached and goes back to the
+     * nearest statue by the stored leg. A second pass follows when the first one ended short; then the run stops, told in the outcome.
+     */
+    private fun huntTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
+        val ctx = r.ctx
+        fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
+        var met = 0
+        for (pass in 1..2) {
+            var from = "@${tour.entry}"
+            var at = tour.start
+            for ((n, sp) in tour.spots.withIndex()) {
+                val moves = tour.legs["$from>${sp.id}"]
+                if (moves == null) { hand("no stored leg $from>${sp.id}"); ctx.stop("${r.spec.name}: the $kind hunt has no stored leg $from>${sp.id}: finish it by hand (the key is spent)"); return }
+                task(r, "Map ${r.map + 1}: $kind hunt, pass $pass, spot ${n + 1} of ${tour.spots.size} at ${fmt(sp.at)}")
+                MacroLog.i("$kind tour: pass $pass spot ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+                if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
+                    fight(r)
+                    hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stopped")
+                    ctx.stop("${r.spec.name}: the $kind hunt's stored walk to ${fmt(sp.at)} did not get there: finish it by hand (the key is spent)")
+                    return
+                }
+                at = sp.at
+                from = sp.id
+                if (!horrorStop(r) {}) continue
+                met++
+                MacroLog.i("$kind tour: something at spot ${sp.id} (${fmt(sp.at)}), fought; reading the book")
+                missionCheck(r)
+                if (r.bossBeaten || r.leftDungeon) return
+                if (r.missionAccomplished) {
+                    val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it) }
+                    if (back != null) r.medalBack = sp.at to back
+                    MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
+                    return
+                }
+            }
+            if (pass == 1) {
+                hand("map ${r.map + 1}: pass 1 over all ${tour.spots.size} $kind spots met $met and the mission is not done (${missionProgress(r)}): second pass (they move)")
+                val back = tour.legs["$from>@${tour.entry}"]
+                if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
+                    fight(r); hand("the walk back to the ${tour.entry} statue for the second pass did not get there")
+                    ctx.stop("${r.spec.name}: the $kind hunt is not done (${missionProgress(r)}) and the walk back for a second pass failed: finish it by hand (the key is spent)")
+                    return
+                }
+                fight(r)
+            }
+        }
+        hand("map ${r.map + 1}: two passes over the $kind spots, mission not done (${missionProgress(r)})")
+        ctx.stop("${r.spec.name}: the $kind hunt is not done after two passes (${missionProgress(r)}): the exit stays locked; finish it by hand (the key is spent)")
     }
 
     /** Map widths a stored leg walks from [from] (a climb counts 0.06, the planner's own measure): picks the statue nearest a spot. */

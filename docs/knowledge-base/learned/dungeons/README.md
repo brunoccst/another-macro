@@ -16,7 +16,7 @@ in [the knowledge base](../../README.md) instead
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md), icon map: [moonlight-forest-icons.md](moonlight-forest-icons.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md), icon maps: [sea-of-ice-icons.md](sea-of-ice-icons.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md), icon maps: [Secret Factory](toto-secret-factory-icons.md), [Magical Forest](toto-magical-forest-icons.md) | [knowledge base](../../external/dungeons/toto-theater-world.md), [village](../../external/dungeons/toto-village.md) |
-| Underworld | [underworld.md](underworld.md) | not shared yet |
+| Underworld | [underworld.md](underworld.md), icon maps: [underworld-icons.md](underworld-icons.md) | not shared yet |
 
 ## Every dungeon (seen on the phone)
 
