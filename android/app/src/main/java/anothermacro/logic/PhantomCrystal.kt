@@ -70,6 +70,10 @@ object PhantomCrystal {
         var nextTitle = ""
         /** The current world is walked by its fixed route (not swept). */
         var routed = false
+        /** The current world was looked around after all (no route, or the route lost its way). */
+        var fell = false
+        /** Draft routes logged so far this run. */
+        var drafted = 0
         // the draft route: how far the party walked from where it arrived (walk.yaml distance, + = right),
         // and the steps so far
         val walkTable by lazy { Route.table(ctx) }
@@ -95,7 +99,7 @@ object PhantomCrystal {
         var perMs: Double? = null
         /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
         var fadeSeen = false
-        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; pos = 0.0; mark = 0.0; draft.clear() }
+        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     private val Run.dry: Boolean get() = parts?.dryRun == true
@@ -196,7 +200,7 @@ object PhantomCrystal {
         val items = r.items.entries.joinToString { "${it.key} ×${it.value}" }.ifEmpty { "none read" }
         val text = "$outcome — ${secs / 60}m ${secs % 60}s; worlds ${r.world}${if (r.cape) " (ended in the Cape)" else ""}; " +
             "chests ${r.chests}, stamps ${r.stamps}; items: $items" +
-            (if (r.swept.isEmpty()) "" else "; LOOKED AROUND (no fixed path) in: ${r.swept.joinToString("; ")} (draft routes in the log)") +
+            (if (r.swept.isEmpty()) "" else "; LOOKED AROUND (no fixed path) in: ${r.swept.joinToString("; ")} ${if (r.drafted > 0) " (draft routes in the log)" else ""}") +
             (if (r.resumed.isEmpty()) "" else "; RESUMED ${r.resumed.size}× after: ${r.resumed.joinToString("; ")}")
         // (a part run is left out of the run log that the Statistics and par times read)
         if (r.parts == null) runCatching {
@@ -539,7 +543,7 @@ object PhantomCrystal {
                     // a dry run looks at each chest and cat and never taps it
                     if (r.dry && (word == "chest" || word == "cat")) {
                         MacroLog.i(Parts.dryStop(word, i + 1, route.steps.size, b?.x ?: at?.x ?: 0.5, b?.y ?: at?.y ?: 0.5, b != null))
-                        if (b != null && at != null) r.offset = offsetOf(b.x, at.x)
+                        if (b != null && at != null && setsOffset(word)) r.offset = offsetOf(b.x, at.x)
                         continue
                     }
                     if (b == null) {
@@ -552,7 +556,7 @@ object PhantomCrystal {
                         MacroLog.i("World ${r.world}: route step ${i + 1} '$step': expected (${"%.2f".format(at.x)}, ${"%.2f".format(at.y)}), " +
                             "found (${"%.2f".format(b.x)}, ${"%.2f".format(b.y)}): off by ${"%+.2f".format(off)} " +
                             "(${if (abs(off) < 0.02) "on the spot" else "the party is ${if (off > 0) "short of" else "past"} the spot"})")
-                        r.offset = off
+                        if (setsOffset(word)) r.offset = off
                     }
                     val had = r.stamps
                     when (tapBubble(r, b)) {
@@ -658,6 +662,9 @@ object PhantomCrystal {
     }
 
     /** A "!" seen at screen x [found] where the route expected [expected]: + = the party is short of the spot (walk right). */
+    /** A walking cat's "!" says nothing about where the party stands: only chests, portals and stairs move the route's offset. */
+    internal fun setsOffset(kind: String) = kind != "cat"
+
     internal fun offsetOf(found: Double, expected: Double) = found - expected
 
     /**
@@ -693,6 +700,7 @@ object PhantomCrystal {
     /** The world is looked around instead of walked by a fixed route: logged, shown and told at the run's end. */
     private fun sweptNote(r: Run, why: String) {
         val name = worldName(r.title).ifEmpty { "title not read" }
+        r.fell = true
         r.swept += "world ${r.world} '$name' ($why)"
         Trail.fallback(r.ctx, "Phantom Crystal world ${r.world} looked around (no fixed route)", mapOf("world" to r.world, "title" to name, "why" to why))
         MacroLog.i("LOOKING AROUND: world ${r.world} '$name': $why")
@@ -1067,8 +1075,12 @@ object PhantomCrystal {
 
     /** A swept world's draft route, ready for the macro's `worlds:` data (walls make it approximate: check it on the phone). */
     private fun logDraft(r: Run) {
-        if (r.routed || r.draft.isEmpty()) return
-        MacroLog.i("route draft for world ${r.world}: {title: \"${worldName(r.title)}\", route: [${r.draft.joinToString(", ")}]}")
+        if ((r.routed && !r.fell) || r.draft.isEmpty()) return
+        r.drafted++
+        // a routed world that fell back: the draft is what was walked from the arrival, ending at the exit spot found
+        val text = "{title: \"${worldName(r.title)}\", route: [${r.draft.joinToString(", ")}]}"
+        MacroLog.i("route draft for world ${r.world}${if (r.routed) " (the fixed route fell back; walked from arrival, ends at the exit spot found)" else ""}: $text")
+        Trail.event(r.ctx, "route_draft", "world" to r.world, "fixed_route_fell_back" to r.routed, "draft" to text)
     }
 
     private fun dark(ctx: Context): Boolean {

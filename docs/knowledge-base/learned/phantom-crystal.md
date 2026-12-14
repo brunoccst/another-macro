@@ -136,3 +136,6 @@ x 0.48 after a net 600 ms right. The routes were tuned to those spots.
 - Some worlds (the cat world, the Cat Daruma room) move on by themselves while the party looks
   around: the screen fades with no tap. The look-around now checks for a dark screen each step.
 - A restart inside the dimension keeps the world's name when no fade happened since it was read.
+
+## 2026-12-14 World III walked (the user watching)
+World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 ms each, the cat's "!" at x 0.33 after a further left hold, and the way on (a ladder at the left end, the last "!" tapped) at (0.48, 0.33), about 500 ms further left (exact hold not measured). The cat walks about, so its "!" position says nothing about where the party stands; the Cape's cat showed at x 0.17 with no nudge.

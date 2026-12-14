@@ -93,6 +93,12 @@ class PhantomRoutesTest {
         assertEquals(0.0, PhantomCrystal.offsetOf(0.5, 0.5), 0.0)
     }
 
+    @Test fun aCatNeverMovesTheRouteOffset() {
+        // 2026-12-14: a walking cat's "!" at 0.33 for a spot at 0.48 moved the portal spot off screen
+        assert(!PhantomCrystal.setsOffset("cat"))
+        assert(PhantomCrystal.setsOffset("chest") && PhantomCrystal.setsOffset("portal") && PhantomCrystal.setsOffset("stairs"))
+    }
+
     @Test fun aNudgeMeasuresHowFarAHoldMovesA() {
         // walking right moves a "!" left on screen
         assertEquals(0.0002, PhantomCrystal.shiftPerMs(0.60, 0.54, 1.0, 300)!!, 1e-9)
