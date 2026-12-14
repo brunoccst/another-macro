@@ -352,3 +352,5 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 ## Party standing on the medal icon (2026-12-13, phone)
 - Resuming a run with the party on the south-west medal spot (0.536, 0.789): the area map showed the gold party marker exactly over the blue medal icon, so the run read "no party marker" in every look and could not go on. On screen a sparkle ring showed for a moment under the party; a tap on it did nothing. The mission stayed 1/2.
+
+- 2026-12-14 run: a lone "!" at (0.342, 0.338) of the Secret Factory area map was a blockage (weeds), now in `lone_icons`. The medal leg from (0.550, 0.274) to (0.660, 0.403) came back the same in 4 runs in a row (W 0.610, D 0.610, W 0.643, D 0.643, W 0.660) and is now in `known_legs`.
