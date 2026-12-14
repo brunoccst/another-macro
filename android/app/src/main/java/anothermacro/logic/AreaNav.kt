@@ -674,12 +674,18 @@ object AreaNav {
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
         var x = start.x
         var y = start.y
+        // a correction walk of >= 400 ms tells the real speed: the next walks of this tour use it (fewer correcting looks)
+        var spd = speed
+        fun learn(ms: Long, before: Double, after: Double) {
+            val moved = abs(after - before)
+            if (ms >= 400 && moved > 0.01) spd = (0.5 * spd + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
+        }
         for ((idx, mv) in moves.withIndex()) {
             val (up, at) = mv
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
-                    val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                    val ms = (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
                     ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                     ctx.wait(0.5)
                     if (onStep()) return false
@@ -691,15 +697,17 @@ object AreaNav {
                     var lastD = 0.0
                     var fixes = 0
                     var here = look(ctx) { emptyList() }.party
-                    while (here != null && abs(here.x - at) > 0.005 && fixes < 4) {
+                    while (here != null && abs(here.x - at) > LAST_WALK_TOL && fixes < 4) {
                         val d = at - here.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
-                        val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
+                        val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
-                        here = look(ctx) { emptyList() }.party
+                        val after = look(ctx) { emptyList() }.party
+                        if (after != null) learn(ms, here.x, after.x)
+                        here = after
                         fixes++
                     }
                     if (here != null) { x = here.x; y = here.y }
@@ -722,11 +730,12 @@ object AreaNav {
                         val d = at - here.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
-                        val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
+                        val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
                         val moved = look(ctx) { emptyList() }.party
+                        if (moved != null) learn(ms, here.x, moved.x)
                         // no progress: something stands in the way, press its "!"
                         if (moved != null && abs(moved.x - here.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
                             blockerPresses++
@@ -755,6 +764,9 @@ object AreaNav {
         }
         return true
     }
+
+    /** The last walk of a stored tour ends near a machine whose "!" shows within about a machine width: no correcting look inside this. */
+    private const val LAST_WALK_TOL = 0.01
 
     private var pendingSpeed: Triple<Double, Long, Double>? = null
 }
