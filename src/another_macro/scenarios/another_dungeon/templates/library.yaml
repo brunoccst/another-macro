@@ -16,10 +16,10 @@ templates:
     threshold: 0.75
     scales: [0.9, 1.0, 1.1]
   field_interact_bubble:
-    notes: The "!" bubble over something the party can use when close (a chest of any look, the Another Dungeon door).
+    notes: The "!" bubble over something the party can use when close (a chest of any look, the Another Dungeon door). Looked for below y 0.15 only, so the row of item icons at the top is never matched.
     file: field_interact_bubble.png
     ref: [2400, 1080]
-    region: [0.05, 0.1, 0.9, 0.6]
+    region: [0.05, 0.15, 0.9, 0.55]
     threshold: 0.8
     scales: [0.9, 1.0, 1.1, 1.2]   # also matches the door's bubble, drawn ~10% larger
   field_interact_bubble_core:
@@ -29,7 +29,7 @@ templates:
       dot must be bright and the grey beside and under the bar darker, which rules out look-alikes.
     file: field_interact_bubble_core.png
     ref: [2400, 1080]
-    region: [0.05, 0.1, 0.9, 0.6]
+    region: [0.05, 0.15, 0.9, 0.55]
     threshold: 0.85
     scales: [0.9, 1.0, 1.1, 1.2]
     bright: [[0.432, 0.048, 0.159, 0.548], [0.432, 0.905, 0.159, 0.071]]   # x, y, w, h in the template
@@ -40,7 +40,7 @@ templates:
       Ice's The Abyss, 2026-11-15: 0.89 there at 0.6). Only looked for where a step asks for it.
     file: field_interact_bubble.png
     ref: [2400, 1080]
-    region: [0.05, 0.1, 0.9, 0.6]
+    region: [0.05, 0.15, 0.9, 0.55]
     threshold: 0.82
     scales: [0.5, 0.55, 0.6, 0.65]   # grey: 0.87-0.89 at 0.5-0.55
   field_jar_bubble:
@@ -49,7 +49,7 @@ templates:
       take what the jar caught. Cut from a 1024x461 connector screenshot (2026-11-18), upscaled.
     file: field_jar_bubble.png
     ref: [2400, 1080]
-    region: [0.05, 0.1, 0.9, 0.6]
+    region: [0.05, 0.15, 0.9, 0.55]
     threshold: 0.75
     scales: [0.9, 1.0, 1.1]
   ground_arrow_bars:

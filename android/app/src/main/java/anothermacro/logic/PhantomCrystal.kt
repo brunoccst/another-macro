@@ -1146,9 +1146,9 @@ object PhantomCrystal {
      */
     private const val STAIRS_MAX_Y = 0.248
 
-    /** The "!" bubbles on screen (not under the app's own buttons on the right). */
+    /** The "!" bubbles on screen (not under the app's own buttons on the right, not in the top row of item icons). */
     private fun bubbles(ctx: Context, f: Frame): List<Point> =
-        findAll(f.gray, icon(ctx, "field_interact_bubble"), listOf(0.8, 0.9, 1.0, 1.2, 1.35), 0.7).filter { it.x < 0.92 }
+        findAll(f.gray, icon(ctx, "field_interact_bubble"), listOf(0.8, 0.9, 1.0, 1.2, 1.35), 0.7).filter { it.x < 0.92 && it.y >= 0.15 }
 
     /**
      * Closed treasure chests in view: the red and gold kind and the blue-grey metal kind (the red
