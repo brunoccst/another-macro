@@ -24,6 +24,9 @@ FACTORY = "Secret Factory"
 MEDAL_SPOTS = {"A": ((0.660, 0.403), 1), "B": ((0.464, 0.467), -1), "C": ((0.520, 0.790), -1), "D": ((0.429, 0.659), -1), "E": ((0.341, 0.337), -1)}
 CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455, 0.337), 0), "d": ((0.438, 0.401), 0), "e": ((0.422, 0.530), 0),
                "f": ((0.348, 0.659), 0), "g": ((0.504, 0.659), 0), "h": ((0.634, 0.853), 0)}
+# the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the Horror hunt: every star spot
+MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
+HORROR_SPOTS = {f"s{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
 # where the party stands after a statue's entry (measured on the phone for the first two; the others: the statue's own spot)
 STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272)}
 BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
@@ -171,9 +174,37 @@ def order(m: MapData, known: dict, spots: dict, start: tuple[float, float]) -> l
     return list(best)
 
 
+def order_exact(m: MapData, known: dict, spots: dict, start: tuple[float, float]) -> list[str]:
+    """The same as [order] for many spots: the shortest order over all spots (Held-Karp), the start included."""
+    names = list(spots)
+    n = len(names)
+    c = [[0.0 if i == j else leg_cost(spots[names[i]][0], leg(m, known, spots[names[i]][0], spots[names[j]][0])) for j in range(n)] for i in range(n)]
+    first = [leg_cost(start, leg(m, known, start, spots[x][0])) for x in names]
+    inf = float("inf")
+    dp = {(1 << i, i): (first[i], -1) for i in range(n)}
+    for mask in range(1, 1 << n):
+        for i in range(n):
+            if (mask, i) not in dp:
+                continue
+            base = dp[mask, i][0]
+            for j in range(n):
+                if mask & (1 << j):
+                    continue
+                key = (mask | 1 << j, j)
+                if base + c[i][j] < dp.get(key, (inf, 0))[0]:
+                    dp[key] = (base + c[i][j], i)
+    full = (1 << n) - 1
+    last = min(range(n), key=lambda i: dp[full, i][0])
+    seq, mask = [], full
+    while last != -1:
+        seq.append(names[last])
+        mask, last = mask & ~(1 << last), dp[mask, last][1]
+    return seq[::-1]
+
+
 def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict) -> tuple[list[tuple[str, tuple, int]], dict]:
     """(the spots as (id, at, end) in walking order, every stored leg): from each statue to each spot, spot to every later spot, spot to each statue."""
-    names = order(m, known, spots, STARTS[entry])
+    names = (order_exact if len(spots) > 7 else order)(m, known, spots, STARTS[entry])
     ids = {n: f"{prefix}{k + 1}" for k, n in enumerate(names)}
     listed = [(ids[n], spots[n][0], spots[n][1]) for n in names]
     legs: dict[str, str] = {}
@@ -193,7 +224,9 @@ def build() -> dict:
     known = proven(raw)
     statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
     return {"medal_tour": (("Northeast",) + tour(m, known, MEDAL_SPOTS, "m", "Northeast", statues)),
-            "chest_tour": (("Northwest",) + tour(m, known, CHEST_SPOTS, "c", "Northwest", statues))}
+            "chest_tour": (("Northwest",) + tour(m, known, CHEST_SPOTS, "c", "Northwest", statues)),
+            "mimic_tour": (("Northwest",) + tour(m, known, MIMIC_SPOTS, "t", "Northwest", statues)),
+            "horror_tour": (("Northwest",) + tour(m, known, HORROR_SPOTS, "s", "Northwest", statues))}
 
 
 def render() -> str:
