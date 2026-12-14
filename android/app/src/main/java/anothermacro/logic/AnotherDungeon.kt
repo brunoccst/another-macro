@@ -2602,6 +2602,13 @@ object AnotherDungeon {
                                 if (attempt > 1) MacroLog.i("stairs ${st} taken at x≈${"%.3f".format(p.x)} (data ${"%.3f".format(plan.x)}): fix the link in the dungeon data")
                                 break
                             }
+                            // a marker on neither row of these stairs is a misread (a stray icon), not the party's spot
+                            // (why: docs/knowledge-base/learned/dungeons/underworld.md): flick again from here, a little to the side
+                            if (seen != null && attempt <= 2 && abs(seen.y - plan.y) >= AreaNav.ROW_TOL && abs(seen.y - next.y) >= AreaNav.ROW_TOL) {
+                                MacroLog.i("after the flick ${st}: the map's marker at (${"%.3f".format(seen.x)}, ${"%.3f".format(seen.y)}) is on neither row of the stairs: not trusted, flicking again from here")
+                                Route.unseen = false
+                                continue
+                            }
                             if (seen != null && Route.segOf(l, seen) == Route.segOf(l, plan)) {
                                 // still at the stairs (a battle came first, or the flick missed them): flick again from here
                                 MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, a little to the side")
