@@ -2,6 +2,7 @@ package anothermacro.logic
 
 import macroforge.*
 import macroforge.logic.MapSweep
+import macroforge.logic.ViewShift
 
 /**
  * Every World Map trip, the step of the basic macro `teleport` (macros/basic/teleport.yaml):
@@ -474,15 +475,29 @@ object Teleport {
 
     /** The World Map as a [MapSweep.View]: a drag moved it when the picture changed. */
     private class MapView(val ctx: Context) : MapSweep.View {
+        private var last: Point? = null
         override fun read() = ctx.readText()
+        override fun shift() = last
         override fun drag(from: Point, to: Point): Boolean {
             val before = ctx.refresh().gray.clone()
             ctx.drag(from, to, 700); ctx.wait(1.0)
-            val change = Route.change(before, ctx.refresh().gray)
+            val after = ctx.refresh().gray
+            val change = Route.change(before, after)
+            last = if (change >= MAP_MOVED) runCatching { ViewShift.measure(before, after, MAP_SAFE, Point(to.x - from.x, to.y - from.y)) }.getOrNull() else null
             before.release()
             return change >= MAP_MOVED
         }
     }
+
+    /** The pans of [rec] to remember: the fewest drags with the same net effect, else every pan it made. */
+    private fun netPath(rec: MapSweep.Recording): List<MapSweep.Drag> {
+        val all = rec.drags.toList()
+        val short = MapSweep.shortPath(all, rec.shifts.toList(), MAP_SAFE) ?: return all
+        return if (short.size < all.size) short else all
+    }
+
+    /** A learned path longer than this many pans is shortened (measured) on its next successful trip. */
+    private const val SHORT_PATH = 3
 
     /**
      * Sweep the map shown: this view first, then from the top-left corner row by row until the view
@@ -502,16 +517,50 @@ object Teleport {
     private fun followPath(ctx: Context, era: String, continent: String, place: String, sub: String, region: String?): Outcome? {
         val target = region ?: place
         val learned = KnownPlaces.path(ctx, target, era, continent) ?: return null
-        val moved = MapSweep.replay(MapView(ctx), learned.path.orEmpty())
-        MacroLog.i("fixed path to $target: ${learned.path.orEmpty().size} pans, $moved moved the view")
+        // the stored path first; a shortened one that missed is followed by the longer path it replaced
+        val trials = listOfNotNull(learned.path, learned.old)
+        for ((n, path) in trials.withIndex()) {
+            if (n > 0) {
+                MacroLog.i("the short path to $target missed; trying the longer one it replaced (${path.size} pans) — reported so the path can be fixed")
+                openContinent(ctx, continent)
+            }
+            val rec = MapSweep.Recording(MapView(ctx))
+            val moved = MapSweep.replay(rec, path)
+            MacroLog.i("fixed path to $target: ${path.size} pans, $moved moved the view")
+            val out = reach(ctx, learned.spot, place, sub, region) { spot ->
+                when {
+                    n == 1 -> {
+                        // the short path was wrong: back to the long one for good
+                        KnownPlaces.learnPath(ctx, target, era, continent, path, spot, noShort = true)
+                    }
+                    learned.old != null -> KnownPlaces.learnPath(ctx, target, era, continent, path, spot, noShort = true, quiet = true)
+                    path.size > SHORT_PATH && !learned.noShort -> {
+                        // measured while it was followed: the same view by the net movement only
+                        val short = MapSweep.shortPath(rec.drags.toList(), rec.shifts.toList(), MAP_SAFE)
+                        if (short != null && short.size < path.size) {
+                            MacroLog.i("the path to $target is ${path.size} pans; learning its short form (${short.size} pans)")
+                            KnownPlaces.learnPath(ctx, target, era, continent, short, spot, old = path)
+                        }
+                    }
+                }
+            }
+            if (out != null) return out
+        }
+        return null
+    }
+
+    /** At the view a path led to: tap the label (or the area's, then the place in its panel); null when it isn't there. [onFound] gets where the label sat. */
+    private fun reach(ctx: Context, spot: Point?, place: String, sub: String, region: String?, onFound: (Point) -> Unit): Outcome? {
         var read = ctx.readText()
-        fun near(l: Ocr.Line) = learned.spot?.let { Math.hypot(l.center.x - it.x, l.center.y - it.y) } ?: 0.0
+        fun near(l: Ocr.Line) = spot?.let { Math.hypot(l.center.x - it.x, l.center.y - it.y) } ?: 0.0
         if (region == null) {
             val label = withWrapped(read).filter { it.center.y > 0.12 && isPlace(it, place) }.minByOrNull { near(it) } ?: return null
             if (nearButtons(label.center)) return null
+            onFound(label.center)
             return goVia(ctx, label, place, sub)
         }
         val island = regionLabel(read, region) ?: return null
+        onFound(island.center)
         MacroLog.i("opening $region")
         ctx.tap(island.center); ctx.wait(2.0)
         read = ctx.readText()
@@ -546,7 +595,7 @@ object Teleport {
                 val island = regionLabel(read, region)
                 if (island != null) {
                     // the fixed path to the island's label, for the next trip
-                    record?.let { KnownPlaces.learnPath(ctx, region, it.era, it.continent, rec.drags.toList(), island.center) }
+                    record?.let { KnownPlaces.learnPath(ctx, region, it.era, it.continent, netPath(rec), island.center) }
                     MacroLog.i("opening $region")
                     ctx.tap(island.center); ctx.wait(2.0)
                     read = ctx.readText()
@@ -571,7 +620,7 @@ object Teleport {
                 }
                 if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
             }
-            if (!inPanel) record?.let { KnownPlaces.learnPath(ctx, place, it.era, it.continent, rec.drags.toList(), label!!.center, region) }
+            if (!inPanel) record?.let { KnownPlaces.learnPath(ctx, place, it.era, it.continent, netPath(rec), label!!.center, region) }
             went = goVia(ctx, label, place, sub, inPanel)
             if (went == Outcome.TRAVELLED) panelOpen = false
             true
@@ -631,7 +680,7 @@ object Teleport {
                     for (l in withWrapped(read)) if (placeLike(l)) {
                         val k = Ocr.norm(l.text)
                         counts[k] = (counts[k]?.first ?: l.text.trim()) to ((counts[k]?.second ?: 0) + 1)
-                        if (k !in paths && !nearButtons(l.center)) paths[k] = rec.drags.toList() to l.center
+                        if (k !in paths && !nearButtons(l.center)) paths[k] = netPath(rec) to l.center
                     }
                     false
                 }
@@ -737,7 +786,11 @@ object KnownPlaces {
      * place's label is, and [spot] where the label sat there (fractions of the screen); both null until learned.
      */
     data class Entry(val era: String, val continent: String, val area: String? = null,
-                     val path: List<MapSweep.Drag>? = null, val spot: Point? = null)
+                     val path: List<MapSweep.Drag>? = null, val spot: Point? = null,
+                     /** The longer path [path] was shortened from, tried when the short one misses. */
+                     val old: List<MapSweep.Drag>? = null,
+                     /** The short form of the path missed once: leave the path as it is. */
+                     val noShort: Boolean = false)
 
     private var cache: MutableMap<String, Entry>? = null
 
@@ -750,7 +803,7 @@ object KnownPlaces {
         val era = e["era"]?.toString()?.trim().orEmpty()
         val continent = e["continent"]?.toString()?.trim().orEmpty()
         if (era.isEmpty()) return null
-        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]))
+        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]), pathOf(e["old_path"]), e["no_short"] == true)
     }
 
     /** `[x, y]` as a point, or null. */
@@ -793,7 +846,9 @@ object KnownPlaces {
                     val j = o.getJSONObject(k)
                     val e = Entry(j.getString("era"), j.optString("continent"), j.optString("area").takeIf { it.isNotEmpty() },
                         j.optJSONArray("path")?.let { a -> pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } }) },
-                        j.optJSONArray("spot")?.let { a -> pointOf((0 until a.length()).map { a.getDouble(it) }) })
+                        j.optJSONArray("spot")?.let { a -> pointOf((0 until a.length()).map { a.getDouble(it) }) },
+                        j.optJSONArray("old_path")?.let { a -> pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } }) },
+                        j.optBoolean("no_short", false))
                     // files written before one entry per era: the key is the place alone
                     m[if ('|' in k) k else key(k, e.era)] = e
                 }
@@ -844,7 +899,8 @@ object KnownPlaces {
         val k = key(place, era)
         val old = m[k]
         // a path is only good for the continent it was learned on
-        val e = Entry(era, continent, area ?: old?.area, old?.path.takeIf { old?.continent == continent }, old?.spot.takeIf { old?.continent == continent })
+        val e = Entry(era, continent, area ?: old?.area, old?.path.takeIf { old?.continent == continent }, old?.spot.takeIf { old?.continent == continent },
+            old?.old.takeIf { old?.continent == continent }, old?.noShort == true && old.continent == continent)
         if (m[k] == e) return
         m[k] = e
         save(ctx, m)
@@ -853,10 +909,11 @@ object KnownPlaces {
 
     /** Remember the pans from the opened [continent] to [place]'s label and where it sat ([spot]). */
     @Synchronized
-    fun learnPath(ctx: Context, place: String, era: String, continent: String, path: List<MapSweep.Drag>, spot: Point, area: String? = null, quiet: Boolean = false) {
+    fun learnPath(ctx: Context, place: String, era: String, continent: String, path: List<MapSweep.Drag>, spot: Point, area: String? = null, quiet: Boolean = false,
+                  old: List<MapSweep.Drag>? = null, noShort: Boolean = false) {
         val m = all(ctx)
         val k = key(place, era)
-        val e = Entry(era, continent, area ?: m[k]?.area, path, spot)
+        val e = Entry(era, continent, area ?: m[k]?.area, path, spot, old, noShort)
         if (m[k] == e) return
         m[k] = e
         save(ctx, m)
@@ -870,6 +927,8 @@ object KnownPlaces {
                 e.area?.let { j.put("area", it) }
                 e.path?.let { p -> j.put("path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }
                 e.spot?.let { j.put("spot", org.json.JSONArray(listOf(it.x, it.y))) }
+                e.old?.let { p -> j.put("old_path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }
+                if (e.noShort) j.put("no_short", true)
             })
         }
         runCatching { file(ctx).writeText(o.toString(1)) }.onFailure { MacroLog.e("could not save known places", it) }

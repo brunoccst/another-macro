@@ -233,7 +233,8 @@ object CatRoute {
         settle(ctx) // the area map just closed
         MacroLog.i("${s.location}: path to the cat: ${s.path!!.joinToString(", ")}")
         Route.disturbed = false
-        for (st in s.path) {
+        for ((i, st) in s.path.withIndex()) {
+            CatDaily.step("walking the fixed path to the cat, step ${i + 1}/${s.path.size}: $st")
             when (st) {
                 is Route.Step.Hold -> {
                     w.plan = Route.walked(l, w.plan, st.right, w.t.distance(st.ms.toDouble()))
