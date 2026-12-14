@@ -3018,6 +3018,7 @@ object AnotherDungeon {
         }
         // the arrow shows on the ground once the party is near; walk on toward the exit until it does
         val toward = if (exit.x > 0.5) 1.0 else -1.0
+        var noted = false
         for (attempt in 0..7) {
             // the sign can show only a moment after the party stops: watch for it a little first
             var arrow: Match? = null
@@ -3047,8 +3048,19 @@ object AnotherDungeon {
                 // (the next map is known now: no second look at the area map for it)
                 if (now != idx) { if (now != null) r.nextMap = now; return }
             }
+            // the path ended a little off the exit's spot (the map read says so): one short walk to the spot is still the
+            // fixed path (data: the exit's x is where the sign shows), not a search
+            val at0 = r.pos
+            if (attempt == 0 && at0 != null && abs(exit.x - at0.x) in 0.004..0.03 && abs(exit.y - at0.y) < 0.02) {
+                MacroLog.i("the party stands at x ${"%.3f".format(at0.x)}, the exit's spot is ${"%.3f".format(exit.x)}: a short walk there")
+                AreaNav.hold(ctx, if (exit.x > at0.x) 1.0 else -1.0, abs(exit.x - at0.x))
+                fight(r)
+                r.pos = Point(exit.x, at0.y)
+                continue
+            }
             // the sign didn't show (or didn't take the party on) where the path ends: looking for it nearby
-            if (attempt == 0) r.searched += "map ${idx + 1}: looked for the exit's sign around (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})"
+            if (!noted) r.searched += "map ${idx + 1}: looked for the exit's sign around (${"%.3f".format(exit.x)}, ${"%.3f".format(exit.y)})"
+            noted = true
             when (attempt) {
                 3 -> AreaNav.flick(ctx, up = false)
                 5 -> AreaNav.flick(ctx, up = true)
