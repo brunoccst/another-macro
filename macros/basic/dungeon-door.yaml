@@ -1,0 +1,44 @@
+# Basic macro: get to an Another Dungeon's door panel (logic/DungeonDoor.kt). From the field: the trip
+# to the Spacetime Rift (the basic macro teleport), a walk left to the door's "!", the door map's era
+# tab (another continent or era first when that tab is greyed out), the continent and the area label
+# when the dungeon's list entry says so, then the dungeon's own label. Where each dungeon sits is
+# stored (templates/another_dungeon/known_doors.yaml) so nothing is searched; a label that isn't
+# where it was stored is searched for, and the stop reason says so.
+# Every dungeon macro runs it before it reads keys and picks the difficulty
+# (`DungeonDoor.via` from code). Ends with the panel open: `at <dungeon>'s door panel`
+# (+ ` (searched: ...)`), or `white key held` when the "???" tab glows and the check is on.
+name: dungeon-door
+group: basic
+icon: crystal
+templates: [another_dungeon]
+description: "Basic: go to an Another Dungeon's door and open its panel (Hard / Very Hard in view). Every dungeon macro runs it."
+params:
+  mode: {default: travel, choices: [travel, map_doors], help: "travel = open the panel of the dungeon below; map_doors = open the door map for every known dungeon (no key spent), check each label is found and remember the pans"}
+  dungeon: {default: "", help: "the dungeon's name as its label reads (e.g. Sea of Ice); must be in the stored door list, else the era/area/label below are used"}
+  go_to_door: {default: true, type: bool, help: "start anywhere on the field: travel to the Spacetime Rift and walk to the door; off = start next to the door"}
+  white_key_check: {default: true, type: bool, help: "stop with `white key held` when the \"???\" tab glows (a held White Key opens the Phantom Crystal Dimension)"}
+  era: {default: "", help: "only when the dungeon isn't in the stored list: the door map's era tab"}
+  continent: {default: "", help: "only when the dungeon isn't in the stored list: the Expand entry"}
+  area: {default: "", help: "only when the dungeon isn't in the stored list: the label whose map holds the dungeon"}
+  label: {default: "", help: "only when the dungeon isn't in the stored list: the dungeon's label when it isn't its name"}
+how:
+  - {dungeon_door: true}
+  - if: mode == 'map_doors'
+    then: ["Stop with how many doors were found on the door map"]
+  - if: mode != 'map_doors'
+    then: ["Stop with the panel of {dungeon} open"]
+screens: [field]
+unknown_timeout_s: 30
+
+setup:
+  - set: {result: "'none'"}
+
+handlers:
+  field:
+    - dungeon_door: true
+    - stop: "{result}"
+
+unknown:
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front"}]
+  - wait: 1

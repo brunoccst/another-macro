@@ -338,3 +338,17 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 ## Recording "toto-holo": all holograms by hand (2026-12-07, 144 s)
 - The user played from the Factory's top street through eight lone "!" icons and pressed each; the last one, the bottom icon at (0.561, 0.855), was the one that worked (the same one as on 2026-12-06). Reading the area map at 142 s shows the party on it. Another icon was the tree/blockage kind (the Sabre question appeared at 70 s) and a guard fight started at 44 s. The icons at (0.341, 0.532) (map view at 89 s) and the bottom one were both reached on foot.
 - The stored street layout and walk table do not reproduce the recorded holds (the simulation drifted by more than a street at the first stairs), so the walks are not turned into fixed legs yet; the macro lets an icon that worked before win only a near tie (the nearest icon still goes first).
+
+## Known medal legs (seen 2026-12-13)
+
+- Four runs in a row planned the same two Secret Factory medal legs, both reached the spot: from the north-west statue street (0.340, 0.272) to the medal spot (0.660, 0.403), and from there to the spot (0.464, 0.467). They are stored as `known_legs:` in the macro's dungeon data and walked without a map look; the map icons still decide which spots a run needs.
+- The leg to the spot (0.520, 0.790) was planned the same too, but the party never reached it (a Guard Drone stopped it at x 0.418, then the walk stalled), so it is not stored.
+- Run of 12-13 (21 min 53 s): 99 map looks took 6 min of the 9 min 18 s spent on the medal search.
+
+
+## The spot (0.520, 0.790) stalls on a different stair each run (2026-12-13, phone)
+- Run 1 reached row 0.726 at x 0.455 and then did not move on the stair at x 0.537 (4 tries). Run 2 stopped at (0.354, 0.531) on the stair at x 0.357 (3 tries). Both gave the spot up after about 6 minutes of map looks and the mission stayed 1/2, so the exit stayed locked.
+- The south-west statue (0.415, 0.724) lies about 0.2 of path from that spot, so a statue hop after a failed walk is the way round the stalled stairs. Cause of the stalls not found.
+
+## Party standing on the medal icon (2026-12-13, phone)
+- Resuming a run with the party on the south-west medal spot (0.536, 0.789): the area map showed the gold party marker exactly over the blue medal icon, so the run read "no party marker" in every look and could not go on. On screen a sparkle ring showed for a moment under the party; a tap on it did nothing. The mission stayed 1/2.

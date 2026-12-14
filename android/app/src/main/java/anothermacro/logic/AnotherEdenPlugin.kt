@@ -16,7 +16,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  * and systems is reached from here; the generic steps are in [FlowRun].
  */
 object AnotherEdenPlugin : GamePlugin {
-    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_trips", "cat_measured", "find_feather", "read_cat_clues", "teleport")
+    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_trips", "cat_measured", "find_feather", "read_cat_clues", "teleport", "dungeon_door")
 
     /** Keep in step with the code: each step here runs these macros (ctx.runBasic / ctx.innerOptions). */
     override val stepUses = mapOf(
@@ -40,6 +40,7 @@ object AnotherEdenPlugin : GamePlugin {
         "another_dungeon" -> "Play the Another Dungeon run \"${arg.toString().replace('-', ' ')}\" (its steps are listed above), then stop"
         "phantom_crystal" -> "Play the Phantom Crystal Dimension world by world, then stop"
         "teleport" -> "Travel by the World Map (era, continent, place, destination from the options)"
+        "dungeon_door" -> "Go to the Another Dungeon door and open the dungeon's panel (dungeon and options from the macro's options)"
         "pick_party" -> "Open Menu → Party and put party $arg (its number in the list) in front"
         else -> null
     }
@@ -66,6 +67,7 @@ object AnotherEdenPlugin : GamePlugin {
                 "another_dungeon" -> ctx.stop(AnotherDungeon.run(ctx, step["another_dungeon"].toString()))
                 "phantom_crystal" -> ctx.stop(PhantomCrystal.run(ctx))
                 "teleport" -> macro.vars["result"] = if (ctx.params["mode"] == "map_places") Teleport.mapPlaces(ctx) else Teleport.go(ctx, Teleport.Trip.of(ctx.params))
+                "dungeon_door" -> macro.vars["result"] = DungeonDoor.go(ctx)
                 "pick_party" -> {
                     val v = Expr.str(macro.value(step["pick_party"]))
                     val n = Party.number(v) ?: throw IllegalArgumentException("${macro.name}: pick_party: '$v' is not a party number")

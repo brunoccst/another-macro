@@ -229,3 +229,14 @@ def test_import_uses_found_at_and_skips_unmeasured_maps(tmp_path, table):
     only = '12:00 MEASURED cat spot: {"location":"Testplace","found_at":[0.6,0.4]}\n'
     _, imported, skipped = cr.import_measured(only, _spots_file(tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path))
     assert imported == [] and "no streets or arrival measured" in skipped[0]
+
+
+def test_camera_lags_is_optional_and_a_boolean():
+    spots = cr.load_spots()
+    for name, s in spots.items():
+        assert isinstance(s.get("camera_lags", False), bool), name
+    assert spots["Nazrik, City of Shadows"]["camera_lags"] is True
+
+
+def test_render_keeps_camera_lags():
+    assert "  camera_lags: true\n" in cr.render()

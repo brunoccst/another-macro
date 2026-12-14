@@ -13,6 +13,10 @@ description: "Phantom Crystal Dimension (White Key): every chest and stamp, worl
 templates: [another_dungeon]
 params:
   go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dimension)"}
+  # part runs (macroforge Parts), by world: only some worlds, or a dry run that walks the routes and taps no chest or cat
+  from: {default: "", help: "part run: start in this world (its number in the list or name; empty = the first). Past world 1 it never enters (no White Key spent) and stops at once if the party is not in that world"}
+  to: {default: "", help: "part run: stop in this world after its chests and cats, before the way on (empty = the last)"}
+  dry_run: {default: false, type: bool, help: "part run: walk each world's fixed route and look at each chest and cat without tapping it; the log tells whether its \"!\" showed. Worlds with no fixed route stop it"}
 screens: [field]
 unknown_timeout_s: 120
 handlers:

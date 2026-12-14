@@ -4,7 +4,7 @@ import macroforge.*
 
 import anothermacro.logic.AnotherDungeon
 import anothermacro.logic.Party
-import anothermacro.logic.RiftDoor
+import anothermacro.logic.DungeonDoor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -80,12 +80,12 @@ class DungeonOptionsTest {
     }
 
     @Test fun goToDoorIsOnUnlessSwitchedOff() {
-        assertEquals(true, RiftDoor.enabled(emptyMap()))   // a step or macro that doesn't pass it
-        assertEquals(true, RiftDoor.enabled(mapOf("go_to_door" to "true")))
-        assertEquals(true, RiftDoor.enabled(mapOf("go_to_door" to "")))
-        assertEquals(false, RiftDoor.enabled(mapOf("go_to_door" to "false")))
-        assertEquals(false, RiftDoor.enabled(mapOf("go_to_door" to " Off ")))
-        assertEquals(false, RiftDoor.enabled(mapOf("go_to_door" to "0")))
+        assertEquals(true, DungeonDoor.enabled(emptyMap()))   // a step or macro that doesn't pass it
+        assertEquals(true, DungeonDoor.enabled(mapOf("go_to_door" to "true")))
+        assertEquals(true, DungeonDoor.enabled(mapOf("go_to_door" to "")))
+        assertEquals(false, DungeonDoor.enabled(mapOf("go_to_door" to "false")))
+        assertEquals(false, DungeonDoor.enabled(mapOf("go_to_door" to " Off ")))
+        assertEquals(false, DungeonDoor.enabled(mapOf("go_to_door" to "0")))
     }
 
     @Test fun partyDots() {

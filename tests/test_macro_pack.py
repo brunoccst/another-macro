@@ -98,7 +98,7 @@ def test_dungeons_take_battle_options_from_the_battle_macro():
 
 def test_every_dungeon_macro_goes_to_the_door_by_itself():
     # the user's rule: every dungeon macro gets to the Another Dungeon door from anywhere on the
-    # field (RiftDoor.kt), behind one switch that is on by default
+    # field (DungeonDoor.kt), behind one switch that is on by default
     found = 0
     for name, (_, spec) in macro_pack.macros().items():
         handlers = yaml.safe_dump(spec.get("handlers") or {})
@@ -108,6 +108,24 @@ def test_every_dungeon_macro_goes_to_the_door_by_itself():
         opt = (spec.get("params") or {}).get("go_to_door")
         assert opt, f"{name}: no go_to_door option"
         assert opt.get("type") == "bool" and opt.get("default") is True, f"{name}: go_to_door must be a switch, on by default"
+    assert found >= 6
+
+
+def test_every_dungeon_macro_offers_part_runs():
+    # AGENTS.md 6.11a: from / to / dry_run (and repeat for the dungeons' maps) on every multi-part macro
+    found = 0
+    for name, (_, spec) in macro_pack.macros().items():
+        handlers = yaml.safe_dump(spec.get("handlers") or {})
+        if spec.get("group") != "dungeon" or not ("another_dungeon" in handlers or "phantom_crystal" in handlers):
+            continue
+        found += 1
+        params = spec.get("params") or {}
+        for opt in ("from", "to", "dry_run"):
+            assert opt in params, f"{name}: no part run option {opt}"
+        assert params["dry_run"].get("type") == "bool" and params["dry_run"].get("default") is False, name
+        assert params["from"].get("default") == "" and params["to"].get("default") == "", name
+        if "phantom_crystal" not in handlers:
+            assert "repeat" in params, f"{name}: no repeat option"
     assert found >= 6
 
 

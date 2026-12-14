@@ -664,5 +664,47 @@ object AreaNav {
         return false
     }
 
+    /**
+     * Walks stored [moves] (null = walk to x, true/false = climb up/down at x) from street position [start] without map looks,
+     * except one look after each climb: the party's row must have changed (else the climb missed and false is returned), and its
+     * x is read again so the next walk starts from the real spot. False also when a battle interrupted a move; the caller then
+     * walks live from a fresh look.
+     */
+    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean): Boolean {
+        var x = start.x
+        var y = start.y
+        for ((up, at) in moves) {
+            if (up == null) {
+                val d = at - x
+                if (abs(d) > 0.004) {
+                    val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                    ctx.wait(0.5)
+                    if (onStep()) return false
+                }
+                x = at
+            } else {
+                // the stairs take the party only standing on them: one look corrects the walk's drift first
+                val here = look(ctx) { emptyList() }.party
+                if (here != null && abs(here.x - at) > 0.006) {
+                    val d = at - here.x
+                    val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                    ctx.wait(0.5)
+                    if (onStep()) return false
+                }
+                flick(ctx, up)
+                if (onStep()) return false
+                val now = look(ctx) { emptyList() }.party
+                if (now == null || abs(now.y - y) < 0.03) {
+                    MacroLog.i("known leg: the climb at x ${"%.3f".format(at)} did not change the row (party ${now?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "not seen"})")
+                    return false
+                }
+                x = now.x; y = now.y
+            }
+        }
+        return true
+    }
+
     private var pendingSpeed: Triple<Double, Long, Double>? = null
 }

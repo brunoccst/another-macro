@@ -34,6 +34,8 @@ object CatRoute {
         val driftLeft: Double, val driftRight: Double, val walkScale: Double, val path: List<Route.Step>?,
         /** [approach] ends by the cat and there is no area map: the cat wanders this many ms of walking left, right of there */
         val sweepMs: Pair<Long, Long>? = null,
+        /** the view barely changes while walking here (dark map): the walk's lagging-camera mode (Route.cameraLags) */
+        val cameraLags: Boolean = false,
     ) {
         /** continent null = learned or searched by the teleport */
         val fixedTravel get() = era.isNotEmpty()
@@ -75,6 +77,7 @@ object CatRoute {
             walkScale = (area?.get("walk_scale") as? Number)?.toDouble() ?: 1.0,
             path = (v["path"] as? List<*>)?.let { Route.parseLeg(listOf("cat") + it).steps },
             sweepMs = nums(v["sweep_ms"])?.takeIf { it.size == 2 }?.let { it[0].toLong() to it[1].toLong() },
+            cameraLags = v["camera_lags"] == true,
         )
     }
 
@@ -161,6 +164,11 @@ object CatRoute {
      */
     fun walk(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
         if (!s.fixedWalk) return null
+        Route.cameraLags = s.cameraLags
+        return try { walkInner(ctx, s, fight) } finally { Route.cameraLags = false }
+    }
+
+    private fun walkInner(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
         featherX = null
         settle(ctx)
         for (up in s.enter) {
@@ -340,7 +348,10 @@ object CatRoute {
         return { _ ->
             if (abs(goal - p.x) < t.minWalk) goal = if (goal == hi) lo else hi
             val d = (goal - p.x).coerceIn(-step, step)
-            if (abs(d) >= t.minWalk) p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight)
+            if (abs(d) >= t.minWalk) {
+                Route.cameraLags = s.cameraLags
+                try { p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight) } finally { Route.cameraLags = false }
+            }
         }
     }
 

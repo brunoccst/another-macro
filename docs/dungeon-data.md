@@ -18,7 +18,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | Key | Meaning |
 |---|---|
 | `name` | the dungeon's name as the Another Dungeon panel lists it |
-| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name) |
+| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name). The stored door list (`templates/another_dungeon/known_doors.yaml`, read by the basic macro `dungeon-door`) wins; `era`, `area` and `label` here are the fallback for a dungeon the list lacks, and a test keeps both the same |
 | `area` | a place on the era's map that opens a smaller map holding the dungeon's label |
 | `label` | the label's first line when the game wraps the name |
 | `requires` | characters the game asks for in the party; the run's stop names a missing one |
@@ -56,6 +56,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | | **Gaps:** `gaps: [[row y, from x, to x], ...]` on a map lists street gaps the area map draws as one street (icons or the picture hide them). They are cut out of the fixed layout and of every live reading before a plan is made, so no route crosses them |
 | | **Hologram tours:** `hologram_tours: [{from, icon: [x, y], go: [steps], back: [steps]}]` on a map: for the hologram mission, a walk recorded by hand from the statue corner entry `from` to the machine at `icon` (`go`, map step words), and the way back to the statue (`back`). It runs before any live search; the live search follows, reported, only when the machine did not finish the mission |
 | | **Statues:** `statues: [[entry name, x, y], ...]` on a map: its warp statues, each by its entry name in the statue's list and its street spot. The discovery walk takes a statue hop (walk to the nearest statue, take the entry of the one nearest the target) when that saves more than 0.3 of path; reported in the run outcome |
+| | **Known legs:** `known_legs: [{from: [x, y], to: [x, y], moves: [W x, D x, U x, ...]}]` on a map (W = walk to x, D / U = climb down / up at x): a medal leg that the discovery planned the same in several runs (the log says "ready to fix"). When the live plan starts at `from` and ends at `to`, the party walks the stored moves with no map look; if a battle interrupts it, the live walk takes over and the run outcome says so. The map icons still decide which spots are needed each run |
 | | **Lone icons:** `lone_icons: [[x, y, kind], ...]` on a map lists lone "!" icons of the area map and what each answered in earlier runs (`damaged`, `blockage`, `hologram`, `varies`). The hologram search logs each icon's answer next to this list and reports which icon answered (answers change between runs, so no icon is skipped by it) |
 | | **Blocked walks:** a walk that stops with no battle and a "!" in front is answered by macro-forge's `BlockedWalk`, with the rules in `game.yaml` `blockers:` (weeds, poison mist, and fireworks only while the macro option `use_fireworks` is on); the run outcome lists what was cleared |
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |

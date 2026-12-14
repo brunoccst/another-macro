@@ -84,8 +84,11 @@ object HowItWorks {
         val opt = { keys: List<String> -> MacroSteps.optionsIn(keys.joinToString(" "), o) }
         out += toDoor(env, "inside ${spec.name}")
         val era = if (spec.era == "???") "\"???\"" else spec.era
-        out += Step("Tap the \"!\" over the door, pick the $era tab" + (spec.area?.let { ", open $it" } ?: "") +
-            ", tap ${spec.name} and pick the difficulty of the key (green: Hard, red: Very Hard)")
+        out += Step("Open the door's panel for ${spec.name}: the \"!\" over the door, the $era tab (a tab that ignores the tap: another continent first, Migleina, then the next ones, then the tab again)" + (spec.area?.let { ", $it" } ?: "") +
+            ", the label (stored door list; a label that isn't where it was stored is searched for and the outcome says so)",
+            env.steps(DungeonDoor.MACRO, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label).params(DungeonDoor.enabled(o), true)).orEmpty(),
+            macro = DungeonDoor.MACRO, label = "macro ${DungeonDoor.MACRO}")
+        out += Step("Pick the difficulty of the key (green: Hard, red: Very Hard)")
         out += Step("Check the key the game asks for (never bought; with none left these runs end). A White Key already held is dealt with first (White Key option)")
         val ticket = on(o["cat_ticket"])
         out += if (ticket) Step("Tap Skip with a Cat Express Ticket (when there is one): straight to the clear screen, the maps below are skipped; with no ticket, Move as usual",
@@ -195,7 +198,7 @@ object HowItWorks {
         val place = t.place.ifEmpty { "the place" }
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
-                "continent in view: another continent first, then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
+                "continent in view: another continent first (Migleina, then up to two others), then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
             Step((t.continent?.let { "Expand → $it, then follow the fixed path learned for the label (the pans from that view; no searching)" } ?: "Look") + ". Only when there is no path yet, or it doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path, shortened to the net movement measured from the screenshots (a longer stored path is shortened on its next trip; if the short one misses, the longer one is tried before searching, and it is said in the log)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
@@ -211,13 +214,13 @@ object HowItWorks {
 
     // --- Phantom Crystal Dimension -------------------------------------------------------------
 
-    /** The way to the Another Dungeon door (RiftDoor.kt), by the go_to_door option. */
+    /** The way to the Another Dungeon door (DungeonDoor.kt), by the go_to_door option. */
     private fun toDoor(env: MacroSteps.Env, inside: String): Step {
         val o = env.options
-        val note = MacroSteps.optionsIn(RiftDoor.OPTION, o)
-        return if (RiftDoor.enabled(o))
+        val note = MacroSteps.optionsIn(DungeonDoor.OPTION, o)
+        return if (DungeonDoor.enabled(o))
             Step("If not next to the Another Dungeon door or $inside: travel to the Spacetime Rift (\"???\" tab, Illusion World) " +
-                "and walk left to the door", env.steps(Teleport.MACRO, RiftDoor.RIFT.params()).orEmpty(),
+                "and walk left to the door", env.steps(Teleport.MACRO, DungeonDoor.RIFT.params()).orEmpty(),
                 macro = Teleport.MACRO, note = note, label = "macro ${Teleport.MACRO}")
         else Step("Start next to the Another Dungeon door or $inside: the macro doesn't travel there by itself", note = note)
     }

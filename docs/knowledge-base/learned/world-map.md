@@ -14,6 +14,12 @@ and [dungeons/README.md](dungeons/README.md).
   also happens: a continent only one era has is picked after that era's tab. The teleport takes
   a tab whose tap leaves the view unchanged as greyed out and switches to Migleina Continent
   first (an assumption, not yet seen on the phone: that Migleina is on every era's list).
+- **A blocked tab happens on the Another Dungeon door's map too, and for any continent or era**
+  (the user, 2026-12-13): after a dungeon in Antiquity > Zerberiya the Future tab ignored taps,
+  because that continent has no other area with dungeons; go to another continent (e.g.
+  Migleina) first, then the era. It can happen to any continent/era that has nothing else
+  unlocked yet. The shared step `EraTabs.switch` (World Map and door map) tries Migleina first,
+  then up to two other continents from Expand, and says each hop in the log.
 - **Expand** (seen 2026-11-23) shows the era's whole world with one label per continent
   ("Zerberiya Continent", "Migleina Continent", "Garulea Continent" on Antiquity); tapping a label
   opens that continent's map. The era tabs are Antiq., Pres., Fut., "???" and a fifth, "Hollow".

@@ -150,6 +150,10 @@ app's survey); the data itself stays in the YAML.
 - the area map scrolls up and down with the party (up to about 0.03), not sideways
 - `walk_scale`: L 2000 walked 0.040 and L 3000 on the upper street 0.058 (0.84 and 0.82)
 - a flick right after closing the area map can be ignored; the second one took
+- 2026-12-14 phone log: the map is dark and the camera lags, so the first walk (L 3150) was released early
+  at 2.4 s (the still view read as a stopped walk) and opened the area map; after the stairs the second walk
+  (L 2960) added 1.3 s and overshot them. Fix: `camera_lags: true` on the spot and the down stairs at
+  x 0.574 (was 0.569; 0.575 would match the right street's end, 0.595 - 0.02)
 
 ### Snake Neck Igoma (Enter from Konium)
 

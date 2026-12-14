@@ -172,6 +172,11 @@ These hold for macros you write and for any phone work you do.
     Video) unless its option `watch_ad` is off, and never taps Don't Watch otherwise: skipping
     loses the day's ad. A commercial that won't close is retried (up to 3 tries), then the run
     fails with "login ad not watched". It never waits without a time limit.
+11a. **Multi-part macros offer part runs.** A macro made of numbered parts (the maps of a dungeon, the
+    worlds of the Phantom Crystal Dimension) has the options `from`, `to`, `repeat` and `dry_run`
+    (`core/docs/writing-macros.md`, "Run a part"; `macroforge.logic.Parts`). A part run past part 1 never
+    enters (no key spent) and stops at once if the party is not on the `from` part; part runs stay out of
+    par times and Statistics totals. A dry run walks the fixed route and taps no chest or pickup.
 11. **Routine steps can be switched off.** Every step of a routine (`daily-routine`, ...) has an
     "Include <step>" option, made by the app from the routine's `steps:` (default on). A step
     that is off is skipped and listed as "skipped (off)". Never hard-wire a step into a routine

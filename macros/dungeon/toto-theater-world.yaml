@@ -19,6 +19,11 @@ params:
   all_keys: {default: false, type: bool, beside: runs, help: "run until the switched-on keys run out (runs above not used)"}
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "when a White Key drops: phantom = run the Phantom Crystal Dimension, then back to the runs; stop = stop for you; keep_going = ignore it"}
   go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dungeon)"}
+  # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
+  from: {default: "", help: "part run: start on this map (its number or name; empty = the first). Past map 1 it never enters (no key spent) and stops at once if the party is not on that map"}
+  to: {default: "", help: "part run: stop on this map before its exit (number or name; empty = the last)"}
+  repeat: {default: 1, type: number, help: "part run: passes over one map (from = to), each walking back to the map's arrival spot; needs Dry run"}
+  dry_run: {default: false, type: bool, help: "part run: walk the fixed route and stop at each chest, pickup, fish and jar without tapping it; the log tells whether its \"!\" showed (battles still happen)"}
   party: {default: 10, global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
   # the Souvenir Pass costs 10 Toto Medals (an allowed spend, AGENTS.md 5.3)
   buy_pass: {default: true, type: bool, help: "buy the Souvenir Pass in the start map's shop for 10 Toto Medals (off = the shop is not visited, the Sams give nothing)"}
@@ -105,6 +110,10 @@ dungeon:
       # answers change from run to run, so the list is only an order: an icon that worked before wins only a near tie, none is skipped)
       lone_icons: [[0.439, 0.144, damaged], [0.659, 0.456, damaged], [0.561, 0.855, hologram], [0.553, 0.273, blockage], [0.431, 0.726, blockage], [0.504, 0.596, blockage], [0.610, 0.596, blockage], [0.504, 0.467, blockage]]
       # the 13 street gaps the area map draws as one street (the user's marking, 2026-12-02): [row y, from x, to x]
+      # medal legs the live plan made the same in 3 or more runs (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); W = walk to x, D/U = climb at x
+      known_legs:
+        - {from: [0.340, 0.272], to: [0.660, 0.403], moves: [W 0.520, D 0.520, W 0.561, D 0.561, W 0.660]}
+        - {from: [0.660, 0.403], to: [0.464, 0.467], moves: [W 0.610, D 0.610, W 0.643, D 0.643, W 0.569, U 0.569, W 0.464]}
       gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.465, 0.592, 0.608], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
     # the safe zone again: the party arrives at the statue. As recorded by hand: down the stair, then one walk west in short hops, pressing
     # each "!" on the way (the four Souvenir Sams give their items, the swap pedestal's box is cancelled), the exit door's "!" last, Leave the dungeon: Yes

@@ -1,0 +1,54 @@
+package anothermacro
+
+import anothermacro.logic.DungeonDoor
+import anothermacro.logic.KnownDoors
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The stored door list and the reading of the dungeon-door macro's stop reason. */
+class DungeonDoorTest {
+    private val seed = "Sea of Ice: {era: Antiquity, area: Glacial Place}\n" +
+        "Burning Beast King's Castle: {era: Present, area: Parallel Time Layer, label: Burning Beast King's}\n" +
+        "Phantom Crystal Dimension: {era: \"???\", continent: Illusion World, label: Phantom Crystal, max_x: 0.9}\n" +
+        "No era here: {area: Somewhere}\n"
+
+    @Test fun seedHoldsEveryFieldOfADoor() {
+        val doors = KnownDoors.parseSeed(seed).associateBy { it.dungeon }
+        assertEquals(3, doors.size)   // an entry without an era is no door
+        assertEquals("Antiquity", doors.getValue("Sea of Ice").era)
+        assertEquals("Glacial Place", doors.getValue("Sea of Ice").area)
+        assertNull(doors.getValue("Sea of Ice").continent)
+        assertEquals("Burning Beast King's", doors.getValue("Burning Beast King's Castle").label)
+        val phantom = doors.getValue(DungeonDoor.PHANTOM)
+        assertEquals("???", phantom.era)
+        assertEquals("Illusion World", phantom.continent)
+        assertEquals(0.9, phantom.maxX!!, 1e-9)
+    }
+
+    @Test fun seedPanIsReadAsDrags() {
+        val d = KnownDoors.parseSeed("Sea of Ice: {era: Antiquity, pan: [[0.6, 0.43, 0.25, 0.5]]}").single()
+        assertEquals(1, d.pan!!.size)
+        assertEquals(0.25, d.pan!![0].to.x, 1e-9)
+    }
+
+    @Test fun stopReasonIsRead() {
+        val ok = DungeonDoor.Via("at Sea of Ice's door panel")
+        assertTrue(ok.ok); assertFalse(ok.held); assertNull(ok.searched)
+        val searched = DungeonDoor.Via("at Sea of Ice's door panel (searched: door map searched for Sea of Ice)")
+        assertTrue(searched.ok)
+        assertEquals("door map searched for Sea of Ice", searched.searched)
+        assertTrue(DungeonDoor.Via("white key held").held)
+        val missing = DungeonDoor.Via("failed: Toto Theater World not on the Future map: x")
+        assertFalse(missing.ok); assertTrue(missing.notFound)
+        assertFalse(DungeonDoor.Via("failed: the door didn't open the Another Dungeon map: x").notFound)
+    }
+
+    @Test fun macroOptionsCarryTheDoor() {
+        val p = DungeonDoor.Door("Sea of Ice", "Antiquity", null, "Glacial Place", null).params(true, false)
+        assertEquals("Sea of Ice", p["dungeon"]); assertEquals("false", p["white_key_check"])
+        assertEquals("Glacial Place", p["area"]); assertEquals("", p["label"]); assertEquals("true", p["go_to_door"])
+    }
+}
