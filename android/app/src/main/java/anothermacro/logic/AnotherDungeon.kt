@@ -64,6 +64,8 @@ object AnotherDungeon {
                        val sparkleIcon: String? = null,
                        /** Fixed steps run once the party stands at [exit] (after the walk there), instead of looking for the exit's ground arrow. */
                        val exitSteps: List<String>? = null,
+                       /** Stored moves ("W x", "U x") from the arrival spot to the exit spot, walked with map looks before each climb; replaces the timed `exit` leg of the path. */
+                       val exitMoves: List<Pair<Boolean?, Double>> = emptyList(),
                        /** The sparkles are medal spots of a mission: after each one the mission is checked, and the rest are left out once it is done. */
                        val missionSparkles: Boolean = false,
                        /** Street gaps the area map draws as one street: (row y, from x, to x), cut out of every layout of this map (the dungeon data's `gaps:`). */
@@ -208,6 +210,7 @@ object AnotherDungeon {
                 },
                 sparkleIcon = m["sparkle_icon"]?.toString(),
                 exitSteps = (m["exit_steps"] as? List<*>)?.map { it.toString() },
+                exitMoves = parseMoves(m["exit_moves"]),
                 missionSparkles = m["mission_sparkles"] == true,
                 gaps = lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) },
                 loneIcons = (m["lone_icons"] as? List<*>)?.mapNotNull { e ->
@@ -1739,6 +1742,9 @@ object AnotherDungeon {
                 before = null
                 // the book counts it (not the banner): a spot is done when the count rose or the pickup showed its banner
                 val rose = if (ms.missionSparkles && !extraChests && (chests || !tChest)) missionCheck(r, pickedUp = got && !holo && !chests) else false
+                if (holo && !rose) {
+                    r.discovered += "lone icon at ${fmt(target)}: ${if ("damaged" in Ocr.norm(holoAnswer)) "damaged" else holoAnswer.take(60).ifBlank { "no answer read" }}"
+                }
                 if (holo && rose) {
                     MacroLog.i("hologram found: the icon at ${fmt(target)} was the working one (answer: ${holoAnswer.ifBlank { "none read" }}); mission book ${missionProgress(r)}")
                     r.discovered += "hologram found at ${fmt(target)}: ${holoAnswer.take(60).ifBlank { "no answer read" }} (add it to this map's lone_icons)"
@@ -2083,7 +2089,7 @@ object AnotherDungeon {
             ctx.tap(Point(0.587, 0.549)); ctx.wait(1.5)
             return all
         }
-        r.discovered += "lone icon at ${fmt(at)}: ${if ("damaged" in n) "damaged" else all.take(60).ifBlank { "no answer read" }}"
+        // the outcome line for this answer is written by the caller after the mission check (the book tells a working machine from a damaged one)
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.8)
         return all
     }
@@ -3213,7 +3219,11 @@ object AnotherDungeon {
         val leg = (if (r.exitTries++ == 0) ms.path?.firstOrNull { it.target == "exit" } else null) ?: plannedLeg(r, ms, exit, "exit")
         // the fixed path first (fixed-path rule); the live area map only when the spot is unknown or the fixed walk is not possible,
         // and then with a time limit, told in the run outcome
-        if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit)
+        val arrival = ms.arrival
+        val viaMoves = ms.exitMoves.isNotEmpty() && abs(exit.x - ms.exit!!.x) < 0.01 && abs(exit.y - ms.exit.y) < 0.01 && leg != null && arrival != null && r.pos.let { it != null && abs(it.x - arrival.x) < 0.03 && abs(it.y - arrival.y) < 0.03 } &&
+            AreaNav.walkMoves(ctx, r.pos!!, ms.exitMoves, onStep(r)) { openBubble(r, small = true) }
+        if (viaMoves) { r.pos = exit; MacroLog.i("exit: the stored moves (${fmtMoves(ms.exitMoves)}) reached the exit spot") }
+        else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit)
         else if (ms.sparkleIcons && discovers(ctx, ms)) {
             if (!discoverTo(r, exit, "exit", ms.layout, maxMs = EXIT_DISCOVERY_MS)) {
                 r.discovered += "map ${r.map + 1}: the exit was not reached by the live area map: the exit step goes on from where the party stands"
