@@ -135,3 +135,12 @@ dungeon:
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
       enemies: false
       steps: [settle, down, sams]
+      # the four Souvenir Sams east of the exit door: east holds in ms from the door (then from each Sam) and where each "!" shows when the
+      # template misses it; back = the hold west to the door (trail 20261214-161433: 5 west hops of 400/350 ms, Sams pressed on hops 1, 2, 3 and 5)
+      sam_tour:
+        back: 2800
+        stops:
+          - {hold: 1400, at: [0.596, 0.256]}
+          - {hold: 700, at: [0.687, 0.268]}
+          - {hold: 350, at: [0.668, 0.260]}
+          - {hold: 350, at: [0.663, 0.259]}

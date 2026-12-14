@@ -181,7 +181,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "SAMS" -> "From the exit door walk east in short hops and press each \"!\" (the door's own \"!\" at the start gets No, then the 4 Souvenir Sams), then walk back west to the door: Yes"
+            "SAMS" -> "At the exit door (its \"!\" gets No) walk the stored holds east to each of the 4 Souvenir Sams and press its \"!\", then the stored hold back west to the door: Yes. Without a door \"!\" at the start, or a Sam missed at its stop, the run outcome says so (no stored stops: walk east pressing every \"!\")"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"

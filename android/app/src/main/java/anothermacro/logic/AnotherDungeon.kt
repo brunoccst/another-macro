@@ -77,7 +77,9 @@ object AnotherDungeon {
                        /** Medal legs planned the same in several runs (the dungeon data's `known_legs:`): walked from the stored moves without a map look. */
                        val knownLegs: List<KnownLeg> = emptyList(),
                        /** The medal mission's fixed tour (the dungeon data's `medal_tour:`): the medal spots are the same every run, so no look at the area map. */
-                       val medalTour: MedalTour? = null) {
+                       val medalTour: MedalTour? = null,
+                       /** The Lab's Souvenir Sams as fixed stops east of the exit door (the dungeon data's `sam_tour:`). */
+                       val samTour: SamTour? = null) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -239,6 +241,14 @@ object AnotherDungeon {
                     } ?: emptyList()
                     if (stops.isEmpty()) null else MedalTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), stops)
                 },
+                samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
+                    val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
+                        val st = e as? Map<*, *> ?: return@mapNotNull null
+                        val at = nums(st["at"]) ?: return@mapNotNull null
+                        SamStop(((st["hold"] as? Number)?.toLong() ?: return@mapNotNull null).coerceIn(50L, 4000L), Point(at[0], at[1]))
+                    } ?: emptyList()
+                    if (stops.isEmpty()) null else SamTour(stops, ((t["back"] as? Number)?.toLong() ?: 0L).coerceIn(0L, 6000L))
+                },
                 statues = (m["statues"] as? List<*>)?.mapNotNull { e ->
                     val l = e as? List<*> ?: return@mapNotNull null
                     if (l.size < 3) return@mapNotNull null
@@ -263,6 +273,13 @@ object AnotherDungeon {
      * they are taken (a mission needing n medals takes the first n).
      */
     data class MedalTour(val entry: String, val start: Point, val stops: List<MedalStop>)
+
+    /**
+     * The Lab's Sams: from the exit door walk east; each stop is a hold of [SamStop.hold] ms from the stop before (the door for the first)
+     * to a Sam, whose "!" is pressed at [SamStop.at] when the template does not see it. [back] ms west again reaches the door.
+     */
+    data class SamTour(val stops: List<SamStop>, val back: Long)
+    data class SamStop(val hold: Long, val at: Point)
 
     /** One medal spot [at] of a tour: [go] walks to it from the stop before (or the tour's start), [end] is the side of the street the sparkle shows on (1 right, -1 left), [back] walks from it to the statue that leaves the map. */
     data class MedalStop(val at: Point, val end: Double, val go: List<Pair<Boolean?, Double>>, val back: List<Pair<Boolean?, Double>>)
@@ -2971,6 +2988,91 @@ object AnotherDungeon {
     }
 
     /**
+     * The Lab's Sams by their stored stops (the dungeon data's `sam_tour:`): the party must stand at the exit door (its "!" is answered
+     * No), then each stop is a fixed east hold to one Sam, pressed by its "!" (or at the stored spot), and a fixed hold back west to the
+     * door: Yes. No door "!" at the start: the search walk [labSams] runs instead, told in the run outcome. A Sam not found at its stop is
+     * reported and the walk goes on.
+     */
+    private fun labSamTour(r: Run, t: SamTour) {
+        val ctx = r.ctx
+        ctx.wait(0.5); ctx.refresh()
+        val door = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+        if (door == null) {
+            r.discovered += "map ${r.map + 1}: the exit door's \"!\" was not at the start of the Lab: the Sams are searched for by looking"
+            MacroLog.i("lab: no \"!\" at the start (the fixed Sam walk starts at the exit door): the search walk follows")
+            labSams(r); return
+        }
+        ctx.tap(door); ctx.wait(0.8)
+        val doorText = Ocr.norm(stableText(ctx, maxMs = 3000, gapS = 0.4))
+        if ("return to the spacetime rift" !in doorText && "leave the dungeon" !in doorText) {
+            r.discovered += "map ${r.map + 1}: the \"!\" at the start of the Lab was not the exit door: the Sams are searched for by looking"
+            MacroLog.i("lab: the first \"!\" is not the exit door: the search walk follows")
+            talkThrough(r, 6); labSams(r); return
+        }
+        if ("leave the dungeon" !in doorText) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+        tapText(r, "No", exact = true, tries = 3)
+        MacroLog.i("lab: at the exit door: said No; ${t.stops.size} Sam stops east of it")
+        ctx.wait(1.5)
+        var got = 0
+        var walked = 0L
+        for ((i, st) in t.stops.withIndex()) {
+            hop(r, 1.0, st.hold); walked += st.hold
+            var done = false
+            for (attempt in 0 until 3) {
+                fight(r)
+                if (r.leftDungeon) return
+                ctx.refresh()
+                val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                ctx.tap(b ?: st.at); ctx.wait(0.8)
+                val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
+                val norm = Ocr.norm(text)
+                if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
+                    // past the door's reach: the door's own "!" was pressed, not a Sam
+                    if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                    tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
+                } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                    talkThrough(r, 8)
+                    for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
+                } else if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
+                    MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} at stop $walked ms east of the door: ${text.take(100)}")
+                    if (takeSam(r, text)) r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)"
+                    got++; done = true; break
+                }
+                // not there yet: a short step east, then the next try
+                if (attempt < 2) { hop(r, 1.0, 150); walked += 150 }
+            }
+            if (!done) {
+                MacroLog.i("lab: Sam ${i + 1} not found at its stop ($walked ms east of the door)")
+                r.searched += "map ${r.map + 1}: Sam ${i + 1} of the Lab was not found at its stored stop"
+            }
+        }
+        r.sams += "Sams pressed by the stored stops: $got of ${t.stops.size}"
+        // back to the door by the stored hold, then its "!": Yes
+        hop(r, -1.0, if (t.back > 0) t.back else walked)
+        for (attempt in 0 until 8) {
+            fight(r)
+            if (r.leftDungeon) return
+            ctx.refresh()
+            val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+            if (b != null) {
+                ctx.tap(b); ctx.wait(0.8)
+                val norm = Ocr.norm(stableText(ctx, maxMs = 3000, gapS = 0.4))
+                if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
+                    if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                    if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $got of ${t.stops.size} Sams"); break }
+                } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                    talkThrough(r, 8)
+                    for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
+                    hop(r, 1.0, 400); continue
+                }
+            }
+            if (attempt == 0) r.searched += "map ${r.map + 1}: the exit door was not under the party after the stored walk back: short steps west"
+            hop(r, -1.0, 250)
+        }
+        if (got < t.stops.size) r.searched += "map ${r.map + 1}: only $got of the ${t.stops.size} Souvenir Sams were pressed"
+    }
+
+    /**
      * The hologram mission, recorded walk: from the statue corner entry the walk to a machine as the user played it (the dungeon data's
      * `hologram_tours:`), no look at the area map. The machine is pressed and the mission book read; when the mission is done the
      * recorded way back is kept for the exit. When the machine did not work (the working one can change) the live search follows,
@@ -3700,55 +3802,6 @@ object AnotherDungeon {
                     ctx.refresh()
                     if (ctx.find("field_menu_button") == null) { ctx.tap(Point(0.88, 0.03)); ctx.wait(1.5) }
                 }
-                // "sams": from the exit door walk east along the Lab's middle street in short steps and press every
-                // "!" on the way (the swap pedestal's box is cancelled, each Souvenir Sam gives an item), up to four
-                // Sams. Told in the run outcome as a walk by looking
-                // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-                "SAMS" -> {
-                    r.searched += "map ${r.map + 1}: the Souvenir Sams were found by pressing every \"!\" while walking east from the exit door"
-                    MacroLog.i("discovery used: the Souvenir Sams are found by pressing every \"!\" on the way east")
-                    // off the door's own "!" first
-                    ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 900); ctx.wait(0.5)
-                    var sams = 0
-                    // short steps: a machine's "!" shows only while the party is near it (a long step skips it)
-                    var lastPress = 0
-                    var doorPresses = 0
-                    sam@ for (i in 0 until 80) {
-                        if (i - lastPress > 30) break@sam
-                        if (fight(r) && r.bossBeaten) return
-                        ctx.wait(0.5)
-                        ctx.refresh()
-                        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 250); continue }
-                        ctx.tap(b)
-                        ctx.wait(1.0)
-                        val lines0 = ctx.readText()
-                        val text = lines0.joinToString(" ") { it.text }
-                        val norm = Ocr.norm(text)
-                        MacroLog.i("sams: \"!\" says: ${text.take(140)}")
-                        when {
-                            "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
-                                // the exit door, not a machine: back out with No, and walk well east of it (it does not count as a press)
-                                ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0)
-                                tapText(r, "No", exact = true, tries = 3)
-                                // the box fades out first: a drag started at once does not move the party (seen on the phone)
-                                ctx.wait(1.5)
-                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), (1500L + 700L * doorPresses).coerceAtMost(4000L)); ctx.wait(0.5)
-                                doorPresses++
-                                continue@sam
-                            }
-                            "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> { lastPress = i; talkThrough(r, 8); r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)" }
-                            else -> {
-                                lastPress = i
-                                if (takeSam(r, text)) break@sam
-                                sams++
-                                if (sams >= 4) break@sam
-                            }
-                        }
-                        ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 250)
-                    }
-                    MacroLog.i("sams: the walk east is over, $sams machine(s) pressed")
-                }
                 // "leave": at the exit door, press the "!" bubbles in turn: the mission swap machine's box is cancelled,
                 // the door's question gets Yes. Nudges the party a little between presses so the other bubble is the nearest
                 "LEAVE" -> {
@@ -3850,7 +3903,7 @@ object AnotherDungeon {
                 }
                 // "sams": the Lab's fixed walk: east from the exit door pressing each Souvenir Sam's "!" (the swap pedestal's box cancelled),
                 // then back west to the door, then Yes
-                "SAMS" -> { labSams(r); if (r.leftDungeon) return }
+                "SAMS" -> { if (ms.samTour != null) labSamTour(r, ms.samTour) else labSams(r); if (r.leftDungeon) return }
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
                     ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
