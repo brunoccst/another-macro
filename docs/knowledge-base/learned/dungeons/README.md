@@ -12,7 +12,7 @@ in [the knowledge base](../../README.md) instead
 | Dungeon | Mapping notes | Wiki facts |
 |---|---|---|
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | [knowledge base](../../external/dungeons/burning-beast-kings-castle.md) |
-| Dogma Tower | [dogma-tower.md](dogma-tower.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
+| Dogma Tower | [dogma-tower.md](dogma-tower.md), icon map: [dogma-tower-icons.md](dogma-tower-icons.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md), icon maps: [Secret Factory](toto-secret-factory-icons.md), [Magical Forest](toto-magical-forest-icons.md) | [knowledge base](../../external/dungeons/toto-theater-world.md), [village](../../external/dungeons/toto-village.md) |
