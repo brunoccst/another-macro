@@ -684,26 +684,46 @@ object AreaNav {
                 }
                 x = at
             } else {
-                // the stairs take the party only standing on them: one look corrects the walk's drift first. A climb that
-                // does not move the party may stand in front of a "!" (weeds): it is pressed ([onBlocked]) and the climb tried again
+                // the stairs take the party only standing on them: looks correct the walk's drift first, as often as
+                // needed (shorter steps after an overshoot), and a climb that missed is retried after a small shuffle either
+                // side of the stairs. A climb that does not move the party may stand in front of a "!" (weeds): it is
+                // pressed ([onBlocked]) and the climb tried again
                 var now: Point? = null
                 var blockerPresses = 0
+                var missed = 0
+                var gain = 1.0
+                var lastD = 0.0
+                var here: Point? = null
                 while (true) {
-                    val here = look(ctx) { emptyList() }.party
-                    if (here != null && abs(here.x - at) > 0.006) {
+                    here = look(ctx) { emptyList() }.party
+                    var fixes = 0
+                    while (here != null && abs(here.x - at) > 0.005 && fixes < 4) {
                         val d = at - here.x
-                        val ms = (abs(d) / speed * 1000).toLong().coerceIn(40, 12000)
+                        if (lastD * d < 0) gain *= 0.5
+                        lastD = d
+                        val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
+                        val moved = look(ctx) { emptyList() }.party
+                        // no progress: something stands in the way, press its "!"
+                        if (moved != null && abs(moved.x - here.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
+                            blockerPresses++
+                            MacroLog.i("known leg: a \"!\" in the way to the climb at x ${"%.3f".format(at)} was pressed ($blockerPresses)")
+                        }
+                        here = moved
+                        fixes++
                     }
+                    if (missed > 0 && here != null && abs(here.x - at) < 0.02) hold(ctx, if (missed % 2 == 1) 1.0 else -1.0, 0.003 * ((missed + 1) / 2))
                     flick(ctx, up)
                     if (onStep()) return false
                     now = look(ctx) { emptyList() }.party
                     if (now != null && abs(now.y - y) >= 0.03) break
+                    if (missed < 3) { missed++; continue }
                     if (blockerPresses >= 3 || !onBlocked()) break
                     blockerPresses++
                     MacroLog.i("known leg: a \"!\" in front of the climb at x ${"%.3f".format(at)} was pressed ($blockerPresses)")
+                    missed = 0
                 }
                 if (now == null || abs(now.y - y) < 0.03) {
                     MacroLog.i("known leg: the climb at x ${"%.3f".format(at)} did not change the row (party ${now?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "not seen"})")
