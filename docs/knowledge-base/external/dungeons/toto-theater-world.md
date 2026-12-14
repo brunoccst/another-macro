@@ -147,3 +147,21 @@ medals and a Katana.
 Each reward slot rolls: class change tomes (Opuses, Codices and Treatises on Very Hard, 0.1% each,
 22 Opuses, 17 Codices and many Treatises on this page), materials and drops, badges and EXP
 scrolls. The full tome list is the wiki page's.
+
+## Toto's Research Lab (Factory safe zone): the wiki's minimap (shared by the user 2026-12-14)
+
+Source: the wiki's Secret Factory guide, section for the Lab (a minimap with numbered marks; the user shared a screenshot of it on 2026-12-14). Three street rows joined by stairs: the party arrives on the middle row; the Factory's warp statue is on the top row. The minimap has no scale, so these are relative places only.
+
+| Mark | Where on the minimap | What it is |
+|---|---|---|
+| 1 | west end of the middle row | Mission change guide and the exit (same spot as the Sams) |
+| 2 | west end of the middle row | the 4 Souvenir Sams |
+| 3 | top row, west of the statue | Robot Research Staff (Factory robot parts story) |
+| 4 | top row, beside 3 | a boy (membership card for the cafe guard, mark 9) |
+| 5 | top row, east of the statue | Kitty Swipe Researcher and Cat Toy Researcher (cat story) |
+| 6 | right of the arrival, between rows | Research Staff (Special Metal Detector, story item) |
+| 7 | lower row, east | Janitor (Toto costume, story) |
+| 8 | lower row, west | Research Staff (Incinerator check, story) |
+| 9 | not on the minimap | a guard in front of a cafe (the cafe has a menu on its counter; see the wiki's hidden section) |
+
+Marks 3 to 9 are story and hidden-item people; a normal run needs only marks 1 and 2 and the statue.
