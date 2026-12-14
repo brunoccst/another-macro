@@ -49,7 +49,7 @@ The party marker sits next to the bottom-left statue in the picture: the run was
 ### chest (sack) (8)
 (0.597,0.143), (0.300,0.314), (0.443,0.312), (0.546,0.401), (0.433,0.571), (0.372,0.657), (0.546,0.657), (0.402,0.831)
 
-### mimic (triangle !) (10)
+### possible Mimic (triangle !) (10)
 (0.423,0.143), (0.637,0.163), (0.351,0.247), (0.556,0.335), (0.617,0.312), (0.382,0.592), (0.484,0.592), (0.699,0.657), (0.657,0.765), (0.607,0.831)
 
 ### field enemy (star !) (9)
@@ -61,29 +61,23 @@ The party marker sits next to the bottom-left statue in the picture: the run was
 ### lone ! (10)
 (0.504,0.163), (0.525,0.143), (0.638,0.289), (0.402,0.421), (0.300,0.487), (0.688,0.489), (0.586,0.592), (0.351,0.721), (0.463,0.829), (0.484,0.850)
 
-### big ! in the centre top (1)
-(0.484,0.272): drawn about twice the size of the others, on the big statue's chest. The wiki
-says the lone "!" marks a blocked area or the hologram; this one is probably the large
-one-time story spot. Unknown, ask the user.
-
-### cyan star (3)
+### Horror (cyan star) (3)
 (0.403,0.338), (0.659,0.679), (0.361,0.765)
 
-Not seen on the Secret Factory icon map. Unknown: possibly one-time Guiding Light / Luring
-Shadow items (the wiki lists 3 hidden one-time items per exploration map, for example the
-sword pedestal and the beehive in the Forest). Ask the user; confirm on the phone.
+The user said on 2026-12-14 that the cyan stars are Horrors.
 
-### double arrow (2)
-(0.501,0.476), (0.515,0.818): a two-headed arrow, once in the middle and once at the bottom.
-Unknown; probably a link between two parts of the map (a way across, stairs or a shortcut).
-Ask the user.
+### Left out of the lists
+- The big "!" at the top centre is the background statue showing through the semi-transparent
+  map; it is not part of the map (user, 2026-12-14).
+- The two double arrows, at (0.501,0.476) and (0.515,0.818), are entrances to another area; the
+  project does not use them (user, 2026-12-14).
 
 ## Reading notes
 
 - The counts match the Secret Factory icon map exactly: 8 chests, 10 triangles, 9 stars, 3 hands,
-  4 statues. So the two maps share the rules: chests plus Mimics make 12 spots only if 4 of
-  the triangles are real Mimics; the open question about the 10 triangles
-  ([the Factory page](toto-secret-factory-icons.md)) applies here too.
+  4 statues. So the two maps share the rules. A Mimic can be any of the 10 triangles and
+  Mimics change position between runs (user, 2026-12-14; the same holds in the Secret Factory),
+  so no triangle is a fixed Mimic spot.
 - The 3 hands are the 3 active medal spots of this run; the wiki says 6 medal spots exist and
   3 are active per run, so a stored medal tour must cope with any of the 6.
 - Chest and enemy spots on the Factory repeated across runs (user, 2026-12-14); assume the
@@ -95,8 +89,9 @@ Ask the user.
    touched once before they can be used (wiki). Plan one tour per start corner.
 2. For every start corner, plan one order that visits all 3 hands, all 8 chests and every
    Mimic and field enemy needed by the mission, using the connectors above.
-3. Missions decide what to visit: medals (hands), open chests, Horrors (star), Mimics
-   (triangle), hologram (lone "!"). Store one fixed path per mission kind, as for the Factory.
+3. Missions decide what to visit: medals (hands), open chests (sacks), Horrors (cyan stars),
+   Mimics (any triangle), hologram (lone "!"). Store one fixed path per mission kind, as for
+   the Factory.
 4. Discovery is only a reported fallback.
-5. Before any macro code: ask the user the open questions (cyan star, double arrow, big "!",
-   triangles) and map the Forest on the phone with the user's recording.
+5. Before any macro code: map the Forest on the phone with the user's recording and check the
+   conversion on one statue and one chest.
