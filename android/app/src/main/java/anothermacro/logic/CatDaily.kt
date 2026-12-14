@@ -170,10 +170,14 @@ object CatDaily {
             // the cat's bubble can show at the arrival: look before moving
             if (hunt(ctx, walks = 1, walk = {})) return null
             val range = CatRoute.walk(ctx, spot, fight)
-            if (range != null && hunt(ctx, walks = 16, walk = CatRoute.sweeper(ctx, spot, range, fight))) return null
+            if (range != null && hunt(ctx, walks = 16, walk = CatRoute.sweeper(ctx, spot, range, fight))) {
+                Trail.fixed(ctx, "cat at ${clue.location}: looked around")
+                return null
+            }
             MacroLog.i("${clue.location}: no cat on the fixed route${if (range == null) " (left the path)" else " after sweeping its range"}: steering by the map")
             ctx.count("fixed_route_fallbacks")
             looked += "${clue.location} (${if (range == null) "left the fixed route" else "no cat along the fixed route"})"
+            Trail.fallback(ctx, "cat at ${clue.location}: looked around (fixed route did not find it)", mapOf("spot" to clue.location, "leftRoute" to (range == null)))
         } else if (spot != null && spot.approachRoute) {
             // no area map to walk by: the approach ended by the cat, which wanders only a short way either side
             ctx.count("fixed_routes")
@@ -183,9 +187,11 @@ object CatDaily {
             MacroLog.i("${clue.location}: no cat after sweeping its range (${spot.sweepMs}): looking around")
             ctx.count("fixed_route_fallbacks")
             looked += "${clue.location} (no cat along the fixed route)"
+            Trail.fallback(ctx, "cat at ${clue.location}: looked around (no cat along the short range)", mapOf("spot" to clue.location))
         } else {
             MacroLog.i("${clue.location}: no fixed route yet (`another-macro cat-routes --todo`)")
             looked += "${clue.location} (no fixed route)"
+            Trail.fallback(ctx, "cat at ${clue.location}: looked around (no fixed route yet)", mapOf("spot" to clue.location))
             // measure it now, before the hunt moves the party: the next import makes it a fixed route
             if (spot?.fixedWalk != true && CatSurvey.measure(ctx, clue.location, fight) != null) surveyed += clue.location
             // after the catch, the party stands at the cat's true spot: save it for the import
@@ -319,6 +325,7 @@ object CatDaily {
         if (names(origin, target)) return true
         // no fixed way in for this map yet: said in the run outcome (LOOKED AROUND)
         looked += "$target (walked across: no fixed way in yet)"
+        Trail.fallback(ctx, "cat map $target: walked across (no fixed way in yet)", mapOf("spot" to target))
         val first = ACROSS_SIDE[Ocr.norm(target)] ?: -1.0
         for (dir in listOf(first, -first)) {
             for (i in 1..6) {

@@ -65,9 +65,12 @@ object Teleport {
         lastSearch?.let {
             MacroLog.status("teleport to ${trip.place}: searched the World Map ($it)")
             searches += "${trip.place} ($it)"
+            Trail.fallback(ctx, "World Map trip to ${trip.place} (no fixed path)", mapOf("place" to trip.place, "era" to trip.era, "why" to it))
         }
         lastHop = hopOf(why)
         lastHop?.let { MacroLog.status("teleport to ${trip.place}: hopped via $it") }
+        if (lastSearch == null && why.startsWith(ARRIVED)) Trail.fixed(ctx, "World Map trip to ${trip.place} (no fixed path)")
+        Trail.event(ctx, "teleport", "place" to trip.place, "era" to trip.era, "searched" to lastSearch, "hop" to lastHop, "arrived" to why.startsWith(ARRIVED))
         return why.startsWith(ARRIVED).also { if (!it) MacroLog.i("teleport to ${trip.place}: $why") }
     }
 

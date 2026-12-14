@@ -27,6 +27,12 @@ def cmd_dungeon_from_recording(args) -> int:
     return recording_convert.main(args)
 
 
+def cmd_fix_from_trail(args) -> int:
+    from . import trail_fix
+
+    return trail_fix.main(args)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="another-macro", description="Another Macro data tools")
     sub = p.add_subparsers(dest="command", required=True)
@@ -44,6 +50,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--walk-scale", type=float, default=1.0, help="the area map's zoom against walk.yaml (default 1)")
     s.add_argument("--row-step", type=float, default=0.12, help="y distance between streets on the area map (default 0.12)")
     s.set_defaults(fn=cmd_dungeon_from_recording)
+
+    s = sub.add_parser("fix-from-trail", help="draft the spots to fix from the fallbacks in saved run trails (read_trail JSON lines)")
+    s.add_argument("trails", nargs="+", help="trail files saved from read_trail (keep them outside the repository)")
+    s.add_argument("--macro", help="name the macro when the trail has no start line")
+    s.set_defaults(fn=cmd_fix_from_trail)
 
     s = sub.add_parser("cat-routes", help="plan the fixed walking routes to the Cat Scratchbook cats from cat_spots.yaml")
     s.add_argument("--write", action="store_true", help="write them into cat_spots.yaml as each spot's path")
