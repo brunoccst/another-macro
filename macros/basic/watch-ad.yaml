@@ -27,7 +27,13 @@
 #   - no commercial at all (none to show, so the game goes straight to its reward): once the
 #     game's own screen has been in front for no_ad_s with no commercial seen, stop, so the
 #     caller opens the chest (pressing Back there would throw the chest away)
-# Never taps inside a commercial (never its "Play Now", never a store page): only Back closes it.
+#   - a commercial's "Google Play" chip (top-left, shown a few seconds): tapped once per commercial
+#     (option tap_chip); it opens Google Play (the app, or a sheet over the commercial): Back returns,
+#     and Play is never tapped inside. A commercial's end screen with "Interested / Not interested"
+#     buttons and a round X top right: only that X is tapped (never GET, Interested, an install).
+#     Why: docs/knowledge-base/learned/ads/google-play-chip.md
+# Never taps inside a commercial except that chip and that X (never its "Play Now", never a store
+# page): otherwise only Back closes it.
 name: watch-ad
 group: basic
 icon: chest
@@ -41,6 +47,7 @@ params:
   max_play: {default: 6, help: "give up after closing this many Google Play sheets"}
   no_ad_s: {default: 10, help: "no commercial seen and the game's own screen on this long: there was no commercial, stop (the caller opens the chest)"}
   leave_after: {default: 4, help: "a commercial still on after this many Backs (no close button): leave it with Home and go back to the game"}
+  tap_chip: {default: true, help: "tap the \"Google Play\" chip a commercial shows top-left (once per commercial): that is how those commercials end; Back returns from Google Play"}
   early_close: {default: true, help: "close a commercial as soon as it shows it is over (its progress bar full, its countdown done, its end card up), instead of waiting ad_wait_s"}
   still_s: {default: 5, show_if: early_close, help: "a picture that hasn't moved for this long is the end card (0: don't use this sign)"}
   min_watch_s: {default: 15, show_if: early_close, help: "never take a still picture for the end card before this long into a commercial"}
@@ -51,6 +58,8 @@ how:
   - if: early_close
     then: ["Close it sooner once it shows it is over: its progress bar full, its countdown done, or its end card still for {still_s} s (after {min_watch_s} s)"]
   - "Still on: press Back again every {retry_s} s (at most {max_backs} Backs). One button can play 1-3 commercials in a row: each is watched"
+  - if: tap_chip
+    then: ["A commercial's top-left \"Google Play\" chip is tapped once; Back returns from Google Play (nothing is tapped in Play), and an end screen with \"Interested / Not interested\" is closed with its X top right"]
   - "A commercial that opens Google Play: press Back to close it, nothing in Play is tapped (at most {max_play} times)"
   - "A commercial with no close button after {leave_after} Backs: leave it with Home and go back to the game; still there, force-close the game"
   - "Tap OK on the reward dialog (premium: close the thank-you instead) and stop"
@@ -59,7 +68,7 @@ screens: [premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, field
 unknown_timeout_s: 300
 
 setup:
-  - set: {since: now(), backs: 0, tries: 0, last_back: 0, granted: false, ads: 1, field_since: 0, ad_seen: false, gone_since: 0, plays: 0, play_back: 0, leaves: 0, started: now()}
+  - set: {since: now(), backs: 0, tries: 0, last_back: 0, granted: false, ads: 1, field_since: 0, ad_seen: false, gone_since: 0, plays: 0, play_back: 0, chip_ad: 0, chip_at: 0, x_at: 0, x_taps: 0, leaves: 0, started: now()}
   - set: {left: -1, still: 0, early_on: true, early_backs: 0, warned: false, bar_told: false}
   - status: "watching the commercial (closing it after {ad_wait_s}s)"
 
@@ -105,6 +114,35 @@ handlers:
 
 unknown:
   - set: {field_since: 0}
+  # the commercial's end screen ("Interested / Not interested" buttons, a round X top right): tap
+  # only that X (never GET, Interested or Not interested)
+  - if: ad_in_front() and text_has('interested') and now() - x_at > 5 and x_taps < 4
+    then:
+      - set: {x_at: now(), x_taps: x_taps + 1, ad_seen: true, gone_since: 0}
+      - count: ad_end_x_taps
+      - log: "commercial {ads} shows its end screen (Interested / Not interested): tapping its X, top right ({x_taps}/4)"
+      - status: "closing a commercial's end screen with its X, top right"
+      - tap: {x: 0.962, y: 0.076}
+      - wait: 2
+  # the commercial's "Google Play" chip (top-left): tapped once per commercial
+  - if: tap_chip and ad_in_front() and chip_ad != ads and text_x('google play', 0, 0, 0.35, 0.2) >= 0
+    then:
+      - set: {chip_ad: ads, chip_at: now(), ad_seen: true, gone_since: 0}
+      - count: ad_chip_taps
+      - log: "commercial {ads} shows its Google Play chip: tapping it once"
+      - status: "tapping the commercial's Google Play chip"
+      - tap: {x: "text_x('google play', 0, 0, 0.35, 0.2)", y: "text_y('google play', 0, 0, 0.35, 0.2)"}
+      - wait: 3
+  # right after the chip: Google Play (the app, or a sheet over the commercial) is in front: Back
+  # returns to the commercial; nothing is tapped in Play
+  - if: chip_at > 0 and now() - chip_at < 12 and not ad_in_front() and not game_screen() and now() - play_back > 4
+    then:
+      - set: {play_back: now(), ad_seen: true, gone_since: 0, since: now() - ad_wait_s + 5, tries: 0}
+      - count: play_sheets_closed
+      - log: "commercial {ads}: Google Play opened by its chip: pressing Back to return (nothing tapped in Play)"
+      - status: "returning from Google Play"
+      - back: true
+      - wait: 2
   # the commercial opened a Google Play app sheet by itself: it is still behind it, so this is not
   # the end of the group. Back closes the sheet; never tap in Play (no installs, no purchases).
   # Play in front = not the commercial's activity, and the sheet says "Install" (the game's own

@@ -21,6 +21,7 @@ and what the user told it. Facts taken from outside sources (the wiki, Altema) a
 | Page | About |
 |---|---|
 | [playing-on-the-phone.md](playing-on-the-phone.md) | Input (the virtual stick), battles, ads, menus (party, inbox, shop), starting and closing the game, walking and encounters |
+| [ads/google-play-chip.md](ads/google-play-chip.md) | The "Google Play" chip and the Interested / Not interested end screen of some commercials |
 | [dungeons/README.md](dungeons/README.md) | What every Another Dungeon shares on the phone: entry, Skip, the end of a run, the area map, walking, the panel's counters |
 | [dungeons/burning-beast-kings-castle.md](dungeons/burning-beast-kings-castle.md) | Burning Beast King's Castle |
 | [dungeons/dogma-tower.md](dungeons/dogma-tower.md) | Dogma Tower |
