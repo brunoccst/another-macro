@@ -134,20 +134,16 @@ handlers:
 
 unknown:
   # a commercial still in front (watch-ad gave up on it, or it came back; portrait ones too): never
-  # tap it (that plays it). Leave it once (Home, then the game); still there the next time: close
-  # the game from recent apps (the game is then started again)
+  # tap it (that plays it). Close the game over the app's ADB (the game is then started again)
   - if: ad_in_front()
     then:
       - if: stats.ads_left_here >= 2
         then: [{stop: "failed: a commercial did not close, even after force-closing the game"}]
       - count: ads_left_here
-      - if: stats.ads_left_here == 1
-        then:
-          - status: "leaving a commercial that won't close"
-          - leave_ad: true
-        else:
-          - status: "force-closing the game: a commercial won't close"
-          - force_close: true
+      - status: "force-closing the game: a commercial won't close"
+      - force_close: true
+      - if: not closed
+        then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
     else:
       # the game isn't open: open-menu-page starts it (once) and goes back to the commercials
       - if: not game_in_front()
