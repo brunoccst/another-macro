@@ -11,7 +11,7 @@ in [the knowledge base](../../README.md) instead
 
 | Dungeon | Mapping notes | Wiki facts |
 |---|---|---|
-| Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | [knowledge base](../../external/dungeons/burning-beast-kings-castle.md) |
+| Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md), icon map: [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md) | [knowledge base](../../external/dungeons/burning-beast-kings-castle.md) |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md), icon map: [dogma-tower-icons.md](dogma-tower-icons.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md), icon maps: [sea-of-ice-icons.md](sea-of-ice-icons.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
