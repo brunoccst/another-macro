@@ -15,7 +15,7 @@ params:
 how:
   - {run: open-menu, text: "From the field: open the menu"}
   - {pick_party: party}
-  - {run: back-to-field, text: "Back to the field"}
+  - {run: back-to-field, params: {centre_tap: false}, text: "Back to the field (no middle tap: it would hit a character on the Party page)"}
   - "Stop with the party picked"
 screens: [menu_open, field]
 unknown_timeout_s: 30
@@ -35,7 +35,7 @@ handlers:
   menu_open:
     - pick_party: party
     - set: {picked: result}
-    - run: back-to-field
+    - run: {macro: back-to-field, params: {centre_tap: false}}
     - if: result != 'on the field'
       then: [{stop: "failed: {picked}; then {result}"}]
     - stop: "{picked}"
