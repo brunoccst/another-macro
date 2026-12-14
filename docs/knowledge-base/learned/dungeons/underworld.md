@@ -31,7 +31,7 @@ sign at the west end of its third street → the boss area (also titled "Demon's
   so they are read off the area map's bag icons. The macro never spends Sea-Drifts (the user does).
 - **Demon's Den map 3** (seen 2026-12-14): after a flick on the stairs at x≈0.452 the area map once showed a marker at (0.453, 0.678), a row the party was not on; it was a misread. The flick is repeated instead of leaving the fixed path.
 - **Demon's Den map 3 exit** (seen 2026-12-14, two runs): the walk ends at the street's left end x≈0.309; the exit sign shows only a little to the right, at x≈0.317. A short step right finds it.
-- **Zero Point sparkles** (seen 2026-12-14, 4 sparkles on the map): 2 gave "Obtained Sea-drift" banners; the other taps (screen x 0.52-0.67, y 0.52-0.56) showed only the field, no banner. Cause still unknown.
+- **Zero Point sparkles** (seen 2026-12-14, 4 sparkles on the map): 2 gave "Obtained Sea-drift" banners; the other taps (screen x 0.52-0.67, y 0.52-0.56) showed only the field, no banner. Cause still unknown (2026-12-14 afternoon: the no-banner taps were at 0.14 and 0.10 from the party, the ones that worked at 0.10; suspected reach, so the macro now walks up to a sparkle that is still more than 0.06 to one side after a no-banner tap and taps again; untested on the phone).
 - **Demon's Den**: measured 2026-11-15; no barricades in the way. Its enemies didn't run out
   either (15 fights, ~9 min, no banner).
 
