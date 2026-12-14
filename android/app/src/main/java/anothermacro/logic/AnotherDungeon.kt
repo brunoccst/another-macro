@@ -577,7 +577,9 @@ object AnotherDungeon {
             // while not on the map's own steps): the run is over
             if (r.bossBeaten || r.leftDungeon) return finish(r)
             val idx = r.nextMap ?: if (r.map >= 0 && !r.moved) r.map else whereAmI(r)
-            r.moved = false
+            // an exit was just taken (moved) but the title was not read yet: keep looking at the title on the
+            // next pass, never fall back to the map the party just left
+            if (idx != null) r.moved = false
             r.nextMap = null
             if (idx == null) {
                 if (fight(r)) return@repeat
