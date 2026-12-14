@@ -247,7 +247,7 @@ object AnotherDungeon {
                         val at = nums(st["at"]) ?: return@mapNotNull null
                         SamStop(((st["hold"] as? Number)?.toLong() ?: return@mapNotNull null).coerceIn(50L, 4000L), Point(at[0], at[1]))
                     } ?: emptyList()
-                    if (stops.isEmpty()) null else SamTour(stops, ((t["back"] as? Number)?.toLong() ?: 0L).coerceIn(0L, 6000L))
+                    if (stops.isEmpty()) null else SamTour(stops, ((t["to_door"] as? Number)?.toLong() ?: 1400L).coerceIn(0L, 6000L))
                 },
                 statues = (m["statues"] as? List<*>)?.mapNotNull { e ->
                     val l = e as? List<*> ?: return@mapNotNull null
@@ -275,10 +275,10 @@ object AnotherDungeon {
     data class MedalTour(val entry: String, val start: Point, val stops: List<MedalStop>)
 
     /**
-     * The Lab's Sams: from the exit door walk east; each stop is a hold of [SamStop.hold] ms from the stop before (the door for the first)
-     * to a Sam, whose "!" is pressed at [SamStop.at] when the template does not see it. [back] ms west again reaches the door.
+     * The Lab's Sams: from where the party stands after the stair walk west; each stop is a hold of [SamStop.hold] ms from the stop before
+     * to a Sam, whose "!" is pressed at [SamStop.at] when the template does not see it. [toDoor] ms further west reaches the exit door.
      */
-    data class SamTour(val stops: List<SamStop>, val back: Long)
+    data class SamTour(val stops: List<SamStop>, val toDoor: Long)
     data class SamStop(val hold: Long, val at: Point)
 
     /** One medal spot [at] of a tour: [go] walks to it from the stop before (or the tour's start), [end] is the side of the street the sparkle shows on (1 right, -1 left), [back] walks from it to the statue that leaves the map. */
@@ -2897,19 +2897,19 @@ object AnotherDungeon {
     private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
 
     /**
-     * The Lab's fixed walk (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): the party starts at the exit door, the
-     * first Sam is east of it, then a gap, then three more. Walk east in short hops pressing each "!" by its words: the door's own "!" at
-     * the start gets No, a Sam gives its item, the swap pedestal's box is cancelled. After the 4th Sam walk back west to the door: Yes.
+     * The Lab's search walk (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): from the stair walk west in short hops
+     * pressing each "!" by its words: a Sam gives its item, the swap pedestal's box is cancelled; the exit door after the 4th Sam: Yes.
+     * Used only when the stored stops ([labSamTour]) are missing or find no Sam.
      */
     private fun labSams(r: Run) {
         val ctx = r.ctx
-        MacroLog.i("lab: from the exit door east, pressing each \"!\" (4 Sams), then back west to the door")
+        MacroLog.i("lab: from the stair west, pressing each \"!\" (4 Sams), then the exit door")
         var sams = 0
         var idle = 0
         var locked = 0
         var pedestal = 0
         // -1 west, +1 east: east from the door to the Sams, west again to the door once all 4 were pressed
-        var dir = 1.0
+        var dir = -1.0
         var doorBacks = 0
         // short hops while Sams are left: a Sam's "!" shows only when the party is near, and the 12-07 run walked past two of them
         var hopMs = 400L
@@ -2988,35 +2988,18 @@ object AnotherDungeon {
     }
 
     /**
-     * The Lab's Sams by their stored stops (the dungeon data's `sam_tour:`): the party must stand at the exit door (its "!" is answered
-     * No), then each stop is a fixed east hold to one Sam, pressed by its "!" (or at the stored spot), and a fixed hold back west to the
-     * door: Yes. No door "!" at the start: the search walk [labSams] runs instead, told in the run outcome. A Sam not found at its stop is
-     * reported and the walk goes on.
+     * The Lab's Sams by their stored stops (the dungeon data's `sam_tour:`): from where the party stands after the stair the Sams are in a
+     * row to the west, then the exit door. Each stop is a fixed west hold to one Sam, pressed by its "!" (or at the stored spot when the
+     * template misses it); then a fixed hold west to the exit door: Yes. A Sam not found at its stop is reported and the walk goes on; no Sam
+     * at all found = the search walk [labSams] runs, told in the run outcome.
      */
     private fun labSamTour(r: Run, t: SamTour) {
         val ctx = r.ctx
-        ctx.wait(0.5); ctx.refresh()
-        val door = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-        if (door == null) {
-            r.discovered += "map ${r.map + 1}: the exit door's \"!\" was not at the start of the Lab: the Sams are searched for by looking"
-            MacroLog.i("lab: no \"!\" at the start (the fixed Sam walk starts at the exit door): the search walk follows")
-            labSams(r); return
-        }
-        ctx.tap(door); ctx.wait(0.8)
-        val doorText = Ocr.norm(stableText(ctx, maxMs = 3000, gapS = 0.4))
-        if ("return to the spacetime rift" !in doorText && "leave the dungeon" !in doorText) {
-            r.discovered += "map ${r.map + 1}: the \"!\" at the start of the Lab was not the exit door: the Sams are searched for by looking"
-            MacroLog.i("lab: the first \"!\" is not the exit door: the search walk follows")
-            talkThrough(r, 6); labSams(r); return
-        }
-        if ("leave the dungeon" !in doorText) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-        tapText(r, "No", exact = true, tries = 3)
-        MacroLog.i("lab: at the exit door: said No; ${t.stops.size} Sam stops east of it")
-        ctx.wait(1.5)
+        MacroLog.i("lab: ${t.stops.size} Souvenir Sams at fixed stops west of the stair, then the exit door")
         var got = 0
         var walked = 0L
         for ((i, st) in t.stops.withIndex()) {
-            hop(r, 1.0, st.hold); walked += st.hold
+            hop(r, -1.0, st.hold); walked += st.hold
             var done = false
             for (attempt in 0 until 3) {
                 fight(r)
@@ -3027,28 +3010,33 @@ object AnotherDungeon {
                 val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
                 val norm = Ocr.norm(text)
                 if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
-                    // past the door's reach: the door's own "!" was pressed, not a Sam
+                    // the door's own "!": not a Sam; No, and back to the stops
                     if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                     tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
                 } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
                     talkThrough(r, 8)
                     for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
                 } else if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
-                    MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} at stop $walked ms east of the door: ${text.take(100)}")
+                    MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} (${walked} ms west of the stair): ${text.take(100)}")
                     if (takeSam(r, text)) r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)"
                     got++; done = true; break
                 }
-                // not there yet: a short step east, then the next try
-                if (attempt < 2) { hop(r, 1.0, 150); walked += 150 }
+                // not there yet: a short step west, then the next try
+                if (attempt < 2) { hop(r, -1.0, 150); walked += 150 }
             }
             if (!done) {
-                MacroLog.i("lab: Sam ${i + 1} not found at its stop ($walked ms east of the door)")
+                MacroLog.i("lab: Sam ${i + 1} not found at its stop (${walked} ms west of the stair)")
                 r.searched += "map ${r.map + 1}: Sam ${i + 1} of the Lab was not found at its stored stop"
             }
         }
         r.sams += "Sams pressed by the stored stops: $got of ${t.stops.size}"
-        // back to the door by the stored hold, then its "!": Yes
-        hop(r, -1.0, if (t.back > 0) t.back else walked)
+        if (got == 0) {
+            r.discovered += "map ${r.map + 1}: no Sam was found at the stored stops: the Sams are searched for by looking"
+            MacroLog.i("lab: no Sam at the stored stops: the search walk follows")
+            labSams(r); return
+        }
+        // the exit door: the stored hold west, then its "!": Yes
+        hop(r, -1.0, t.toDoor)
         for (attempt in 0 until 8) {
             fight(r)
             if (r.leftDungeon) return
@@ -3066,7 +3054,7 @@ object AnotherDungeon {
                     hop(r, 1.0, 400); continue
                 }
             }
-            if (attempt == 0) r.searched += "map ${r.map + 1}: the exit door was not under the party after the stored walk back: short steps west"
+            if (attempt == 0) r.searched += "map ${r.map + 1}: the exit door was not under the party after the stored walk: short steps west"
             hop(r, -1.0, 250)
         }
         if (got < t.stops.size) r.searched += "map ${r.map + 1}: only $got of the ${t.stops.size} Souvenir Sams were pressed"
@@ -3537,7 +3525,7 @@ object AnotherDungeon {
             "settle" -> "waiting for the next map to show"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
             "corner" -> "choosing the warp statue's corner for the mission"
-            "sams" -> "walking east from the exit door, pressing each Souvenir Sam's \"!\", then back to the door"
+            "sams" -> "walking west from the stair to each Souvenir Sam (fixed stops), pressing its \"!\", then to the exit door"
             else -> "step \"$step\""
         }
     }
@@ -3903,7 +3891,13 @@ object AnotherDungeon {
                 }
                 // "sams": the Lab's fixed walk: east from the exit door pressing each Souvenir Sam's "!" (the swap pedestal's box cancelled),
                 // then back west to the door, then Yes
-                "SAMS" -> { if (ms.samTour != null) labSamTour(r, ms.samTour) else labSams(r); if (r.leftDungeon) return }
+                "SAMS" -> {
+                    if (ms.samTour != null) labSamTour(r, ms.samTour) else labSams(r)
+                    if (r.leftDungeon) return
+                    // the steps would start again at the next title read, over and over: stop instead, told in the outcome
+                    ctx.stop("${r.spec.name}: the exit door was not reached after the Lab's Sams (${r.sams.size} noted). Leave by the door's \"!\" by hand (the key is spent)")
+                    return
+                }
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
                     ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
