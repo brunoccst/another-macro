@@ -694,6 +694,7 @@ object PhantomCrystal {
     private fun sweptNote(r: Run, why: String) {
         val name = worldName(r.title).ifEmpty { "title not read" }
         r.swept += "world ${r.world} '$name' ($why)"
+        Trail.fallback(r.ctx, "Phantom Crystal world ${r.world} looked around (no fixed route)", mapOf("world" to r.world, "title" to name, "why" to why))
         MacroLog.i("LOOKING AROUND: world ${r.world} '$name': $why")
         MacroLog.status("World ${r.world}: $why, looking around (you'll be told at the end)")
     }

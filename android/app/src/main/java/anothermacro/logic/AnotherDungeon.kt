@@ -296,11 +296,13 @@ object AnotherDungeon {
         val shopSpent = mutableListOf<String>()
         var chestsTotal = 0
         /** Chests the search gave up on, with where the map showed the party (the report names them: the log rolls over). */
-        val missed = mutableListOf<String>()
+        val missed = Trail.FallbackList(ctx, "missed", { trailFields() })
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
-        val searched = mutableListOf<String>()
+        val searched = Trail.FallbackList(ctx, "searched", { trailFields() }, NOTES)
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
-        val discovered = mutableListOf<String>()
+        val discovered = Trail.FallbackList(ctx, "discovered", { trailFields() })
+        /** Where the trail says the run is: the dungeon, the map (1-based) and the followed position. */
+        fun trailFields(): Map<String, Any?> = mapOf("dungeon" to spec.name, "map" to map + 1, "party" to pos?.let { listOf(Math.round(it.x * 1000) / 1000.0, Math.round(it.y * 1000) / 1000.0) })
         /** Known legs that failed in this run: not tried again, the live walk is used. */
         val legsFailed = HashSet<String>()
         /** The planned legs already counted in this run (a leg counts once per run). */
@@ -380,6 +382,9 @@ object AnotherDungeon {
         val partial: Boolean get() = parts?.partial == true
         val dry: Boolean get() = parts?.dryRun == true
     }
+
+    /** Entries of `searched` that are notes about a choice (nothing bought, a box cancelled), not discovery. */
+    private val NOTES = listOf("not bought", "cancelled (nothing spent)", "Souvenir Sams were pressed", "Souvenir Sams were found by pressing")
 
     private fun task(r: Run, text: String) { r.task = text; MacroLog.status(text) }
 
@@ -834,6 +839,7 @@ object AnotherDungeon {
         seen.keys.filter { Ocr.similarity(it, name) >= 0.85 }.maxByOrNull { Ocr.similarity(it, name) } ?: name
 
     private fun noteItems(r: Run, lines: List<Ocr.Line>) {
+        Trail.event(r.ctx, "pickup", "map" to r.map + 1, "items" to obtained(lines).map { "${it.first} x${it.second}" })
         for ((raw, n) in obtained(lines)) { val name = sameName(r.items, raw); r.items[name] = (r.items[name] ?: 0) + n }
     }
 
@@ -1053,7 +1059,11 @@ object AnotherDungeon {
 
     // --- 2-4. inside --------------------------------------------------------------------
     /** Which of the dungeon's maps the area map names (its title "<dungeon> - <map>"), or null. */
-    private fun whereAmI(r: Run): Int? {
+    private fun whereAmI(r: Run): Int? = whereAmIInner(r).also { i ->
+        Trail.event(r.ctx, "arrival", "dungeon" to r.spec.name, "map" to i?.let { it + 1 }, "title" to i?.let { r.spec.maps[it].names.firstOrNull() })
+    }
+
+    private fun whereAmIInner(r: Run): Int? {
         val ctx = r.ctx
         if (!waitForField(ctx, 10) && !(talkThrough(r) && waitForField(ctx, 6))) return null
         ctx.tap(AreaNav.minimap(ctx)); ctx.wait(1.5)
@@ -2413,7 +2423,15 @@ object AnotherDungeon {
      * barely changed) is checked on the area map; when the party isn't where the plan has it,
      * the rest of the leg is walked the old way (looking at the area map).
      */
-    private fun walkLeg(r: Run, ms: MapSpec, leg: Route.Leg, goal: Point) = r.ctx.timed("walk") { walkLegInner(r, ms, leg, goal) }
+    private fun walkLeg(r: Run, ms: MapSpec, leg: Route.Leg, goal: Point) {
+        val from = r.pos
+        val before = r.searched.size + r.discovered.size
+        Trail.event(r.ctx, "leg", "map" to r.map + 1, "target" to leg.target.toString(), "from" to from?.let { listOf(it.x, it.y) }, "goal" to listOf(goal.x, goal.y), "steps" to leg.steps.joinToString(", "))
+        r.ctx.timed("walk") { walkLegInner(r, ms, leg, goal) }
+        Trail.event(r.ctx, "leg_end", "map" to r.map + 1, "target" to leg.target.toString(), "pos" to r.pos?.let { listOf(it.x, it.y) })
+        // the recorded steps got there without a search: the fixed path for this leg worked
+        if (r.searched.size + r.discovered.size == before) Trail.fixed(r.ctx, "map ${r.map + 1}: ${leg.target}")
+    }
 
     private fun walkLegInner(r: Run, ms: MapSpec, leg: Route.Leg, goal: Point) {
         val ctx = r.ctx
@@ -2911,6 +2929,7 @@ object AnotherDungeon {
 
     private fun leave(r: Run, ms: MapSpec, idx: Int) {
         val ctx = r.ctx
+        Trail.event(ctx, "exit", "dungeon" to r.spec.name, "map" to idx + 1, "exit" to ms.exit?.let { listOf(it.x, it.y) })
         r.moved = true
         val where = ms.names.first()
         // the recorded walk found the hologram: the recorded way back to the statue, then the exit's own steps (no live map)
