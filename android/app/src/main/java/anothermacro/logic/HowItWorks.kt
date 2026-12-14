@@ -196,7 +196,7 @@ object HowItWorks {
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
                 "continent in view: another continent first, then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Expand → $it, then follow the fixed path learned for the label (the pans from that view; no searching)" } ?: "Look") + ". Only when there is no path yet, or it doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path" +
+            Step((t.continent?.let { "Expand → $it, then follow the fixed path learned for the label (the pans from that view; no searching)" } ?: "Look") + ". Only when there is no path yet, or it doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path, shortened to the net movement measured from the screenshots (a longer stored path is shortened on its next trip; if the short one misses, the longer one is tried before searching, and it is said in the log)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
@@ -248,7 +248,7 @@ object HowItWorks {
             Step("Travel to the clue's place on the World Map (the spot's era, continent and place where cat_spots has it, else the clue's place)", env.steps(Teleport.MACRO).orEmpty(), macro = Teleport.MACRO, label = "macro ${Teleport.MACRO}"),
             Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds and flicks first"),
             Step("Walk to the cat's spot (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only sweeps that short range after the approach, and if the cat isn't there looks around (listed as LOOKED AROUND)"),
-            Step("Walk in short steps and tap the cat's feather bubble"),
+            Step("Walk in short steps and tap the cat's feather bubble; a cat found only after sweeping its street has the party's spot saved for the next route import"),
             Step("Battles met on the way: the battle macro with this macro's Battle options " +
                 "(${skills(battle(env.options), "skill_")})", macro = "battle", label = "macro battle"),
         )),

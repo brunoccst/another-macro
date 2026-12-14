@@ -134,3 +134,15 @@ and [dungeons/README.md](dungeons/README.md).
   the run outcome ("searched the World Map: no fixed path to X yet" / "the fixed path to X didn't reach
   its label"), and learns the path again, so the next trip is direct. Not yet confirmed on the phone:
   that a continent opens on the same view every time.
+
+## Short fixed paths (2026-12-14)
+
+- A learned path was the whole search replayed: Izana's was 12 pans (about 22 s) every trip. The
+  search's pans overshoot, hit the map's edge and go back and forth.
+- Each drag's real shift is now measured from the two screenshots (phase correlation over the map
+  area), and the path stored is the fewest drags with the same net movement. A longer stored path is
+  measured while it is followed and shortened after a trip that reached the label. The longer path
+  stays beside the short one: if the short one misses, the longer one is tried, then the search;
+  both are said in the log. A short path that missed once is not tried again for that place.
+- Not yet confirmed on the phone: that the measured shift matches the real pan, and that Izana's
+  path ends up at 2 to 3 pans.

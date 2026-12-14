@@ -40,7 +40,7 @@ object CatDaily {
     private val looked = ArrayList<String>()
 
     /** Log a step and show it on the live log. */
-    private fun step(text: String) = MacroLog.status("cat-scratchbook: " + (if (cat.isEmpty()) "" else "$cat: ") + text)
+    internal fun step(text: String) = MacroLog.status("cat-scratchbook: " + (if (cat.isEmpty()) "" else "$cat: ") + text)
 
     /** Show a step's progress on the live log only (no log line each time). */
     private fun progress(text: String) = MacroLog.show("cat-scratchbook: " + (if (cat.isEmpty()) "" else "$cat: ") + text)
@@ -168,9 +168,13 @@ object CatDaily {
             ctx.count("fixed_routes")
             step("following the fixed route to the cat")
             // the cat's bubble can show at the arrival: look before moving
-            if (hunt(ctx, walks = 1, walk = {})) return null
+            if (hunt(ctx, walks = 1, walk = {}, what = "checking for the cat's bubble at the arrival")) return null
             val range = CatRoute.walk(ctx, spot, fight)
-            if (range != null && hunt(ctx, walks = 16, walk = CatRoute.sweeper(ctx, spot, range, fight))) return null
+            if (range != null && hunt(ctx, walks = 16, walk = CatRoute.sweeper(ctx, spot, range, fight), what = "sweeping the cat's street for its bubble")) {
+                // the cat wasn't at its start: keep where the party stands for the next import
+                CatSurvey.recordFoundAt(ctx, clue.location)
+                return null
+            }
             MacroLog.i("${clue.location}: no cat on the fixed route${if (range == null) " (left the path)" else " after sweeping its range"}: steering by the map")
             ctx.count("fixed_route_fallbacks")
             looked += "${clue.location} (${if (range == null) "left the fixed route" else "no cat along the fixed route"})"
@@ -178,8 +182,11 @@ object CatDaily {
             // no area map to walk by: the approach ended by the cat, which wanders only a short way either side
             ctx.count("fixed_routes")
             step("sweeping the short range where the cat wanders")
-            if (hunt(ctx, walks = 1, walk = {})) return null
-            if (hunt(ctx, walks = 16, walk = CatRoute.msSweeper(ctx, spot, fight))) return null
+            if (hunt(ctx, walks = 1, walk = {}, what = "checking for the cat's bubble at the arrival")) return null
+            if (hunt(ctx, walks = 16, walk = CatRoute.msSweeper(ctx, spot, fight), what = "sweeping the cat's range for its bubble")) {
+                CatSurvey.recordFoundAt(ctx, clue.location)
+                return null
+            }
             MacroLog.i("${clue.location}: no cat after sweeping its range (${spot.sweepMs}): looking around")
             ctx.count("fixed_route_fallbacks")
             looked += "${clue.location} (no cat along the fixed route)"
@@ -423,13 +430,13 @@ object CatDaily {
      * and right, e.g. CatRoute's sweep of the cat's drift range.
      */
     fun hunt(ctx: Context, ff: FeatherFinder = FeatherFinder.load(ctx), span: Int = 6, walks: Int = 60,
-             walk: ((Int) -> Unit)? = null): Boolean {
+             walk: ((Int) -> Unit)? = null, what: String = "looking for the cat's feather bubble"): Boolean {
         var dir = -1.0
         var pos = 0
         var taps = 0
-        step("looking for the cat's feather bubble")
+        step(what)
         repeat(walks) { i ->
-            progress("looking for the cat's feather bubble (walk ${i + 1}/$walks${if (taps > 0) ", $taps taps" else ""})")
+            progress("$what (walk ${i + 1}/$walks${if (taps > 0) ", $taps taps" else ""})")
             fightIfBattle(ctx) // first: it takes its own screenshots
             var f1 = ctx.refresh()
             if (ctx.find("scratchbook_header") != null) return collect(ctx)
