@@ -78,8 +78,10 @@ object AnotherDungeon {
                        val statues: List<Statue> = emptyList(),
                        /** Medal legs planned the same in several runs (the dungeon data's `known_legs:`): walked from the stored moves without a map look. */
                        val knownLegs: List<KnownLeg> = emptyList(),
-                       /** The medal mission's fixed tour (the dungeon data's `medal_tour:`): the medal spots are the same every run, so no look at the area map. */
-                       val medalTour: MedalTour? = null,
+                       /** The medal mission's fixed tour (the dungeon data's `medal_tour:`): the medal spots are the same every run, so one look tells the active ones and stored walks go there. */
+                       val medalTour: FixedTour? = null,
+                       /** The same for the chest mission (`chest_tour:`): the chest sacks are the same every run. */
+                       val chestTour: FixedTour? = null,
                        /** The Lab's Souvenir Sams as fixed stops east of the exit door (the dungeon data's `sam_tour:`). */
                        val samTour: SamTour? = null) {
         /** The same map drawn [dx] further right. */
@@ -236,15 +238,8 @@ object AnotherDungeon {
                     } ?: return@mapNotNull null
                     KnownLeg(Point(from[0], from[1]), Point(to[0], to[1]), moves)
                 } ?: emptyList(),
-                medalTour = (m["medal_tour"] as? Map<*, *>)?.let { t ->
-                    val start = nums(t["start"]) ?: return@let null
-                    val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
-                        val st = e as? Map<*, *> ?: return@mapNotNull null
-                        val at = nums(st["at"]) ?: return@mapNotNull null
-                        MedalStop(Point(at[0], at[1]), (st["end"] as? Number)?.toDouble() ?: 0.0, parseMoves(st["go"]), parseMoves(st["back"]))
-                    } ?: emptyList()
-                    if (stops.isEmpty()) null else MedalTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), stops)
-                },
+                medalTour = parseTour(m["medal_tour"], ::nums, ::parseMoves),
+                chestTour = parseTour(m["chest_tour"], ::nums, ::parseMoves),
                 samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
                     val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
                         val st = e as? Map<*, *> ?: return@mapNotNull null
@@ -273,10 +268,27 @@ object AnotherDungeon {
     data class Portal(val sign: Point, val at: Point, val what: String)
 
     /**
-     * The medal mission's fixed tour: after the statue's [entry] the party stands at [start]; the [stops] are the medal spots in the order
-     * they are taken (a mission needing n medals takes the first n).
+     * A mission's fixed tour (`medal_tour:` / `chest_tour:` of the dungeon data): after the statue [entry] the party stands at [start]; the [spots]
+     * are listed in the order they are walked; [legs] holds the stored moves, keyed "@<statue>>id" (statue to spot), "id>id" (to a later spot)
+     * and "id>@<statue>" (spot to a statue: the way out).
      */
-    data class MedalTour(val entry: String, val start: Point, val stops: List<MedalStop>)
+    data class FixedTour(val entry: String, val start: Point, val spots: List<TourSpot>, val legs: Map<String, List<Pair<Boolean?, Double>>>)
+
+    /** One spot [at] of a tour; [end] is the side of the street end where a medal's sparkle shows (1 right, -1 left, 0 none). */
+    data class TourSpot(val id: String, val at: Point, val end: Double)
+
+    /** Reads a tour (see [FixedTour]) from the dungeon data; null when it is missing or empty. */
+    private fun parseTour(v: Any?, nums: (Any?) -> List<Double>?, moves: (Any?) -> List<Pair<Boolean?, Double>>): FixedTour? {
+        val t = v as? Map<*, *> ?: return null
+        val start = nums(t["start"]) ?: return null
+        val spots = (t["spots"] as? List<*>)?.mapNotNull { e ->
+            val st = e as? Map<*, *> ?: return@mapNotNull null
+            val at = nums(st["at"]) ?: return@mapNotNull null
+            TourSpot(st["id"]?.toString() ?: return@mapNotNull null, Point(at[0], at[1]), (st["end"] as? Number)?.toDouble() ?: 0.0)
+        } ?: emptyList()
+        val legs = (t["legs"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to moves(w.toString().trim().split(Regex("\\s+")).chunked(2).map { it.joinToString(" ") }) } ?: emptyMap()
+        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs)
+    }
 
     /**
      * The Lab's Sams: from where the party stands after the stair walk west; each stop is a hold of [SamStop.hold] ms from the stop before
@@ -284,9 +296,6 @@ object AnotherDungeon {
      */
     data class SamTour(val stops: List<SamStop>, val toDoor: Long)
     data class SamStop(val hold: Long, val at: Point)
-
-    /** One medal spot [at] of a tour: [go] walks to it from the stop before (or the tour's start), [end] is the side of the street the sparkle shows on (1 right, -1 left), [back] walks from it to the statue that leaves the map. */
-    data class MedalStop(val at: Point, val end: Double, val go: List<Pair<Boolean?, Double>>, val back: List<Pair<Boolean?, Double>>)
 
     /** A leg of the dungeon data's `known_legs:`: the party at [from] walks to [to] by [moves] (null = walk to x, true/false = climb up/down at x). */
     data class KnownLeg(val from: Point, val to: Point, val moves: List<Pair<Boolean?, Double>>)
@@ -713,7 +722,8 @@ object AnotherDungeon {
                 // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
                 ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
                 // the medal mission: the fixed tour of the medal spots first (they are the same every run, no look at the area map), the live search only when it did not finish the mission
-                ms.medalTour != null && r.mission == "medal" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("medal tour") { medalTour(r, ms, ms.medalTour) }
+                ms.medalTour != null && r.mission == "medal" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("medal tour") { fixedTour(r, ms, ms.medalTour, medal = true) }
+                ms.chestTour != null && r.mission == "chests" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("chest tour") { fixedTour(r, ms, ms.chestTour, medal = false) }
                 ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
                     for (pass in 0 until 2) {
@@ -3117,51 +3127,78 @@ object AnotherDungeon {
     }
 
     /**
-     * The medal mission by its fixed tour (the dungeon data's `medal_tour:`): the medal spots are the same every run, so from the statue
-     * entry the party walks the stored moves to each spot without a look at the area map, takes the sparkle and reads the mission book, as
-     * many spots as the mission needs. The way back to the nearest statue is stored too (the exit walks it). A leg that fails, a spot that
-     * gave no medal or a mission still short at the end hands over to the live search, told in the run outcome. Why the spots are fixed:
-     * docs/knowledge-base/learned/dungeons/toto-theater-world.md.
+     * A mission's fixed tour (the dungeon data's `medal_tour:` / `chest_tour:`): the medal spots and the chest sacks are the same every run, so
+     * after the statue entry one look at the area map tells which spots are active, and the party walks the stored moves to them in the stored
+     * order (the first n the mission still needs) with no discovery. A medal is taken at its street end, a chest by its "!"; the mission book
+     * counts each. The way back to the nearest statue is stored too (the exit walks it). A leg that fails, a spot that gave nothing, an icon the
+     * tour does not know or a mission still short at the end hands over to the live search, told in the run outcome. Why the spots are fixed:
+     * docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
      */
-    private fun medalTour(r: Run, ms: MapSpec, tour: MedalTour) {
+    private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, medal: Boolean) {
         r.medalTourDone = true
         val ctx = r.ctx
+        val kind = if (medal) "medal" else "chest"
+        fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
         if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
-            r.discovered += "map ${r.map + 1}: the fixed medal tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: live area map search"
-            MacroLog.i("medal tour: it starts at the ${tour.entry} entry, not ${r.corner ?: "unknown"}: the live search follows")
+            hand("map ${r.map + 1}: the fixed $kind tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: live area map search")
             return
         }
-        val need = ((r.missionNeeded ?: tour.stops.size) - (r.missionN ?: 0)).coerceIn(1, tour.stops.size)
-        MacroLog.i("medal tour: ${r.missionN ?: 0}/${r.missionNeeded ?: "?"} medals, the first $need of ${tour.stops.size} fixed spots from the ${tour.entry} entry")
+        val need = ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
+        // the one look: which of the stored spots show their icon now
+        val above = if (medal) 0.0 else BAG_ABOVE
+        val icon = if (medal) ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON else BAG_ICON
+        val min = if (medal && ms.sparkleIcon != null) 0.86 else 0.75
+        var seen = emptyList<Point>()
+        task(r, "Map ${r.map + 1}: reading which $kind spots are active (one look at the area map)")
+        AreaNav.look(ctx, partyOverTargets = medal) { f ->
+            AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
+        }
+        fun isSpot(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + above - sp.at.y) < 0.05
+        val active = tour.spots.filter { sp -> seen.any { isSpot(sp, it) } }
+        val unknown = seen.filter { i -> tour.spots.none { isSpot(it, i) } }
+        MacroLog.i("$kind tour: the look shows ${seen.size} icon(s), ${active.size} at stored spots (${active.joinToString { it.id }}), mission ${r.missionN ?: 0}/${r.missionNeeded ?: "?"}")
+        if (unknown.isNotEmpty()) hand("map ${r.map + 1}: $kind icon(s) at ${unknown.joinToString { fmt(it) }} are not in the stored tour (add them to this map's ${kind}_tour)")
+        if (active.isEmpty()) { hand("map ${r.map + 1}: no stored $kind spot shows its icon: live area map search"); return }
+        val picks = active.take(need)
+        var from = "@${tour.entry}"
         var at = tour.start
-        for ((n, stop) in tour.stops.withIndex()) {
-            if (n >= need) break
-            task(r, "Map ${r.map + 1}: fixed walk to medal spot ${n + 1} of $need at ${fmt(stop.at)}")
-            MacroLog.i("medal tour: spot ${n + 1}: from ${fmt(at)} to ${fmt(stop.at)} by ${fmtMoves(stop.go)}")
-            if (!AreaNav.walkMoves(ctx, at, stop.go, onStep(r)) { openBubble(r, small = true) }) {
+        for ((n, sp) in picks.withIndex()) {
+            val moves = tour.legs["$from>${sp.id}"]
+            if (moves == null) { hand("no stored leg $from>${sp.id}: live area map search"); return }
+            task(r, "Map ${r.map + 1}: fixed walk to $kind spot ${n + 1} of ${picks.size} at ${fmt(sp.at)}")
+            MacroLog.i("$kind tour: spot ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+            if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
                 fight(r)
-                val line = "the fixed walk to medal spot ${n + 1} at ${fmt(stop.at)} did not get there from ${fmt(at)}: the live area map search takes over"
-                MacroLog.i("medal tour: $line"); r.discovered += line
+                hand("the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live area map search takes over")
                 return
             }
             fight(r)
-            at = stop.at
-            val got = pickSparkle(r, ms, stop.at, stop.end)
-            val rose = missionCheck(r, pickedUp = got)
+            at = sp.at
+            from = sp.id
+            val got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
+            val rose = missionCheck(r, pickedUp = medal && got)
             if (r.bossBeaten || r.leftDungeon) return
             if (!got && !rose) {
-                val line = "the medal spot ${n + 1} at ${fmt(stop.at)} gave no medal (book ${missionProgress(r)}): the live area map search follows"
-                MacroLog.i("medal tour: $line"); r.discovered += line
+                hand("the $kind spot ${sp.id} at ${fmt(sp.at)} gave nothing (book ${missionProgress(r)}): the live area map search follows")
                 return
             }
             if (r.missionAccomplished) {
-                r.medalBack = stop.at to stop.back
-                MacroLog.i("medal tour: mission done at spot ${n + 1} (${missionProgress(r)}); the fixed way back to a statue follows")
+                // the stored way back to the statue nearest this spot
+                val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it) }
+                if (back != null) r.medalBack = sp.at to back
+                MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
                 return
             }
         }
-        r.discovered += "map ${r.map + 1}: the fixed medal tour ended with the mission not done (${missionProgress(r)}): live area map search"
-        MacroLog.i("medal tour: the mission is not done (${missionProgress(r)}): the live search follows")
+        hand("map ${r.map + 1}: the fixed $kind tour ended with the mission not done (${missionProgress(r)}): live area map search")
+    }
+
+    /** Map widths a stored leg walks from [from] (a climb counts 0.06, the planner's own measure): picks the statue nearest a spot. */
+    private fun legCost(from: Point, moves: List<Pair<Boolean?, Double>>): Double {
+        var x = from.x
+        var c = 0.0
+        for ((up, at) in moves) { if (up == null) { c += abs(at - x); x = at } else c += 0.06 }
+        return c
     }
 
     /** Walk to the map's exit and take its ground arrow (tap it); flick as a fallback. */

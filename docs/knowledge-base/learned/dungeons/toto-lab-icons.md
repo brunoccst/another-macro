@@ -1,0 +1,23 @@
+# Toto's Research Lab: the wiki minimap's marks as phone coordinates (user's screenshot, 2026-12-14)
+
+Source: the wiki page's minimap picture of the Lab (marks 1 to 9 over a street sketch; no scale). Marks 1 to 8 are drawn, 9 has no number on the sketch (its inset shows a door-and-arrow mark). Facts about each person: [external page](../../external/dungeons/toto-theater-world.md).
+
+Conversion: the sketch's streets are lined up with the stored Lab layout (`macros/dungeon/toto-theater-world.yaml`, Lab map): top row y 0.361 (statue), middle row y 0.499, lower row y 0.640; stairs at x 0.508 (top to middle) and x 0.540 (middle to lower). On the 1280-pixel screenshot the stair at 0.508 stands at px x 650, the stair at 0.540 at px x 685; the rows sit at px y 205 / 295 / 380. So x = 0.508 + (px - 650) / 1094 and y = 0.361 + (py - 205) / 652. The two ends agree with the stored segments within about 0.02, the statue gear lands on the stored exit spot (0.509, 0.361). Marks hover a little above their street: each is put on the street under it. Precision: about +-0.02.
+
+| mark | what | street spot (x, y) |
+|---|---|---|
+| 1 | mission change machine and the exit door (the same spot as 2) | (0.43, 0.499) west part of the middle row |
+| 2 | the 4 Souvenir Sams, a row of machines | (0.40 to 0.45, 0.499), matches the stored Sam stops (0.344 to 0.449 on the screen) |
+| 3 | robot research staff | (0.45, 0.361) top row, west of the statue |
+| 4 | boy (membership card) | (0.485, 0.361) top row, left of the statue |
+| 5 | cat-swipe and cat-toy researchers | (0.525, 0.361) top row, right of the statue |
+| statue | warp statue (gear) | (0.509, 0.361), the stored exit spot |
+| 6 | research staff (special metal detector) | (0.557, 0.499) east end of the middle row |
+| 7 | janitor | (0.57, 0.640) lower row |
+| 8 | research staff (incinerator) | (0.50, 0.640) west end of the lower row |
+| 9 | guard at the cafe door | not placed on the sketch; the lower row's east end (0.597, 0.640) is a guess |
+| stairs | top to middle / middle to lower | x 0.508 / x 0.540 |
+
+The party marker on the sketch (an eye symbol) sits at about (0.49, 0.50) next to marks 1 and 2.
+
+A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; marks 3 to 9 are story people and stay unvisited.

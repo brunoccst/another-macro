@@ -1,0 +1,225 @@
+"""Stored tours of the Toto Theater World's Secret Factory (`python -m another_macro.toto_tours`).
+
+The spots of the medal and chest missions are the same every run (docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md),
+so the party walks stored moves to them. This module computes those moves from the Factory's street graph (the map's `segs:` and
+`links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of both tours.
+
+A move list is the format of the dungeon data's `known_legs:`: `W x` walk to x, `D x` / `U x` climb down / up at x.
+"""
+from __future__ import annotations
+
+import itertools
+import sys
+from pathlib import Path
+
+import yaml
+
+from .dungeon_routes import MACROS, ROW_TOL, Link, MapData, Seg
+
+FILE = MACROS / "toto-theater-world.yaml"
+FACTORY = "Secret Factory"
+
+# the medal hands (the wiki's area map shows 3 and earlier runs found 3 more spots, one of them the same: 5 spots) with the side of the
+# street end the sparkle shows on (1 right, -1 left), and the chest sacks of the area map: positions on the phone's area map
+MEDAL_SPOTS = {"A": ((0.660, 0.403), 1), "B": ((0.464, 0.467), -1), "C": ((0.520, 0.790), -1), "D": ((0.429, 0.659), -1), "E": ((0.341, 0.337), -1)}
+CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455, 0.337), 0), "d": ((0.438, 0.401), 0), "e": ((0.422, 0.530), 0),
+               "f": ((0.348, 0.659), 0), "g": ((0.504, 0.659), 0), "h": ((0.634, 0.853), 0)}
+# where the party stands after a statue's entry (measured on the phone for the first two; the others: the statue's own spot)
+STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272)}
+BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
+
+
+def cut_gaps(segs: list[Seg], links: list[Link], gaps: list) -> list[Seg]:
+    """The streets without the map's `gaps:` (a port of AnotherDungeon.cutGaps): a stair inside a gap keeps a short stub that joins both sides."""
+    out = list(segs)
+    for y, x1, x2 in gaps:
+        nxt = []
+        for sg in out:
+            if abs(sg.y - y) > ROW_TOL or sg.x2 <= x1 or sg.x1 >= x2:
+                nxt.append(sg)
+                continue
+            if x1 - sg.x1 > 0.005:
+                nxt.append(Seg(sg.y, sg.x1, x1))
+            if sg.x2 - x2 > 0.005:
+                nxt.append(Seg(sg.y, x2, sg.x2))
+        out = nxt
+    stubs = []
+    for y, x1, x2 in gaps:
+        for k in links:
+            if x1 <= k.x <= x2 and (abs(k.y1 - y) <= ROW_TOL or abs(k.y2 - y) <= ROW_TOL):
+                stubs.append(Seg(k.y1 if abs(k.y1 - y) <= ROW_TOL else k.y2, k.x - 0.012, k.x + 0.012))
+    for st in stubs:
+        hit = [s for s in out if abs(s.y - st.y) < ROW_TOL and s.x2 >= st.x1 - 0.002 and s.x1 <= st.x2 + 0.002]
+        joined = Seg(st.y, min([st.x1] + [s.x1 for s in hit]), max([st.x2] + [s.x2 for s in hit]))
+        out = [s for s in out if s not in hit] + [joined]
+    return out
+
+
+def factory() -> tuple[MapData, dict, list]:
+    d = yaml.safe_load(FILE.read_text(encoding="utf-8"))["dungeon"]
+    raw = next(m for m in d["maps"] if m["names"][0] == FACTORY)
+    links = [Link(*ln) for ln in raw["links"]]
+    segs = cut_gaps([Seg(*s) for s in raw["segs"]], links, raw.get("gaps", []))
+    # the east end of row 0.466 (stub 0.608-0.617 under the stair at x 0.610, then 0.634-0.651) is walked as one street: the stored
+    # known leg that goes down at x 0.610 and east to the stair at x 0.643 was planned the same in 8 runs (the picture hides the join under an icon)
+    segs = [sg for sg in segs if not (abs(sg.y - 0.466) < 0.02 and sg.x1 >= 0.6)] + [Seg(0.466, 0.608, 0.651)]
+    m = MapData(name=FACTORY, segs=segs, links=links, chests=[],
+                arrival=(0.5, 0.5), exit=None)
+    return m, raw, d["maps"]
+
+
+def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[tuple[str, float]]:
+    """Shortest way a -> b over the streets and stairs (cost in map widths, a climb 0.06: the app's own measure): ("walk", x) / ("up"|"down", x)."""
+    def seg_of(p):
+        near = [s for s in m.segs if abs(s.y - p[1]) < ROW_TOL * 1.5 and s.x1 - 0.04 < p[0] < s.x2 + 0.04]
+        return min(near, key=lambda s: abs(s.y - p[1]) + max(0.0, s.x1 - p[0], p[0] - s.x2))
+
+    nodes = [(seg_of(a), a[0]), (seg_of(b), b[0])]
+    nodes = [(sg, min(max(x, sg.x1), sg.x2)) for sg, x in nodes]
+    climbs = {}
+    for ln in m.links:
+        def landing(y):
+            c = [s for s in m.segs if abs(s.y - y) < 0.02 and s.x1 - 0.02 <= ln.x <= s.x2 + 0.02]
+            return min(c, key=lambda s: max(0.0, s.x1 - ln.x, ln.x - s.x2), default=None)
+        s1, s2 = landing(ln.y1), landing(ln.y2)
+        if s1 is None or s2 is None:
+            continue
+        nodes += [(s1, ln.x), (s2, ln.x)]
+        i, j = len(nodes) - 2, len(nodes) - 1
+        climbs[(i, j)] = "up" if s2.y < s1.y else "down"
+        climbs[(j, i)] = "up" if s1.y < s2.y else "down"
+    n = len(nodes)
+    dist, prev, done = [float("inf")] * n, [-1] * n, [False] * n
+    dist[0] = 0.0
+    for _ in range(n):
+        u = min((k for k in range(n) if not done[k]), key=lambda k: dist[k])
+        if dist[u] == float("inf"):
+            break
+        done[u] = True
+        for v in range(n):
+            if done[v]:
+                continue
+            w = 0.06 if (u, v) in climbs else abs(nodes[u][1] - nodes[v][1]) if nodes[u][0] == nodes[v][0] else None
+            if w is not None and dist[u] + w < dist[v]:
+                dist[v], prev[v] = dist[u] + w, u
+    if dist[1] == float("inf"):
+        raise ValueError(f"no way from {a} to {b}")
+    path, c = [], 1
+    while c != -1:
+        path.append(c)
+        c = prev[c]
+    path.reverse()
+    out: list[tuple[str, float]] = []
+    for u, v in zip(path, path[1:]):
+        if (u, v) in climbs:
+            out.append((climbs[(u, v)], nodes[u][1]))
+        elif out and out[-1][0] == "walk":
+            out[-1] = ("walk", nodes[v][1])
+        else:
+            out.append(("walk", nodes[v][1]))
+    return out
+
+
+def to_moves(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[str]:
+    """The moves a -> b as `W x` / `D x` / `U x` (3 decimals)."""
+    route = _route(m, a, b)
+    # a spot at a street's end sits a little beyond the street as the area map reads it: the last walk goes to the spot itself
+    if route and route[-1][0] == "walk" and abs(route[-1][1] - b[0]) <= 0.015:
+        route[-1] = ("walk", b[0])
+    return [f"W {v:.3f}" if k == "walk" else f"{'U' if k == 'up' else 'D'} {v:.3f}" for k, v in route]
+
+
+def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
+    """Map widths a leg walks (a climb counts 0.06): the same measure the app uses to pick the nearest statue."""
+    x, c = a[0], 0.0
+    for mv in moves:
+        k, _, v = mv.partition(" ")
+        if k == "W":
+            c += abs(float(v) - x)
+            x = float(v)
+        else:
+            c += 0.06
+    return c
+
+
+def proven(raw: dict) -> dict[tuple[tuple[float, float], tuple[float, float]], str]:
+    """The map's `known_legs:` (walked or planned the same in several runs): they win over the computed leg between the same two points."""
+    return {(tuple(k["from"]), tuple(k["to"])): " ".join(k["moves"]) for k in raw.get("known_legs", [])}
+
+
+def near(p: tuple[float, float], q: tuple[float, float]) -> bool:
+    return abs(p[0] - q[0]) < 0.015 and abs(p[1] - q[1]) < 0.03
+
+
+def leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float]) -> list[str]:
+    for (ka, kb), moves in known.items():
+        if near(ka, a) and near(kb, b):
+            return pairs(moves.split())
+    return to_moves(m, a, b)
+
+
+def pairs(a: list[str]) -> list[str]:
+    return [f"{a[i]} {a[i + 1]}" for i in range(0, len(a), 2)]
+
+
+def order(m: MapData, known: dict, spots: dict, start: tuple[float, float]) -> list[str]:
+    """The names of [spots] in the order that walks every one of them the shortest from [start] (every order tried)."""
+    names = list(spots)
+    cost = {(i, j): leg_cost(spots[i][0], leg(m, known, spots[i][0], spots[j][0])) for i in names for j in names if i != j}
+    first = {i: leg_cost(start, leg(m, known, start, spots[i][0])) for i in names}
+    best = min(itertools.permutations(names), key=lambda o: first[o[0]] + sum(cost[a, b] for a, b in zip(o, o[1:])))
+    return list(best)
+
+
+def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict) -> tuple[list[tuple[str, tuple, int]], dict]:
+    """(the spots as (id, at, end) in walking order, every stored leg): from each statue to each spot, spot to every later spot, spot to each statue."""
+    names = order(m, known, spots, STARTS[entry])
+    ids = {n: f"{prefix}{k + 1}" for k, n in enumerate(names)}
+    listed = [(ids[n], spots[n][0], spots[n][1]) for n in names]
+    legs: dict[str, str] = {}
+    for sname, at in statues.items():
+        for i, p, _ in listed:
+            legs[f"@{sname}>{i}"] = " ".join(leg(m, known, STARTS[sname] if sname == entry else at, p))
+    for k, (i, p, _) in enumerate(listed):
+        for j, q, _ in listed[k + 1:]:
+            legs[f"{i}>{j}"] = " ".join(leg(m, known, p, q))
+        for sname, at in statues.items():
+            legs[f"{i}>@{sname}"] = " ".join(leg(m, known, p, at))
+    return listed, legs
+
+
+def build() -> dict:
+    m, raw, _ = factory()
+    known = proven(raw)
+    statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
+    return {"medal_tour": (("Northeast",) + tour(m, known, MEDAL_SPOTS, "m", "Northeast", statues)),
+            "chest_tour": (("Northwest",) + tour(m, known, CHEST_SPOTS, "c", "Northwest", statues))}
+
+
+def render() -> str:
+    """The generated YAML block (6 spaces of indent: it sits in the Secret Factory map)."""
+    pad = "      "
+    out = [pad + BEGIN]
+    for key, (entry, spots, legs) in build().items():
+        sx, sy = STARTS[entry]
+        out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]", f"{pad}  spots:"]
+        for i, p, e in spots:
+            out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
+        out.append(f"{pad}  legs:")
+        out += [f'{pad}    "{k}": "{v}"' for k, v in legs.items()]
+    out.append(pad + END)
+    return "\n".join(out) + "\n"
+
+
+def write() -> None:
+    text = FILE.read_text(encoding="utf-8")
+    a, b = text.index(BEGIN), text.index(END) + len(END) + 1
+    text = text[:a].rsplit("\n", 1)[0] + "\n" + render() + text[b:]
+    FILE.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    if "--write" in sys.argv:
+        write()
+    else:
+        sys.stdout.write(render())
