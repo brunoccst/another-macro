@@ -168,6 +168,13 @@ These hold for macros you write and for any phone work you do.
 9. **New dungeon** → use the `map-dungeon` procedure (section 8). Maps and routes go in the
    macro's `dungeon:` block (`docs/dungeon-data.md`).
 
+9a. **A map the user shares is read in full (user, 2026-12-14).** When the user shares a map of a dungeon
+    (a wiki page or a screenshot of the game's area map), read the whole map, note every icon and
+    feature on it (chests, medal or sparkle spots, enemies, statues, stairs, doors, blockages) in a
+    knowledge base page with its phone coordinates (check the conversion on icons the project already
+    stores), and build the plan and the stored paths from it before any phone discovery. Say what the
+    map leaves open and ask the user about it.
+
 10. **The login ad is always watched.** `start-game` takes the daily login-bonus ad (Watch
     Video) unless its option `watch_ad` is off, and never taps Don't Watch otherwise: skipping
     loses the day's ad. A commercial that won't close is retried (up to 3 tries), then the run
