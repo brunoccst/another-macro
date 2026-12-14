@@ -180,7 +180,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "WEST" -> "Walk west along the Lab's street in short hops and press each \"!\" (the Souvenir Sams, then the exit door: Yes)"
+            "WEST" -> "Walk west along the Lab's street in short hops and press each \"!\" (the Souvenir Sams, then the exit door: Yes; a door met before all 4 Sams were pressed gets No and the walk goes back east for the rest)"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"

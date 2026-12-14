@@ -2859,6 +2859,9 @@ object AnotherDungeon {
         var idle = 0
         var locked = 0
         var pedestal = 0
+        // -1 west, +1 east: the walk turns east when the exit door comes before all 4 Sams were pressed (the door then waits)
+        var dir = -1.0
+        var doorBacks = 0
         // short hops while Sams are left: a Sam's "!" shows only when the party is near, and the 12-07 run walked past two of them
         var hopMs = 400L
         walk@ for (i in 0 until 90) {
@@ -2872,8 +2875,10 @@ object AnotherDungeon {
             // each hop without a "!" is logged with the template's best score, to find where the fourth Sam's "!" shows
             if (b == null) MacroLog.i("lab: hop $i, $sams Sam(s) so far, no \"!\" seen (best bubble score ${"%.2f".format(ctx.vision.library.templates[BUBBLE]?.lastScore ?: 0.0)})")
             if (b == null && !blind) {
+                // east of the door with Sams left: after 14 hops without a "!" the walk gives up and returns to the door
+                if (dir > 0 && idle >= 14) { dir = -1.0; idle = 0; doorBacks = 3; MacroLog.i("lab: no more \"!\" east of the door: back to the door with $sams of 4 Sams"); continue@walk }
                 if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk west is over"); break@walk }
-                hop(r, -1.0, hopMs)
+                hop(r, dir, hopMs)
                 continue@walk
             }
             if (b != null) ctx.tap(b) else ctx.tap(BLIND_SAM)
@@ -2881,7 +2886,7 @@ object AnotherDungeon {
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
             val norm = Ocr.norm(text)
             if (b == null) {
-                if ("obtained" !in norm && "pass" !in norm && "souvenir" !in norm) { idle++; hop(r, -1.0, hopMs); continue@walk }
+                if ("obtained" !in norm && "pass" !in norm && "souvenir" !in norm) { idle++; hop(r, dir, hopMs); continue@walk }
                 MacroLog.i("lab: a press at the top of the screen found a Sam the template did not see")
                 r.discovered += "map ${r.map + 1}: a Sam was pressed blind at the top of the screen (the \"!\" was not seen)"
             }
@@ -2890,6 +2895,16 @@ object AnotherDungeon {
             when {
                 "return to the spacetime rift" in norm || "leave the dungeon" in norm -> {
                     if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                    // the door came before the 4th Sam (one Sam is free, the other 3 need the Pass): No, then back east to the missing Sams
+                    if (sams < 4 && (dir > 0 || doorBacks < 3) && tapText(r, "No", exact = true, tries = 3) != null) {
+                        if (dir < 0) {
+                            doorBacks++; dir = 1.0; idle = 0
+                            MacroLog.i("lab: the exit door came after only $sams of 4 Souvenir Sams: said No, walking back east to the missing ones")
+                            r.discovered += "map ${r.map + 1}: the exit door was reached after $sams of 4 Souvenir Sams: went back east for the rest"
+                        }
+                        hop(r, dir, hopMs)
+                        continue@walk
+                    }
                     if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $sams Sam(s)"); break@walk }
                 }
                 // the locked door's own words: the mission is not done
@@ -2906,17 +2921,18 @@ object AnotherDungeon {
                     talkThrough(r, 8)
                     for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
                     if (++pedestal == 1) r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
-                    hop(r, -1.0, 900)
+                    hop(r, dir, 900)
                     continue@walk
                 }
                 else -> {
-                    if (sams >= 4) { hop(r, -1.0, 600); continue@walk }
-                    if (takeSam(r, text)) { r.discovered += "map ${r.map + 1}: the Sams gave nothing (no Souvenir Pass)"; sams = 4 } else sams++
+                    if (sams >= 4) { hop(r, dir, 600); continue@walk }
+                    if (takeSam(r, text)) { r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)" }; sams++
+                    if (sams >= 4) dir = -1.0
                     hopMs = 350
                 }
             }
             if (r.leftDungeon) return
-            hop(r, -1.0, hopMs)
+            hop(r, dir, hopMs)
         }
         if (sams < 4 && !r.leftDungeon) r.searched += "map ${r.map + 1}: $sams of the 4 Souvenir Sams were pressed on the walk west"
         else if (sams < 4) r.searched += "map ${r.map + 1}: only $sams of the 4 Souvenir Sams were pressed before the door"

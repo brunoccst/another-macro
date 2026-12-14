@@ -357,3 +357,9 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 - 2026-12-14 (runs of 13:12 and 13:21): more Secret Factory medal legs came back the same in 3 to 6 runs and are now in `known_legs`: (0.418, 0.532), (0.355, 0.532) and (0.463, 0.467) to the spot (0.520, 0.790). A lone "!" at (0.463, 0.467) was a blockage (weeds), now in `lone_icons`. Known legs ended off target because a blind walk stopped in front of a "!" (weeds at about (0.423, 0.273) on the north-west street; the climb at x 0.520 then stayed on the row): the walk now presses a "!" in front of a failed climb and tries the climb again. The map title after the Central Theater exit "Yes" was read empty four times and the run ended "done" with the party in the Lab: a run still inside the dungeon with no title read now waits and looks about 20 times, then stops with "map title not read".
 - 2026-12-14 (run of 16:14): three known legs ended "the climb at x ... did not change the row" with the party 0.005 off the stair x (0.615 vs 0.610, 0.564 vs 0.569) or far short (0.386 vs 0.520). The stairs take the party only within about 0.005. The known-leg walk now corrects x with looks up to 4 times (halved steps after an overshoot, a "!" in the way is pressed when a step does not move the party) and retries a missed climb up to 3 times with a small shuffle either side, as the live walk does. Phone-untested.
+
+## Four Souvenir Sams: one free, three with the Pass (user, 2026-12-14)
+
+- After the mission is finished there are 4 Sam rewards: one is always given, the other 3 only with the Souvenir Pass. The macro must press all 4 machines; a run that logs 3 (or 2) missed one.
+- Which of the four machines gives the free one is not known (the 2026-12-02 no-Pass run gave items from 2 machines before the mission was done).
+- The exit door's "!" can show before the last Sam was pressed; the macro then answers No and walks back east for the missing Sams.
