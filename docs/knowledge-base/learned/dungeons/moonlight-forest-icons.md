@@ -44,3 +44,6 @@ background, not an icon. No sparkles, fish, jars or doors are drawn.
   0.373, icon at 0.381). Not confirmed what it marks (Magical Forest's double arrows were
   entrances to other areas, ignored).
 - Whether the macro should hunt the two Horrors for their drops.
+
+## Horror spots stored (2026-12-14)
+The data's `horrors:` holds map 1 (0.515, 0.391) and map 2 (0.379, 0.499), both on stored streets, walked only with the macro option `hunt_horrors`. Not checked on the phone; a Horror that does not come is reported in the run outcome and skipped.
