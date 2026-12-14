@@ -29,6 +29,7 @@ and what the user told it. Facts taken from outside sources (the wiki, Altema) a
 | [dungeons/sea-of-ice.md](dungeons/sea-of-ice.md) | Sea of Ice |
 | [dungeons/toto-theater-world.md](dungeons/toto-theater-world.md) | Toto Theater World (Secret Factory run, the Lab, Souvenir Sams, the exit) |
 | [dungeons/underworld.md](dungeons/underworld.md) | Underworld (Demon's Den, Dimensional Cathedral, Mark of God's Tomb, Ark of the Underworld) |
+| [dungeons/underworld-icons.md](dungeons/underworld-icons.md) | Underworld: every icon on nine area maps as phone coordinates |
 | [world-map.md](world-map.md) | The World Map: era tabs (greyed out by continent), Expand, panning, islands; behind the basic macro teleport |
 | [phantom-crystal.md](phantom-crystal.md) | The Phantom Crystal Dimension (White Key) |
 | [cat-scratchbook.md](cat-scratchbook.md) | The daily cats: reaching places, the world map, the feather bubble, measurements per spot |

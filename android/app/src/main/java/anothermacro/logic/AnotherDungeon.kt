@@ -86,6 +86,10 @@ object AnotherDungeon {
                        val mimicTour: FixedTour? = null,
                        /** The Horror hunt (`horror_tour:`): the same over every star spot. */
                        val horrorTour: FixedTour? = null,
+                       /** Horrors to fight (the dungeon data's `horrors:`, a map can have several): stops of [horrorPath], used only with the option `hunt_horrors`. */
+                       val horrors: List<Point> = emptyList(),
+                       /** The path planned with the Horrors as stops (`horror_path:`); [path] stays the route without them. */
+                       val horrorPath: List<Route.Leg>? = null,
                        /** The Lab's Souvenir Sams as fixed stops east of the exit door (the dungeon data's `sam_tour:`). */
                        val samTour: SamTour? = null) {
         /** The same map drawn [dx] further right. */
@@ -96,6 +100,7 @@ object AnotherDungeon {
             sparkles = sparkles.map { Point(it.x + dx, it.y) },
             portal = portal?.let { it.copy(sign = Point(it.sign.x + dx, it.sign.y), at = Point(it.at.x + dx, it.at.y)) },
             fish = fish.map { Point(it.x + dx, it.y) }, jars = jars.map { Point(it.x + dx, it.y) },
+            horrors = horrors.map { Point(it.x + dx, it.y) },
         )
     }
     data class Spec(
@@ -151,8 +156,15 @@ object AnotherDungeon {
         val data = dungeonOf(file.spec, macro)
         val area = area(ctx.params)
         if (area != null && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
-        return spec(data, macro, area)
+        val dungeon = spec(data, macro, area)
+        // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
+        if (!huntsHorrors(ctx)) return dungeon
+        return dungeon.copy(maps = dungeon.maps.map { m -> if (m.horrorPath != null) m.copy(path = m.horrorPath) else m })
     }
+
+    /** The macro option `hunt_horrors` (off unless switched on): fight the Horrors a map's data lists. */
+    internal fun huntsHorrors(ctx: Context): Boolean =
+        ctx.params["hunt_horrors"]?.trim()?.lowercase()?.let { it in setOf("1", "true", "yes", "on", "y") } ?: false
 
     /** The `area` option as an `areas:` key ("Demon's Den" -> "demon_s_den"), or null. */
     internal fun area(params: Map<String, String>): String? =
@@ -246,6 +258,8 @@ object AnotherDungeon {
                 chestTour = parseTour(m["chest_tour"], ::nums, ::parseMoves),
                 mimicTour = parseTour(m["mimic_tour"], ::nums, ::parseMoves),
                 horrorTour = parseTour(m["horror_tour"], ::nums, ::parseMoves),
+                horrors = lists(m["horrors"]).map { Point(it[0], it[1]) },
+                horrorPath = (m["horror_path"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
                 samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
                     val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
                         val st = e as? Map<*, *> ?: return@mapNotNull null
@@ -363,6 +377,10 @@ object AnotherDungeon {
         val missed = Trail.FallbackList(ctx, "missed", { trailFields() })
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
         val searched = Trail.FallbackList(ctx, "searched", { trailFields() }, NOTES)
+        /** Horror spots (the `hunt_horrors` option) where nothing came: "map n (x, y)" (told in the run outcome). */
+        val horrorsMissing = Trail.FallbackList(ctx, "horror_missing", { trailFields() })
+        /** Horrors fought this run. */
+        var horrorsFought = 0
         /** Where discovery ([discoverSparkles]) walked instead of a fixed path: positions and stairs (told to the user). */
         val discovered = Trail.FallbackList(ctx, "discovered", { trailFields() })
         /** Where the trail says the run is: the dungeon, the map (1-based) and the followed position. */
@@ -768,6 +786,7 @@ object AnotherDungeon {
                         leg.sparkle != null && leg.sparkle < ms.sparkles.size -> takeSparkle(r, ms, leg, ms.sparkles[leg.sparkle])
                         leg.fish != null && leg.fish < ms.fish.size -> takeFish(r, ms, leg, ms.fish[leg.fish])
                         leg.jar != null && leg.jar < ms.jars.size -> takeJar(r, ms, leg, ms.jars[leg.jar])
+                        leg.horror != null && leg.horror < ms.horrors.size -> takeHorror(r, ms, leg, ms.horrors[leg.horror])
                         else -> MacroLog.i("path leg ${leg.target}: nothing to do")
                     } }
                     r.legsDone++
@@ -995,6 +1014,7 @@ object AnotherDungeon {
             (if (r.skipped) "skipped with a Cat Express Ticket; " else "chests ${st["chests"] ?: 0}/${r.chestsTotal}" +
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
+            (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
             DungeonDoor.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the door map (no stored pan yet): ${it.joinToString("; ")}; " }.orEmpty() +
@@ -2229,6 +2249,36 @@ object AnotherDungeon {
     }
 
     /**
+     * The shared Horror step: [walk] to the spot, fight what comes (a Horror starts its battle when the party reaches it, or shows a "!" to press),
+     * and say whether there was one. True when a battle was fought. Used by the path's Horror stops ([takeHorror]) and the Toto Horror hunt
+     * ([huntTour]); only the decision which spot to visit differs.
+     */
+    private fun horrorStop(r: Run, walk: () -> Unit): Boolean {
+        walk()
+        var hit = fight(r)
+        if (waitBubble(r, 1.5)) { hit = true; if (!fight(r)) openBubble(r, small = true) }
+        return fight(r) || hit
+    }
+
+    /** A Horror stop on the path (option `hunt_horrors`): walk there and fight it; one that is not there is reported and skipped, no search. */
+    private fun takeHorror(r: Run, ms: MapSpec, leg: Route.Leg, at: Point) {
+        task(r, "Map ${r.map + 1}: ${leg.target}")
+        if (r.dry) {
+            walkLeg(r, ms, leg, at); fight(r)
+            MacroLog.i(Parts.dryStop("Horror", r.legsDone + 1, ms.path?.size ?: 0, at.x, at.y, null)); return
+        }
+        if (horrorStop(r) { walkLeg(r, ms, leg, at) }) {
+            r.horrorsFought++
+            r.ctx.count("horrors")
+            MacroLog.i("Horror at ${fmt(at)} fought")
+        } else {
+            val line = "map ${r.map + 1} ${fmt(at)}"
+            MacroLog.i("Horror at ${fmt(at)} is not there: skipped")
+            r.horrorsMissing += line
+        }
+    }
+
+    /**
      * A fish stop: walk the path's leg there, find the fish and tap it once (one harpoon throw;
      * hit or miss, the fish is gone for the run, so a stop without one is fine). A fish more than
      * [FISH_REACH] from the party is walked toward first.
@@ -3231,10 +3281,7 @@ object AnotherDungeon {
                 }
                 at = sp.at
                 from = sp.id
-                var hit = fight(r)
-                if (waitBubble(r, 1.5)) { hit = true; if (!fight(r)) openBubble(r, small = true) }
-                hit = fight(r) || hit
-                if (!hit) continue
+                if (!horrorStop(r) {}) continue
                 met++
                 MacroLog.i("$kind tour: something at spot ${sp.id} (${fmt(sp.at)}), fought; reading the book")
                 missionCheck(r)
