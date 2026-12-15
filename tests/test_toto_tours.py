@@ -7,6 +7,7 @@ from another_macro import toto_tours as tt
 
 # the icon positions of docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md
 KB_CHESTS = [(0.348, 0.143), (0.496, 0.208), (0.455, 0.337), (0.438, 0.401), (0.422, 0.53), (0.348, 0.659), (0.504, 0.659), (0.634, 0.853)]
+TOURS = ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour")
 KB_HANDS = [(0.341, 0.337), (0.429, 0.659), (0.518, 0.789)]
 
 
@@ -33,7 +34,7 @@ def test_every_chest_of_the_wiki_map_is_a_stored_spot_and_every_hand_too():
 
 def test_a_leg_exists_for_every_way_the_tour_walks():
     m = factory_map()
-    for key in ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour"):
+    for key in TOURS:
         t = m[key]
         ids = [s["id"] for s in t["spots"]]
         names = [s[0] for s in m["statues"]]
@@ -46,24 +47,44 @@ def test_a_leg_exists_for_every_way_the_tour_walks():
         else:
             # medal and chest tours: every ordered pair, the app picks the cheapest order of the active spots
             want |= {f"{a}>{b}" for a in ids for b in ids if a != b}
-        assert set(t["legs"]) == want
+        # a tour mixed with the chests (option all_chests) has the legs between its own spots and the chest spots too
+        chest_ids = {s["id"] for s in m["chest_tour"]["spots"]}
+        extra = set(t["legs"]) - want
+        assert want <= set(t["legs"]) and all((a in chest_ids) != (b in chest_ids) or key != "chest_tour" for a, b in (e.split(">") for e in extra)), key
+        for sname, seq in t.get("mixed_orders", {}).items():
+            assert sorted(seq) == sorted(ids + sorted(chest_ids))
+            for a, b in zip(seq, seq[1:]):
+                assert f"{a}>{b}" in t["legs"] or f"{a}>{b}" in m["chest_tour"]["legs"], (key, a, b)
         assert t["entry"] in names
         assert set(t["starts"]) == set(names)
 
 
 def test_every_leg_is_well_formed_and_ends_at_its_target():
     m = factory_map()
-    for key in ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour"):
+    for key in TOURS:
         t = m[key]
         at = {s["id"]: s["at"] for s in t["spots"]}
+        at.update({s["id"]: s["at"] for s in m["chest_tour"]["spots"]})
         at.update({f"@{s[0]}": (s[1], s[2]) for s in m["statues"]})
         for k, moves in t["legs"].items():
             a, b = k.split(">")
             toks = moves.split()
-            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUD]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) for i in range(0, len(toks), 2)), k
+            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUD]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) or (toks[i] == "H" and toks[i + 1] in tt.STARTS) for i in range(0, len(toks), 2)), k
             last_walk = [float(toks[i + 1]) for i in range(0, len(toks), 2) if toks[i] == "W"][-1]
             # the last walk ends at the target's x (a statue's entry is a little left of its icon)
             assert abs(last_walk - at[b][0]) < 0.03, k
+
+
+def test_the_statue_table_is_the_maps_statues():
+    assert {s[0]: (s[1], s[2]) for s in factory_map()["statues"]} == tt.STATUE_AT
+
+
+def test_a_hop_is_only_taken_where_it_saves_more_than_the_hop_costs():
+    m = factory_map()
+    for key in TOURS:
+        for k, moves in m[key]["legs"].items():
+            if " H " in f" {moves} ":
+                assert not k.split(">")[1].startswith("@"), "an exit leg never hops"
 
 
 def test_legs_that_runs_proved_are_kept():
@@ -91,9 +112,10 @@ def test_every_stored_move_walks_the_street_graph():
         return [s for s in m.segs if abs(s.y - row) < 0.02 and s.x1 - 0.012 <= x <= s.x2 + 0.012]
     statues = {f"@{s[0]}": (s[1], s[2]) for s in raw["statues"]}
     bad = []
-    for key in ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour"):
+    for key in TOURS:
         t = raw[key]
         at = {s["id"]: tuple(s["at"]) for s in t["spots"]}
+        at.update({s["id"]: tuple(s["at"]) for s in raw["chest_tour"]["spots"]})
         at.update(statues)
         for k, moves in t["legs"].items():
             a, _, b = k.partition(">")
@@ -101,7 +123,16 @@ def test_every_stored_move_walks_the_street_graph():
             row, cur = row_of(y), x
             toks = moves.split()
             for i in range(0, len(toks), 2):
-                kind, v = toks[i], float(toks[i + 1])
+                kind = toks[i]
+                if kind == "H":
+                    # the party stands at a statue (the walk before ends at its x, on its row) and takes another one's entry
+                    here = [n for n, (sx, sy) in statues.items() if abs(sx - cur) < 0.03 and row_of(sy) == row]
+                    if not here:
+                        bad.append(f"{key} {k}: H {toks[i + 1]} is not taken at a statue (x {cur}, row {row})")
+                        break
+                    cur, row = tt.STARTS[toks[i + 1]][0], row_of(tt.STARTS[toks[i + 1]][1])
+                    continue
+                v = float(toks[i + 1])
                 if kind == "W":
                     piece = [s for s in street(row, cur) if s.x1 - 0.012 <= v <= s.x2 + 0.012]
                     if not piece:

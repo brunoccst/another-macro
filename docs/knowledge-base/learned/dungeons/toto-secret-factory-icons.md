@@ -34,3 +34,11 @@ The medal and chest spots are stored with their walking moves (`medal_tour` and 
 - Horrors are the blue-cyan or red star icons (a spiky star with a small triangle inside; the triangle points the way the Horror faces). No Horror spot of the Secret Factory is stored: the 9 field-enemy spots above are not Horrors.
 - The white star with a "!" in the middle is a field enemy of the Toto Theater World: it can be fought, and a player with the tool that defeats them at once (the user believes a bomb) defeats it without a fight. This is the enemy the "defeat the enemies that block the path" mission counts.
 - Still unanswered: the 6th Toto Medal spot of the Factory (5 stored).
+
+## Stored tours from every statue (2026-12-15)
+
+- Every tour (medal, chest, Mimic, enemy, hologram) has stored legs from all 4 statue entries (`starts:` per entry; the south entries' start spots are not yet measured on the phone, the statue's own spot is used) and from every spot to every statue.
+- Hologram candidates (the lone "!" that are not stored blockages), generated as `holo_tour`: (0.561, 0.855), (0.439, 0.144), (0.659, 0.456), (0.364, 0.466), (0.341, 0.530), (0.504, 0.401). One works per run; the log names each answer. The first one is the machine that worked on 12-06 and 12-07.
+- A leg may take a statue hop (`H <statue>`): walk to a warp statue, press its "!", pick another entry, walk on. The generator stores one only where the walks plus 0.3 map widths (the live hop's threshold) are shorter than the direct walk; exit legs never hop.
+- With the option all chests, the chest sacks are stops of the mission's one route (medal: cheapest order over the needed medals and every shown sack; hunts and hologram: the stored order with each chest spot inserted where it adds the least walking).
+- Why the leg from the north-east entry to the first medal stopped at (0.610, 0.339) on the 12-15 08:33 run: the street data has a gap on row 0.337 from x 0.597 to 0.619 and the stair at x 0.610 lands inside it (the generator joins the stair to the street east of it with a stub). A walk east from the landing may therefore be blocked in the game, or a battle interrupted it; the stored data cannot tell which. Open: check the party's row and what stands there on the next phone run.
