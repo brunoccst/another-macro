@@ -34,6 +34,17 @@ templates:
     scales: [0.9, 1.0, 1.1, 1.2]
     bright: [[0.432, 0.048, 0.159, 0.548], [0.432, 0.905, 0.159, 0.071]]   # x, y, w, h in the template
     dim: [[0.273, 0.048, 0.091, 0.548], [0.659, 0.048, 0.091, 0.548], [0.432, 0.69, 0.159, 0.143]]
+  field_interact_bubble_core_lab:
+    notes: >-
+      The same "!" inside as field_interact_bubble_core, looked for only in the Research Lab's Sam band (y 0.17-0.35) and checked by its bright
+      "!" bar and dot only, with no dim check: a pink machine behind the bubble made the dim check reject a real "!" (raw score 0.87, 2026-12-15;
+      why: docs/knowledge-base/learned/dungeons/toto-lab-icons.md).
+    file: field_interact_bubble_core.png
+    ref: [2400, 1080]
+    region: [0.05, 0.17, 0.9, 0.18]
+    threshold: 0.85
+    scales: [0.9, 1.0, 1.1, 1.2]
+    bright: [[0.432, 0.048, 0.159, 0.548], [0.432, 0.905, 0.159, 0.071]]
   field_interact_bubble_small:
     notes: >-
       The same "!" bubble drawn at about 0.6 of its size, on a map the camera shows zoomed out (Sea of
