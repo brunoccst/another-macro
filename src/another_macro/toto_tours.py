@@ -27,8 +27,8 @@ CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455,
 # the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the enemy mission: every field-enemy spot (white star with "!")
 MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
 ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
-# the hologram mission: every lone "!" that is not a stored blockage, one of them works per run (the log names each answer); walked like a hunt
-HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.456), (0.364, 0.466), (0.341, 0.530), (0.504, 0.401)])}
+# the hologram mission: the 4 hologram spots (the user, 2026-12-15; every other lone "!" is a blockage opened by a tool); one works per run (the log names each answer); walked like a hunt
+HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.466), (0.341, 0.530)])}
 # where the party stands after a statue's entry (measured on the phone for the north ones; the south ones: the statue's own spot until measured)
 STATUE_AT = {"Northwest": (0.341, 0.272), "Northeast": (0.569, 0.272), "Southwest": (0.415, 0.724), "Southeast": (0.659, 0.724)}
 STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast": (0.659, 0.724), "Southwest": (0.415, 0.724)}
