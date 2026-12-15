@@ -1831,9 +1831,6 @@ object AnotherDungeon {
     /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
     private const val HOP_SAVES = 0.3
 
-    /** Where a Sam's "!" sits over its machine (recorded by hand) for the blind press. */
-    private val BLIND_SAM = Point(0.50, 0.27)
-
     /** "!" presses (blockages, chests) per map before a stalled walk stops pressing; walks that fail this often give the spot up. */
     private const val BLOCKER_TAPS = 12
     private const val GIVE_UP_FAILS = 3
@@ -2980,6 +2977,21 @@ object AnotherDungeon {
         return false
     }
 
+    /** Both bubble templates' best scores of the last look, for the log. */
+    private fun bubbleScores(ctx: Context): String =
+        "%.2f/%.2f".format(ctx.vision.library.templates[BUBBLE]?.lastScore ?: 0.0, ctx.vision.library.templates[BUBBLE_CORE]?.lastScore ?: 0.0)
+
+    /** Looks for a "!" for up to [ms], a fresh frame every 0.2 s. */
+    private fun lookBubble(r: Run, ms: Long): Match? {
+        val until = System.currentTimeMillis() + ms
+        while (true) {
+            r.ctx.refresh()
+            val b = r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE)
+            if (b != null || System.currentTimeMillis() >= until) return b
+            r.ctx.wait(0.2)
+        }
+    }
+
     /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
     private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
 
@@ -3005,27 +3017,19 @@ object AnotherDungeon {
             if (r.leftDungeon) return
             ctx.refresh()
             val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-            // the first hops: the template did not see the first two Sams' "!" in the 12-07 runs (the user's recording pressed it over
-            // the machine at the top of the screen), so a press there is tried when no "!" is seen (it does nothing without one)
-            val blind = b == null && sams < 4 && idle < 14
             // each hop without a "!" is logged with the template's best score, to find where the fourth Sam's "!" shows
-            if (b == null) MacroLog.i("lab: hop $i, $sams Sam(s) so far, no \"!\" seen (best bubble score ${"%.2f".format(ctx.vision.library.templates[BUBBLE]?.lastScore ?: 0.0)})")
-            if (b == null && !blind) {
+            if (b == null) MacroLog.i("lab: hop $i, $sams Sam(s) so far, no \"!\" seen (best bubble scores ${bubbleScores(ctx)})")
+            if (b == null) {
                 // east of the door with Sams left: after 14 hops without a "!" the walk gives up and returns to the door
                 if (dir > 0 && idle >= 14) { dir = -1.0; idle = 0; doorBacks = 3; MacroLog.i("lab: no more \"!\" east of the door: back to the door with $sams of 4 Sams"); continue@walk }
                 if (++idle > 36) { MacroLog.i("lab: no \"!\" for 36 hops: the walk is over"); break@walk }
                 hop(r, dir, hopMs)
                 continue@walk
             }
-            if (b != null) ctx.tap(b) else ctx.tap(BLIND_SAM)
+            ctx.tap(b)
             ctx.wait(0.8)
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
             val norm = Ocr.norm(text)
-            if (b == null) {
-                if ("obtained" !in norm && "pass" !in norm && "souvenir" !in norm) { idle++; hop(r, dir, hopMs); continue@walk }
-                MacroLog.i("lab: a press at the top of the screen found a Sam the template did not see")
-                r.discovered += "map ${r.map + 1}: a Sam was pressed blind at the top of the screen (the \"!\" was not seen)"
-            }
             idle = 0
             MacroLog.i("lab: \"!\" says: ${text.take(140)}")
             when {
@@ -3076,55 +3080,57 @@ object AnotherDungeon {
 
     /**
      * The Lab's Sams by their stored stops (the dungeon data's `sam_tour:`): from where the party stands after the stair the Sams are in a
-     * row to the west, then the exit door. Each stop is a fixed west hold to one Sam, pressed by its "!" (or at the stored spot when the
-     * template misses it); then a fixed hold west to the exit door: Yes. A Sam not found at its stop is reported and the walk goes on; no Sam
+     * row to the west, then the exit door. Each stop is a fixed west hold to one Sam, pressed by its "!" (looked for up to 1.2 s, then short steps west and east; never a blind tap); then a fixed hold west to the exit door: Yes. A Sam not found at its stop is reported and the walk goes on; no Sam
      * at all found = the search walk [labSams] runs, told in the run outcome.
      */
     private fun labSamTour(r: Run, t: SamTour) {
         val ctx = r.ctx
         MacroLog.i("lab: ${t.stops.size} Souvenir Sams at fixed stops west of the stair, then the exit door")
         var got = 0
-        var walked = 0L
+        // ms the party stands west of where the stored hold put it (negative = east)
+        var drift = 0L
         for ((i, st) in t.stops.withIndex()) {
-            hop(r, -1.0, st.hold); walked += st.hold
+            hop(r, -1.0, maxOf(0L, st.hold - drift)); drift = 0
+            // the first look waits for the camera to settle and the "!" to pop in; then short steps west, then east past the stop, a look after each
+            val steps = listOf(0L, 150L, 150L, -150L, -150L, -150L, -150L)
             var done = false
-            for (attempt in 0 until 3) {
-                fight(r)
-                if (r.leftDungeon) return
-                ctx.refresh()
-                val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                // no "!" found: blind taps in a row around the stored spot, shifted by the nudges made so far
-                val spots = if (b != null) listOf(b.center) else BlindTap.row(st.at, attempt)
-                if (b == null) MacroLog.i("lab: Sam ${i + 1}: no \"!\" seen, blind taps at x ${spots.joinToString(" ") { "%.2f".format(it.x) }} (nudge $attempt)")
-                var handled = false
-                for (spot in spots) {
-                    ctx.tap(spot); ctx.wait(0.8)
+            for ((n, step) in steps.withIndex()) {
+                if (step != 0L) { hop(r, if (step > 0) -1.0 else 1.0, kotlin.math.abs(step)); drift += step }
+                var doorSeen = 0
+                while (!done && doorSeen < 3) {
+                    fight(r)
+                    if (r.leftDungeon) return
+                    val b = lookBubble(r, if (n == 0) 1200L else 450L)
+                    if (b == null) {
+                        MacroLog.i("lab: Sam ${i + 1}: no \"!\" at step $n (${drift} ms west of its stop): bubble scores ${bubbleScores(ctx)}")
+                        break
+                    }
+                    ctx.tap(b); ctx.wait(0.8)
                     val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
                     val norm = Ocr.norm(text)
                     if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
-                        // the door's own "!": not a Sam; No, and back to the stops
+                        // the door's own "!": not a Sam; No, then look again
                         if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                         tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
-                        handled = true
+                        doorSeen++
                     } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
                         talkThrough(r, 8)
                         for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
-                        handled = true
+                        doorSeen++
                     } else if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
-                        MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} (${walked} ms west of the stair): blind tap x ${"%.2f".format(spot.x)} (stored ${"%.2f".format(st.at.x)}, nudge $attempt): ${text.take(100)}")
+                        MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} found by its \"!\" at step $n (${drift} ms west of its stop): ${text.take(100)}")
                         if (takeSam(r, text)) r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)"
-                        got++; done = true; handled = true
-                    }
-                    if (handled) break
+                        got++; done = true
+                    } else break
                 }
                 if (done) break
-                // not there yet: a short step west, then the next try
-                if (attempt < 2) { hop(r, -1.0, 150); walked += 150 }
             }
-            if (!done) {
-                MacroLog.i("lab: Sam ${i + 1} not found at its stop (${walked} ms west of the stair)")
-                r.searched += "map ${r.map + 1}: Sam ${i + 1} of the Lab was not found at its stored stop"
-            }
+            if (done) { drift = 0; continue }
+            // not found: walk back to the stored stop so the next hold starts where it expects
+            if (drift != 0L) hop(r, if (drift > 0) 1.0 else -1.0, kotlin.math.abs(drift))
+            drift = 0
+            MacroLog.i("lab: Sam ${i + 1} not found by its \"!\" near its stop")
+            r.searched += "map ${r.map + 1}: Sam ${i + 1} of the Lab was not found (no \"!\" seen near its stored stop)"
         }
         r.sams += "Sams pressed by the stored stops: $got of ${t.stops.size}"
         if (got == 0) {
