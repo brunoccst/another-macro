@@ -27,8 +27,11 @@ CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455,
 # the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the Horror hunt: every star spot
 MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
 HORROR_SPOTS = {f"s{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
-# where the party stands after a statue's entry (measured on the phone for the first two; the others: the statue's own spot)
-STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272)}
+# where the party stands after a statue's entry (measured on the phone for the north ones; the south ones: the statue's own spot until measured)
+STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast": (0.659, 0.724), "Southwest": (0.415, 0.724)}
+# the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
+# stored order is the cheapest one per entry statue (`orders:`)
+PAIR_TOURS = ("medal_tour", "chest_tour")
 BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
 
 
@@ -202,40 +205,61 @@ def order_exact(m: MapData, known: dict, spots: dict, start: tuple[float, float]
     return seq[::-1]
 
 
-def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict) -> tuple[list[tuple[str, tuple, int]], dict]:
-    """(the spots as (id, at, end) in walking order, every stored leg): from each statue to each spot, spot to every later spot, spot to each statue."""
-    names = (order_exact if len(spots) > 7 else order)(m, known, spots, STARTS[entry])
+def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict, pairs_both: bool) -> tuple[list[tuple[str, tuple, int]], dict, dict]:
+    """(the spots as (id, at, end) in walking order from [entry], every stored leg, the walking order of each statue's entry as ids).
+
+    Legs: each statue to each spot, each spot to each statue, and either every ordered pair of spots ([pairs_both]: the app picks the
+    cheapest order of the active ones) or the consecutive pairs of every entry's own order (a hunt walks all spots, in that order).
+    """
+    orders_by_name = {sname: (order_exact if len(spots) > 7 else order)(m, known, spots, STARTS[sname]) for sname in statues}
+    names = orders_by_name[entry]
     ids = {n: f"{prefix}{k + 1}" for k, n in enumerate(names)}
     listed = [(ids[n], spots[n][0], spots[n][1]) for n in names]
+    at_of = {i: p for i, p, _ in listed}
     legs: dict[str, str] = {}
     for sname, at in statues.items():
         for i, p, _ in listed:
-            legs[f"@{sname}>{i}"] = " ".join(leg(m, known, STARTS[sname] if sname == entry else at, p))
-    for k, (i, p, _) in enumerate(listed):
-        for j, q, _ in listed[k + 1:]:
-            legs[f"{i}>{j}"] = " ".join(leg(m, known, p, q))
+            legs[f"@{sname}>{i}"] = " ".join(leg(m, known, STARTS[sname], p))
+    for i, p, _ in listed:
         for sname, at in statues.items():
             legs[f"{i}>@{sname}"] = " ".join(leg(m, known, p, at))
-    return listed, legs
+    if pairs_both:
+        for i, p, _ in listed:
+            for j, q, _ in listed:
+                if i != j:
+                    legs[f"{i}>{j}"] = " ".join(leg(m, known, p, q))
+    else:
+        for sname, nm in orders_by_name.items():
+            for a_, b_ in zip(nm, nm[1:]):
+                i, j = ids[a_], ids[b_]
+                legs.setdefault(f"{i}>{j}", " ".join(leg(m, known, at_of[i], at_of[j])))
+    orders = {sname: [ids[n] for n in nm] for sname, nm in orders_by_name.items()}
+    return listed, legs, orders
 
 
 def build() -> dict:
     m, raw, _ = factory()
     known = proven(raw)
     statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
-    return {"medal_tour": (("Northeast",) + tour(m, known, MEDAL_SPOTS, "m", "Northeast", statues)),
-            "chest_tour": (("Northwest",) + tour(m, known, CHEST_SPOTS, "c", "Northwest", statues)),
-            "mimic_tour": (("Northwest",) + tour(m, known, MIMIC_SPOTS, "t", "Northwest", statues)),
-            "horror_tour": (("Northwest",) + tour(m, known, HORROR_SPOTS, "s", "Northwest", statues))}
+    out = {}
+    for key, spots, prefix, entry in (("medal_tour", MEDAL_SPOTS, "m", "Northeast"), ("chest_tour", CHEST_SPOTS, "c", "Northwest"),
+                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("horror_tour", HORROR_SPOTS, "s", "Northwest")):
+        out[key] = (entry,) + tour(m, known, spots, prefix, entry, statues, key in PAIR_TOURS)
+    return out
 
 
 def render() -> str:
     """The generated YAML block (6 spaces of indent: it sits in the Secret Factory map)."""
     pad = "      "
     out = [pad + BEGIN]
-    for key, (entry, spots, legs) in build().items():
+    for key, (entry, spots, legs, orders) in build().items():
         sx, sy = STARTS[entry]
-        out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]", f"{pad}  spots:"]
+        out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]"]
+        out.append(f"{pad}  starts: {{" + ", ".join(f"{n}: [{x:.3f}, {y:.3f}]" for n, (x, y) in STARTS.items()) + "}")
+        if key not in PAIR_TOURS:
+            out.append(f"{pad}  orders:")
+            out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in orders.items()]
+        out.append(f"{pad}  spots:")
         for i, p, e in spots:
             out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
         out.append(f"{pad}  legs:")

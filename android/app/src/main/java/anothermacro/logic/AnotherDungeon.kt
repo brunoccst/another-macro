@@ -292,7 +292,24 @@ object AnotherDungeon {
      * are listed in the order they are walked; [legs] holds the stored moves, keyed "@<statue>>id" (statue to spot), "id>id" (to a later spot)
      * and "id>@<statue>" (spot to a statue: the way out).
      */
-    data class FixedTour(val entry: String, val start: Point, val spots: List<TourSpot>, val legs: Map<String, List<Pair<Boolean?, Double>>>)
+    data class FixedTour(val entry: String, val start: Point, val spots: List<TourSpot>, val legs: Map<String, List<Pair<Boolean?, Double>>>,
+                         /** Where the party stands after each statue's entry (by statue name); empty in old data: only [entry] is known. */
+                         val starts: Map<String, Point> = emptyMap(),
+                         /** The cheapest order of all spots per entry statue (hunts); empty = the [spots] order for every entry. */
+                         val orders: Map<String, List<String>> = emptyMap()) {
+        /** The statue name this tour has stored legs for that matches [corner] (any case); null when unknown. */
+        fun statue(corner: String?): String? {
+            if (corner == null) return null
+            if (starts.isEmpty()) return if (entry.equals(corner, ignoreCase = true)) entry else null
+            return starts.keys.firstOrNull { it.equals(corner, ignoreCase = true) }
+        }
+        fun startAt(statue: String): Point = starts[statue] ?: start
+        /** All [spots] in the stored order of the [statue] entry. */
+        fun orderedFor(statue: String): List<TourSpot> {
+            val ids = orders[statue] ?: return spots
+            return ids.mapNotNull { id -> spots.firstOrNull { it.id == id } }.takeIf { it.size == spots.size } ?: spots
+        }
+    }
 
     /** One spot [at] of a tour; [end] is the side of the street end where a medal's sparkle shows (1 right, -1 left, 0 none). */
     data class TourSpot(val id: String, val at: Point, val end: Double)
@@ -307,7 +324,9 @@ object AnotherDungeon {
             TourSpot(st["id"]?.toString() ?: return@mapNotNull null, Point(at[0], at[1]), (st["end"] as? Number)?.toDouble() ?: 0.0)
         } ?: emptyList()
         val legs = (t["legs"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to moves(w.toString().trim().split(Regex("\\s+")).chunked(2).map { it.joinToString(" ") }) } ?: emptyMap()
-        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs)
+        val starts = (t["starts"] as? Map<*, *>)?.entries?.mapNotNull { (k, w) -> nums(w)?.let { k.toString() to Point(it[0], it[1]) } }?.toMap() ?: emptyMap()
+        val orders = (t["orders"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to ((w as? List<*>)?.map { it.toString() } ?: emptyList()) } ?: emptyMap()
+        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs, starts, orders)
     }
 
     /**
@@ -3220,8 +3239,10 @@ object AnotherDungeon {
         r.allChestsTourTried = true
         val ctx = r.ctx
         fun hand(line: String) { MacroLog.i("all chests tour: $line"); r.discovered += line }
-        if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
-            MacroLog.i("all chests tour: the stored tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: the live icon search opens the chests")
+        val corner = tour.statue(r.corner)
+        if (corner == null) {
+            MacroLog.i("all chests tour: no stored chest legs for the ${r.corner ?: "unknown"} statue entry: the live icon search opens the chests")
+            r.discovered += "map ${r.map + 1}: the chest tour has no stored legs for the ${r.corner ?: "unknown"} statue entry: the live icon search opens the chests"
             r.allChestsTourDone = false
             return
         }
@@ -3235,11 +3256,13 @@ object AnotherDungeon {
         val unknown = seen.filter { i -> tour.spots.none { isSpot(it, i) } }
         MacroLog.i("all chests tour: the look shows ${seen.size} sack(s), ${active.size} at stored spots (${active.joinToString { it.id }}), ${tour.spots.size - active.size} spot(s) with no sack")
         if (unknown.isNotEmpty()) hand("map ${r.map + 1}: chest sack(s) at ${unknown.joinToString { fmt(it) }} are not in the stored chest tour (add them to this map's chest_tour)")
-        var from = "@${tour.entry}"
-        var at = tour.start
+        var from = "@$corner"
+        var at = tour.startAt(corner)
         var opened = 0
         val missed = mutableListOf<String>()
-        for ((n, sp) in active.withIndex()) {
+        val route = cheapestRoute(ms, tour, corner, active, active.size)
+        MacroLog.i("all chests tour from the $corner statue: stops ${route.joinToString { it.id }} (${route.size} of ${tour.spots.size})")
+        for ((n, sp) in route.withIndex()) {
             val moves = tour.legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: the live icon search takes over"); return }
             task(r, "Map ${r.map + 1}: opening all chests, chest ${n + 1} of ${active.size} at ${fmt(sp.at)}")
@@ -3257,11 +3280,11 @@ object AnotherDungeon {
             if (r.bossBeaten || r.leftDungeon) return
         }
         if (missed.isNotEmpty()) hand("map ${r.map + 1}: chest(s) not opened: ${missed.joinToString()}")
-        MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the ${tour.entry} statue follows")
-        val back = tour.legs["$from>@${tour.entry}"]
+        MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the $corner statue follows")
+        val back = tour.legs["$from>@$corner"]
         if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
             fight(r)
-            hand("map ${r.map + 1}: the walk back to the ${tour.entry} statue after the chests did not get there: the live area map search takes over")
+            hand("map ${r.map + 1}: the walk back to the $corner statue after the chests did not get there: the live area map search takes over")
             return
         }
         fight(r)
@@ -3280,11 +3303,12 @@ object AnotherDungeon {
         val ctx = r.ctx
         val medal = kind == "medal"
         fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
-        if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
-            hand("map ${r.map + 1}: the fixed $kind tour starts at the ${tour.entry} statue entry, the party came in at the ${r.corner ?: "unknown"} one: live area map search")
+        val corner = tour.statue(r.corner)
+        if (corner == null) {
+            hand("map ${r.map + 1}: the fixed $kind tour has no stored legs for the ${r.corner ?: "unknown"} statue entry: live area map search")
             return
         }
-        if (kind == "mimic" || kind == "horror") { huntTour(r, ms, tour, kind); return }
+        if (kind == "mimic" || kind == "horror") { huntTour(r, ms, tour, kind, corner); return }
         val need = ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
         // the one look: which of the stored spots show their icon now
         val above = if (medal) 0.0 else BAG_ABOVE
@@ -3301,9 +3325,10 @@ object AnotherDungeon {
         MacroLog.i("$kind tour: the look shows ${seen.size} icon(s), ${active.size} at stored spots (${active.joinToString { it.id }}), mission ${r.missionN ?: 0}/${r.missionNeeded ?: "?"}")
         if (unknown.isNotEmpty()) hand("map ${r.map + 1}: $kind icon(s) at ${unknown.joinToString { fmt(it) }} are not in the stored tour (add them to this map's ${kind}_tour)")
         if (active.isEmpty()) { hand("map ${r.map + 1}: no stored $kind spot shows its icon: live area map search"); return }
-        val picks = active.take(need)
-        var from = "@${tour.entry}"
-        var at = tour.start
+        val picks = cheapestRoute(ms, tour, corner, active, need)
+        MacroLog.i("$kind tour from the $corner statue: stops ${picks.joinToString { it.id }} ($need needed of ${active.size} active)")
+        var from = "@$corner"
+        var at = tour.startAt(corner)
         for ((n, sp) in picks.withIndex()) {
             val moves = tour.legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: live area map search"); return }
@@ -3341,17 +3366,19 @@ object AnotherDungeon {
      * "!" that shows (a Mimic's chest), fights its battle and reads the book; the walk stops when the count is reached and goes back to the
      * nearest statue by the stored leg. A second pass follows when the first one ended short; then the run stops, told in the outcome.
      */
-    private fun huntTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
+    private fun huntTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String, corner: String) {
         val ctx = r.ctx
         fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
         var met = 0
+        val order = tour.orderedFor(corner)
+        MacroLog.i("$kind tour from the $corner statue: stops ${order.joinToString { it.id }} (${order.size} of ${tour.spots.size})")
         for (pass in 1..2) {
-            var from = "@${tour.entry}"
-            var at = tour.start
-            for ((n, sp) in tour.spots.withIndex()) {
+            var from = "@$corner"
+            var at = tour.startAt(corner)
+            for ((n, sp) in order.withIndex()) {
                 val moves = tour.legs["$from>${sp.id}"]
                 if (moves == null) { hand("no stored leg $from>${sp.id}"); ctx.stop("${r.spec.name}: the $kind hunt has no stored leg $from>${sp.id}: finish it by hand (the key is spent)"); return }
-                task(r, "Map ${r.map + 1}: $kind hunt, pass $pass, spot ${n + 1} of ${tour.spots.size} at ${fmt(sp.at)}")
+                task(r, "Map ${r.map + 1}: $kind hunt, pass $pass, spot ${n + 1} of ${order.size} at ${fmt(sp.at)}")
                 MacroLog.i("$kind tour: pass $pass spot ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
                 if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
                     fight(r)
@@ -3374,10 +3401,10 @@ object AnotherDungeon {
                 }
             }
             if (pass == 1) {
-                hand("map ${r.map + 1}: pass 1 over all ${tour.spots.size} $kind spots met $met and the mission is not done (${missionProgress(r)}): second pass (they move)")
-                val back = tour.legs["$from>@${tour.entry}"]
+                hand("map ${r.map + 1}: pass 1 over all ${order.size} $kind spots met $met and the mission is not done (${missionProgress(r)}): second pass (they move)")
+                val back = tour.legs["$from>@$corner"]
                 if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
-                    fight(r); hand("the walk back to the ${tour.entry} statue for the second pass did not get there")
+                    fight(r); hand("the walk back to the $corner statue for the second pass did not get there")
                     ctx.stop("${r.spec.name}: the $kind hunt is not done (${missionProgress(r)}) and the walk back for a second pass failed: finish it by hand (the key is spent)")
                     return
                 }
@@ -3386,6 +3413,33 @@ object AnotherDungeon {
         }
         hand("map ${r.map + 1}: two passes over the $kind spots, mission not done (${missionProgress(r)})")
         ctx.stop("${r.spec.name}: the $kind hunt is not done after two passes (${missionProgress(r)}): the exit stays locked; finish it by hand (the key is spent)")
+    }
+
+    /**
+     * The [need] stops of [pool] (stored spots) with the cheapest walk from the [corner] statue entry: every order is tried over the stored legs
+     * (any pair, both ways), and the last stop's cost includes its cheapest stored way back to a statue. A leg that is not stored makes an order
+     * impossible; when none is possible the pool's own order is used (the walk then reports the missing leg).
+     */
+    private fun cheapestRoute(ms: MapSpec, tour: FixedTour, corner: String, pool: List<TourSpot>, need: Int): List<TourSpot> {
+        val n = need.coerceAtMost(pool.size)
+        var best: List<TourSpot>? = null
+        var bestCost = Double.MAX_VALUE
+        fun exitCost(sp: TourSpot) = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"]?.let { legCost(sp.at, it) } }.minOrNull() ?: Double.MAX_VALUE
+        fun go(path: List<TourSpot>, from: String, at: Point, cost: Double) {
+            if (cost >= bestCost) return
+            if (path.size == n) {
+                val total = cost + exitCost(path.last())
+                if (total < bestCost) { bestCost = total; best = path }
+                return
+            }
+            for (sp in pool) {
+                if (sp in path) continue
+                val moves = tour.legs["$from>${sp.id}"] ?: continue
+                go(path + sp, sp.id, sp.at, cost + legCost(at, moves))
+            }
+        }
+        go(emptyList(), "@$corner", tour.startAt(corner), 0.0)
+        return best ?: pool.take(n)
     }
 
     /** Map widths a stored leg walks from [from] (a climb counts 0.06, the planner's own measure): picks the statue nearest a spot. */
