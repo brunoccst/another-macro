@@ -186,7 +186,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "SAMS" -> "From the stair walk the stored holds west to each of the 4 Souvenir Sams (pink machines) and press its \"!\" (when the template misses it: blind taps in a row of x spots around the stored one, shifted right with each nudge, the hit x logged), then the stored hold to the exit door: Yes. A Sam missed at its stop, or none found (then every \"!\" is pressed while walking west), is told in the run outcome; no exit = the run stops"
+            "SAMS" -> "From the stair walk the stored holds west to each of the 4 Souvenir Sams (pink machines) and press its \"!\" (looked for up to 1.2 s after the hop, then short steps west and back east past the stop with a look after each; both bubble scores are logged; never a blind tap), then the stored hold to the exit door: Yes. A Sam missed at its stop, or none found (then every \"!\" seen is pressed while walking west), is told in the run outcome; no exit = the run stops"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"
