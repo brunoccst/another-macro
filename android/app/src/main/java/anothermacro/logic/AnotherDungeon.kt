@@ -3446,11 +3446,21 @@ object AnotherDungeon {
             tour.mixed[corner]!!.mapNotNull { id -> all.firstOrNull { it.id == id } }
         } else tour.orderedFor(corner)
         var met = 0
+        // a chest stop whose sack the one look did not show is already open: it is no stop of the route
+        fun wanted(sp: TourSpot) = sp.id !in chestIds || sackAt(sp)
         MacroLog.i("$kind tour from the $corner statue: stops ${order.joinToString { it.id }} (${order.size}${if (chestTour != null) ", chests mixed in" else ""})")
         for (pass in 1..(if (holo) 1 else 2)) {
             var from = "@$corner"
             var at = tour.startAt(corner)
             for ((n, sp) in order.withIndex()) {
+                if (!wanted(sp)) {
+                    // skip it when the stored leg from here reaches the next wanted stop directly (else it is walked through, not opened)
+                    val next = order.drop(n + 1).firstOrNull { wanted(it) }
+                    if (next == null || legs["$from>${next.id}"] != null) {
+                        MacroLog.i("$kind tour: chest spot ${sp.id} shows no sack on the look: skipped")
+                        continue
+                    }
+                }
                 val moves = legs["$from>${sp.id}"]
                 if (moves == null) {
                     hand("no stored leg $from>${sp.id}")
@@ -3470,7 +3480,7 @@ object AnotherDungeon {
                 from = sp.id
                 if (sp.id in chestIds) {
                     fight(r)
-                    if (sackAt(sp)) {
+                    if (wanted(sp)) {
                         if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
                         else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
                     }
@@ -3483,7 +3493,7 @@ object AnotherDungeon {
                     if (r.missionAccomplished) {
                         r.exitSide = 0.6
                         MacroLog.i("hologram tour: the machine at ${fmt(sp.at)} (${sp.id}) worked (${answer.take(60).ifBlank { "no answer read" }}); the stored way back follows")
-                        if (order.drop(n + 1).none { it.id in chestIds }) { keepWayBack(r, ms, tour, legs, sp); return }
+                        if (order.drop(n + 1).none { it.id in chestIds && wanted(it) }) { keepWayBack(r, ms, tour, legs, sp); return }
                         continue
                     }
                     MacroLog.i("hologram tour: the icon at ${fmt(sp.at)} (${sp.id}) did not finish the mission (${answer.take(60).ifBlank { "no answer read" }}; ${missionProgress(r)})")
@@ -3494,13 +3504,13 @@ object AnotherDungeon {
                 MacroLog.i("$kind tour: something at spot ${sp.id} (${fmt(sp.at)}), fought; reading the book")
                 missionCheck(r)
                 if (r.bossBeaten || r.leftDungeon) return
-                if (r.missionAccomplished && order.drop(n + 1).none { it.id in chestIds }) {
+                if (r.missionAccomplished && order.drop(n + 1).none { it.id in chestIds && wanted(it) }) {
                     keepWayBack(r, ms, tour, legs, sp)
                     MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
                     return
                 }
             }
-            if (r.missionAccomplished) { order.lastOrNull()?.let { keepWayBack(r, ms, tour, legs, it) }; return }
+            if (r.missionAccomplished) { order.lastOrNull { it.id == from }?.let { keepWayBack(r, ms, tour, legs, it) }; return }
             if (holo) {
                 hand("map ${r.map + 1}: none of the ${tour.spots.size} stored hologram candidates finished the mission (${missionProgress(r)}): live area map search follows")
                 return
