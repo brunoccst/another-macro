@@ -24,9 +24,9 @@ FACTORY = "Secret Factory"
 MEDAL_SPOTS = {"A": ((0.660, 0.403), 1), "B": ((0.464, 0.467), -1), "C": ((0.520, 0.790), -1), "D": ((0.429, 0.659), -1), "E": ((0.341, 0.337), -1)}
 CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455, 0.337), 0), "d": ((0.438, 0.401), 0), "e": ((0.422, 0.530), 0),
                "f": ((0.348, 0.659), 0), "g": ((0.504, 0.659), 0), "h": ((0.634, 0.853), 0)}
-# the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the Horror hunt: every star spot
+# the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the enemy mission: every field-enemy spot (white star with "!")
 MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
-HORROR_SPOTS = {f"s{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
+ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
 # where the party stands after a statue's entry (measured on the phone for the north ones; the south ones: the statue's own spot until measured)
 STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast": (0.659, 0.724), "Southwest": (0.415, 0.724)}
 # the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
@@ -243,7 +243,7 @@ def build() -> dict:
     statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
     out = {}
     for key, spots, prefix, entry in (("medal_tour", MEDAL_SPOTS, "m", "Northeast"), ("chest_tour", CHEST_SPOTS, "c", "Northwest"),
-                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("horror_tour", HORROR_SPOTS, "s", "Northwest")):
+                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("enemy_tour", ENEMY_SPOTS, "e", "Northwest")):
         out[key] = (entry,) + tour(m, known, spots, prefix, entry, statues, key in PAIR_TOURS)
     return out
 
