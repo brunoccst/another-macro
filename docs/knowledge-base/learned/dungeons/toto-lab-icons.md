@@ -21,3 +21,9 @@ Conversion: the sketch's streets are lined up with the stored Lab layout (`macro
 The party marker on the sketch (an eye symbol) sits at about (0.49, 0.50) next to marks 1 and 2.
 
 A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; marks 3 to 9 are story people and stay unvisited.
+
+## Sam "!" by sight (2026-12-15, phone trails)
+
+- The "!" over a Sam shows only when the party is close, so the Lab macro walks to the middle of the 3 Pass Sams (user design 12-15), presses all 3 "!" from there by sight, then the 4th Sam near the door; fixed holds alone do not give a reliable position (a 150 ms hop moves the scene less than linearly).
+- A real "!" at a Sam scored 0.87 on the bubble's inside but was rejected by the bright/dim check, probably because the pink machine behind it is bright; the full bubble scored 0.77 there. Scores along the Sam row are 0.80 to 0.83, east of it 0.56.
+- The Lab's own template variant (`field_interact_bubble_core_lab`, band y 0.17 to 0.35) drops the dim check. Still to confirm on the phone.

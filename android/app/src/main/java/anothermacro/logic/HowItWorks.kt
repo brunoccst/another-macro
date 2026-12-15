@@ -188,7 +188,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "SAMS" -> "From the stair walk the stored holds west to each of the 4 Souvenir Sams (pink machines) and press the \"!\" nearest the Sam's stored spot on screen (a \"!\" farther away is another Sam or the door and is not tapped; looked for up to 1.2 s after the hop, then short steps west and back east past the stop with a look after each; both bubble scores are logged; never a blind tap), then the stored hold to the exit door: Yes. A Sam missed at its stop, or none found (then every \"!\" seen is pressed while walking west), is told in the run outcome; no exit = the run stops"
+            "SAMS" -> "From the stair walk to the middle of the 3 Pass Sams and press all 3 \"!\" from there, each found by sight; then walk to the 4th Sam near the exit door and press it; then walk to the exit door: Yes. A \"!\" not seen is looked for with short steps west and east, a look after each (bubble scores logged; never a blind tap). A Sam not found, or none (then the search walk runs), is told in the run outcome; no exit = the run stops"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"
