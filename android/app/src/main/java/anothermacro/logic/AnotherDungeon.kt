@@ -3258,6 +3258,21 @@ object AnotherDungeon {
         return flush()
     }
 
+    /**
+     * After a stored leg failed: one look at the area map tells where the party stands; the stored spot of [spots] on that street row with a
+     * stored leg to [toId] and the least distance is returned, after a short walk to it when the party is not on it. Null when the party is
+     * not seen, no spot fits, or that short walk fails (the caller then reports it).
+     */
+    private fun relocateOnTour(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>,
+                               spots: List<TourSpot>, toId: String): TourSpot? {
+        fight(r)
+        val here = AreaNav.look(r.ctx) { emptyList() }.party ?: return null
+        val best = spots.filter { it.id != toId && legs["${it.id}>$toId"] != null && abs(it.at.y - here.y) < 0.02 && abs(it.at.x - here.x) < 0.3 }
+            .minByOrNull { abs(it.at.x - here.x) } ?: return null
+        if (abs(best.at.x - here.x) < 0.015) return best
+        return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else null
+    }
+
     /** The stored way back from [sp] to the statue with the cheapest walk, kept for the exit (the exit step walks it). */
     private fun keepWayBack(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, sp: TourSpot) {
         val back = ms.statues.mapNotNull { st -> legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) }
@@ -3469,9 +3484,29 @@ object AnotherDungeon {
                 }
                 task(r, "Map ${r.map + 1}: $kind ${if (holo) "candidates" else "hunt, pass $pass,"} stop ${n + 1} of ${order.size} at ${fmt(sp.at)}")
                 MacroLog.i("$kind tour: pass $pass stop ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-                if (!walkTour(r, ms, tour, at, moves)) {
+                var reached = walkTour(r, ms, tour, at, moves)
+                if (!reached) {
+                    // a battle or a missed stair cut the leg: one look, back to the nearest stored spot with a leg to this stop, and the leg once more
+                    val via = relocateOnTour(r, ms, tour, legs, order, sp.id)
+                    val again = via?.let { legs["${it.id}>${sp.id}"] }
+                    if (via != null && again != null) {
+                        MacroLog.i("$kind tour: the walk to ${sp.id} was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
+                        at = via.at; from = via.id
+                        reached = walkTour(r, ms, tour, at, again)
+                    }
+                }
+                if (!reached) {
                     fight(r)
-                    hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: ${if (holo) "live area map search follows" else "stopped"}")
+                    hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
+                    // the stored tour goes on: locate the party again and take the next wanted stop's leg from the nearest stored spot
+                    val next = order.drop(n + 1).firstOrNull { wanted(it) }
+                    val via = next?.let { relocateOnTour(r, ms, tour, legs, order, it.id) }
+                    if (via != null) {
+                        MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
+                        at = via.at; from = via.id
+                        continue
+                    }
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot: ${if (holo) "live area map search follows" else "stopped"}")
                     if (holo) return
                     ctx.stop("${r.spec.name}: the $kind hunt's stored walk to ${fmt(sp.at)} did not get there: finish it by hand (the key is spent)")
                     return
