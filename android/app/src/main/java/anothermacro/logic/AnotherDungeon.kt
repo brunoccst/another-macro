@@ -429,6 +429,8 @@ object AnotherDungeon {
         var medalTourDone = false
         /** The option `all_chests` ran the stored chest tour over every chest spot of the map (the live icon search then leaves the chests out). */
         var allChestsTourDone = false
+        // the all-chests tour was looked at once (also when it did not run): the step loop never picks it twice
+        var allChestsTourTried = false
         /** The fixed way back to the statue after the medal tour: where it starts and its moves; the exit walks it first. */
         var medalBack: Pair<Point, List<Pair<Boolean?, Double>>>? = null
         /** The recorded way back to the statue after a hologram found by the recorded walk; the exit runs it first. */
@@ -746,7 +748,7 @@ object AnotherDungeon {
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
                 // the option all_chests on a map with a stored chest tour: every chest spot first, whatever the mission, then back to the entry statue
-                ms.chestTour != null && r.mission != "chests" && allChests(ctx) && !r.allChestsTourDone && r.live == null && !r.missionDone ->
+                ms.chestTour != null && r.mission != "chests" && allChests(ctx) && !r.allChestsTourTried && !r.allChestsTourDone && r.live == null && !r.missionDone ->
                     ctx.timed("all chests tour") { allChestsTour(r, ms, ms.chestTour) }
                 // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
                 ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
@@ -3205,6 +3207,7 @@ object AnotherDungeon {
      */
     private fun allChestsTour(r: Run, ms: MapSpec, tour: FixedTour) {
         r.allChestsTourDone = true
+        r.allChestsTourTried = true
         val ctx = r.ctx
         fun hand(line: String) { MacroLog.i("all chests tour: $line"); r.discovered += line }
         if (!tour.entry.equals(r.corner ?: "", ignoreCase = true)) {
