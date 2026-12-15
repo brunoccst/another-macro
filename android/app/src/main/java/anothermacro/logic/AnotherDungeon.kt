@@ -147,6 +147,23 @@ object AnotherDungeon {
      */
     private fun buyWords(ctx: Context) = Game.of(ctx).buyWords.filter { it.trim() != "buy" }
 
+    /** Words that show a screen lists what the party was given (a dungeon's rewards), not what is for sale. */
+    private val RESULT_SCREEN_WORDS = listOf("congratulations")
+
+    /**
+     * The safety word that makes [all] (the screen text, normalised) a purchase screen, or null.
+     * Purchase words always count. Premium-currency words are left out on a rewards screen
+     * (game.yaml reward_words, or a result heading), where they are only item names.
+     */
+    internal fun purchaseHit(purchase: List<String>, premium: List<String>, reward: List<String>, all: String): String? {
+        purchase.firstOrNull { it.trim() != "buy" && it in all }?.let { return it }
+        val rewardScreen = (reward + RESULT_SCREEN_WORDS).any { w -> Ocr.norm(w).let { it.isNotEmpty() && it in all } }
+        return if (rewardScreen) null else premium.firstOrNull { it in all }
+    }
+
+    private fun purchaseHit(ctx: Context, all: String): String? =
+        Game.of(ctx).let { purchaseHit(it.purchaseWords, it.premiumWords, it.rewardWords, all) }
+
     /**
      * The dungeon the macro [macro] runs: its file's `dungeon:` block (the macro running the step
      * names itself), with the chest area its `area` option picks.
@@ -4345,7 +4362,7 @@ object AnotherDungeon {
         repeat(tries) {
             val lines = ctx.readText()
             val all = lines.joinToString(" ") { Ocr.norm(it.text) }
-            buyWords(ctx).firstOrNull { it in all }?.let { w ->
+            purchaseHit(ctx, all)?.let { w ->
                 lines.firstOrNull { Ocr.norm(it.text) in setOf("cancel", "no", "close", "back") }?.let { ctx.tapExact(it.center) }
                 ctx.stop("safety stop: the game offered a purchase ('$w'); nothing bought")
             }
