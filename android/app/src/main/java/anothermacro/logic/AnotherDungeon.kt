@@ -3009,6 +3009,29 @@ object AnotherDungeon {
         }
     }
 
+    /** Half-width (screen fraction) around a Sam's stored "!" x inside which a "!" counts as that Sam. */
+    private const val SAM_X_TOL = 0.06
+
+    /**
+     * Looks for the "!" nearest [x] for up to [ms], a fresh frame every 0.2 s. A "!" farther than [tol] from [x] is another Sam (or the door):
+     * it is logged and not returned.
+     */
+    private fun lookBubbleNear(r: Run, ms: Long, x: Double, tol: Double): Match? {
+        val until = System.currentTimeMillis() + ms
+        var lastFar = -1.0
+        while (true) {
+            r.ctx.refresh()
+            val b = r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE)
+            if (b != null) {
+                if (kotlin.math.abs(b.center.x - x) <= tol) return b
+                if (kotlin.math.abs(b.center.x - lastFar) > 0.01) MacroLog.i("lab: a \"!\" at x ${"%.2f".format(b.center.x)} is not the one near x ${"%.2f".format(x)}: not tapped")
+                lastFar = b.center.x
+            }
+            if (System.currentTimeMillis() >= until) return null
+            r.ctx.wait(0.2)
+        }
+    }
+
     /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
     private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
 
@@ -3117,9 +3140,10 @@ object AnotherDungeon {
                 while (!done && doorSeen < 3) {
                     fight(r)
                     if (r.leftDungeon) return
-                    val b = lookBubble(r, if (n == 0) 1200L else 450L)
+                    // a west step moves the scene right by about 0.0005 of the screen per ms, so the expected x follows the drift
+                    val b = lookBubbleNear(r, if (n == 0) 1200L else 450L, st.at.x + 0.0005 * drift, SAM_X_TOL)
                     if (b == null) {
-                        MacroLog.i("lab: Sam ${i + 1}: no \"!\" at step $n (${drift} ms west of its stop): bubble scores ${bubbleScores(ctx)}")
+                        MacroLog.i("lab: Sam ${i + 1}: no \"!\" near x ${"%.2f".format(st.at.x + 0.0005 * drift)} at step $n (${drift} ms west of its stop): bubble scores ${bubbleScores(ctx)}")
                         break
                     }
                     ctx.tap(b); ctx.wait(0.8)
