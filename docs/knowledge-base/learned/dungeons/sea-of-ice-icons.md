@@ -50,8 +50,11 @@ eye, +-0.015. Not checked on the phone.
 
 - **Matches**: all 6 chests, all fish icons except the FEAR ones below, map 1's jar, both sparkle spots on maps 1 and 3 that the data keeps, map 2's two bag spots, every exit, every street end.
 - **FEAR = the "fish" icons the macro left out**: map 2's stub icon (0.476) and map 3's (0.483, 0.642) are the Horror marked FEAR, not a catchable common fish (notes: [sea-of-ice.md](sea-of-ice.md)). Keep them out of the fish list; a Horror is a battle, not a harpoon stop.
-- **Bags the data does not store** (the data keeps 2 per map): map 1 (0.449, 0.586); map 2 (0.503, 0.474); map 3 (0.450, 0.405), (0.404, 0.642), (0.577, 0.783). The wiki shows 3, 3 and 5 bag spots. The wiki says as many sparkles show as the Pip count, so the spots are probably candidates and which ones show may change per run. This could be why the stored spots found nothing since 2026-11-17. Needs a phone look; the data is not changed.
+- **Bags = sparkle spots (user, 2026-12-14)**: the wiki's 3, 3 and 5 bag spots per map are all sparkle spots.
+  The data now stores them all (2026-12-14): map 1 added (0.449, 0.586); map 2 added (0.508, 0.474);
+  map 3 added (0.450, 0.405), (0.404, 0.642), (0.577, 0.783). Only as many show per run as the Pip count, so
+  the run walks every spot and a spot with no sparkle is reported as missed. Not run on the phone yet.
 - **Map 1 arrival**: the eye sits at (0.430, 0.334); the data's arrival is (0.366, 0.334). Maps 2 and 3 agree within 0.02. The START "!" is at (0.400, 0.283); the data's fish 1 is at (0.436, 0.334), whose icon would be at about (0.436, 0.29): possibly the START "!" is that fish icon covered by the label. Not resolved.
-- **Door sign** at the top middle of maps 2 and 3 (x 0.50): not in the data. The stored exits are the bottom double arrows. Meaning of the sign on the area map is unknown (the wiki does not label it).
+- **Door sign and down arrow (user, 2026-12-14)**: not map icons. They are the see-through overlay of the actual door of the previous area. Ignore them.
 - Map 1 chest 2: icon (0.674) vs data (0.652): the street ends at 0.655, the icon overhangs it.
 - **Horror spots stored (2026-12-14)**: the data's `horrors:` holds map 2 (0.473, 0.474) and map 3 (0.478, 0.642), walked only with the macro option `hunt_horrors`. Map 3's spot is on a stored street. Map 2's wiki icon sits on a short stub above the second street that the stored layout does not have (its top street starts at x 0.536), so the spot is taken on the street right under the stub. Whether the Horror starts its battle from there is not checked on the phone; a Horror that does not come is reported in the run outcome and skipped.

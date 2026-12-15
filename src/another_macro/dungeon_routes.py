@@ -25,7 +25,6 @@ holds the rest from rest again (the party is stopped after a battle).
 from __future__ import annotations
 
 import bisect
-import itertools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -294,20 +293,28 @@ def plan(m: MapData, t: WalkTable, horrors: bool = False) -> list[list[str]]:
     stops += [(f"fish {i + 1}", p) for i, p in enumerate(m.fish)] + [(f"jar {i + 1}", p) for i, p in enumerate(m.jars)]
     if horrors:
         stops += [(f"horror {i + 1}", p) for i, p in enumerate(m.horrors)]
-    best = None
-    for order in itertools.permutations(range(len(stops))):
-        at, cost = m.arrival, 0.0
-        for i in order:
-            c, _ = _route(m, t, at, stops[i][1])
-            cost, at = cost + c, stops[i][1]
-            if best is not None and cost >= best[0]:
-                break
-        else:
-            if m.exit:
-                cost += _route(m, t, at, m.exit)[0]
-            if best is None or cost < best[0]:
-                best = (cost, order)
-    order = best[1] if best else ()
+    # exact search over subsets of stops (cost of every hop worked out once); of all cheapest orders the one
+    # that is first in stop order is taken, so a plan only changes when a cheaper order exists
+    n = len(stops)
+    pts = [m.arrival] + [p for _, p in stops]
+    hop = [[_route(m, t, pts[i], pts[j + 1])[0] if i != j + 1 else 0.0 for j in range(n)] for i in range(n + 1)]
+    tail = [_route(m, t, pts[i + 1], m.exit)[0] if m.exit else 0.0 for i in range(n)]
+    full = (1 << n) - 1
+    rest: dict[tuple[int, int], float] = {}  # (stops done, last stop) -> cheapest cost still to pay
+    for mask in range(full, -1, -1):
+        for last in range(-1, n):
+            if last >= 0 and not mask >> last & 1:
+                continue
+            if mask == full:
+                rest[mask, last] = tail[last] if last >= 0 else (_route(m, t, m.arrival, m.exit)[0] if m.exit else 0.0)
+                continue
+            rest[mask, last] = min(hop[last + 1][j] + rest[mask | 1 << j, j] for j in range(n) if not mask >> j & 1)
+    order, mask, last = [], 0, -1
+    while mask != full:
+        goal = rest[mask, last]
+        j = next(j for j in range(n) if not mask >> j & 1 and abs(hop[last + 1][j] + rest[mask | 1 << j, j] - goal) < 1e-6)
+        order.append(j)
+        mask, last = mask | 1 << j, j
     legs, pos = [], m.arrival
     targets = [stops[i] for i in order] + ([("exit", m.exit)] if m.exit else [])
     for name, goal in targets:
