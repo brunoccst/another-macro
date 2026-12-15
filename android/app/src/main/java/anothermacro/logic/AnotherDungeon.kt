@@ -72,8 +72,6 @@ object AnotherDungeon {
                        val gaps: List<Triple<Double, Double, Double>> = emptyList(),
                        /** Lone "!" icons of the area map answered in earlier runs: (x, y, answer kind), the dungeon data's `lone_icons:`. The hologram search tries unknown icons first. */
                        val loneIcons: List<Triple<Double, Double, String>> = emptyList(),
-                       /** Recorded walks to a hologram machine, one per statue corner (the dungeon data's `hologram_tours:`), tried before any live search. */
-                       val holoTours: List<HoloTour> = emptyList(),
                        /** The map's warp statues (the dungeon data's `statues:`): each one's entry name in the statue's list and its street spot. A target nearer another statue is reached by it. */
                        val statues: List<Statue> = emptyList(),
                        /** Medal legs planned the same in several runs (the dungeon data's `known_legs:`): walked from the stored moves without a map look. */
@@ -86,6 +84,8 @@ object AnotherDungeon {
                        val mimicTour: FixedTour? = null,
                        /** The enemy mission (`enemy_tour:`, "defeat the enemies that block the path"): the same over every field-enemy spot (white star with "!"). */
                        val enemyTour: FixedTour? = null,
+                       /** The hologram mission's tour: every candidate "!" in the stored order of the entry statue, the dungeon data's `holo_tour:`. */
+                       val holoTour: FixedTour? = null,
                        /** Horrors to fight (the dungeon data's `horrors:`, a map can have several): stops of [horrorPath], used only with the option `hunt_horrors`. */
                        val horrors: List<Point> = emptyList(),
                        /** The path planned with the Horrors as stops (`horror_path:`); [path] stays the route without them. */
@@ -253,13 +253,6 @@ object AnotherDungeon {
                     if (l.size < 3) return@mapNotNull null
                     Triple((l[0] as? Number)?.toDouble() ?: return@mapNotNull null, (l[1] as? Number)?.toDouble() ?: return@mapNotNull null, l[2].toString())
                 } ?: emptyList(),
-                holoTours = (m["hologram_tours"] as? List<*>)?.mapNotNull { e ->
-                    val t = e as? Map<*, *> ?: return@mapNotNull null
-                    val ic = nums(t["icon"]) ?: return@mapNotNull null
-                    HoloTour(Point(ic[0], ic[1]), t["from"]?.toString() ?: "",
-                        (t["go"] as? List<*>)?.map { it.toString() } ?: emptyList(), (t["back"] as? List<*>)?.map { it.toString() } ?: emptyList(),
-                        parseMoves(t["moves"]), parseMoves(t["back_moves"]))
-                } ?: emptyList(),
                 knownLegs = (m["known_legs"] as? List<*>)?.mapNotNull { e ->
                     val t = e as? Map<*, *> ?: return@mapNotNull null
                     val from = nums(t["from"]) ?: return@mapNotNull null
@@ -275,6 +268,7 @@ object AnotherDungeon {
                 chestTour = parseTour(m["chest_tour"], ::nums, ::parseMoves),
                 mimicTour = parseTour(m["mimic_tour"], ::nums, ::parseMoves),
                 enemyTour = parseTour(m["enemy_tour"], ::nums, ::parseMoves),
+                holoTour = parseTour(m["holo_tour"], ::nums, ::parseMoves),
                 horrors = lists(m["horrors"]).map { Point(it[0], it[1]) },
                 horrorPath = (m["horror_path"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
                 samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
@@ -313,7 +307,11 @@ object AnotherDungeon {
                          /** Where the party stands after each statue's entry (by statue name); empty in old data: only [entry] is known. */
                          val starts: Map<String, Point> = emptyMap(),
                          /** The cheapest order of all spots per entry statue (hunts); empty = the [spots] order for every entry. */
-                         val orders: Map<String, List<String>> = emptyMap()) {
+                         val orders: Map<String, List<String>> = emptyMap(),
+                         /** With the option all_chests: the stored order per entry statue with the chest spots (ids of the chest tour) mixed in; empty = none stored. */
+                         val mixed: Map<String, List<String>> = emptyMap()) {
+        /** The statue a hop move (`H <statue>`, stored as an x below 0) takes the entry of. */
+        fun hopTo(code: Double): String? = starts.keys.toList().getOrNull((-1.0 - code).toInt())
         /** The statue name this tour has stored legs for that matches [corner] (any case); null when unknown. */
         fun statue(corner: String?): String? {
             if (corner == null) return null
@@ -340,10 +338,18 @@ object AnotherDungeon {
             val at = nums(st["at"]) ?: return@mapNotNull null
             TourSpot(st["id"]?.toString() ?: return@mapNotNull null, Point(at[0], at[1]), (st["end"] as? Number)?.toDouble() ?: 0.0)
         } ?: emptyList()
-        val legs = (t["legs"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to moves(w.toString().trim().split(Regex("\\s+")).chunked(2).map { it.joinToString(" ") }) } ?: emptyMap()
         val starts = (t["starts"] as? Map<*, *>)?.entries?.mapNotNull { (k, w) -> nums(w)?.let { k.toString() to Point(it[0], it[1]) } }?.toMap() ?: emptyMap()
+        // a hop move `H <statue>` is stored as (null, -1 - the statue's index in [starts]): an x below 0 is never a street position
+        val hopNames = starts.keys.toList()
+        val legs = (t["legs"] as? Map<*, *>)?.entries?.associate { (k, w) ->
+            k.toString() to w.toString().trim().split(Regex("\\s+")).chunked(2).flatMap { c ->
+                if (c[0].uppercase() == "H") listOf<Pair<Boolean?, Double>>(null to (-1.0 - hopNames.indexOf(c.getOrNull(1) ?: "").coerceAtLeast(0)))
+                else moves(listOf(c.joinToString(" ")))
+            }
+        } ?: emptyMap()
         val orders = (t["orders"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to ((w as? List<*>)?.map { it.toString() } ?: emptyList()) } ?: emptyMap()
-        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs, starts, orders)
+        val mixed = (t["mixed_orders"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to ((w as? List<*>)?.map { it.toString() } ?: emptyList()) } ?: emptyMap()
+        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs, starts, orders, mixed)
     }
 
     /**
@@ -356,16 +362,8 @@ object AnotherDungeon {
     /** A leg of the dungeon data's `known_legs:`: the party at [from] walks to [to] by [moves] (null = walk to x, true/false = climb up/down at x). */
     data class KnownLeg(val from: Point, val to: Point, val moves: List<Pair<Boolean?, Double>>)
 
-    /**
-     * A recorded walk to a hologram machine: from the statue's [from] corner entry, the steps [go] (the map step words) end in front of the
-     * machine whose icon is at [at]; [back] are the steps from there to the statue that leaves the map. Where the walk comes from:
-     * docs/knowledge-base/learned/dungeons/toto-theater-world.md.
-     */
+    /** A warp statue of the map: its entry [name] in the statue's list and its street spot [at]. */
     data class Statue(val name: String, val at: Point)
-
-    /** [moves] / [backMoves] (W/U/D, like a medal stop): from the corner statue to the icon and back, each climb taken at its stair x; they replace the timed [go] / [back] when given. */
-    data class HoloTour(val at: Point, val from: String, val go: List<String>, val back: List<String>,
-                        val moves: List<Pair<Boolean?, Double>> = emptyList(), val backMoves: List<Pair<Boolean?, Double>> = emptyList())
 
     private class Run(val ctx: Context, val spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
         // every fight is the basic macro battle's step with its skills as this dungeon macro has them
@@ -470,7 +468,6 @@ object AnotherDungeon {
         /** The fixed way back to the statue after the medal tour: where it starts and its moves; the exit walks it first. */
         var medalBack: Pair<Point, List<Pair<Boolean?, Double>>>? = null
         /** The recorded way back to the statue after a hologram found by the recorded walk; the exit runs it first. */
-        var tourBack: List<String>? = null
         /** Which way an "ask" pushes while the exit's "!" is not on screen (0.4 left, 0.6 right); null: by the map's exit spot. */
         var exitSide: Double? = null
         /** Warp statue hops taken on this map (a cap against a loop). */
@@ -783,11 +780,12 @@ object AnotherDungeon {
                 ms.layout == null -> ctx.timed("sweep") { sweep(r) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
-                // the option all_chests on a map with a stored chest tour: every chest spot first, whatever the mission, then back to the entry statue
-                ms.chestTour != null && r.mission != "chests" && allChests(ctx) && !r.allChestsTourTried && !r.allChestsTourDone && r.live == null && !r.missionDone ->
+                // the option all_chests on a map with a stored chest tour: for a mission whose own tour mixes the chests in, they are stops of that route;
+                // for any other mission (or none read yet) every chest spot first, then back to the entry statue
+                ms.chestTour != null && r.mission != "chests" && r.mission !in MIXED_MISSIONS && allChests(ctx) && !r.allChestsTourTried && !r.allChestsTourDone && r.live == null && !r.missionDone ->
                     ctx.timed("all chests tour") { allChestsTour(r, ms, ms.chestTour) }
                 // the hologram mission: the recorded walk from the statue corner first (no look at the area map), the live search only when it did not finish the mission
-                ms.holoTours.isNotEmpty() && r.mission == "hologram" && !r.missionDone && !r.tourDone && r.live == null -> ctx.timed("hologram tour") { holoTour(r, ms) }
+                ms.holoTour != null && r.mission == "hologram" && !r.missionDone && !r.tourDone && !r.medalTourDone && r.live == null -> ctx.timed("hologram tour") { fixedTour(r, ms, ms.holoTour, "hologram") }
                 // the medal mission: the fixed tour of the medal spots first (they are the same every run, no look at the area map), the live search only when it did not finish the mission
                 ms.medalTour != null && r.mission == "medal" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("medal tour") { fixedTour(r, ms, ms.medalTour, "medal") }
                 ms.chestTour != null && r.mission == "chests" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("chest tour") { fixedTour(r, ms, ms.chestTour, "chest") }
@@ -3224,63 +3222,54 @@ object AnotherDungeon {
         if (got < t.stops.size) r.searched += "map ${r.map + 1}: only $got of the ${t.stops.size} Souvenir Sams were pressed"
     }
 
-    /**
-     * The hologram mission, recorded walk: from the statue corner entry the walk to a machine as the user played it (the dungeon data's
-     * `hologram_tours:`), no look at the area map. The machine is pressed and the mission book read; when the mission is done the
-     * recorded way back is kept for the exit. When the machine did not work (the working one can change) the live search follows,
-     * told in the run outcome.
-     */
-    private fun holoTour(r: Run, ms: MapSpec) {
-        r.tourDone = true
-        val corner = r.corner ?: "Northwest"
-        val tours = ms.holoTours.filter { it.from.equals(corner, ignoreCase = true) }
-        if (tours.isEmpty()) {
-            r.discovered += "map ${r.map + 1}: no recorded hologram walk from the $corner corner: live area map search"
-            MacroLog.i("hologram tour: no recorded walk from the $corner corner: the live search follows")
-            return
-        }
-        for ((n, t) in tours.withIndex()) {
-            task(r, "Map ${r.map + 1}: recorded walk to the hologram machine ${n + 1}/${tours.size}")
-            MacroLog.i("hologram tour: from the $corner corner to the icon at ${fmt(t.at)}: ${t.go.joinToString(", ")}")
-            if (t.moves.isNotEmpty()) {
-                val start = ms.statues.firstOrNull { it.name.equals(corner, ignoreCase = true) }?.at
-                val ok = start != null && AreaNav.walkMoves(r.ctx, start, t.moves, onStep(r)) { openBubble(r, small = true) }
-                fight(r)
-                if (r.bossBeaten || r.leftDungeon) return
-                if (!ok) {
-                    val line = "the fixed hologram walk ${n + 1} to ${fmt(t.at)} did not get there from the $corner statue (${fmtMoves(t.moves)}): " +
-                        (if (n + 1 < tours.size) "next recorded walk" else "live area map search follows")
-                    MacroLog.i("hologram tour: $line"); r.discovered += line
-                    continue
-                }
-            } else {
-                runSteps(r, ms, t.go, last = false)
-                if (r.bossBeaten || r.leftDungeon) return
-            }
-            // the recorded walk ends near the icon: no steps here, the exact walk planned on the area map follows when no "!" shows
-            val answer = tryHologram(r, t.at, nudge = false)
-            missionCheck(r)
-            if (r.missionAccomplished) {
-                if (t.backMoves.isNotEmpty()) r.medalBack = t.at to t.backMoves else r.tourBack = t.back
-                r.exitSide = 0.6
-                MacroLog.i("hologram tour: the machine at ${fmt(t.at)} worked (${answer.take(60).ifBlank { "no answer read" }}); the recorded way back follows")
-                return
-            }
-            r.discovered += "recorded hologram walk ${n + 1} to ${fmt(t.at)} did not finish the mission (${answer.take(60).ifBlank { "no answer read" }}; ${missionProgress(r)}): " +
-                (if (n + 1 < tours.size) "next recorded walk" else "live area map search follows")
-        }
-    }
-
     /** The macro option `all_chests` (off unless switched on): open every chest of the map, whatever the mission. */
     private fun allChests(ctx: Context): Boolean =
         ctx.params["all_chests"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
 
+    /** The missions whose own tour mixes the chests in when the option `all_chests` is on (their tours are stored with the chest legs). */
+    private val MIXED_MISSIONS = setOf("medal", "mimic", "enemy", "hologram")
+
     /**
-     * The option `all_chests` with a stored chest tour: after the statue entry one look at the area map tells which chest spots show their
-     * sack, and the party walks the stored moves to each in the stored order and opens it, then walks back to the entry statue so the mission's
-     * own walk starts from there. No discovery: a leg that fails, a chest that did not open or a sack the tour does not know is told in the
-     * log and the run outcome, and the live icon search of the option takes over for what is left. A spot with no sack on the look is not an error
-     * (the chest is already open). Another entry statue than the tour's: no tour, the live icon search does it.
+     * Walks the stored [moves] of a tour leg from [start]. A hop move (`H <statue>`, stored as an x below 0) is the party standing at a
+     * warp statue and taking another statue's entry: the walk before it stops at the statue, its "!" is pressed, the entry is picked by
+     * name, and the walk goes on from where that entry puts the party. False when a walk did not get there (the caller reports it).
+     */
+    private fun walkTour(r: Run, ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>): Boolean {
+        val ctx = r.ctx
+        var at = start
+        var seg = mutableListOf<Pair<Boolean?, Double>>()
+        fun flush(): Boolean {
+            if (seg.isEmpty()) return true
+            val part = seg.toList()
+            seg = mutableListOf()
+            return AreaNav.walkMoves(ctx, at, part, onStep(r)) { openBubble(r, small = true) }
+        }
+        for (mv in moves) {
+            if (mv.first == null && mv.second < 0) {
+                if (!flush()) return false
+                val to = tour.hopTo(mv.second) ?: return false
+                task(r, "Map ${r.map + 1}: at a warp statue, taking the $to statue's entry (stored hop)")
+                MacroLog.i("statue hop (stored): the $to statue's entry")
+                fight(r)
+                runSteps(r, ms, listOf("ask", "text $to", "settle"), last = false)
+                at = tour.startAt(to)
+            } else seg.add(mv)
+        }
+        return flush()
+    }
+
+    /** The stored way back from [sp] to the statue with the cheapest walk, kept for the exit (the exit step walks it). */
+    private fun keepWayBack(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, sp: TourSpot) {
+        val back = ms.statues.mapNotNull { st -> legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) }
+        if (back != null) r.medalBack = sp.at to back
+    }
+
+    /**
+     * The option `all_chests` with a stored chest tour, for a mission that has no tour of its own mixing the chests in (a Horror mission, or the
+     * mission not read yet): after the statue entry one look at the area map tells which chest spots show their sack, and the party walks the stored
+     * moves to each in the cheapest order and opens it, then walks back to the entry statue so the mission's own walk starts from there. No
+     * discovery: a leg that fails, a chest that did not open or a sack the tour does not know is told in the log and the run outcome, and the
+     * live icon search of the option takes over for what is left. A spot with no sack on the look is not an error (the chest is already open).
      */
     private fun allChestsTour(r: Run, ms: MapSpec, tour: FixedTour) {
         r.allChestsTourDone = true
@@ -3308,14 +3297,14 @@ object AnotherDungeon {
         var at = tour.startAt(corner)
         var opened = 0
         val missed = mutableListOf<String>()
-        val route = cheapestRoute(ms, tour, corner, active, active.size)
+        val route = cheapestRoute(ms, tour, tour.legs, corner, active, active.size)
         MacroLog.i("all chests tour from the $corner statue: stops ${route.joinToString { it.id }} (${route.size} of ${tour.spots.size})")
         for ((n, sp) in route.withIndex()) {
             val moves = tour.legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: the live icon search takes over"); return }
             task(r, "Map ${r.map + 1}: opening all chests, chest ${n + 1} of ${active.size} at ${fmt(sp.at)}")
             MacroLog.i("all chests tour: chest ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-            if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
+            if (!walkTour(r, ms, tour, at, moves)) {
                 fight(r)
                 hand("map ${r.map + 1}: the fixed walk to chest ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live icon search takes over")
                 return
@@ -3330,7 +3319,7 @@ object AnotherDungeon {
         if (missed.isNotEmpty()) hand("map ${r.map + 1}: chest(s) not opened: ${missed.joinToString()}")
         MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the $corner statue follows")
         val back = tour.legs["$from>@$corner"]
-        if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
+        if (back == null || !walkTour(r, ms, tour, at, back)) {
             fight(r)
             hand("map ${r.map + 1}: the walk back to the $corner statue after the chests did not get there: the live area map search takes over")
             return
@@ -3340,11 +3329,12 @@ object AnotherDungeon {
 
     /**
      * A mission's fixed tour (the dungeon data's `medal_tour:` / `chest_tour:`): the medal spots and the chest sacks are the same every run, so
-     * after the statue entry one look at the area map tells which spots are active, and the party walks the stored moves to them in the stored
-     * order (the first n the mission still needs) with no discovery. A medal is taken at its street end, a chest by its "!"; the mission book
-     * counts each. The way back to the nearest statue is stored too (the exit walks it). A leg that fails, a spot that gave nothing, an icon the
-     * tour does not know or a mission still short at the end hands over to the live search, told in the run outcome. Why the spots are fixed:
-     * docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
+     * after the statue entry one look at the area map tells which spots are active, and the party walks the stored moves to them in the cheapest
+     * order (the first n the mission still needs) with no discovery, from whichever statue it came in at. A medal is taken at its street end, a
+     * chest by its "!"; the mission book counts each. With the option `all_chests` every active chest sack is a stop of the same route
+     * (one fastest order over the medals and the chests). The way back to the nearest statue is stored too (the exit walks it). A leg that
+     * fails, a spot that gave nothing, an icon the tour does not know or a mission still short at the end hands over to the live search,
+     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
      */
     private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
         r.medalTourDone = true
@@ -3356,51 +3346,70 @@ object AnotherDungeon {
             hand("map ${r.map + 1}: the fixed $kind tour has no stored legs for the ${r.corner ?: "unknown"} statue entry: live area map search")
             return
         }
-        if (kind == "mimic" || kind == "enemy") { huntTour(r, ms, tour, kind, corner); return }
-        val need = ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
+        if (kind == "mimic" || kind == "enemy" || kind == "hologram") { huntTour(r, ms, tour, kind, corner); return }
+        val chestTour = ms.chestTour
+        val withChests = medal && allChests(ctx) && chestTour != null
+        val legs = if (withChests) chestTour!!.legs + tour.legs else tour.legs
+        val chestIds = if (withChests) chestTour!!.spots.map { it.id }.toSet() else emptySet()
+        val need = if (kind == "chest" && allChests(ctx)) tour.spots.size else ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
         // the one look: which of the stored spots show their icon now
         val above = if (medal) 0.0 else BAG_ABOVE
         val icon = if (medal) ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON else BAG_ICON
         val min = if (medal && ms.sparkleIcon != null) 0.86 else 0.75
         var seen = emptyList<Point>()
+        var sacks = emptyList<Point>()
         task(r, "Map ${r.map + 1}: reading which $kind spots are active (one look at the area map)")
         AreaNav.look(ctx, partyOverTargets = medal) { f ->
+            if (withChests) sacks = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
             AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
         }
         fun isSpot(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + above - sp.at.y) < 0.05
+        fun isSack(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + BAG_ABOVE - sp.at.y) < 0.05
         val active = tour.spots.filter { sp -> seen.any { isSpot(sp, it) } }
+        val activeChests = chestTour?.spots?.filter { sp -> withChests && sacks.any { isSack(sp, it) } } ?: emptyList()
         val unknown = seen.filter { i -> tour.spots.none { isSpot(it, i) } }
-        MacroLog.i("$kind tour: the look shows ${seen.size} icon(s), ${active.size} at stored spots (${active.joinToString { it.id }}), mission ${r.missionN ?: 0}/${r.missionNeeded ?: "?"}")
+        MacroLog.i("$kind tour: the look shows ${seen.size} icon(s), ${active.size} at stored spots (${active.joinToString { it.id }}), mission ${r.missionN ?: 0}/${r.missionNeeded ?: "?"}" +
+            if (withChests) "; chest sacks at ${activeChests.size} stored spot(s) (${activeChests.joinToString { it.id }})" else "")
         if (unknown.isNotEmpty()) hand("map ${r.map + 1}: $kind icon(s) at ${unknown.joinToString { fmt(it) }} are not in the stored tour (add them to this map's ${kind}_tour)")
+        if (withChests) {
+            val unknownSacks = sacks.filter { i -> chestTour!!.spots.none { isSack(it, i) } }
+            if (unknownSacks.isNotEmpty()) hand("map ${r.map + 1}: chest sack(s) at ${unknownSacks.joinToString { fmt(it) }} are not in the stored chest tour (add them to this map's chest_tour)")
+        }
         if (active.isEmpty()) { hand("map ${r.map + 1}: no stored $kind spot shows its icon: live area map search"); return }
-        val picks = cheapestRoute(ms, tour, corner, active, need)
-        MacroLog.i("$kind tour from the $corner statue: stops ${picks.joinToString { it.id }} ($need needed of ${active.size} active)")
+        val picks = cheapestRoute(ms, tour, legs, corner, active, need, activeChests)
+        MacroLog.i("$kind tour from the $corner statue: stops ${picks.joinToString { it.id }} ($need $kind needed of ${active.size} active${if (withChests) ", ${activeChests.size} chest(s) on the way" else ""})")
         var from = "@$corner"
         var at = tour.startAt(corner)
         for ((n, sp) in picks.withIndex()) {
-            val moves = tour.legs["$from>${sp.id}"]
+            val moves = legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: live area map search"); return }
-            task(r, "Map ${r.map + 1}: fixed walk to $kind spot ${n + 1} of ${picks.size} at ${fmt(sp.at)}")
-            MacroLog.i("$kind tour: spot ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-            if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
+            val what = if (sp.id in chestIds) "chest" else kind
+            task(r, "Map ${r.map + 1}: fixed walk to $what spot ${n + 1} of ${picks.size} at ${fmt(sp.at)}")
+            MacroLog.i("$kind tour: stop ${n + 1} of ${picks.size} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+            if (!walkTour(r, ms, tour, at, moves)) {
                 fight(r)
-                hand("the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live area map search takes over")
+                hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live area map search takes over")
                 return
             }
             fight(r)
             at = sp.at
             from = sp.id
-            val got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
-            val rose = missionCheck(r, pickedUp = medal && got)
-            if (r.bossBeaten || r.leftDungeon) return
-            if (!got && !rose) {
-                hand("the $kind spot ${sp.id} at ${fmt(sp.at)} gave nothing (book ${missionProgress(r)}): the live area map search follows")
-                return
+            if (sp.id in chestIds) {
+                if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
+                else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
+                if (r.bossBeaten || r.leftDungeon) return
+            } else {
+                val got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
+                val rose = missionCheck(r, pickedUp = medal && got)
+                if (r.bossBeaten || r.leftDungeon) return
+                if (!got && !rose) {
+                    hand("the $kind spot ${sp.id} at ${fmt(sp.at)} gave nothing (book ${missionProgress(r)}): the live area map search follows")
+                    return
+                }
             }
-            if (r.missionAccomplished) {
-                // the stored way back to the statue nearest this spot
-                val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it) }
-                if (back != null) r.medalBack = sp.at to back
+            // the mission is done: the chests still on the route are opened first, then the stored way back to the statue nearest the last stop
+            if (r.missionAccomplished && picks.drop(n + 1).none { it.id in chestIds }) {
+                keepWayBack(r, ms, tour, legs, sp)
                 MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
                 return
             }
@@ -3409,49 +3418,97 @@ object AnotherDungeon {
     }
 
     /**
-     * The Mimic and Horror hunts: the stored spots of every triangle (Mimic) or star (Horror) icon, walked in the stored order from the entry
-     * statue. A Mimic can be any triangle and moves between runs, so there is no icon look: at each spot the party fights what came, presses a
-     * "!" that shows (a Mimic's chest), fights its battle and reads the book; the walk stops when the count is reached and goes back to the
-     * nearest statue by the stored leg. A second pass follows when the first one ended short; then the run stops, told in the outcome.
+     * The Mimic, enemy and hologram missions: the stored spots in the stored order of the entry statue (any of the 4). A Mimic can be any
+     * triangle and moves between runs, so there is no icon look: at each spot the party fights what came, presses a "!" that shows (a Mimic's
+     * chest), fights its battle and reads the book. The enemy spots are the same (white stars). The hologram candidates are the lone "!"
+     * icons: at each the "!" is pressed, the answer logged and the book read, and the walk stops at the one that works. A hunt stops when the
+     * book's count is reached and walks back to the nearest statue by the stored leg; a second pass follows when the first ended short, and
+     * then the run stops, told in the outcome (the hologram search hands over to the live search instead). With the option `all_chests` the
+     * stored mixed order walks every chest spot on the way, and a spot whose sack shows on the one look is opened (no wait at the others).
      */
     private fun huntTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String, corner: String) {
         val ctx = r.ctx
+        val holo = kind == "hologram"
+        if (holo) r.tourDone = true
         fun hand(line: String) { MacroLog.i("$kind tour: $line"); r.discovered += line }
+        val chestTour = ms.chestTour?.takeIf { allChests(ctx) && tour.mixed[corner] != null }
+        val legs = if (chestTour != null) chestTour.legs + tour.legs else tour.legs
+        val chestIds = chestTour?.spots?.map { it.id }?.toSet() ?: emptySet()
+        var sacks = emptyList<Point>()
+        if (chestTour != null) {
+            task(r, "Map ${r.map + 1}: reading which chest spots show a sack (one look at the area map)")
+            AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }.also { sacks = it } }
+            MacroLog.i("$kind tour: the look shows ${sacks.size} chest sack(s)")
+        }
+        fun sackAt(sp: TourSpot) = sacks.any { abs(it.x - sp.at.x) < 0.04 && abs(it.y + BAG_ABOVE - sp.at.y) < 0.05 }
+        val order = if (chestTour != null) {
+            val all = tour.spots + chestTour.spots
+            tour.mixed[corner]!!.mapNotNull { id -> all.firstOrNull { it.id == id } }
+        } else tour.orderedFor(corner)
         var met = 0
-        val order = tour.orderedFor(corner)
-        MacroLog.i("$kind tour from the $corner statue: stops ${order.joinToString { it.id }} (${order.size} of ${tour.spots.size})")
-        for (pass in 1..2) {
+        MacroLog.i("$kind tour from the $corner statue: stops ${order.joinToString { it.id }} (${order.size}${if (chestTour != null) ", chests mixed in" else ""})")
+        for (pass in 1..(if (holo) 1 else 2)) {
             var from = "@$corner"
             var at = tour.startAt(corner)
             for ((n, sp) in order.withIndex()) {
-                val moves = tour.legs["$from>${sp.id}"]
-                if (moves == null) { hand("no stored leg $from>${sp.id}"); ctx.stop("${r.spec.name}: the $kind hunt has no stored leg $from>${sp.id}: finish it by hand (the key is spent)"); return }
-                task(r, "Map ${r.map + 1}: $kind hunt, pass $pass, spot ${n + 1} of ${order.size} at ${fmt(sp.at)}")
-                MacroLog.i("$kind tour: pass $pass spot ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-                if (!AreaNav.walkMoves(ctx, at, moves, onStep(r)) { openBubble(r, small = true) }) {
+                val moves = legs["$from>${sp.id}"]
+                if (moves == null) {
+                    hand("no stored leg $from>${sp.id}")
+                    if (holo) return
+                    ctx.stop("${r.spec.name}: the $kind hunt has no stored leg $from>${sp.id}: finish it by hand (the key is spent)"); return
+                }
+                task(r, "Map ${r.map + 1}: $kind ${if (holo) "candidates" else "hunt, pass $pass,"} stop ${n + 1} of ${order.size} at ${fmt(sp.at)}")
+                MacroLog.i("$kind tour: pass $pass stop ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+                if (!walkTour(r, ms, tour, at, moves)) {
                     fight(r)
-                    hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stopped")
+                    hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: ${if (holo) "live area map search follows" else "stopped"}")
+                    if (holo) return
                     ctx.stop("${r.spec.name}: the $kind hunt's stored walk to ${fmt(sp.at)} did not get there: finish it by hand (the key is spent)")
                     return
                 }
                 at = sp.at
                 from = sp.id
+                if (sp.id in chestIds) {
+                    fight(r)
+                    if (sackAt(sp)) {
+                        if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
+                        else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
+                    }
+                    continue
+                }
+                if (holo) {
+                    val answer = tryHologram(r, sp.at, nudge = false)
+                    missionCheck(r)
+                    if (r.bossBeaten || r.leftDungeon) return
+                    if (r.missionAccomplished) {
+                        r.exitSide = 0.6
+                        MacroLog.i("hologram tour: the machine at ${fmt(sp.at)} (${sp.id}) worked (${answer.take(60).ifBlank { "no answer read" }}); the stored way back follows")
+                        if (order.drop(n + 1).none { it.id in chestIds }) { keepWayBack(r, ms, tour, legs, sp); return }
+                        continue
+                    }
+                    MacroLog.i("hologram tour: the icon at ${fmt(sp.at)} (${sp.id}) did not finish the mission (${answer.take(60).ifBlank { "no answer read" }}; ${missionProgress(r)})")
+                    continue
+                }
                 if (!horrorStop(r) {}) continue
                 met++
                 MacroLog.i("$kind tour: something at spot ${sp.id} (${fmt(sp.at)}), fought; reading the book")
                 missionCheck(r)
                 if (r.bossBeaten || r.leftDungeon) return
-                if (r.missionAccomplished) {
-                    val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it) }
-                    if (back != null) r.medalBack = sp.at to back
+                if (r.missionAccomplished && order.drop(n + 1).none { it.id in chestIds }) {
+                    keepWayBack(r, ms, tour, legs, sp)
                     MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
                     return
                 }
             }
+            if (r.missionAccomplished) { order.lastOrNull()?.let { keepWayBack(r, ms, tour, legs, it) }; return }
+            if (holo) {
+                hand("map ${r.map + 1}: none of the ${tour.spots.size} stored hologram candidates finished the mission (${missionProgress(r)}): live area map search follows")
+                return
+            }
             if (pass == 1) {
                 hand("map ${r.map + 1}: pass 1 over all ${order.size} $kind spots met $met and the mission is not done (${missionProgress(r)}): second pass (they move)")
-                val back = tour.legs["$from>@$corner"]
-                if (back == null || !AreaNav.walkMoves(ctx, at, back, onStep(r)) { openBubble(r, small = true) }) {
+                val back = legs["$from>@$corner"]
+                if (back == null || !walkTour(r, ms, tour, at, back)) {
                     fight(r); hand("the walk back to the $corner statue for the second pass did not get there")
                     ctx.stop("${r.spec.name}: the $kind hunt is not done (${missionProgress(r)}) and the walk back for a second pass failed: finish it by hand (the key is spent)")
                     return
@@ -3464,37 +3521,73 @@ object AnotherDungeon {
     }
 
     /**
-     * The [need] stops of [pool] (stored spots) with the cheapest walk from the [corner] statue entry: every order is tried over the stored legs
-     * (any pair, both ways), and the last stop's cost includes its cheapest stored way back to a statue. A leg that is not stored makes an order
-     * impossible; when none is possible the pool's own order is used (the walk then reports the missing leg).
+     * The stops of the cheapest route from the [corner] statue entry over [legs] (any pair, both ways): [need] of the [pool] plus every one of
+     * [must], in the order with the least walking (Held-Karp over the stops), the last stop's cost including its cheapest stored way back to a
+     * statue. A leg that is not stored makes an order impossible; when none is possible the pool's own order is used (the walk then reports the
+     * missing leg).
      */
-    private fun cheapestRoute(ms: MapSpec, tour: FixedTour, corner: String, pool: List<TourSpot>, need: Int): List<TourSpot> {
+    private fun cheapestRoute(ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, corner: String,
+                              pool: List<TourSpot>, need: Int, must: List<TourSpot> = emptyList()): List<TourSpot> {
         val n = need.coerceAtMost(pool.size)
+        val inf = Double.MAX_VALUE
+        fun exitCost(sp: TourSpot) = ms.statues.mapNotNull { st -> legs["${sp.id}>@${st.name}"]?.let { legCost(sp.at, it, tour) } }.minOrNull() ?: inf
+        fun cost(from: String, at: Point, to: TourSpot): Double = legs["$from>${to.id}"]?.let { legCost(at, it, tour) } ?: inf
+        fun route(stops: List<TourSpot>): Pair<List<TourSpot>, Double>? {
+            val k = stops.size
+            if (k == 0) return emptyList<TourSpot>() to 0.0
+            val dp = Array(1 shl k) { DoubleArray(k) { inf } }
+            val prev = Array(1 shl k) { IntArray(k) { -1 } }
+            for (i in 0 until k) dp[1 shl i][i] = cost("@$corner", tour.startAt(corner), stops[i])
+            for (mask in 1 until (1 shl k)) for (i in 0 until k) {
+                val d = dp[mask][i]
+                if (d >= inf || mask and (1 shl i) == 0) continue
+                for (j in 0 until k) {
+                    if (mask and (1 shl j) != 0) continue
+                    val w = cost(stops[i].id, stops[i].at, stops[j])
+                    if (w >= inf) continue
+                    val nm = mask or (1 shl j)
+                    if (d + w < dp[nm][j]) { dp[nm][j] = d + w; prev[nm][j] = i }
+                }
+            }
+            val full = (1 shl k) - 1
+            var last = -1
+            var best = inf
+            for (i in 0 until k) {
+                val e = exitCost(stops[i])
+                if (dp[full][i] < inf && e < inf && dp[full][i] + e < best) { best = dp[full][i] + e; last = i }
+            }
+            if (last < 0) return null
+            val seq = mutableListOf<TourSpot>()
+            var mask = full
+            while (last >= 0) { seq += stops[last]; val p = prev[mask][last]; mask = mask and (1 shl last).inv(); last = p }
+            return seq.reversed() to best
+        }
+        // every choice of [n] medals (or whatever the pool holds) with the must stops
         var best: List<TourSpot>? = null
-        var bestCost = Double.MAX_VALUE
-        fun exitCost(sp: TourSpot) = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"]?.let { legCost(sp.at, it) } }.minOrNull() ?: Double.MAX_VALUE
-        fun go(path: List<TourSpot>, from: String, at: Point, cost: Double) {
-            if (cost >= bestCost) return
-            if (path.size == n) {
-                val total = cost + exitCost(path.last())
-                if (total < bestCost) { bestCost = total; best = path }
+        var bestCost = inf
+        fun choose(from: Int, picked: List<TourSpot>) {
+            if (picked.size == n) {
+                route(picked + must)?.let { (seq, c) -> if (c < bestCost) { bestCost = c; best = seq } }
                 return
             }
-            for (sp in pool) {
-                if (sp in path) continue
-                val moves = tour.legs["$from>${sp.id}"] ?: continue
-                go(path + sp, sp.id, sp.at, cost + legCost(at, moves))
-            }
+            for (i in from until pool.size) choose(i + 1, picked + pool[i])
         }
-        go(emptyList(), "@$corner", tour.startAt(corner), 0.0)
-        return best ?: pool.take(n)
+        choose(0, emptyList())
+        return best ?: (pool.take(n) + must)
     }
 
-    /** Map widths a stored leg walks from [from] (a climb counts 0.06, the planner's own measure): picks the statue nearest a spot. */
-    private fun legCost(from: Point, moves: List<Pair<Boolean?, Double>>): Double {
+    /**
+     * Map widths a stored leg walks from [from] (a climb counts 0.06, the planner's own measure; a statue hop 0.3, the same as the live
+     * hop's HOP_SAVES): picks the statue nearest a spot. [tour] tells where a hop puts the party.
+     */
+    private fun legCost(from: Point, moves: List<Pair<Boolean?, Double>>, tour: FixedTour? = null): Double {
         var x = from.x
         var c = 0.0
-        for ((up, at) in moves) { if (up == null) { c += abs(at - x); x = at } else c += 0.06 }
+        for ((up, at) in moves) {
+            if (up == null && at < 0) { c += HOP_SAVES; if (tour != null) tour.hopTo(at)?.let { x = tour.startAt(it).x } }
+            else if (up == null) { c += abs(at - x); x = at }
+            else c += 0.06
+        }
         return c
     }
 
@@ -3512,14 +3605,6 @@ object AnotherDungeon {
         Trail.event(ctx, "exit", "dungeon" to r.spec.name, "map" to idx + 1, "exit" to ms.exit?.let { listOf(it.x, it.y) })
         r.moved = true
         val where = ms.names.first()
-        // the recorded walk found the hologram: the recorded way back to the statue, then the exit's own steps (no live map)
-        r.tourBack?.let { back ->
-            r.tourBack = null
-            task(r, "$where: recorded walk back to the statue")
-            MacroLog.i("exit: the recorded walk back to the statue: ${back.joinToString(", ")}")
-            runSteps(r, ms, back + (ms.exitSteps ?: emptyList()))
-            return
-        }
         // the fixed medal tour finished the mission: the stored way back to the statue nearest the last spot, then the exit's own steps
         r.medalBack?.let { (from, back) ->
             r.medalBack = null

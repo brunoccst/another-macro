@@ -27,11 +27,18 @@ CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455,
 # the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the enemy mission: every field-enemy spot (white star with "!")
 MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
 ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
+# the hologram mission: every lone "!" that is not a stored blockage, one of them works per run (the log names each answer); walked like a hunt
+HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.456), (0.364, 0.466), (0.341, 0.530), (0.504, 0.401)])}
 # where the party stands after a statue's entry (measured on the phone for the north ones; the south ones: the statue's own spot until measured)
+STATUE_AT = {"Northwest": (0.341, 0.272), "Northeast": (0.569, 0.272), "Southwest": (0.415, 0.724), "Southeast": (0.659, 0.724)}
 STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast": (0.659, 0.724), "Southwest": (0.415, 0.724)}
 # the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
 # stored order is the cheapest one per entry statue (`orders:`)
 PAIR_TOURS = ("medal_tour", "chest_tour")
+# a hop from one warp statue to another costs this many map widths (the app's HOP_SAVES: a hop is taken when it saves more than this)
+HOP_COST = 0.3
+# the tours whose legs also reach the chest spots (the option all_chests mixes the chests into the mission's one route)
+MIXED_TOURS = ("medal_tour", "mimic_tour", "enemy_tour", "holo_tour")
 BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
 
 
@@ -143,6 +150,9 @@ def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
         if k == "W":
             c += abs(float(v) - x)
             x = float(v)
+        elif k == "H":
+            c += HOP_COST
+            x = STARTS[v][0]
         else:
             c += 0.06
     return c
@@ -157,11 +167,44 @@ def near(p: tuple[float, float], q: tuple[float, float]) -> bool:
     return abs(p[0] - q[0]) < 0.015 and abs(p[1] - q[1]) < 0.03
 
 
-def leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float]) -> list[str]:
+_MEMO: dict = {}
+
+
+def leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float], hop: bool = True) -> list[str]:
+    key = (a, b, hop)
+    if key not in _MEMO:
+        _MEMO[key] = _leg(m, known, a, b, hop)
+    return list(_MEMO[key])
+
+
+def _walk(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[str]:
+    key = ("walk", a, b)
+    if key not in _MEMO:
+        _MEMO[key] = to_moves(m, a, b)
+    return list(_MEMO[key])
+
+
+def _leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float], hop: bool) -> list[str]:
+    """The moves a -> b: a stored known leg, else the shortest walk, else (when it saves more than HOP_COST) a walk to a statue, `H <statue>` and the walk on from there."""
     for (ka, kb), moves in known.items():
         if near(ka, a) and near(kb, b):
             return pairs(moves.split())
-    return to_moves(m, a, b)
+    direct = _walk(m, a, b)
+    if not hop:
+        return direct
+    best, best_cost = direct, leg_cost(a, direct)
+    for sa, pa in STATUE_AT.items():
+        for sb, pb in STARTS.items():
+            if sa == sb:
+                continue
+            try:
+                first, second = _walk(m, a, pa), _walk(m, pb, b)
+            except ValueError:
+                continue
+            moves = first + [f"H {sb}"] + second
+            if leg_cost(a, moves) < best_cost:
+                best, best_cost = moves, leg_cost(a, moves)
+    return best
 
 
 def pairs(a: list[str]) -> list[str]:
@@ -222,7 +265,7 @@ def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues:
             legs[f"@{sname}>{i}"] = " ".join(leg(m, known, STARTS[sname], p))
     for i, p, _ in listed:
         for sname, at in statues.items():
-            legs[f"{i}>@{sname}"] = " ".join(leg(m, known, p, at))
+            legs[f"{i}>@{sname}"] = " ".join(leg(m, known, p, at, hop=False))
     if pairs_both:
         for i, p, _ in listed:
             for j, q, _ in listed:
@@ -237,14 +280,55 @@ def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues:
     return listed, legs, orders
 
 
+def mix_in(m: MapData, known: dict, hunt: dict, chests: dict, start: tuple[float, float], base: list[str]) -> list[str]:
+    """[base] (ids of the hunt spots in walking order) with every chest id put where it adds the least walking (cheapest insertion)."""
+    at = {**{i: p for i, (p, _) in hunt.items()}, **{i: p for i, (p, _) in chests.items()}}
+
+    def cost(seq: list[str]) -> float:
+        pts = [start] + [at[i] for i in seq]
+        return sum(leg_cost(a, leg(m, known, a, b)) for a, b in zip(pts, pts[1:]))
+
+    seq = list(base)
+    for cid in sorted(chests, key=lambda c: cost(base + [c])):
+        seq = min((seq[:k] + [cid] + seq[k:] for k in range(len(seq) + 1)), key=cost)
+    return seq
+
+
 def build() -> dict:
     m, raw, _ = factory()
+    _MEMO.clear()
     known = proven(raw)
     statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
     out = {}
+    chest_ids: dict[str, tuple] = {}
     for key, spots, prefix, entry in (("medal_tour", MEDAL_SPOTS, "m", "Northeast"), ("chest_tour", CHEST_SPOTS, "c", "Northwest"),
-                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("enemy_tour", ENEMY_SPOTS, "e", "Northwest")):
+                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("enemy_tour", ENEMY_SPOTS, "e", "Northwest"),
+                                      ("holo_tour", HOLO_SPOTS, "h", "Southeast")):
         out[key] = (entry,) + tour(m, known, spots, prefix, entry, statues, key in PAIR_TOURS)
+    # the chest ids (as the chest tour numbers them) and their spots
+    chests = {i: (p, e) for i, p, e in out["chest_tour"][1]}
+    mixed: dict[str, dict] = {}
+    for key in MIXED_TOURS:
+        entry, spots, legs, orders = out[key]
+        hunt = {i: (p, e) for i, p, e in spots}
+        extra: dict[str, str] = {}
+        if key in PAIR_TOURS:
+            for i, (p, _) in hunt.items():
+                for c, (q, _) in chests.items():
+                    extra[f"{i}>{c}"] = " ".join(leg(m, known, p, q))
+                    extra[f"{c}>{i}"] = " ".join(leg(m, known, q, p))
+            mixed[key] = {}
+        else:
+            mixed[key] = {}
+            for sname in statues:
+                seq = mix_in(m, known, hunt, chests, STARTS[sname], orders[sname])
+                mixed[key][sname] = seq
+                pos = {**{i: p for i, (p, _) in hunt.items()}, **{c: p for c, (p, _) in chests.items()}}
+                for a_, b_ in zip(seq, seq[1:]):
+                    if f"{a_}>{b_}" not in legs:
+                        extra[f"{a_}>{b_}"] = " ".join(leg(m, known, pos[a_], pos[b_]))
+        out[key] = (entry, spots, {**legs, **extra}, orders, mixed[key])
+    out["chest_tour"] = out["chest_tour"] + ({},)
     return out
 
 
@@ -252,13 +336,16 @@ def render() -> str:
     """The generated YAML block (6 spaces of indent: it sits in the Secret Factory map)."""
     pad = "      "
     out = [pad + BEGIN]
-    for key, (entry, spots, legs, orders) in build().items():
+    for key, (entry, spots, legs, orders, mixed) in build().items():
         sx, sy = STARTS[entry]
         out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]"]
         out.append(f"{pad}  starts: {{" + ", ".join(f"{n}: [{x:.3f}, {y:.3f}]" for n, (x, y) in STARTS.items()) + "}")
         if key not in PAIR_TOURS:
             out.append(f"{pad}  orders:")
             out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in orders.items()]
+        if mixed:
+            out.append(f"{pad}  mixed_orders:")
+            out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in mixed.items()]
         out.append(f"{pad}  spots:")
         for i, p, e in spots:
             out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
