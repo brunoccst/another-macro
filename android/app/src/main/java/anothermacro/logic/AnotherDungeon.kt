@@ -718,8 +718,9 @@ object AnotherDungeon {
                 // title), so the run waits and looks longer instead of ending "done" inside the dungeon
                 if (!r.bossBeaten && !r.leftDungeon && r.notOnAMap < TITLE_TRIES && PhantomCrystal.inside(ctx)) {
                     r.notOnAMap++
-                    if (r.notOnAMap == 6) {
-                        MacroLog.i("${spec.name}: the map title is not read yet, waiting (screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})")
+                    if (r.notOnAMap == 6) MacroLog.i("${spec.name}: the map title is not read yet, waiting (screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})")
+                    // the load after an exit question (a cut scene, a fade) takes ~70 s: only a longer wait is told in the run outcome
+                    if (r.notOnAMap == 12) {
                         r.searched += "map title not read after ${r.notOnAMap} looks: waiting longer"
                     }
                     ctx.wait(3.0); return@repeat
@@ -3275,6 +3276,66 @@ object AnotherDungeon {
         return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else null
     }
 
+    /**
+     * The part of the stored leg [moves] (walked from [start]) still to walk for a party seen at [here]: the first move whose street row is the
+     * party's and whose walk range (or climb stair) holds its x, with the rows followed along the layout's stairs. Null when no move fits.
+     */
+    private fun restOfLeg(ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>, here: Point): List<Pair<Boolean?, Double>>? {
+        val links = ms.layout?.links ?: return null
+        var x = start.x
+        var y = start.y
+        for ((i, mv) in moves.withIndex()) {
+            val up = mv.first
+            val at = mv.second
+            val hop = up == null && at < 0
+            if (!hop && abs(y - here.y) < 0.02) {
+                val fits = if (up == null) here.x >= minOf(x, at) - 0.02 && here.x <= maxOf(x, at) + 0.02 else abs(here.x - at) < 0.03
+                if (fits) return moves.drop(i)
+            }
+            if (hop) {
+                val to = tour.hopTo(at) ?: return null
+                x = tour.startAt(to).x; y = tour.startAt(to).y
+            } else if (up == null) x = at
+            else {
+                val l = links.firstOrNull { abs(it.x - at) < 0.012 && abs((if (up) it.y2 else it.y1) - y) < 0.02 } ?: return null
+                y = if (up) l.y1 else l.y2
+                x = at
+            }
+        }
+        return null
+    }
+
+    /**
+     * Walks the stored leg [moves] from [at] to the stop [toId]. A leg that is cut (a battle, a banner, a missed climb) is not given up:
+     * one look tells where the party stands, and the rest of the same leg is walked from there; when that spot is on no move of the leg,
+     * the party goes to the nearest stored spot with a stored leg to the stop (the PR 400 relocation) and walks that leg. Twice at most.
+     * False when the party could not be walked there (the caller reports it).
+     */
+    private fun walkLeg(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, spots: List<TourSpot>,
+                        at: Point, toId: String, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
+        if (walkTour(r, ms, tour, at, moves)) return true
+        var start = at
+        var left = moves
+        repeat(2) {
+            fight(r)
+            val here = AreaNav.look(r.ctx) { emptyList() }.party
+            val rest = here?.let { restOfLeg(ms, tour, start, left, it) }
+            if (here != null && rest != null) {
+                MacroLog.i("$tag: the walk to $toId was cut at ${fmt(here)}; walking the rest of the stored leg")
+                start = here; left = rest
+                if (walkTour(r, ms, tour, here, rest)) return true
+            } else {
+                val via = relocateOnTour(r, ms, tour, legs, spots, toId)
+                val again = via?.let { legs["${it.id}>$toId"] }
+                if (via == null || again == null) return false
+                MacroLog.i("$tag: the walk to $toId was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
+                start = via.at; left = again
+                if (walkTour(r, ms, tour, via.at, again)) return true
+            }
+        }
+        return false
+    }
+
     /** The stored way back from [sp] to the statue with the cheapest walk, kept for the exit (the exit step walks it). */
     private fun keepWayBack(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, sp: TourSpot) {
         val back = ms.statues.mapNotNull { st -> legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) }
@@ -3321,7 +3382,7 @@ object AnotherDungeon {
             if (moves == null) { hand("no stored leg $from>${sp.id}: the live icon search takes over"); return }
             task(r, "Map ${r.map + 1}: opening all chests, chest ${n + 1} of ${active.size} at ${fmt(sp.at)}")
             MacroLog.i("all chests tour: chest ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-            if (!walkTour(r, ms, tour, at, moves)) {
+            if (!walkLeg(r, ms, tour, tour.legs, tour.spots, at, sp.id, moves, "all chests tour")) {
                 fight(r)
                 hand("map ${r.map + 1}: the fixed walk to chest ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live icon search takes over")
                 return
@@ -3368,6 +3429,7 @@ object AnotherDungeon {
         val withChests = medal && allChests(ctx) && chestTour != null
         val legs = if (withChests) chestTour!!.legs + tour.legs else tour.legs
         val chestIds = if (withChests) chestTour!!.spots.map { it.id }.toSet() else emptySet()
+        val allSpots = tour.spots + (if (withChests) chestTour!!.spots else emptyList())
         val need = if (kind == "chest" && allChests(ctx)) tour.spots.size else ((r.missionNeeded ?: tour.spots.size) - (r.missionN ?: 0)).coerceIn(1, tour.spots.size)
         // the one look: which of the stored spots show their icon now
         val above = if (medal) 0.0 else BAG_ABOVE
@@ -3403,10 +3465,19 @@ object AnotherDungeon {
             val what = if (sp.id in chestIds) "chest" else kind
             task(r, "Map ${r.map + 1}: fixed walk to $what spot ${n + 1} of ${picks.size} at ${fmt(sp.at)}")
             MacroLog.i("$kind tour: stop ${n + 1} of ${picks.size} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-            if (!walkTour(r, ms, tour, at, moves)) {
+            if (!walkLeg(r, ms, tour, legs, allSpots, at, sp.id, moves, kind)) {
                 fight(r)
-                hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live area map search takes over")
-                return
+                hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
+                // the stored tour goes on: the party is located and takes the next stop's stored leg from the nearest stored spot
+                val next = picks.drop(n + 1).firstOrNull()
+                val via = next?.let { relocateOnTour(r, ms, tour, legs, allSpots, it.id) }
+                if (via == null) {
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot: the live area map search takes over")
+                    return
+                }
+                MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
+                at = via.at; from = via.id
+                continue
             }
             fight(r)
             at = sp.at
