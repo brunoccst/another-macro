@@ -150,7 +150,7 @@ object AnotherDungeon {
     private fun buyWords(ctx: Context) = Game.of(ctx).buyWords.filter { it.trim() != "buy" }
 
     /** Words that show a screen lists what the party was given (a dungeon's rewards), not what is for sale. */
-    private val RESULT_SCREEN_WORDS = listOf("congratulations")
+    private val RESULT_SCREEN_WORDS = listOf("congratulations", "obtained dungeon items", "another bonus")
 
     /**
      * The safety word that makes [all] (the screen text, normalised) a purchase screen, or null.

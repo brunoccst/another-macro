@@ -16,6 +16,9 @@ class PurchaseHitTest {
     @Test fun rewardListWithPremiumNameIsNotAPurchase() {
         assertNull(hit("congratulations | tsubura's gems x10 | ok "))
         assertNull(hit("rewards received | tsubura's gems x10 "))
+        // the dungeon's end list read without its "Congratulations" line
+        assertNull(hit("obtained dungeon items | another bonus | tsubura's gems x10 "))
+        assertNull(hit("another bonus | tsubura's g "))
     }
 
     @Test fun premiumNameElsewhereStillStops() {
