@@ -3093,21 +3093,31 @@ object AnotherDungeon {
                 if (r.leftDungeon) return
                 ctx.refresh()
                 val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                ctx.tap(b ?: st.at); ctx.wait(0.8)
-                val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
-                val norm = Ocr.norm(text)
-                if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
-                    // the door's own "!": not a Sam; No, and back to the stops
-                    if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                    tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
-                } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
-                    talkThrough(r, 8)
-                    for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
-                } else if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
-                    MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} (${walked} ms west of the stair): ${text.take(100)}")
-                    if (takeSam(r, text)) r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)"
-                    got++; done = true; break
+                // no "!" found: blind taps in a row around the stored spot, shifted by the nudges made so far
+                val spots = if (b != null) listOf(b.center) else BlindTap.row(st.at, attempt)
+                if (b == null) MacroLog.i("lab: Sam ${i + 1}: no \"!\" seen, blind taps at x ${spots.joinToString(" ") { "%.2f".format(it.x) }} (nudge $attempt)")
+                var handled = false
+                for (spot in spots) {
+                    ctx.tap(spot); ctx.wait(0.8)
+                    val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
+                    val norm = Ocr.norm(text)
+                    if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
+                        // the door's own "!": not a Sam; No, and back to the stops
+                        if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                        tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
+                        handled = true
+                    } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                        talkThrough(r, 8)
+                        for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
+                        handled = true
+                    } else if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
+                        MacroLog.i("lab: Sam ${i + 1} of ${t.stops.size} (${walked} ms west of the stair): blind tap x ${"%.2f".format(spot.x)} (stored ${"%.2f".format(st.at.x)}, nudge $attempt): ${text.take(100)}")
+                        if (takeSam(r, text)) r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)"
+                        got++; done = true; handled = true
+                    }
+                    if (handled) break
                 }
+                if (done) break
                 // not there yet: a short step west, then the next try
                 if (attempt < 2) { hop(r, -1.0, 150); walked += 150 }
             }
