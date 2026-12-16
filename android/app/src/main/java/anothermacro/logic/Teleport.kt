@@ -534,12 +534,15 @@ object Teleport {
                         KnownPlaces.learnPath(ctx, target, era, continent, path, spot, noShort = true)
                     }
                     learned.old != null -> KnownPlaces.learnPath(ctx, target, era, continent, path, spot, noShort = true, quiet = true)
-                    path.size > SHORT_PATH && !learned.noShort -> {
+                    path.size > SHORT_PATH && learned.noShort -> MacroLog.i("the path to $target is ${path.size} pans and stays long: its short form missed before")
+                    path.size > SHORT_PATH -> {
                         // measured while it was followed: the same view by the net movement only
                         val short = MapSweep.shortPath(rec.drags.toList(), rec.shifts.toList(), MAP_SAFE)
                         if (short != null && short.size < path.size) {
                             MacroLog.i("the path to $target is ${path.size} pans; learning its short form (${short.size} pans)")
                             KnownPlaces.learnPath(ctx, target, era, continent, short, spot, old = path)
+                        } else if (short == null) {
+                            MacroLog.i("the path to $target is ${path.size} pans and stays long: ${rec.shifts.count { it == null }} of ${rec.shifts.size} pans could not be measured")
                         }
                     }
                 }
