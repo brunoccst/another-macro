@@ -46,7 +46,9 @@ object AreaNav {
                /** Every blob that could be the party marker, best first (gold things on screen can look like it). */
                val candidates: List<Point> = listOfNotNull(party),
                /** Pixels of map icons (white or coloured discs and glyphs): they hide parts of the streets under them. */
-               private val icons: Mat? = null) {
+               private val icons: Mat? = null,
+               /** True when the look could not open the map: the field menu button was hidden (a game box over the field), not "party not seen". */
+               val blocked: Boolean = false) {
         /** x of the paths leaving the party's street up (or down), normalized. */
         fun connectors(up: Boolean): List<Double> {
             val p = party ?: return emptyList()
@@ -99,12 +101,34 @@ object AreaNav {
     fun look(ctx: Context, readText: Boolean = false, partyOverTargets: Boolean = false, targets: (Frame) -> List<Point>): View =
         ctx.timed("area map look") { lookInner(ctx, readText, partyOverTargets, targets) }
 
+    private val FIELD_BOX_WORDS = listOf("mission", "total", "obtained", "accomplish", "unlocked", "autosav", "completed")
+
+    /**
+     * The game's own boxes over the field (mission progress, obtained items, autosave) hide the menu button. Reads the screen,
+     * taps a known box away (up to 2 times) and returns true when the menu button is back. False: still hidden (or a battle is on).
+     */
+    private fun clearFieldBox(ctx: Context): Boolean {
+        repeat(2) {
+            if (Battle.inBattle(ctx)) return false
+            val text = ctx.readText().joinToString(" | ") { it.text }
+            val low = text.lowercase()
+            if (FIELD_BOX_WORDS.none { low.contains(it) }) return false
+            MacroLog.i("area map: a box over the field (${text.take(100)}) tapped away")
+            ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+            ctx.refresh()
+            if (ctx.find("field_menu_button") != null) return true
+        }
+        return false
+    }
+
     private fun lookInner(ctx: Context, readText: Boolean, partyOverTargets: Boolean, targets: (Frame) -> List<Point>): View {
         last?.release(); last = null
         // only from the field: a battle that just started would take these taps (the close tap at
         // the bottom middle lands on the 4th character's portrait)
         ctx.refresh()
-        if (ctx.find("field_menu_button") == null) return View(emptyList(), null, emptyList(), null, 0, 0)
+        if (ctx.find("field_menu_button") == null) {
+            if (!clearFieldBox(ctx)) return View(emptyList(), null, emptyList(), null, 0, 0, blocked = true)
+        }
         ctx.tap(minimap(ctx)); ctx.wait(1.3)
         val frame = ctx.refresh()
         if (Battle.inBattle(ctx)) return View(emptyList(), null, emptyList(), null, 0, 0)
@@ -674,6 +698,18 @@ object AreaNav {
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
         var x = start.x
         var y = start.y
+        // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
+        class Cut : RuntimeException()
+        fun seen(): Point? {
+            var v = look(ctx) { emptyList() }
+            if (v.blocked) {
+                if (onStep()) throw Cut()
+                v = look(ctx) { emptyList() }
+                if (v.blocked) { MacroLog.i("known leg: the area map is blocked by a box over the field; the leg stops here (no blind moves)"); throw Cut() }
+            }
+            return v.party
+        }
+        try {
         // a correction walk of >= 400 ms tells the real speed: the next walks of this tour use it (fewer correcting looks)
         var spd = speed
         fun learn(ms: Long, before: Double, after: Double) {
@@ -696,7 +732,7 @@ object AreaNav {
                     var gain = 1.0
                     var lastD = 0.0
                     var fixes = 0
-                    var here = look(ctx) { emptyList() }.party
+                    var here = seen()
                     while (here != null && abs(here.x - at) > LAST_WALK_TOL && fixes < 4) {
                         val d = at - here.x
                         if (lastD * d < 0) gain *= 0.5
@@ -705,7 +741,7 @@ object AreaNav {
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
-                        val after = look(ctx) { emptyList() }.party
+                        val after = seen()
                         if (after != null) learn(ms, here.x, after.x)
                         here = after
                         fixes++
@@ -724,7 +760,7 @@ object AreaNav {
                 var lastD = 0.0
                 var here: Point? = null
                 while (true) {
-                    here = look(ctx) { emptyList() }.party
+                    here = seen()
                     var fixes = 0
                     while (here != null && abs(here.x - at) > 0.005 && fixes < 4) {
                         val d = at - here.x
@@ -734,7 +770,7 @@ object AreaNav {
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
-                        val moved = look(ctx) { emptyList() }.party
+                        val moved = seen()
                         if (moved != null) learn(ms, here.x, moved.x)
                         // no progress: something stands in the way, press its "!"
                         if (moved != null && abs(moved.x - here.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
@@ -747,7 +783,7 @@ object AreaNav {
                     if (missed > 0 && here != null && abs(here.x - at) < 0.02) hold(ctx, if (missed % 2 == 1) 1.0 else -1.0, 0.003 * ((missed + 1) / 2))
                     flick(ctx, up)
                     if (onStep()) return false
-                    now = look(ctx) { emptyList() }.party
+                    now = seen()
                     if (now != null && abs(now.y - y) >= 0.03) break
                     if (missed < 3) { missed++; continue }
                     if (blockerPresses >= 3 || !onBlocked()) break
@@ -762,6 +798,7 @@ object AreaNav {
                 x = now.x; y = now.y
             }
         }
+        } catch (e: Cut) { return false }
         return true
     }
 
