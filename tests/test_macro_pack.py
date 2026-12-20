@@ -276,7 +276,7 @@ def test_watch_ad_taps_only_the_chip_and_the_end_screen_x():
     # the chip's place is read once (text_x/text_y into chip_x/chip_y), and that place is tapped
     chip = [a for a in taps if "chip_x" in str(a)]
     assert chip and "chip_y" in str(chip[0])
-    assert "text_x" in str(_flat(spec["unknown"])) and "text_y" in str(_flat(spec["unknown"]))
+    assert "text_x" in str(spec["unknown"]) and "text_y" in str(spec["unknown"])
     x = [a for a in taps if "chip_x" not in str(a)][0]["tap"]
     assert x["x"] > 0.9 and x["y"] < 0.15
     guard = [a for a in spec["unknown"] if "chip_ad != ads" in str(a.get("if", ""))]
