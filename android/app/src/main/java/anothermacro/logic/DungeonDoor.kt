@@ -2,6 +2,7 @@ package anothermacro.logic
 
 import macroforge.*
 import macroforge.logic.MapSweep
+import macroforge.logic.ViewShift
 import org.snakeyaml.engine.v2.api.Load
 import org.snakeyaml.engine.v2.api.LoadSettings
 
@@ -122,7 +123,7 @@ object DungeonDoor {
             if (a.line == null) return "failed: ${door.area} not on the ${door.era} map: ${seen(ctx)}"
             if (a.searched) {
                 notes += "door map searched for ${door.area}"
-                KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + a.drags)
+                KnownDoors.learnPan(ctx, door, a.net ?: ((door.pan ?: emptyList()) + a.drags))
             }
             ctx.wait(1.5)
         } else if (door.continent != null && !inView(ctx, wants)) {
@@ -139,7 +140,7 @@ object DungeonDoor {
         }
         if (f.searched) {
             notes += "door map searched for ${wants.last()}"
-            if (door.area == null) KnownDoors.learnPan(ctx, door, (door.pan ?: emptyList()) + f.drags)
+            if (door.area == null) KnownDoors.learnPan(ctx, door, f.net ?: ((door.pan ?: emptyList()) + f.drags))
         }
         ctx.wait(2.0)
         return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
@@ -174,7 +175,29 @@ object DungeonDoor {
     }
 
     /** A label found ([line], null: not found); [searched]: it took the blind sweep; [drags]: the sweep's pans. */
-    private class Found(val line: Ocr.Line?, val searched: Boolean, val drags: List<MapSweep.Drag>)
+    private class Found(val line: Ocr.Line?, val searched: Boolean, val drags: List<MapSweep.Drag>, val net: List<MapSweep.Drag>? = null)
+
+    /** A drag on the door map, its measured content shift added to [shifts] (null: not measured). */
+    private fun measuredDrag(ctx: Context, from: Point, to: Point, shifts: MutableList<Point?>) {
+        val before = ctx.refresh().gray.clone()
+        ctx.drag(from, to, 700); ctx.wait(1.2)
+        val after = ctx.refresh().gray
+        val moved = Route.change(before, after) >= Teleport.MAP_MOVED
+        val shift = if (moved) runCatching { ViewShift.measure(before, after, Teleport.MAP_SAFE, Point(to.x - from.x, to.y - from.y)) }.getOrNull() else Point(0.0, 0.0)
+        before.release()
+        shifts += shift
+        macroforge.RunTrail.event("pan", mapOf("from" to listOf(from.x, from.y), "to" to listOf(to.x, to.y),
+            "shift" to shift?.let { listOf("%.3f".format(it.x), "%.3f".format(it.y)) }))
+    }
+
+    /** The stored pan and the search's drags as one net pan (the same view in the fewest drags), else all of them in order. */
+    private fun netPan(replayed: List<MapSweep.Drag>, searched: List<MapSweep.Drag>, shifts: List<Point?>): List<MapSweep.Drag> {
+        val all = replayed + searched
+        if (shifts.size != all.size) return all
+        val net = MapSweep.shortPath(all, shifts, Teleport.MAP_SAFE) ?: return all
+        MacroLog.i("door pan: ${all.size} drags measured, net ${net.size}")
+        return net
+    }
 
     /**
      * Tap a place's label on the Another Dungeon map. The map keeps its last pan, so a label can sit
@@ -184,9 +207,11 @@ object DungeonDoor {
      */
     private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?): Found {
         AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
+        val shifts = ArrayList<Point?>()
+        val replayed = pan.orEmpty()
         if (!pan.isNullOrEmpty()) {
             MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
-            for (d in pan) { ctx.drag(d.from, d.to, 700); ctx.wait(1.2) }
+            for (d in pan) measuredDrag(ctx, d.from, d.to, shifts)
             AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
@@ -213,12 +238,11 @@ object DungeonDoor {
                 to = Point(from.x + dx, from.y + dy)
             } else if (blind[attempt] < 0) { from = Point(0.6, 0.43); to = Point(0.25, 0.5) }
             else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
-            ctx.drag(from, to, 700)
+            measuredDrag(ctx, from, to, shifts)
             done += MapSweep.Drag(from, to)
-            ctx.wait(1.2)
-            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, true, done) }
+            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
         }
-        return Found(null, true, done)
+        return Found(null, true, done, netPan(replayed, done, shifts))
     }
 
     /**
