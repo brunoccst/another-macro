@@ -1,10 +1,17 @@
 # Sea of Ice: mapping notes
 
-What the project found on the phone (data and macro: `macros/dungeon/sea-of-ice.yaml`, its `dungeon:` block). The wiki's facts:
-[knowledge base](../../external/dungeons/sea-of-ice.md).
+Links: macro `macros/dungeon/sea-of-ice.yaml` (its `dungeon:` block); wiki facts
+[external page](../../external/dungeons/sea-of-ice.md); icons [sea-of-ice-icons.md](sea-of-ice-icons.md).
+Last phone check: 2026-11-28. What the project found on the phone; read it before you change this macro.
+
+## How it is entered
 
 - **Reach**: top left of the Migleina continent on the Antiquity map: "Glacial Place" opens a
   box with "Sea of Ice". Very Hard only (red key). The game asks for Sheila in the party.
+## Route per map
+
+The data lives in the macro's `dungeon:` block; these are the facts behind it.
+
 - **Area map**: a see-through overlay that scrolls up and down with the party (it draws ~0.035
   higher with the party two streets down), so each look lines the layout up with the streets
   it shows (`area_map_scrolls`). The streets are a see-through grey-blue over a dark sea.
@@ -108,7 +115,23 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   before the look-around. Map 2's stairs down on the first street were taken at 0.550 (data 0.556, now 0.550); the
   other 0.556 stairs (third street) are not measured yet.
 
-## Key run 2026-11-28 (1 red key, party 10)
+## Fallbacks left
+
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md). Stairs that miss their data spot by about
+0.005 still take the stairs fallback offsets; a fish or sparkle not found on its stored spot is
+reported.
+
+## Open questions
+
+- The other 0.556 stairs on map 2 (third street) are not measured yet.
+- Fish icons that never had a fish (map 2 stub at 0.476, map 3 at (0.483, 0.642)) are left out; two
+  runs only.
+
+## History
+
+Dated run notes, newest first (the facts above hold the lasting findings; superseded notes were cut).
+
+### Key run 2026-11-28 (1 red key, party 10)
 
 - All chests and fish were collected; two stairs-data warnings and one stairs fallback came from
   stairs spots about 0.006 off their data: map 2's first stairs were taken at 0.556 (data said

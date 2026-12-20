@@ -15,7 +15,7 @@ needs, and the page layouts: [templates](../../../templates/README.md).
 | Dogma Tower | [dogma-tower.md](dogma-tower.md), icon map: [dogma-tower-icons.md](dogma-tower-icons.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md), icon map: [moonlight-forest-icons.md](moonlight-forest-icons.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md), icon maps: [sea-of-ice-icons.md](sea-of-ice-icons.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
-| Toto Theater World | [toto-theater-world.md](toto-theater-world.md), icon maps: [Secret Factory](toto-theater-world-secret-factory-icons.md), [Magical Forest](toto-theater-world-magical-forest-icons.md), [Lab](toto-theater-world-lab-icons.md) | [knowledge base](../../external/dungeons/toto-theater-world.md), [village](../../external/dungeons/toto-village.md) |
+| Toto Theater World | [toto-theater-world.md](toto-theater-world.md), icon maps: [Secret Factory](toto-theater-world-secret-factory-icons.md), [Magical Forest](toto-theater-world-magical-forest-icons.md), [Lab](toto-theater-world-lab-icons.md) | [knowledge base](../../external/dungeons/toto-theater-world.md), [village](../../external/dungeons/toto-theater-world-village.md) |
 | Underworld | [underworld.md](underworld.md), icon maps: [underworld-icons.md](underworld-icons.md) | not shared yet (needs the user's wiki page) |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md), icon maps: not shared yet (needs the user's maps) | not shared yet (needs the user's wiki page) |
 

@@ -53,3 +53,7 @@ above its street, an entrance double arrow ~0.03 below its street.
 - **Left as is**: chest icons of map 1 (0.384) and map 3 (0.338) sit ~0.02 left of where the street's bar starts. The stored street end follows the icon and the chests were taken in every run (7/7), so nothing changes.
 - **Nothing the data misses**: the maps carry no extra spots (no sparkles, fish or medals).
 - **Open**: what the big down arrow under map 3's arrival means (maybe a hint for the way back to map 2).
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](burning-beast-kings-castle.md).

@@ -1,14 +1,19 @@
 # Dogma Tower: mapping notes
 
-What the project found on the phone while mapping Dogma Tower (data and macro: `macros/dungeon/dogma-tower.yaml`, its `dungeon:` block). The wiki's facts: [knowledge base](../../external/dungeons/dogma-tower.md).
+Links: macro `macros/dungeon/dogma-tower.yaml` (its `dungeon:` block); wiki facts
+[external page](../../external/dungeons/dogma-tower.md); icons [dogma-tower-icons.md](dogma-tower-icons.md).
+Last phone check: 2026-12-14. What the project found on the phone; read it before you change this macro.
 
-- **Area-map icons** (the user's screenshots, 2026-12-14): [dogma-tower-icons.md](dogma-tower-icons.md); they match the stored layouts.
+## How it is entered
+
 - **Reach**: the Present tab of the Another Dungeon map, the "Dogma Tower" label.
 - **Party**: the game's "please include: Poporo" box: Poporo must be in the party (the wiki
   doesn't list it). Kept as `requires: [Poporo]`.
-- **End of a run**: an "Items Obtained ... Continue to skip? End / Skip" box (the dungeon has
-  its own currency, Dark Residue). End finishes; Skip spends another key and ticket.
-- **"The enemies have disappeared"**: shows on map 2 after about 5 fights.
+
+## Route per map
+
+The data lives in the macro's `dungeon:` block. Area-map icons (the user's screenshots, 2026-12-14): [dogma-tower-icons.md](dogma-tower-icons.md); they match the stored layouts.
+
 - **Layouts**: map 1 measured on the phone; maps 2 and 3 from the wiki minimaps (1000x507),
   lined up on the phone. Offsets against the wiki: map 1 -0.005, map 2 -0.042, map 3 -0.029.
   - Map 1 (Basement Entrance): stairs bottom→middle taken at x 0.382-0.395, middle→top-left at
@@ -20,3 +25,22 @@ What the project found on the phone while mapping Dogma Tower (data and macro: `
 - **Walking**: the hold-time table `walk.yaml` was measured on map 1 (250 ms → 0.0076,
   1 s → 0.0244, 4 s → 0.097 of the screen width, then ~0.026/s).
 - A run takes about 10-17 minutes.
+- **End of a run**: an "Items Obtained ... Continue to skip? End / Skip" box (the dungeon has
+  its own currency, Dark Residue). End finishes; Skip spends another key and ticket.
+- **"The enemies have disappeared"**: shows on map 2 after about 5 fights.
+
+## What the macro's checks are based on
+
+The hold-time table `walk.yaml` and the box texts above (each seen on the phone). Other measurements: see Route per map.
+
+## Fallbacks left
+
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md).
+
+## Open questions
+
+Nothing open on this page. Icons and what is left to check: [dogma-tower-icons.md](dogma-tower-icons.md).
+
+## History
+
+Newest first. No separate run notes yet (a run takes about 10-17 minutes).

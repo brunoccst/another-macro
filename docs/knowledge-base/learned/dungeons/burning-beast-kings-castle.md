@@ -1,12 +1,19 @@
 # Burning Beast King's Castle: mapping notes
 
-What the project found on the phone (data and macro: `macros/dungeon/burning-beast-kings-castle.yaml`, its `dungeon:` block). The wiki's facts:
-[knowledge base](../../external/dungeons/burning-beast-kings-castle.md).
+Links: macro `macros/dungeon/burning-beast-kings-castle.yaml` (its `dungeon:` block); wiki facts
+[external page](../../external/dungeons/burning-beast-kings-castle.md); icons [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md).
+Last phone check: 2026-12-14. What the project found on the phone; read it before you change this macro.
 
-- **Area-map icons** (the user's screenshots, 2026-12-14): [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md); they match the stored layouts.
+## How it is entered
+
 - **Reach**: the Present tab, "Parallel Time Layer" opens a smaller map with the castle; its
   label wraps onto two lines ("Burning Beast King's").
 - **Party**: the game's "please include" box asks for Deirdre (seen 2026-11-18).
+
+## Route per map
+
+The data lives in the macro's `dungeon:` block. Area-map icons (the user's screenshots, 2026-12-14): [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md); they match the stored layouts.
+
 - **Layouts**: the wiki minimaps (2160x1080) line up with the phone's area map with no offset:
   x = (x_wiki + 120) / 2400, y = y_wiki / 1080. Checked 2026-11-08: map 1 right wall 0.610,
   stairs 0.540 and 0.476; map 2 arrival 0.579, stairs 0.532 / 0.628 / 0.405 / 0.372, chest taken
@@ -41,3 +48,15 @@ What the project found on the phone (data and macro: `macros/dungeon/burning-bea
   (2026-11-12).
 - **The end**: the boss's result screens took ~25 s (2026-11-12); a 2.0 s wait between reads made
   them take ~1 min.
+
+## Fallbacks left
+
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md).
+
+## Open questions
+
+Nothing open on this page. Icons and what is left to check: [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md).
+
+## History
+
+Newest first. Dated findings are in the sections above; no separate run notes yet.

@@ -114,3 +114,7 @@ Pictures 1 and 2 are one map (the first dungeon map), pictures 3 and 4 another (
 
 ## Horror spots stored (2026-12-14)
 The data's `horrors:` holds Demon's Den (0.568, 0.677), Dimensional Cathedral (0.634, 0.558), Ark of the Underworld (0.363, 0.386) and Mark of God's Tomb (0.412, 0.499), all on stored streets, walked only with the macro option `hunt_horrors`. The Tomb icon (0.387, 0.502) is 0.025 off the stored street, so the spot is the street's west end: unverified. Zero Point's Horror (0.469, 0.390) is not stored: that map has no stored layout (it is swept at run time), so no fixed leg can reach it. A Horror that does not come is reported in the run outcome and skipped. Not checked on the phone.
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](underworld.md).
