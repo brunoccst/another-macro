@@ -32,11 +32,11 @@ screens: [premium_thanks, shop_ok_dialog, close_app, shop, menu_open, field]
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0, settled: 0}
+  - set: {empty_taps: 0, game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0, settled: 0}
 
 handlers:
   shop:
-    - if: done or stats.ad_rewards >= max_ads or stats.ads_started >= max_tries
+    - if: done or stats.ad_rewards >= max_ads or stats.ads_started - empty_taps >= max_tries
       then:
         # the play button only counts as "still there" once the shop has settled and a reward dialog that
         # comes late (after the last commercial) was taken: wait two rounds, the dialog has its own handler
@@ -57,13 +57,16 @@ handlers:
         - if: found('shop_watch_button')
           then:
             - count: ads_started
-            - status: "shop commercial try {stats.ads_started}/{max_tries} ({stats.ad_rewards}/{max_ads} rewards)"
+            - status: "shop commercial try {stats.ads_started - empty_taps}/{max_tries} ({stats.ad_rewards}/{max_ads} rewards)"
             - tap: shop_watch_button
             - set: {shop_misses: 0}
             - wait: 3
             # the commercial and its reward dialog: the basic macro; back here once it's over
             - run: {macro: watch-ad, until: [shop]}
             - log: "shop commercial {stats.ads_started}: {result}"
+            # a tap that started no commercial (the shop was still connecting) is not a try
+            - if: 'result == "no commercial played: the game''s screen is on"'
+              then: [{set: {empty_taps: empty_taps + 1}}]
           else:
             # The shop often opens under a "Connecting" overlay that hides the play button.
             # A missing button only means "already watched today" once the shop has settled:
