@@ -133,24 +133,27 @@ object CatRoute {
     }
 
     /**
-     * The hunt's walks for an [Spot.approachRoute]: from where the approach ended, out to the left end
-     * of `sweep_ms`, then across to the right end and back, in short holds (the bubble is looked for
-     * between them).
+     * The hunt's walks for an [Spot.approachRoute]: from where the approach ended, a few steps each
+     * side growing back and forth (as [sweeper]), out to the ends of `sweep_ms`, in short holds (the
+     * bubble is looked for between them).
      */
     fun msSweeper(ctx: Context, s: Spot, fight: () -> Boolean): (Int) -> Unit {
         val (left, right) = s.sweepMs!!
         var pos = 0L // ms of walking right of where the approach ended
-        var goal = -left
-        val step = maxOf((left + right) / 4, 200L)
-        return { _ ->
-            if (pos == goal) goal = if (goal == right) -left else right
-            val d = (goal - pos).coerceIn(-step, step)
+        val first = firstSide(ctx, s)
+        val offsets = paceOffsets(MS_UNIT, left.toDouble(), right.toDouble(), first).map { it.toLong() }.ifEmpty { listOf(0L) }
+        return { i ->
+            val goal = offsets[i % offsets.size]
+            val d = goal - pos
             if (d != 0L) {
                 holdMs(ctx, s, d > 0, kotlin.math.abs(d).coerceIn(200L, 6000L), fight)
                 pos += d
             }
         }
     }
+
+    /** One pacing step in ms of walking (no area map). */
+    private const val MS_UNIT = 300.0
 
     // --- 3. the area map ------------------------------------------------------------------
     /** Where the party is and where the plan has it, while walking a spot's path. */
@@ -165,7 +168,10 @@ object CatRoute {
     fun walk(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
         if (!s.fixedWalk) return null
         Route.cameraLags = s.cameraLags
-        return try { walkInner(ctx, s, fight) } finally { Route.cameraLags = false }
+        // the stored path is walked blind: no area map look mid-path (a spot read after a wall stop or a
+        // battle is only rough); a spot reached by walk_to keeps its map reads, its end is not fixed
+        Route.loose = s.walkTo == null
+        return try { walkInner(ctx, s, fight) } finally { Route.cameraLags = false; Route.loose = false }
     }
 
     private fun walkInner(ctx: Context, s: Spot, fight: () -> Boolean): Triple<Double, Double, Double>? {
@@ -177,64 +183,72 @@ object CatRoute {
             AreaNav.flick(ctx, up)
             settle(ctx)
         }
-        // every feather-like icon: other icons can match the feather template nearly as well, so the
-        // one nearest the cat's start is taken
         val arrival = s.arrival!!
-        var view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, "templates/cat_scratchbook/map_feather_icon.png") }
-        // after a walk across (walk_to) the party stops wherever the hold ended, so only a marker read
-        // on a street of the layout tells where it is: look again while the map shows none there
-        for (i in 1..2) {
-            if (s.walkTo == null || view.candidates.any { Route.segOf(s.layout!!, it) != null }) break
-            MacroLog.i("${s.location}: party marker not on a street of the layout (${view.candidates.take(3).joinToString { fmt(it) }}); looking again")
-            settle(ctx)
+        val blind = s.walkTo == null
+        walkedX = null
+        var shift = 0.0
+        var party: Point? = null
+        var view: AreaNav.View? = null
+        if (!blind) {
+            // after a walk across (walk_to) the party stops wherever the hold ended, so only a marker read
+            // on a street of the layout tells where it is: look again while the map shows none there
             view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, "templates/cat_scratchbook/map_feather_icon.png") }
+            for (i in 1..2) {
+                if (view!!.candidates.any { Route.segOf(s.layout!!, it) != null }) break
+                MacroLog.i("${s.location}: party marker not on a street of the layout (${view.candidates.take(3).joinToString { fmt(it) }}); looking again")
+                settle(ctx)
+                view = AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, "templates/cat_scratchbook/map_feather_icon.png") }
+            }
+            party = view!!.candidates.minByOrNull { abs(it.x - arrival.x) + 3 * abs(it.y - arrival.y) }
+            shift = if (party != null && abs(party.y - arrival.y) < AreaNav.ROW_TOL && abs(party.x - arrival.x) < 0.025) party.x - arrival.x else 0.0
         }
-        val party = view.candidates.minByOrNull { abs(it.x - arrival.x) + 3 * abs(it.y - arrival.y) }
-        val shift = if (party != null && abs(party.y - arrival.y) < AreaNav.ROW_TOL && abs(party.x - arrival.x) < 0.025) party.x - arrival.x else 0.0
         val l = AreaNav.Layout(s.layout!!.segs.map { it.copy(x1 = it.x1 + shift, x2 = it.x2 + shift) }, s.layout.links.map { it.copy(x = it.x + shift) })
         val cat = Point(s.cat!!.x + shift, s.cat.y)
-        val feather = view.targets.minByOrNull { abs(it.x - cat.x) + 2 * abs(it.y - cat.y) }
-        MacroLog.i("${s.location}: party ${party?.let { fmt(it) } ?: "not seen"} (arrival ${fmt(arrival)}, offset ${"%.3f".format(shift)}), " +
-            "feather ${feather?.let { fmt(it) } ?: "not seen"} (cat start ${fmt(s.cat)})")
+        if (!blind) {
+            val feather = view!!.targets.minByOrNull { abs(it.x - cat.x) + 2 * abs(it.y - cat.y) }
+            MacroLog.i("${s.location}: party ${party?.let { fmt(it) } ?: "not seen"} (arrival ${fmt(arrival)}, offset ${"%.3f".format(shift)}), " +
+                "feather ${feather?.let { fmt(it) } ?: "not seen"} (cat start ${fmt(s.cat)})")
+        }
         val catSeg = Route.segOf(l, cat) ?: return null
         val lo = maxOf(catSeg.x1, cat.x - s.driftLeft) - 0.02
         val hi = minOf(catSeg.x2, cat.x + s.driftRight) + 0.02
-        // the data wins over the icons (the cat's spot is fixed); a mismatch is only logged, and the
-        // caller steers by the map only if the sweep there doesn't find the cat
-        val featherFits = feather != null && abs(feather.y - catSeg.y) <= AreaNav.ROW_TOL * 2 && feather.x >= lo - 0.03 && feather.x <= hi + 0.03
-        // where the sweep goes first: toward the icon the area map showed (a look-alike icon is no hint)
-        featherX = if (featherFits) feather!!.x else null
-        if (feather != null && !featherFits)
-            MacroLog.i("${s.location}: the feather icon read at ${fmt(feather)} isn't where this cat starts or wanders " +
-                "(a look-alike icon, or fix area.cat/drift); following the path anyway")
-        // the trip didn't land at the usual arrival (Baruoki: two different spots on two days) but the
-        // marker is on a street of the layout: walk the layout from there, reading the map as it goes
-        val atArrival = party != null && abs(party.y - arrival.y) < AreaNav.ROW_TOL && abs(party.x - arrival.x) < 0.025
-        var elsewhere = view.candidates.firstOrNull { Route.segOf(l, it) != null }
-        if (!atArrival && elsewhere != null) {
-            // a second look: the marker pulses and a gold map icon can pass for it (Ratle's inn), so
-            // only a spot read twice, with nothing at the arrival, counts
-            val again = AreaNav.look(ctx) { emptyList() }.candidates
-            val near = again.any { abs(it.y - arrival.y) < AreaNav.ROW_TOL && abs(it.x - (arrival.x + shift)) < 0.025 }
-            if (near || again.none { abs(it.x - elsewhere!!.x) < 0.02 && abs(it.y - elsewhere!!.y) < AreaNav.ROW_TOL }) elsewhere = null
+        // where the pacing goes first: toward the side the cat was last found on (stored data)
+        featherX = null
+        var atArrival = true
+        if (!blind) {
+            val feather = view!!.targets.minByOrNull { abs(it.x - cat.x) + 2 * abs(it.y - cat.y) }
+            val featherFits = feather != null && abs(feather.y - catSeg.y) <= AreaNav.ROW_TOL * 2 && feather.x >= lo - 0.03 && feather.x <= hi + 0.03
+            featherX = if (featherFits) feather!!.x else null
+            if (feather != null && !featherFits)
+                MacroLog.i("${s.location}: the feather icon read at ${fmt(feather)} isn't where this cat starts or wanders " +
+                    "(a look-alike icon, or fix area.cat/drift); following the path anyway")
+            // the trip didn't land at the usual arrival but the marker is on a street of the layout:
+            // walk the layout from there, reading the map as it goes
+            atArrival = party != null && abs(party.y - arrival.y) < AreaNav.ROW_TOL && abs(party.x - arrival.x) < 0.025
+            var elsewhere = view.candidates.firstOrNull { Route.segOf(l, it) != null }
+            if (!atArrival && elsewhere != null) {
+                // a second look: the marker pulses and a gold map icon can pass for it, so
+                // only a spot read twice, with nothing at the arrival, counts
+                val again = AreaNav.look(ctx) { emptyList() }.candidates
+                val near = again.any { abs(it.y - arrival.y) < AreaNav.ROW_TOL && abs(it.x - (arrival.x + shift)) < 0.025 }
+                if (near || again.none { abs(it.x - elsewhere!!.x) < 0.02 && abs(it.y - elsewhere!!.y) < AreaNav.ROW_TOL }) elsewhere = null
+            }
+            if (!atArrival && elsewhere != null) {
+                MacroLog.i("${s.location}: the party is at ${fmt(elsewhere)}, not the usual arrival ${fmt(arrival)}: walking the layout to the cat")
+                settle(ctx)
+                if (!AreaNav.walkLayout(ctx, l, cat, onStep = { fight() })) { MacroLog.i("${s.location}: couldn't walk the layout to the cat"); return null }
+                return Triple(maxOf(catSeg.x1, cat.x - s.driftLeft), minOf(catSeg.x2, cat.x + s.driftRight), catSeg.y)
+            }
         }
-        if (!atArrival && elsewhere != null) {
-            MacroLog.i("${s.location}: the party is at ${fmt(elsewhere)}, not the usual arrival ${fmt(arrival)}: walking the layout to the cat")
-            settle(ctx)
-            if (!AreaNav.walkLayout(ctx, l, cat, onStep = { fight() })) { MacroLog.i("${s.location}: couldn't walk the layout to the cat"); return null }
-            return Triple(maxOf(catSeg.x1, cat.x - s.driftLeft), minOf(catSeg.x2, cat.x + s.driftRight), catSeg.y)
-        }
-        // only a marker read close to the arrival counts (in Ratle a gold inn icon at (0.548, 0.509)
-        // passes the marker filter while the real marker is faint)
-        val start = if (atArrival)
+        val start = if (!blind && atArrival)
             Point(party!!.x, Route.segOf(l, party)?.y ?: arrival.y)
-            else Point(arrival.x + shift, arrival.y).also { MacroLog.i("${s.location}: party marker not read at the arrival; taking the arrival spot") }
+            else Point(arrival.x + shift, arrival.y)
         val w = Walk(l, table(ctx, s.walkScale), start, Point(arrival.x + shift, arrival.y))
-        settle(ctx) // the area map just closed
-        MacroLog.i("${s.location}: path to the cat: ${s.path!!.joinToString(", ")}")
+        settle(ctx)
+        MacroLog.i("${s.location}: walking the stored path to the cat${if (blind) " (no map look)" else ""}: ${s.path!!.joinToString(", ")}")
         Route.disturbed = false
         for ((i, st) in s.path.withIndex()) {
-            CatDaily.step("walking the fixed path to the cat, step ${i + 1}/${s.path.size}: $st")
+            CatDaily.step("walking the stored path to the cat, step ${i + 1}/${s.path.size}: $st")
             when (st) {
                 is Route.Step.Hold -> {
                     w.plan = Route.walked(l, w.plan, st.right, w.t.distance(st.ms.toDouble()))
@@ -243,9 +257,14 @@ object CatRoute {
                 is Route.Step.Flick -> if (!flick(ctx, w, st.up, fight)) return null
             }
         }
-        if (Route.disturbed) { resync(ctx, w, "at the cat after a battle", fight); walkTo(ctx, w, w.plan.x, fight) }
+        // a battle on the way moved the party off the plan: walk on from where the hold stopped (no map look when blind)
+        if (Route.disturbed) {
+            if (!blind) resync(ctx, w, "at the cat after a battle", fight)
+            walkTo(ctx, w, w.plan.x, fight)
+        }
         val seg = Route.segOf(l, w.p) ?: return null
         if (seg != Route.segOf(l, cat)) { MacroLog.i("${s.location}: not on the cat's street at the end of the path"); return null }
+        walkedX = w.p.x
         return Triple(maxOf(seg.x1, cat.x - s.driftLeft), minOf(seg.x2, cat.x + s.driftRight), seg.y)
     }
 
@@ -268,9 +287,10 @@ object CatRoute {
             w.p = Route.hold(ctx, w.l, w.t, from, d > 0, w.t.holdMs(abs(d)).toLong(), fight)
         }
         if (Route.unseen) {
-            // a battle came during the hold without being seen: read the spot and walk the rest
+            // a battle came during the hold without being seen: walk the rest from where the plan has it
+            // (a spot read on the area map only when the path isn't walked blind)
             Route.unseen = false
-            resync(ctx, w, "a battle came during the hold", fight)
+            if (!Route.loose) resync(ctx, w, "a battle came during the hold", fight)
             val rest = x - w.p.x
             if (abs(rest) >= w.t.minWalk) w.p = Route.hold(ctx, w.l, w.t, w.p, rest > 0, w.t.holdMs(abs(rest)).toLong(), fight)
         }
@@ -306,7 +326,7 @@ object CatRoute {
 
     /** Take the stairs the plan is at: a flick from on them, a little either side when it doesn't take. */
     private fun flick(ctx: Context, w: Walk, up: Boolean, fight: () -> Boolean): Boolean {
-        if (Route.disturbed) resync(ctx, w, "before the stairs after a battle", fight)
+        if (Route.disturbed && !Route.loose) resync(ctx, w, "before the stairs after a battle", fight)
         val next = Route.climbed(w.l, w.plan, up) ?: run { MacroLog.i("no stairs ${if (up) "up" else "down"} at ${fmt(w.plan)} in the layout"); return false }
         for ((i, off) in listOf(0.0, -0.006, 0.006, -0.012, 0.012).withIndex()) {
             walkTo(ctx, w, w.plan.x + off, fight)
@@ -318,8 +338,9 @@ object CatRoute {
             before.release(); after.release()
             val battle = fight()
             MacroLog.i("flick ${if (up) "U" else "D"} (try ${i + 1}): screen change ${"%.1f".format(change)}${if (battle) " (a battle came)" else ""}")
-            val took = (!battle && change >= w.t.flickChange) || AreaNav.look(ctx) { emptyList() }.candidates
-                .any { abs(it.y - next.y) < AreaNav.ROW_TOL && abs(it.x - next.x) < 0.03 }
+            // blind: only the screen change tells; a flick that changed little is made again at a small offset
+            val took = (!battle && change >= w.t.flickChange) || (!Route.loose && AreaNav.look(ctx) { emptyList() }.candidates
+                .any { abs(it.y - next.y) < AreaNav.ROW_TOL && abs(it.x - next.x) < 0.03 })
             if (took) {
                 if (i > 0) MacroLog.i("stairs taken at x≈${"%.3f".format(w.p.x)} (data ${"%.3f".format(w.plan.x)}): fix the link in cat_spots.yaml")
                 w.p = next; w.plan = next
@@ -327,33 +348,77 @@ object CatRoute {
                 return true
             }
         }
-        MacroLog.i("the stairs at ${fmt(w.plan)} didn't take: steering by the map")
+        MacroLog.i("the stairs at ${fmt(w.plan)} didn't take: looking at the map (fallback)")
         return false
     }
 
     // --- 4. drift --------------------------------------------------------------------------
     /**
-     * The hunt's walks along the cat's street: toward one end of its drift range, then the other,
-     * and back, in holds from the scaled walk table (the position stays known).
+     * The offsets from the cat's spot the pacing visits, in [unit]s, growing back and forth: one step
+     * out on the [first] side (+1 right, -1 left), back through the spot to the other side, then out
+     * again one step further each time (1, -1, 2, -2, ...), each clamped to [left] / [right] (the
+     * reach on that side). The end of each side is visited once.
      */
-    fun sweeper(ctx: Context, s: Spot, range: Triple<Double, Double, Double>, fight: () -> Boolean): (Int) -> Unit {
+    internal fun paceOffsets(unit: Double, left: Double, right: Double, first: Int): List<Double> {
+        val out = ArrayList<Double>()
+        val sides = listOf(if (first < 0) -1 else 1, if (first < 0) 1 else -1)
+        for (m in 1..50) {
+            var grew = false
+            for (sg in sides) {
+                val reach = if (sg > 0) right else left
+                // a side with no reach left (its end was visited) adds nothing more
+                if ((m - 1) * unit >= reach - 1e-9) continue
+                grew = true
+                out += sg * minOf(m * unit, reach)
+            }
+            if (!grew) break
+        }
+        return out
+    }
+
+    /** Which side the cat was last found on, from the spot's stored cat point and the phone's saved found_at: -1 left, 1 right (left when unknown). */
+    fun firstSide(ctx: Context, s: Spot): Int {
+        val at = CatSurvey.foundAt(ctx, s.location) ?: return -1
+        val cat = s.cat ?: return -1
+        return if (at.x >= cat.x) 1 else -1
+    }
+
+    /** The hunt's walks, pacing around the cat's stored spot; [x] is where the party stands (for found_at). */
+    class Pacer(private val step: (Int) -> Unit, private val at: () -> Double) : (Int) -> Unit {
+        override fun invoke(i: Int) = step(i)
+        val x get() = at()
+    }
+
+    /**
+     * The hunt's walks at the cat's spot: a few steps each side, growing, starting on the side the
+     * cat was last found on (the position stays known by the walk table, no map look).
+     */
+    fun sweeper(ctx: Context, s: Spot, range: Triple<Double, Double, Double>, fight: () -> Boolean): Pacer {
         val (lo, hi, y) = range
         val l = AreaNav.Layout(listOf(AreaNav.Seg(y, lo - 0.05, hi + 0.05)), emptyList())
         val t = table(ctx, s.walkScale)
-        var p = Point(s.cat!!.x.coerceIn(lo, hi), y)
-        var goal = firstGoal(lo, hi, p.x, featherX)
-        MacroLog.i("${s.location}: sweeping ${if (goal == lo) "left" else "right"} first" + (featherX?.let { " (the feather icon on the map is at x ${"%.3f".format(it)})" } ?: ": no feather icon to go by"))
-        // short walks (half the range at most): the bubble is looked for between them
-        val step = ((hi - lo) / 2).coerceAtLeast(0.01)
-        return { _ ->
-            if (abs(goal - p.x) < t.minWalk) goal = if (goal == hi) lo else hi
-            val d = (goal - p.x).coerceIn(-step, step)
+        val center = s.cat!!.x.coerceIn(lo, hi)
+        var p = Point((walkedX ?: center).coerceIn(lo, hi), y)
+        val first = firstSide(ctx, s)
+        val offsets = paceOffsets(PACE_UNIT, center - lo, hi - center, first).ifEmpty { listOf(0.0) }
+        MacroLog.i("${s.location}: cat not at its spot yet: looking a few steps each side, ${if (first < 0) "left" else "right"} first")
+        CatDaily.step("looking a few steps each side of the cat's spot (${if (first < 0) "left" else "right"} first)")
+        return Pacer({ i ->
+            val goal = center + offsets[i % offsets.size]
+            val d = goal - p.x
             if (abs(d) >= t.minWalk) {
                 Route.cameraLags = s.cameraLags
-                try { p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight) } finally { Route.cameraLags = false }
+                Route.loose = true
+                try { p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong(), fight) } finally { Route.cameraLags = false; Route.loose = false }
             }
-        }
+        }, { p.x })
     }
+
+    /** One pacing step in map x (about a second of walking). */
+    private const val PACE_UNIT = 0.015
+
+    /** The party's x at the end of the last blind [walk] (null when read on the map or not walked). */
+    @Volatile var walkedX: Double? = null
 
     /** The feather icon's x from the last [walk] on the area map, when it fits the cat's street range (else null). */
     @Volatile var featherX: Double? = null

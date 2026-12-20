@@ -170,15 +170,19 @@ object CatDaily {
             // the cat's bubble can show at the arrival: look before moving
             if (hunt(ctx, walks = 1, walk = {}, what = "checking for the cat's bubble at the arrival")) return null
             val range = CatRoute.walk(ctx, spot, fight)
-            if (range != null && hunt(ctx, walks = 16, walk = CatRoute.sweeper(ctx, spot, range, fight), what = "sweeping the cat's street for its bubble")) {
-                // the cat wasn't at its start: keep where the party stands for the next import
-                CatSurvey.recordFoundAt(ctx, clue.location)
-                Trail.fixed(ctx, "cat at ${clue.location}: looked around")
-                return null
+            if (range != null) {
+                val pacer = CatRoute.sweeper(ctx, spot, range, fight)
+                if (hunt(ctx, walks = 16, walk = pacer, what = "looking a few steps each side of the cat's spot")) {
+                    // the cat wasn't at its start: keep where the party stood (the walk knows it) for the next import
+                    if (spot.walkTo == null) CatSurvey.recordFoundAtKnown(ctx, clue.location, Point(pacer.x, range.third))
+                    else CatSurvey.recordFoundAt(ctx, clue.location)
+                    Trail.fixed(ctx, "cat at ${clue.location}: found a few steps from its stored spot")
+                    return null
+                }
             }
-            MacroLog.i("${clue.location}: no cat on the fixed route${if (range == null) " (left the path)" else " after sweeping its range"}: steering by the map")
+            MacroLog.i("${clue.location}: no cat on the fixed route${if (range == null) " (left the path)" else " after pacing each side of its spot"}: one look at the area map, then steering by it")
             ctx.count("fixed_route_fallbacks")
-            looked += "${clue.location} (${if (range == null) "left the fixed route" else "no cat along the fixed route"})"
+            looked += "${clue.location} (${if (range == null) "left the fixed route" else "cat not near its stored spot"}; map)"
             Trail.fallback(ctx, "cat at ${clue.location}: looked around (fixed route did not find it)", mapOf("spot" to clue.location, "leftRoute" to (range == null)))
         } else if (spot != null && spot.approachRoute) {
             // no area map to walk by: the approach ended by the cat, which wanders only a short way either side
@@ -458,9 +462,13 @@ object CatDaily {
                 ctx.count("bubble_taps")
                 taps++
                 MacroLog.i("tapped the feather bubble (tap $taps)")
-                ctx.wait(3.0)
-                ctx.refresh()
-                if (ctx.find("scratchbook_header") != null) return collect(ctx)
+                // wait for the book (or the cat's talk) before the next step: no hold runs into the talk
+                val until = System.currentTimeMillis() + 5_000
+                while (System.currentTimeMillis() < until) {
+                    ctx.wait(0.5)
+                    ctx.refresh()
+                    if (ctx.find("scratchbook_header") != null) return collect(ctx)
+                }
                 return@repeat
             }
             if (walk != null) { walk(i); ctx.wait(0.4); return@repeat }
