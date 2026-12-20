@@ -392,3 +392,8 @@ Times are seconds into the 193 s run; "hold" = a drag held in place (the walk), 
 
 ### Lab Sams: only the "!" near the stored spot is pressed (2026-12-15)
 - A run on 2026-12-15 pressed Sam 3 as Sam 2 and skipped Sam 4: the walk took any "!" in the row. Each stop in `sam_tour:` now has a stored screen x for its "!" (the `at:` value); the walk taps only a "!" within 0.06 of it, shifted by about 0.0005 per ms of west step. A "!" farther away is logged and not tapped; the steps west and east go on, and a Sam still missing is reported.
+
+## A run that begins inside the Factory (trail 2026-12-20 night, phone-untested fixes)
+- The run began with the party at (0.610, 0.530), no statue entry. Every tour needed a statue entry and the mission book was unread, so the medals went to discovery (about 5 min on the Factory) and all_chests opened 0 chests, silently.
+- The exit's stair at x 0.610 (row 0.337 to 0.272) missed again (also seen 2026-12-15); the "ask" then pressed a Mimic spot's "!" (a reward box) and the destination text was searched blind.
+- Fixes: tours start from the located spot (entry "here"), the book is read first, the exit "ask" needs the destination list, the climb retries at x +-0.010, the leg (0.463, 0.467) to (0.660, 0.403) is already stored as `m3>m2`. To see on the phone: where the 0.610 stair stops.

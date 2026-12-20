@@ -121,6 +121,7 @@ object HowItWorks {
                     }
                 }
                 else -> {
+                    if (m.medalTour != null || m.chestTour != null || m.holoTour != null || m.mimicTour != null || m.enemyTour != null) sub += Step("A run that begins inside the map (a part run, a resume): one look at the area map finds the party on the stored streets, the mission book is read, and every tour starts from that spot (its first leg is planned over the stored streets, the rest are the stored legs); only a party off the known streets is told as a fallback")
                     if (m.medalTour != null) sub += Step("Medal mission: one look at the area map tells which of the stored medal spots are active, then walk the stored moves to them from whichever statue entry the party came in at, in the cheapest stored order (as many as the book needs, no discovery), then the stored way back to the nearest statue; an icon that is not stored, a walk that fails or a mission still short hands over to the live area map, and the run outcome says so")
                     if (m.chestTour != null) sub += Step("Chest mission: one look at the area map tells which of the stored chest sacks are shown, then walk the stored moves to them from whichever statue entry the party came in at, in the cheapest stored order, and press each chest's \"!\" (as many as the book needs), then the stored way back to the nearest statue; a walk that fails or a mission still short hands over to the live area map, and the run outcome says so")
                     if (m.mimicTour != null) sub += Step("Mimic mission: no icon look (a Mimic can be any triangle and moves), so walk the stored moves to every stored triangle spot in the stored order of the statue entry the party came in at; at each spot fight what came, press a \"!\" that shows, fight its battle and read the mission book; stop when the count is reached, then the stored way back to the nearest statue; a second pass follows when the first ended short, and the run stops, told in the outcome, when two passes were not enough")
@@ -179,7 +180,7 @@ object HowItWorks {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"
             "CHEST" -> "Walk ${dir()} until the chest's \"!\" shows and open it"
-            "ASK" -> "Tap the \"!\" here and leave its menu or question open for the next step"
+            "ASK" -> "Tap the \"!\" here and leave its menu or question open for the next step; when the next step picks a destination, the destination list must show, else the box is closed, the party pushes toward the exit and asks again (never a blind pick)"
             "TEXT" -> "Tap the text \"${p.drop(1).joinToString(" ")}\" on the screen"
             "OK" -> "Tap away a toast or a message box"
             "WAIT" -> "Wait ${p.getOrNull(1) ?: "1"} s"
