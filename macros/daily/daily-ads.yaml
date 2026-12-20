@@ -78,6 +78,13 @@ handlers:
           then:
             - set: {game_starts: 0}
             - log: "group {stats.ads_started} gave no chest (commercial force-closed): trying again"
+            # the app's own Home is in front now: start-game launches the game (open-menu-page does not)
+            - status: "starting the game with start-game after the force close"
+            - run: start-game
+            # a start that failed shows up in the next step (open-menu-page stops on anything but the page)
+            - run: {macro: open-menu-page, params: {page: "'ads'"}}
+            - if: result != 'ads open'
+              then: [{stop: "{result}"}]
       else:
         - set: {button_waits: button_waits + 1}
         - if: button_waits > 10
@@ -145,8 +152,9 @@ unknown:
       - if: not closed
         then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
       # the game is closed and this app's own screen is in front: start the game right away
-      - status: "starting the game again after the force close"
+      - status: "starting the game with start-game after the force close"
       - set: {game_starts: game_starts + 1}
+      - run: start-game
       - run: {macro: open-menu-page, params: {page: "'ads'"}}
       - if: result != 'ads open'
         then: [{stop: "{result}"}]
