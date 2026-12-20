@@ -3,7 +3,7 @@
 How Another Eden behaves under the app's taps, holds and screen reads, found while building and
 testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat routine:
 [cat-scratchbook.md](cat-scratchbook.md); the Phantom Crystal Dimension:
-[phantom-crystal.md](phantom-crystal.md).
+[phantom-crystal.md](dungeons/phantom-crystal.md).
 
 ## Input, battles and ads
 

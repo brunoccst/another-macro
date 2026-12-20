@@ -34,7 +34,7 @@ import kotlin.math.roundToLong
  *     the stairs out and finishes the dimension.
  *
  * No area map is used. Nothing is bought: every tap goes through the same purchase guard as the
- * rest of the app. The dimension itself: docs/knowledge-base/learned/phantom-crystal.md.
+ * rest of the app. The dimension itself: docs/knowledge-base/learned/dungeons/phantom-crystal.md.
  */
 object PhantomCrystal {
     private const val ICONS = "templates/another_dungeon/"

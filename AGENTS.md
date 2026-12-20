@@ -53,6 +53,7 @@ Run these from the repository root.
 | `android/app/src/main/java/anothermacro/logic/` | The game's own steps in Kotlin (`AnotherEdenPlugin.kt`, `AnotherDungeon.kt`, `PhantomCrystal.kt`, `Teleport.kt`, ...) |
 | `src/another_macro/` | Python data tools and the template libraries |
 | `docs/knowledge-base/` | ALL game knowledge (section 5.2) |
+| `docs/templates/` | Page layouts and the doc set each macro needs (section 6.13) |
 | `docs/macros.md` | The table of all macros and all dungeons (tests check it) |
 | `docs/recording-conversion.md` | Turning a recording of a run played by hand into a map's layout (`another-macro dungeon-from-recording`) |
 | `docs/writing-scenarios.md` | This game's macro steps and input notes |
@@ -192,6 +193,14 @@ These hold for macros you write and for any phone work you do.
     names the area and the real action in plain words (user, 2026-12-06). Never reuse a generic
     or leftover label that doesn't match what the step does (e.g. "stairs down" when the exit is
     a warp statue). When you add or change a step, check its status text matches.
+13. **Docs set and templates.** Every dungeon macro has three docs: its wiki-facts page
+    (`docs/knowledge-base/external/dungeons/<d>.md`), its phone notes
+    (`learned/dungeons/<d>.md`) and its icons page (`learned/dungeons/<d>-icons.md`, or
+    `<d>-<area>-icons.md` per area), plus a row in `learned/dungeons/README.md`. Write each page
+    from its template in `docs/templates/` (`docs/templates/README.md` lists them). Dated run notes
+    go in the page's History section, newest first; trim a note a later one supersedes. A doc
+    may be missing only when the table row says "not shared yet" (what the user must share).
+    Every page under `external/` starts with a `Source:` line. `tests/test_docs_set.py` checks this.
 
 ## 7. Phone work and testing on the phone
 
@@ -249,6 +258,7 @@ other agent MUST open the matching `SKILL.md` and follow its steps in order.
 - [ ] No screenshots, secrets, personal names or game art in the diff (5.1).
 - [ ] New macros are listed in `docs/macros.md` and `macros/README.md` (6.8).
 - [ ] World Map trips use `teleport`; dungeon routes are fixed and discovery is reported (6.3, 6.4).
+- [ ] New or changed docs follow their template in `docs/templates/`; a new dungeon has its three docs (6.13).
 - [ ] If you changed how a Kotlin step behaves, its "How it works" text (`HowItWorks.kt`) matches.
 - [ ] If you used the phone, you ran `stop-game` at the end (7).
 - [ ] If you learned a new lasting rule from the user, you added it to this file.
