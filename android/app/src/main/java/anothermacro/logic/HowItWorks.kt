@@ -258,8 +258,9 @@ object HowItWorks {
         Step("For each cat not found yet:", listOf(
             Step("Travel to the clue's place on the World Map (the spot's era, continent and place where cat_spots has it, else the clue's place)", env.steps(Teleport.MACRO).orEmpty(), macro = Teleport.MACRO, label = "macro ${Teleport.MACRO}"),
             Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds and flicks first"),
-            Step("Walk to the cat's spot (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only sweeps that short range after the approach, and if the cat isn't there looks around (listed as LOOKED AROUND)"),
-            Step("Walk in short steps and tap the cat's feather bubble; a cat found only after sweeping its street has the party's spot saved for the next route import"),
+            Step("Walk to the cat's spot by its stored path, with no area map look before or during the walk (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only paces that short range after the approach"),
+            Step("If the cat isn't at its spot: pace a few steps each side, growing back and forth, starting on the side it was last found; only when that finds nothing, open the area map once and steer by it (listed as LOOKED AROUND)"),
+            Step("Tap the cat's feather bubble and wait for the book; a cat found a few steps from its spot has the party's spot saved for the next route import"),
             Step("Battles met on the way: the battle macro with this macro's Battle options " +
                 "(${skills(battle(env.options), "skill_")})", macro = "battle", label = "macro battle"),
         )),

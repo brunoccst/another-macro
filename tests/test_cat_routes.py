@@ -240,3 +240,11 @@ def test_camera_lags_is_optional_and_a_boolean():
 
 def test_render_keeps_camera_lags():
     assert "  camera_lags: true\n" in cr.render()
+
+
+def test_nagsham_and_route_99_walk_straight_to_the_cat(table):
+    spots = cr.load_spots()
+    for name in ("Nagsham", "Route 99 (Enter from Industrial Ruins)"):
+        s = spots[name]
+        assert s["area"] and s["area"]["cat"] and s["path"], name
+        assert cr.plan(name, s, table), name
