@@ -1708,7 +1708,7 @@ object AnotherDungeon {
             var seenBags = emptyList<Point>()
             // one look reads every icon kind: the mission's icons and, with the option all_chests, the chests (sack icons) too
             // (a party standing on a medal or machine icon hides under it: those icons are not gold like the party's marker, so a gold blob there is the party)
-            val view = AreaNav.look(ctx, partyOverTargets = holo || (ms.sparkleIcon != null && !chests && !mix)) { f ->
+            val view = AreaNav.look(ctx, partyOverTargets = holo || ms.sparkleIcon != null) { f ->
                 if (mix) seenBags = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
                 (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
             }
@@ -2080,7 +2080,23 @@ object AnotherDungeon {
             val n = r.missionN; val need = r.missionNeeded
             if (n != null && need != null && n + 1 < need) {
                 r.missionN = n + 1
-                MacroLog.i("mission: the pickup banner showed, counted ${n + 1}/$need without opening the book")
+                // the game's own "[Mission] ... Total n/m" box stays over the field and hides the menu button: tapped away, its count is the truth
+                val until0 = System.currentTimeMillis() + 3000
+                while (System.currentTimeMillis() < until0) {
+                    val line = ctx.readText().joinToString(" | ") { it.text }
+                    val low = line.lowercase()
+                    if ("total" in low && "mission" in low) {
+                        Regex("(\\d+)\\s*/\\s*(\\d+)").find(line.substringAfter("otal", line))?.let { m ->
+                            val d = m.groupValues[1].toInt(); val t = m.groupValues[2].toInt()
+                            if (t == need && d in 0..t) r.missionN = d
+                        }
+                        ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                        MacroLog.i("mission: the game's mission box (${line.take(80)}) was tapped away")
+                        break
+                    }
+                    ctx.wait(0.5)
+                }
+                MacroLog.i("mission: the pickup banner showed, counted ${r.missionN}/$need without opening the book")
                 return true
             }
         }
@@ -3335,14 +3351,20 @@ object AnotherDungeon {
      * stored leg to [toId] and the least distance is returned, after a short walk to it when the party is not on it. Null when the party is
      * not seen, no spot fits, or that short walk fails (the caller then reports it).
      */
+    private var lastRelocateWhy = "no stored spot on the party's street row with a leg to the target"
+
     private fun relocateOnTour(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>,
                                spots: List<TourSpot>, toId: String): TourSpot? {
         fight(r)
-        val here = AreaNav.look(r.ctx) { emptyList() }.party ?: return null
+        val look = AreaNav.look(r.ctx) { emptyList() }
+        val here = look.party ?: run {
+            lastRelocateWhy = if (look.blocked) "the area map is blocked by a box over the field" else "the area map shows no party marker"
+            return null
+        }
         val best = spots.filter { it.id != toId && legs["${it.id}>$toId"] != null && abs(it.at.y - here.y) < 0.02 && abs(it.at.x - here.x) < 0.3 }
             .minByOrNull { abs(it.at.x - here.x) } ?: return null
         if (abs(best.at.x - here.x) < 0.015) return best
-        return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else null
+        return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else { lastRelocateWhy = "the short walk to the stored spot ${best.id} failed"; null }
     }
 
     /**
@@ -3554,10 +3576,17 @@ object AnotherDungeon {
                 fight(r)
                 hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                 // the stored tour goes on: the party is located and takes the next stop's stored leg from the nearest stored spot
+                // a failed leg counts like an empty stop: retried once at the end, a spare active spot joins, and the party is located
+                // toward the next stop, or toward the failed stop itself when it was the last one
+                if (sp.id !in chestIds) {
+                    emptied += sp
+                    val spare = spares.filter { legs["${sp.id}>${it.id}"] != null }.minByOrNull { legCost(sp.at, legs["${sp.id}>${it.id}"]!!, tour) }
+                    if (spare != null) { spares.remove(spare); queue.add(qi, spare); MacroLog.i("$kind tour: spare spot ${spare.id} added to the route after the failed leg") }
+                }
                 val next = queue.drop(n + 1).firstOrNull()
-                val via = next?.let { relocateOnTour(r, ms, tour, legs, allSpots, it.id) }
+                val via = relocateOnTour(r, ms, tour, legs, allSpots, (next ?: sp).id)
                 if (via == null) {
-                    hand("map ${r.map + 1}: the party could not be located on a stored spot: the live area map search takes over")
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot (${lastRelocateWhy}): the live area map search takes over")
                     return
                 }
                 MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
@@ -3669,13 +3698,13 @@ object AnotherDungeon {
                     hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                     // the stored tour goes on: locate the party again and take the next wanted stop's leg from the nearest stored spot
                     val next = order.drop(n + 1).firstOrNull { wanted(it) }
-                    val via = next?.let { relocateOnTour(r, ms, tour, legs, order, it.id) }
+                    val via = relocateOnTour(r, ms, tour, legs, order, (next ?: sp).id)
                     if (via != null) {
                         MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
                         at = via.at; from = via.id
                         continue
                     }
-                    hand("map ${r.map + 1}: the party could not be located on a stored spot: ${if (holo) "live area map search follows" else "stopped"}")
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot (${lastRelocateWhy}): ${if (holo) "live area map search follows" else "stopped"}")
                     if (holo) return
                     ctx.stop("${r.spec.name}: the $kind hunt's stored walk to ${fmt(sp.at)} did not get there: finish it by hand (the key is spent)")
                     return
