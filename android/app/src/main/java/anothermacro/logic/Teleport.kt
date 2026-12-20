@@ -795,6 +795,12 @@ object KnownPlaces {
                      /** The short form of the path missed once: leave the path as it is. */
                      val noShort: Boolean = false)
 
+    /**
+     * The stored flag "its short form missed". A new name since the shift measure takes the finger's drag
+     * as a hint: a flag written with the old measure is ignored, so that path gets one more try.
+     */
+    private const val NO_SHORT_KEY = "no_short_v2"
+
     private var cache: MutableMap<String, Entry>? = null
 
     private fun file(ctx: Context) = java.io.File(ctx.debugDir.parentFile, "known_places.json")
@@ -806,7 +812,7 @@ object KnownPlaces {
         val era = e["era"]?.toString()?.trim().orEmpty()
         val continent = e["continent"]?.toString()?.trim().orEmpty()
         if (era.isEmpty()) return null
-        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]), pathOf(e["old_path"]), e["no_short"] == true)
+        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]), pathOf(e["old_path"]), e[NO_SHORT_KEY] == true)
     }
 
     /** `[x, y]` as a point, or null. */
@@ -851,7 +857,7 @@ object KnownPlaces {
                         j.optJSONArray("path")?.let { a -> pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } }) },
                         j.optJSONArray("spot")?.let { a -> pointOf((0 until a.length()).map { a.getDouble(it) }) },
                         j.optJSONArray("old_path")?.let { a -> pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } }) },
-                        j.optBoolean("no_short", false))
+                        j.optBoolean(NO_SHORT_KEY, false))
                     // files written before one entry per era: the key is the place alone
                     m[if ('|' in k) k else key(k, e.era)] = e
                 }
@@ -931,7 +937,7 @@ object KnownPlaces {
                 e.path?.let { p -> j.put("path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }
                 e.spot?.let { j.put("spot", org.json.JSONArray(listOf(it.x, it.y))) }
                 e.old?.let { p -> j.put("old_path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }
-                if (e.noShort) j.put("no_short", true)
+                if (e.noShort) j.put(NO_SHORT_KEY, true)
             })
         }
         runCatching { file(ctx).writeText(o.toString(1)) }.onFailure { MacroLog.e("could not save known places", it) }
