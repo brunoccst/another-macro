@@ -12,6 +12,6 @@ templates:
     notes: 'Play button + "Watch for x10!" at the shop''s top-left; gone once watched today.'
 screens:
   shop:
-    require: [shop_title, shop_close_button]
+    require: [shop_title]   # the X can sit under the app's floating buttons: the title alone says it is the shop
   shop_ok_dialog:
     require: [dialog_ok_button]

@@ -273,9 +273,11 @@ def test_watch_ad_taps_only_the_chip_and_the_end_screen_x():
     _, spec = macro_pack.macros()["watch-ad"]
     taps = [a for a in _flat(spec["unknown"]) if "tap" in a or "tap_exact" in a]
     assert len(taps) == 2
-    chip = [a for a in taps if "text_x" in str(a)]
-    assert chip and "text_y" in str(chip[0])
-    x = [a for a in taps if "text_x" not in str(a)][0]["tap"]
+    # the chip's place is read once (text_x/text_y into chip_x/chip_y), and that place is tapped
+    chip = [a for a in taps if "chip_x" in str(a)]
+    assert chip and "chip_y" in str(chip[0])
+    assert "text_x" in str(_flat(spec["unknown"])) and "text_y" in str(_flat(spec["unknown"]))
+    x = [a for a in taps if "chip_x" not in str(a)][0]["tap"]
     assert x["x"] > 0.9 and x["y"] < 0.15
     guard = [a for a in spec["unknown"] if "chip_ad != ads" in str(a.get("if", ""))]
     assert guard and "tap_chip" in guard[0]["if"] and "ad_in_front()" in guard[0]["if"]

@@ -59,7 +59,7 @@ how:
   - "Still on: press Back again every {retry_s} s (at most {max_backs} Backs). One button can play 1-3 commercials in a row: each is watched"
   - if: tap_chip
     then: ["A commercial's top-left \"Google Play\" chip is tapped once; Back returns from Google Play (nothing is tapped in Play), and an end screen with \"Interested / Not interested\" is closed with its X top right"]
-  - "A commercial that opens Google Play: press Back to close it, nothing in Play is tapped (at most {max_play} times)"
+  - "A commercial that opens Google Play: press Back to close it, nothing in Play is tapped (after {max_play} times: force-close the game)"
   - "A commercial with no close button after {leave_after} Backs: leave it with Home and go back to the game; still there, force-close the game"
   - "Tap OK on the reward dialog (premium: close the thank-you instead) and stop"
   - "Or stop once the field has been back for {field_s} s (the commercials are over)"
@@ -67,7 +67,7 @@ screens: [premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, field
 unknown_timeout_s: 300
 
 setup:
-  - set: {since: now(), backs: 0, tries: 0, last_back: 0, granted: false, ads: 1, field_since: 0, ad_seen: false, gone_since: 0, plays: 0, play_back: 0, chip_ad: 0, chip_at: 0, x_at: 0, x_taps: 0, started: now()}
+  - set: {since: now(), backs: 0, tries: 0, last_back: 0, granted: false, ads: 1, field_since: 0, ad_seen: false, gone_since: 0, plays: 0, play_back: 0, chip_ad: 0, chip_at: 0, chip_x: -1, chip_y: -1, x_at: 0, x_taps: 0, started: now()}
   - set: {left: -1, still: 0, early_on: true, early_backs: 0, warned: false, bar_told: false}
   - status: "watching the commercial (closing it after {ad_wait_s}s)"
 
@@ -124,14 +124,19 @@ unknown:
       - tap: {x: 0.962, y: 0.076}
       - wait: 2
   # the commercial's "Google Play" chip (top-left): tapped once per commercial
-  - if: tap_chip and ad_in_front() and chip_ad != ads and text_x('google play', 0, 0, 0.35, 0.2) >= 0
+  # the chip's place is read once and that place is tapped: a second read after the check can come
+  # back empty (-1) when the chip left the frame in between
+  - if: tap_chip and ad_in_front() and chip_ad != ads
     then:
-      - set: {chip_ad: ads, chip_at: now(), ad_seen: true, gone_since: 0}
-      - count: ad_chip_taps
-      - log: "commercial {ads} shows its Google Play chip: tapping it once"
-      - status: "tapping the commercial's Google Play chip"
-      - tap: {x: "text_x('google play', 0, 0, 0.35, 0.2)", y: "text_y('google play', 0, 0, 0.35, 0.2)"}
-      - wait: 3
+      - set: {chip_x: "text_x('google play', 0, 0, 0.35, 0.2)", chip_y: "text_y('google play', 0, 0, 0.35, 0.2)"}
+      - if: chip_x >= 0 and chip_y >= 0
+        then:
+          - set: {chip_ad: ads, chip_at: now(), ad_seen: true, gone_since: 0}
+          - count: ad_chip_taps
+          - log: "commercial {ads} shows its Google Play chip: tapping it once"
+          - status: "tapping the commercial's Google Play chip"
+          - tap: {x: "chip_x", y: "chip_y"}
+          - wait: 3
   # right after the chip: Google Play (the app, or a sheet over the commercial) is in front: Back
   # returns to the commercial; nothing is tapped in Play
   - if: chip_at > 0 and now() - chip_at < 12 and not ad_in_front() and not game_screen() and now() - play_back > 4
@@ -152,7 +157,14 @@ unknown:
       - if: now() - play_back > 4
         then:
           - if: plays >= max_play
-            then: [{stop: "the commercials kept opening Google Play ({plays} times): closed it, stopping"}]
+            then:
+              - count: games_force_closed
+              - log: "the commercials kept opening Google Play ({plays} times): force-closing the game over ADB"
+              - status: "force-closing the game: commercials keep opening Google Play"
+              - force_close: true
+              - if: not closed
+                then: [{stop: "ADB not ready: turn on Wireless debugging (the commercials kept opening Google Play and the game could not be force-closed)"}]
+              - stop: "force-closed the game, a commercial did not close"
           # the commercial is back behind it: the usual Back closes it a few seconds later
           - set: {plays: plays + 1, play_back: now(), since: now() - ad_wait_s + 5, tries: 0}
           - count: play_sheets_closed
