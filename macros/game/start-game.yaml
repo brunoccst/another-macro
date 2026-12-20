@@ -152,6 +152,11 @@ unknown:
             then:
               - if: continued and game_in_front()
                 then: [{stop: "the game is open (daily ad not checked)"}]
+              - if: not game_in_front()
+                then:
+                  - status: "the game isn't in front: opening it"
+                  - launch: "'games.wfs.anothereden'"
+                  - wait: 3
               - wait: 2
             else:
               - if: not game_in_front()
