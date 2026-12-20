@@ -1,6 +1,6 @@
 """Stored tours of the Toto Theater World's Secret Factory (`python -m another_macro.toto_tours`).
 
-The spots of the medal and chest missions are the same every run (docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md),
+The spots of the medal and chest missions are the same every run (docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md),
 so the party walks stored moves to them. This module computes those moves from the Factory's street graph (the map's `segs:` and
 `links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of both tours.
 

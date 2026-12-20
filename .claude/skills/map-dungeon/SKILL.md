@@ -24,6 +24,9 @@ Start from the dungeon's rows there.
 `docs/knowledge-base/`, never in code. Facts from the wiki or another source go to
 `docs/knowledge-base/external/` (information only, no images, with the page and revision); what
 you learn on the phone goes to `docs/knowledge-base/learned/dungeons/<dungeon>.md` (dated).
+Write each page from its template in `docs/templates/` (AGENTS.md 6.13): wiki facts, phone notes and the
+icons page (`<dungeon>-icons.md`, or one per area), and add the dungeon's row to
+`learned/dungeons/README.md`. A page you can't write yet gets "not shared yet" in that row.
 The macro YAML (with its `dungeon:` block) and Kotlin carry only the data the run needs, and their comments
 only say what the code or data does.
 

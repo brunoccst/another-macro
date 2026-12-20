@@ -3481,7 +3481,7 @@ object AnotherDungeon {
      * chest by its "!"; the mission book counts each. With the option `all_chests` every active chest sack is a stop of the same route
      * (one fastest order over the medals and the chests). The way back to the nearest statue is stored too (the exit walks it). A leg that
      * fails, a spot that gave nothing, an icon the tour does not know or a mission still short at the end hands over to the live search,
-     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
+     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md.
      */
     private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
         r.medalTourDone = true

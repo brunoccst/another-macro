@@ -44,5 +44,5 @@ from the phone (see the project docs), not from a source:
 
 - **Underworld (Another Dungeon)**: Demon's Den, Dimensional Cathedral, Ark of the Underworld,
   Mark of God's Tomb (map names, chests, enemies, Sea-Drift currency, the Lost Traveler's shop).
-- **Phantom Crystal Dimension** (the White Key dungeon; the project's own notes: [learned/phantom-crystal.md](../learned/phantom-crystal.md)).
+- **Phantom Crystal Dimension** (the White Key dungeon; the project's own notes: [learned/dungeons/phantom-crystal.md](../learned/phantom-crystal.md)).
 - The other dungeons in [the list](another-dungeon-list.md) as each gets a macro.

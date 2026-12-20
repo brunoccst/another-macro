@@ -2,7 +2,7 @@
 
 Notes the project wrote while building and running the `phantom-crystal` macro
 (`PhantomCrystal.kt`). The wiki page (Phantom Crystal Dimension) has not been shared yet (see
-[the external sources](../external/README.md#missing)), so everything here comes from the phone
+[the external sources](../../external/README.md#missing)), so everything here comes from the phone
 and from the user.
 
 ## Seen on the phone

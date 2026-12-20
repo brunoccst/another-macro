@@ -45,6 +45,6 @@ page says what a source says; a learned page says what the project saw (and when
   dungeon
 - [world-map.md](learned/world-map.md): the World Map's era tabs, continents, panning and
   islands (every trip)
-- [phantom-crystal.md](learned/phantom-crystal.md): the White Key dimension
+- [phantom-crystal.md](learned/dungeons/phantom-crystal.md): the White Key dimension
 - [cat-scratchbook.md](learned/cat-scratchbook.md): reaching the cats, the
   feather, measurements per spot
