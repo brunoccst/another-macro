@@ -27,3 +27,8 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The "!" over a Sam shows only when the party is close, so the Lab macro walks to the middle of the 3 Pass Sams (user design 12-15), presses all 3 "!" from there by sight, then the 4th Sam near the door; fixed holds alone do not give a reliable position (a 150 ms hop moves the scene less than linearly).
 - A real "!" at a Sam scored 0.87 on the bubble's inside but was rejected by the bright/dim check, probably because the pink machine behind it is bright; the full bubble scored 0.77 there. Scores along the Sam row are 0.80 to 0.83, east of it 0.56.
 - The Lab's own template variant (`field_interact_bubble_core_lab`, band y 0.17 to 0.35) drops the dim check. Still to confirm on the phone.
+
+## Seen 2026-12-20 (trail 20261220-100009)
+- Hits score 0.85 to 0.88 on a Lab "!", misses 0.80 to 0.81 (threshold 0.85). A "!" seen for one frame below 0.85 was lost.
+- The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
+- Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.

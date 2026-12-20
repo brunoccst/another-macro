@@ -72,7 +72,7 @@ dungeon:
     # the start map as recorded by hand (2026-12-06): right 2.8 s to the shop's "!" (right of the portal; 2.0 s and 2.4 s stopped one step short, see the knowledge base), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
     - names: [Central Theater, "Toto Dreamland - Central Theater"]
       enemies: false
-      steps: [wait 2, r 2800, shop Souvenir Pass, l 900, ask which movie world, text $world, wait 1, yes]
+      steps: [wait 2, r 2800, shop Souvenir Pass, l 1300, ask which movie world, text $world, wait 1, yes]
     # the safe zone: the party arrives at the exit door on the middle street. The mission book is read (medal
     # search only)
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
