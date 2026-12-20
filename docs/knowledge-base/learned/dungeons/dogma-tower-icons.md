@@ -37,9 +37,13 @@ Rows: top 0.363, middle 0.497, bottom 0.631. Street links (phone x) between rows
 
 These are the stored links; the pictures give the same x within 0.015 (picture pixels: map 1 345, 525, 597 and 381, 453, 633; map 2 404, 595 and 461, 652; map 3 384, 518, 613 and 422, 651).
 
-## Check against the stored data
+## Against the stored data
 
 Every chest, exit, arrival and link of the three maps matches the stored values within 0.015
 (map 1's second chest reads 0.494 against 0.484 stored). Nothing needed changing. Street ends
 that differ by up to 0.025 (map 1's bottom row west end, map 2's bottom row west end) are where
 the picture's chest icons or the party hide the street; the phone measurements win there.
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](dogma-tower.md).

@@ -39,7 +39,7 @@ map 3's bottom exit is labelled BOSS. Bag icons with "!" are drawn at 3, 3 and 5
   map as the Pip count at the map's start. 50 T. Black Pearls upgrade Otohime's Trident.
 - **Harpoon fishing** works here. A trap set here takes as long as one set elsewhere.
 
-## Enemies
+## Fights
 
 Every enemy drops Celestial Soul (the boss drops nothing listed).
 
@@ -56,7 +56,7 @@ Every enemy drops Celestial Soul (the boss drops nothing listed).
 | Coral Bloom | Horror | 85 | water, blunt | fire, magic | |
 | Abyssal Queen | Boss | ?? | crystal | | |
 
-## Treasure chests
+## Every item spot
 
 All Celestial Soul (rates not on the wiki yet).
 
@@ -75,7 +75,7 @@ All Celestial Soul (rates not on the wiki yet).
 - EXP scrolls: High Class Scroll (500,000 EXP), Medium Class Scroll (50,000 EXP).
 - One-time award "Searching the Sea of Ice": clear Sea of Ice (Very Hard).
 
-## Fishing pond
+## Special rules: fishing pond
 
 - Registered inside the Sea of Ice (Very Hard), with its own completion achievement for every
   fish caught there.
@@ -108,3 +108,8 @@ All Celestial Soul (rates not on the wiki yet).
 | Baccar Angel | Horror | don't work | 1 hour | 16 |
 | Jawes | Horror | don't work | 1 hour | 16 |
 | Mysterisaurus | Horror | don't work | 1 hour | 16 |
+
+
+## Open questions
+
+What the page leaves open is named in [the learned page](../../learned/dungeons/sea-of-ice.md).

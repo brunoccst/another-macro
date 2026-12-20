@@ -29,7 +29,7 @@ Bonus characters: Radias 1.5x; Deirdre, Anabel, Lokido, Guildna, Altena, Bria 1.
 
 The wiki has minimaps for maps 1 to 3.
 
-## Enemies
+## Fights
 
 Every enemy drops Ethereal Dewdrop (the boss drops nothing).
 
@@ -42,7 +42,7 @@ Every enemy drops Ethereal Dewdrop (the boss drops nothing).
 | Tempered Vanguard | Rare Horror | 75 | 80 | fire, earth, slash | blunt, pierce (Hard also water) |
 | Concealed Prayer | Boss | ?? | ?? | | |
 
-## Treasure chests
+## Every item spot
 
 All Ethereal Dewdrop.
 
@@ -60,3 +60,11 @@ All Ethereal Dewdrop.
   SPD/LCK, PWR/END. Hard main 8-15 / 11-20 / 13-25, sub 0-7 / 0-10 / 0-12; Very Hard main
   11-20 / 13-25 / 16-30, sub 0-10 / 0-12 / 0-15.
 - EXP scrolls: High Class Scroll (500,000 EXP), Medium Class Scroll (50,000 EXP).
+
+## Special rules
+
+None listed on the page beyond what the other sections say.
+
+## Open questions
+
+What the page leaves open is named in [the learned page](../../learned/dungeons/burning-beast-kings-castle.md).
