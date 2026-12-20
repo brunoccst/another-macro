@@ -388,6 +388,10 @@ object AnotherDungeon {
         val retried = HashSet<Point>()
         var onBossMap = false
         var bossNext = false
+        /** Since when the field's menu button has been missing without a battle (the unknown-screen watchdog in [fight]); 0 = it is there. */
+        var noMenuSince = 0L
+        var noMenuLogged = 0L
+        var noMenuLast = 0L
         /** Looks in a row that found no map of the dungeon while its boss wasn't beaten yet. */
         var notOnAMap = 0
         var bossBeaten = false
@@ -2964,6 +2968,7 @@ object AnotherDungeon {
             return true
         }
         if (fight(r)) return true // the boss (or a guard) behind it
+        if (AreaNav.answerCutPrompt(ctx, read)) { r.unblocked += "blockage (cut)"; waitForField(ctx, 6); return true }
         // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
         val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
         if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null) {
@@ -4646,6 +4651,21 @@ object AnotherDungeon {
             Battle.Outcome.NONE -> {
                 // the boss's question pops up where the walk triggers it
                 if (r.onBossMap && ctx.find("field_menu_button") == null && bossGate(r)) return fight(r)
+                if (ctx.find("field_menu_button") == null) {
+                    // a game question (cut the tree / weeds) answers itself; any other screen is watched so a run never hangs silently
+                    val lines = ctx.readText()
+                    if (AreaNav.answerCutPrompt(ctx, lines)) { r.noMenuSince = 0; return true }
+                    val now = System.currentTimeMillis()
+                    if (r.noMenuSince == 0L || now - r.noMenuLast > 30_000) r.noMenuSince = now
+                    r.noMenuLast = now
+                    val gone = now - r.noMenuSince
+                    val text = lines.joinToString(" | ") { it.text }.take(160)
+                    if (gone > 60_000 && now - r.noMenuLogged > 30_000) {
+                        r.noMenuLogged = now
+                        MacroLog.i("unknown screen for ${gone / 1000}s, the field's menu button is not there: $text")
+                    }
+                    if (gone > 240_000) ctx.stop("${r.spec.name}: stuck on a screen the macro does not know for ${gone / 1000}s ($text)")
+                } else r.noMenuSince = 0
                 return false
             }
             Battle.Outcome.WON -> {

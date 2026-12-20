@@ -245,6 +245,8 @@ street end (the macro then tries the known end first and the other street ends n
 
 Newest first.
 
+- 2026-12-20: a run hung 15 min on the question "Use T. Toto's Sabre to cut the tree?" (Yes/No) during leg m2 to m3;
+  the profile rule only knew "cut the weeds". Any "cut the ..." question is now answered Yes.
 - 2026-12-20: Central Theater shop walk 2.4 s right, tested in 4 trail runs; leftover fallbacks planned
   from trail 20261220-100009.
 - 2026-12-15: Lab Sam rule "only the "!" near the stored spot" after a run pressed Sam 3 as Sam 2 and
