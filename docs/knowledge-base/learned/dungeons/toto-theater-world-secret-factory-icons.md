@@ -1,8 +1,12 @@
 # Toto Theater World, Secret Factory: icons on the game's area map (learned)
 
-Source: a screenshot of the game's area map the user shared on 2026-12-14 (Pro Toto Watch icons on). Text only, no image.
+Source: a screenshot of the game's area map the user shared on 2026-12-14 (Pro Toto Watch icons on). Text only, no image. Wiki facts: [external page](../../external/dungeons/toto-theater-world.md). Stored data compared against: `macros/dungeon/toto-theater-world.yaml` (Secret Factory map). Read it before you change the Factory's stored spots or tours.
 
-Conversion: phone x = (240 + 1.5 px) / 2400, row = nearest street row of py = 1.5 (y+6)/1080 (checked on the 4 statues: x .341/.569/.415/.659 match the stored ones). Icon pixel positions read by eye from a 1280x720 screenshot: +-0.01.
+## Conversion
+
+ phone x = (240 + 1.5 px) / 2400, row = nearest street row of py = 1.5 (y+6)/1080 (checked on the 4 statues: x .341/.569/.415/.659 match the stored ones). Icon pixel positions read by eye from a 1280x720 screenshot: +-0.01.
+
+## Icons (phone coordinates)
 
 ### chest (sack) (8)
 (0.348,0.143), (0.496,0.208), (0.455,0.337), (0.438,0.401), (0.422,0.53), (0.348,0.659), (0.504,0.659), (0.634,0.853)
@@ -21,6 +25,8 @@ Conversion: phone x = (240 + 1.5 px) / 2400, row = nearest street row of py = 1.
 
 ### lone ! (11)
 (0.438,0.143), (0.553,0.272), (0.364,0.466), (0.659,0.466), (0.341,0.53), (0.504,0.466), (0.504,0.595), (0.609,0.595), (0.43,0.724), (0.561,0.853), (0.504,0.401)
+## Against the stored data
+
 ### Reading notes
 - The lone "!" list matches the project's stored `lone_icons`, so the conversion holds.
 - The 3 medal hands differ from the stored medal tour (spots A (0.660,0.403) and B (0.464,0.467) are not hands here; (0.341,0.337) and (0.429,0.659) are). The wiki says 6 medal spots, 3 active per run, so the tour must cope with any of them.
@@ -42,3 +48,7 @@ The medal and chest spots are stored with their walking moves (`medal_tour` and 
 - A leg may take a statue hop (`H <statue>`): walk to a warp statue, press its "!", pick another entry, walk on. The generator stores one only where the walks plus 0.3 map widths (the live hop's threshold) are shorter than the direct walk; exit legs never hop.
 - With the option all chests, the chest sacks are stops of the mission's one route (medal: cheapest order over the needed medals and every shown sack; hunts and hologram: the stored order with each chest spot inserted where it adds the least walking).
 - Why the leg from the north-east entry to the first medal stopped at (0.610, 0.339) on the 12-15 08:33 run: the street data has a gap on row 0.337 from x 0.597 to 0.619 and the stair at x 0.610 lands inside it (the generator joins the stair to the street east of it with a stub). A walk east from the landing may therefore be blocked in the game, or a battle interrupted it; the stored data cannot tell which. Open: check the party's row and what stands there on the next phone run.
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).

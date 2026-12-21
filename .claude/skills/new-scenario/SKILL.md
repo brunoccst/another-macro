@@ -74,3 +74,6 @@ templates or handlers.
 - document the start state and params in the README's macro table
 - open a PR to this repository; once merged, a push publishes the macro pack to
   phones (no app update needed)
+
+Docs: a new macro gets its row in `docs/macros.md` and `macros/README.md`; a page about game behaviour
+follows `docs/templates/learned-topic.md` (AGENTS.md 6.13).

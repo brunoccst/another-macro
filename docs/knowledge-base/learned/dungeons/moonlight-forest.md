@@ -1,12 +1,19 @@
 # Moonlight Forest: mapping notes
 
-What the project found on the phone (data and macro: `macros/dungeon/moonlight-forest.yaml`, its `dungeon:` block). The wiki's facts:
-[knowledge base](../../external/dungeons/moonlight-forest.md). Every icon of the three wiki minimaps in
-phone coordinates: [moonlight-forest-icons.md](moonlight-forest-icons.md).
+Links: macro `macros/dungeon/moonlight-forest.yaml` (its `dungeon:` block); wiki facts
+[external page](../../external/dungeons/moonlight-forest.md); icons [moonlight-forest-icons.md](moonlight-forest-icons.md).
+Last phone check: 2026-12-14. What the project found on the phone; read it before you change this macro.
+
+## How it is entered
 
 - **Reach**: the Present tab shows its label straight away (no sub-map), on one line. Hard = 1
   green key, Very Hard = 1 red key. No "please include" box (seen 2026-11-20). The user runs it
   with party 1.
+
+## Route per map
+
+The data lives in the macro's `dungeon:` block. Every icon of the three wiki minimaps in phone coordinates: [moonlight-forest-icons.md](moonlight-forest-icons.md).
+
 - **Stairs** take a quick flick; a slow hold up only turns the party around.
 - **Wiki minimaps** are 1200x675 (16:9) shots of the area map: x = (1.6 x_wiki + 240) / 2400,
   y = 1.6 y_wiki / 1080. Checked 2026-11-20: map 1's arrival marker at 0.609 (wiki 0.610) and its
@@ -24,5 +31,21 @@ phone coordinates: [moonlight-forest-icons.md](moonlight-forest-icons.md).
   sign was out of sight and the run stalled).
 - Map 4 (Center, boss; no wiki minimap): the chest a short walk left of the arrival, then on
   left past the glowing pond to "A major trial awaits you beyond this point. Proceed?".
-- **Runs** 2026-11-20: Hard 7/7 chests in 7m09s, Very Hard 7/7 in 7m06s and, with every fix,
-  6m28s.
+
+## What the macro's checks are based on
+
+The minimap conversion and stair x values above, each measured on the phone on 2026-11-20.
+
+## Fallbacks left
+
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md).
+
+## Open questions
+
+Nothing open on this page. Icons and what is left to check: [moonlight-forest-icons.md](moonlight-forest-icons.md).
+
+## History
+
+Newest first.
+
+- 2026-11-20: Hard 7/7 chests in 7m09s, Very Hard 7/7 in 7m06s and, with every fix, 6m28s.

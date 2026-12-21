@@ -38,7 +38,7 @@ templates:
     notes: >-
       The same "!" inside as field_interact_bubble_core, looked for only in the Research Lab's Sam band (y 0.17-0.35) and checked by its bright
       "!" bar and dot only, with no dim check: a pink machine behind the bubble made the dim check reject a real "!" (raw score 0.87, 2026-12-15;
-      why: docs/knowledge-base/learned/dungeons/toto-lab-icons.md).
+      why: docs/knowledge-base/learned/dungeons/toto-theater-world-lab-icons.md).
     file: field_interact_bubble_core.png
     ref: [2400, 1080]
     region: [0.05, 0.17, 0.9, 0.18]

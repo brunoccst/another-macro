@@ -30,7 +30,7 @@ screens: [premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, ad_ch
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, button_waits: 0, left_txt: "'?'"}
+  - set: {game_starts: 0, button_waits: 0, chest_taps: 0, left_txt: "'?'"}
 
 handlers:
   ad_chest:
@@ -64,7 +64,7 @@ handlers:
     # the page fades in: its header shows before the Watch button, so wait (a limited time) for it
     - if: found('ad_watch_button')
       then:
-        - set: {button_waits: 0}
+        - set: {button_waits: 0, chest_taps: 0}
         - count: ads_started
         - status: "commercial try {stats.ads_started}/{max_tries} ({stats.rewards}/{max_ads} chests)"
         - tap: ad_watch_button
@@ -78,6 +78,13 @@ handlers:
           then:
             - set: {game_starts: 0}
             - log: "group {stats.ads_started} gave no chest (commercial force-closed): trying again"
+            # the app's own Home is in front now: start-game launches the game (open-menu-page does not)
+            - status: "starting the game with start-game after the force close"
+            - run: start-game
+            # a start that failed shows up in the next step (open-menu-page stops on anything but the page)
+            - run: {macro: open-menu-page, params: {page: "'ads'"}}
+            - if: result != 'ads open'
+              then: [{stop: "{result}"}]
       else:
         - set: {button_waits: button_waits + 1}
         - if: button_waits > 10
@@ -144,6 +151,13 @@ unknown:
       - force_close: true
       - if: not closed
         then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
+      # the game is closed and this app's own screen is in front: start the game right away
+      - status: "starting the game with start-game after the force close"
+      - set: {game_starts: game_starts + 1}
+      - run: start-game
+      - run: {macro: open-menu-page, params: {page: "'ads'"}}
+      - if: result != 'ads open'
+        then: [{stop: "{result}"}]
     else:
       # the game isn't open: open-menu-page starts it (once) and goes back to the commercials
       - if: not game_in_front()
@@ -155,7 +169,15 @@ unknown:
           - if: result != 'ads open'
             then: [{stop: "{result}"}]
         else:
-          # the chest opening: tap through it
-          - status: "opening the chest"
-          - tap: [0.5, 0.65]
-          - wait: 1.5
+          # the chest opening: tap through it, only on the game's own screen, 3 taps at most per group
+          - if: game_screen()
+            then:
+              - if: chest_taps >= 3
+                then: [{stop: "failed: the chest did not open after 3 taps (group {stats.ads_started})"}]
+              - set: {chest_taps: chest_taps + 1}
+              - status: "opening the chest (tap {chest_taps}/3)"
+              - tap: [0.5, 0.65]
+              - wait: 1.5
+            else:
+              - status: "waiting: the game's own screen is not in front"
+              - wait: 1.5

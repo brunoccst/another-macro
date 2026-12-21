@@ -97,6 +97,29 @@ object CatSurvey {
         }.onFailure { MacroLog.e("could not save where the cat was found", it) }
     }
 
+    /** Where the cat was last found at [location] on this phone (map x, y), or null. */
+    fun foundAt(ctx: Context, location: String): Point? =
+        saved(ctx).optJSONObject(location)?.optJSONArray("found_at")?.takeIf { it.length() == 2 }?.let { Point(it.optDouble(0), it.optDouble(1)) }
+
+    /**
+     * Keep the spot a cat was caught at when the party's place is known from the walk (the stored
+     * path and the pacing steps), with no area map look. The same "MEASURED cat spot" line follows.
+     */
+    fun recordFoundAtKnown(ctx: Context, location: String, at: Point) {
+        runCatching {
+            val all = saved(ctx)
+            val o = all.optJSONObject(location) ?: org.json.JSONObject().put("location", location)
+            o.put("found_at", org.json.JSONArray(listOf(r(at.x), r(at.y))))
+            o.remove("found_at_note")
+            o.put("found_date", java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()))
+            all.put(location, o)
+            file(ctx).writeText(all.toString(1))
+            MacroLog.i("$location: cat found with the party at ${fmt(at)} (by the walk, no map look): saved as the cat's spot")
+            MacroLog.i(line(o))
+            ctx.count("cat_spots_found_at")
+        }.onFailure { MacroLog.e("could not save where the cat was found", it) }
+    }
+
     /**
      * Log every measurement this phone keeps (one MEASURED line each) and say which spots they
      * are, so a repo thread can import them any time with no cat clue and no game.

@@ -388,6 +388,10 @@ object AnotherDungeon {
         val retried = HashSet<Point>()
         var onBossMap = false
         var bossNext = false
+        /** Since when the field's menu button has been missing without a battle (the unknown-screen watchdog in [fight]); 0 = it is there. */
+        var noMenuSince = 0L
+        var noMenuLogged = 0L
+        var noMenuLast = 0L
         /** Looks in a row that found no map of the dungeon while its boss wasn't beaten yet. */
         var notOnAMap = 0
         var bossBeaten = false
@@ -474,6 +478,10 @@ object AnotherDungeon {
         /** The recorded way back to the statue after a hologram found by the recorded walk; the exit runs it first. */
         /** Which way an "ask" pushes while the exit's "!" is not on screen (0.4 left, 0.6 right); null: by the map's exit spot. */
         var exitSide: Double? = null
+        /** Direction (+1 right, -1 left) of the last "l"/"r" walk step on this map; the "ask" step searches that way first. */
+        var lastWalkDir: Double? = null
+        /** Lab near-miss frames saved this run (best "!" score 0.82 to 0.85), capped. */
+        var nearMissSaved = 0
         /** Warp statue hops taken on this map (a cap against a loop). */
         var hops = 0
         /** The mission book showed its total reached (Total: n/n) at the start of this run: no map is searched, every exit is walked to. */
@@ -1719,7 +1727,7 @@ object AnotherDungeon {
             var seenBags = emptyList<Point>()
             // one look reads every icon kind: the mission's icons and, with the option all_chests, the chests (sack icons) too
             // (a party standing on a medal or machine icon hides under it: those icons are not gold like the party's marker, so a gold blob there is the party)
-            val view = AreaNav.look(ctx, partyOverTargets = holo || (ms.sparkleIcon != null && !chests && !mix)) { f ->
+            val view = AreaNav.look(ctx, partyOverTargets = holo || ms.sparkleIcon != null) { f ->
                 if (mix) seenBags = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
                 (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
             }
@@ -1820,6 +1828,19 @@ object AnotherDungeon {
             if (known != null && knownKey !in r.legsFailed) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
                 viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r)) { openBubble(r, small = true) }
+                // a battle or a banner cut it: one look, then the rest of the same known leg from where the party stands (twice at most)
+                var cutFrom = known.from
+                var cutLeft = known.moves
+                var cuts = 0
+                while (!viaKnown && cuts < 2) {
+                    cuts++
+                    fight(r)
+                    val here = AreaNav.look(ctx) { emptyList() }.party ?: break
+                    val rest = restOfLeg(ms, null, cutFrom, cutLeft, here) ?: break
+                    MacroLog.i("discovery: the known leg to ${fmt(target)} was cut at ${fmt(here)}; walking the rest of the same leg")
+                    cutFrom = here; cutLeft = rest
+                    viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r)) { openBubble(r, small = true) }
+                }
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
                 else {
                     r.legsFailed += knownKey
@@ -2078,7 +2099,23 @@ object AnotherDungeon {
             val n = r.missionN; val need = r.missionNeeded
             if (n != null && need != null && n + 1 < need) {
                 r.missionN = n + 1
-                MacroLog.i("mission: the pickup banner showed, counted ${n + 1}/$need without opening the book")
+                // the game's own "[Mission] ... Total n/m" box stays over the field and hides the menu button: tapped away, its count is the truth
+                val until0 = System.currentTimeMillis() + 3000
+                while (System.currentTimeMillis() < until0) {
+                    val line = ctx.readText().joinToString(" | ") { it.text }
+                    val low = line.lowercase()
+                    if ("total" in low && "mission" in low) {
+                        Regex("(\\d+)\\s*/\\s*(\\d+)").find(line.substringAfter("otal", line))?.let { m ->
+                            val d = m.groupValues[1].toInt(); val t = m.groupValues[2].toInt()
+                            if (t == need && d in 0..t) r.missionN = d
+                        }
+                        ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                        MacroLog.i("mission: the game's mission box (${line.take(80)}) was tapped away")
+                        break
+                    }
+                    ctx.wait(0.5)
+                }
+                MacroLog.i("mission: the pickup banner showed, counted ${r.missionN}/$need without opening the book")
                 return true
             }
         }
@@ -2207,6 +2244,9 @@ object AnotherDungeon {
         var steps = 0
         var approach = 0
         var lastNoBanner: Point? = null
+        // screen x of the sparkle before the last approach step: a step that moved it < 0.015 means the party stands at a street end
+        var xBeforeStep: Double? = null
+        var stuckAtEnd = false
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
         // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
@@ -2233,8 +2273,14 @@ object AnotherDungeon {
                 end = System.currentTimeMillis() + 1500
                 continue
             }
-            val p = if (star) sparkleStar(ctx) else sparkle(ctx)
+            // star maps: the read waits for the camera to settle; of several sparkles the one nearest the party's
+            // centre is taken first, and after a tap with no banner the next one before any step
+            val p = if (star) sparkleStarsSettled(ctx).filter { c -> lastNoBanner?.let { abs(c.x - it.x) >= 0.03 || abs(c.y - it.y) >= 0.03 } ?: true }
+                .minByOrNull { abs(it.x - 0.55) } ?: sparkleStars(ctx).minByOrNull { abs(it.x - 0.55) }
+                else sparkle(ctx)
             if (p == null) { ctx.wait(0.2); continue }
+            xBeforeStep?.let { x0 -> if (abs(p.x - x0) < 0.015) { stuckAtEnd = true; MacroLog.i("sparkle did not move after a step (party at a street end): tapped from here") } }
+            xBeforeStep = null
             // the same spot again after a tap that got no banner: not a pickup, so no further taps here
             // (a sparkle still off to one side is walked up to first, below: the tap may have missed only for reach)
             val offSide = star && taps > 0 && approach < 12 && abs(p.x - 0.5) > 0.06
@@ -2244,11 +2290,14 @@ object AnotherDungeon {
             }
             // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
             // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-            if (star && approach < 12 && (abs(p.x - 0.55) > 0.12 || offSide)) {
+            if (star && !stuckAtEnd && approach < 12 && (abs(p.x - 0.55) > 0.12 || offSide)) {
                 approach++
-                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it")
+                // the step grows with the distance: 350 ms per 0.1 of screen, 150 to 800 ms
+                val stepFor = (abs(p.x - (if (offSide) 0.5 else 0.55)) / 0.1 * 350).toLong().coerceIn(150L, 800L)
+                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it ($stepFor ms)")
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0), 0.65), 350); ctx.wait(0.6)
+                xBeforeStep = p.x
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0), 0.65), stepFor); ctx.wait(0.1)
                 fight(r)
                 end = maxOf(end, System.currentTimeMillis() + 2000)
                 continue
@@ -2569,11 +2618,29 @@ object AnotherDungeon {
     }
 
     /**
-     * A sparkle's star: a small near-white green core (H 45-82, S 10-75, V 215+) inside a teal glow (H 74-102,
-     * S 85+), on the ground band (y 0.53-0.58). The best core by size x glow, or null.
+     * Every star-icon sparkle in view, best score first. Settled: the screen is read again 0.3 s later and the result
+     * is taken once two reads agree (at most 1.5 s), so a camera that is still sliding after a step is not read.
      */
-    private fun sparkleStar(ctx: Context): Point? {
-        val bgr = ctx.colorMat() ?: return null
+    private fun sparkleStarsSettled(ctx: Context): List<Point> {
+        var prev = sparkleStars(ctx)
+        val until = System.currentTimeMillis() + 1500
+        while (System.currentTimeMillis() < until) {
+            ctx.wait(0.3)
+            val cur = sparkleStars(ctx)
+            val agree = cur.size == prev.size && cur.all { c -> prev.any { abs(it.x - c.x) < 0.01 && abs(it.y - c.y) < 0.01 } }
+            if (agree) return cur
+            prev = cur
+        }
+        return prev
+    }
+
+    /**
+     * A sparkle's star: a small near-white green core (H 45-82, S 10-75, V 215+) inside a teal glow (H 74-102,
+     * S 85+), on the ground band (y 0.53-0.58). Every core found, best size x glow first.
+     */
+    private fun sparkleStars(ctx: Context): List<Point> {
+        val found = mutableListOf<Pair<Double, Point>>()
+        val bgr = ctx.colorMat() ?: return emptyList()
         val hsv = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.cvtColor(bgr, hsv, org.opencv.imgproc.Imgproc.COLOR_BGR2HSV)
         val core = org.opencv.core.Mat(); val glow = org.opencv.core.Mat()
         org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(45.0, 10.0, 215.0), org.opencv.core.Scalar(115.0, 75.0, 255.0), core)
@@ -2581,7 +2648,6 @@ object AnotherDungeon {
         val w = bgr.cols(); val h = bgr.rows(); val s = w / 1024.0
         val labels = org.opencv.core.Mat(); val stats = org.opencv.core.Mat(); val cents = org.opencv.core.Mat()
         val n = org.opencv.imgproc.Imgproc.connectedComponentsWithStats(core, labels, stats, cents)
-        var best: Point? = null; var bestScore = 0.0
         for (k in 1 until n) {
             val area = stats.get(k, org.opencv.imgproc.Imgproc.CC_STAT_AREA)[0] / (s * s)
             val bw = stats.get(k, org.opencv.imgproc.Imgproc.CC_STAT_WIDTH)[0] / s
@@ -2596,11 +2662,10 @@ object AnotherDungeon {
             val share = org.opencv.core.Core.countNonZero(sub).toDouble() / ((y1 - y0) * (x1 - x0)).coerceAtLeast(1)
             sub.release()
             if (share < 0.5) continue
-            val score = area * share
-            if (score > bestScore) { bestScore = score; best = Point(cx / w, cy / h) }
+            found += (area * share) to Point(cx / w, cy / h)
         }
         listOf(bgr, hsv, core, glow, labels, stats, cents).forEach { it.release() }
-        return best
+        return found.sortedByDescending { it.first }.map { it.second }
     }
 
     /**
@@ -2918,6 +2983,7 @@ object AnotherDungeon {
             return true
         }
         if (fight(r)) return true // the boss (or a guard) behind it
+        if (AreaNav.answerCutPrompt(ctx, read)) { r.unblocked += "blockage (cut)"; waitForField(ctx, 6); return true }
         // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
         val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
         if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null) {
@@ -3039,10 +3105,24 @@ object AnotherDungeon {
     /** Looks for a Lab "!" for up to [ms], a fresh frame every 0.2 s (the first look also waits for the camera to settle). */
     private fun lookSam(r: Run, ms: Long): Match? {
         val until = System.currentTimeMillis() + ms
+        var best = 0.0
         while (true) {
             r.ctx.refresh()
             val b = r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE) ?: r.ctx.find(BUBBLE_LAB)
-            if (b != null || System.currentTimeMillis() >= until) return b
+            if (b != null) return b
+            val t = r.ctx.vision.library.templates
+            best = maxOf(best, t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
+            if (System.currentTimeMillis() >= until) {
+                // a score just under the threshold (0.82 to 0.85): the frame is kept in the app's debug folder, for a template capture
+                if (best in 0.82..0.8499 && r.nearMissSaved < 6) runCatching {
+                    r.ctx.colorMat()?.let { m ->
+                        val f = java.io.File(r.ctx.debugDir, "lab-near-miss-${++r.nearMissSaved}.png")
+                        org.opencv.imgcodecs.Imgcodecs.imwrite(f.path, m); m.release()
+                        MacroLog.i("lab: near miss (best \"!\" score ${"%.2f".format(best)}): saved ${f.name} in the app's debug folder")
+                    }
+                }
+                return null
+            }
             r.ctx.wait(0.2)
         }
     }
@@ -3146,6 +3226,13 @@ object AnotherDungeon {
         var hops = 0
         val toMiddle = t.stops[0].hold + t.stops[1].hold
         val toFourth = t.stops[2].hold + t.stops[3].hold
+        // signed ms of the search hops since the reference spot of the next stored hold (east +, west -); walked back before that hold
+        var drift = 0L
+        fun undoDrift(what: String) {
+            if (drift == 0L) return
+            MacroLog.i("lab: undoing $drift ms of search hops before $what")
+            hop(r, if (drift > 0) -1.0 else 1.0, abs(drift)); drift = 0
+        }
 
         /** Presses the "!" seen within [ms]: "sam", "door" (answered No), "other", or null when none was seen. */
         fun press(ms: Long): String? {
@@ -3178,17 +3265,18 @@ object AnotherDungeon {
         }
 
         /** Presses Sams until [upTo] are done: looks 1.2 s, then short steps (west, then east past the start) with a look after each. */
-        fun collect(upTo: Int, label: String) {
+        fun collect(upTo: Int, label: String, driftFromPress: Boolean) {
             var steps = listOf(0, -1, -1, 1, 1, 1, 1)
             var i = 0
             var odd = 0
             while (i < steps.size && got < upTo && odd < 4) {
-                if (steps[i] != 0) { hop(r, steps[i].toDouble(), 150); hops++ }
+                if (steps[i] != 0) { hop(r, steps[i].toDouble(), 150); hops++; drift += steps[i] * 150L }
                 val k = press(if (i == 0) 1200L else 600L)
                 if (k == null) { i++; continue }
                 if (k != "sam") odd++
-                // something was pressed: look again from here for the next "!"
-                steps = steps.drop(i).let { listOf(0) + it.drop(1) }
+                if (k == "sam" && driftFromPress) drift = 0
+                // something was pressed: look again from here, both ways (2 west, then east past the press point), for the next "!"
+                steps = listOf(0, -1, -1, 1, 1, 1, 1, 1, 1)
                 i = 0
             }
             if (got < upTo) {
@@ -3201,13 +3289,14 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: Research Lab, walking to the middle of the 3 Pass Sams")
         hop(r, -1.0, toMiddle)
         task(r, "Map ${r.map + 1}: Research Lab, pressing the 3 Pass Sams' \"!\"")
-        collect(3, "Pass Sams")
+        collect(3, "Pass Sams", driftFromPress = false)
         if (r.leftDungeon) return
         MacroLog.i("lab: walking to the 4th Sam near the exit door ($toFourth ms west)")
         task(r, "Map ${r.map + 1}: Research Lab, walking to the 4th Sam near the exit door")
+        undoDrift("the hold to the 4th Sam")
         hop(r, -1.0, toFourth)
         task(r, "Map ${r.map + 1}: Research Lab, pressing the 4th Sam's \"!\"")
-        collect(4, "4th Sam")
+        collect(4, "4th Sam", driftFromPress = true)
         if (r.leftDungeon) return
         r.sams += "Sams pressed by sight: $got of 4"
         if (got == 0) {
@@ -3217,6 +3306,7 @@ object AnotherDungeon {
         }
         // the exit door: the stored hold west, then its "!": Yes
         task(r, "Map ${r.map + 1}: Research Lab, walking to the exit door")
+        undoDrift("the hold to the exit door")
         hop(r, -1.0, t.toDoor)
         for (attempt in 0 until 8) {
             fight(r)
@@ -3281,21 +3371,27 @@ object AnotherDungeon {
      * stored leg to [toId] and the least distance is returned, after a short walk to it when the party is not on it. Null when the party is
      * not seen, no spot fits, or that short walk fails (the caller then reports it).
      */
+    private var lastRelocateWhy = "no stored spot on the party's street row with a leg to the target"
+
     private fun relocateOnTour(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>,
                                spots: List<TourSpot>, toId: String): TourSpot? {
         fight(r)
-        val here = AreaNav.look(r.ctx) { emptyList() }.party ?: return null
+        val look = AreaNav.look(r.ctx) { emptyList() }
+        val here = look.party ?: run {
+            lastRelocateWhy = if (look.blocked) "the area map is blocked by a box over the field" else "the area map shows no party marker"
+            return null
+        }
         val best = spots.filter { it.id != toId && legs["${it.id}>$toId"] != null && abs(it.at.y - here.y) < 0.02 && abs(it.at.x - here.x) < 0.3 }
             .minByOrNull { abs(it.at.x - here.x) } ?: return null
         if (abs(best.at.x - here.x) < 0.015) return best
-        return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else null
+        return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else { lastRelocateWhy = "the short walk to the stored spot ${best.id} failed"; null }
     }
 
     /**
      * The part of the stored leg [moves] (walked from [start]) still to walk for a party seen at [here]: the first move whose street row is the
      * party's and whose walk range (or climb stair) holds its x, with the rows followed along the layout's stairs. Null when no move fits.
      */
-    private fun restOfLeg(ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>, here: Point): List<Pair<Boolean?, Double>>? {
+    private fun restOfLeg(ms: MapSpec, tour: FixedTour?, start: Point, moves: List<Pair<Boolean?, Double>>, here: Point): List<Pair<Boolean?, Double>>? {
         val links = ms.layout?.links ?: return null
         var x = start.x
         var y = start.y
@@ -3308,7 +3404,7 @@ object AnotherDungeon {
                 if (fits) return moves.drop(i)
             }
             if (hop) {
-                val to = tour.hopTo(at) ?: return null
+                val to = tour?.hopTo(at) ?: return null
                 x = tour.startAt(to).x; y = tour.startAt(to).y
             } else if (up == null) x = at
             else {
@@ -3475,7 +3571,7 @@ object AnotherDungeon {
      * chest by its "!"; the mission book counts each. With the option `all_chests` every active chest sack is a stop of the same route
      * (one fastest order over the medals and the chests). The way back to the nearest statue is stored too (the exit walks it). A leg that
      * fails, a spot that gave nothing, an icon the tour does not know or a mission still short at the end hands over to the live search,
-     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-secret-factory-icons.md.
+     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md.
      */
     private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
         r.medalTourDone = true
@@ -3522,20 +3618,43 @@ object AnotherDungeon {
         MacroLog.i("$kind tour from the $corner statue: stops ${picks.joinToString { it.id }} ($need $kind needed of ${active.size} active${if (withChests) ", ${activeChests.size} chest(s) on the way" else ""})")
         var from = "@$corner"
         var at = tour.startAt(corner)
-        for ((n, sp) in picks.withIndex()) {
+        // an empty stop no longer hands the map to discovery: it is noted, a spare active spot is added after it, and the empty
+        // stops are tried once more at the end by their stored legs
+        val queue = picks.toMutableList()
+        val spares = active.filter { a0 -> picks.none { it.id == a0.id } }.toMutableList()
+        val emptied = mutableListOf<TourSpot>()
+        var retried = false
+        var qi = 0
+        while (true) {
+            if (qi >= queue.size) {
+                if (!retried && emptied.isNotEmpty() && !r.missionAccomplished) {
+                    retried = true
+                    MacroLog.i("$kind tour: the mission is still short (${missionProgress(r)}): trying the empty stop(s) ${emptied.joinToString { it.id }} once more by their stored legs")
+                    queue.addAll(emptied); emptied.clear()
+                } else break
+            }
+            val n = qi
+            val sp = queue[qi++]
             val moves = legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: live area map search"); return }
             val what = if (sp.id in chestIds) "chest" else kind
-            task(r, "Map ${r.map + 1}: fixed walk to $what spot ${n + 1} of ${picks.size} at ${fmt(sp.at)}")
-            MacroLog.i("$kind tour: stop ${n + 1} of ${picks.size} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
+            task(r, "Map ${r.map + 1}: fixed walk to $what spot ${n + 1} of ${queue.size} at ${fmt(sp.at)}")
+            MacroLog.i("$kind tour: stop ${n + 1} of ${queue.size} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
             if (!walkLeg(r, ms, tour, legs, allSpots, at, sp.id, moves, kind)) {
                 fight(r)
                 hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                 // the stored tour goes on: the party is located and takes the next stop's stored leg from the nearest stored spot
-                val next = picks.drop(n + 1).firstOrNull()
-                val via = next?.let { relocateOnTour(r, ms, tour, legs, allSpots, it.id) }
+                // a failed leg counts like an empty stop: retried once at the end, a spare active spot joins, and the party is located
+                // toward the next stop, or toward the failed stop itself when it was the last one
+                if (sp.id !in chestIds) {
+                    emptied += sp
+                    val spare = spares.filter { legs["${sp.id}>${it.id}"] != null }.minByOrNull { legCost(sp.at, legs["${sp.id}>${it.id}"]!!, tour) }
+                    if (spare != null) { spares.remove(spare); queue.add(qi, spare); MacroLog.i("$kind tour: spare spot ${spare.id} added to the route after the failed leg") }
+                }
+                val next = queue.drop(n + 1).firstOrNull()
+                val via = relocateOnTour(r, ms, tour, legs, allSpots, (next ?: sp).id)
                 if (via == null) {
-                    hand("map ${r.map + 1}: the party could not be located on a stored spot: the live area map search takes over")
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot (${lastRelocateWhy}): the live area map search takes over")
                     return
                 }
                 MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
@@ -3550,22 +3669,33 @@ object AnotherDungeon {
                 else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
                 if (r.bossBeaten || r.leftDungeon) return
             } else {
-                val got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
+                var got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
+                if (!got && medal && !r.missionAccomplished) {
+                    // nothing: one look. A party that stopped short of the spot walks the rest of the way and picks once more
+                    val here = AreaNav.look(ctx) { emptyList() }.party
+                    if (here != null && abs(here.x - sp.at.x) > 0.01 && abs(here.y - sp.at.y) < 0.02) {
+                        MacroLog.i("$kind tour: nothing at ${sp.id} and the party stands at ${fmt(here)}, not on the spot: walking the rest, then picking once more")
+                        if (walkTour(r, ms, tour, here, listOf(null to sp.at.x))) { fight(r); got = pickSparkle(r, ms, sp.at, sp.end) }
+                    }
+                }
                 val rose = missionCheck(r, pickedUp = medal && got)
                 if (r.bossBeaten || r.leftDungeon) return
                 if (!got && !rose) {
-                    hand("the $kind spot ${sp.id} at ${fmt(sp.at)} gave nothing (book ${missionProgress(r)}): the live area map search follows")
-                    return
+                    hand("the $kind spot ${sp.id} at ${fmt(sp.at)} gave nothing (book ${missionProgress(r)}): the stored tour goes on")
+                    emptied += sp
+                    // a spare active spot (seen on the look, not picked) joins the route after this one, the cheapest by stored leg
+                    val spare = spares.filter { legs["${sp.id}>${it.id}"] != null }.minByOrNull { legCost(sp.at, legs["${sp.id}>${it.id}"]!!, tour) }
+                    if (spare != null) { spares.remove(spare); queue.add(qi, spare); MacroLog.i("$kind tour: spare spot ${spare.id} added to the route") }
                 }
             }
             // the mission is done: the chests still on the route are opened first, then the stored way back to the statue nearest the last stop
-            if (r.missionAccomplished && picks.drop(n + 1).none { it.id in chestIds }) {
+            if (r.missionAccomplished && queue.drop(n + 1).none { it.id in chestIds }) {
                 keepWayBack(r, ms, tour, legs, sp)
                 MacroLog.i("$kind tour: mission done at spot ${sp.id} (${missionProgress(r)}); the fixed way back to a statue follows")
                 return
             }
         }
-        hand("map ${r.map + 1}: the fixed $kind tour ended with the mission not done (${missionProgress(r)}): live area map search")
+        hand("map ${r.map + 1}: the fixed $kind tour ended with the mission not done (${missionProgress(r)}) after the spare and retried stops: live area map search")
     }
 
     /**
@@ -3636,13 +3766,13 @@ object AnotherDungeon {
                     hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                     // the stored tour goes on: locate the party again and take the next wanted stop's leg from the nearest stored spot
                     val next = order.drop(n + 1).firstOrNull { wanted(it) }
-                    val via = next?.let { relocateOnTour(r, ms, tour, legs, order, it.id) }
+                    val via = relocateOnTour(r, ms, tour, legs, order, (next ?: sp).id)
                     if (via != null) {
                         MacroLog.i("$kind tour: continuing the stored tour from ${via.id} ${fmt(via.at)}")
                         at = via.at; from = via.id
                         continue
                     }
-                    hand("map ${r.map + 1}: the party could not be located on a stored spot: ${if (holo) "live area map search follows" else "stopped"}")
+                    hand("map ${r.map + 1}: the party could not be located on a stored spot (${lastRelocateWhy}): ${if (holo) "live area map search follows" else "stopped"}")
                     if (holo) return
                     ctx.stop("${r.spec.name}: the $kind hunt's stored walk to ${fmt(sp.at)} did not get there: finish it by hand (the key is spent)")
                     return
@@ -3808,6 +3938,22 @@ object AnotherDungeon {
         // an exit that is a warp statue: the statue nearest the party (every statue's menu lists the same places), told in the log
         // the live-map search leaves the party's spot unknown: one look tells it, so the nearest statue can be picked
         val seen = if (r.pos == null && ms.exitSteps != null && ms.statues.size >= 2) AreaNav.look(ctx) { emptyList() }.party else null
+        // the party stands on a stored tour spot that has a stored way back to a statue: that leg is the fixed walk, no live map
+        if (seen != null && ms.exitSteps != null) {
+            for (tour in listOfNotNull(ms.medalTour, ms.chestTour, ms.holoTour, ms.mimicTour, ms.enemyTour)) {
+                val sp = tour.spots.firstOrNull { abs(it.at.x - seen.x) < 0.015 && abs(it.at.y - seen.y) < 0.015 } ?: continue
+                val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) } ?: continue
+                task(r, "$where: fixed walk back to the nearest warp statue from the stored spot ${sp.id}")
+                MacroLog.i("exit: the party stands on the stored spot ${sp.id} ${fmt(sp.at)}: the stored way back to a statue: ${fmtMoves(back)}")
+                if (AreaNav.walkMoves(ctx, sp.at, back, onStep(r)) { openBubble(r, small = true) }) {
+                    fight(r)
+                    runSteps(r, ms, ms.exitSteps)
+                    return
+                }
+                fight(r)
+                r.discovered += "map ${r.map + 1}: the stored way back from spot ${sp.id} did not get to a statue: the exit goes on by the live area map"
+            }
+        }
         val near = nearestStatue(r, ms, seen)
         val exit = near ?: ms.exit!!
         if (near != null && (abs(near.x - ms.exit!!.x) > 0.01 || abs(near.y - ms.exit.y) > 0.01)) {
@@ -4278,7 +4424,8 @@ object AnotherDungeon {
                     // make another bubble the nearest
                     val needle = Ocr.norm(parts.drop(1).joinToString(" "))
                     if (needle.isNotBlank()) {
-                        var dirN = 1.0
+                        // search first the way the last walk step went (not always right)
+                        var dirN = r.lastWalkDir ?: 1.0
                         for (tryN in 0 until 8) {
                             if (needle in Ocr.norm(seen(ctx))) break
                             MacroLog.i("step ask: that \"!\" is not the one asked for (${seen(ctx).take(60)}), cancelled and a step ${if (dirN > 0) "right" else "left"}")
@@ -4550,6 +4697,7 @@ object AnotherDungeon {
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
                     ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
+                    r.lastWalkDir = if (parts[0].uppercase() == "L") -1.0 else 1.0
                     ctx.wait(0.5)
                 }
                 else -> MacroLog.i("unknown step '$step'")
@@ -4589,6 +4737,21 @@ object AnotherDungeon {
             Battle.Outcome.NONE -> {
                 // the boss's question pops up where the walk triggers it
                 if (r.onBossMap && ctx.find("field_menu_button") == null && bossGate(r)) return fight(r)
+                if (ctx.find("field_menu_button") == null) {
+                    // a game question (cut the tree / weeds) answers itself; any other screen is watched so a run never hangs silently
+                    val lines = ctx.readText()
+                    if (AreaNav.answerCutPrompt(ctx, lines)) { r.noMenuSince = 0; return true }
+                    val now = System.currentTimeMillis()
+                    if (r.noMenuSince == 0L || now - r.noMenuLast > 30_000) r.noMenuSince = now
+                    r.noMenuLast = now
+                    val gone = now - r.noMenuSince
+                    val text = lines.joinToString(" | ") { it.text }.take(160)
+                    if (gone > 60_000 && now - r.noMenuLogged > 30_000) {
+                        r.noMenuLogged = now
+                        MacroLog.i("unknown screen for ${gone / 1000}s, the field's menu button is not there: $text")
+                    }
+                    if (gone > 240_000) ctx.stop("${r.spec.name}: stuck on a screen the macro does not know for ${gone / 1000}s ($text)")
+                } else r.noMenuSince = 0
                 return false
             }
             Battle.Outcome.WON -> {

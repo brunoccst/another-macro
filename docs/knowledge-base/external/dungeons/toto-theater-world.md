@@ -165,3 +165,7 @@ Source: the wiki's Secret Factory guide, section for the Lab (a minimap with num
 | 9 | not on the minimap | a guard in front of a cafe (the cafe has a menu on its counter; see the wiki's hidden section) |
 
 Marks 3 to 9 are story and hidden-item people; a normal run needs only marks 1 and 2 and the statue.
+
+## Open questions
+
+What the page leaves open is named in [the learned page](../../learned/dungeons/toto-theater-world.md).

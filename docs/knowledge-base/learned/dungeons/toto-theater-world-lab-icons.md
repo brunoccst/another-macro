@@ -2,7 +2,11 @@
 
 Source: the wiki page's minimap picture of the Lab (marks 1 to 9 over a street sketch; no scale). Marks 1 to 8 are drawn, 9 has no number on the sketch (its inset shows a door-and-arrow mark). Facts about each person: [external page](../../external/dungeons/toto-theater-world.md).
 
-Conversion: the sketch's streets are lined up with the stored Lab layout (`macros/dungeon/toto-theater-world.yaml`, Lab map): top row y 0.361 (statue), middle row y 0.499, lower row y 0.640; stairs at x 0.508 (top to middle) and x 0.540 (middle to lower). On the 1280-pixel screenshot the stair at 0.508 stands at px x 650, the stair at 0.540 at px x 685; the rows sit at px y 205 / 295 / 380. So x = 0.508 + (px - 650) / 1094 and y = 0.361 + (py - 205) / 652. The two ends agree with the stored segments within about 0.02, the statue gear lands on the stored exit spot (0.509, 0.361). Marks hover a little above their street: each is put on the street under it. Precision: about +-0.02.
+## Conversion
+
+ the sketch's streets are lined up with the stored Lab layout (`macros/dungeon/toto-theater-world.yaml`, Lab map): top row y 0.361 (statue), middle row y 0.499, lower row y 0.640; stairs at x 0.508 (top to middle) and x 0.540 (middle to lower). On the 1280-pixel screenshot the stair at 0.508 stands at px x 650, the stair at 0.540 at px x 685; the rows sit at px y 205 / 295 / 380. So x = 0.508 + (px - 650) / 1094 and y = 0.361 + (py - 205) / 652. The two ends agree with the stored segments within about 0.02, the statue gear lands on the stored exit spot (0.509, 0.361). Marks hover a little above their street: each is put on the street under it. Precision: about +-0.02.
+
+## Marks
 
 | mark | what | street spot (x, y) |
 |---|---|---|
@@ -27,3 +31,12 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The "!" over a Sam shows only when the party is close, so the Lab macro walks to the middle of the 3 Pass Sams (user design 12-15), presses all 3 "!" from there by sight, then the 4th Sam near the door; fixed holds alone do not give a reliable position (a 150 ms hop moves the scene less than linearly).
 - A real "!" at a Sam scored 0.87 on the bubble's inside but was rejected by the bright/dim check, probably because the pink machine behind it is bright; the full bubble scored 0.77 there. Scores along the Sam row are 0.80 to 0.83, east of it 0.56.
 - The Lab's own template variant (`field_interact_bubble_core_lab`, band y 0.17 to 0.35) drops the dim check. Still to confirm on the phone.
+
+## Seen 2026-12-20 (trail 20261220-100009)
+- Hits score 0.85 to 0.88 on a Lab "!", misses 0.80 to 0.81 (threshold 0.85). A "!" seen for one frame below 0.85 was lost.
+- The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
+- Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).

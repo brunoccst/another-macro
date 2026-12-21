@@ -1,11 +1,11 @@
 # Underworld: mapping notes
 
-What the project found on the phone (data and macro: `macros/dungeon/underworld.yaml`, its `dungeon:` block with the
-`cathedral`, `tomb` and `ark` areas). No wiki page has been shared for it yet (see
-[the knowledge base](../../external/README.md#missing)), so everything here comes from the phone. The icons on nine area maps the user shared on
-2026-12-14 are in [underworld-icons.md](underworld-icons.md).
+Links: macro `macros/dungeon/underworld.yaml` (its `dungeon:` block with the `cathedral`, `tomb` and
+`ark` areas); wiki facts: not shared yet (see [the knowledge base](../../external/README.md#missing)), so
+everything here comes from the phone; icons [underworld-icons.md](underworld-icons.md) (nine area maps the
+user shared on 2026-12-14). Last phone check: 2026-11-28. Read it before you change this macro.
 
-## Reach and cost
+## How it is entered
 
 - The "???" tab of the Another Dungeon map, its right-hand continent. The tab has no text OCR
   can read: it is tapped by its place (it glows with a White Key).
@@ -13,7 +13,11 @@ What the project found on the phone (data and macro: `macros/dungeon/underworld.
 - Bosses: Demon's Den - Titan Ogre; Dimensional Cathedral - Haunted Queen Himika; Ark of the
   Underworld - Dimensional Destroyer Himika; Mark of God's Tomb - Phantom Eden.
 
-## Demon's Den (mapped 2026-11-15, Hard)
+## Route per map
+
+The data lives in the macro's `dungeon:` block; these are the facts behind it.
+
+### Demon's Den (mapped 2026-11-15, Hard)
 
 A run: Nazrik (a safe hub, no enemies; every few runs a new merchant walks up and talks) → east
 off the screen into Zero Point → the door sign at its lower-right end, "Go to Demon's Den? *You
@@ -36,7 +40,7 @@ sign at the west end of its third street → the boss area (also titled "Demon's
 - **Demon's Den**: measured 2026-11-15; no barricades in the way. Its enemies didn't run out
   either (15 fights, ~9 min, no banner).
 
-## Dimensional Cathedral (the user's route, measured 2026-11-18)
+### Dimensional Cathedral (the user's route, measured 2026-11-18)
 
 Nazrik's top-street ladder up → the upper floor's upper street to its left end → the ladder
 down to Nazrik's west part → walk left into Zero Point (West) → its left end, up → the door
@@ -60,7 +64,7 @@ ladder the Present Man installs (Embedded Ladder, a path item kept for good).
   major trial awaits you beyond this point. Proceed?" Yes).
 - Run 2026-11-18: 5/5 chests in 6m15s.
 
-## Mark of God's Tomb (mapped 2026-11-17, 2 runs; not yet run by the macro)
+### Mark of God's Tomb (mapped 2026-11-17, 2 runs; not yet run by the macro)
 
 - The game's gate reads "Dark Lord's Tomb": the seal in Nazrik's basement takes 1 Mural
   Fragment a run ("... *Uses 1 Mural Fragment." Yes). The user buys them from the Lost Traveler
@@ -78,14 +82,14 @@ ladder the Present Man installs (Embedded Ladder, a path item kept for good).
   street's left end. The way on: the door above the top street's middle.
 - Boss area: its chest's "!" right by the arrival (a Jadeite once), the boss's question to the left.
 
-## Nazrik from the World Map (2026-11-24)
+### Nazrik from the World Map (2026-11-24)
 
 A World Map trip to Nazrik, City of Shadows (no key) lands in a different part of the town than a
 dungeon run (a room with a door sign), and its area map shows the whole town (six rows of
 streets) instead of the dungeon's three. The dungeon's Nazrik maps can't be measured from it: their
 arrivals come from a dungeon run.
 
-## Ark of the Underworld (mapped by hand 2026-11-18, 1 run; not yet run by the macro)
+### Ark of the Underworld (mapped by hand 2026-11-18, 1 run; not yet run by the macro)
 
 - The portal at the right end of Nazrik's upper floor (Nazrik's top street, the ladder near its
   left end). No item needed: "Go to The Ark of the Underworld?" Yes. Fixed steps in Nazrik
@@ -100,7 +104,7 @@ arrivals come from a dungeon run.
 - Boss area "Ark of the Underworld - Depths": its chest right of the arrival, the boss's
   question left. Its title holds the dungeon's name, so the map is matched by "Depths".
 
-## Fixed paths on the cathedral and ark routes (2026-11-25/26)
+### Fixed paths on the cathedral and ark routes (2026-11-25/26)
 
 - Arrivals measured on a cathedral run (2026-11-25): Nazrik's upper floor (0.465, 0.556), Zero
   Point (West) (0.486, 0.553). Nazrik's first map arrives where the den run does.
@@ -110,7 +114,7 @@ arrivals come from a dungeon run.
   showed a little left of the party at 0.578, and the walk to the door missed its sign once (the
   area map then found it at the data's spot).
 
-## Snow in Nazrik: the Cat Shrine (2026-11-24)
+### Snow in Nazrik: the Cat Shrine (2026-11-24)
 
 The user (from a wiki screenshot, 2026-11-24): some runs it snows in Nazrik (about 5% of runs);
 then the glowing blue portal on Zero Point's north side leads to a Cat Shrine that gives a Cat
@@ -152,7 +156,22 @@ Dogu. Taken by hand on the phone on 2026-11-24, in a Demon's Den run:
   the party started walking about 1 s late; that second was taken off the walk but never made up,
   so it stopped short (a late start is now walked in full). The chest and exit data are correct.
 
-## Ark run 2026-11-28 (2 green keys, party 1)
+## Fallbacks left
+
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md). Zero Point is walked by its area map (its
+sparkles change every run); the Tomb route was not yet run by the macro.
+
+## Open questions
+
+- Why some Zero Point sparkle taps show no banner (reach is the suspicion; untested).
+- How the Ark portal's question is answered by a flick up (untested).
+- Whether the Cat Shrine portal exists without snow (not checked).
+
+## History
+
+Newest first.
+
+### Ark run 2026-11-28 (2 green keys, party 1)
 
 - Ark 5/5 in 4m43s. Chest 4's "!" showed with the party at about 0.569 (data said 0.573): the
   chest data is now 0.569 and the path was generated again.

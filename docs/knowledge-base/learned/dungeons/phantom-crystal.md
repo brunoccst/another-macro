@@ -1,14 +1,23 @@
 # Phantom Crystal Dimension: what the project learned
 
-Notes the project wrote while building and running the `phantom-crystal` macro
-(`PhantomCrystal.kt`). The wiki page (Phantom Crystal Dimension) has not been shared yet (see
-[the external sources](../external/README.md#missing)), so everything here comes from the phone
-and from the user.
+Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
+wiki facts: not shared yet (see [the external sources](../../external/README.md#missing)); icons: not
+shared yet. Last phone check: 2026-12-14. Everything here comes from the phone and from the user. Read it
+before you change this macro.
 
-## Seen on the phone
+## How it is entered
 
 Seen live on 2026-11-02: door "!" → "???" tab (glows) → "Phantom Crystal Dimension" → Hard
-("Using White Key×1", Back / Skip / Move: never Skip) → Move. No enemies, no area map; the
+("Using White Key×1", Back / Skip / Move: never Skip) → Move. The White Key can drop from a finished
+Another Dungeon run (10%, also with Skip). Skip on the entry panel would spend a Cat Express Ticket.
+
+## Route per map
+
+Each world has a fixed route in the macro's data; which worlds a run visits varies (below).
+
+### Seen on the phone
+
+Seen live on 2026-11-02: no enemies, no area map; the
 bottom bar has only Menu and Rewards. World I (the first room): no chests; the king cat and the
 notice board open the paw stamp menu (Cancel); drawer/window/bed are portals (no
 confirmation, a white fade). Other worlds: the standard red-and-gold chests (their "!" shows
@@ -37,9 +46,8 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
 - A run that stops inside the dimension leaves the game there: on 2026-11-25 every later step of
   the daily routine (Underworld, ads, shop ad, inbox, cats) failed on the dimension's screen.
 
-## How a run goes
+### How a run goes
 
-- The White Key can drop from a finished Another Dungeon run (10%, also with Skip).
 - Every world: chests show a "!" when the party is close; each cat gives a paw stamp; a portal
   is any other "!". Which portal is taken doesn't matter: the outcome was decided when the key
   dropped. World I has no chests; its king cat and notice board open the paw stamp menu
@@ -49,7 +57,7 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
   on arrival), and the run went on in the jungle as "world 2" until it stopped with "no way out"
   (2026-11-16): the run checks the world's title too.
 - The Cape or the final world ends it: its chests, then the "!" on the stairs out,
-  Congratulations. Skip on the entry panel would spend a Cat Express Ticket.
+  Congratulations.
 - **The Sensationalist** offers a free Treatise/Codex/Opus of the user's choice. Always in the
   Last World; only sometimes in the World's Cape (the user, 2026-11-12; on 2026-11-18 the run
   stopped for them when they weren't there). In the Cape they stand just right of the cat. "!"
@@ -79,33 +87,43 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
   by its title banner (the macro's `worlds:` data); looking around is only the fallback for a
   world with no route yet.
 
-## Finishing the stuck run (2026-11-26)
+## Fallbacks left
 
-The run left in world 3 on 2026-11-25 was finished by starting the macro inside, several times:
-world 3 → a bonus world of many cats ("You got 20 stamps" on black on arrival; cats with "!"
-give items and a stamp; it moved on by itself) → the water palace (its 3 red-and-gold chests on
-the right were walked past: no "!" seen) → a world with no items → a tatami room with three
-Cat Daruma (a "!" on each: "The Cat Daruma's eyes gleam brightly.", then an item banner after a
-tap; the room moves on once all three are done) → the Last World (4 blue-grey chests: Cat
-Express Ticket ×5, Chant Script ×3, High Class Scroll ×25, one not taken; the Sensationalist at
-the far right; the stairs "!" at screen x 0.58). The run was restarted while the Last World's
-title banner still showed, the run read the title only after it was gone, so it didn't know it
-was the Last World, took the stairs out and skipped the Sensationalist.
+See [fixed-paths-audit.md](../../../fixed-paths-audit.md). A world with no route yet is looked at by
+sweeping, reported in the log and the run outcome. A run that stops inside resumes from where the party
+stands (see History, 2026-11-26).
 
+## Open questions
 
-## A run that stops inside (2026-11-26, user's decision)
+- What the dimension's Menu offers (the first stuck run that reaches the last resort logs its words).
+- How far one hold moves a "!" on screen (the "nudge moved a "!" from x ... to x ..." log lines).
+- The wiki page and maps are not shared yet.
 
-The game stays in the dimension across closing and reopening it, so a run that ends inside
-leaves every later routine step failing on that screen (2026-11-25). The macro now starts again
-from where the party stands, up to 3 times in 10 minutes, when it stops for a reason of its own
-(not the Last World / Sensationalist stops, not a stop the user asked for); each resume is in the
-outcome ("RESUMED") and `runs.log` (`resumed`). After the 3 resumes the user chose Menu → Quit as
-the last resort. What the dimension's Menu offers is not known yet: the first stuck run that
-reaches the last resort logs the Menu's words ("the dimension's Menu shows: ..."); add them here.
-Test hook (never in the macro's options): param `test_stuck_world` = N stops the run once with
-"no way out" in world N of the run, to exercise the resume path.
+## History
 
-## Where the party ends up on a fixed route (2026-11-28)
+Dated run notes. Newest first.
+
+### 2026-12-14 World III walked (the user watching)
+World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 ms each, the cat's "!" at x 0.33 after a further left hold, and the way on (a ladder at the left end, the last "!" tapped) at (0.48, 0.33), about 500 ms further left (exact hold not measured). The cat walks about, so its "!" position says nothing about where the party stands; the Cape's cat showed at x 0.17 with no nudge.
+
+### World changes the run missed (2026-12-01 log, fixed 2026-12-05)
+
+- A bonus world (the cat world) can open with a stamp banner ("You got 20 stamps") right after the
+  screen goes dark. That banner is the arrival in a new world, not a late banner of the old one.
+- Some worlds (the cat world, the Cat Daruma room) move on by themselves while the party looks
+  around: the screen fades with no tap. The look-around now checks for a dark screen each step.
+- A restart inside the dimension keeps the world's name when no fade happened since it was read.
+
+### First fixed-route run (2026-11-30)
+
+A Monday White Key run entered by itself (go_to_door) and walked every world by its fixed route,
+with no looking around: World I (title read "World I"), World II ("World II"), then World's Cape
+(no Sensationalist), 7 chests, 2 stamps, 2m52s. Titles were read on arrival in every world. Off
+the planned spots: World II's last chest showed at x 0.50 (planned 0.55) and its portal needed a
+300 ms nudge left; the Cape's cat showed at x 0.23 after a 300 ms nudge left, and the stairs at
+x 0.48 after a net 600 ms right. The routes were tuned to those spots.
+
+### Where the party ends up on a fixed route (2026-11-28)
 
 - Each walk of a route is a timed hold, so the party ends a little off the expected spot, and
   the Phantom worlds have no area map to correct it. In the World's Cape run of 2026-11-28 the
@@ -119,23 +137,27 @@ Test hook (never in the macro's options): param `test_stuck_world` = N stops the
 - How far one hold moves a "!" on screen is not measured yet: the log lines "a ... ms nudge moved
   a "!" from x ... to x ..." record it on the next run; copy the numbers here.
 
-## First fixed-route run (2026-11-30)
+### A run that stops inside (2026-11-26, user's decision)
 
-A Monday White Key run entered by itself (go_to_door) and walked every world by its fixed route,
-with no looking around: World I (title read "World I"), World II ("World II"), then World's Cape
-(no Sensationalist), 7 chests, 2 stamps, 2m52s. Titles were read on arrival in every world. Off
-the planned spots: World II's last chest showed at x 0.50 (planned 0.55) and its portal needed a
-300 ms nudge left; the Cape's cat showed at x 0.23 after a 300 ms nudge left, and the stairs at
-x 0.48 after a net 600 ms right. The routes were tuned to those spots.
+The game stays in the dimension across closing and reopening it, so a run that ends inside
+leaves every later routine step failing on that screen (2026-11-25). The macro now starts again
+from where the party stands, up to 3 times in 10 minutes, when it stops for a reason of its own
+(not the Last World / Sensationalist stops, not a stop the user asked for); each resume is in the
+outcome ("RESUMED") and `runs.log` (`resumed`). After the 3 resumes the user chose Menu → Quit as
+the last resort. What the dimension's Menu offers is not known yet: the first stuck run that
+reaches the last resort logs the Menu's words ("the dimension's Menu shows: ..."); add them here.
+Test hook (never in the macro's options): param `test_stuck_world` = N stops the run once with
+"no way out" in world N of the run, to exercise the resume path.
 
+### Finishing the stuck run (2026-11-26)
 
-## World changes the run missed (2026-12-01 log, fixed 2026-12-05)
-
-- A bonus world (the cat world) can open with a stamp banner ("You got 20 stamps") right after the
-  screen goes dark. That banner is the arrival in a new world, not a late banner of the old one.
-- Some worlds (the cat world, the Cat Daruma room) move on by themselves while the party looks
-  around: the screen fades with no tap. The look-around now checks for a dark screen each step.
-- A restart inside the dimension keeps the world's name when no fade happened since it was read.
-
-## 2026-12-14 World III walked (the user watching)
-World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 ms each, the cat's "!" at x 0.33 after a further left hold, and the way on (a ladder at the left end, the last "!" tapped) at (0.48, 0.33), about 500 ms further left (exact hold not measured). The cat walks about, so its "!" position says nothing about where the party stands; the Cape's cat showed at x 0.17 with no nudge.
+The run left in world 3 on 2026-11-25 was finished by starting the macro inside, several times:
+world 3 → a bonus world of many cats ("You got 20 stamps" on black on arrival; cats with "!"
+give items and a stamp; it moved on by itself) → the water palace (its 3 red-and-gold chests on
+the right were walked past: no "!" seen) → a world with no items → a tatami room with three
+Cat Daruma (a "!" on each: "The Cat Daruma's eyes gleam brightly.", then an item banner after a
+tap; the room moves on once all three are done) → the Last World (4 blue-grey chests: Cat
+Express Ticket ×5, Chant Script ×3, High Class Scroll ×25, one not taken; the Sensationalist at
+the far right; the stairs "!" at screen x 0.58). The run was restarted while the Last World's
+title banner still showed, the run read the title only after it was gone, so it didn't know it
+was the Last World, took the stairs out and skipped the Sensationalist.

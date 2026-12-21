@@ -3,8 +3,8 @@
 Source: a screenshot of the game's area map of the Magical Forest that the user shared on
 2026-12-14 (Pro Toto Watch icons on). Text only, no image. The macro does not walk this map yet;
 this page is the base for its fixed paths (AGENTS.md 6.9a). Same method as
-[toto-secret-factory-icons.md](toto-secret-factory-icons.md). The village hub:
-[toto-village.md](../../external/dungeons/toto-village.md).
+[toto-theater-world-secret-factory-icons.md](toto-theater-world-secret-factory-icons.md). The village hub:
+[toto-theater-world-village.md](../../external/dungeons/toto-theater-world-village.md).
 
 ## Conversion
 
@@ -95,3 +95,7 @@ The user said on 2026-12-14 that the cyan stars are Horrors.
 4. Discovery is only a reported fallback.
 5. Before any macro code: map the Forest on the phone with the user's recording and check the
    conversion on one statue and one chest.
+
+## Open questions
+
+What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).

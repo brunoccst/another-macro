@@ -26,7 +26,7 @@ Source: anothereden.wiki, page "Moonlight Forest (Another Dungeon)" (saved 2026-
 The wiki has minimaps for maps 1 to 3 (1200x675 screenshots of the area map); map 4 has none.
 Minimap 1 also shows a large chest by the way out.
 
-## Enemies
+## Fights
 
 | Enemy | Type | Hard lv | Very Hard lv | Weak | Resist |
 |---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Mob drops (Hard / Very Hard):
 - Abbetos: Hardened Giant Skin, Wooden Club, Black Lightstone / Giant Blood, Black Obsidian, Wooden Hammer
 - Elite Goblin: Blue Wild Beast Skin, Walnut Branch, Black Skin / Beast Tail Skin, Maple, Dark Skin
 
-## Treasure chests
+## Every item spot
 
 Most regular chests: three of a material (~59-60%), one of a second material (31-40%), and on
 some a Murmur Script x1-3 (10%). Rare maps swap in Prayer Scripts.
@@ -69,3 +69,11 @@ Utsutahime, Shadow Lord, Murasame, Lapin, Sun Goddess, Titan, plus the 4★ job 
 [the dungeon list](../another-dungeon-list.md#tomes-each-dungeon-drops). Very Hard adds Treatises, Codices and Opuses (Opuses on the page include
 Fantasist, Nightmare, Yin-Yang Cat, Daikokuten, Voleur, Ame-no-Uzume, Bête Théâtrale, Felis Lord,
 Briar Rose, Enforcer, Muse, Takuhatachiji).
+
+## Special rules
+
+None listed on the page beyond what the other sections say.
+
+## Open questions
+
+What the page leaves open is named in [the learned page](../../learned/dungeons/moonlight-forest.md).

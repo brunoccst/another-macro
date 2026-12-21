@@ -30,7 +30,7 @@ Parisa, Breeno, Benedict, Cyrus 1.2x.
 
 The wiki has minimaps for maps 1 to 3.
 
-## Enemies
+## Fights
 
 Every enemy, the boss included, drops Dark Residue.
 
@@ -42,7 +42,7 @@ Every enemy, the boss included, drops Dark Residue.
 | Mad Roller | Rare Horror | 70 | 75 | slash, pierce, blunt | |
 | Ancient Sentry | Boss | ?? | ?? | fire | blunt |
 
-## Treasure chests
+## Every item spot
 
 All Dark Residue.
 
@@ -58,3 +58,11 @@ All Dark Residue.
 - Badges: main stats by reward line SPD/LCK, PWR/END, INT/SPR. Hard main 3-5 / 6-10 / 8-15,
   sub 0-2 / 0-5 / 0-7; Very Hard main 8-15 / 11-20 / 13-25, sub 0-7 / 0-10 / 0-12.
 - EXP scrolls: High Class Scroll (500,000 EXP), Medium Class Scroll (50,000 EXP).
+
+## Special rules
+
+None listed on the page beyond what the other sections say.
+
+## Open questions
+
+What the page leaves open is named in [the learned page](../../learned/dungeons/dogma-tower.md).

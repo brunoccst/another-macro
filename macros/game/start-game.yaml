@@ -32,7 +32,7 @@ unknown_timeout_s: 180
 max_visits: {title: 4}
 
 setup:
-  - set: {continued: false, left_once: false, ad_tries: 0, ad_waits: 0, taps: 0, bar_seen: 0}
+  - set: {continued: false, left_once: false, relaunches: 0, ad_tries: 0, ad_waits: 0, taps: 0, bar_seen: 0}
   - status: opening the game
   - launch: "'games.wfs.anothereden'"
   - count: launches
@@ -152,10 +152,26 @@ unknown:
             then:
               - if: continued and game_in_front()
                 then: [{stop: "the game is open (daily ad not checked)"}]
+              - if: not game_in_front()
+                then:
+                  - status: "the game isn't in front: opening it"
+                  - launch: "'games.wfs.anothereden'"
+                  - wait: 3
               - wait: 2
             else:
               - if: not game_in_front()
                 then:
+                  # opening it again twice at most: a game that stays out of the frame is stuck behind
+                  # something (a commercial): force-close it, then open it fresh
+                  - set: {relaunches: relaunches + 1}
+                  - if: relaunches > 2
+                    then:
+                      - count: games_force_closed
+                      - status: "the game stays out of the frame: force-closing it"
+                      - force_close: true
+                      - if: not closed
+                        then: [{stop: "failed: ADB not ready: turn on Wireless debugging (the game would not come to the front)"}]
+                      - set: {relaunches: 0}
                   - status: "the game isn't in front: opening it again"
                   - launch: "'games.wfs.anothereden'"
                   - wait: 3

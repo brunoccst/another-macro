@@ -3,10 +3,12 @@
 name: stop-game
 group: game
 description: "Turn the game off (back → 'Close the app?' → Yes)."
+templates: [start_game, daily_ads]
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
   - {run: back-to-field, text: "Back to the field (Back until it shows)"}
   - "On the field press Back: the game asks \"Close the app?\""
+  - "On the title screen or in front of a commercial: force-close the game over ADB instead of pressing Back"
   - "Fails (with a screenshot) if the question has not shown after {max_backs} Backs"
   - "Tap Yes and stop once the game is off"
 params:
@@ -38,6 +40,15 @@ unknown:
   # is not the game, so never press Back into it
   - if: confirmed
     then: [{wait: 2}, {stop: the game is off}]
+  # the title screen or a commercial in front: Back does nothing useful there, so close the game over the app's ADB
+  - if: ad_in_front() or found('title_continue')
+    then:
+      - count: games_force_closed
+      - status: "the title screen or a commercial is in front: force-closing the game"
+      - force_close: true
+      - if: not closed
+        then: [{stop: "failed: ADB not ready: turn on Wireless debugging (could not close the game from the title screen or a commercial)"}]
+      - stop: "the game is off (force-closed)"
   # the game is landscape-only: a portrait app in front means it's gone
   - if: not game_in_front()
     then:
