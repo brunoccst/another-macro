@@ -37,6 +37,10 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
 - Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.
 
+## Seen 2026-12-21 (phone test of the west sweep)
+
+- The Toto's Voice Guide (the mission swap machine, "swap out the mission you received") has a "!" at about (0.46, 0.28), west of the stair. It is no Sam. The sweep pressed it 10 times and never moved on; now it is pressed once, its box closed (the mission is never swapped), and the same "!" is skipped while it drifts across the screen.
+
 ## Open questions
 
 What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).
