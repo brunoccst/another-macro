@@ -50,7 +50,15 @@ handlers:
 
 # nothing recognised for a few seconds (the boss gate's question, the area map left open):
 # the run itself looks at the screen's text; the area map closes with a tap at the bottom
-setup: [{set: {unknown_ticks: 0}}]
+setup:
+  - set: {unknown_ticks: 0}
+  # the game is not in front (the app's own Home, another app): start-game opens it (and watches the daily login ad); the run goes on from the field
+  - if: not game_in_front()
+    then:
+      - status: "the game is not in front: starting it with start-game"
+      - run: start-game
+      - if: not game_in_front()
+        then: [{stop: "failed: the game did not start ({result})"}]
 unknown:
   - set: {unknown_ticks: unknown_ticks + 1}
   - if: unknown_ticks >= 8

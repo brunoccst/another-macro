@@ -29,6 +29,17 @@ MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.
 ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
 # the hologram mission: the 4 hologram spots (the user, 2026-12-15; every other lone "!" is a blockage opened by a tool); one works per run (the log names each answer); walked like a hunt
 HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.466), (0.341, 0.530)])}
+# what stands on the Factory's streets (docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md).
+# BLOCKAGES: the lone "!" that are not holograms; a tool (the Sabre) opens them. The fastest walk goes through one when that is shortest (user,
+# 2026-12-21): the leg then has an explicit clear step `X x` (walk to x, press the "!", answer the tool prompt) and pays OPEN_COST map widths.
+# CHESTS: a chest sack stays in the street after it is opened (2026-12-21: the party stopped at x 0.418 in front of the sack at (0.422, 0.530)
+# although its "!" was pressed), so a walk may end in front of one but never passes it.
+BLOCKAGES = [(0.553, 0.272), (0.364, 0.466), (0.504, 0.466), (0.504, 0.595), (0.609, 0.595), (0.430, 0.724), (0.504, 0.401)]
+OPENABLE = BLOCKAGES
+OBSTACLES = [p for p, _ in CHEST_SPOTS.values()]
+OPEN_COST = 0.15
+# the distance within which an obstacle counts as the walk's own end (the party stands in front of it)
+OBSTACLE_REACH = 0.005
 # where the party stands after a statue's entry (measured on the phone for the north ones; the south ones: the statue's own spot until measured)
 STATUE_AT = {"Northwest": (0.341, 0.272), "Northeast": (0.569, 0.272), "Southwest": (0.415, 0.724), "Southeast": (0.659, 0.724)}
 STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast": (0.659, 0.724), "Southwest": (0.415, 0.724)}
@@ -81,6 +92,42 @@ def factory() -> tuple[MapData, dict, list]:
     return m, raw, d["maps"]
 
 
+def open_cost(y: float, x1: float, x2: float) -> float:
+    """The cost of the openable blockages a walk along row [y] from x1 to x2 crosses."""
+    lo, hi = min(x1, x2), max(x1, x2)
+    return OPEN_COST * sum(1 for ox, oy in OPENABLE if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH)
+
+
+def passes_obstacle(y: float, x1: float, x2: float) -> bool:
+    """True when a walk along the street row [y] from x1 to x2 goes past a chest (ending in front of one is fine); a blockage is cleared on the way and costs time instead."""
+    lo, hi = min(x1, x2), max(x1, x2)
+    return any(abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH for ox, oy in OBSTACLES)
+
+
+def crossing(m: MapData, a: tuple[float, float], moves: list[str]) -> list[tuple[float, float]]:
+    """The obstacles a stored leg from [a] walks past without clearing (a chest, or a blockage with no `X` step at it; empty = the leg is fine). Climbs change the row through the map's stairs; a hop restarts at its statue."""
+    x, y = a
+    hit = []
+    for mv in moves:
+        k, _, v = mv.partition(" ")
+        if k in ("W", "X"):
+            nx = float(v)
+            if k == "X" and not any(abs(oy - y) < ROW_TOL and abs(ox - nx) < 0.01 for ox, oy in BLOCKAGES):
+                hit.append((nx, y))  # a clear step with nothing to clear
+            hit += [(ox, oy) for ox, oy in BLOCKAGES if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
+            hit += [(ox, oy) for ox, oy in OBSTACLES if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
+            x = nx
+        elif k == "H":
+            x, y = STARTS[v]
+        else:
+            cx = float(v)
+            ln = next((ln for ln in m.links if abs(ln.x - cx) < 0.012 and (abs(ln.y1 - y) < ROW_TOL or abs(ln.y2 - y) < ROW_TOL)), None)
+            if ln is not None:
+                y = ln.y2 if abs(ln.y1 - y) < abs(ln.y2 - y) else ln.y1
+            x = cx
+    return hit
+
+
 def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[tuple[str, float]]:
     """Shortest way a -> b over the streets and stairs (cost in map widths, a climb 0.06: the app's own measure): ("walk", x) / ("up"|"down", x)."""
     def seg_of(p):
@@ -112,7 +159,7 @@ def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[t
         for v in range(n):
             if done[v]:
                 continue
-            w = 0.06 if (u, v) in climbs else abs(nodes[u][1] - nodes[v][1]) if nodes[u][0] == nodes[v][0] else None
+            w = 0.06 if (u, v) in climbs else abs(nodes[u][1] - nodes[v][1]) + open_cost(nodes[u][0].y, nodes[u][1], nodes[v][1]) if nodes[u][0] == nodes[v][0] and not passes_obstacle(nodes[u][0].y, nodes[u][1], nodes[v][1]) else None
             if w is not None and dist[u] + w < dist[v]:
                 dist[v], prev[v] = dist[u] + w, u
     if dist[1] == float("inf"):
@@ -126,10 +173,15 @@ def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[t
     for u, v in zip(path, path[1:]):
         if (u, v) in climbs:
             out.append((climbs[(u, v)], nodes[u][1]))
-        elif out and out[-1][0] == "walk":
-            out[-1] = ("walk", nodes[v][1])
+            continue
+        xu, xv, y = nodes[u][1], nodes[v][1], nodes[u][0].y
+        lo, hi = min(xu, xv), max(xu, xv)
+        clears = sorted((ox for ox, oy in OPENABLE if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH), reverse=xv < xu)
+        out += [("clear", ox) for ox in clears]
+        if out and out[-1][0] == "walk" and not clears:
+            out[-1] = ("walk", xv)
         else:
-            out.append(("walk", nodes[v][1]))
+            out.append(("walk", xv))
     return out
 
 
@@ -139,7 +191,7 @@ def to_moves(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list
     # a spot at a street's end sits a little beyond the street as the area map reads it: the last walk goes to the spot itself
     if route and route[-1][0] == "walk" and abs(route[-1][1] - b[0]) <= 0.015:
         route[-1] = ("walk", b[0])
-    return [f"W {v:.3f}" if k == "walk" else f"{'U' if k == 'up' else 'D'} {v:.3f}" for k, v in route]
+    return [f"W {v:.3f}" if k == "walk" else f"X {v:.3f}" if k == "clear" else f"{'U' if k == 'up' else 'D'} {v:.3f}" for k, v in route]
 
 
 def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
@@ -147,8 +199,8 @@ def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
     x, c = a[0], 0.0
     for mv in moves:
         k, _, v = mv.partition(" ")
-        if k == "W":
-            c += abs(float(v) - x)
+        if k in ("W", "X"):
+            c += abs(float(v) - x) + (OPEN_COST if k == "X" else 0.0)
             x = float(v)
         elif k == "H":
             c += HOP_COST
@@ -187,7 +239,7 @@ def _walk(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[st
 def _leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float], hop: bool) -> list[str]:
     """The moves a -> b: a stored known leg, else the shortest walk, else (when it saves more than HOP_COST) a walk to a statue, `H <statue>` and the walk on from there."""
     for (ka, kb), moves in known.items():
-        if near(ka, a) and near(kb, b):
+        if near(ka, a) and near(kb, b) and not crossing(m, a, pairs(moves.split())):
             return pairs(moves.split())
     direct = _walk(m, a, b)
     if not hop:
