@@ -222,6 +222,11 @@ How a change reaches the phone:
 - Kotlin in the logic packages (`core/android/core/src/main/java/macroforge/logic/` and
   `android/app/src/main/java/anothermacro/logic/`) ships as a downloadable logic pack: **no
   install**.
+- The phone loads a new logic pack by itself only when it is idle: every 3 minutes, with no macro
+  running and no connector call in the last minute. CI publishes the pack about 3 minutes after a
+  merge. So before a phone test of a fresh merge, call `update_app` (a logic-only build loads in
+  seconds, no install) and check that the run's first log line names
+  `logic pack <version> (main@<commit>)` with the merged commit, not `built-in logic`.
 - Any other app file needs an **install**. Offer the user a test build through the app's
   **System → Updates → Build to follow**, never through GitHub Actions links.
 
