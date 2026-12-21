@@ -83,3 +83,24 @@ def test_known_dungeons_load_as_before():
     assert cathedral["boss"] == "Haunted Queen Himika"
     assert cathedral["maps"][4]["path"][-1] == ["exit", "R 1320", "U", "L 2010"]
     assert loaded["underworld"]["boss"] == "Titan Ogre"
+
+
+def test_sam_tour_is_a_fixed_path_from_the_stair_wall():
+    """A `sam_tour:` has the first hold to the stair wall, 4 Sam stops with holds the parser accepts (50 to 4000 ms) and the hold to the door."""
+    found = 0
+    for name, spec in specs().items():
+        d = spec.get("dungeon") or {}
+        areas = d.get("areas") or {}
+        for area in [d] + list(areas.values() if isinstance(areas, dict) else areas):
+            for m in area.get("maps") or []:
+                t = m.get("sam_tour")
+                if t is None:
+                    continue
+                found += 1
+                assert "sams" in m.get("steps", []), name
+                assert 0 < t["wall"] <= 6000, name
+                assert 0 < t["to_door"] <= 6000, name
+                assert len(t["stops"]) == 4, name
+                for s in t["stops"]:
+                    assert 50 <= s["hold"] <= 4000 and len(s["at"]) == 2, name
+    assert found >= 1

@@ -782,17 +782,20 @@ dungeon:
         - {from: [0.660, 0.403], to: [0.464, 0.467], moves: [W 0.610, D 0.610, W 0.643, D 0.643, W 0.569, U 0.569, X 0.504, W 0.464]}
         - {from: [0.355, 0.532], to: [0.520, 0.790], moves: [W 0.357, D 0.357, W 0.479, D 0.479, W 0.455, D 0.455, W 0.537, D 0.537, W 0.520]}
       gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
-    # the safe zone again, fixed path (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): down the stair, then east in short
-    # west pressing each "!" (the four Souvenir Sams), on to the exit door, Leave the dungeon: Yes
+    # the safe zone again, fixed path (layout: docs/knowledge-base/learned/dungeons/toto-theater-world-lab-icons.md): down the stair, east to the
+    # stair wall, west pressing each "!" (the four Souvenir Sams), on to the exit door, Leave the dungeon: Yes
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
       enemies: false
       steps: [settle, down, sams]
-      # the four Souvenir Sams (pink machines) in a row west of the stair, then the exit door: west holds in ms from the stair, then from each
-      # Sam; at = where the Sam's "!" shows after the hold (measured on the phone 12-14), to_door = the hold from the last Sam to the door
+      # the four Souvenir Sams (pink machines) in a row on the middle street, west of the stair wall (measured on the phone 2026-12-21):
+      # wall = the first hold east to the stair wall (short holds follow until the scene stops), stops = holds west from the wall, then from
+      # each Sam (purple, black, green, pink beret); at = where the Sam stands on the screen after the hold; to_door = the hold from the last
+      # Sam to the exit door
       sam_tour:
-        to_door: 1400
+        wall: 1500
+        to_door: 1150
         stops:
-          - {hold: 400, at: [0.344, 0.265]}
-          - {hold: 350, at: [0.430, 0.261]}
-          - {hold: 350, at: [0.383, 0.261]}
-          - {hold: 700, at: [0.449, 0.261]}
+          - {hold: 3270, at: [0.61, 0.30]}
+          - {hold: 460, at: [0.61, 0.30]}
+          - {hold: 450, at: [0.61, 0.30]}
+          - {hold: 700, at: [0.66, 0.30]}

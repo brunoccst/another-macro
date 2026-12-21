@@ -61,7 +61,7 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
   and gives nothing. Which one is free is not known. A "!" shows over a Sam only within about a machine's
   width and not over a used Sam; pressing it walks the party to the machine and the banner follows (tap
   the lower middle to close it; a toast that stays blocks walking).
-- Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
+- Sam path (2026-12-21 evening): the Sams are walked from the stair wall with measured holds; see the [Lab icons page](toto-theater-world-lab-icons.md). Older note: Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
   by "!" at screen x 0.49 and 0.32, the third not found in 10 looks over only 300 ms west of Sam 2 plus 900 ms east; the 4th found
   3 of 4 times; scores of a "!" are 0.86 to 0.87, with no "!" 0.80 to 0.81). Machines are about 0.15 of the screen width apart (one
   350 ms hold), the gap between the third and fourth about 0.25, from the fourth Sam to the door about 1400 ms; a "!" shows only
