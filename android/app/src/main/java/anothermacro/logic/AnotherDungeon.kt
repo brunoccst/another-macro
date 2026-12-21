@@ -3147,8 +3147,8 @@ object AnotherDungeon {
                 if (skip == null || !skip.isNear(b.center)) return b
                 skip.follow(b.center); seenSkipped = true
                 val box = SkippedBubble.maskBox(b.region.x, b.region.y, b.region.w, b.region.h, gray.cols(), gray.rows())
-                if (copy == null) { copy = frame.gray.clone(); gray = copy }
-                copy.submat(box[1], box[3], box[0], box[2]).setTo(org.opencv.core.Scalar(128.0))
+                val c = copy ?: frame.gray.clone().also { copy = it; gray = it }
+                c.submat(box[1], box[3], box[0], box[2]).setTo(org.opencv.core.Scalar(128.0))
             }
         } finally { copy?.release() }
         if (!seenSkipped) skip?.gone()
