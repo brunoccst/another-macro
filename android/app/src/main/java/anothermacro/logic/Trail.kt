@@ -51,7 +51,8 @@ object Trail {
             if (shotCtx !== ctx) { shotCtx = ctx; shotKeys.clear() }
             if (shotKeys.size >= 8 || !shotKeys.add(key(what))) return
         }
-        try { ctx.saveScreenShot("missing: $what") } catch (_: NoSuchMethodError) {} catch (_: Exception) {}
+        // by reflection: the pinned core may not have it yet, and the running app may not either
+        runCatching { Context::class.java.getMethod("saveScreenShot", String::class.java).invoke(ctx, "missing: $what") }
     }
 
     /** The fixed path or stored spot [what] worked: closes the open fallback with the same key. */
