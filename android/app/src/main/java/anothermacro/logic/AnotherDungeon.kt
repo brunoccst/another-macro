@@ -3278,8 +3278,9 @@ object AnotherDungeon {
      * the Sam street stops it (the start mark: a resumed run can stand anywhere on the street), then holds west the stored time to each of the
      * 4 Sam stops and presses every "!" in view there by its words: a Sam gives its item (a used Sam shows no "!"), the swap guide is closed
      * once and skipped, the exit door answers No. A Sam missing after the 4 stops sends the party back to the start mark for one more pass over
-     * the same stops. Then the stored hold west to the exit door, its "!": Yes. A Sam not pressed (used earlier in this Lab visit, or missed)
-     * and a door not under the party are told in the log and the run outcome. Never a blind tap.
+     * the same stops. A run that resumed inside the Lab (no key used this run) counts a Sam with no "!" as pressed by the earlier run (a used
+     * Sam shows no "!"): no second pass, nothing reported missing. Then the stored hold west to the exit door, its "!": Yes. A Sam missed in a
+     * fresh visit and a door not under the party are told in the log and the run outcome. Never a blind tap.
      */
     private fun labSamTour(r: Run, t: SamTour) {
         val ctx = r.ctx
@@ -3331,9 +3332,13 @@ object AnotherDungeon {
             return "other"
         }
 
+        // a run that resumed inside the Lab (no key used this run) finds the Sams an earlier run pressed with no "!": they are done, not missing
+        val resumed = !r.entered
+        // the stops where no Sam's "!" showed
+        val quiet = sortedSetOf<Int>()
         for (pass in 0..1) {
             if (pass == 1) {
-                if (got >= 4) break
+                if (got >= 4 || resumed) break
                 MacroLog.i("lab: $got of 4 Sams after the stops: one more pass over the same stops from the stair wall")
                 r.searched += "map ${r.map + 1}: $got of 4 Souvenir Sams after the stored stops: the stops were walked once more"
             }
@@ -3343,16 +3348,24 @@ object AnotherDungeon {
                 task(r, "Map ${r.map + 1}: Research Lab, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
                 hop(r, -1.0, s.hold)
                 // every "!" in view is pressed (a neighbour Sam's "!" can show too); a used Sam shows none
+                val before = got
+                if (pass == 0) quiet += i
                 for (n in 0 until 3) {
                     val k = press(if (n == 0) 1200L else 600L, wantExit = false, where = "stop ${i + 1}") ?: break
                     if (k == "sam" || k == "other" || k == "door") ctx.wait(0.2)
                 }
+                if (got > before) quiet -= i
             }
         }
         r.sams += "Sams pressed by sight: $got of 4"
-        if (got < 4) {
+        if (got < 4 && resumed) {
+            // the run resumed in this Lab visit: a Sam with no "!" was pressed by an earlier run (nothing missing)
+            val done = 4 - got
+            MacroLog.i("lab: resumed in the Lab: $got Sam(s) pressed now, $done showed no \"!\" = already pressed by an earlier run of this visit (stops ${quiet.map { it + 1 }})")
+            r.sams += "Sams already pressed by an earlier run of this Lab visit: $done"
+        } else if (got < 4) {
             noteMissing(r, "map ${r.map + 1}: only $got of the 4 Souvenir Sams showed a \"!\" at the stored stops")
-            r.searched += "map ${r.map + 1}: only $got of the 4 Souvenir Sams were pressed (the others showed no \"!\": used earlier in this Lab visit, or missed)"
+            r.searched += "map ${r.map + 1}: only $got of the 4 Souvenir Sams were pressed (the others showed no \"!\" at the stored stops)"
         }
         // the exit door: the stored hold west from the last Sam stop, then its "!"
         task(r, "Map ${r.map + 1}: Research Lab, walking west to the exit door (fixed path)")

@@ -191,7 +191,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "SAMS" -> "Walk east until the stair wall stops the party (the start mark), then hold west the stored time to each of the 4 Sam stops and press every \"!\" seen by its words: a Sam gives its item, the swap guide is closed once and skipped, the exit door says No. A Sam missing after the stops: one more pass from the wall. Then the stored hold west to the exit door: Yes. Bubble scores are logged; never a blind tap. A Sam not pressed (used earlier in this visit, or missed) and a door not found are told in the run outcome; no exit = the run stops"
+            "SAMS" -> "Walk east until the stair wall stops the party (the start mark), then hold west the stored time to each of the 4 Sam stops and press every \"!\" seen by its words: a Sam gives its item, the swap guide is closed once and skipped, the exit door says No. A Sam missing after the stops: one more pass from the wall; a run that resumed inside the Lab counts a Sam with no \"!\" as pressed by the earlier run (not missing). Then the stored hold west to the exit door: Yes. Bubble scores are logged; never a blind tap. A Sam missed in a fresh visit and a door not found are told in the run outcome; no exit = the run stops"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"
