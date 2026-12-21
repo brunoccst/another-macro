@@ -45,6 +45,15 @@ templates:
     threshold: 0.85
     scales: [0.9, 1.0, 1.1, 1.2]
     bright: [[0.432, 0.048, 0.159, 0.548], [0.432, 0.905, 0.159, 0.071]]
+  field_interact_bubble_sam:
+    notes: >-
+      The whole "!" bubble over a Souvenir Sam in the Research Lab (the dark-beret Sam, 2026-12-21), where the other bubble templates scored
+      0.80 to 0.81 on a "!" that was plainly there. Looked for only in the Lab's Sam band. Cut from a 1024x461 connector screenshot, upscaled.
+    file: field_interact_bubble_sam.png
+    ref: [2400, 1080]
+    region: [0.05, 0.17, 0.9, 0.18]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
   field_interact_bubble_small:
     notes: >-
       The same "!" bubble drawn at about 0.6 of its size, on a map the camera shows zoomed out (Sea of
