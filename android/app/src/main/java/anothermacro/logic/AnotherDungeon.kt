@@ -3178,6 +3178,12 @@ object AnotherDungeon {
         }
     }
 
+    /**
+     * A hold of the stick the way the phone connector's walk tool holds it (a drag of 0.06 of the width), so holds measured with that tool
+     * walk the same distance here: [hop]'s longer drag walks about 1.13 times as far (Lab, 2026-12-21).
+     */
+    private fun stickHold(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.55), Point(0.5 + 0.06 * dir, 0.55), ms); r.ctx.wait(0.3) }
+
     /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
     private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
 
@@ -3346,7 +3352,7 @@ object AnotherDungeon {
             toEastWall(r, t.wall)
             for ((i, s) in t.stops.withIndex()) {
                 task(r, "Map ${r.map + 1}: Research Lab, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
-                hop(r, -1.0, s.hold)
+                stickHold(r, -1.0, s.hold)
                 // every "!" in view is pressed (a neighbour Sam's "!" can show too); a used Sam shows none
                 val before = got
                 if (pass == 0) quiet += i
@@ -3369,7 +3375,7 @@ object AnotherDungeon {
         }
         // the exit door: the stored hold west from the last Sam stop, then its "!"
         task(r, "Map ${r.map + 1}: Research Lab, walking west to the exit door (fixed path)")
-        hop(r, -1.0, t.toDoor)
+        stickHold(r, -1.0, t.toDoor)
         skipped.gone()
         if (press(1200L, wantExit = true, where = "door") == "left") return
         // not under the party: one short step each way, a look after each, reported
