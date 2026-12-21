@@ -463,6 +463,8 @@ object AnotherDungeon {
         var mission: String? = null // "medal", "hologram", "chests", "mimic", "enemy" or "horror"
         /** The warp statue's corner entry taken to the Factory ("corner" step), null before. */
         var corner: String? = null
+        /** Where the party stood when the run began inside the map (no statue entry): the tours start there as the entry "here". */
+        var hereAt: Point? = null
         /** The recorded hologram walk was tried on this visit of the map. */
         var tourDone = false
         /** The fixed medal tour was tried on this visit of the map. */
@@ -780,7 +782,7 @@ object AnotherDungeon {
                 task(r, "Map ${idx + 1}/${spec.maps.size}: ${spec.maps[idx].names.first()}")
                 ctx.count("maps")
             }
-            val ms = spec.maps[idx].shifted(r.shift)
+            val ms = locatedSpec(r, spec.maps[idx].shifted(r.shift))
             // where the time goes (the app's Statistics): each map, and each stop on it
             // (a part run is not timed as a map: it stays out of the par times)
             val mapPart = ctx.timings.begin(if (r.partial) "" else "map ${idx + 1}", ms.parSec * 1000L)
@@ -1536,6 +1538,19 @@ object AnotherDungeon {
             r.ctx.store.put(key, "$n|$sig")
             n
         }.getOrDefault(1)
+        // the same walk already stored in a tour of this map: nothing to fix, the tour just did not run (say why)
+        val m0 = r.spec.maps.getOrNull(r.map)
+        val stored = m0?.let { m -> listOfNotNull(m.medalTour, m.chestTour, m.holoTour, m.mimicTour, m.enemyTour).flatMap { it.legs.entries } }
+            ?.firstOrNull { fmtMoves(it.value) == fmtMoves(moves) }?.key
+        if (stored != null) {
+            if (streak >= LEG_RUNS) {
+                val why = r.discovered.lastOrNull { "tour" in it }?.take(120) ?: "no tour line in this run"
+                val line = "$map, $kind leg from ${fmt(party)} to ${fmt(target)} is already stored as $stored (the tour did not run: $why)"
+                MacroLog.i("discovery: $line")
+                r.discovered += line
+            }
+            return
+        }
         if (streak >= LEG_RUNS) {
             val line = "ready to fix: $map, $kind leg from ${fmt(party)} to ${fmt(target)} came back the same in $streak runs in a row: ${fmtMoves(moves)}"
             MacroLog.i("discovery: $line")
@@ -3432,6 +3447,46 @@ object AnotherDungeon {
         return false
     }
 
+    private fun hasTours(ms: MapSpec) = ms.medalTour != null || ms.chestTour != null || ms.holoTour != null || ms.mimicTour != null || ms.enemyTour != null
+
+    /** [t] with an entry "here" at [here]: its stored leg to every spot is the walk over the map's own streets and stairs (the stored street graph). */
+    private fun withHere(t: FixedTour?, ms: MapSpec, here: Point): FixedTour? {
+        if (t == null) return null
+        val layout = ms.layout ?: return t
+        val legs = t.legs.toMutableMap()
+        for (sp in t.spots) AreaNav.moves(layout, here, sp.at)?.let { legs["@here>${sp.id}"] = it }
+        val starts = (if (t.starts.isEmpty()) mapOf(t.entry to t.start) else t.starts) + ("here" to here)
+        return t.copy(legs = legs, starts = starts)
+    }
+
+    /**
+     * A run that begins inside a map with stored tours (a part run, a resume, a hand-over) has no warp statue entry: one look at the area map
+     * snaps the party to the stored streets and the tours start from there as the entry "here" (the first leg is planned over the stored
+     * streets, the rest are the stored spot to spot legs). Not a fallback: only a party off the known streets is reported. The mission book
+     * is read here too, before any tour is picked (a tour needs the mission kind).
+     */
+    private fun locatedSpec(r: Run, ms: MapSpec): MapSpec {
+        if (!hasTours(ms) || ms.layout == null || r.live != null || r.dry) return ms
+        if (r.corner == null && r.hereAt == null) {
+            task(r, "Map ${r.map + 1}: the run began inside the map: one look at the area map to find the party")
+            val here = AreaNav.look(r.ctx) { emptyList() }.party
+            val on = here?.let { onLive(ms.layout, it) }
+            if (here == null || on == null) {
+                MacroLog.i("tour start: party ${here?.let { fmt(it) } ?: "not seen"} not on the known streets: no stored tour from here")
+                r.discovered += "map ${r.map + 1}: the run began inside the map and the party was not on the known streets (${here?.let { fmt(it) } ?: "not seen"}): no stored tour"
+                r.hereAt = Point(-1.0, -1.0)
+                return ms
+            }
+            r.hereAt = Point(here.x, on.y)
+            r.corner = "here"
+            MacroLog.i("tour from the located spot ${fmt(r.hereAt!!)}: the run began inside the map")
+        }
+        if (r.mission == null && !r.missionDone) missionRead(r)
+        val here = r.hereAt?.takeIf { r.corner == "here" && it.x >= 0 } ?: return ms
+        return ms.copy(medalTour = withHere(ms.medalTour, ms, here), chestTour = withHere(ms.chestTour, ms, here), holoTour = withHere(ms.holoTour, ms, here),
+            mimicTour = withHere(ms.mimicTour, ms, here), enemyTour = withHere(ms.enemyTour, ms, here))
+    }
+
     /** The stored way back from [sp] to the statue with the cheapest walk, kept for the exit (the exit step walks it). */
     private fun keepWayBack(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, sp: TourSpot) {
         val back = ms.statues.mapNotNull { st -> legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) }
@@ -3481,6 +3536,7 @@ object AnotherDungeon {
             if (!walkLeg(r, ms, tour, tour.legs, tour.spots, at, sp.id, moves, "all chests tour")) {
                 fight(r)
                 hand("map ${r.map + 1}: the fixed walk to chest ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: the live icon search takes over")
+                r.trips += "all chests: $opened of ${active.size} opened (the walk to ${sp.id} failed; the live search takes the rest)"
                 return
             }
             fight(r)
@@ -3491,6 +3547,13 @@ object AnotherDungeon {
             if (r.bossBeaten || r.leftDungeon) return
         }
         if (missed.isNotEmpty()) hand("map ${r.map + 1}: chest(s) not opened: ${missed.joinToString()}")
+        r.trips += "all chests: $opened of ${active.size} opened" + (if (missed.isNotEmpty()) " (skipped: ${missed.joinToString()})" else "")
+        if (corner == "here") {
+            // the run began inside the map: no statue to walk back to, the mission's tour starts from the last chest spot
+            r.hereAt = at
+            MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the mission's tour starts from ${fmt(at)}")
+            return
+        }
         MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the $corner statue follows")
         val back = tour.legs["$from>@$corner"]
         if (back == null || !walkTour(r, ms, tour, at, back)) {
@@ -4242,7 +4305,8 @@ object AnotherDungeon {
     private fun runSteps(r: Run, ms: MapSpec, steps: List<String> = ms.steps!!, last: Boolean = true) {
         val ctx = r.ctx
         task(r, "Map ${r.map + 1}: ${ms.names.first()}")
-        for (step in steps) {
+        var skipNextText = false
+        for ((stepIdx, step) in steps.withIndex()) {
             // the boss came up during an earlier step: the run is over, no more steps
             if (r.bossBeaten || r.leftDungeon) return
             val parts = step.trim().split(Regex("\\s+"))
@@ -4376,10 +4440,32 @@ object AnotherDungeon {
                             if (b3 != null) { ctx.tap(b3); ctx.wait(1.5) }
                         }
                     }
+                    // the next step picks a destination: the ask must show the destination list. Any other box (a reward, a Mimic's talk, a
+                    // shop) is closed and the "!" asked again after a push toward the exit, never answered blind (AGENTS.md 6.4, user rule 12-15)
+                    if (steps.getOrNull(stepIdx + 1)?.trim()?.startsWith("text", ignoreCase = true) == true && !listAlready && needle.isBlank()) {
+                        var shown = destinationListOpen(ctx)
+                        var again = 0
+                        while (!shown && again < 3) {
+                            again++
+                            MacroLog.i("step ask: not the destination list (${seen(ctx).take(80).ifBlank { "nothing read" }}): closed, a push toward the exit and the \"!\" asked again ($again of 3)")
+                            tapText(r, "Cancel", exact = true, tries = 1) ?: run { talkThrough(r, max = 6) }
+                            ctx.wait(1.0)
+                            ctx.drag(Point(0.5, 0.65), Point(r.exitSide ?: ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 } ?: 0.5, 0.65), (500L * again).coerceAtMost(1200L)); ctx.wait(0.6)
+                            ctx.refresh()
+                            (ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE))?.let { ctx.tap(it); ctx.wait(1.5) }
+                            shown = destinationListOpen(ctx)
+                        }
+                        if (!shown) {
+                            r.searched += "map ${r.map + 1}: step 'ask': the \"!\" nearest the party did not open the destination list after $again tries; the destination was not chosen blind"
+                            MacroLog.i("step ask: the destination list never showed: the next text step is skipped (no blind taps)")
+                            skipNextText = true
+                        }
+                    }
                     MacroLog.i("ask: ${seen(ctx).take(160)}")
                 }
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
                 "TEXT" -> {
+                    if (skipNextText) { skipNextText = false; continue }
                     // "text $world": the macro's option `world` (default Secret Factory); only the Secret Factory is mapped
                     val want = parts.drop(1).joinToString(" ").let { w ->
                         if (w != "\$world") w else (ctx.params["world"]?.trim()?.ifBlank { null } ?: "Secret Factory").also { chosen ->

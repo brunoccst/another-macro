@@ -243,6 +243,8 @@ street end (the macro then tries the known end first and the other street ends n
 
 ## History
 
+- 2026-12-20 (night, trail 214322): a run that began inside the Factory (party at (0.610, 0.530), no statue entry) fell to discovery for the medals and opened 0 chests (every tour needed a statue entry, the mission book was unread). The exit stair at x 0.610 (row 0.337 to 0.272) missed again and the exit "ask" pressed a Mimic spot's "!" (a reward box), then the destination text was searched blind. Fixes (phone-untested): tours start from the located spot, the book is read first, the "ask" needs the destination list, the climb retries at x +-0.010. To see: where the 0.610 stair stops.
+
 Newest first.
 
 - 2026-12-20: a run hung 15 min on the question "Use T. Toto's Sabre to cut the tree?" (Yes/No) during leg m2 to m3;
