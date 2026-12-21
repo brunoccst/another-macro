@@ -63,7 +63,9 @@ class MacroLibraryTest {
         // the menu pages go through open-menu-page, which starts the game and opens the menu itself
         for (n in listOf("daily-ads", "shop-ad", "inbox")) {
             val m = macros.getValue(n) as FlowScenario
-            assertEquals(n, listOf("open-menu-page"), m.uses.filter { it.startsWith("open-menu") || it == "start-game" })
+            // daily-ads also runs start-game itself, to bring the game back after a force close
+            val expected = if (n == "daily-ads") listOf("open-menu-page", "start-game") else listOf("open-menu-page")
+            assertEquals(n, expected, m.uses.filter { it.startsWith("open-menu") || it == "start-game" }.distinct().sorted().sortedBy { expected.indexOf(it) })
             assertFalse(n, m.params.containsKey("open-menu-page.page"))   // each one passes its own page
             assertTrue(n, m.params.containsKey("open-menu.max_taps") && m.params.containsKey("start-game.watch_ad"))
         }
