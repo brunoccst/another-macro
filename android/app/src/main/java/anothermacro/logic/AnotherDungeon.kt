@@ -211,11 +211,11 @@ object AnotherDungeon {
         val d = data - "areas" + own.orEmpty()
         fun nums(v: Any?) = (v as? List<*>)?.map { (it as Number).toDouble() }
         fun lists(v: Any?) = (v as? List<*>)?.mapNotNull { nums(it) } ?: emptyList()
-        // stored moves "W x" (walk to x), "U x" / "D x" (climb up / down at x)
+        // stored moves "W x" (walk to x), "X x" (walk to x and clear the "!" there: a blockage, answered with the tool), "U x" / "D x" (climb up / down at x)
         fun parseMoves(v: Any?): List<Pair<Boolean?, Double>> = (v as? List<*>)?.mapNotNull { mv ->
             val w = mv.toString().trim().split(Regex("\\s+"))
             val x = w.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
-            when (w[0].uppercase()) { "W" -> null to x; "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
+            when (w[0].uppercase()) { "W" -> null to x; "X" -> null to (x + AreaNav.CLEAR); "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
         } ?: emptyList()
         val maps = (d["maps"] as List<Map<String, Any?>>).map { m ->
             val segs = lists(m["segs"]).map { AreaNav.Seg(it[0], it[1], it[2]) }
@@ -262,7 +262,7 @@ object AnotherDungeon {
                     val moves = (t["moves"] as? List<*>)?.mapNotNull { mv ->
                         val w = mv.toString().trim().split(Regex("\\s+"))
                         val x = w.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
-                        when (w[0].uppercase()) { "W" -> null to x; "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
+                        when (w[0].uppercase()) { "W" -> null to x; "X" -> null to (x + AreaNav.CLEAR); "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
                     } ?: return@mapNotNull null
                     KnownLeg(Point(from[0], from[1]), Point(to[0], to[1]), moves)
                 } ?: emptyList(),
@@ -1566,7 +1566,7 @@ object AnotherDungeon {
     private fun fmt(p: Point) = "(${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"
 
     private fun fmtMoves(m: List<Pair<Boolean?, Double>>?): String =
-        m?.joinToString(" ") { (up, x) -> when (up) { null -> "walk ${"%.3f".format(x)}"; true -> "up@${"%.3f".format(x)}"; false -> "down@${"%.3f".format(x)}" } } ?: "no route"
+        m?.joinToString(" ") { (up, x) -> when (up) { null -> if (x >= AreaNav.CLEAR / 2) "clear@${"%.3f".format(x - AreaNav.CLEAR)}" else "walk ${"%.3f".format(x)}"; true -> "up@${"%.3f".format(x)}"; false -> "down@${"%.3f".format(x)}" } } ?: "no route"
 
     /** A spot on the live map's nearest street (null: no street near it). */
     private fun onLive(l: AreaNav.Layout, p: Point): Point? =
@@ -1690,6 +1690,25 @@ object AnotherDungeon {
         r.discovered += line
         return true
     }
+
+    /**
+     * A stored walk whose climb did not change the row after every try ([AreaNav.lastFailedClimb]) proved those stairs out of reach from
+     * where the party stood: they are never walked again in this map, by a stored leg or by the live plan, and it is told in the report
+     * (the leg is a failed leg, not a fixed path). True when such a climb was noted (now or before).
+     */
+    private fun noteFailedClimb(r: Run): Boolean {
+        val c = AreaNav.lastFailedClimb ?: return false
+        AreaNav.lastFailedClimb = null
+        if (r.deadStairs.any { abs(it.first - c.first) < 0.012 && abs(it.second - c.second) < AreaNav.ROW_TOL }) return true
+        r.deadStairs += c
+        val line = "map ${r.map + 1}: the climb at x ${"%.3f".format(c.first)} (row ${"%.3f".format(c.second)}) did not take the party up or down after every try: no walk uses it again in this map (the leg that needs it failed)"
+        MacroLog.i(line); r.discovered += line
+        return true
+    }
+
+    /** Whether [moves] climb stairs that [noteFailedClimb] put out of reach (by x: the rows are not tracked). */
+    private fun hasDeadClimb(r: Run, moves: List<Pair<Boolean?, Double>>) =
+        r.deadStairs.isNotEmpty() && moves.any { m -> m.first != null && r.deadStairs.any { abs(it.first - m.second) < 0.012 } }
 
     private fun same(a: Point?, b: Point) = a != null && abs(a.x - b.x) < 0.006 && abs(a.y - b.y) < AreaNav.ROW_TOL
 
@@ -1825,7 +1844,8 @@ object AnotherDungeon {
             val known = ms.knownLegs.firstOrNull { k -> abs(k.from.x - party.x) < 0.015 && abs(k.from.y - party.y) < 0.03 && abs(k.to.x - target.x) < 0.01 && abs(k.to.y - target.y) < 0.03 }
             val knownKey = "${fmt(party)}>${fmt(target)}"
             var viaKnown = false
-            if (known != null && knownKey !in r.legsFailed) {
+            val deadBefore = r.deadStairs.size
+            if (known != null && knownKey !in r.legsFailed && !hasDeadClimb(r, known.moves)) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
                 viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r)) { openBubble(r, small = true) }
                 // a battle or a banner cut it: one look, then the rest of the same known leg from where the party stands (twice at most)
@@ -1833,6 +1853,7 @@ object AnotherDungeon {
                 var cutLeft = known.moves
                 var cuts = 0
                 while (!viaKnown && cuts < 2) {
+                    if (noteFailedClimb(r)) break
                     cuts++
                     fight(r)
                     val here = AreaNav.look(ctx) { emptyList() }.party ?: break
@@ -1841,6 +1862,7 @@ object AnotherDungeon {
                     cutFrom = here; cutLeft = rest
                     viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r)) { openBubble(r, small = true) }
                 }
+                if (!viaKnown) noteFailedClimb(r)
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
                 else {
                     r.legsFailed += knownKey
@@ -1849,6 +1871,8 @@ object AnotherDungeon {
                     fight(r)
                 }
             }
+            // a stored climb that failed is out of every plan from here: the next round plans without it (never the same leg again)
+            if (!viaKnown && r.deadStairs.size > deadBefore) { before = null; return@repeat }
             if (viaKnown || AreaNav.walkLayout(ctx, live, target, onStep(r), tries = 8, tolerance = 0.005, verifyEnd = true)) {
                 fight(r)
                 MacroLog.i("discovery: reached the spot ${fmt(target)}")
@@ -1903,6 +1927,9 @@ object AnotherDungeon {
 
     /** Walking a statue hop is worth it when it saves more than this much path (map widths, about 10 s of walking). */
     private const val HOP_SAVES = 0.3
+
+    /** What clearing a blockage on a stored leg costs, in map widths (the tool prompt and the walk on). */
+    private const val CLEAR_COST = 0.15
 
     /** "!" presses (blockages, chests) per map before a stalled walk stops pressing; walks that fail this often give the spot up. */
     private const val BLOCKER_TAPS = 12
@@ -3381,7 +3408,7 @@ object AnotherDungeon {
             lastRelocateWhy = if (look.blocked) "the area map is blocked by a box over the field" else "the area map shows no party marker"
             return null
         }
-        val best = spots.filter { it.id != toId && legs["${it.id}>$toId"] != null && abs(it.at.y - here.y) < 0.02 && abs(it.at.x - here.x) < 0.3 }
+        val best = spots.filter { it.id != toId && legs["${it.id}>$toId"] != null && !hasDeadClimb(r, legs["${it.id}>$toId"]!!) && abs(it.at.y - here.y) < 0.02 && abs(it.at.x - here.x) < 0.3 }
             .minByOrNull { abs(it.at.x - here.x) } ?: return null
         if (abs(best.at.x - here.x) < 0.015) return best
         return if (walkTour(r, ms, tour, here, listOf(null to best.at.x))) best else { lastRelocateWhy = "the short walk to the stored spot ${best.id} failed"; null }
@@ -3397,7 +3424,7 @@ object AnotherDungeon {
         var y = start.y
         for ((i, mv) in moves.withIndex()) {
             val up = mv.first
-            val at = mv.second
+            val at = if (mv.second >= AreaNav.CLEAR / 2) mv.second - AreaNav.CLEAR else mv.second
             val hop = up == null && at < 0
             if (!hop && abs(y - here.y) < 0.02) {
                 val fits = if (up == null) here.x >= minOf(x, at) - 0.02 && here.x <= maxOf(x, at) + 0.02 else abs(here.x - at) < 0.03
@@ -3424,7 +3451,12 @@ object AnotherDungeon {
      */
     private fun walkLeg(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, spots: List<TourSpot>,
                         at: Point, toId: String, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
+        if (hasDeadClimb(r, moves)) {
+            MacroLog.i("$tag: the stored leg to $toId needs a climb that failed before in this map: not walked again")
+            return false
+        }
         if (walkTour(r, ms, tour, at, moves)) return true
+        if (noteFailedClimb(r)) return false
         var start = at
         var left = moves
         repeat(2) {
@@ -3435,6 +3467,7 @@ object AnotherDungeon {
                 MacroLog.i("$tag: the walk to $toId was cut at ${fmt(here)}; walking the rest of the stored leg")
                 start = here; left = rest
                 if (walkTour(r, ms, tour, here, rest)) return true
+                if (noteFailedClimb(r)) return false
             } else {
                 val via = relocateOnTour(r, ms, tour, legs, spots, toId)
                 val again = via?.let { legs["${it.id}>$toId"] }
@@ -3442,6 +3475,7 @@ object AnotherDungeon {
                 MacroLog.i("$tag: the walk to $toId was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
                 start = via.at; left = again
                 if (walkTour(r, ms, tour, via.at, again)) return true
+                if (noteFailedClimb(r)) return false
             }
         }
         return false
@@ -3896,7 +3930,7 @@ object AnotherDungeon {
         var c = 0.0
         for ((up, at) in moves) {
             if (up == null && at < 0) { c += HOP_SAVES; if (tour != null) tour.hopTo(at)?.let { x = tour.startAt(it).x } }
-            else if (up == null) { c += abs(at - x); x = at }
+            else if (up == null) { val to = if (at >= AreaNav.CLEAR / 2) at - AreaNav.CLEAR else at; c += abs(to - x) + (if (to != at) CLEAR_COST else 0.0); x = to }
             else c += 0.06
         }
         return c

@@ -158,7 +158,9 @@ These hold for macros you write and for any phone work you do.
    discovery, it MUST tell the user in the log AND in the run outcome. Plan one fastest order
    that mixes all stops. Rewards matter more than time: never trade collecting everything for
    speed, but keep runs as short as possible.
-5. **Dungeon macros go to the door themselves.** Every dungeon macro has the option
+5. **Dungeon macros start the game themselves.** When the game is not in front at the start, the macro runs `start-game` first (setup), and stops
+   with "failed: the game did not start" when that fails.
+5b. **Dungeon macros go to the door themselves.** Every dungeon macro has the option
    `go_to_door` (default `true`): it travels to the Another Dungeon door on its own.
 6. **Parties by number only.** Pick a party with the `pick-party` macro by its number (1-10),
    never by a character's name.
@@ -175,6 +177,14 @@ These hold for macros you write and for any phone work you do.
     knowledge base page with its phone coordinates (check the conversion on icons the project already
     stores), and build the plan and the stored paths from it before any phone discovery. Say what the
     map leaves open and ask the user about it.
+
+9b. **Stored legs take the fastest way and clear what is on it (user, 2026-12-21).** A stored leg (dungeon `known_legs:`, the Toto tours'
+    `legs:`) is the fastest walk over the map's streets and stairs, and it goes THROUGH a blockage when that is faster: it never detours just to
+    avoid one. A blockage on the way is an explicit clear step in the leg data (`X x`: walk to x, press the "!", answer the tool prompt) that
+    costs its time in the choice of the route. Something that stays shut after it is cleared (a chest sack stayed in the street, 2026-12-21) is a
+    wall: a leg may end in front of it, never pass it. `tests/test_toto_tours.py` fails when a stored leg passes a chest or a blockage without a
+    clear step; a dungeon whose map has known blockages gets the same check. A climb that fails after every try is never walked or planned again
+    in that map and is reported (log and run outcome).
 
 10. **The login ad is always watched.** `start-game` takes the daily login-bonus ad (Watch
     Video) unless its option `watch_ad` is off, and never taps Don't Watch otherwise: skipping

@@ -69,7 +69,7 @@ def test_every_leg_is_well_formed_and_ends_at_its_target():
         for k, moves in t["legs"].items():
             a, b = k.split(">")
             toks = moves.split()
-            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUD]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) or (toks[i] == "H" and toks[i + 1] in tt.STARTS) for i in range(0, len(toks), 2)), k
+            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUDX]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) or (toks[i] == "H" and toks[i + 1] in tt.STARTS) for i in range(0, len(toks), 2)), k
             last_walk = [float(toks[i + 1]) for i in range(0, len(toks), 2) if toks[i] == "W"][-1]
             # the last walk ends at the target's x (a statue's entry is a little left of its icon)
             assert abs(last_walk - at[b][0]) < 0.03, k
@@ -88,10 +88,13 @@ def test_a_hop_is_only_taken_where_it_saves_more_than_the_hop_costs():
 
 
 def test_legs_that_runs_proved_are_kept():
-    legs = factory_map()["medal_tour"]["legs"]
-    # known_legs: the spot A to B walk planned the same in 8 runs and the Northwest statue to A walked blind and reached
-    assert legs["m2>m3"] == "W 0.610 D 0.610 W 0.643 D 0.643 W 0.569 U 0.569 W 0.464"
-    assert legs["@Northwest>m2"] == "W 0.520 D 0.520 W 0.561 D 0.561 W 0.660"
+    t = factory_map()["medal_tour"]
+    at = {tuple(sp["at"]): sp["id"] for sp in t["spots"]}
+    a, b = at[(0.660, 0.403)], at[(0.464, 0.467)]
+    # known_legs: the spot A to B walk planned the same in 8 runs (it crosses the blockage at x 0.504, so it clears it with an `X` step)
+    # and the Northeast statue to A walked blind and reached
+    assert t["legs"][f"{a}>{b}"] == "W 0.610 D 0.610 W 0.643 D 0.643 W 0.569 U 0.569 X 0.504 W 0.464"
+    assert t["legs"][f"@Northwest>{a}"] == "W 0.520 D 0.520 W 0.561 D 0.561 W 0.660"
 
 
 def test_all_chests_option_is_off_by_default_and_a_chest_tour_is_stored_for_it():
@@ -133,7 +136,7 @@ def test_every_stored_move_walks_the_street_graph():
                     cur, row = tt.STARTS[toks[i + 1]][0], row_of(tt.STARTS[toks[i + 1]][1])
                     continue
                 v = float(toks[i + 1])
-                if kind == "W":
+                if kind in ("W", "X"):
                     piece = [s for s in street(row, cur) if s.x1 - 0.012 <= v <= s.x2 + 0.012]
                     if not piece:
                         bad.append(f"{key} {k}: W {v} leaves the street at row {row}")
@@ -148,3 +151,34 @@ def test_every_stored_move_walks_the_street_graph():
                     row = row_of(l.y2 if kind == "D" else l.y1)
                     cur = v
     assert not bad, "\n".join(bad[:15])
+
+
+def _all_stored_legs(m):
+    """(where, start point, moves) of every stored leg of the Factory: each tour's legs and the map's known_legs."""
+    pos = {}
+    for key in TOURS:
+        for s in m[key]["spots"]:
+            pos[s["id"]] = tuple(s["at"])
+    starts = {n: tuple(xy) for n, xy in m["medal_tour"]["starts"].items()}
+    out = []
+    for key in TOURS:
+        for name, text in m[key]["legs"].items():
+            a, _, b = name.partition(">")
+            start = starts[a[1:]] if a.startswith("@") else pos[a]
+            out.append((f"{key} {name}", start, text.split()))
+    for k in m.get("known_legs", []):
+        out.append((f"known_legs {k['from']}>{k['to']}", tuple(k["from"]), " ".join(k["moves"]).split()))
+    return out
+
+
+def test_no_stored_leg_walks_past_a_blockage_or_a_chest():
+    """A stored leg may end in front of a blockage or a chest sack but never pass it (the 2026-12-21 run stopped at the sack at (0.422, 0.530))."""
+    m = factory_map()
+    mp, _, _ = tt.factory()
+    bad = []
+    for where, start, words in _all_stored_legs(m):
+        moves = [" ".join(words[i:i + 2]) for i in range(0, len(words), 2)]
+        hit = tt.crossing(mp, start, moves)
+        if hit:
+            bad.append(f"{where} passes {hit}")
+    assert not bad, "\n".join(bad[:20])

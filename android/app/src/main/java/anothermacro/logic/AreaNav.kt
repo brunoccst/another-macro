@@ -715,6 +715,7 @@ object AreaNav {
      * walks live from a fresh look.
      */
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
+        lastFailedClimb = null
         var x = start.x
         var y = start.y
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
@@ -738,7 +739,10 @@ object AreaNav {
             if (ms >= 400 && moved > 0.01 && moved >= learnFloor(spd, ms)) spd = (0.5 * spd + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
         }
         for ((idx, mv) in moves.withIndex()) {
-            val (up, at) = mv
+            val (up, rawAt) = mv
+            // "X x": walk to x as any walk, then press the "!" in front (a blockage: the blocked-walk hook answers the tool prompt) until none is left
+            val clear = up == null && rawAt >= CLEAR / 2
+            val at = if (clear) rawAt - CLEAR else rawAt
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
@@ -748,6 +752,13 @@ object AreaNav {
                     if (onStep()) return false
                 }
                 x = at
+                if (clear) {
+                    var pressed = 0
+                    while (pressed < 3 && onBlocked()) pressed++
+                    MacroLog.i("known leg: cleared the \"!\" at x ${"%.3f".format(at)} ($pressed press(es))")
+                    if (onStep()) return false
+                    if (idx != moves.lastIndex) continue
+                }
                 // the last walk ends at a machine's "!" (the hold stops short of the target by ~0.02): looks correct it, as before a climb
                 if (idx == moves.lastIndex) {
                     var gain = 1.0
@@ -820,6 +831,8 @@ object AreaNav {
                 }
                 if (now == null || abs(now.y - y) < 0.03) {
                     MacroLog.i("known leg: the climb at x ${"%.3f".format(at)} did not change the row (party ${now?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "not seen"})")
+                    // only a climb tried with the party seen is a proven miss (x of the stairs, row they leave from); a party not seen proves nothing
+                    lastFailedClimb = if (now != null) at to y else null
                     return false
                 }
                 x = now.x; y = now.y
@@ -828,6 +841,15 @@ object AreaNav {
         } catch (e: Cut) { return false }
         return true
     }
+
+    /**
+     * The stairs (x, row they leave from) of the last [walkMoves] whose climb did not change the row after every try (the party seen
+     * at the foot of them); null when that walk did not end on such a climb. Callers use it to not walk the same stairs again.
+     */
+    /** A stored move "X x" (walk to x, then clear the "!" there) is held as a walk to x + CLEAR; a hop is a walk to a negative x. */
+    const val CLEAR = 10.0
+
+    @Volatile var lastFailedClimb: Pair<Double, Double>? = null
 
     /** The least a hold of [ms] must move to teach the party's speed: a third of what [spd] says it should. */
     internal fun learnFloor(spd: Double, ms: Long) = spd * (ms / 1000.0) / 3.0
