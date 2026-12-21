@@ -37,6 +37,13 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
 - Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.
 
+## Seen 2026-12-21 (phone look for the fixed path)
+
+- Layout of the middle street, east to west: the stair wall at the east end (where the vertical street with the stairs meets it; holding east there moves nothing), a passage north with a statue window, then the 4 Sams in a row (purple, black, green, pink beret), the crystal-ball pedestal, the exit door (a glowing portal with a "!"), and the mission swap guide (a book machine) at the west end. The 4 Sams are on this street, not on the vertical street.
+- Walking speed on long holds: about 0.33 of the screen width per second, close to linear. Measured holds west from the stair wall (the party's leader under the machine): purple 3270 ms, black +460, green +450, pink +700, then the exit door +1150. A "!" shows within about 0.25 of the screen width of the leader.
+- The 0 of 4 Sams in the evening tests was no detection problem: the runs resumed in the same Lab visit where 3 Sams had been pressed at 17:12 (trail 20261221-171239), and a used Sam shows no "!". The black-beret Sam still showed its "!" at 20:05. The resumed runs also started at the west end (the guide), so a west sweep could not move.
+- So the macro walks east to the stair wall first (the start mark, wherever the party stands), then the stored holds west; a Sam that shows no "!" at its stop is reported (used earlier in this visit, or missed).
+
 ## Seen 2026-12-21 (phone test of the west sweep)
 
 - The Toto's Voice Guide (the mission swap machine, "swap out the mission you received") has a "!" at about (0.46, 0.28), west of the stair. It is no Sam. The sweep pressed it 10 times and never moved on; now it is pressed once, its box closed (the mission is never swapped), and the same "!" is skipped while it drifts across the screen.
