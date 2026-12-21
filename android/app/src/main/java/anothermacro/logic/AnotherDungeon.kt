@@ -3140,13 +3140,10 @@ object AnotherDungeon {
             val t = r.ctx.vision.library.templates
             best = maxOf(best, t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
             if (System.currentTimeMillis() >= until) {
-                // a score just under the threshold (0.82 to 0.85): the frame is kept in the app's debug folder, for a template capture
-                if (best in 0.82..0.8499 && r.nearMissSaved < 6) runCatching {
-                    r.ctx.colorMat()?.let { m ->
-                        val f = java.io.File(r.ctx.debugDir, "lab-near-miss-${++r.nearMissSaved}.png")
-                        org.opencv.imgcodecs.Imgcodecs.imwrite(f.path, m); m.release()
-                        MacroLog.i("lab: near miss (best \"!\" score ${"%.2f".format(best)}): saved ${f.name} in the app's debug folder")
-                    }
+                // a score just under the threshold (0.82 to 0.85): the screen is saved as a "missing" screenshot, for a template capture
+                if (best in 0.82..0.8499 && r.nearMissSaved < 6) {
+                    r.nearMissSaved++
+                    noteMissing(r, "map ${r.map + 1}: a \"!\" in the Lab was seen only as a near miss (best score ${"%.2f".format(best)})")
                 }
                 return null
             }
@@ -3244,9 +3241,7 @@ object AnotherDungeon {
      * Hook for "something the macro expected is not there": every place that reports a missing thing calls it, so one change here can
      * take a screenshot of the screen (user rule 2026-12-21).
      */
-    private fun noteMissing(r: Run, what: String) {
-        MacroLog.i("missing: $what")
-    }
+    private fun noteMissing(r: Run, what: String) = Trail.missing(r.ctx, what, r.trailFields())
 
     /**
      * The Lab's Sams by sight (user design 12-15, sweep 12-21): the party walks west from the stair in short steps with a look after each, and
@@ -3269,7 +3264,12 @@ object AnotherDungeon {
         fun press(ms: Long, wantExit: Boolean): String? {
             fight(r)
             val b = lookSam(r, ms)
-            if (b == null) { MacroLog.i("lab: step $steps: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}"); return null }
+            if (b == null) {
+                MacroLog.i("lab: step $steps: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}")
+                // the first look from the stair: a Sam's "!" is expected within the first steps, so the screen is kept before the party moves
+                if (steps == 0 && got == 0) noteMissing(r, "map ${r.map + 1}: no \"!\" seen at the first look of the Lab")
+                return null
+            }
             MacroLog.i("lab: \"!\" at x ${"%.2f".format(b.center.x)} y ${"%.2f".format(b.center.y)} (${b.name} ${"%.2f".format(b.score)}), tapping it")
             ctx.tap(b); ctx.wait(0.8)
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
