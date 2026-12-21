@@ -90,6 +90,13 @@ behind the basic macro teleport that makes every cat trip.
 
 ## Measurements per spot
 
+### Pador
+
+- 2026-12-21: fixed route imported from the app's survey of 2026-12-12 and the catches of 2026-12-20
+  and 2026-12-21. Arrival and cat are on the same street (y 0.625): arrival x 0.532, cat found at
+  x 0.593-0.607, `walk_scale` 1.07, path `R 2970`. The World Map path to Pador is stored (3 pans).
+  Not yet run on the stored path (the 2026-12-21 run walked it by the area map, as a reported fallback).
+
 ### Valley of the Ancients
 
 - not a World Map travel point. The user (2026-11-26, checked by hand): travel to Pador (Antiquity),
