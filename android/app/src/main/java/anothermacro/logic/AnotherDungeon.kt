@@ -3259,11 +3259,18 @@ object AnotherDungeon {
         var steps = 0
         val budget = (((t.stops.sumOf { it.hold } + t.toDoor) / 150).toInt() * 2).coerceAtLeast(30)
         var turns = 0
+        // a pressed "!" that is no Sam (the mission swap guide): it stays on screen while the party walks on and is not pressed twice
+        val skipped = SkippedBubble()
 
         /** Presses the "!" seen within [ms]: "sam", "left" (door: Yes), "door" (answered No), "other", or null when none was seen. */
         fun press(ms: Long, wantExit: Boolean): String? {
             fight(r)
             val b = lookSam(r, ms)
+            if (b == null) skipped.gone()
+            if (b != null && skipped.isSame(b.center)) {
+                MacroLog.i("lab: step $steps: the \"!\" at x ${"%.2f".format(b.center.x)} is the one already pressed (not a Sam): walking on")
+                return "skipped"
+            }
             if (b == null) {
                 MacroLog.i("lab: step $steps: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}")
                 // the first look from the stair: a Sam's "!" is expected within the first steps, so the screen is kept before the party moves
@@ -3284,6 +3291,9 @@ object AnotherDungeon {
                 return "door"
             }
             if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
+                // the mission swap guide: its box is closed (the mission is never swapped) and the "!" is skipped from now on
+                skipped.remember(b.center)
+                MacroLog.i("lab: the \"!\" at x ${"%.2f".format(b.center.x)} is the mission swap guide, not a Sam: box closed, walking on")
                 talkThrough(r, 8)
                 for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
                 return "other"
@@ -3296,6 +3306,7 @@ object AnotherDungeon {
             }
             MacroLog.i("lab: a \"!\" opened something unknown: ${text.take(80)}")
             noteMissing(r, "map ${r.map + 1}: a \"!\" in the Lab that is no Sam, pedestal or door")
+            skipped.remember(b.center)
             talkThrough(r, 8)
             for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
             return "other"
