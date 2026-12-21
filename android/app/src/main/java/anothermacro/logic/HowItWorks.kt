@@ -191,7 +191,7 @@ object HowItWorks {
             "UP", "DOWN" -> "Take the stairs ${if (p[0].uppercase() == "UP") "up" else "down"} and go on once the picture holds still"
             "SETTLE" -> "Wait for the next map to show"
             "CORNER" -> "Pick the warp statue's corner entry for the mission (hologram: south-east, others: north-west)"
-            "SAMS" -> "From the stair walk to the middle of the 3 Pass Sams and press all 3 \"!\" from there, each found by sight; then walk to the 4th Sam near the exit door and press it; then walk to the exit door: Yes. A \"!\" not seen is looked for with short steps west and east, both ways after each press, a look after each (bubble scores logged; never a blind tap). The search steps are walked back before the next stored hold. A frame whose best \"!\" score is just under the threshold is saved for a template capture. A Sam not found, or none (then the search walk runs), is told in the run outcome; no exit = the run stops"
+            "SAMS" -> "From the stair walk west in short steps with a look after each, and press every \"!\" seen by its words: a Sam gives its item, the swap pedestal is cancelled, the exit door says No until all 4 Sams are pressed. A door reached with a Sam missing sends the party back east in the same steps, then west again to the door: Yes. Bubble scores are logged; never a blind tap. A Sam not found, or none (then the search walk runs), is told in the run outcome; no exit = the run stops"
             "U" -> "Take the stairs up"
             "D" -> "Take the stairs down"
             "L", "R" -> "Walk ${if (p[0].uppercase() == "R") "right" else "left"}"

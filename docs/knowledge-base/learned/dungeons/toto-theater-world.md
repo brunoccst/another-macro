@@ -61,14 +61,14 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
   and gives nothing. Which one is free is not known. A "!" shows over a Sam only within about a machine's
   width and not over a used Sam; pressing it walks the party to the machine and the banner follows (tap
   the lower middle to close it; a toast that stays blocks walking).
-- Sam stops (`sam_tour:`): machines about 0.15 of the screen width apart (one 350 ms hold), the gap
-  between the third and fourth about 0.25 (600 to 700 ms), from the fourth Sam to the door about 1400 ms.
-  The "!" showed at screen x 0.34, 0.43, 0.38, 0.45 (y 0.26). Each stop stores the screen x of its "!"
-  (`at:`); only a "!" within 0.06 of it is tapped (shifted about 0.0005 per ms of west step). No blind
-  taps (user rule, 2026-12-15): after each hop the walk looks up to 1.2 s (a fresh frame every 0.2 s),
-  then takes 150 ms steps west twice and east four times, looking after each. A "!" farther away is logged
-  and left; a Sam still missing is reported in the log and the run outcome. The door's "!" gets No while a
-  Sam is missing.
+- Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
+  by "!" at screen x 0.49 and 0.32, the third not found in 10 looks over only 300 ms west of Sam 2 plus 900 ms east; the 4th found
+  3 of 4 times; scores of a "!" are 0.86 to 0.87, with no "!" 0.80 to 0.81). Machines are about 0.15 of the screen width apart (one
+  350 ms hold), the gap between the third and fourth about 0.25, from the fourth Sam to the door about 1400 ms; a "!" shows only
+  within about a machine's width and not over a used Sam. So the macro now sweeps west in 150 ms steps with a look after each and
+  presses every "!" by its words (Sam, pedestal, door). The door says No until all 4 Sams are pressed; a door reached early sends
+  the party back east once. The old exit walk tapped a "!" at x 0.53 whose words were neither door nor pedestal and walked on
+  with its box open (a Sam's box): every unknown "!" is now talked through. No blind taps (user rule, 2026-12-15).
 - Mission swap machine (west of the door's street): its "!" opens "Here, you can swap out the mission...",
   then "Spend 5 Toto Medals to swap missions? (Currently held: x24)" with Swap and Cancel. Always Cancel.
   The user wants swapping left alone for now and later a parameter that picks which missions may be

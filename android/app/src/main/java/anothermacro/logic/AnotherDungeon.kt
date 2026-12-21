@@ -3241,37 +3241,45 @@ object AnotherDungeon {
     }
 
     /**
-     * The Lab's Sams by sight (the dungeon data's `sam_tour:` gives the holds; user design 12-15): the party walks west from the stair to the
-     * middle of the first 3 Sams (the Pass Sams), where all 3 "!" can be pressed, each found by sight; then walks to the 4th Sam near the exit
-     * door and presses it; then walks to the exit door: Yes. A "!" not seen is searched for with short steps west and east (a look after each,
-     * scores logged), never a blind tap; a Sam not found is told in the log and the run outcome. No Sam at all = the search walk [labSams].
+     * Hook for "something the macro expected is not there": every place that reports a missing thing calls it, so one change here can
+     * take a screenshot of the screen (user rule 2026-12-21).
+     */
+    private fun noteMissing(r: Run, what: String) {
+        MacroLog.i("missing: $what")
+    }
+
+    /**
+     * The Lab's Sams by sight (user design 12-15, sweep 12-21): the party walks west from the stair in short steps with a look after each, and
+     * presses every "!" it sees by its words: a Sam gives its item (a used Sam shows no "!"), the swap pedestal is cancelled, the exit door
+     * says No until all 4 Sams are pressed. A door seen with a Sam missing sends the party back east in the same steps (the Sam's "!" shows
+     * within about a machine's width, so a step of 150 ms is looked at 2 or 3 times per Sam), then west again to the door: Yes. The stored
+     * holds only size the step budget and the first long step. A Sam not found is told in the log and the run outcome; no Sam at all = the
+     * search walk [labSams]; no door = the run stops. Never a blind tap.
      */
     private fun labSamTour(r: Run, t: SamTour) {
         val ctx = r.ctx
-        if (t.stops.size != 4) { MacroLog.i("lab: the stored Sam stops are not 4: the search walk follows"); r.discovered += "map ${r.map + 1}: the Sam stops are not stored: the Sams are searched for by looking"; labSams(r); return }
         var got = 0
-        var hops = 0
-        val toMiddle = t.stops[0].hold + t.stops[1].hold
-        val toFourth = t.stops[2].hold + t.stops[3].hold
-        // signed ms of the search hops since the reference spot of the next stored hold (east +, west -); walked back before that hold
-        var drift = 0L
-        fun undoDrift(what: String) {
-            if (drift == 0L) return
-            MacroLog.i("lab: undoing $drift ms of search hops before $what")
-            hop(r, if (drift > 0) -1.0 else 1.0, abs(drift)); drift = 0
-        }
+        // steps west minus steps east since the stair, and the step budget (2 passes of the stored length)
+        var pos = 0
+        var steps = 0
+        val budget = (((t.stops.sumOf { it.hold } + t.toDoor) / 150).toInt() * 2).coerceAtLeast(30)
+        var turns = 0
 
-        /** Presses the "!" seen within [ms]: "sam", "door" (answered No), "other", or null when none was seen. */
-        fun press(ms: Long): String? {
+        /** Presses the "!" seen within [ms]: "sam", "left" (door: Yes), "door" (answered No), "other", or null when none was seen. */
+        fun press(ms: Long, wantExit: Boolean): String? {
             fight(r)
             val b = lookSam(r, ms)
-            if (b == null) { MacroLog.i("lab: hop $hops: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}"); return null }
+            if (b == null) { MacroLog.i("lab: step $steps: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}"); return null }
             MacroLog.i("lab: \"!\" at x ${"%.2f".format(b.center.x)} y ${"%.2f".format(b.center.y)} (${b.name} ${"%.2f".format(b.score)}), tapping it")
             ctx.tap(b); ctx.wait(0.8)
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
             val norm = Ocr.norm(text)
             if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
                 if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
+                if (wantExit) {
+                    if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $got of 4 Sams"); return "left" }
+                    return "door"
+                }
                 tapText(r, "No", exact = true, tries = 3); ctx.wait(1.5)
                 return "door"
             }
@@ -3287,74 +3295,42 @@ object AnotherDungeon {
                 return "sam"
             }
             MacroLog.i("lab: a \"!\" opened something unknown: ${text.take(80)}")
+            noteMissing(r, "map ${r.map + 1}: a \"!\" in the Lab that is no Sam, pedestal or door")
+            talkThrough(r, 8)
             for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
             return "other"
         }
 
-        /** Presses Sams until [upTo] are done: looks 1.2 s, then short steps (west, then east past the start) with a look after each. */
-        fun collect(upTo: Int, label: String, driftFromPress: Boolean) {
-            var steps = listOf(0, -1, -1, 1, 1, 1, 1)
-            var i = 0
-            var odd = 0
-            while (i < steps.size && got < upTo && odd < 4) {
-                if (steps[i] != 0) { hop(r, steps[i].toDouble(), 150); hops++; drift += steps[i] * 150L }
-                val k = press(if (i == 0) 1200L else 600L)
-                if (k == null) { i++; continue }
-                if (k != "sam") odd++
-                if (k == "sam" && driftFromPress) drift = 0
-                // something was pressed: look again from here, both ways (2 west, then east past the press point), for the next "!"
-                steps = listOf(0, -1, -1, 1, 1, 1, 1, 1, 1)
-                i = 0
+        MacroLog.i("lab: sweeping west from the stair, pressing every \"!\" by its words (budget $budget steps)")
+        task(r, "Map ${r.map + 1}: Research Lab, walking west to the 4 Souvenir Sams")
+        hop(r, -1.0, 300)
+        var dir = -1
+        while (steps < budget && !r.leftDungeon) {
+            task(r, "Map ${r.map + 1}: Research Lab, looking for the next Sam's \"!\" ($got of 4 pressed)")
+            val k = press(if (steps == 0) 1200L else 500L, wantExit = got >= 4 || turns >= 1)
+            if (k == "left") break
+            if (k == "door") {
+                if (got >= 4 || turns >= 1) { steps++; continue }
+                // the door with a Sam missing: back east over the street, looking after each step
+                MacroLog.i("lab: the exit door is reached with $got of 4 Sams: walking back east to look again")
+                noteMissing(r, "map ${r.map + 1}: the door was reached with only $got of 4 Sams pressed")
+                r.searched += "map ${r.map + 1}: the door was reached with only $got of 4 Souvenir Sams pressed: the street was walked back east once"
+                dir = 1; turns = 1
             }
-            if (got < upTo) {
-                MacroLog.i("lab: $label: only $got of $upTo Sams found by sight")
-                r.searched += "map ${r.map + 1}: $label: only $got of $upTo Souvenir Sams were found by their \"!\""
-            }
+            if (dir == 1 && pos <= 0) { dir = -1; MacroLog.i("lab: back at the stair: west again to the door") }
+            hop(r, dir.toDouble(), 150); pos -= dir; steps++
+            if (k == "sam" || k == "other") ctx.wait(0.2)
         }
-
-        MacroLog.i("lab: walking to the middle of the 3 Pass Sams ($toMiddle ms west of the stair)")
-        task(r, "Map ${r.map + 1}: Research Lab, walking to the middle of the 3 Pass Sams")
-        hop(r, -1.0, toMiddle)
-        task(r, "Map ${r.map + 1}: Research Lab, pressing the 3 Pass Sams' \"!\"")
-        collect(3, "Pass Sams", driftFromPress = false)
-        if (r.leftDungeon) return
-        MacroLog.i("lab: walking to the 4th Sam near the exit door ($toFourth ms west)")
-        task(r, "Map ${r.map + 1}: Research Lab, walking to the 4th Sam near the exit door")
-        undoDrift("the hold to the 4th Sam")
-        hop(r, -1.0, toFourth)
-        task(r, "Map ${r.map + 1}: Research Lab, pressing the 4th Sam's \"!\"")
-        collect(4, "4th Sam", driftFromPress = true)
-        if (r.leftDungeon) return
         r.sams += "Sams pressed by sight: $got of 4"
-        if (got == 0) {
+        if (got < 4) {
+            noteMissing(r, "map ${r.map + 1}: only $got of the 4 Souvenir Sams were found by their \"!\"")
+            r.searched += "map ${r.map + 1}: only $got of the 4 Souvenir Sams were pressed"
+        }
+        if (got == 0 && !r.leftDungeon) {
             r.discovered += "map ${r.map + 1}: no Sam was seen by sight: the Sams are searched for by looking"
             MacroLog.i("lab: no Sam seen: the search walk follows")
-            labSams(r); return
+            labSams(r)
         }
-        // the exit door: the stored hold west, then its "!": Yes
-        task(r, "Map ${r.map + 1}: Research Lab, walking to the exit door")
-        undoDrift("the hold to the exit door")
-        hop(r, -1.0, t.toDoor)
-        for (attempt in 0 until 8) {
-            fight(r)
-            if (r.leftDungeon) return
-            val b = lookSam(r, 600L)
-            if (b != null) {
-                ctx.tap(b); ctx.wait(0.8)
-                val norm = Ocr.norm(stableText(ctx, maxMs = 3000, gapS = 0.4))
-                if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
-                    if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
-                    if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $got of 4 Sams"); break }
-                } else if ("swap missions" in norm || "what'll it be" in norm || "swap out the" in norm) {
-                    talkThrough(r, 8)
-                    for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
-                    hop(r, 1.0, 400); continue
-                }
-            }
-            if (attempt == 0) r.searched += "map ${r.map + 1}: the exit door was not under the party after the stored walk: short steps west (looking after each)"
-            hop(r, -1.0, 250)
-        }
-        if (got < 4) r.searched += "map ${r.map + 1}: only $got of the 4 Souvenir Sams were pressed"
     }
 
     /** The macro option `all_chests` (off unless switched on): open every chest of the map, whatever the mission. */
