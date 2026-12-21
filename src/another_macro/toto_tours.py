@@ -84,9 +84,6 @@ def factory() -> tuple[MapData, dict, list]:
     raw = next(m for m in d["maps"] if m["names"][0] == FACTORY)
     links = [Link(*ln) for ln in raw["links"]]
     segs = cut_gaps([Seg(*s) for s in raw["segs"]], links, raw.get("gaps", []))
-    # the east end of row 0.466 (stub 0.608-0.617 under the stair at x 0.610, then 0.634-0.651) is walked as one street: the stored
-    # known leg that goes down at x 0.610 and east to the stair at x 0.643 was planned the same in 8 runs (the picture hides the join under an icon)
-    segs = [sg for sg in segs if not (abs(sg.y - 0.466) < 0.02 and sg.x1 >= 0.6)] + [Seg(0.466, 0.608, 0.651)]
     m = MapData(name=FACTORY, segs=segs, links=links, chests=[],
                 arrival=(0.5, 0.5), exit=None)
     return m, raw, d["maps"]

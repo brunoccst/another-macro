@@ -182,3 +182,19 @@ def test_no_stored_leg_walks_past_a_blockage_or_a_chest():
         if hit:
             bad.append(f"{where} passes {hit}")
     assert not bad, "\n".join(bad[:20])
+
+
+def test_the_stair_at_x_0610_lands_on_the_street_piece_east_of_the_break_on_row_0466():
+    # the party stopped at x 0.590 on row 0.467 in 3 runs (12-15, 12-20, 12-21): the piece west of the break ends there, the stair's foot is on the piece east of it
+    import yaml as _y
+    raw = next(m for m in _y.safe_load(tt.FILE.read_text(encoding="utf-8"))["dungeon"]["maps"] if m["names"][0] == tt.FACTORY)
+    m, _, _ = tt.factory()
+    row = sorted((s.x1, s.x2) for s in m.segs if abs(s.y - 0.466) < 0.02)
+    west = [s for s in row if s[0] <= 0.480 <= s[1]][0]
+    east = [s for s in row if s[0] <= 0.610 <= s[1]][0]
+    assert west != east and west[1] < 0.600
+    # no walk from the west piece uses the stair at x 0.610: the way to the first medal goes round by the stair at x 0.643
+    moves = tt.to_moves(m, (0.418, 0.530), (0.660, 0.403))
+    assert "U 0.610" in moves and "W 0.643" in moves and moves.index("U 0.643") < moves.index("U 0.610")
+    # the stored data must not bridge the break again with a gap entry or a street over it
+    assert not any(abs(g[0] - 0.466) < 0.02 and g[1] >= 0.58 for g in raw.get("gaps", []))
