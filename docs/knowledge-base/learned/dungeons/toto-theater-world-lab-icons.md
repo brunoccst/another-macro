@@ -40,6 +40,8 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 ## Seen 2026-12-21 (phone test of the west sweep)
 
 - The Toto's Voice Guide (the mission swap machine, "swap out the mission you received") has a "!" at about (0.46, 0.28), west of the stair. It is no Sam. The sweep pressed it 10 times and never moved on; now it is pressed once, its box closed (the mission is never swapped), and the same "!" is skipped while it drifts across the screen.
+- Second test (trail 20261221-192745): after the guide was skipped, 41 steps all saw the guide's "!" at x 0.46 and the run found 0 of 4 Sams. The guide stays in view and scores best, and a look returned only that one match, so a Sam's "!" next to it was never seen. Not proven on the phone (the trail has no party position). Now the guide's "!" is blanked out of a copy of the frame and the search runs again, so any other "!" in view is found; the fallback search walk does the same.
+- The `MISSING` line saved no screenshot because the installed app was older than the screenshot API; the logic now saves the last frame itself in that case.
 
 ## Open questions
 

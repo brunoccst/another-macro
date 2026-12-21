@@ -52,7 +52,18 @@ object Trail {
             if (shotKeys.size >= 8 || !shotKeys.add(key(what))) return
         }
         // by reflection: the pinned core may not have it yet, and the running app may not either
-        runCatching { Context::class.java.getMethod("saveScreenShot", String::class.java).invoke(ctx, "missing: $what") }
+        val saved = runCatching { Context::class.java.getMethod("saveScreenShot", String::class.java).invoke(ctx, "missing: $what") }.isSuccess
+        if (!saved) runCatching { saveGrayShot(ctx, what) }.onFailure { macroforge.MacroLog.i("no screenshot could be saved for: $what") }
+    }
+
+    /** An app with neither `ctx.missing` nor `saveScreenShot`: the last frame (grey) saved as a shot the connector's stuck_screenshot lists. */
+    private fun saveGrayShot(ctx: Context, what: String) {
+        val gray = ctx.frame?.gray ?: throw IllegalStateException("no frame")
+        val buf = org.opencv.core.MatOfByte()
+        org.opencv.imgcodecs.Imgcodecs.imencode(".jpg", gray, buf, org.opencv.core.MatOfInt(org.opencv.imgcodecs.Imgcodecs.IMWRITE_JPEG_QUALITY, 75))
+        val shot = macroforge.StuckShots.save(macroforge.StuckShots.dir(ctx.appContext.filesDir), buf.toArray(), "missing", what, null, null)
+        buf.release()
+        macroforge.MacroLog.i("screenshot saved: ${shot.name}")
     }
 
     /** The fixed path or stored spot [what] worked: closes the open fallback with the same key. */

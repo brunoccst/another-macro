@@ -3129,13 +3129,39 @@ object AnotherDungeon {
         return "%.2f/%.2f/%.2f".format(t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
     }
 
+    /**
+     * The first "!" of this frame that is not [skip]'s (the mission swap guide stays in view and scores best, so it would hide a Sam's "!"):
+     * a skipped "!" is blanked out of a copy of the frame and the search runs again, up to 4 times.
+     */
+    private fun findLabBubble(r: Run, skip: SkippedBubble?): Match? {
+        val ctx = r.ctx
+        val frame = ctx.frame ?: return null
+        var gray = frame.gray
+        var copy: org.opencv.core.Mat? = null
+        var seenSkipped = false
+        try {
+            for (n in 0 until 5) {
+                val f = if (gray === frame.gray) frame else Frame(gray)
+                val b = ctx.vision.find(f, BUBBLE) ?: ctx.vision.find(f, BUBBLE_CORE) ?: ctx.vision.find(f, BUBBLE_LAB)
+                if (b == null) break
+                if (skip == null || !skip.isNear(b.center)) return b
+                skip.follow(b.center); seenSkipped = true
+                val box = SkippedBubble.maskBox(b.region.x, b.region.y, b.region.w, b.region.h, gray.cols(), gray.rows())
+                val c = copy ?: frame.gray.clone().also { copy = it; gray = it }
+                c.submat(box[1], box[3], box[0], box[2]).setTo(org.opencv.core.Scalar(128.0))
+            }
+        } finally { copy?.release() }
+        if (!seenSkipped) skip?.gone()
+        return null
+    }
+
     /** Looks for a Lab "!" for up to [ms], a fresh frame every 0.2 s (the first look also waits for the camera to settle). */
-    private fun lookSam(r: Run, ms: Long): Match? {
+    private fun lookSam(r: Run, ms: Long, skip: SkippedBubble? = null): Match? {
         val until = System.currentTimeMillis() + ms
         var best = 0.0
         while (true) {
             r.ctx.refresh()
-            val b = r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE) ?: r.ctx.find(BUBBLE_LAB)
+            val b = findLabBubble(r, skip)
             if (b != null) return b
             val t = r.ctx.vision.library.templates
             best = maxOf(best, t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
@@ -3171,11 +3197,13 @@ object AnotherDungeon {
         var doorBacks = 0
         // short hops while Sams are left: a Sam's "!" shows only when the party is near, and the 12-07 run walked past two of them
         var hopMs = 400L
+        // the mission swap guide's "!" stays in view: pressed once, then skipped (as in [labSamTour])
+        val skipped = SkippedBubble()
         walk@ for (i in 0 until 90) {
             fight(r)
             if (r.leftDungeon) return
             ctx.refresh()
-            val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: ctx.find(BUBBLE_LAB)
+            val b = findLabBubble(r, skipped)
             // each hop without a "!" is logged with the template's best score, to find where the fourth Sam's "!" shows
             if (b == null) MacroLog.i("lab: hop $i, $sams Sam(s) so far, no \"!\" seen (best bubble scores ${bubbleScores(ctx)})")
             if (b == null) {
@@ -3217,6 +3245,7 @@ object AnotherDungeon {
                     }
                 }
                 "swap missions" in norm || "what'll it be" in norm || "swap out the" in norm -> {
+                    skipped.remember(b.center)
                     talkThrough(r, 8)
                     for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
                     if (++pedestal == 1) r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
@@ -3265,12 +3294,7 @@ object AnotherDungeon {
         /** Presses the "!" seen within [ms]: "sam", "left" (door: Yes), "door" (answered No), "other", or null when none was seen. */
         fun press(ms: Long, wantExit: Boolean): String? {
             fight(r)
-            val b = lookSam(r, ms)
-            if (b == null) skipped.gone()
-            if (b != null && skipped.isSame(b.center)) {
-                MacroLog.i("lab: step $steps: the \"!\" at x ${"%.2f".format(b.center.x)} is the one already pressed (not a Sam): walking on")
-                return "skipped"
-            }
+            val b = lookSam(r, ms, skipped)
             if (b == null) {
                 MacroLog.i("lab: step $steps: no \"!\", $got of 4 Sams so far, bubble scores ${bubbleScores(ctx)}")
                 // the first look from the stair: a Sam's "!" is expected within the first steps, so the screen is kept before the party moves

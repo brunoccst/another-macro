@@ -33,4 +33,20 @@ class SkippedBubbleTest {
         s.gone()
         assertFalse(s.isSame(Point(0.46, 0.28)))
     }
+
+    @Test fun nearChecksWithoutForgetting() {
+        val s = SkippedBubble()
+        s.remember(Point(0.46, 0.28))
+        assertFalse(s.isNear(Point(0.30, 0.50)))
+        assertTrue(s.isNear(Point(0.50, 0.28)))
+        s.follow(Point(0.50, 0.28))
+        assertTrue(s.any)
+    }
+
+    @Test fun maskBoxCoversTheMatchInsideTheFrame() {
+        val b = SkippedBubble.maskBox(0.45, 0.25, 0.02, 0.06, 1000, 500)
+        assertTrue(b[0] < 450 && b[2] > 470 && b[1] < 125 && b[3] > 155)
+        val edge = SkippedBubble.maskBox(0.99, 0.98, 0.04, 0.1, 1000, 500)
+        assertTrue(edge[2] == 1000 && edge[3] == 500)
+    }
 }
