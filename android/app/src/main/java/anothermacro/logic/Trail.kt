@@ -19,7 +19,39 @@ object Trail {
      * groups over runs), [fields] what was expected and what was found.
      */
     fun fallback(ctx: Context, what: String, fields: Map<String, Any?> = emptyMap()) {
+        oldAppShot(ctx, what)
         try { ctx.fallback(what, fields, key(what)) } catch (_: NoSuchMethodError) {}
+    }
+
+    /**
+     * [what] was expected on screen and is not there (and is no discovery): the app saves a screenshot, logs it, adds it to the
+     * run's outcome and the trail (macro-forge `ctx.missing`, docs/run-trails.md). An app older than that saves the screen itself.
+     */
+    fun missing(ctx: Context, what: String, fields: Map<String, Any?> = emptyMap()) {
+        val api = missingApi
+        if (api != null && runCatching { api.invoke(ctx, what, fields, key(what)) }.isSuccess) return
+        macroforge.MacroLog.i("MISSING: $what")
+        oldAppShot(ctx, what)
+        try { ctx.trail("missing", linkedMapOf<String, Any?>("what" to what) + fields) } catch (_: NoSuchMethodError) {}
+    }
+
+    /** Whether the app has `ctx.missing` (it saves the shots of fallbacks too). */
+    private val missingApi: java.lang.reflect.Method? = runCatching {
+        Context::class.java.getMethod("missing", String::class.java, Map::class.java, String::class.java)
+    }.getOrNull()
+    private val hasMissingApi: Boolean get() = missingApi != null
+
+    private var shotCtx: Context? = null
+    private val shotKeys = HashSet<String>()
+
+    /** On an app without `ctx.missing`: save the screen once per key and run, at most 8 per run (the app's own cap on newer ones). */
+    private fun oldAppShot(ctx: Context, what: String) {
+        if (hasMissingApi) return
+        synchronized(shotKeys) {
+            if (shotCtx !== ctx) { shotCtx = ctx; shotKeys.clear() }
+            if (shotKeys.size >= 8 || !shotKeys.add(key(what))) return
+        }
+        try { ctx.saveScreenShot("missing: $what") } catch (_: NoSuchMethodError) {} catch (_: Exception) {}
     }
 
     /** The fixed path or stored spot [what] worked: closes the open fallback with the same key. */
