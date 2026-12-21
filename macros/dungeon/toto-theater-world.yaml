@@ -789,11 +789,11 @@ dungeon:
       steps: [settle, down, sams]
       # the four Souvenir Sams (pink machines) in a row on the middle street, west of the stair wall (measured on the phone 2026-12-21):
       # wall = the first hold east to the stair wall (short holds follow until the scene stops), stops = holds west from the wall, then from
-      # each Sam (purple, black, green, pink beret); at = where the Sam stands on the screen after the hold; to_door = the hold from the last
-      # Sam to the exit door
+      # each Sam (purple, black, green, pink beret); at = where the Sam stands on the screen after the hold; to_door = the hold east from the
+      # wall by the swap guide (the street's west end) to the exit door
       sam_tour:
         wall: 1500
-        to_door: 1150
+        to_door: 1300
         stops:
           - {hold: 3270, at: [0.61, 0.30]}
           - {hold: 460, at: [0.61, 0.30]}
