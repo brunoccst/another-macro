@@ -133,6 +133,8 @@ object AnotherDungeon {
     private const val BUBBLE_CORE = "field_interact_bubble_core"
     /** The bubble's inside, looked for only in the Research Lab's Sam band, with no dim check (a pink machine behind it passes). */
     private const val BUBBLE_LAB = "field_interact_bubble_core_lab"
+    /** The whole "!" bubble as it shows over a Lab Sam, cut on the phone (2026-12-21); the other bubble templates missed it there. */
+    private const val BUBBLE_SAM = "field_interact_bubble_sam"
     /** The bubble drawn small, for a map shown zoomed out. */
     private const val BUBBLE_SMALL = "field_interact_bubble_small"
     /** The round bubble with a jar icon shown over a bait jar when the party stands by it. */
@@ -3127,7 +3129,7 @@ object AnotherDungeon {
     /** The three bubble templates' best scores of the last look, for the log. */
     private fun bubbleScores(ctx: Context): String {
         val t = ctx.vision.library.templates
-        return "%.2f/%.2f/%.2f".format(t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
+        return "%.2f/%.2f/%.2f/%.2f".format(t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0, t[BUBBLE_SAM]?.lastScore ?: 0.0)
     }
 
     /**
@@ -3143,7 +3145,7 @@ object AnotherDungeon {
         try {
             for (n in 0 until 5) {
                 val f = if (gray === frame.gray) frame else Frame(gray)
-                val b = ctx.vision.find(f, BUBBLE) ?: ctx.vision.find(f, BUBBLE_CORE) ?: ctx.vision.find(f, BUBBLE_LAB)
+                val b = ctx.vision.find(f, BUBBLE) ?: ctx.vision.find(f, BUBBLE_CORE) ?: ctx.vision.find(f, BUBBLE_LAB) ?: ctx.vision.find(f, BUBBLE_SAM)
                 if (b == null) break
                 if (skip == null || !skip.isNear(b.center)) return b
                 skip.follow(b.center); seenSkipped = true
@@ -3165,7 +3167,7 @@ object AnotherDungeon {
             val b = findLabBubble(r, skip)
             if (b != null) return b
             val t = r.ctx.vision.library.templates
-            best = maxOf(best, t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0)
+            best = maxOf(best, t[BUBBLE]?.lastScore ?: 0.0, t[BUBBLE_CORE]?.lastScore ?: 0.0, t[BUBBLE_LAB]?.lastScore ?: 0.0, t[BUBBLE_SAM]?.lastScore ?: 0.0)
             if (System.currentTimeMillis() >= until) {
                 // a score just under the threshold (0.82 to 0.85): the screen is saved as a "missing" screenshot, for a template capture
                 if (best in 0.82..0.8499 && r.nearMissSaved < 6) {
@@ -3306,7 +3308,7 @@ object AnotherDungeon {
             ctx.tap(b); ctx.wait(0.8)
             val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
             val norm = Ocr.norm(text)
-            if ("return to the spacetime rift" in norm || "leave the dungeon" in norm) {
+            if ("return to the spacetime" in norm || "leave the dungeon" in norm) {
                 if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
                 if (wantExit) {
                     if (tapText(r, "Yes", exact = true, tries = 3) != null) { r.leftDungeon = true; MacroLog.i("lab: the dungeon is left after $got of 4 Sams"); return "left" }
