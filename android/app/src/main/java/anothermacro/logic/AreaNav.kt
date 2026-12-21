@@ -733,7 +733,9 @@ object AreaNav {
         var spd = speed
         fun learn(ms: Long, before: Double, after: Double) {
             val moved = abs(after - before)
-            if (ms >= 400 && moved > 0.01) spd = (0.5 * spd + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
+            // a walk held back by a "!" or a wall moves far less than its time says: not the party's speed (kept out so one blocked walk
+            // doesn't slow every later hold)
+            if (ms >= 400 && moved > 0.01 && moved >= learnFloor(spd, ms)) spd = (0.5 * spd + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
         }
         for ((idx, mv) in moves.withIndex()) {
             val (up, at) = mv
@@ -752,6 +754,7 @@ object AreaNav {
                     var lastD = 0.0
                     var fixes = 0
                     var here = seen()
+                    MacroLog.i("known leg: last walk to x ${"%.3f".format(at)}: the map shows the party ${here?.let { "at x ${"%.3f".format(it.x)}" } ?: "nowhere"}, walking speed ${"%.3f".format(spd)}")
                     while (here != null && abs(here.x - at) > LAST_WALK_TOL && fixes < 4) {
                         val d = at - here.x
                         if (lastD * d < 0) gain *= 0.5
@@ -825,6 +828,9 @@ object AreaNav {
         } catch (e: Cut) { return false }
         return true
     }
+
+    /** The least a hold of [ms] must move to teach the party's speed: a third of what [spd] says it should. */
+    internal fun learnFloor(spd: Double, ms: Long) = spd * (ms / 1000.0) / 3.0
 
     /** The last walk of a stored tour ends near a machine whose "!" shows within about a machine width: no correcting look inside this. */
     private const val LAST_WALK_TOL = 0.01

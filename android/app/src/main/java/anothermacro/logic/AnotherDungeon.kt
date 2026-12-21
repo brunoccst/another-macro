@@ -693,7 +693,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         val spec = r.spec
         MacroLog.i("${spec.name}: key ${r.key}, cat ticket ${ctx.bool("cat_ticket")}, " +
-            "mobs ${r.mobs}, boss ${r.bossSetup}")
+            "mobs ${r.mobs}" + if (spec.maps.any { it.boss }) ", boss ${r.bossSetup}" else "")
         // started on the boss gate's question, or outside: else already inside. A dungeon's first
         // map can be a town also open outside a run (Underworld's Nazrik): inside, the field's bar
         // has only Menu and Rewards
@@ -4792,7 +4792,7 @@ object AnotherDungeon {
 
     // --- 6. the end ------------------------------------------------------------------
     /** Tap through the completion screens, noting a White Key / Phantom Crystal Dimension. */
-    private fun finish(r: Run): String = r.ctx.timed("after the boss") { finishInner(r) }
+    private fun finish(r: Run): String = r.ctx.timed("after the last map") { finishInner(r) }
 
     private fun finishInner(r: Run): String {
         val ctx = r.ctx
@@ -4800,13 +4800,13 @@ object AnotherDungeon {
         repeat(25) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) {
-                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else "the boss is beaten"} but the party is still inside"
+                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else if (r.spec.maps.any { it.boss }) "the boss is beaten" else "the run is done"} but the party is still inside"
                 return if (r.phantom) phantomDone(r) else "${r.spec.name} done"
             }
             if (Battle.inBattle(ctx)) { fight(r); return@repeat }
             val lines = ctx.readText()
-            // (for tuning how long the screens after the boss take)
-            MacroLog.i("after the boss ${Battle.clock()}: ${lines.joinToString(" | ") { it.text }.take(70)}")
+            // (for tuning how long the screens after the last map take)
+            MacroLog.i("after the last map ${Battle.clock()}: ${lines.joinToString(" | ") { it.text }.take(70)}")
             readPhantom(r, lines)
             // after End the game is back on the Another Dungeon map: its "???" tab glows with a White Key
             if (lines.any { Ocr.norm(it.text) == "another dungeon" } && lines.any { Ocr.norm(it.text) == "hollow" }) {
@@ -4832,7 +4832,7 @@ object AnotherDungeon {
             }
             tapText(r, "OK", "Close", "Next", exact = true, tries = 1)
                 ?: ctx.tap(Point(0.5, 0.2)) // the rest closes with a tap anywhere: up here, away from buttons
-            // (a longer wait made the screens after the boss take much longer; each read takes a moment itself)
+            // (a longer wait made the screens after the last map take much longer; each read takes a moment itself)
             ctx.wait(1.0)
         }
         return "${r.spec.name}: finished, but stuck on the screens after it (${seen(ctx)})"

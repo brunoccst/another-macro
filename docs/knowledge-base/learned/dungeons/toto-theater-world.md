@@ -243,6 +243,7 @@ street end (the macro then tries the known end first and the other street ends n
 
 ## History
 
+- 2026-12-21 (trail 20261221-110620): the medal stop m5 at (0.520, 0.790) found no sparkle for about 100 s ("no sparkle in sight" steps), then the party was read at (0.593, 0.791), the position the look-around steps had left it at, not where the walk ended. One weeds "!" on the row-0.724 street held the party back for three long holds; the walk speed the tour learns dropped to its floor from those blocked holds, so later holds ran about 3 times too long. Fix (phone-untested): a hold that moved under a third of its expected distance no longer teaches the speed, and the last walk of a stored leg logs the party's read x and the speed. To see: the "last walk to x" log line at the next m5 stop.
 - 2026-12-20 (night, trail 214322): a run that began inside the Factory (party at (0.610, 0.530), no statue entry) fell to discovery for the medals and opened 0 chests (every tour needed a statue entry, the mission book was unread). The exit stair at x 0.610 (row 0.337 to 0.272) missed again and the exit "ask" pressed a Mimic spot's "!" (a reward box), then the destination text was searched blind. Fixes (phone-untested): tours start from the located spot, the book is read first, the "ask" needs the destination list, the climb retries at x +-0.010. To see: where the 0.610 stair stops.
 
 Newest first.
