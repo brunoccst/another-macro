@@ -331,7 +331,7 @@ object DungeonDoor {
         // the door is a short walk left of the arrival point
         repeat(16) {
             bubble(ctx)?.let { if (it.x in 0.25..0.75) { MacroLog.i("at the Another Dungeon door"); return it } }
-            ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), RIFT_STEP_MS)
+            Stick.walk(ctx, -1.0, RIFT_STEP_MS)
             ctx.wait(0.5)
         }
         return null.also { MacroLog.i("walked left in the Rift and found no door \"!\"") }

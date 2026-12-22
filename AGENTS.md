@@ -203,6 +203,11 @@ These hold for macros you write and for any phone work you do.
     names the area and the real action in plain words (user, 2026-12-06). Never reuse a generic
     or leftover label that doesn't match what the step does (e.g. "stairs down" when the exit is
     a warp statue). When you add or change a step, check its status text matches.
+12b. **Dead-reckoned holds start from an anchor and use one gesture (user lesson, 2026-12-22).** A path that walks by stored hold times
+    (no position read) starts from a physical anchor (a wall or door the party stops against), and its holds are measured with the same
+    gesture the macro replays them with. Walk through `Stick` (`macroforge.Stick`: press (0.5, 0.65), slide 0.1); never write a drag of
+    your own. A path measured with another gesture keeps it only with a comment saying why (the Toto Lab `stickHold`).
+
 13. **Docs set and templates.** Every dungeon macro has three docs: its wiki-facts page
     (`docs/knowledge-base/external/dungeons/<d>.md`), its phone notes
     (`learned/dungeons/<d>.md`) and its icons page (`learned/dungeons/<d>-icons.md`, or

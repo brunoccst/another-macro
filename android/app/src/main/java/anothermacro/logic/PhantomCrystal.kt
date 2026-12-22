@@ -1037,7 +1037,7 @@ object PhantomCrystal {
     private fun dismissBanner(ctx: Context) { ctx.tap(Point(0.5, 0.11)); ctx.wait(2.0) }
 
     private fun walk(ctx: Context, dir: Double, ms: Long) {
-        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms)
+        Stick.walk(ctx, dir, ms)
         ctx.wait(0.5)
     }
 
