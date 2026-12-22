@@ -48,4 +48,7 @@ Nothing open on this page. Icons and what is left to check: [moonlight-forest-ic
 
 Newest first.
 
+- 2026-12-22: the walk to map 1's chest at (0.407, 0.609) ran into it, and its "Obtained" banner came
+  after the macro's read: counted as missed although open (6/7 reported, 7/7 got). The walk now waits
+  for the banner and counts the chest.
 - 2026-11-20: Hard 7/7 chests in 7m09s, Very Hard 7/7 in 7m06s and, with every fix, 6m28s.

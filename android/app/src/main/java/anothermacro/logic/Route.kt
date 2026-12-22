@@ -213,9 +213,9 @@ object Route {
 
     /**
      * Called when a hold stopped with no battle (something on the street may block it, e.g. weeds to cut):
-     * true if it cleared the way, and the walk goes on.
+     * true if it cleared the way, and the walk goes on. Given the spot where the party is thought to stand.
      */
-    @Volatile var stallHook: (() -> Boolean)? = null
+    @Volatile var stallHook: ((Point) -> Boolean)? = null
 
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
     @Volatile var disturbed = false
@@ -313,7 +313,7 @@ object Route {
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                 if (seen != null && abs(seen.x - p.x) < 0.006 && abs(seen.y - p.y) < AreaNav.ROW_TOL) {
                     // it didn't: something may block the street (weeds), else wait, press a little higher, hold again
-                    if (stallHook?.invoke() == true) return@repeat
+                    if (stallHook?.invoke(seen) == true) return@repeat
                     noEffect++
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs walked nothing (view change ${"%.1f".format(moved)}, map x ${"%.3f".format(seen.x)}): again from (0.5, 0.55)")
                     press = Point(0.5, 0.55)
@@ -387,11 +387,12 @@ object Route {
                 val came = fight() || (stoppedEarly && awaitBattle(ctx, 6.0) && fight())
                 if (stoppedEarly && !came) {
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view last moved at ${lastField}ms; no battle came (waited ${System.currentTimeMillis() - waitAt}ms)")
-                    if (stallHook?.invoke() == true) {
+                    val w = (lastField - t.lagMs - lateStart).coerceIn(0L, holdMs)
+                    val dw = t.distance(w.toDouble())
+                    val stoodAt = walked(l, pBefore, right, dw)
+                    if (stallHook?.invoke(stoodAt) == true) {
                         // the way is clear: hold the rest from where the view stopped
-                        val w = (lastField - t.lagMs - lateStart).coerceIn(0L, holdMs)
-                        val dw = t.distance(w.toDouble())
-                        p = walked(l, pBefore, right, dw)
+                        p = stoodAt
                         left = leftBefore - dw
                         disturbed = true
                         if (left < t.minWalk) return p
@@ -438,7 +439,7 @@ object Route {
                 return p
             }
             if (!battle && why == "view stood still" && cameraEdge && !goalMidStreet && ctx.find("field_menu_button") != null) {
-                stallHook?.invoke()
+                stallHook?.invoke(p)
                 if (left < t.minWalk) return p
                 // the goal is the street's end, so holding past it does no harm: the late start's time on top
                 MacroLog.i("walk ${if (right) "right" else "left"}: the view stopped at the map's edge; walking on to the street's end (${"%.3f".format(left)} left), no look")
@@ -453,7 +454,7 @@ object Route {
                 val look = { seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx, why = "stood still: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } } }
                 var seen = look()
-                val cleared = stallHook?.invoke() == true
+                val cleared = stallHook?.invoke(seen ?: p) == true
                 // no party marker: a battle that is starting hides it. Fight it first, then read again
                 if (seen == null && fight()) {
                     MacroLog.i("walk ${if (right) "right" else "left"} stood still: no party marker, a battle was starting; fought it, reading the map again")

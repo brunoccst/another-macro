@@ -113,6 +113,7 @@ object HowItWorks {
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
                 m.path != null -> {
                     // the option hunt_horrors walks the path planned with the Horrors
+                    if (m.chests.isNotEmpty()) sub += Step("A chest that the walk runs into is opened there (its \"Obtained\" banner is waited for) and counts at its stop, with no search around it")
                     for (leg in (if (on(o["hunt_horrors"], false) && m.horrorPath != null) m.horrorPath else m.path)) {
                         if (leg.target == "exit") {
                             if (m.chests.isNotEmpty()) sub += Step("A chest not found on the way: one more try, walking to it by the area map")
