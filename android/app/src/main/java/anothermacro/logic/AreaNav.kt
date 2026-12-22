@@ -845,7 +845,8 @@ object AreaNav {
                         fixes++
                     }
                     // after three small shuffles the flick is tried once at x +-0.010 each side (a stair whose landing is a little off the stored x)
-                    if (missed > 0 && here != null && abs(here.x - at) < 0.02) {
+                    val nearHere = here
+                    if (missed > 0 && nearHere != null && abs(nearHere.x - at) < 0.02) {
                         val wide = missed >= 3
                         if (wide) MacroLog.i("known leg: climb at x ${"%.3f".format(at)} missed ${missed}x: retry with the flick at x ${if (missed % 2 == 1) "+" else "-"}0.010")
                         hold(ctx, if (missed % 2 == 1) 1.0 else -1.0, if (wide) 0.010 else 0.003 * ((missed + 1) / 2))
