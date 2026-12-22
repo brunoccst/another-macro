@@ -236,3 +236,12 @@ def test_every_stored_leg_clears_each_field_enemy_and_mimic_spot_it_walks_past()
         moves = [" ".join(words[i:i + 2]) for i in range(0, len(words), 2)]
         bad += [f"{where} passes {h}" for h in tt.crossing(mp, start, moves) if h in spots]
     assert not bad, "\n".join(bad[:20])
+
+
+def test_the_medal_spots_of_the_two_measured_rows_lie_inside_their_street():
+    """The wall anchor walks back from a street's stored end: an end short of a medal spot puts the party beside its stair."""
+    m, _, _ = tt.factory()
+    for (x, y), _ in tt.MEDAL_SPOTS.values():
+        for row in (0.401, 0.789):
+            if abs(y - row) < 0.02:
+                assert any(abs(s.y - row) < 0.02 and s.x1 <= x <= s.x2 for s in m.segs), (x, y)
