@@ -1,8 +1,8 @@
 # Phantom Crystal Dimension: what the project learned
 
 Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
-wiki facts: not shared yet (see [the external sources](../../external/README.md#missing)); icons: not
-shared yet. Last phone check: 2026-12-14. Everything here comes from the phone and from the user. Read it
+wiki facts: [external/dungeons/phantom-crystal.md](../../external/dungeons/phantom-crystal.md); spots on the
+phone: [phantom-crystal-icons.md](phantom-crystal-icons.md). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
 before you change this macro.
 
 ## How it is entered
@@ -100,13 +100,27 @@ stands (see History, 2026-11-26).
 
 - What the dimension's Menu offers (the first stuck run that reaches the last resort logs its words).
 - How far one hold moves a "!" on screen (the "nudge moved a "!" from x ... to x ..." log lines).
-- The wiki page was shared on 2026-12-22 (no area maps in it); its facts are in the external page.
+- The wiki page (shared 2026-12-22) has no area maps: every spot comes from phone runs.
 
 ## History
 
 Dated run notes. Newest first.
 
-### 2026-12-22 Stamp world identity, Nuaru Uplands route, World II one pass
+### 2026-12-22 Nuaru Uplands bonus world and World II
+- The cat world is the wiki's Nuaru Uplands bonus world. On arrival: cats gather round the party, the
+  screen goes black, then the banner "You got 20 stamps. Stamps collected: N", then the party can move.
+  Three cats have a "!" (each gives an item: Guiding Light (Staff), Luring Shadow (Hammer), Luring
+  Shadow (Sword)); after the third the world moves on by itself. About two screens wide. Cat "!" seen
+  at screen (0.66, 0.22) after a 1450 ms right hold from arrival and (0.38, 0.44) after a further 500 ms
+  left; the third cat stands on a hill at the left and its "!" (screen (0.27, 0.13)) showed only after
+  about 1200 ms right from the left wall. Holds were not measured exactly.
+- Its title banner read "HARD Phantom Crystal Dimens" (cut), so the run picked no route and looked
+  around. It counted the bonus world as world 2, so the `world:` place of later worlds was off by one.
+- World II (Zol Plains) seen by the user, left to right: portal, portal, chest, chest, chest, cat; the
+  party arrives between the third chest and the cat. Chest "!" taken at x 0.56, 0.50 and 0.54, the cat
+  at 0.67, the portal at 0.44.
+
+### 2026-12-22 (build) Stamp world identity, Nuaru Uplands route, World II one pass
 The user's White Key run showed the stamp world (Nuaru Uplands, a bonus world: 1% between two worlds, three cats, no portal)
 and its title banner read cut ("... Dimens"), so no route matched and the run looked around and resumed twice (about 2 minutes).
 Wiki and user answers: the portal taken plays no role (the run's end is fixed when the key drops), so World II takes the nearest
