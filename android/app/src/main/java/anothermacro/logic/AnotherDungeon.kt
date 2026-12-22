@@ -3385,11 +3385,31 @@ object AnotherDungeon {
         for (pass in 0..1) {
             if (pass == 1) {
                 if (got >= 4 || resumed) break
-                MacroLog.i("lab: $got of 4 Sams after the stops: one more pass over the same stops from the stair wall")
-                r.searched += "map ${r.map + 1}: $got of 4 Souvenir Sams after the stored stops: the stops were walked once more"
+                MacroLog.i("lab: $got of 4 Sams by sight: the stored stops are walked from the stair wall")
             }
             task(r, "Map ${r.map + 1}: Research Lab, walking east to the stair wall (start of the Sam path)")
             toWall(r, 1.0, t.wall, "the stair wall")
+            if (pass == 0) {
+                // by sight (user, 2026-12-22): from the stair wall west in short steps with a look after each; only the Sam beside the party shows
+                // its "!" (a pressed Sam shows none), so each "!" seen is the next Sam. Ends at 4 Sams or when the west wall stops the party.
+                var wall = 0
+                for (n in 0 until 30) {
+                    if (got >= 4) break
+                    task(r, "Map ${r.map + 1}: Research Lab, looking for the next Sam's \"!\" ($got of 4 Sams pressed), step $n west of the stair wall")
+                    var k: String? = null
+                    for (m in 0 until 3) {
+                        k = press(if (n == 0 && m == 0) 1200L else 700L, wantExit = false, where = "sweep step $n") ?: break
+                        ctx.wait(0.2)
+                    }
+                    if (got >= 4) break
+                    val before = sceneView(ctx)
+                    hop(r, -1.0, 200)
+                    wall = if (sceneMoved(ctx, before)) 0 else wall + 1
+                    if (wall >= 2) { MacroLog.i("lab: the west wall stopped the sweep after $n steps, $got of 4 Sams"); break }
+                }
+                if (got < 4 && !resumed) r.searched += "map ${r.map + 1}: $got of 4 Sams by sight; the stored stops were walked next"
+                continue
+            }
             for ((i, s) in t.stops.withIndex()) {
                 task(r, "Map ${r.map + 1}: Research Lab, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
                 stickHold(r, -1.0, s.hold)
