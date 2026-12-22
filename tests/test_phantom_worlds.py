@@ -10,6 +10,7 @@ MACRO = ROOT / "macros/dungeon/phantom-crystal.yaml"
 HOLD = re.compile(r"^[LR] \d+$")
 SPOT = re.compile(r"^(chest|cat|portal|stairs)( 0?\.\d+ 0?\.\d+)?$")
 WAIT = re.compile(r"^wait \d+(\.\d+)?$")
+WALL = re.compile(r"^wall [LR]$")
 WORDS = {"U", "D", "sensationalist", "moves_on"}
 
 
@@ -30,13 +31,13 @@ def test_route_steps_are_known():
         assert isinstance(e.get("route"), list) and e["route"], e["title"]
         for s in e["route"]:
             s = str(s).strip()
-            assert HOLD.match(s) or SPOT.match(s) or WAIT.match(s) or s in WORDS, f"{e['title']}: unknown step '{s}'"
+            assert HOLD.match(s) or SPOT.match(s) or WAIT.match(s) or WALL.match(s) or s in WORDS, f"{e['title']}: unknown step '{s}'"
 
 
 def test_app_knows_every_step_word():
     kt = (ROOT / "android/app/src/main/java/anothermacro/logic/PhantomCrystal.kt").read_text(encoding="utf-8")
     words = re.search(r"STEP_WORDS = setOf\(([^)]*)\)", kt).group(1)
-    for w in ["l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on"]:
+    for w in ["l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on", "wall"]:
         assert f'"{w}"' in words
 
 
@@ -44,3 +45,17 @@ def test_world_places_are_whole_numbers_and_unique():
     places = [e["world"] for e in worlds() if "world" in e]
     assert all(isinstance(p, int) and p >= 1 for p in places)
     assert len(set(places)) == len(places), "two routes for one place in the run"
+
+
+def test_bonus_worlds_have_an_arrival_banner_and_no_place():
+    for e in worlds():
+        if e.get("bonus"):
+            assert e.get("arrival") and all(isinstance(a, str) and a.strip() for a in e["arrival"]), e["title"]
+            assert "world" not in e, f"{e['title']}: a bonus world has no place in the run"
+        else:
+            assert "arrival" not in e, f"{e['title']}: only a bonus world is picked by its arrival banner"
+
+
+def test_world_two_is_one_pass_over_its_three_chests_and_cat():
+    two = next(e for e in worlds() if e["title"] == "World II")["route"]
+    assert [s.split()[0] for s in two if s.split()[0] in {"chest", "cat", "portal"}] == ["cat", "chest", "chest", "chest", "portal"]

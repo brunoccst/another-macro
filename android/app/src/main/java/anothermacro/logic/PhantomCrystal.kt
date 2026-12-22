@@ -68,6 +68,18 @@ object PhantomCrystal {
         var title = ""
         /** The next world's title, read during the fade into it (its banner hides the field's buttons, so it is gone once they show). */
         var nextTitle = ""
+        /** The banner that showed on the black of the fade into the current world (a bonus world's "You got 20 stamps"), "" = none. */
+        var arrival = ""
+        /** The same for the next world, read during the fade into it. */
+        var nextArrival = ""
+        /** The current world is a bonus world (its route says so): it is not counted in the world's number. */
+        var bonus = false
+        /** The current world's route, for the chests it should give. */
+        var current: WorldRoute? = null
+        /** Per world: what its chests and cats gave against what its route stores (told at the end). */
+        val worldItems = ArrayList<String>()
+        /** The chest count when the current world began. */
+        var chestsAtStart = 0
         /** The current world is walked by its fixed route (not swept). */
         var routed = false
         /** The current world was looked around after all (no route, or the route lost its way). */
@@ -99,7 +111,7 @@ object PhantomCrystal {
         var perMs: Double? = null
         /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
         var fadeSeen = false
-        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
+        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     private val Run.dry: Boolean get() = parts?.dryRun == true
@@ -117,12 +129,15 @@ object PhantomCrystal {
      * Sensationalist's "!" here (the run stops for the user when it shows), `moves_on` wait for
      * the world to move on by itself. [world] = the world's place in the run (1 = the first world):
      * the route is picked by it only when the title wasn't read at all (World I always, being the
-     * first room).
+     * first room). [arrival] = words of the banner that shows on the black of the fade into the world
+     * (a bonus world's "You got 20 stamps"): the route is picked by them before the title, which that
+     * world's banner may cut. [bonus] = a bonus world: it never counts in the world's number.
      */
-    data class WorldRoute(val title: String, val steps: List<String>, val world: Int? = null)
+    data class WorldRoute(val title: String, val steps: List<String>, val world: Int? = null,
+                          val arrival: List<String> = emptyList(), val bonus: Boolean = false)
 
     /** Every step word a route may use (also checked by the repository's tests). */
-    val STEP_WORDS = setOf("l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on")
+    val STEP_WORDS = setOf("l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on", "wall")
 
     /** The `worlds:` routes of a parsed macro file. */
     @Suppress("UNCHECKED_CAST")
@@ -131,11 +146,23 @@ object PhantomCrystal {
             val m = w as? Map<String, Any?> ?: return@mapNotNull null
             val t = m["title"]?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             WorldRoute(t, (m["route"] as? List<*>).orEmpty().map { it.toString().trim() }.filter { it.isNotEmpty() },
-                m["world"]?.toString()?.trim()?.toIntOrNull())
+                m["world"]?.toString()?.trim()?.toIntOrNull(),
+                (m["arrival"] as? List<*>).orEmpty().map { it.toString().trim().lowercase() }.filter { it.isNotEmpty() },
+                m["bonus"]?.toString()?.trim()?.lowercase() == "true")
         }
 
     private fun loadRoutes(ctx: Context): List<WorldRoute> =
         runCatching { (ctx.findMacro(MACRO) as? FlowScenario)?.spec?.let { routes(it) } }.getOrNull() ?: emptyList()
+
+    /**
+     * The route whose [WorldRoute.arrival] words all show in the banner read on the black of the fade into
+     * the world; null when the banner is empty or no route lists it.
+     */
+    internal fun routeByArrival(routes: List<WorldRoute>, banner: String): WorldRoute? {
+        val t = Ocr.norm(banner)
+        if (t.isEmpty()) return null
+        return routes.firstOrNull { it.arrival.isNotEmpty() && it.arrival.all { w -> Ocr.norm(w) in t } }
+    }
 
     /** The world's own name in its title banner: the words after "Phantom Crystal Dimension". */
     internal fun worldName(title: String): String = Ocr.norm(title).replace(Regex("^.*?phantom crystal dimension"), "").trim()
@@ -200,6 +227,7 @@ object PhantomCrystal {
         val items = r.items.entries.joinToString { "${it.key} ×${it.value}" }.ifEmpty { "none read" }
         val text = "$outcome — ${secs / 60}m ${secs % 60}s; worlds ${r.world}${if (r.cape) " (ended in the Cape)" else ""}; " +
             "chests ${r.chests}, stamps ${r.stamps}; items: $items" +
+            (if (r.worldItems.isEmpty()) "" else "; per world: ${r.worldItems.joinToString(", ")}") +
             (if (r.swept.isEmpty()) "" else "; LOOKED AROUND (no fixed path) in: ${r.swept.joinToString("; ")} ${if (r.drafted > 0) " (draft routes in the log)" else ""}") +
             (if (r.resumed.isEmpty()) "" else "; RESUMED ${r.resumed.size}× after: ${r.resumed.joinToString("; ")}")
         // (a part run is left out of the run log that the Statistics and par times read)
@@ -223,8 +251,9 @@ object PhantomCrystal {
      * After a fade the party is in the next world: its title is the one read during the fade ([nextTitle],
      * "" = not read, then the world is looked around) and the place moves on by one.
      */
-    internal fun resumeState(title: String, nextTitle: String, world: Int, fadeSeen: Boolean) =
-        if (fadeSeen) ResumeState(nextTitle, world + 1) else ResumeState(title, world)
+    internal fun resumeState(title: String, nextTitle: String, world: Int, fadeSeen: Boolean, bonus: Boolean = false) =
+        // a bonus world is not counted: the world after it keeps the number the party had before it
+        if (fadeSeen) ResumeState(nextTitle, if (bonus) world else world + 1) else ResumeState(title, world)
 
     /** A banner shown on the black of a fade (or right after it): an item list or a stamp notice. */
     internal enum class Banner { ITEM, STAMP }
@@ -243,9 +272,11 @@ object PhantomCrystal {
         // a portal wrongly put on the skip list is a likely cause of "no way out"
         r.skip.clear()
         // (no fade since the world was read: still the same world, so its name and place are kept)
-        val resumed = resumeState(r.title, r.nextTitle, r.world, r.fadeSeen)
+        val resumed = resumeState(r.title, r.nextTitle, r.world, r.fadeSeen, r.bonus)
         r.title = resumed.title
         r.world = resumed.world
+        if (r.fadeSeen) { r.arrival = r.nextArrival; r.bonus = false; r.chestsAtStart = r.chests }
+        r.nextArrival = ""
         r.fadeSeen = false
         r.nextTitle = ""
         r.routed = false
@@ -306,7 +337,7 @@ object PhantomCrystal {
     private fun inner(r: Run): String {
         val ctx = r.ctx
         // part run options (from, to, repeat, dry_run), by world: checked before anything is tapped
-        if (r.partOptions) Parts.parse(ctx.params, r.routes.map { listOf(worldName(it.title)) }).let { p ->
+        if (r.partOptions) Parts.parse(ctx.params, r.routes.filter { !it.bonus }.map { listOf(worldName(it.title)) }).let { p ->
             p.error?.let { ctx.stop("failed: $it") }
             r.parts = p.range!!.takeIf { it.partial }
         }
@@ -342,8 +373,8 @@ object PhantomCrystal {
         while (true) {
             MacroLog.status("Phantom Crystal Dimension: world ${r.world}${if (r.cape) " (the Cape)" else ""}")
             when (clearWorld(r)) {
-                Next.WORLD -> { logDraft(r); r.world++; r.newWorld() }
-                Next.END -> { logDraft(r); return if (r.partEnd) Parts.outcome(r.parts!!, 1, "world") else finish(r) }
+                Next.WORLD -> { logDraft(r); noteWorldItems(r); if (!r.bonus) r.world++; r.newWorld() }
+                Next.END -> { logDraft(r); noteWorldItems(r); return if (r.partEnd) Parts.outcome(r.parts!!, 1, "world") else finish(r) }
             }
         }
     }
@@ -423,15 +454,19 @@ object PhantomCrystal {
             MacroLog.i("test: forcing 'no way out' in world ${r.world}")
             ctx.stop("no way out of world ${r.world} found (test_stuck_world)")
         }
-        val route = routeFor(r.routes, r.title, if (r.entered) r.world else 0)
+        // a bonus world is known by the banner on the black of the fade into it (its title banner is cut); it has no number
+        val route = routeByArrival(r.routes, r.arrival) ?: routeFor(r.routes, r.title, if (r.entered) r.world else 0)
+        r.current = route
+        if (route?.bonus == true) { r.bonus = true; MacroLog.i("a bonus world: '${route.title}' (not counted in the world number)") }
         val parts = r.parts
-        val at = route?.let { r.routes.indexOf(it) }?.takeIf { it >= 0 }
+        val at = route?.takeIf { !it.bonus }?.let { r.routes.filter { w -> !w.bonus }.indexOf(it) }?.takeIf { it >= 0 }
         if (parts != null) {
             if (!r.partChecked) { r.partChecked = true; Parts.startError(parts, at, "world")?.let { ctx.stop("failed: part run: $it") } }
             if (at != null && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
+            if (r.dry && route?.bonus == true) ctx.stop("failed: dry run: a bonus world moves on only after its cats are taken (nothing is tapped in a dry run)")
             if (r.dry && route == null) ctx.stop("failed: dry run: this world has no fixed route (a look around would tap its chests)")
         }
-        if (route != null && parts != null && parts.stopsBeforeExit && at == parts.to) {
+        if (route != null && parts != null && parts.stopsBeforeExit && at != null && at == parts.to) {
             // the part's last world: its chests and cats, but not the way on
             val keep = route.steps.takeWhile { it.substringBefore(' ').lowercase() !in setOf("portal", "stairs", "sensationalist", "moves_on") }
             when (followRoute(r, route.copy(steps = keep))) {
@@ -516,6 +551,7 @@ object PhantomCrystal {
                     walk(r, if (signed < 0) -1.0 else 1.0, abs(signed).roundToLong().coerceAtLeast(50))
                 }
                 "u", "d" -> AreaNav.flick(ctx, up = word == "u")
+                "wall" -> wallHold(r, if (parts.getOrNull(1)?.lowercase() == "r") 1.0 else -1.0)
                 "wait" -> ctx.wait(parts.getOrNull(1)?.toDoubleOrNull() ?: 1.0)
                 "moves_on" -> when (afterLeaving(r)) {
                     Taken.LEFT -> return RouteOut.WORLD
@@ -559,7 +595,11 @@ object PhantomCrystal {
                         if (setsOffset(word)) r.offset = off
                     }
                     val had = r.stamps
-                    when (tapBubble(r, b)) {
+                    val chestsBefore = r.chests
+                    val out = tapBubble(r, b)
+                    if (word == "chest" && out != Taken.LEFT && out != Taken.END && r.chests == chestsBefore)
+                        MacroLog.i("World ${r.world}: MISS: route step ${i + 1} '$step' gave no \"Obtained\" banner (the chest was not opened)")
+                    when (out) {
                         Taken.LEFT -> return if (word == "stairs") RouteOut.END else RouteOut.WORLD
                         Taken.END -> return RouteOut.END
                         else -> {
@@ -943,6 +983,7 @@ object PhantomCrystal {
         val ctx = r.ctx
         MacroLog.i("World ${r.world}: not an item, stamp or menu: watching for a new world")
         r.nextTitle = ""
+        r.nextArrival = ""
         val end = System.currentTimeMillis() + 25_000
         var faded = false
         while (System.currentTimeMillis() < end) {
@@ -963,6 +1004,7 @@ object PhantomCrystal {
                 }
                 // a banner right after the screen went dark (a bonus world's "You got 20 stamps"): the arrival in a new world
                 MacroLog.i("a new world (its banner: ${lines.joinToString(" | ") { it.text }.take(80)})")
+                r.nextArrival = all
                 ctx.wait(1.0)
                 return Taken.LEFT
             }
@@ -1063,6 +1105,45 @@ object PhantomCrystal {
         }
         if (moved) r.pos += dir * r.walkTable.distance(ms.toDouble())
         return moved
+    }
+
+    /**
+     * The route step `wall L|R`: hold [dir] in short steps until the party stops against the world's edge (the view no
+     * longer moves). That edge is a physical anchor: the route's offset is reset, so holds after it start from a known place.
+     */
+    private fun wallHold(r: Run, dir: Double) {
+        MacroLog.status("World ${r.world}: walking ${if (dir < 0) "left" else "right"} to the wall")
+        var holds = 0
+        while (holds < WALL_MAX_HOLDS) {
+            holds++
+            if (!stride(r, dir, WALL_HOLD_MS)) {
+                MacroLog.i("World ${r.world}: wall ${if (dir < 0) "left" else "right"} reached after $holds hold(s) of $WALL_HOLD_MS ms: the party stands at the wall (offset reset)")
+                r.offset = 0.0
+                return
+            }
+        }
+        MacroLog.i("World ${r.world}: wall ${if (dir < 0) "left" else "right"}: the party still moved after $WALL_MAX_HOLDS holds; went on from here (offset reset)")
+        r.offset = 0.0
+    }
+
+    private const val WALL_HOLD_MS = 700L
+    private const val WALL_MAX_HOLDS = 10
+
+    /**
+     * What the world just left gave against what its route stores: chests (and, in a bonus world, cats: each
+     * gives an item). A route-less or looked-around world has no stored count.
+     */
+    internal fun worldItemsNote(name: String, taken: Int, route: WorldRoute?): String {
+        val expected = route?.steps?.count { val w = it.substringBefore(' ').lowercase(); w == "chest" || (route?.bonus == true && w == "cat") }
+        return if (expected == null) "$name $taken (no stored count)"
+        else "$name $taken/$expected${if (taken < expected) " MISSING ${expected - taken}" else ""}"
+    }
+
+    private fun noteWorldItems(r: Run) {
+        val name = if (r.bonus) (r.current?.title ?: "bonus world") else "world ${r.world}"
+        val note = worldItemsNote(name, r.chests - r.chestsAtStart, r.current)
+        r.worldItems += note
+        MacroLog.i("Items taken: $note")
     }
 
     /** A draft route step: the walk since the last one (as one hold from rest), then [kind] at the "!" [b]. */

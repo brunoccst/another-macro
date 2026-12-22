@@ -134,4 +134,45 @@ class PhantomRoutesTest {
         assertEquals(PhantomCrystal.Banner.ITEM, PhantomCrystal.bannerIn("obtained medium class scroll x5"))
         assertNull(PhantomCrystal.bannerIn("phantom crystal dimension world i"))
     }
+
+    private val bonus = PhantomCrystal.WorldRoute("Nuaru Uplands", listOf("R 1450", "cat 0.66 0.22", "wall L", "moves_on"), arrival = listOf("20 stamps"), bonus = true)
+
+    @Test fun aBonusWorldIsPickedByItsArrivalBanner() {
+        val all = placed + bonus
+        assertEquals("Nuaru Uplands", PhantomCrystal.routeByArrival(all, "You got 20 stamps. Stamps collected: 738")?.title)
+        assertNull(PhantomCrystal.routeByArrival(all, "obtained medium class scroll x5"))
+        assertNull(PhantomCrystal.routeByArrival(all, ""))
+        assertNull(PhantomCrystal.routeByArrival(placed, "you got 20 stamps"))
+    }
+
+    @Test fun aCutTitleNeverPicksTheWrongRoute() {
+        // the stamp world's title reads cut, and at place 2 it must not fall back to World II
+        assertNull(PhantomCrystal.routeFor(placed + bonus, "HARD Phantom Crystal Dimens", 2))
+    }
+
+    @Test fun aBonusWorldIsNotCountedInTheWorldNumber() {
+        assertEquals(2, PhantomCrystal.resumeState("", "World III", 2, true, bonus = true).world)
+        assertEquals(3, PhantomCrystal.resumeState("", "World III", 2, true).world)
+    }
+
+    @Test fun theStoredBonusAndWorldTwoRoutesParse() {
+        @Suppress("UNCHECKED_CAST")
+        val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
+        val all = PhantomCrystal.routes(file)
+        val nuaru = all.first { it.bonus }
+        assertEquals(listOf("20 stamps"), nuaru.arrival)
+        assertEquals(3, nuaru.steps.count { it.startsWith("cat") })
+        assertEquals("Nuaru Uplands", PhantomCrystal.routeByArrival(all, "you got 20 stamps")?.title)
+        assertEquals(3, all.first { it.title == "World II" }.steps.count { it.startsWith("chest") })
+        assertEquals(1, all.first { it.title == "World II" }.steps.count { it.startsWith("cat") })
+    }
+
+    @Test fun theItemsOfAWorldAreToldAgainstItsStoredCount() {
+        val two = PhantomCrystal.WorldRoute("World II", listOf("R 350", "cat 0.67 0.37", "chest 0.54 0.36", "chest 0.5 0.36", "chest 0.56 0.36", "portal 0.44 0.37"))
+        assertEquals("world 2 3/3", PhantomCrystal.worldItemsNote("world 2", 3, two))
+        assertEquals("world 2 2/3 MISSING 1", PhantomCrystal.worldItemsNote("world 2", 2, two))
+        // a bonus world's cats each give an item
+        assertEquals("Nuaru Uplands 1/1", PhantomCrystal.worldItemsNote("Nuaru Uplands", 1, bonus))
+        assertEquals("world 4 3 (no stored count)", PhantomCrystal.worldItemsNote("world 4", 3, null))
+    }
 }

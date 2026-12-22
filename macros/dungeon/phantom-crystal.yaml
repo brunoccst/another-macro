@@ -35,15 +35,26 @@ unknown:
 # `world` (optional): the world's place in the run, used only when its title wasn't read.
 # From the swept runs' drafts of 2026-11-25; World I, World II and World's Cape walked as fixed
 # routes on 2026-11-30 (spots and holds tuned from that run's log); World III from the 2026-12-14 run (its last hold, L 500, is a first guess: tune it from the next draft).
+# `arrival` (optional): words of the banner that shows on the black of the fade into the world; it picks the route
+# before the title does. `bonus: true`: a bonus world, never counted in the world's number. `wall L` / `wall R`: hold
+# until the party stops against the world's edge (an anchor: the offset is reset).
 worlds:
   - title: "World I"
     world: 1
     route: [R 1450, portal 0.64 0.56]
   - title: "World II"
     world: 2
-    route: [chest 0.56 0.34, L 350, chest 0.50 0.34, R 700, cat 0.67 0.37, L 500, chest 0.50 0.36, L 800, portal 0.44 0.37]
+    # one pass: right to the cat, then left over the three chests (3, 2, 1) to the nearest portal (the outcome of the run is fixed, so any portal does).
+    # 2026-12-22 run: chest 3 showed at x 0.54 after L 500 from the cat, chest 2 at 0.50 after L 350; the holds to chest 1 and to the portal are first guesses
+    route: [R 350, cat 0.67 0.37, L 500, chest 0.54 0.36, L 350, chest 0.50 0.36, L 350, chest 0.56 0.36, L 500, portal 0.44 0.37]
   - title: "World III"
     world: 3
     route: [L 350, chest 0.33 0.32, L 350, chest 0.31 0.32, chest 0.43 0.32, L 350, cat 0.33 0.32, L 500, portal 0.48 0.33]
   - title: "World's Cape"
     route: [chest 0.50 0.28, chest 0.63 0.26, R 350, chest 0.64 0.28, R 1100, chest 0.64 0.28, R 250, cat 0.17 0.30, sensationalist, R 600, stairs 0.48 0.24]
+  # bonus world with many cats (1% between two worlds): the arrival banner is "You got 20 stamps"; no portal, it moves on after the third cat.
+  # Spots from the 2026-12-22 run; the holds between them are first guesses (the run measures them: see the log's wall and nudge lines).
+  - title: "Nuaru Uplands"
+    arrival: ["20 stamps"]
+    bonus: true
+    route: [wait 1, R 1450, cat 0.66 0.22, L 500, cat 0.38 0.44, wall L, R 1200, cat 0.27 0.13, moves_on]
