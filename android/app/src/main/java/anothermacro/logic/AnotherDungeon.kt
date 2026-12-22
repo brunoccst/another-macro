@@ -3401,6 +3401,18 @@ object AnotherDungeon {
                     if (k == "sam" || k == "other" || k == "door") ctx.wait(0.2)
                 }
                 if (got > before) quiet -= i
+                // a stop with no "!" (user, 2026-12-22): the next Sam is a little further west, so only its "!" shows then; short steps west with a
+                // look after each, then the same steps back east so the next stop starts where it was measured from
+                if (got == before && got < 4 && !resumed) {
+                    var stepped = 0
+                    for (n in 0 until 3) {
+                        hop(r, -1.0, 200); stepped++
+                        MacroLog.i("lab: stop ${i + 1}: no \"!\" at the stop, step ${n + 1} west, looking again")
+                        val k = press(700L, wantExit = false, where = "stop ${i + 1} step ${n + 1} west")
+                        if (k == "sam") { quiet -= i; break }
+                    }
+                    if (stepped > 0) hop(r, 1.0, 200L * stepped)
+                }
             }
         }
         r.sams += "Sams pressed by sight: $got of 4"
