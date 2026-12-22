@@ -4681,8 +4681,9 @@ object AnotherDungeon {
                             if (attempt % 2 == 1) nudge = -nudge
                             continue
                         }
-                        ctx.tap(b); ctx.wait(1.5)
-                        val first = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                        ctx.tap(b); ctx.wait(1.0)
+                        // the box types its text in: read until it stops changing (a read at one fixed moment saw an unread box, 12-22)
+                        val first = Ocr.norm(stableText(ctx, maxMs = 3500, gapS = 0.4))
                         // the shop opens with its welcome line or its list; any other box is another "!" (portal, guide, a Sam): cancelled
                         if ("souvenir shop" in first || "required materials" in first || "souvenir pass" in first || "welcome" in first) {
                             shopOpen = true
