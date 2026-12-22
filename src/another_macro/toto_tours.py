@@ -46,6 +46,9 @@ STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast":
 # the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
 # stored order is the cheapest one per entry statue (`orders:`)
 PAIR_TOURS = ("medal_tour", "chest_tour")
+# the medal spots that show a sparkle in every run (docs/knowledge-base/learned/dungeons/toto-theater-world.md: the same 3 every run): the tour
+# takes them without a look at the area map (`always:`)
+ALWAYS = {"medal_tour": ("m1", "m3", "m5")}
 # a hop from one warp statue to another costs this many map widths (the app's HOP_SAVES: a hop is taken when it saves more than this)
 HOP_COST = 0.3
 # the tours whose legs also reach the chest spots (the option all_chests mixes the chests into the mission's one route)
@@ -395,6 +398,8 @@ def render() -> str:
         if mixed:
             out.append(f"{pad}  mixed_orders:")
             out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in mixed.items()]
+        if key in ALWAYS:
+            out.append(f"{pad}  always: [{', '.join(ALWAYS[key])}]")
         out.append(f"{pad}  spots:")
         for i, p, e in spots:
             out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
