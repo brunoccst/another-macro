@@ -162,7 +162,7 @@ object Route {
     }
 
     // --- doing it --------------------------------------------------------------------
-    private val PRESS = Point(0.5, 0.65)
+    private val PRESS = Stick.PRESS
 
     /**
      * Frame-to-frame view change below this is a standing party; above [WALK_STEP] it walks.
@@ -266,7 +266,7 @@ object Route {
             // came that these checks missed, to learn what the encounter looks like)
             val trace = StringBuilder()
             var prevMs = -1000L
-            val res = ctx.hold(press, Point(press.x + if (right) 0.1 else -0.1, press.y), holdMs) { held ->
+            val res = ctx.hold(press, Point(press.x + Stick.REACH * (if (right) 1.0 else -1.0), press.y), holdMs) { held ->
                 val f = ctx.refresh()
                 frames++
                 // the first and the latest view: a hold that walked scrolls the view
@@ -421,7 +421,7 @@ object Route {
                 // the party started walking late: that time was taken off the walk, so walk it now (no stop short)
                 if (!came && lateStart > 0 && left >= t.minWalk) {
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: walking the ${lateStart}ms the late start took")
-                    ctx.drag(PRESS, Point(PRESS.x + if (right) 0.1 else -0.1, PRESS.y), t.holdMs(left).toLong())
+                    Stick.walk(ctx, if (right) 1.0 else -1.0, t.holdMs(left).toLong())
                     ctx.wait(0.4)
                     if (fight()) { disturbed = true; unseen = true; return p }
                     return walked(l, p, right, left)
@@ -468,7 +468,7 @@ object Route {
                 // the system keeps cancelling the watched hold: hold the rest in one plain stroke
                 if (left >= t.minWalk) {
                     val rest = t.holdMs(left).toLong()
-                    ctx.drag(PRESS, Point(PRESS.x + if (right) 0.1 else -0.1, PRESS.y), rest)
+                    Stick.walk(ctx, if (right) 1.0 else -1.0, rest)
                     ctx.wait(0.4)
                     fight()
                     p = walked(l, p, right, left)

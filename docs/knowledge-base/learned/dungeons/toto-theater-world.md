@@ -277,3 +277,7 @@ Newest first.
   Prayer Script x2; four Sams later gave High Class Scroll x5, Murmur Script x3, High Class Scroll x5,
   Toto Medal x2 with a Pass held. Light and Shadow totals were 412 and 95 (2026-12-03) and 417 and 97
   (2026-12-05).
+
+- 2026-12-22: the Lab's holds were measured with the connector walk tool's old gesture (press (0.5, 0.55), slide 0.06). Game logic's gesture
+  (press (0.5, 0.65), slide 0.1) walks about 1.13x farther per hold. The shared `Stick` helper now gives both tools the logic gesture; the
+  Lab's `stickHold` keeps the old one until its stops are measured again with the new one.

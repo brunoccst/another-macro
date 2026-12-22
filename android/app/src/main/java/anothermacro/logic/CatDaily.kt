@@ -430,7 +430,7 @@ object CatDaily {
     }
 
     private fun glide(ctx: Context, dx: Double, dy: Double, ms: Long) =
-        ctx.drag(Point(0.5, 0.55), Point(0.5 + 0.06 * dx, 0.55 + 0.08 * dy), ms)
+        ctx.drag(Stick.PRESS, Stick.end(dx, dy), ms)
 
     // --- 4. hunt -------------------------------------------------------------------
     /**

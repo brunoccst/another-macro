@@ -2231,7 +2231,7 @@ object AnotherDungeon {
             var stepped = 0
             for (dir in listOf(-1.0, -1.0, 1.0, 1.0, 1.0, 1.0)) {
                 MacroLog.i("hologram: no \"!\" at the icon at ${fmt(at)}: a short step ${if (dir < 0) "left" else "right"} and a look again")
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 300); ctx.wait(0.8)
+                Stick.walk(ctx, dir, 300); ctx.wait(0.8)
                 stepped++
                 r.unsure = true
                 val until = System.currentTimeMillis() + 1500
@@ -2313,7 +2313,7 @@ object AnotherDungeon {
                 MacroLog.i("no sparkle in sight: a ${if (abs(dir) < 1.0) "half " else ""}step ${if (dir < 0) "left" else "right"} and a look again")
                 // the steps move the party off its followed spot: the next leg reads it on the map first
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (dir < 0) -1.0 else 1.0), 0.65), (stepMs * abs(dir)).toLong()); ctx.wait(0.6)
+                Stick.walk(ctx, if (dir < 0) -1.0 else 1.0, (stepMs * abs(dir)).toLong()); ctx.wait(0.6)
                 fight(r)
                 end = System.currentTimeMillis() + 1500
                 continue
@@ -2356,7 +2356,7 @@ object AnotherDungeon {
                 xBeforeStep = p.x
                 vanishY = p.y
                 vanishDir = if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * vanishDir, 0.65), stepFor); ctx.wait(0.1)
+                Stick.walk(ctx, vanishDir, stepFor); ctx.wait(0.1)
                 fight(r)
                 end = maxOf(end, System.currentTimeMillis() + 2000)
                 continue
@@ -2366,7 +2366,7 @@ object AnotherDungeon {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) right by the party: a step away first")
                 val away = if (p.x < 0.5) 1.0 else -1.0
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * away, 0.65), SPARKLE_STEP_MS); ctx.wait(0.6)
+                Stick.walk(ctx, away, SPARKLE_STEP_MS); ctx.wait(0.6)
                 fight(r)
                 steps++
                 end = maxOf(end, System.currentTimeMillis() + 2500)
@@ -2493,7 +2493,7 @@ object AnotherDungeon {
                 r.unsure = true
                 val dir = if (p.x < 0.5) -1.0 else 1.0
                 MacroLog.i("fish at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}): a step toward it")
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), FISH_STEP_MS); ctx.wait(0.4)
+                Stick.walk(ctx, dir, FISH_STEP_MS); ctx.wait(0.4)
                 fight(r)
                 steps++
                 continue
@@ -3219,10 +3219,12 @@ object AnotherDungeon {
      * A hold of the stick the way the phone connector's walk tool holds it (a drag of 0.06 of the width), so holds measured with that tool
      * walk the same distance here: [hop]'s longer drag walks about 1.13 times as far (Lab, 2026-12-21).
      */
+    // the Toto Lab's holds were measured with the shorter slide of the connector's old walk tool (0.06 from (0.5, 0.55)),
+    // so this one keeps it; the reason: docs/knowledge-base/learned/dungeons/toto-theater-world.md
     private fun stickHold(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.55), Point(0.5 + 0.06 * dir, 0.55), ms); r.ctx.wait(0.3) }
 
     /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
-    private fun hop(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms); r.ctx.wait(0.3) }
+    private fun hop(r: Run, dir: Double, ms: Long) { Stick.walk(r.ctx, dir, ms); r.ctx.wait(0.3) }
 
     /**
      * The Lab's search walk (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): from the stair walk west in short hops
@@ -4148,7 +4150,7 @@ object AnotherDungeon {
             // off the screen's edge: hold on that way until the next map shows
             val dir = if (exit.x > 0.5) 1.0 else -1.0
             r.expect = idx + 1
-            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 3000); ctx.wait(1.5)
+            Stick.walk(ctx, dir, 3000); ctx.wait(1.5)
             fight(r)
             return
         }
@@ -4487,7 +4489,7 @@ object AnotherDungeon {
                     for (i in 0 until 20) {
                         if (bossGate(r)) { fight(r); break }
                         if (fight(r) && r.bossBeaten) break
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 1500)
+                        Stick.walk(ctx, dir, 1500)
                         ctx.wait(0.5)
                     }
                 }
@@ -4499,7 +4501,7 @@ object AnotherDungeon {
                     var turned = false
                     // "chest L 2000": one walk of that many ms first, short of the chest, then the short steps
                     parts.getOrNull(2)?.toLongOrNull()?.let { ms0 ->
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms0); ctx.wait(0.6)
+                        Stick.walk(ctx, dir, ms0); ctx.wait(0.6)
                     }
                     for (i in 0 until 24) {
                         if (openBubble(r, small = true)) break
@@ -4512,7 +4514,7 @@ object AnotherDungeon {
                             dir = -dir; turned = true
                             continue
                         }
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 400)
+                        Stick.walk(ctx, dir, 400)
                         ctx.wait(0.6)
                     }
                 }
@@ -4560,7 +4562,7 @@ object AnotherDungeon {
                         // a walk to the exit can stop short of the thing (the map's exit spot is approximate): pushes toward it, longer each time
                         val side = r.exitSide ?: ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 }
                         if (side != null && until - System.currentTimeMillis() < 6000) {
-                            ctx.drag(Point(0.5, 0.65), Point(side, 0.65), (400L + 300L * nudged).coerceAtMost(1500L))
+                            Stick.walk(ctx, (side - 0.5) / 0.1, (400L + 300L * nudged).coerceAtMost(1500L))
                             nudged++
                         }
                         ctx.wait(0.4)
@@ -4577,7 +4579,7 @@ object AnotherDungeon {
                         MacroLog.i("step ask: the way was blocked, cut ($q)")
                         r.unblocked += "weeds before the ask"
                         ctx.wait(2.0)
-                        ctx.drag(Point(0.5, 0.65), Point(if ((ms.exit?.x ?: 0.0) > 0.5) 0.6 else 0.4, 0.65), 900); ctx.wait(0.8)
+                        Stick.walk(ctx, if ((ms.exit?.x ?: 0.0) > 0.5) 1.0 else -1.0, 900); ctx.wait(0.8)
                         ctx.refresh()
                         val b2 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b2 != null) { ctx.tap(b2); ctx.wait(1.5) }
@@ -4595,7 +4597,7 @@ object AnotherDungeon {
                             val shopScreen = Ocr.norm(seen(ctx)).let { "souvenir shop" in it || "no items available" in it }
                             if (shopScreen) { ctx.tap(Point(0.88, 0.03)); ctx.wait(1.5) }
                             else { tapText(r, "Cancel", exact = true, tries = 2); ctx.wait(1.0) }
-                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dirN, 0.65), 700); ctx.wait(0.6)
+                            Stick.walk(ctx, dirN, 700); ctx.wait(0.6)
                             if (tryN == 3) dirN = -dirN
                             ctx.refresh()
                             val b3 = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
@@ -4612,7 +4614,7 @@ object AnotherDungeon {
                             MacroLog.i("step ask: not the destination list (${seen(ctx).take(80).ifBlank { "nothing read" }}): closed, a push toward the exit and the \"!\" asked again ($again of 3)")
                             tapText(r, "Cancel", exact = true, tries = 1) ?: run { talkThrough(r, max = 6) }
                             ctx.wait(1.0)
-                            ctx.drag(Point(0.5, 0.65), Point(r.exitSide ?: ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 } ?: 0.5, 0.65), (500L * again).coerceAtMost(1200L)); ctx.wait(0.6)
+                            Stick.walk(ctx, ((r.exitSide ?: ms.exit?.let { if (it.x > 0.5) 0.6 else 0.4 } ?: 0.5) - 0.5) / 0.1, (500L * again).coerceAtMost(1200L)); ctx.wait(0.6)
                             ctx.refresh()
                             (ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE))?.let { ctx.tap(it); ctx.wait(1.5) }
                             shown = destinationListOpen(ctx)
@@ -4675,7 +4677,7 @@ object AnotherDungeon {
                             // no "!" in reach: a step the other way (right first, then left) brings one into reach
                             MacroLog.i("shop: attempt ${attempt + 1}: no \"!\" on screen, a step ${if (nudge > 0) "right" else "left"}")
                             tried += "no \"!\" ${if (nudge > 0) "right" else "left"}"
-                            ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 400); ctx.wait(0.6)
+                            Stick.walk(ctx, nudge, 400); ctx.wait(0.6)
                             if (attempt % 2 == 1) nudge = -nudge
                             continue
                         }
@@ -4689,7 +4691,7 @@ object AnotherDungeon {
                         MacroLog.i("shop: attempt ${attempt + 1}: that \"!\" is not the shop (${first.take(60).ifBlank { "nothing read" }}), cancelled and a step ${if (nudge > 0) "right" else "left"}")
                         tried += first.take(40).ifBlank { "unread box" }
                         tapText(ctx, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * nudge, 0.65), 400); ctx.wait(0.6)
+                        Stick.walk(ctx, nudge, 400); ctx.wait(0.6)
                         if (attempt % 2 == 1) nudge = -nudge
                     }
                     if (shopOpen && tried.isNotEmpty()) r.searched += "map ${r.map + 1}: the shop's \"!\" was found only after ${tried.size} tries (${tried.joinToString("; ").take(120)}): the recorded steps did not stop at it"
@@ -4765,7 +4767,7 @@ object AnotherDungeon {
                     var pedestalTalks = 0
                     var locked = 0
                     // the west end first: the Sams stand east of the door
-                    ctx.drag(Point(0.5, 0.65), Point(0.4, 0.65), 2500); ctx.wait(0.8)
+                    Stick.walk(ctx, -1.0, 2500); ctx.wait(0.8)
                     leave@ for (i in 0 until 16) {
                         fight(r)
                         ctx.wait(0.5)
@@ -4773,7 +4775,7 @@ object AnotherDungeon {
                         // the nearest "!" is pressed and told by its words (read until they stop typing), never by where it sits
                         // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                        if (b == null) { ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir; continue }
+                        if (b == null) { Stick.walk(ctx, dir, 250); dir = -dir; continue }
                         ctx.tap(b)
                         ctx.wait(1.0)
                         val text = stableText(ctx)
@@ -4804,11 +4806,11 @@ object AnotherDungeon {
                                 talkThrough(r, 40)
                                 for (k in 0 until 4) { if (waitForField(ctx, 4)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8) }
                                 // the door's "!" is ~0.27 of the width east of the pedestal's (seen 2026-12-06): a step east
-                                ctx.drag(Point(0.5, 0.65), Point(0.6, 0.65), 1100); ctx.wait(0.5); dir = 1.0
+                                Stick.walk(ctx, 1.0, 1100); ctx.wait(0.5); dir = 1.0
                                 continue@leave
                             }
                         }
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), 250); dir = -dir
+                        Stick.walk(ctx, dir, 250); dir = -dir
                     }
                     if (!left) MacroLog.i("leave: no exit door answered")
                 }
@@ -4858,7 +4860,7 @@ object AnotherDungeon {
                 }
                 "L", "R" -> {
                     val ms2 = parts.getOrNull(1)?.toLongOrNull() ?: 500
-                    ctx.drag(Point(0.5, 0.65), Point(if (parts[0].uppercase() == "L") 0.4 else 0.6, 0.65), ms2)
+                    Stick.walk(ctx, if (parts[0].uppercase() == "L") -1.0 else 1.0, ms2)
                     r.lastWalkDir = if (parts[0].uppercase() == "L") -1.0 else 1.0
                     ctx.wait(0.5)
                 }

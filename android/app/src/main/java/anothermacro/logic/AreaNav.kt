@@ -225,7 +225,7 @@ object AreaNav {
 
     fun hold(ctx: Context, dir: Double, mapDist: Double) {
         val ms = (mapDist / WALK_PER_S * 1000).toLong().coerceIn(40, 12000)
-        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), ms)
+        Stick.walk(ctx, dir, ms)
         ctx.wait(0.5)
     }
 
@@ -671,7 +671,7 @@ object AreaNav {
                     if (lastWalk != null && lastWalk!! * d < 0 && abs(lastTarget - first.x) < 0.001) { overshot = true; gain *= 0.5 } else if (!overshot) gain = 1.0
                     lastWalk = d; lastTarget = first.x
                     val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
-                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                    Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                     ctx.wait(0.5)
                     expect = Point(first.x, party.y)
                     val battle = onStep()
@@ -748,7 +748,7 @@ object AreaNav {
                 val d = at - x
                 if (abs(d) > 0.004) {
                     val ms = (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
-                    ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                    Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                     ctx.wait(0.5)
                     if (onStep()) return false
                 }
@@ -770,7 +770,7 @@ object AreaNav {
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
                         val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                        Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                         ctx.wait(0.5)
                         if (onStep()) throw Cut()
                         val after = seen()
@@ -831,7 +831,7 @@ object AreaNav {
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
                         val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
-                        ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
+                        Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
                         val moved = seen()

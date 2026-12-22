@@ -122,7 +122,7 @@ object CatRoute {
     /** Hold the stick right/left for [ms]; a battle during the hold is fought and the hold made again (up to 3 tries). */
     private fun holdMs(ctx: Context, s: Spot, right: Boolean, ms: Long, fight: () -> Boolean) {
         for (attempt in 1..3) {
-            ctx.drag(Point(0.5, 0.65), Point(0.5 + if (right) 0.1 else -0.1, 0.65), ms)
+            Stick.walk(ctx, if (right) 1.0 else -1.0, ms)
             ctx.wait(0.5)
             ctx.refresh()
             if (!Battle.inBattle(ctx)) break
