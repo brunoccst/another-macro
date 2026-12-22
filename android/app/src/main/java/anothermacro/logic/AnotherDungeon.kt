@@ -649,6 +649,7 @@ object AnotherDungeon {
                 MiniMap.compare = ctx.params["minimap_compare"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
                 MiniMap.off = !spec.minimap
                 AreaNav.resetFit()
+                MacroLog.i("dungeon data: minimap ${if (spec.minimap) "on" else "off"}, walk fit ${spec.maps.joinToString(", ") { "${it.names.first()} ${"%.2f".format(it.walkFit)}" }}")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { blockedWalk(r) }
@@ -3541,19 +3542,19 @@ object AnotherDungeon {
      * warp statue and taking another statue's entry: the walk before it stops at the statue, its "!" is pressed, the entry is picked by
      * name, and the walk goes on from where that entry puts the party. False when a walk did not get there (the caller reports it).
      */
-    private fun walkTour(r: Run, ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>, endsAtStar: Boolean = false): Boolean {
+    private fun walkTour(r: Run, ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>, endsAtStar: Boolean = false, endsAtStatue: Boolean = false): Boolean {
         val ctx = r.ctx
         var at = start
         var seg = mutableListOf<Pair<Boolean?, Double>>()
-        fun flush(last: Boolean = false): Boolean {
+        fun flush(last: Boolean = false, statue: Boolean = false): Boolean {
             if (seg.isEmpty()) return true
             val part = seg.toList()
             seg = mutableListOf()
-            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout, anchorTable(r, ms), endsAtStar = last && endsAtStar, mapKey = ms.names.first()) { openBubble(r, small = true) }
+            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout, anchorTable(r, ms), endsAtStar = last && endsAtStar, mapKey = ms.names.first(), endsAtStatue = statue || (last && endsAtStatue)) { openBubble(r, small = true) }
         }
         for (mv in moves) {
             if (mv.first == null && mv.second < 0) {
-                if (!flush()) return false
+                if (!flush(statue = true)) return false
                 val to = tour.hopTo(mv.second) ?: return false
                 task(r, "Map ${r.map + 1}: at a warp statue, taking the $to statue's entry (stored hop)")
                 MacroLog.i("statue hop (stored): the $to statue's entry")
@@ -3631,7 +3632,7 @@ object AnotherDungeon {
             MacroLog.i("$tag: the stored leg to $toId needs a climb that failed before in this map: not walked again")
             return false
         }
-        if (walkTour(r, ms, tour, at, moves, endsAtStar)) return true
+        if (walkTour(r, ms, tour, at, moves, endsAtStar, toId.startsWith("@"))) return true
         if (noteFailedClimb(r)) return false
         var start = at
         var left = moves
@@ -3642,7 +3643,7 @@ object AnotherDungeon {
             if (here != null && rest != null) {
                 MacroLog.i("$tag: the walk to $toId was cut at ${fmt(here)}; walking the rest of the stored leg")
                 start = here; left = rest
-                if (walkTour(r, ms, tour, here, rest, endsAtStar)) return true
+                if (walkTour(r, ms, tour, here, rest, endsAtStar, toId.startsWith("@"))) return true
                 if (noteFailedClimb(r)) return false
             } else {
                 val via = relocateOnTour(r, ms, tour, legs, spots, toId)
@@ -3650,7 +3651,7 @@ object AnotherDungeon {
                 if (via == null || again == null) return false
                 MacroLog.i("$tag: the walk to $toId was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
                 start = via.at; left = again
-                if (walkTour(r, ms, tour, via.at, again, endsAtStar)) return true
+                if (walkTour(r, ms, tour, via.at, again, endsAtStar, toId.startsWith("@"))) return true
                 if (noteFailedClimb(r)) return false
             }
         }
@@ -3766,7 +3767,7 @@ object AnotherDungeon {
         }
         MacroLog.i("all chests tour: $opened of ${active.size} chests opened; the walk back to the $corner statue follows")
         val back = tour.legs["$from>@$corner"]
-        if (back == null || !walkTour(r, ms, tour, at, back)) {
+        if (back == null || !walkTour(r, ms, tour, at, back, endsAtStatue = true)) {
             fight(r)
             hand("map ${r.map + 1}: the walk back to the $corner statue after the chests did not get there: the live area map search takes over")
             return
@@ -4035,7 +4036,7 @@ object AnotherDungeon {
             if (pass == 1) {
                 hand("map ${r.map + 1}: pass 1 over all ${order.size} $kind spots met $met and the mission is not done (${missionProgress(r)}): second pass (they move)")
                 val back = legs["$from>@$corner"]
-                if (back == null || !walkTour(r, ms, tour, at, back)) {
+                if (back == null || !walkTour(r, ms, tour, at, back, endsAtStatue = true)) {
                     fight(r); hand("the walk back to the $corner statue for the second pass did not get there")
                     ctx.stop("${r.spec.name}: the $kind hunt is not done (${missionProgress(r)}) and the walk back for a second pass failed: finish it by hand (the key is spent)")
                     return
