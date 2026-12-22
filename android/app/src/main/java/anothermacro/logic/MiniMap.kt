@@ -36,6 +36,16 @@ object MiniMap {
     private const val WORK_WIDTH = 1400.0
     private const val MIN_SCORE = 0.5
     private const val MAX_OTHER = 0.8
+    /** A fit under [MIN_SCORE] still counts when nothing else comes near it (see [clearFit]). */
+    private const val LOW_SCORE = 0.35
+    private const val LOW_OTHER = 0.6
+
+    /** Whether a fit is clear: a good [score] with no close second ([other]), or a lower one far ahead of the second. */
+    internal fun clearFit(score: Double, other: Double) =
+        (score >= MIN_SCORE && other <= MAX_OTHER * score) || (score >= LOW_SCORE && other <= LOW_OTHER * score)
+
+    /** A read that gives nothing says why in the log. */
+    private fun none(why: String): Read? { MacroLog.i("minimap: no read ($why)"); return null }
 
     /** Check mode: also read the area map wherever the minimap is read, log both, use the area map's. */
     @Volatile var compare = false
@@ -71,9 +81,10 @@ object MiniMap {
     fun locate(ctx: Context, l: AreaNav.Layout, near: List<Point>, tol: Double = 0.08): Read? {
         // a map whose area map scrolls: only the area map is trusted there (its see-through minimap
         // can give a wrong "clear" read)
-        if (AreaNav.align != null) return null
-        if (off && !compare) return null
-        val bgr = ctx.colorMat() ?: return null
+        // (the check mode reads it anyway, to compare the two)
+        if (AreaNav.align != null && !compare) return none("this map's area map scrolls: the minimap is not trusted here")
+        if (off && !compare) return none("switched off for this dungeon")
+        val bgr = ctx.colorMat() ?: return none("no screen picture")
         try {
             return locate(bgr, l, near, tol)
         } finally { bgr.release() }
@@ -93,13 +104,13 @@ object MiniMap {
         val marker = Mat(); Core.inRange(hsv, Scalar(8.0, 30.0, 185.0), Scalar(40.0, 255.0, 255.0), marker)
         hsv.release()
         try {
-            val m = markerCenter(marker) ?: return null
+            val m = markerCenter(marker) ?: return none("the party marker is not on it")
             val bars = Core.countNonZero(barU)
-            if (bars < 20) return null
+            if (bars < 20) return none("hardly any street drawn on it")
             val bar = Mat(); barU.convertTo(bar, CvType.CV_32F, 1.0 / 255)
             val pad = (0.2 * w).toInt()
             val big = render(l, w, h, pad)
-            if (bar.rows() > big.rows() || bar.cols() > big.cols()) { bar.release(); return null }
+            if (bar.rows() > big.rows() || bar.cols() > big.cols()) { bar.release(); return none("it is larger than the drawn layout") }
             val r = Mat(); Imgproc.matchTemplate(big, bar, r, Imgproc.TM_CCORR); bar.release()
             val rw = r.cols(); val rh = r.rows()
             val score = FloatArray(rw * rh); r.get(0, 0, score); r.release()
@@ -116,7 +127,7 @@ object MiniMap {
                     if (s > best && ok(px(u), y)) { best = s.toDouble(); bu = u; bv = v }
                 }
             }
-            if (best < -1e8) return null
+            if (best < -1e8) return none("no fit near where the party should be")
             val bx = px(bu); val by = py(bv)
             var other = -1e9
             for (v in 0 until rh) {
@@ -130,12 +141,12 @@ object MiniMap {
                 }
             }
             val sc = best / bars; val ot = other / bars
-            if (sc < MIN_SCORE || ot > MAX_OTHER * sc) {
+            if (!clearFit(sc, ot)) {
                 MacroLog.i("minimap: no clear fit (score ${"%.2f".format(sc)}, next ${"%.2f".format(ot)})")
                 return null
             }
             // the marker sits a little above its street (a teardrop when it faces up): take the street
-            val seg = Route.segOf(l, Point(bx, by)) ?: return null
+            val seg = Route.segOf(l, Point(bx, by)) ?: return none("the best fit is on no street")
             return Read(Point(bx.coerceIn(seg.x1, seg.x2), seg.y), sc, ot)
         } finally { barU.release(); marker.release() }
     }

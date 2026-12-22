@@ -219,6 +219,11 @@ object Route {
 
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
     @Volatile var disturbed = false
+    /**
+     * Set on a map whose data says `camera_edge: true`: the view stops before the street's end while the party walks on, so a hold
+     * into that end that stands still is walked on to it with no look at the area map.
+     */
+    @Volatile var cameraEdge = false
     /** The last hold ran its full time, but a battle was there right after it (not seen during it). */
     @Volatile var unseen = false
     /** The last hold ended with a read of the area map where it stopped (stood still): its spot is fresh. */
@@ -304,7 +309,7 @@ object Route {
             if (!interrupted0 && holdMs >= 600 && moved in 0.0..t.stillChange && noEffect < 2) {
                 // the view barely moved: check on the map whether the party walked at all (the view
                 // also stands still where the camera stops at a map's edge)
-                val seen = seen(ctx, l, listOf(p), "the view barely moved") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
+                val seen = seen(ctx, l, listOf(p), "the view barely moved") { AreaNav.look(ctx, why = "the view barely moved: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                 if (seen != null && abs(seen.x - p.x) < 0.006 && abs(seen.y - p.y) < AreaNav.ROW_TOL) {
                     // it didn't: something may block the street (weeds), else wait, press a little higher, hold again
@@ -432,10 +437,20 @@ object Route {
                 MacroLog.i("walk ${if (right) "right" else "left"} stood still after ${walkedMs}ms of $holdMs with no battle (rough position: no map look)")
                 return p
             }
+            if (!battle && why == "view stood still" && cameraEdge && !goalMidStreet && ctx.find("field_menu_button") != null) {
+                stallHook?.invoke()
+                if (left < t.minWalk) return p
+                // the goal is the street's end, so holding past it does no harm: the late start's time on top
+                MacroLog.i("walk ${if (right) "right" else "left"}: the view stopped at the map's edge; walking on to the street's end (${"%.3f".format(left)} left), no look")
+                Stick.walk(ctx, if (right) 1.0 else -1.0, t.holdMs(left).toLong() + NORMAL_START_MS)
+                ctx.wait(0.4)
+                if (fight()) { disturbed = true; unseen = true; return p }
+                return walked(l, p, right, left)
+            }
             if (!battle && why == "view stood still") {
                 // no battle: the party walked into a wall, or the camera stopped at the map's edge while
                 // the party walks on. Read the spot on the map; hold on for the rest only when it's short
-                val look = { seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
+                val look = { seen(ctx, l, listOf(p), "stood still") { AreaNav.look(ctx, why = "stood still: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } } }
                 var seen = look()
                 val cleared = stallHook?.invoke() == true
@@ -479,7 +494,7 @@ object Route {
                 MacroLog.i("no walking frame before the flash at ${res.stoppedAtMs}ms: the walk is estimated at ${walkedMs}ms")
                 if (goalMidStreet) {
                     // the goal is mid-street (a fish, a sparkle, a jar), not a wall that corrects an error: read the real spot once
-                    val seen = seen(ctx, l, listOf(p), "after an estimated walk") { AreaNav.look(ctx) { emptyList() }.candidates.filter { segOf(l, it) != null }
+                    val seen = seen(ctx, l, listOf(p), "after an estimated walk") { AreaNav.look(ctx, why = "after an estimated walk: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
                         .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                     val s = seen?.let { segOf(l, it) }
                     if (seen != null && s != null && s == goalSeg) {
@@ -536,6 +551,7 @@ object Route {
 
     /** Where the minimap shows the party, when that's on [goal]'s street within 0.008 of it (else null). */
     private fun arrived(ctx: Context, l: AreaNav.Layout, goal: Point): Point? {
+        if (MiniMap.compare) return null // the check mode trusts the area map only
         val t0 = System.currentTimeMillis()
         val m = try { MiniMap.locate(ctx, l, listOf(goal), 0.03) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null } ?: return null
         val seg = segOf(l, goal) ?: return null

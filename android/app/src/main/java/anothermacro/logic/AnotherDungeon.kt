@@ -52,6 +52,8 @@ object AnotherDungeon {
                        val exitWalk: Boolean = false,
                        /** This map's area map scrolls up and down with the party (see [Spec.areaMapScrolls]). */
                        val scrolls: Boolean = false,
+                       /** The view stops before a street's end on this map (see [Route.cameraEdge]). */
+                       val cameraEdge: Boolean = false,
                        /** Only this sign template counts as the exit (another sign may sit nearer). */
                        val exitSign: String? = null,
                        /** This area map's zoom against walk.yaml's: the same hold walks this many times the table's distance on it. */
@@ -245,6 +247,7 @@ object AnotherDungeon {
                 lists(m["jars"]).map { Point(it[0], it[1]) },
                 m["exit_walk"] == true,
                 m["area_map_scrolls"] == true,
+                m["camera_edge"] == true,
                 m["exit_sign"]?.toString(),
                 (m["walk_scale"] as? Number)?.toDouble() ?: 1.0,
                 walkFit = (m["walk_fit"] as? Number)?.toDouble() ?: 1.0,
@@ -654,7 +657,7 @@ object AnotherDungeon {
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { blockedWalk(r) }
-                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.loose = false; Route.stallHook = null }
+                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
                     OutOfKeys.mark(key)
@@ -772,6 +775,7 @@ object AnotherDungeon {
             if (parts != null && idx > parts.to) ctx.stop("failed: part run: the party is on map ${idx + 1}, past map ${parts.to + 1}")
             if (idx != r.map) {
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null
+                Route.cameraEdge = spec.maps[idx].cameraEdge
                 r.live = null; r.expect = null; r.portalAt = null
                 val path = spec.maps[idx].path
                 val arrival = spec.maps[idx].arrival
@@ -788,7 +792,8 @@ object AnotherDungeon {
                     val party = arrival?.takeIf { !toured }?.let { a -> AreaNav.look(ctx, why = "arrival: line the layout up") { emptyList() }.candidates.minByOrNull { abs(it.x - a.x) + 3 * abs(it.y - a.y) } }
                     // a map with a layout but no arrival yet: where the party came in, for its fixed path
                     // (copy into the dungeon data as `arrival`, then `another-macro dungeon-routes --write`)
-                    if (arrival == null && !toured) spec.maps[idx].layout?.let { l ->
+                    // (a map whose sparkles are read on arrival gets the draft from that look instead)
+                    if (arrival == null && !toured && !spec.maps[idx].sparkleIcons) spec.maps[idx].layout?.let { l ->
                         val seen = AreaNav.look(ctx, why = "arrival draft (the map has no stored arrival)") { emptyList() }.party
                         val seg = seen?.let { Route.segOf(l, it) }
                         MacroLog.i("ARRIVAL draft for map ${idx + 1} (${spec.maps[idx].names.first()}): " +
@@ -880,7 +885,7 @@ object AnotherDungeon {
                 !r.cleared && !r.onBossMap && ms.exit != null && defeatAll(ctx) -> {
                     // a chest search or a battle can have moved the party: its spot first (the back and forth stays on its street)
                     val l = ms.layout
-                    if (r.unsure && l != null) r.pos?.let { p -> readSpot(r, l, p)?.let { r.pos = it; r.planPos = it } }
+                    if (r.unsure && l != null) r.pos?.let { p -> readSpot(r, l, p, "the party's spot before defeating the enemies left")?.let { r.pos = it; r.planPos = it } }
                     ctx.timed("defeat all") { grind(r, ms) }
                     // the fights moved the party a little: read its spot once before the exit
                     if (r.pos != null) { r.unsure = true; r.lastDir = 0.0 }
@@ -1336,10 +1341,11 @@ object AnotherDungeon {
      * followed position). Gold chest icons look like the marker too, so the most marker-like blob
      * isn't taken blindly.
      */
-    private fun readSpot(r: Run, l: AreaNav.Layout, near: Point): Point? {
-        val seen = AreaNav.look(r.ctx) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
-            .minByOrNull { abs(it.x - near.x) + 2 * abs(it.y - near.y) } ?: return null
-        val seg = Route.segOf(l, seen)!!
+    private fun readSpot(r: Run, l: AreaNav.Layout, near: Point, why: String, minimapFirst: Boolean = false): Point? {
+        fun areaMap() = AreaNav.look(r.ctx, why = why) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
+            .minByOrNull { abs(it.x - near.x) + 2 * abs(it.y - near.y) }
+        val seen = (if (minimapFirst) Route.seen(r.ctx, l, listOf(near), why) { areaMap() } else areaMap()) ?: return null
+        val seg = Route.segOf(l, seen) ?: return null
         return Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y)
     }
 
@@ -1353,7 +1359,7 @@ object AnotherDungeon {
             r.pos
         } else {
             searchWalk(r, ms.layout!!, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (no fixed path)")
-            AreaNav.look(ctx) { emptyList() }.party
+            AreaNav.look(ctx, why = "after the walk to a chest with no fixed path") { emptyList() }.party
         }
         if (r.dry) {
             MacroLog.i(Parts.dryStop("chest", r.chestsDone + 1, ms.chests.size, chest.x, chest.y, bubbleSeen(r, 3.0)))
@@ -1403,7 +1409,8 @@ object AnotherDungeon {
                 // a battle can start just as the party stops by the chest (no "!" then, and no area
                 // map to read): fight it first, then look for the "!" again
                 if (fight(r) && waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
-                val at = readSpot(r, l0, r.pos ?: p0) ?: return@repeat
+                // the minimap first; the area map once that read did not bring the "!"
+                val at = readSpot(r, l0, r.pos ?: p0, "no \"!\" at the chest", minimapFirst = it == 0) ?: return@repeat
                 MacroLog.i("no \"!\" yet: the map shows the party at (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}), chest at ${"%.3f".format(chest.x)}")
                 r.pos = at
                 val d = chest.x - at.x
@@ -1439,7 +1446,7 @@ object AnotherDungeon {
             if (waitBubble(r, 1.5)) { r.chestsDone++; ctx.count("chests"); return }
         }
         // (where the party stands on the map tells whether the chest's spot in the dungeon data is off)
-        val at = r.pos?.let { p -> ms.layout?.let { readSpot(r, it, p) } }
+        val at = r.pos?.let { p -> ms.layout?.let { readSpot(r, it, p, "where the party stands after no chest was found") } }
         // a picture of the screen for working out why (the app's own storage, never shared)
         runCatching {
             ctx.colorMat()?.let { m ->
@@ -1513,7 +1520,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         val l = ms.layout!!
         var doors: List<Point> = emptyList()
-        val view = AreaNav.look(ctx) { f ->
+        val view = AreaNav.look(ctx, why = "reading where the sparkles are this run") { f ->
             if (ms.portal != null) doors = AreaNav.findIcons(ctx, f, DOOR_ICON)
             if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75).filter { it.x < ICON_MAP_RIGHT } else emptyList()
         }
@@ -1531,6 +1538,9 @@ object AnotherDungeon {
         val spots = bags.filter { b -> portal == null || abs(b.x - portal.at.x) > 0.01 || abs(b.y - portal.at.y) > 0.01 } + listOfNotNull(portal?.at)
         r.portalAt = portal?.at
         val from: Point? = view.party ?: r.pos ?: ms.arrival
+        if (ms.arrival == null) view.party?.let { p -> Route.segOf(l, p)?.let { seg ->
+            MacroLog.i("ARRIVAL draft for map ${r.map + 1} (${ms.names.first()}): arrival: [${"%.3f".format(p.x.coerceIn(seg.x1, seg.x2))}, ${"%.3f".format(seg.y)}]")
+        } }
         fun perms(xs: List<Point>): List<List<Point>> = if (xs.size <= 1) listOf(xs) else xs.flatMap { x -> perms(xs - x).map { listOf(x) + it } }
         val start = from
         val order = if (start == null || spots.size > 7) spots else perms(spots).minByOrNull { o ->
@@ -1781,7 +1791,7 @@ object AnotherDungeon {
             var seenBags = emptyList<Point>()
             // one look reads every icon kind: the mission's icons and, with the option all_chests, the chests (sack icons) too
             // (a party standing on a medal or machine icon hides under it: those icons are not gold like the party's marker, so a gold blob there is the party)
-            val view = AreaNav.look(ctx, partyOverTargets = holo || ms.sparkleIcon != null) { f ->
+            val view = AreaNav.look(ctx, partyOverTargets = holo || ms.sparkleIcon != null, why = "discovery: searching the live area map") { f ->
                 if (mix) seenBags = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
                 (if (holo) AreaNav.findDiscs(ctx, f, icon, min = min) else AreaNav.findIcons(ctx, f, icon, min = min)).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
             }
@@ -2023,7 +2033,7 @@ object AnotherDungeon {
         r.discovered += "map ${r.map + 1}: $what by the live area map"
         repeat(12) {
             if (System.currentTimeMillis() > limit) { r.discovered += "gave up on the $what: the time limit of ${maxMs / 1000} s is over"; return false }
-            val view = AreaNav.look(ctx) { emptyList() }
+            val view = AreaNav.look(ctx, why = "discovery: walking to the exit on the live area map") { emptyList() }
             val party = view.party
             val usual = view.streets()?.let { l -> cutKnown(r, if (party != null) withParty(l, party) else l) }
             var live = usual
@@ -2836,7 +2846,7 @@ object AnotherDungeon {
          * follow from there. False if it isn't on the street the plan has it on.
          */
         fun resync(why: String, target: Double? = null): Boolean {
-            fun read() = Route.seen(ctx, l, listOf(p, plan), why) { AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
+            fun read() = Route.seen(ctx, l, listOf(p, plan), why) { AreaNav.look(ctx, why = why) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
                 .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
             // no party marker on the first look: a battle that is starting hides it (fight it first, then read
             // again), or the map is still opening after a battle (look once more)
@@ -2947,8 +2957,18 @@ object AnotherDungeon {
                                 if (attempt > 1) MacroLog.i("stairs ${st} taken at x≈${"%.3f".format(p.x)} (data ${"%.3f".format(plan.x)}): fix the link in the dungeon data")
                                 break
                             }
+                            // the view hardly moved: a missed flick. Twice it is flicked again a little to the side before the area map is opened
+                            // (the minimap still tells when the party did change row; where the camera lags, a still view proves nothing)
+                            if (!battle && change < t.flickChange && attempt <= 2 && !Route.cameraLags) {
+                                val mini = if (MiniMap.compare) null else
+                                    try { MiniMap.locate(ctx, l, listOf(next, Point(p.x, plan.y))) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null }
+                                if (mini != null && abs(mini.at.y - next.y) < AreaNav.ROW_TOL) { took = true; break }
+                                MacroLog.i("flick ${st} (try $attempt) did not move the view: again, a little to the side")
+                                Route.unseen = false
+                                continue
+                            }
                             // check on the map: on the far end of the stairs, or still at their foot?
-                            val seen = Route.seen(ctx, l, listOf(next, Point(p.x, plan.y)), "after the flick ${st}") { AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
+                            val seen = Route.seen(ctx, l, listOf(next, Point(p.x, plan.y)), "after the flick ${st}") { AreaNav.look(ctx, why = "after the flick ${st}: did it take the stairs") { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
                                 .minByOrNull { minOf(abs(it.x - next.x) + 2 * abs(it.y - next.y), abs(it.x - plan.x) + 2 * abs(it.y - plan.y)) } }
                             Route.disturbed = false
                             if (seen != null && abs(seen.y - next.y) < AreaNav.ROW_TOL) {
@@ -3041,6 +3061,17 @@ object AnotherDungeon {
         if (!res.sawBubble) return false
         MacroLog.i("a \"!\" where the walk stopped: ${res.text.take(80)}")
         if ("obtained" in res.text) { ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6) }
+        return false
+    }
+
+    /** Waits up to 3 s for a "!" to show on the field, without tapping it. */
+    private fun seesBubble(r: Run): Boolean {
+        val end = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < end) {
+            r.ctx.refresh()
+            if (r.ctx.find(BUBBLE) != null || r.ctx.find(BUBBLE_CORE) != null || r.ctx.find(BUBBLE_SMALL) != null) return true
+            r.ctx.wait(0.2)
+        }
         return false
     }
 
@@ -3554,7 +3585,8 @@ object AnotherDungeon {
             if (seg.isEmpty()) return true
             val part = seg.toList()
             seg = mutableListOf()
-            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout, anchorTable(r, ms), endsAtStar = last && endsAtStar, mapKey = ms.names.first(), endsAtStatue = statue || (last && endsAtStatue)) { openBubble(r, small = true) }
+            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout, anchorTable(r, ms), endsAtStar = last && endsAtStar, mapKey = ms.names.first(), endsAtStatue = statue || (last && endsAtStatue),
+                seesBubble = { seesBubble(r) }) { openBubble(r, small = true) }
         }
         for (mv in moves) {
             if (mv.first == null && mv.second < 0) {
@@ -3584,7 +3616,7 @@ object AnotherDungeon {
     private fun relocateOnTour(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>,
                                spots: List<TourSpot>, toId: String): TourSpot? {
         fight(r)
-        val look = AreaNav.look(r.ctx) { emptyList() }
+        val look = AreaNav.look(r.ctx, why = "locating the party after a failed stored leg") { emptyList() }
         val here = look.party ?: run {
             lastRelocateWhy = if (look.blocked) "the area map is blocked by a box over the field" else "the area map shows no party marker"
             return null
@@ -3684,7 +3716,7 @@ object AnotherDungeon {
         if (!hasTours(ms) || ms.layout == null || r.live != null || r.dry) return ms
         if (r.corner == null && r.hereAt == null) {
             task(r, "Map ${r.map + 1}: the run began inside the map: one look at the area map to find the party")
-            val here = AreaNav.look(r.ctx) { emptyList() }.party
+            val here = AreaNav.look(r.ctx, why = "the run began inside the map: where the party stands") { emptyList() }.party
             val on = here?.let { onLive(ms.layout, it) }
             if (here == null || on == null) {
                 MacroLog.i("tour start: party ${here?.let { fmt(it) } ?: "not seen"} not on the known streets: no stored tour from here")
@@ -3729,7 +3761,7 @@ object AnotherDungeon {
         }
         var seen = emptyList<Point>()
         task(r, "Map ${r.map + 1}: reading which chest spots show a sack (one look at the area map)")
-        AreaNav.look(ctx) { f ->
+        AreaNav.look(ctx, why = "which chest spots show their sack") { f ->
             AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
         }
         fun isSpot(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + BAG_ABOVE - sp.at.y) < 0.05
@@ -3939,7 +3971,7 @@ object AnotherDungeon {
         var sacks = emptyList<Point>()
         if (chestTour != null) {
             task(r, "Map ${r.map + 1}: reading which chest spots show a sack (one look at the area map)")
-            AreaNav.look(ctx) { f -> AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }.also { sacks = it } }
+            AreaNav.look(ctx, why = "which chest spots show their sack (hunt)") { f -> AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }.also { sacks = it } }
             MacroLog.i("$kind tour: the look shows ${sacks.size} chest sack(s)")
         }
         fun sackAt(sp: TourSpot) = sacks.any { abs(it.x - sp.at.x) < 0.04 && abs(it.y + BAG_ABOVE - sp.at.y) < 0.05 }
@@ -4138,7 +4170,7 @@ object AnotherDungeon {
      */
     private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String, endsAtStatue: Boolean = true): Boolean {
         val ctx = r.ctx
-        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue) { openBubble(r, small = true) }) return true
+        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue, seesBubble = { seesBubble(r) }) { openBubble(r, small = true) }) return true
         if (noteFailedClimb(r)) return false
         var start = from
         var left = moves
@@ -4148,7 +4180,7 @@ object AnotherDungeon {
             val rest = restOfLeg(ms, null, start, left, here) ?: return false
             MacroLog.i("$tag: the way back to the statue was cut at ${fmt(here)}; walking the rest")
             start = here; left = rest
-            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue) { openBubble(r, small = true) }) return true
+            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue, seesBubble = { seesBubble(r) }) { openBubble(r, small = true) }) return true
             if (noteFailedClimb(r)) return false
         }
         return false
@@ -4180,7 +4212,7 @@ object AnotherDungeon {
         })
         // an exit that is a warp statue: the statue nearest the party (every statue's menu lists the same places), told in the log
         // the live-map search leaves the party's spot unknown: one look tells it, so the nearest statue can be picked
-        val seen = if (r.pos == null && ms.exitSteps != null && ms.statues.size >= 2) AreaNav.look(ctx) { emptyList() }.party else null
+        val seen = if (r.pos == null && ms.exitSteps != null && ms.statues.size >= 2) AreaNav.look(ctx, why = "picking the nearest statue for the exit") { emptyList() }.party else null
         // the party stands on a stored tour spot that has a stored way back to a statue: that leg is the fixed walk, no live map
         if (seen != null && ms.exitSteps != null) {
             for (tour in listOfNotNull(ms.medalTour, ms.chestTour, ms.holoTour, ms.mimicTour, ms.enemyTour)) {
@@ -4505,7 +4537,7 @@ object AnotherDungeon {
                     AreaNav.hold(ctx, dir, 0.025)
                     fight(r)
                     if (r.bossBeaten) return
-                    val p = AreaNav.look(ctx) { emptyList() }.party
+                    val p = AreaNav.look(ctx, why = "reading the party's spot on the area map") { emptyList() }.party
                     val prev = last
                     if (p != null && prev != null && abs(p.x - prev.x) < 0.004) { if (++still >= 2) break } else still = 0
                     last = p

@@ -111,7 +111,7 @@ object AreaNav {
         val reason = why ?: "no reason given"
         looks++
         lookReasons.merge(reason, 1, Int::plus)
-        if (why != null) MacroLog.i("area map look (fallback): $why")
+        if (why != null) MacroLog.i("area map look: $why")
     }
 
     /** Starts the look count of a new run. */
@@ -687,7 +687,7 @@ object AreaNav {
             // where we are: worked out from the last undisturbed walk (no map needed), else read on the map
             val reckoned = known
             known = null
-            val view = if (reckoned == null) look(ctx) { emptyList() } else null
+            val view = if (reckoned == null) look(ctx, why = "walking a layout on the area map") { emptyList() } else null
             // chests already walked past show on the map in gold too: take the candidate on a street
             // nearest to where the party should be, not just the most marker-like blob
             val onStreets = view?.candidates?.filter { segOf(layout, it) != null }.orEmpty()
@@ -767,7 +767,8 @@ object AreaNav {
      * walks live from a fresh look.
      */
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, layout: Layout? = null,
-                  table: Route.Table? = null, endsAtStar: Boolean = false, mapKey: String = "", endsAtStatue: Boolean = false, onBlocked: () -> Boolean = { false }): Boolean {
+                  table: Route.Table? = null, endsAtStar: Boolean = false, mapKey: String = "", endsAtStatue: Boolean = false,
+                  seesBubble: () -> Boolean = { false }, onBlocked: () -> Boolean = { false }): Boolean {
         lastFailedClimb = null
         lastShutBlockage = null
         var x = start.x
@@ -867,7 +868,22 @@ object AreaNav {
                 val d = at - x
                 if (abs(d) > 0.004) {
                     if (table != null) {
-                        if (!tableWalk(if (d > 0) 1.0 else -1.0, abs(d))) return false
+                        val dir = if (d > 0) 1.0 else -1.0
+                        if (!tableWalk(dir, abs(d))) {
+                            // a cut walk to a statue: its "!" tells whether the party got there; if not, the walk is taken once more
+                            if (idx != moves.lastIndex || !endsAtStatue) return false
+                            if (seesBubble()) {
+                                MacroLog.i("known leg: the walk to x ${"%.3f".format(at)} was cut, the statue's \"!\" shows: there, no look")
+                                return true
+                            }
+                            MacroLog.i("known leg: the walk to x ${"%.3f".format(at)} was cut and the statue's \"!\" is not in sight: walking it once more")
+                            Stick.walk(ctx, dir, holdFor(abs(d)))
+                            ctx.wait(0.5)
+                            onStep()
+                            if (!seesBubble()) return false
+                            MacroLog.i("known leg: the statue's \"!\" shows: there, no look")
+                            return true
+                        }
                     } else {
                         val ms = (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
                         lastHoldMs = ms; lastHoldDir = if (d > 0) 1.0 else -1.0
