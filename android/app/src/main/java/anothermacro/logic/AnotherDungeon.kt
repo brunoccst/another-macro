@@ -891,9 +891,14 @@ object AnotherDungeon {
                     // a chest search or a battle can have moved the party: its spot first (the back and forth stays on its street)
                     val l = ms.layout
                     if (r.unsure && l != null) r.pos?.let { p -> readSpot(r, l, p, "the party's spot before defeating the enemies left")?.let { r.pos = it; r.planPos = it } }
-                    ctx.timed("defeat all") { grind(r, ms) }
-                    // the fights moved the party a little: read its spot once before the exit
-                    if (r.pos != null) { r.unsure = true; r.lastDir = 0.0 }
+                    val wall = ctx.timed("defeat all") { grind(r, ms) }
+                    if (wall != null && l != null) {
+                        // the last walk ended at its street's end: a short walk into the wall there makes the followed spot exact,
+                        // so no read of the spot (which can be a little off) replaces it
+                        Stick.walk(ctx, wall, table(ctx, ms).let { it.holdMs(it.wallMargin) }.toLong()); ctx.wait(0.5)
+                        r.lastDir = 0.0
+                        r.unsure = fight(r)
+                    } else if (r.pos != null) { r.unsure = true; r.lastDir = 0.0 }  // the fights moved the party a little: read its spot once before the exit
                 }
                 // a part run stops here, before the exit: another pass starts again from the arrival spot
                 parts != null && parts.stopsBeforeExit && idx == parts.to -> {
@@ -4442,13 +4447,15 @@ object AnotherDungeon {
      * banner: [clear_max_battles] fights won on this map (15 by default, 0 = no cap), or no
      * encounter in 12 walks.
      */
-    private fun grind(r: Run, ms: MapSpec) {
+    /** Returns the way (-1 left, 1 right) of the street end the last walk ran to with no battle, or null: where the party stands is not anchored. */
+    private fun grind(r: Run, ms: MapSpec): Double? {
         val ctx = r.ctx
         task(r, "${ms.names.first()}: fighting the enemies left (back and forth)")
         val cap = ctx.params["clear_max_battles"]?.trim()?.toIntOrNull() ?: CLEAR_MAX_BATTLES
         var won = 0
         var dir = 1.0
         var quiet = 0
+        var wall: Double? = null
         // on a path: back and forth between two spots of this street, so the position stays known
         val l = ms.layout
         val seg = r.pos?.let { p -> l?.let { Route.segOf(it, p) } }
@@ -4460,26 +4467,31 @@ object AnotherDungeon {
         Route.loose = true
         try { BannerWatch(r).use { watch ->
             while (quiet < 12) {
-                if (watch.check()) return
+                if (watch.check()) return wall
                 val p = r.pos
                 var fought = false
+                wall = null
                 if (l != null && p != null && span != null) {
                     val t = table(ctx, ms)
                     val to = if (abs(p.x - span.first) < abs(p.x - span.second)) span.second else span.first
-                    if (abs(to - p.x) >= t.minWalk) r.pos = Route.hold(ctx, l, t, p, to > p.x, t.holdMs(abs(to - p.x)).toLong()) { fight(r).also { if (it) fought = true } }
+                    if (abs(to - p.x) >= t.minWalk) {
+                        r.pos = Route.hold(ctx, l, t, p, to > p.x, t.holdMs(abs(to - p.x)).toLong()) { fight(r).also { if (it) fought = true } }
+                        if (seg != null && (abs(to - seg.x1) < 1e-6 || abs(to - seg.x2) < 1e-6)) wall = if (to > p.x) 1.0 else -1.0
+                    }
                 } else AreaNav.hold(ctx, dir, 0.05)
                 dir = -dir
-                if (fight(r) || fought) { quiet = 0; won++ } else quiet++
-                if (watch.check() || r.cleared) return
+                if (fight(r) || fought) { quiet = 0; won++; wall = null } else quiet++
+                if (watch.check() || r.cleared) return wall
                 if (cap > 0 && won >= cap) {
                     MacroLog.i("$won fights on ${ms.names.first()} and no \"enemies have disappeared\" seen: taking it as cleared (safety cap)")
                     r.cleared = true
-                    return
+                    return wall
                 }
             }
             MacroLog.i("no encounter in $quiet walks: taking ${ms.names.first()} as cleared")
             r.cleared = true
         } } finally { Route.loose = false }
+        return wall
     }
 
     /** Reads the whole screen over and over on its own thread while a map is being cleared, for the banner. */

@@ -136,6 +136,16 @@ reported.
 
 Dated run notes, newest first (the facts above hold the lasting findings; superseded notes were cut).
 
+### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
+
+- Exit of map 1 not found at once (23:04): the back and forth had ended against the street's east end (x 0.655), then
+  the minimap read 0.646 there, so the walk to the exit (0.615) stopped about 0.009 short and the sign did not show.
+  The 21:20 run walked from 0.655 and took the sign at once. The macro now holds into that wall and reads no spot.
+- Minimap reads can be about 0.01 off. In the 23:04 run a 0.544 read before map 2's third-street stairs replaced a
+  followed 0.556 that was right, and the first flick missed.
+- Map 2's stairs at 0.556 stay as they are: both took on the first try from 0.556-0.557 in the 21:20 run. The "taken at
+  0.550" lines of the 23:04 run are the retry's aimed offset after a missed first flick, not a measured spot.
+
 ### Key run 2026-11-28 (1 red key, party 10)
 
 - All chests and fish were collected; two stairs-data warnings and one stairs fallback came from

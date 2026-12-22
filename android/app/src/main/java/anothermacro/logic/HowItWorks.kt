@@ -102,7 +102,8 @@ object HowItWorks {
             // a map whose enemies run out: the ones the walk to the stops didn't meet, before the exit
             val enemiesLeft = if (m.enemies && !m.boss && m.layout != null && m.steps == null) {
                 if (clear) Step("Every stop done: fight the enemies still left, walking back and forth, until the game says \"The enemies have disappeared\"" +
-                    " (skipped when it already said so on the way)" + (cap?.let { " (at most $it battles)" } ?: ""), note = opt(listOf("defeat_all", "clear_max_battles")))
+                    " (skipped when it already said so on the way)" + (cap?.let { " (at most $it battles)" } ?: "") +
+                    ". When the last walk ran to the street's end, a short walk into the wall there keeps the party's spot exact", note = opt(listOf("defeat_all", "clear_max_battles")))
                 else Step("Don't stop for the enemies left: straight to the exit once the stops are done", note = opt(listOf("defeat_all")))
             } else null
             if (m.enemies && !m.boss && m.layout != null && m.steps == null)
