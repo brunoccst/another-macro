@@ -26,6 +26,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | `key_cost` | keys one run takes (default 1) |
 | `area_map_scrolls` | every look at the area map lines the layout up again |
 | `camera_lags` | the run doesn't count a still first second of a walk as a late start |
+| `minimap` | `false`: the party is never read on the minimap in this dungeon; walks go by the hold table and screen anchors (default `true`) |
 | `maps` | the maps in the order the run meets them (below) |
 | `areas` | a hub dungeon's other chest areas, picked by the macro's `area` option: `<area>: {boss, maps}`; an area's keys replace the dungeon's, the rest stay. An `area` value it doesn't list runs the dungeon's own maps |
 
@@ -66,6 +67,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |
 | `area_map_scrolls` | this map's area map scrolls with the party |
 | `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it |
+| `walk_fit` | start value of how far the party really walks against the hold table (default 1; only dungeons with `minimap: false`); the run learns it further |
 | `par` | seconds one run of this map should take, from a recording of a run played by hand (`another-macro`'s `docs/recording-conversion.md`). The run outcome has an "Over par:" line naming each map that took more than 1.5 times its par, and Statistics lists them. Without it the map has no par |
 | `portal` | a side trip open only some runs: `{sign: [x, y], at: [x, y], what: <name>}`. When the area map (read on arrival with the sparkles) shows a door icon near `sign`, the run plans `at` as one more stop, taps the field's door sign there, taps the "!" on the trip's map, comes back and goes on; the report says `<what>: taken` (or what went wrong) |
 | | **Every map with a layout gets an `arrival` and a generated `path`** (the user's rule, 2026-11-24): the run walks fixed steps and never looks its way around, except as a fallback that the run's report lists ("off the fixed path"). Stops that move every run (`sparkle_icons`) are read once on arrival, then walked by steps worked out from that read |

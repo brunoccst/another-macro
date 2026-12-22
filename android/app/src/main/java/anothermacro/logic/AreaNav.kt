@@ -766,11 +766,19 @@ object AreaNav {
      * corrections), as a hold stops short of its target. False also when a battle interrupted a move; the caller then
      * walks live from a fresh look.
      */
-    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, layout: Layout? = null, onBlocked: () -> Boolean = { false }): Boolean {
+    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, layout: Layout? = null,
+                  table: Route.Table? = null, endsAtStar: Boolean = false, mapKey: String = "", onBlocked: () -> Boolean = { false }): Boolean {
         lastFailedClimb = null
         lastShutBlockage = null
         var x = start.x
         var y = start.y
+        // [table] given (a dungeon that reads no minimap): holds come from the hold table, a climb is taken from the stored spot with no look
+        // and counts when the view changed ("anchored"); a look is the fallback, with its reason
+        var lastHoldMs = 0L
+        var lastHoldDir = 0.0
+        fun holdFor(d: Double, gain: Double = 1.0): Long =
+            if (table != null) (table.holdMs(abs(d) / fitOf(mapKey)) * gain).toLong().coerceIn(40, 12000)
+            else (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
         class Cut : RuntimeException()
         // the party's spot is read on the minimap ([layout] given); the area map only when that read is not clear (each such look is reasoned and counted)
@@ -789,6 +797,9 @@ object AreaNav {
                 v = look(ctx, why = "$why (a box covered the field)") { emptyList() }
                 if (v.blocked) { MacroLog.i("known leg: the area map is blocked by a box over the field; the leg stops here (no blind moves)"); throw Cut() }
             }
+            // the party's spot with the hold walked before it: the next build fits the hold table from these pairs
+            Trail.event(ctx, "look", "why" to why, "map" to mapKey, "followed" to listOf(x, y), "party" to v.party?.let { listOf(it.x, it.y) },
+                "hold_ms" to lastHoldMs, "dir" to lastHoldDir, "fit" to fitOf(mapKey))
             return v.party
         }
         try {
@@ -796,6 +807,12 @@ object AreaNav {
         var spd = speed
         fun learn(ms: Long, before: Double, after: Double) {
             val moved = abs(after - before)
+            if (table != null) {
+                // the table's distance against the distance walked: the map's fit (real / table), blended in
+                val want = table.distance(ms.toDouble())
+                if (ms >= 400 && moved > 0.01 && want > 0 && moved >= 0.3 * want) fits[mapKey] = (0.5 * fitOf(mapKey) + 0.5 * moved / want).coerceIn(0.4, 1.6)
+                return
+            }
             // a walk held back by a "!" or a wall moves far less than its time says: not the party's speed (kept out so one blocked walk
             // doesn't slow every later hold)
             if (ms >= 400 && moved > 0.01 && moved >= learnFloor(spd, ms)) spd = (0.5 * spd + 0.5 * moved / (ms / 1000.0)).coerceIn(0.01, 0.08)
@@ -809,7 +826,8 @@ object AreaNav {
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
-                    val ms = (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
+                    val ms = if (table != null) holdFor(d) else (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
+                    lastHoldMs = ms; lastHoldDir = if (d > 0) 1.0 else -1.0
                     Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                     ctx.wait(0.5)
                     if (onStep()) return false
@@ -831,7 +849,8 @@ object AreaNav {
                         val d = at - cur.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
-                        val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
+                        val ms = if (table != null) holdFor(d, gain) else (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
+                        lastHoldMs = ms; lastHoldDir = if (d > 0) 1.0 else -1.0
                         Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                         ctx.wait(0.5)
                         if (onStep()) throw Cut()
@@ -867,7 +886,10 @@ object AreaNav {
                     if (idx != moves.lastIndex) continue
                 }
                 // the last walk ends at a machine's "!" (the hold stops short of the target by ~0.02): looks correct it, as before a climb
-                if (idx == moves.lastIndex) {
+                if (idx == moves.lastIndex && endsAtStar && table != null) {
+                    // the walk ends where the star shows on the screen: the sparkle pick (reach, steps) ends the leg, no look
+                    MacroLog.i("anchor: the walk to x ${"%.3f".format(at)} ends at a sparkle: the star on the screen ends it, no look")
+                } else if (idx == moves.lastIndex) {
                     val here = correct(LAST_WALK_TOL)
                     if (shut(here)) return false
                     if (here != null) { x = here.x; y = here.y }
@@ -880,6 +902,45 @@ object AreaNav {
                 var now: Point? = null
                 var blockerPresses = 0
                 var missed = 0
+                if (table != null && layout != null) {
+                    // the party stands at x by the walk before (no read): stairs by a street's end are taken from the wall (the party stops there,
+                    // x exact) with one table hold back; the flick counts when the view changes. Else the loop below looks (with its reason)
+                    val here0 = Point(x, y)
+                    val seg = Route.segOf(layout, here0)
+                    if (seg != null) {
+                        val toEnd = if (at - seg.x1 <= seg.x2 - at) seg.x1 else seg.x2
+                        if (abs(at - toEnd) <= 0.03) {
+                            val dir = if (toEnd < at) -1.0 else 1.0
+                            MacroLog.i("anchor: wall at x ${"%.3f".format(toEnd)}: held into it, then back to the stairs at x ${"%.3f".format(at)}")
+                            Stick.walk(ctx, dir, holdFor(abs(x - toEnd) + 0.05)); ctx.wait(0.5)
+                            if (onStep()) return false
+                            val back = holdFor(abs(at - toEnd))
+                            lastHoldMs = back; lastHoldDir = -dir
+                            Stick.walk(ctx, -dir, back); ctx.wait(0.5)
+                            if (onStep()) return false
+                        } else if (abs(x - at) > 0.004) {
+                            val d = at - x
+                            lastHoldMs = holdFor(d); lastHoldDir = if (d > 0) 1.0 else -1.0
+                            Stick.walk(ctx, lastHoldDir, lastHoldMs); ctx.wait(0.5)
+                            if (onStep()) return false
+                        }
+                    }
+                    val view = ctx.refresh().gray.clone()
+                    flickSettled(ctx, up)
+                    if (onStep()) { view.release(); return false }
+                    val moved = Route.change(view, ctx.refresh().gray) > Route.table(ctx).flickChange
+                    view.release()
+                    val far = Route.climbed(layout, Point(at, y), up, 0.05)
+                    if (moved && far != null) {
+                        MacroLog.i("anchor: the view changed after the flick at x ${"%.3f".format(at)}: climbed to ${"%.3f".format(far.y)}, no look")
+                        x = far.x; y = far.y
+                        continue
+                    }
+                    MacroLog.i("anchor: the view did not change after the flick at x ${"%.3f".format(at)}: a look tells where the party stands")
+                    // a flick that did climb but showed no change must not be flicked again from the new row: the look decides
+                    val after = seen("after a flick the view did not show")
+                    if (after != null && abs(after.y - y) >= 0.03) { x = after.x; y = after.y; continue }
+                }
                 var gain = 1.0
                 var lastD = 0.0
                 var here: Point? = null
@@ -947,6 +1008,13 @@ object AreaNav {
 
     /** The x of a blockage ("!") of the last [walkMoves] that stayed shut after every press (a wall: that leg fails); null when none. */
     @Volatile var lastShutBlockage: Double? = null
+
+    /** Per map: how far the party really walks against the hold table's distance (1.0 = as the table says); learned from correcting looks. */
+    private val fits = mutableMapOf<String, Double>()
+    /** The map's start fit from its data (`walk_fit:`), kept when a fit was already learned this run. */
+    fun seedFit(mapKey: String, start: Double) { fits.putIfAbsent(mapKey, start) }
+    internal fun fitOf(mapKey: String): Double = fits.getOrPut(mapKey) { 1.0 }
+    fun resetFit() { fits.clear() }
 
     /** The least a hold of [ms] must move to teach the party's speed: a third of what [spd] says it should. */
     internal fun learnFloor(spd: Double, ms: Long) = spd * (ms / 1000.0) / 3.0

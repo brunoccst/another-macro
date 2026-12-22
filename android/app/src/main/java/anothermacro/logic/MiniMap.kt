@@ -40,6 +40,9 @@ object MiniMap {
     /** Check mode: also read the area map wherever the minimap is read, log both, use the area map's. */
     @Volatile var compare = false
 
+    /** True on a dungeon whose data says `minimap: false`: no read is taken (the read has no separation there); [compare] still reads it. */
+    @Volatile var off = false
+
     data class Read(val at: Point, val score: Double, val other: Double)
 
     private var cacheKey: Any? = null
@@ -69,6 +72,7 @@ object MiniMap {
         // a map whose area map scrolls: only the area map is trusted there (its see-through minimap
         // can give a wrong "clear" read)
         if (AreaNav.align != null) return null
+        if (off && !compare) return null
         val bgr = ctx.colorMat() ?: return null
         try {
             return locate(bgr, l, near, tol)

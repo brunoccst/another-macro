@@ -56,6 +56,8 @@ object AnotherDungeon {
                        val exitSign: String? = null,
                        /** This area map's zoom against walk.yaml's: the same hold walks this many times the table's distance on it. */
                        val walkScale: Double = 1.0,
+                       /** How far the party really walks against the hold table's distance on this map (a fit, learned further during the run); used by dungeons with `minimap: false`. */
+                       val walkFit: Double = 1.0,
                        /** How long a run of this map should take, in seconds, from a recording of a run played by hand (the dungeon data's `par:`); 0 = none. The run's outcome names a map that took over 1.5 times it. */
                        val parSec: Int = 0,
                        /** A side trip that shows only some runs: a door icon on the area map near [Portal.sign] (read with the sparkles). */
@@ -117,6 +119,8 @@ object AnotherDungeon {
         val keyCost: Int = 1,
         /** Characters the party must hold to enter (the dungeon data's `requires`). */
         val requires: List<String> = emptyList(),
+        /** False: the party is never read on the minimap in this dungeon (its read has no separation there); walks go by the hold table and screen anchors. */
+        val minimap: Boolean = true,
     )
 
     private const val BUBBLE = "field_interact_bubble"
@@ -243,6 +247,7 @@ object AnotherDungeon {
                 m["area_map_scrolls"] == true,
                 m["exit_sign"]?.toString(),
                 (m["walk_scale"] as? Number)?.toDouble() ?: 1.0,
+                walkFit = (m["walk_fit"] as? Number)?.toDouble() ?: 1.0,
                 parSec = (m["par"] as? Number)?.toInt() ?: 0,
                 portal = (m["portal"] as? Map<String, Any?>)?.let { p ->
                     val sign = nums(p["sign"]) ?: return@let null
@@ -295,7 +300,8 @@ object AnotherDungeon {
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
-            (d["requires"] as? List<*>)?.map { it.toString() } ?: emptyList())
+            (d["requires"] as? List<*>)?.map { it.toString() } ?: emptyList(),
+            d["minimap"] != false)
     }
 
     /**
@@ -641,6 +647,8 @@ object AnotherDungeon {
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
                 AreaNav.resetLooks()
                 MiniMap.compare = ctx.params["minimap_compare"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
+                MiniMap.off = !spec.minimap
+                AreaNav.resetFit()
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { blockedWalk(r) }
@@ -1866,7 +1874,7 @@ object AnotherDungeon {
             val deadBefore = r.deadStairs.size
             if (known != null && knownKey !in r.legsFailed && !hasDeadClimb(r, known.moves)) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
-                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r), ms.layout) { openBubble(r, small = true) }
+                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }
                 // a battle or a banner cut it: one look, then the rest of the same known leg from where the party stands (twice at most)
                 var cutFrom = known.from
                 var cutLeft = known.moves
@@ -1879,7 +1887,7 @@ object AnotherDungeon {
                     val rest = restOfLeg(ms, null, cutFrom, cutLeft, here) ?: break
                     MacroLog.i("discovery: the known leg to ${fmt(target)} was cut at ${fmt(here)}; walking the rest of the same leg")
                     cutFrom = here; cutLeft = rest
-                    viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout) { openBubble(r, small = true) }
+                    viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }
                 }
                 if (!viaKnown) noteFailedClimb(r)
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
@@ -2297,7 +2305,13 @@ object AnotherDungeon {
         var stuckAtEnd = false
         // the sparkle's row and the step's direction before the last approach step: a sparkle that vanishes right after it is under the party
         var vanishY: Double? = null
+        var vanishX = 0.5
         var vanishDir = 0.0
+        // approach steps taken with the star already within 0.2 of the reach point: at most 2 (a third would carry the party past it)
+        var nearSteps = 0
+        // where the star was last seen on the screen: the look-around goes first toward that side
+        var lastStarX: Double? = null
+        var oriented = false
         var vanishTried = false
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
@@ -2317,6 +2331,11 @@ object AnotherDungeon {
             if (System.currentTimeMillis() >= end) {
                 // a star map goes on with the look steps after a tap that got no banner (the tapped star can be scenery); other maps end here
                 if ((taps > 0 && !star) || looks.isEmpty()) break
+                if (!oriented) {
+                    oriented = true
+                    val side = lastStarX?.let { it - SPARKLE_REACH_X }
+                    if (side != null && abs(side) > 0.02 && looks.isNotEmpty() && side * looks[0] < 0) looks.replaceAll { -it }
+                }
                 val dir = looks.removeAt(0)
                 MacroLog.i("no sparkle in sight: a ${if (abs(dir) < 1.0) "half " else ""}step ${if (dir < 0) "left" else "right"} and a look again")
                 // the steps move the party off its followed spot: the next leg reads it on the map first
@@ -2335,14 +2354,15 @@ object AnotherDungeon {
                 else sparkle(ctx)
             val vanished = seenP == null && star && xBeforeStep != null && vanishY != null && !vanishTried
             val p = if (vanished) {
-                // the sparkle vanished right after an approach step: it is under the party now. One tap at the party's centre on its last row,
+                // the sparkle vanished right after an approach step: it is under the party now. One tap at the star's last screen spot,
                 // then (no banner) a half step back the other way and a look
                 vanishTried = true
-                MacroLog.i("sparkle vanished after a step toward it (under the party): a tap at the party centre, then a half step back")
+                MacroLog.i("sparkle vanished after a step toward it (under the party): a tap at its last spot (${"%.2f".format(vanishX)}, ${"%.2f".format(vanishY!!)}), then a half step back")
                 looks.add(0, -0.5 * vanishDir)
-                Point(0.5, vanishY!!)
+                Point(vanishX, vanishY!!)
             } else seenP
             if (p == null) { ctx.wait(0.2); continue }
+            if (!vanished) lastStarX = p.x
             if (!vanished) xBeforeStep?.let { x0 -> if (abs(p.x - x0) < 0.015) { stuckAtEnd = true; MacroLog.i("sparkle did not move after a step (party at a street end): tapped from here") } }
             xBeforeStep = null
             // the same spot again after a tap that got no banner: not a pickup, so no further taps here
@@ -2354,16 +2374,20 @@ object AnotherDungeon {
             }
             // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
             // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-            if (star && !stuckAtEnd && approach < 12 && (abs(p.x - 0.55) > 0.12 || offSide)) {
+            // (reach: a tap picks the star up only within [SPARKLE_REACH] of screen x [SPARKLE_REACH_X]; measured 12-22: 0.548 picked, 0.48 / 0.647 / 0.654 missed)
+            val near = abs(p.x - SPARKLE_REACH_X) < 0.2
+            if (star && !stuckAtEnd && approach < 12 && (!near || nearSteps < 2) && (abs(p.x - SPARKLE_REACH_X) > SPARKLE_REACH || offSide)) {
                 approach++
-                // the step grows with the distance: 350 ms per 0.1 of screen, 150 to 800 ms
-                // (500 ms at most once the star is within 0.2: a longer step carries the party past it)
-                val stepFor = (abs(p.x - (if (offSide) 0.5 else 0.55)) / 0.1 * 350).toLong().coerceIn(150L, if (abs(p.x - 0.55) < 0.2) 500L else 800L)
-                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it ($stepFor ms)")
+                if (near) nearSteps++
+                // the step grows with the distance: 350 ms per 0.1 of screen, 120 to 800 ms
+                // (400 ms at most once the star is within 0.2: a longer step carries the party past it)
+                val stepFor = (abs(p.x - (if (offSide) 0.5 else SPARKLE_REACH_X)) / 0.1 * 350).toLong().coerceIn(120L, if (near) 400L else 800L)
+                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) out of reach (screen x ${"%.2f".format(SPARKLE_REACH_X)} +-${"%.2f".format(SPARKLE_REACH)}): a step toward it ($stepFor ms)")
                 r.unsure = true
                 xBeforeStep = p.x
+                vanishX = p.x
                 vanishY = p.y
-                vanishDir = if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0
+                vanishDir = if (p.x > (if (offSide) 0.5 else SPARKLE_REACH_X)) 1.0 else -1.0
                 Stick.walk(ctx, vanishDir, stepFor); ctx.wait(0.1)
                 fight(r)
                 end = maxOf(end, System.currentTimeMillis() + 2000)
@@ -2382,7 +2406,7 @@ object AnotherDungeon {
             }
             end = System.currentTimeMillis() + 7000
             taps++
-            MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)})")
+            MacroLog.i("sparkle in reach at screen x ${"%.2f".format(p.x)}, y ${"%.2f".format(p.y)}")
             ctx.tapExact(p); ctx.wait(0.5)
             r.unsure = true
             val until = System.currentTimeMillis() + 3000
@@ -3517,15 +3541,15 @@ object AnotherDungeon {
      * warp statue and taking another statue's entry: the walk before it stops at the statue, its "!" is pressed, the entry is picked by
      * name, and the walk goes on from where that entry puts the party. False when a walk did not get there (the caller reports it).
      */
-    private fun walkTour(r: Run, ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>): Boolean {
+    private fun walkTour(r: Run, ms: MapSpec, tour: FixedTour, start: Point, moves: List<Pair<Boolean?, Double>>, endsAtStar: Boolean = false): Boolean {
         val ctx = r.ctx
         var at = start
         var seg = mutableListOf<Pair<Boolean?, Double>>()
-        fun flush(): Boolean {
+        fun flush(last: Boolean = false): Boolean {
             if (seg.isEmpty()) return true
             val part = seg.toList()
             seg = mutableListOf()
-            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout) { openBubble(r, small = true) }
+            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout, anchorTable(r, ms), endsAtStar = last && endsAtStar, mapKey = ms.names.first()) { openBubble(r, small = true) }
         }
         for (mv in moves) {
             if (mv.first == null && mv.second < 0) {
@@ -3538,8 +3562,12 @@ object AnotherDungeon {
                 at = tour.startAt(to)
             } else seg.add(mv)
         }
-        return flush()
+        return flush(last = true)
     }
+
+    /** The hold table of [ms] when the dungeon reads no minimap (walks go by the table, a climb by the view changing); null otherwise. */
+    private fun anchorTable(r: Run, ms: MapSpec): Route.Table? =
+        if (r.spec.minimap) null else { AreaNav.seedFit(ms.names.first(), ms.walkFit); table(r.ctx, ms) }
 
     /**
      * After a stored leg failed: one look at the area map tells where the party stands; the stored spot of [spots] on that street row with a
@@ -3598,23 +3626,23 @@ object AnotherDungeon {
      * False when the party could not be walked there (the caller reports it).
      */
     private fun walkLeg(r: Run, ms: MapSpec, tour: FixedTour, legs: Map<String, List<Pair<Boolean?, Double>>>, spots: List<TourSpot>,
-                        at: Point, toId: String, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
+                        at: Point, toId: String, moves: List<Pair<Boolean?, Double>>, tag: String, endsAtStar: Boolean = false): Boolean {
         if (hasDeadClimb(r, moves)) {
             MacroLog.i("$tag: the stored leg to $toId needs a climb that failed before in this map: not walked again")
             return false
         }
-        if (walkTour(r, ms, tour, at, moves)) return true
+        if (walkTour(r, ms, tour, at, moves, endsAtStar)) return true
         if (noteFailedClimb(r)) return false
         var start = at
         var left = moves
         repeat(2) {
             fight(r)
-            val here = AreaNav.look(r.ctx) { emptyList() }.party
+            val here = AreaNav.look(r.ctx, why = "after a cut stored leg to $toId") { emptyList() }.party
             val rest = here?.let { restOfLeg(ms, tour, start, left, it) }
             if (here != null && rest != null) {
                 MacroLog.i("$tag: the walk to $toId was cut at ${fmt(here)}; walking the rest of the stored leg")
                 start = here; left = rest
-                if (walkTour(r, ms, tour, here, rest)) return true
+                if (walkTour(r, ms, tour, here, rest, endsAtStar)) return true
                 if (noteFailedClimb(r)) return false
             } else {
                 val via = relocateOnTour(r, ms, tour, legs, spots, toId)
@@ -3622,7 +3650,7 @@ object AnotherDungeon {
                 if (via == null || again == null) return false
                 MacroLog.i("$tag: the walk to $toId was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
                 start = via.at; left = again
-                if (walkTour(r, ms, tour, via.at, again)) return true
+                if (walkTour(r, ms, tour, via.at, again, endsAtStar)) return true
                 if (noteFailedClimb(r)) return false
             }
         }
@@ -3828,7 +3856,7 @@ object AnotherDungeon {
             val what = if (sp.id in chestIds) "chest" else kind
             task(r, "Map ${r.map + 1}: fixed walk to $what spot ${n + 1} of ${queue.size} at ${fmt(sp.at)}")
             MacroLog.i("$kind tour: stop ${n + 1} of ${queue.size} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-            if (!walkLeg(r, ms, tour, legs, allSpots, at, sp.id, moves, kind)) {
+            if (!walkLeg(r, ms, tour, legs, allSpots, at, sp.id, moves, kind, endsAtStar = medal && sp.id !in chestIds)) {
                 fight(r)
                 hand("the fixed walk to $what spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                 // the stored tour goes on: the party is located and takes the next stop's stored leg from the nearest stored spot
@@ -4105,7 +4133,7 @@ object AnotherDungeon {
      */
     private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
         val ctx = r.ctx
-        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout) { openBubble(r, small = true) }) return true
+        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }) return true
         if (noteFailedClimb(r)) return false
         var start = from
         var left = moves
@@ -4115,7 +4143,7 @@ object AnotherDungeon {
             val rest = restOfLeg(ms, null, start, left, here) ?: return false
             MacroLog.i("$tag: the way back to the statue was cut at ${fmt(here)}; walking the rest")
             start = here; left = rest
-            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout) { openBubble(r, small = true) }) return true
+            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }) return true
             if (noteFailedClimb(r)) return false
         }
         return false
@@ -4265,6 +4293,9 @@ object AnotherDungeon {
     /** That step: a short walk. */
     private const val SPARKLE_STEP_MS = 350L
     private const val SPARKLE_STAR_STEP_MS = 800L
+    /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
+    private const val SPARKLE_REACH = 0.06
+    private const val SPARKLE_REACH_X = 0.55
     // icons right of this x are the app's own buttons, not map icons
     private const val ICON_MAP_RIGHT = 0.88
     /** Empty sparkle stops in a row (none picked up yet in the run) after which a stop gets a glance only. */
