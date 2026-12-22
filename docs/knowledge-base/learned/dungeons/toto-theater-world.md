@@ -59,7 +59,8 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
 - Souvenir Sams: four pink dog machines with hats. After the mission there are 4 rewards: one is given
   without the Pass, the other 3 need the Pass (user, 2026-12-14); a Sam without a Pass talks three lines
   and gives nothing. Which one is free is not known. A "!" shows over a Sam only within about a machine's
-  width and not over a used Sam; pressing it walks the party to the machine and the banner follows (tap
+  width and not over a used Sam; pressing it does not move the party, who only turn their backs to the camera
+  (user, 2026-12-22), and the banner follows (tap
   the lower middle to close it; a toast that stays blocks walking).
 - Sam path (2026-12-21 evening): the Sams are walked from the stair wall with measured holds; see the [Lab icons page](toto-theater-world-lab-icons.md). Older note: Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
   by "!" at screen x 0.49 and 0.32, the third not found in 10 looks over only 300 ms west of Sam 2 plus 900 ms east; the 4th found
