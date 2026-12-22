@@ -402,6 +402,8 @@ object AnotherDungeon {
         var cleared = false
         /** Chests on this map not found on the way: tried once more (by the area map) before the exit. */
         val retryLater = ArrayList<Point>()
+        /** Where the walk's own hook opened a chest on this map, not yet counted at its stop. */
+        val walkOpened = ArrayList<Point>()
         /** This map's chests already tried a second time (each gets one retry only). */
         val retried = HashSet<Point>()
         var onBossMap = false
@@ -656,7 +658,7 @@ object AnotherDungeon {
                 MacroLog.i("dungeon data: minimap ${if (spec.minimap) "on" else "off"}, walk fit ${spec.maps.joinToString(", ") { "${it.names.first()} ${"%.2f".format(it.walkFit)}" }}")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
-                Route.stallHook = { blockedWalk(r) }
+                Route.stallHook = { at -> blockedWalk(r, at) }
                 val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
@@ -912,7 +914,7 @@ object AnotherDungeon {
         walkLeg(r, ms, leg, arrival)
         r.pass++
         r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = false; r.unsure = false
-        r.retryLater.clear(); r.retried.clear(); r.cleared = !ms.enemies
+        r.retryLater.clear(); r.retried.clear(); r.walkOpened.clear(); r.cleared = !ms.enemies
         r.pos = arrival; r.planPos = arrival
         r.order = ms.path?.mapNotNull { it.chest } ?: r.order
         MacroLog.i("part run: pass ${r.pass}/${parts.repeat} starts at the arrival spot ${fmt(arrival)}")
@@ -1379,7 +1381,7 @@ object AnotherDungeon {
         // close by: the chest's "!" shows; look around the spot, a little further each side, until it does
         val dir = if (party != null && chest.x < party.x) -1.0 else 1.0
         // the "!" pops up a while after the party stops: watch for it before looking around
-        if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
+        if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
         // a chest at a street's end: the walk can stop a little short of the wall. One short extra walk into
         // the wall and another look is still the fixed path; only then the look-around below (reported)
         val endSeg = ms.layout?.let { Route.segOf(it, chest) }
@@ -1393,7 +1395,7 @@ object AnotherDungeon {
                 val t = table(ctx, ms)
                 MacroLog.i("no \"!\" at the chest on the street's end: one short walk into the wall, then another look")
                 r.pos = Route.hold(ctx, ms.layout, t, r.pos!!, toWall > 0, t.holdMs(0.012).toLong()) { fight(r) }
-                if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
+                if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
             }
         }
         // from here on the chest is looked for around its spot (a fallback): the run's report says so
@@ -1408,7 +1410,7 @@ object AnotherDungeon {
             repeat(4) {
                 // a battle can start just as the party stops by the chest (no "!" then, and no area
                 // map to read): fight it first, then look for the "!" again
-                if (fight(r) && waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
+                if (fight(r) && chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
                 // the minimap first; the area map once that read did not bring the "!"
                 val at = readSpot(r, l0, r.pos ?: p0, "no \"!\" at the chest", minimapFirst = it == 0) ?: return@repeat
                 MacroLog.i("no \"!\" yet: the map shows the party at (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}), chest at ${"%.3f".format(chest.x)}")
@@ -1419,14 +1421,14 @@ object AnotherDungeon {
                     MacroLog.i("not on the chest's street: walking there by the area map")
                     searchWalk(r, l0, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (off its street)")
                     r.pos = Point(chest.x, Route.segOf(l0, chest)?.y ?: chest.y)
-                    if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
+                    if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
                     return@repeat
                 }
                 if (abs(d) < 0.004) return@repeat
                 // a read a little behind the way the party walked is a wobbly marker: don't turn back for it
                 if (r.lastDir != 0.0 && d * r.lastDir < 0 && abs(d) <= 0.01) return@repeat
                 r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
-                if (waitBubble(r, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
+                if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
             }
         }
         // looking around moves the party off the chest's spot: read it on the map before the next leg
@@ -1443,7 +1445,7 @@ object AnotherDungeon {
                 r.pos = Route.hold(ctx, ms.layout, t, p, side > 0, t.holdMs(0.006).toLong()) { fight(r) }
             } else AreaNav.hold(ctx, side, 0.006)
             fight(r)
-            if (waitBubble(r, 1.5)) { r.chestsDone++; ctx.count("chests"); return }
+            if (chestOpened(r, chest, 1.5)) { r.chestsDone++; ctx.count("chests"); return }
         }
         // (where the party stands on the map tells whether the chest's spot in the dungeon data is off)
         val at = r.pos?.let { p -> ms.layout?.let { readSpot(r, it, p, "where the party stands after no chest was found") } }
@@ -1486,7 +1488,7 @@ object AnotherDungeon {
         if (r.pos != null) { r.pos = Point(chest.x, seg?.y ?: chest.y); r.planPos = r.pos; r.lastDir = 0.0 }
         // the path's fixed steps start at the stop before them, not here: the next leg (the exit) goes by the area map
         r.offPlan = true
-        if (waitBubble(r, 3.0)) { ctx.count("chests"); ctx.count("chests_second_try"); r.unsure = r.pos != null; return }
+        if (chestOpened(r, chest, 3.0)) { ctx.count("chests"); ctx.count("chests_second_try"); r.unsure = r.pos != null; return }
         // the same careful look as the first try (reads the spot, walks the rest, looks either side;
         // its walk there is by the area map too, as the party already stands by the spot)
         val before = r.chestsDone
@@ -1709,7 +1711,7 @@ object AnotherDungeon {
      * as a wall, told in the report, and the plan is made again without it (true). False: no way found to go on.
      */
     private fun stalled(r: Run, party: Point, moves: List<Pair<Boolean?, Double>>?, what: String): Boolean {
-        if (blockedWalk(r)) return true
+        if (blockedWalk(r, party)) return true
         val dir = firstDir(moves, party)
         if (dir == 0.0 || r.walls.size >= 8) return false
         // the same wall again: cutting the street did not change the plan, so the first stairs of the plan are
@@ -3052,16 +3054,46 @@ object AnotherDungeon {
     /**
      * A walk stopped with no battle: a "!" in front may block the street. The generic hook
      * ([BlockedWalk], rules in game.yaml `blockers:`) taps it and answers the questions the profile lists
-     * (weeds, poison mist, ...). True if one was answered (the way is clear). Any other "!" is read and left.
+     * (weeds, poison mist, ...). True if the way is clear: a question was answered, or the "!" was a chest's
+     * and it opened (noted in [Run.walkOpened] at [at], where the party stands, so its stop counts it).
+     * Any other "!" is read and left.
      */
-    private fun blockedWalk(r: Run): Boolean {
+    private fun blockedWalk(r: Run, at: Point): Boolean {
         val ctx = r.ctx
         val res = BlockedWalk.clear(ctx)
         if (res.cleared) { r.unblocked += res.rule; return true }
         if (!res.sawBubble) return false
-        MacroLog.i("a \"!\" where the walk stopped: ${res.text.take(80)}")
-        if ("obtained" in res.text) { ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6) }
-        return false
+        // a chest's "Obtained ..." banner can come after the hook's one read: watch for it a while
+        fun obtainedIn(lines: List<Ocr.Line>) = lines.any { "obtained" in Ocr.norm(it.text) }
+        var banner = ctx.readText(POPUP)
+        val until = System.currentTimeMillis() + 2500
+        while (!obtainedIn(banner) && "obtained" !in res.text && System.currentTimeMillis() < until) {
+            ctx.wait(0.2)
+            ctx.refresh()
+            if (Battle.inBattle(ctx)) break
+            banner = ctx.readText(POPUP)
+        }
+        MacroLog.i("a \"!\" where the walk stopped: ${banner.joinToString(" ") { it.text }.ifBlank { res.text }.take(80)}")
+        if (!obtainedIn(banner) && "obtained" !in res.text) return false
+        noteItems(r, banner)
+        ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6)
+        // (a map without a layout has no chest stops to count it at)
+        if (r.spec.maps.getOrNull(r.map)?.layout == null) ctx.count("chests") else r.walkOpened += at
+        return true
+    }
+
+    /** True once if the walk already opened the chest at [chest] (its "!" is gone then). */
+    private fun openedOnWalk(r: Run, chest: Point): Boolean {
+        val hit = r.walkOpened.firstOrNull { abs(it.x - chest.x) <= WALK_CHEST_X && abs(it.y - chest.y) < AreaNav.ROW_TOL } ?: return false
+        r.walkOpened.remove(hit)
+        MacroLog.i("the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) was already opened where the walk stopped")
+        return true
+    }
+
+    /** The chest at [chest] is open: the walk there opened it, or its "!" shows within [seconds] and is tapped. */
+    private fun chestOpened(r: Run, chest: Point, seconds: Double): Boolean {
+        if (openedOnWalk(r, chest)) return true
+        return waitBubble(r, seconds)
     }
 
     /** Waits up to 3 s for a "!" to show on the field, without tapping it. */
@@ -3789,7 +3821,7 @@ object AnotherDungeon {
             fight(r)
             at = sp.at
             from = sp.id
-            if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; opened++; ctx.count("chests") }
+            if (chestOpened(r, sp.at, 3.0)) { repeat(2) { openBubble(r, small = true) }; opened++; ctx.count("chests") }
             else missed += "${sp.id} at ${fmt(sp.at)}"
             if (r.bossBeaten || r.leftDungeon) return
         }
@@ -3918,7 +3950,7 @@ object AnotherDungeon {
             at = sp.at
             from = sp.id
             if (sp.id in chestIds) {
-                if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
+                if (chestOpened(r, sp.at, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
                 else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
                 if (r.bossBeaten || r.leftDungeon) return
             } else {
@@ -4035,7 +4067,7 @@ object AnotherDungeon {
                 if (sp.id in chestIds) {
                     fight(r)
                     if (wanted(sp)) {
-                        if (waitBubble(r, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
+                        if (chestOpened(r, sp.at, 3.0)) { repeat(2) { openBubble(r, small = true) }; ctx.count("chests") }
                         else hand("the chest at ${sp.id} ${fmt(sp.at)} showed no \"!\": not opened")
                     }
                     continue
@@ -4480,6 +4512,8 @@ object AnotherDungeon {
 
     /** Where "The enemies have disappeared" shows: the top middle (kept wide: its exact spot is not measured). */
     private val BANNER = Region(0.05, 0.0, 0.9, 0.45)
+    /** How far in x the party can stand from a chest it opened while walking (under the gap between two chests). */
+    private const val WALK_CHEST_X = 0.025
     /** Where a chest's "Obtained ..." banner shows (top middle). */
     private val POPUP = Region(0.15, 0.0, 0.7, 0.25)
 
