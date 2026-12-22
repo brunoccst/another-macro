@@ -763,8 +763,10 @@ object AreaNav {
                     var fixes = 0
                     var here = seen()
                     MacroLog.i("known leg: ${if (clear) "walk" else "last walk"} to x ${"%.3f".format(at)}: the map shows the party ${here?.let { "at x ${"%.3f".format(it.x)}" } ?: "nowhere"}, walking speed ${"%.3f".format(spd)}")
-                    while (here != null && abs(here.x - at) > tol && fixes < 4) {
-                        val d = at - here.x
+                    while (true) {
+                        val cur = here ?: break
+                        if (abs(cur.x - at) <= tol || fixes >= 4) break
+                        val d = at - cur.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
                         val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
@@ -772,8 +774,8 @@ object AreaNav {
                         ctx.wait(0.5)
                         if (onStep()) throw Cut()
                         val after = seen()
-                        if (after != null) learn(ms, here.x, after.x)
-                        if (after != null && abs(after.x - here.x) < 0.004 && presses < 3 && onBlocked()) {
+                        if (after != null) learn(ms, cur.x, after.x)
+                        if (after != null && abs(after.x - cur.x) < 0.004 && presses < 3 && onBlocked()) {
                             presses++
                             MacroLog.i("known leg: a \"!\" in the way to x ${"%.3f".format(at)} was pressed ($presses)")
                         }
@@ -822,8 +824,10 @@ object AreaNav {
                 while (true) {
                     here = seen()
                     var fixes = 0
-                    while (here != null && abs(here.x - at) > 0.005 && fixes < 4) {
-                        val d = at - here.x
+                    while (true) {
+                        val cur = here ?: break
+                        if (abs(cur.x - at) <= 0.005 || fixes >= 4) break
+                        val d = at - cur.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
                         val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
@@ -831,9 +835,9 @@ object AreaNav {
                         ctx.wait(0.5)
                         if (onStep()) return false
                         val moved = seen()
-                        if (moved != null) learn(ms, here.x, moved.x)
+                        if (moved != null) learn(ms, cur.x, moved.x)
                         // no progress: something stands in the way, press its "!"
-                        if (moved != null && abs(moved.x - here.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
+                        if (moved != null && abs(moved.x - cur.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
                             blockerPresses++
                             MacroLog.i("known leg: a \"!\" in the way to the climb at x ${"%.3f".format(at)} was pressed ($blockerPresses)")
                         }
