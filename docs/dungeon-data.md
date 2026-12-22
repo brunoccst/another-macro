@@ -66,6 +66,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_moves` | stored moves `W x` (walk to x) and `U x`/`D x` (climb at x) from the arrival spot to the exit spot, walked with a map look before each climb; replaces the path's timed `exit` leg |
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |
 | `area_map_scrolls` | this map's area map scrolls with the party |
+| `camera_edge` | the view stops before a street's end while the party walks on: a hold into that end that stands still is walked on with no area-map look |
 | `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it |
 | `walk_fit` | start value of how far the party really walks against the hold table (default 1; only dungeons with `minimap: false`); the run learns it further |
 | `par` | seconds one run of this map should take, from a recording of a run played by hand (`another-macro`'s `docs/recording-conversion.md`). The run outcome has an "Over par:" line naming each map that took more than 1.5 times its par, and Statistics lists them. Without it the map has no par |

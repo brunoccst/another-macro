@@ -171,6 +171,13 @@ sparkles change every run); the Tomb route was not yet run by the macro.
 
 Newest first.
 
+### Fewer area-map looks (2026-12-22, not yet run on the phone)
+
+From the run trails of 2026-12-14: Nazrik's view stops before its east edge while the party walks
+on, so the walk now goes on to the street's end with no look; Zero Point takes one look on arrival;
+a stairs flick that does not move the view is tried twice to the side first; a chest with no "!"
+is checked on the minimap first; a lower minimap score counts when no second fit comes near.
+
 ### Ark run 2026-11-28 (2 green keys, party 1)
 
 - Ark 5/5 in 4m43s. Chest 4's "!" showed with the party at about 0.569 (data said 0.573): the
