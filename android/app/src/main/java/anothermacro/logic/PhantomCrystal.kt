@@ -165,6 +165,9 @@ object PhantomCrystal {
     }
 
     /** The world's own name in its title banner: the words after "Phantom Crystal Dimension". */
+    /** The callable parts, in order: the numbered worlds, then the bonus worlds (called by name or by their number after the last world). */
+    internal fun partRoutes(routes: List<WorldRoute>): List<WorldRoute> = routes.filter { !it.bonus } + routes.filter { it.bonus }
+
     internal fun worldName(title: String): String = Ocr.norm(title).replace(Regex("^.*?phantom crystal dimension"), "").trim()
 
     /**
@@ -337,7 +340,7 @@ object PhantomCrystal {
     private fun inner(r: Run): String {
         val ctx = r.ctx
         // part run options (from, to, repeat, dry_run), by world: checked before anything is tapped
-        if (r.partOptions) Parts.parse(ctx.params, r.routes.filter { !it.bonus }.map { listOf(worldName(it.title)) }).let { p ->
+        if (r.partOptions) Parts.parse(ctx.params, partRoutes(r.routes).map { listOf(worldName(it.title)) }).let { p ->
             p.error?.let { ctx.stop("failed: $it") }
             r.parts = p.range!!.takeIf { it.partial }
         }
@@ -459,11 +462,11 @@ object PhantomCrystal {
         r.current = route
         if (route?.bonus == true) { r.bonus = true; MacroLog.i("a bonus world: '${route.title}' (not counted in the world number)") }
         val parts = r.parts
-        val at = route?.takeIf { !it.bonus }?.let { r.routes.filter { w -> !w.bonus }.indexOf(it) }?.takeIf { it >= 0 }
+        val at = route?.let { partRoutes(r.routes).indexOf(it) }?.takeIf { it >= 0 }
         if (parts != null) {
             if (!r.partChecked) { r.partChecked = true; Parts.startError(parts, at, "world")?.let { ctx.stop("failed: part run: $it") } }
-            if (at != null && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
-            if (r.dry && route?.bonus == true) ctx.stop("failed: dry run: a bonus world moves on only after its cats are taken (nothing is tapped in a dry run)")
+            if (at != null && route?.bonus != true && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
+            if (r.dry && route?.bonus == true && !(parts.stopsBeforeExit && at == parts.to)) ctx.stop("failed: dry run: a bonus world moves on only after its cats are taken (nothing is tapped in a dry run)")
             if (r.dry && route == null) ctx.stop("failed: dry run: this world has no fixed route (a look around would tap its chests)")
         }
         if (route != null && parts != null && parts.stopsBeforeExit && at != null && at == parts.to) {
