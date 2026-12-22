@@ -3385,11 +3385,31 @@ object AnotherDungeon {
         for (pass in 0..1) {
             if (pass == 1) {
                 if (got >= 4 || resumed) break
-                MacroLog.i("lab: $got of 4 Sams after the stops: one more pass over the same stops from the stair wall")
-                r.searched += "map ${r.map + 1}: $got of 4 Souvenir Sams after the stored stops: the stops were walked once more"
+                MacroLog.i("lab: $got of 4 Sams by sight: the stored stops are walked from the stair wall")
             }
             task(r, "Map ${r.map + 1}: Research Lab, walking east to the stair wall (start of the Sam path)")
             toWall(r, 1.0, t.wall, "the stair wall")
+            if (pass == 0) {
+                // by sight (user, 2026-12-22): from the stair wall west in short steps with a look after each; only the Sam beside the party shows
+                // its "!" (a pressed Sam shows none), so each "!" seen is the next Sam. Ends at 4 Sams or when the west wall stops the party.
+                var wall = 0
+                for (n in 0 until 30) {
+                    if (got >= 4) break
+                    task(r, "Map ${r.map + 1}: Research Lab, looking for the next Sam's \"!\" ($got of 4 Sams pressed), step $n west of the stair wall")
+                    var k: String? = null
+                    for (m in 0 until 3) {
+                        k = press(if (n == 0 && m == 0) 1200L else 700L, wantExit = false, where = "sweep step $n") ?: break
+                        ctx.wait(0.2)
+                    }
+                    if (got >= 4) break
+                    val before = sceneView(ctx)
+                    hop(r, -1.0, 200)
+                    wall = if (sceneMoved(ctx, before)) 0 else wall + 1
+                    if (wall >= 2) { MacroLog.i("lab: the west wall stopped the sweep after $n steps, $got of 4 Sams"); break }
+                }
+                if (got < 4 && !resumed) r.searched += "map ${r.map + 1}: $got of 4 Sams by sight; the stored stops were walked next"
+                continue
+            }
             for ((i, s) in t.stops.withIndex()) {
                 task(r, "Map ${r.map + 1}: Research Lab, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
                 stickHold(r, -1.0, s.hold)
@@ -3401,6 +3421,18 @@ object AnotherDungeon {
                     if (k == "sam" || k == "other" || k == "door") ctx.wait(0.2)
                 }
                 if (got > before) quiet -= i
+                // a stop with no "!" (user, 2026-12-22): the next Sam is a little further west, so only its "!" shows then; short steps west with a
+                // look after each, then the same steps back east so the next stop starts where it was measured from
+                if (got == before && got < 4 && !resumed) {
+                    var stepped = 0
+                    for (n in 0 until 3) {
+                        hop(r, -1.0, 200); stepped++
+                        MacroLog.i("lab: stop ${i + 1}: no \"!\" at the stop, step ${n + 1} west, looking again")
+                        val k = press(700L, wantExit = false, where = "stop ${i + 1} step ${n + 1} west")
+                        if (k == "sam") { quiet -= i; break }
+                    }
+                    if (stepped > 0) hop(r, 1.0, 200L * stepped)
+                }
             }
         }
         r.sams += "Sams pressed by sight: $got of 4"
@@ -4681,8 +4713,9 @@ object AnotherDungeon {
                             if (attempt % 2 == 1) nudge = -nudge
                             continue
                         }
-                        ctx.tap(b); ctx.wait(1.5)
-                        val first = Ocr.norm(ctx.readText().joinToString(" ") { it.text })
+                        ctx.tap(b); ctx.wait(1.0)
+                        // the box types its text in: read until it stops changing (a read at one fixed moment saw an unread box, 12-22)
+                        val first = Ocr.norm(stableText(ctx, maxMs = 3500, gapS = 0.4))
                         // the shop opens with its welcome line or its list; any other box is another "!" (portal, guide, a Sam): cancelled
                         if ("souvenir shop" in first || "required materials" in first || "souvenir pass" in first || "welcome" in first) {
                             shopOpen = true

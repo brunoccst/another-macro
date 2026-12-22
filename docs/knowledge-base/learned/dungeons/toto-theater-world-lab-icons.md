@@ -35,6 +35,8 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 ## Seen 2026-12-20 (trail 20261220-100009)
 - Hits score 0.85 to 0.88 on a Lab "!", misses 0.80 to 0.81 (threshold 0.85). A "!" seen for one frame below 0.85 was lost.
 - The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
+- 2026-12-22 (user): the Sams are found by sight first: from the stair wall west in short steps, look after each (only the Sam beside the party shows its "!"); the stored stops are the fallback.
+- 2026-12-22: the 4th Sam's "!" scored 0.83-0.84 on the inside template at the stored stops (3 of 4 Sams, two passes); the Lab inside template now takes 0.82. Other spots of the band score 0.41-0.55.
 - Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.
 
 ## Seen 2026-12-21 (phone look for the fixed path)
