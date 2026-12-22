@@ -1702,6 +1702,12 @@ object AnotherDungeon {
      * (the leg is a failed leg, not a fixed path). True when such a climb was noted (now or before).
      */
     private fun noteFailedClimb(r: Run): Boolean {
+        AreaNav.lastShutBlockage?.let { x ->
+            AreaNav.lastShutBlockage = null
+            val line = "map ${r.map + 1}: the blockage at x ${"%.3f".format(x)} stays shut after every press: the leg that passes it failed (a wall for this walk)"
+            MacroLog.i(line); if (line !in r.discovered) r.discovered += line
+            return true
+        }
         val c = AreaNav.lastFailedClimb ?: return false
         AreaNav.lastFailedClimb = null
         if (r.deadStairs.any { abs(it.first - c.first) < 0.012 && abs(it.second - c.second) < AreaNav.ROW_TOL }) return true
@@ -2276,9 +2282,15 @@ object AnotherDungeon {
         var steps = 0
         var approach = 0
         var lastNoBanner: Point? = null
+        // every position tapped with no banner in this pick
+        val noBanner = mutableListOf<Point>()
         // screen x of the sparkle before the last approach step: a step that moved it < 0.015 means the party stands at a street end
         var xBeforeStep: Double? = null
         var stuckAtEnd = false
+        // the sparkle's row and the step's direction before the last approach step: a sparkle that vanishes right after it is under the party
+        var vanishY: Double? = null
+        var vanishDir = 0.0
+        var vanishTried = false
         // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
         // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
         // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
@@ -2295,23 +2307,35 @@ object AnotherDungeon {
             else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
         while (taps < 3) {
             if (System.currentTimeMillis() >= end) {
-                if (taps > 0 || looks.isEmpty()) break
+                // a star map goes on with the look steps after a tap that got no banner (the tapped star can be scenery); other maps end here
+                if ((taps > 0 && !star) || looks.isEmpty()) break
                 val dir = looks.removeAt(0)
-                MacroLog.i("no sparkle in sight: a step ${if (dir < 0) "left" else "right"} and a look again")
+                MacroLog.i("no sparkle in sight: a ${if (abs(dir) < 1.0) "half " else ""}step ${if (dir < 0) "left" else "right"} and a look again")
                 // the steps move the party off its followed spot: the next leg reads it on the map first
                 r.unsure = true
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * dir, 0.65), stepMs); ctx.wait(0.6)
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (dir < 0) -1.0 else 1.0), 0.65), (stepMs * abs(dir)).toLong()); ctx.wait(0.6)
                 fight(r)
                 end = System.currentTimeMillis() + 1500
                 continue
             }
             // star maps: the read waits for the camera to settle; of several sparkles the one nearest the party's
             // centre is taken first, and after a tap with no banner the next one before any step
-            val p = if (star) sparkleStarsSettled(ctx).filter { c -> lastNoBanner?.let { abs(c.x - it.x) >= 0.03 || abs(c.y - it.y) >= 0.03 } ?: true }
-                .minByOrNull { abs(it.x - 0.55) } ?: sparkleStars(ctx).minByOrNull { abs(it.x - 0.55) }
+            // (a position that got no banner stays out of both reads: the same scenery star is not chased again)
+            fun fresh(c: Point) = noBanner.none { abs(c.x - it.x) < 0.03 && abs(c.y - it.y) < 0.03 }
+            val seenP = if (star) sparkleStarsSettled(ctx).filter { fresh(it) }.minByOrNull { abs(it.x - 0.55) }
+                ?: sparkleStars(ctx).filter { fresh(it) }.minByOrNull { abs(it.x - 0.55) }
                 else sparkle(ctx)
+            val vanished = seenP == null && star && xBeforeStep != null && vanishY != null && !vanishTried
+            val p = if (vanished) {
+                // the sparkle vanished right after an approach step: it is under the party now. One tap at the party's centre on its last row,
+                // then (no banner) a half step back the other way and a look
+                vanishTried = true
+                MacroLog.i("sparkle vanished after a step toward it (under the party): a tap at the party centre, then a half step back")
+                looks.add(0, -0.5 * vanishDir)
+                Point(0.5, vanishY!!)
+            } else seenP
             if (p == null) { ctx.wait(0.2); continue }
-            xBeforeStep?.let { x0 -> if (abs(p.x - x0) < 0.015) { stuckAtEnd = true; MacroLog.i("sparkle did not move after a step (party at a street end): tapped from here") } }
+            if (!vanished) xBeforeStep?.let { x0 -> if (abs(p.x - x0) < 0.015) { stuckAtEnd = true; MacroLog.i("sparkle did not move after a step (party at a street end): tapped from here") } }
             xBeforeStep = null
             // the same spot again after a tap that got no banner: not a pickup, so no further taps here
             // (a sparkle still off to one side is walked up to first, below: the tap may have missed only for reach)
@@ -2325,16 +2349,20 @@ object AnotherDungeon {
             if (star && !stuckAtEnd && approach < 12 && (abs(p.x - 0.55) > 0.12 || offSide)) {
                 approach++
                 // the step grows with the distance: 350 ms per 0.1 of screen, 150 to 800 ms
-                val stepFor = (abs(p.x - (if (offSide) 0.5 else 0.55)) / 0.1 * 350).toLong().coerceIn(150L, 800L)
+                // (500 ms at most once the star is within 0.2: a longer step carries the party past it)
+                val stepFor = (abs(p.x - (if (offSide) 0.5 else 0.55)) / 0.1 * 350).toLong().coerceIn(150L, if (abs(p.x - 0.55) < 0.2) 500L else 800L)
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) far from the party: a step toward it ($stepFor ms)")
                 r.unsure = true
                 xBeforeStep = p.x
-                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0), 0.65), stepFor); ctx.wait(0.1)
+                vanishY = p.y
+                vanishDir = if (p.x > (if (offSide) 0.5 else 0.55)) 1.0 else -1.0
+                ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * vanishDir, 0.65), stepFor); ctx.wait(0.1)
                 fight(r)
                 end = maxOf(end, System.currentTimeMillis() + 2000)
                 continue
             }
-            if (taps > 0 && steps < 2 && abs(p.x - 0.5) < SPARKLE_NEAR) {
+            // (not on a star map: there a star by the party's centre is the sparkle itself, tapped; a step away hid it before)
+            if (taps > 0 && !star && steps < 2 && abs(p.x - 0.5) < SPARKLE_NEAR) {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) right by the party: a step away first")
                 val away = if (p.x < 0.5) 1.0 else -1.0
                 r.unsure = true
@@ -2369,6 +2397,7 @@ object AnotherDungeon {
                 ctx.wait(0.2)
             }
             lastNoBanner = p
+            noBanner += p
             MacroLog.i("tapped the sparkle, no \"Obtained\" banner: ${ctx.readText().joinToString(" | ") { it.text }.take(160)}")
             // a picture of the screen for working out why (the app's own storage, never shared)
             if (taps == 1) runCatching {
@@ -4022,6 +4051,28 @@ object AnotherDungeon {
         return ms.statues.map { it.at }.filter { AreaNav.pathCost(l, from, it) < 9.0 }.minByOrNull { AreaNav.pathCost(l, from, it) }
     }
 
+    /**
+     * Walks a stored way back (or exit walk) [moves] from [from]. A walk cut by a box or a battle is not given up: one look tells where the party
+     * stands and the rest of the same walk is taken from there, twice at most (as [walkLeg] does for a tour leg). False when it could not be walked.
+     */
+    private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
+        val ctx = r.ctx
+        if (AreaNav.walkMoves(ctx, from, moves, onStep(r)) { openBubble(r, small = true) }) return true
+        if (noteFailedClimb(r)) return false
+        var start = from
+        var left = moves
+        repeat(2) {
+            fight(r)
+            val here = AreaNav.look(ctx) { emptyList() }.party ?: return false
+            val rest = restOfLeg(ms, null, start, left, here) ?: return false
+            MacroLog.i("$tag: the way back to the statue was cut at ${fmt(here)}; walking the rest")
+            start = here; left = rest
+            if (AreaNav.walkMoves(ctx, here, rest, onStep(r)) { openBubble(r, small = true) }) return true
+            if (noteFailedClimb(r)) return false
+        }
+        return false
+    }
+
     private fun leave(r: Run, ms: MapSpec, idx: Int) {
         val ctx = r.ctx
         Trail.event(ctx, "exit", "dungeon" to r.spec.name, "map" to idx + 1, "exit" to ms.exit?.let { listOf(it.x, it.y) })
@@ -4032,7 +4083,7 @@ object AnotherDungeon {
             r.medalBack = null
             task(r, "$where: fixed walk back to the nearest warp statue")
             MacroLog.i("exit: the fixed walk back to a statue from ${fmt(from)}: ${fmtMoves(back)}")
-            if (AreaNav.walkMoves(ctx, from, back, onStep(r)) { openBubble(r, small = true) }) {
+            if (walkWayBack(r, ms, from, back, "exit")) {
                 fight(r)
                 runSteps(r, ms, ms.exitSteps ?: emptyList())
                 return
@@ -4056,7 +4107,7 @@ object AnotherDungeon {
                 val back = ms.statues.mapNotNull { st -> tour.legs["${sp.id}>@${st.name}"] }.minByOrNull { legCost(sp.at, it, tour) } ?: continue
                 task(r, "$where: fixed walk back to the nearest warp statue from the stored spot ${sp.id}")
                 MacroLog.i("exit: the party stands on the stored spot ${sp.id} ${fmt(sp.at)}: the stored way back to a statue: ${fmtMoves(back)}")
-                if (AreaNav.walkMoves(ctx, sp.at, back, onStep(r)) { openBubble(r, small = true) }) {
+                if (walkWayBack(r, ms, sp.at, back, "exit")) {
                     fight(r)
                     runSteps(r, ms, ms.exitSteps)
                     return
@@ -4078,7 +4129,7 @@ object AnotherDungeon {
         // and then with a time limit, told in the run outcome
         val arrival = ms.arrival
         val viaMoves = ms.exitMoves.isNotEmpty() && abs(exit.x - ms.exit!!.x) < 0.01 && abs(exit.y - ms.exit.y) < 0.01 && leg != null && arrival != null && r.pos.let { it != null && abs(it.x - arrival.x) < 0.03 && abs(it.y - arrival.y) < 0.03 } &&
-            AreaNav.walkMoves(ctx, r.pos!!, ms.exitMoves, onStep(r)) { openBubble(r, small = true) }
+            walkWayBack(r, ms, r.pos!!, ms.exitMoves, "exit")
         if (viaMoves) { r.pos = exit; MacroLog.i("exit: the stored moves (${fmtMoves(ms.exitMoves)}) reached the exit spot") }
         else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit)
         else if (ms.sparkleIcons && discovers(ctx, ms)) {
