@@ -95,13 +95,26 @@ stands (see History, 2026-11-26).
 
 ## Open questions
 
+- Nuaru Uplands: the real holds between its three cats and from the left wall to the hill cat (stored first guesses; the run logs the wall and nudge lines).
+- World II: the holds from chest 2 to chest 1 and on to the portal (first guesses).
+
 - What the dimension's Menu offers (the first stuck run that reaches the last resort logs its words).
 - How far one hold moves a "!" on screen (the "nudge moved a "!" from x ... to x ..." log lines).
-- The wiki page and maps are not shared yet.
+- The wiki page was shared on 2026-12-22 (no area maps in it); its facts are in the external page.
 
 ## History
 
 Dated run notes. Newest first.
+
+### 2026-12-22 Stamp world identity, Nuaru Uplands route, World II one pass
+The user's White Key run showed the stamp world (Nuaru Uplands, a bonus world: 1% between two worlds, three cats, no portal)
+and its title banner read cut ("... Dimens"), so no route matched and the run looked around and resumed twice (about 2 minutes).
+Wiki and user answers: the portal taken plays no role (the run's end is fixed when the key drops), so World II takes the nearest
+portal; bonus worlds do not count in the world number. The macro now knows the stamp world by the banner on the black of its
+fade ("You got 20 stamps"), walks right to cat 1 (0.66, 0.22), left to cat 2 (0.38, 0.44), left to the wall, then right to the
+hill cat (0.27, 0.13, its "!" shows only when close), and waits for the world to move on. World II is one pass: right to the cat,
+then left over chest 3 (0.54), 2 (0.50), 1 (0.56), then the portal at 0.44. The outcome lists the chests per world against the
+stored count. Untested on the phone: needs the next White Key.
 
 ### 2026-12-14 World III walked (the user watching)
 World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 ms each, the cat's "!" at x 0.33 after a further left hold, and the way on (a ladder at the left end, the last "!" tapped) at (0.48, 0.33), about 500 ms further left (exact hold not measured). The cat walks about, so its "!" position says nothing about where the party stands; the Cape's cat showed at x 0.17 with no nudge.
