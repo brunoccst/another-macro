@@ -915,6 +915,8 @@ object AreaNav {
                     // the party stands at x by the walk before (no read): stairs by a street's end are taken from the wall (the party stops there,
                     // x exact) with one table hold back; the flick counts when the view changes. Else the loop below looks (with its reason)
                     val here0 = Point(x, y)
+                    // +1 when the stair search starts east; a wall hold into an east wall leaves the party at or past the stair on the wall's side, so it starts west
+                    var searchDir = 1.0
                     val seg = Route.segOf(layout, here0)
                     if (seg != null) {
                         val toEnd = if (at - seg.x1 <= seg.x2 - at) seg.x1 else seg.x2
@@ -922,6 +924,7 @@ object AreaNav {
                         val wallD = abs(at - toEnd)
                         if (wallD <= 0.03 || (wallD <= 0.05 && wallD < abs(at - x))) {
                             val dir = if (toEnd < at) -1.0 else 1.0
+                            searchDir = -dir
                             MacroLog.i("anchor: wall at x ${"%.3f".format(toEnd)}: held into it, then back to the stairs at x ${"%.3f".format(at)}")
                             Stick.walk(ctx, dir, holdFor(abs(x - toEnd) + 0.05)); ctx.wait(0.5)
                             if (onStep()) return false
@@ -944,8 +947,8 @@ object AreaNav {
                     val far = Route.climbed(layout, Point(at, y), up, 0.05)
                     if (!moved && far != null) {
                         // the flick did not change the view: the party stands a little off the stair (it takes the party within about 0.004). A look is
-                        // not needed yet: shuffle 250 ms east, 500 ms west, 750 ms east (about +-0.008 either side) and flick after each
-                        for ((n, sh) in listOf(1.0 to 250L, -1.0 to 500L, 1.0 to 750L).withIndex()) {
+                        // not needed yet: shuffle 250 ms away from the wall it was held against (east when none), 500 ms back, 750 ms away again (about +-0.008 either side) and flick after each
+                        for ((n, sh) in listOf(searchDir to 250L, -searchDir to 500L, searchDir to 750L).withIndex()) {
                             MacroLog.i("anchor: stair search at x ${"%.3f".format(at)} (try ${n + 1} of 3)")
                             Stick.walk(ctx, sh.first, sh.second); ctx.wait(0.5)
                             if (onStep()) return false
