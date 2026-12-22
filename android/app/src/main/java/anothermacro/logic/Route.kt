@@ -495,6 +495,42 @@ object Route {
         return p
     }
 
+    /** What [watchedWalk] saw: ms of the first and the last walking frame (0 = none seen), and whether the system cancelled the gesture. */
+    data class Watched(val firstWalk: Long, val lastWalk: Long, val cancelled: Boolean)
+
+    /**
+     * One stick hold right/left for [ms] (the gesture of [Stick.walk]), watching only for when the view still scrolled; the finger lifts at
+     * once on a battle screen. No battle is fought and no map is opened here: the caller decides what a cut hold means ([cutRest]).
+     */
+    fun watchedWalk(ctx: Context, right: Boolean, ms: Long): Watched {
+        var first = 0L
+        var last = 0L
+        var baseLevel = -1.0
+        var prev: org.opencv.core.Mat? = null
+        val res = ctx.hold(PRESS, Stick.end(if (right) 1.0 else -1.0), ms) { held ->
+            val f = ctx.refresh()
+            val stepChange = prev?.let { change(it, f.gray) } ?: 0.0
+            prev?.release(); prev = f.gray.clone()
+            val level = org.opencv.core.Core.mean(f.gray).`val`[0]
+            // (the screen brightening toward an encounter's flash moves too: not walking)
+            if (stepChange >= WALK_STEP && (baseLevel < 0 || level < baseLevel + 8)) { if (last == 0L) first = held; last = held }
+            baseLevel = if (baseLevel < 0) level else baseLevel * 0.9 + level * 0.1
+            Battle.inBattle(ctx)
+        }
+        prev?.release()
+        return Watched(first, last, res.cancelled)
+    }
+
+    /**
+     * The distance still to walk of a cut hold that should have walked [d]: [d] less what the table gives (times the map's [fit]) up to
+     * the last walking frame [lastWalk] (less the battle lag and a late start). Never below 0.
+     */
+    fun cutRest(t: Table, fit: Double, d: Double, firstWalk: Long, lastWalk: Long): Double {
+        val lateStart = if (firstWalk > LATE_START_MS) firstWalk - NORMAL_START_MS else 0L
+        val walkedMs = (lastWalk - t.lagMs - lateStart).coerceAtLeast(0L)
+        return (d - t.distance(walkedMs.toDouble()) * fit).coerceAtLeast(0.0)
+    }
+
     /** What is left of a hold of [ms] from [from] once the party is read at [at] (the camera stopped, the party walked on). */
     fun restOfHold(t: Table, ms: Long, from: Point, at: Point): Double = t.distance(ms.toDouble()) - abs(at.x - from.x)
 

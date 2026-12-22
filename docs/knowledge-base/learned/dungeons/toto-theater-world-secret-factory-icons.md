@@ -52,4 +52,5 @@ The medal and chest spots are stored with their walking moves (`medal_tour` and 
 
 ## Open questions
 
+- Unchecked street ends: these spots lie just outside their stored street. No end was changed without a measurement: medals (0.464, 0.467) and (0.429, 0.659); chests (0.348, 0.143), (0.496, 0.208), (0.438, 0.401), (0.348, 0.659), (0.634, 0.853); Mimic spot (0.544, 0.595); holograms (0.561, 0.855), (0.659, 0.466), (0.341, 0.530). Some sit in a map gap, not at a street's outer end.
 What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).
