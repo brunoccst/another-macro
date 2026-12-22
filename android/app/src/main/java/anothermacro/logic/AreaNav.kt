@@ -767,7 +767,7 @@ object AreaNav {
      * walks live from a fresh look.
      */
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, layout: Layout? = null,
-                  table: Route.Table? = null, endsAtStar: Boolean = false, mapKey: String = "", onBlocked: () -> Boolean = { false }): Boolean {
+                  table: Route.Table? = null, endsAtStar: Boolean = false, mapKey: String = "", endsAtStatue: Boolean = false, onBlocked: () -> Boolean = { false }): Boolean {
         lastFailedClimb = null
         lastShutBlockage = null
         var x = start.x
@@ -784,14 +784,14 @@ object AreaNav {
         // the party's spot is read on the minimap ([layout] given); the area map only when that read is not clear (each such look is reasoned and counted)
         var goalX = start.x
         fun seen(why: String = "walking a stored leg"): Point? {
-            if (layout != null) {
+            if (layout != null && !MiniMap.off) {
                 val here = Point(x, y)
                 val near = listOfNotNull(here, Point(goalX, y), Route.climbed(layout, here, true, 0.05), Route.climbed(layout, here, false, 0.05))
                 val mini = try { MiniMap.locate(ctx, layout, near) } catch (e: Exception) { null }
                 if (mini != null && !MiniMap.compare) return mini.at
                 if (mini != null) MacroLog.i("minimap check ($why): minimap (${"%.3f".format(mini.at.x)}, ${"%.3f".format(mini.at.y)})")
             }
-            var v = look(ctx, why = "$why (the minimap read was not clear)") { emptyList() }
+            var v = look(ctx, why = "$why (${if (MiniMap.off) "no minimap on this map" else "the minimap read was not clear"})") { emptyList() }
             if (v.blocked) {
                 if (onStep()) throw Cut()
                 v = look(ctx, why = "$why (a box covered the field)") { emptyList() }
@@ -872,8 +872,14 @@ object AreaNav {
                     return true
                 }
                 if (clear) {
-                    val near = correct(0.005)
-                    if (near != null) { x = near.x; y = near.y }
+                    if (table != null) {
+                        // the hold from the table puts the party in front of the thing: its "!" is pressed when it shows (a field enemy or a Mimic shows one only
+                        // some runs), no look; a fight it starts ends the leg and the caller walks the rest
+                        MacroLog.i("anchor: the walk to x ${"%.3f".format(at)} clears what stands there; no look")
+                    } else {
+                        val near = correct(0.005)
+                        if (near != null) { x = near.x; y = near.y }
+                    }
                     var pressed = 0
                     while (pressed < 3 && onBlocked()) pressed++
                     MacroLog.i("known leg: cleared the \"!\" at x ${"%.3f".format(at)} ($pressed press(es))")
@@ -889,6 +895,9 @@ object AreaNav {
                 if (idx == moves.lastIndex && endsAtStar && table != null) {
                     // the walk ends where the star shows on the screen: the sparkle pick (reach, steps) ends the leg, no look
                     MacroLog.i("anchor: the walk to x ${"%.3f".format(at)} ends at a sparkle: the star on the screen ends it, no look")
+                } else if (idx == moves.lastIndex && endsAtStatue && table != null) {
+                    // the walk ends at a warp statue: its "!" on the screen ends the leg (the next step asks for it and pushes toward it), no look
+                    MacroLog.i("anchor: the walk to x ${"%.3f".format(at)} ends at a statue: its \"!\" ends it, no look")
                 } else if (idx == moves.lastIndex) {
                     val here = correct(LAST_WALK_TOL)
                     if (shut(here)) return false
@@ -909,7 +918,9 @@ object AreaNav {
                     val seg = Route.segOf(layout, here0)
                     if (seg != null) {
                         val toEnd = if (at - seg.x1 <= seg.x2 - at) seg.x1 else seg.x2
-                        if (abs(at - toEnd) <= 0.03) {
+                        // the wall is used when the stair is within 0.03 of it, or within 0.05 and nearer to it than the party's followed x is
+                        val wallD = abs(at - toEnd)
+                        if (wallD <= 0.03 || (wallD <= 0.05 && wallD < abs(at - x))) {
                             val dir = if (toEnd < at) -1.0 else 1.0
                             MacroLog.i("anchor: wall at x ${"%.3f".format(toEnd)}: held into it, then back to the stairs at x ${"%.3f".format(at)}")
                             Stick.walk(ctx, dir, holdFor(abs(x - toEnd) + 0.05)); ctx.wait(0.5)
@@ -928,9 +939,24 @@ object AreaNav {
                     val view = ctx.refresh().gray.clone()
                     flickSettled(ctx, up)
                     if (onStep()) { view.release(); return false }
-                    val moved = Route.change(view, ctx.refresh().gray) > Route.table(ctx).flickChange
+                    var moved = Route.change(view, ctx.refresh().gray) > Route.table(ctx).flickChange
                     view.release()
                     val far = Route.climbed(layout, Point(at, y), up, 0.05)
+                    if (!moved && far != null) {
+                        // the flick did not change the view: the party stands a little off the stair (it takes the party within about 0.004). A look is
+                        // not needed yet: shuffle 250 ms east, 500 ms west, 750 ms east (about +-0.008 either side) and flick after each
+                        for ((n, sh) in listOf(1.0 to 250L, -1.0 to 500L, 1.0 to 750L).withIndex()) {
+                            MacroLog.i("anchor: stair search at x ${"%.3f".format(at)} (try ${n + 1} of 3)")
+                            Stick.walk(ctx, sh.first, sh.second); ctx.wait(0.5)
+                            if (onStep()) return false
+                            val before = ctx.refresh().gray.clone()
+                            flickSettled(ctx, up)
+                            if (onStep()) { before.release(); return false }
+                            moved = Route.change(before, ctx.refresh().gray) > Route.table(ctx).flickChange
+                            before.release()
+                            if (moved) break
+                        }
+                    }
                     if (moved && far != null) {
                         MacroLog.i("anchor: the view changed after the flick at x ${"%.3f".format(at)}: climbed to ${"%.3f".format(far.y)}, no look")
                         x = far.x; y = far.y

@@ -91,10 +91,10 @@ def test_legs_that_runs_proved_are_kept():
     t = factory_map()["medal_tour"]
     at = {tuple(sp["at"]): sp["id"] for sp in t["spots"]}
     a, b = at[(0.660, 0.403)], at[(0.464, 0.467)]
-    # known_legs: the spot A to B walk planned the same in 8 runs (it crosses the blockage at x 0.504, so it clears it with an `X` step)
+    # known_legs: the spot A to B walk planned the same in 8 runs (it crosses the blockage at x 0.504 and the field enemy at x 0.627, so it clears both with an `X` step)
     # and the Northeast statue to A walked blind and reached
-    assert t["legs"][f"{a}>{b}"] == "W 0.610 D 0.610 W 0.643 D 0.643 W 0.569 U 0.569 X 0.504 W 0.464"
-    assert t["legs"][f"@Northwest>{a}"] == "W 0.520 D 0.520 W 0.561 D 0.561 W 0.660"
+    assert t["legs"][f"{a}>{b}"] == "W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.569 U 0.569 X 0.504 W 0.464"
+    assert t["legs"][f"@Northwest>{a}"] == "X 0.389 X 0.479 W 0.520 D 0.520 W 0.561 D 0.561 W 0.660"
 
 
 def test_all_chests_option_is_off_by_default_and_a_chest_tour_is_stored_for_it():
@@ -223,3 +223,16 @@ def test_every_stored_leg_ends_at_an_anchor_and_the_dungeon_walks_by_the_hold_ta
         for k in t["legs"]:
             _, _, b = k.partition(">")
             assert b in spots or b in statues, (key, k)
+
+
+def test_every_stored_leg_clears_each_field_enemy_and_mimic_spot_it_walks_past():
+    """A walked row's field enemy or Mimic triangle is an explicit `X` step (the 2026-12-22 trail stalled at both on row 0.789): `crossing` lists one with no clear step."""
+    m = factory_map()
+    mp, _, _ = tt.factory()
+    spots = tt.FIELD_CLEARS
+    assert spots and (0.618, 0.789) in spots and (0.569, 0.789) in spots
+    bad = []
+    for where, start, words in _all_stored_legs(m):
+        moves = [" ".join(words[i:i + 2]) for i in range(0, len(words), 2)]
+        bad += [f"{where} passes {h}" for h in tt.crossing(mp, start, moves) if h in spots]
+    assert not bad, "\n".join(bad[:20])

@@ -35,6 +35,10 @@ HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.1
 # CHESTS: a chest sack stays in the street after it is opened (2026-12-21: the party stopped at x 0.418 in front of the sack at (0.422, 0.530)
 # although its "!" was pressed), so a walk may end in front of one but never passes it.
 BLOCKAGES = [(0.553, 0.272), (0.364, 0.466), (0.504, 0.466), (0.504, 0.595), (0.609, 0.595), (0.430, 0.724), (0.504, 0.401)]
+# a field enemy (white star "!") and a Mimic triangle on a walked street are cleared the same way (a battle, or a "!" that shows only when it is there): an
+# explicit `X x` step, its time in the cost (user 2026-12-21 / plan 2026-12-22: the stalls at an unmarked enemy or Mimic on row 0.789 were these)
+FIELD_CLEARS = [p for p, _ in ENEMY_SPOTS.values()] + [p for p, _ in MIMIC_SPOTS.values()]
+BLOCKAGES = BLOCKAGES + FIELD_CLEARS
 OPENABLE = BLOCKAGES
 OBSTACLES = [p for p, _ in CHEST_SPOTS.values()]
 OPEN_COST = 0.15
