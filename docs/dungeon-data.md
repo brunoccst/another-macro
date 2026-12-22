@@ -27,6 +27,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | `area_map_scrolls` | every look at the area map lines the layout up again |
 | `camera_lags` | the run doesn't count a still first second of a walk as a late start |
 | `minimap` | `false`: the party is never read on the minimap in this dungeon; walks go by the hold table and screen anchors (default `true`) |
+| `minimap_jump` | on maps whose area map scrolls, the party is read on the minimap too, but a read farther than this (x, share of the map) from where walking can have put the party is dropped and the area map is read; without it the minimap is not read on such maps. A flick that did not move the view is always checked on the area map there |
 | `maps` | the maps in the order the run meets them (below) |
 | `areas` | a hub dungeon's other chest areas, picked by the macro's `area` option: `<area>: {boss, maps}`; an area's keys replace the dungeon's, the rest stay. An `area` value it doesn't list runs the dungeon's own maps |
 

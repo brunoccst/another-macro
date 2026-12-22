@@ -79,6 +79,7 @@ dungeon:
   requires: [Sheila]
   boss: Abyssal Queen
   area_map_scrolls: true
+  minimap_jump: 0.04
   camera_lags: true
   maps:
     - names: [Sea of Rigor]

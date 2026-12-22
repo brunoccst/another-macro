@@ -8,7 +8,7 @@ from another_macro import dungeon_routes as dr
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
-KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap"}
+KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump"}
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path"}

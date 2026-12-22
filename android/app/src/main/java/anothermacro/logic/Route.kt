@@ -158,7 +158,7 @@ object Route {
         if (MiniMap.compare) MacroLog.i("minimap check ($why): minimap ${mini?.let { "(${"%.3f".format(it.at.x)}, ${"%.3f".format(it.at.y)}) score ${"%.2f".format(it.score)}/${"%.2f".format(it.other)}" } ?: "none"}, " +
             "area map ${area?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "none"}" +
             (if (mini != null && area != null) ", off by ${"%.3f".format(mini.at.x - area.x)}" else ""))
-        return area ?: mini?.at
+        return area // the check mode only compares: the minimap's read is never used
     }
 
     // --- doing it --------------------------------------------------------------------
@@ -554,7 +554,9 @@ object Route {
     private fun arrived(ctx: Context, l: AreaNav.Layout, goal: Point): Point? {
         if (MiniMap.compare) return null // the check mode trusts the area map only
         val t0 = System.currentTimeMillis()
-        val m = try { MiniMap.locate(ctx, l, listOf(goal), 0.03) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null } ?: return null
+        // (on a scrolling map the whole search runs, so a rival fit farther off can still call the read unclear)
+        val tol = if (AreaNav.align != null) 0.08 else 0.03
+        val m = try { MiniMap.locate(ctx, l, listOf(goal), tol) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null } ?: return null
         val seg = segOf(l, goal) ?: return null
         if (segOf(l, m.at) != seg || abs(m.at.x - goal.x) >= 0.008) {
             MacroLog.i("not at the hold's goal: the minimap shows x ${"%.3f".format(m.at.x)}, goal ${"%.3f".format(goal.x)} (${System.currentTimeMillis() - t0}ms)")
