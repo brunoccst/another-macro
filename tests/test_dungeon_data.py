@@ -86,7 +86,7 @@ def test_known_dungeons_load_as_before():
 
 
 def test_sam_tour_is_a_fixed_path_from_the_stair_wall():
-    """A `sam_tour:` has the first hold to the stair wall, 4 Sam stops with holds the parser accepts (50 to 4000 ms) and the hold to the door."""
+    """A `sam_tour:` has the first hold to the stair wall, stops with holds the parser accepts (50 to 4000 ms) for 4 Sams, and both door holds."""
     found = 0
     for name, spec in specs().items():
         d = spec.get("dungeon") or {}
@@ -100,7 +100,8 @@ def test_sam_tour_is_a_fixed_path_from_the_stair_wall():
                 assert "sams" in m.get("steps", []), name
                 assert 0 < t["wall"] <= 6000, name
                 assert 0 < t["to_door"] <= 6000, name
-                assert len(t["stops"]) == 4, name
+                assert 0 < t["from_west"] <= 6000, name
+                assert sum(st["sams"] for st in t["stops"]) == 4, name
                 for s in t["stops"]:
                     assert 50 <= s["hold"] <= 4000 and len(s["at"]) == 2, name
     assert found >= 1

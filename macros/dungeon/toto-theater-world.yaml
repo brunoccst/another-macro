@@ -797,15 +797,15 @@ dungeon:
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
       enemies: false
       steps: [settle, down, sams]
-      # the four Souvenir Sams (pink machines) in a row on the middle street, west of the stair wall (measured on the phone 2026-12-21):
-      # wall = the first hold east to the stair wall (short holds follow until the scene stops), stops = holds west from the wall, then from
-      # each Sam (purple, black, green, pink beret); at = where the Sam stands on the screen after the hold; to_door = the hold east from the
-      # wall by the swap guide (the street's west end) to the exit door
+      # the four Souvenir Sams (pink machines) in a row on the middle street, west of the stair wall
+      # (docs/knowledge-base/learned/dungeons/toto-theater-world-lab-icons.md): wall = the first hold east to the stair wall (short holds follow
+      # while the scene moves); stops = holds west from the wall, then from each stop, with the Sams pressed there (at = where the last of them
+      # stands on the screen); to_door = the hold west from the last stop to the exit door; from_west = the fallback's hold east to the door from
+      # the wall by the swap guide. The 950 and 1450 ms holds are calculated from measured ones, not measured yet
       sam_tour:
-        wall: 1500
-        to_door: 1300
+        wall: 2300
+        to_door: 1450
+        from_west: 1300
         stops:
-          - {hold: 3270, at: [0.61, 0.30]}
-          - {hold: 460, at: [0.61, 0.30]}
-          - {hold: 450, at: [0.61, 0.30]}
-          - {hold: 700, at: [0.66, 0.30]}
+          - {hold: 3270, sams: 3, at: [0.61, 0.30]}
+          - {hold: 950, sams: 1, at: [0.44, 0.30]}
