@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.logic.Entry
+import macroforge.logic.Parts
 
 import macroforge.*
 
@@ -56,11 +57,22 @@ object CatDaily {
         val missed = LinkedHashMap<String, String>()
         val done = ArrayList<String>()
         val skipped = HashSet<String>()
+        // part run (from, to: macroforge.logic.Parts): only today's cats from the `from`-th to the `to`-th of the first read list
+        var allowed: Set<String>? = null
         repeat(8) { round ->
             cat = ""
             step(if (round == 0) "reading today's clues" else "reading the clues again (${done.size} found so far)")
             ensureField(ctx)
-            val (pending, unknown) = readClues(ctx, riddles)
+            val (read, unknown) = readClues(ctx, riddles)
+            if (round == 0) {
+                val p = Parts.parse(ctx.params.filterKeys { it == "from" || it == "to" }, read.map { listOf(it.location, "${it.location} (${it.era})") })
+                p.error?.let { ctx.stop("failed: $it") }
+                p.range?.takeIf { it.partial }?.let { rg ->
+                    allowed = read.filterIndexed { i, _ -> i in rg.from..rg.to }.map { it.key }.toSet()
+                    MacroLog.i("part run: cats ${rg.from + 1}-${rg.to + 1} of ${read.size} (${read.slice(rg.from..rg.to).joinToString { it.location }})")
+                }
+            }
+            val pending = allowed?.let { a -> read.filter { it.key in a } } ?: read
             MacroLog.i("clues: " + (pending.joinToString { "${it.location} (${it.era})" }.ifEmpty { "none left" }) +
                 if (unknown.isNotEmpty()) "; unreadable: ${unknown.joinToString(" | ")}" else "")
             for (c in pending) if (!supported(c) && skipped.add(c.key)) {

@@ -585,8 +585,8 @@ object AnotherDungeon {
             p.range!!.takeIf { it.partial }
         }
         if (parts != null) {
-            if (spec.maps.getOrNull(parts.to)?.steps != null && parts.stopsBeforeExit)
-                ctx.stop("failed: part run: map ${parts.to + 1} is done by fixed steps and cannot be stopped before its exit yet")
+            if (spec.maps.getOrNull(parts.to)?.steps != null && parts.repeat > 1)
+                ctx.stop("failed: part run: map ${parts.to + 1} is done by fixed steps (they include the way out) and cannot be repeated")
             MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
         }
         ensureGameOpen(ctx)
@@ -762,6 +762,12 @@ object AnotherDungeon {
             }
             r.notOnAMap = 0
             if (parts != null && r.map < 0) Parts.startError(parts, idx)?.let { ctx.stop("failed: part run: $it") }
+            if (parts != null && idx > parts.to && r.map == parts.to && spec.maps[parts.to].steps != null) {
+                // a map done by fixed steps has its way out in the steps: the part run ends on the arrival in the next map
+                r.partEnd = true
+                MacroLog.status("Map ${parts.to + 1}: part run done (its steps include the way out; the party stands on map ${idx + 1})")
+                return Parts.outcome(parts, r.pass) + ": map ${parts.to + 1}'s steps include the way out, so the party now stands on map ${idx + 1}"
+            }
             if (parts != null && idx > parts.to) ctx.stop("failed: part run: the party is on map ${idx + 1}, past map ${parts.to + 1}")
             if (idx != r.map) {
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null

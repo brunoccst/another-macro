@@ -48,6 +48,8 @@ object PhantomCrystal {
         var partOptions = true
         /** The part run's start world was checked. */
         var partChecked = false
+        /** The pass of a repeated part run now walking (1-based). */
+        var pass = 1
         /** The part run reached the end of its last world: it stops there, before the way on. */
         var partEnd = false
         /** The run entered the dimension itself, so [world] is the world's real place in it (started inside, it isn't known). */
@@ -165,6 +167,9 @@ object PhantomCrystal {
     }
 
     /** The world's own name in its title banner: the words after "Phantom Crystal Dimension". */
+    /** The callable parts, in order: the numbered worlds, then the bonus worlds (called by name or by their number after the last world). */
+    internal fun partRoutes(routes: List<WorldRoute>): List<WorldRoute> = routes.filter { !it.bonus } + routes.filter { it.bonus }
+
     internal fun worldName(title: String): String = Ocr.norm(title).replace(Regex("^.*?phantom crystal dimension"), "").trim()
 
     /**
@@ -337,12 +342,11 @@ object PhantomCrystal {
     private fun inner(r: Run): String {
         val ctx = r.ctx
         // part run options (from, to, repeat, dry_run), by world: checked before anything is tapped
-        if (r.partOptions) Parts.parse(ctx.params, r.routes.filter { !it.bonus }.map { listOf(worldName(it.title)) }).let { p ->
+        if (r.partOptions) Parts.parse(ctx.params, partRoutes(r.routes).map { listOf(worldName(it.title)) }).let { p ->
             p.error?.let { ctx.stop("failed: $it") }
             r.parts = p.range!!.takeIf { it.partial }
         }
         r.parts?.let { p ->
-            if (p.repeat > 1) ctx.stop("failed: repeat is not built for the Phantom Crystal Dimension yet (no walk back to a world's arrival spot)")
             MacroLog.i("Phantom Crystal Dimension: part run, ${Parts.outcome(p, 1, "world")}")
         }
         // a world's title or an item banner hides the field's buttons for a few seconds: look again before
@@ -374,7 +378,7 @@ object PhantomCrystal {
             MacroLog.status("Phantom Crystal Dimension: world ${r.world}${if (r.cape) " (the Cape)" else ""}")
             when (clearWorld(r)) {
                 Next.WORLD -> { logDraft(r); noteWorldItems(r); if (!r.bonus) r.world++; r.newWorld() }
-                Next.END -> { logDraft(r); noteWorldItems(r); return if (r.partEnd) Parts.outcome(r.parts!!, 1, "world") else finish(r) }
+                Next.END -> { logDraft(r); noteWorldItems(r); return if (r.partEnd) Parts.outcome(r.parts!!, r.pass, "world") else finish(r) }
             }
         }
     }
@@ -459,20 +463,28 @@ object PhantomCrystal {
         r.current = route
         if (route?.bonus == true) { r.bonus = true; MacroLog.i("a bonus world: '${route.title}' (not counted in the world number)") }
         val parts = r.parts
-        val at = route?.takeIf { !it.bonus }?.let { r.routes.filter { w -> !w.bonus }.indexOf(it) }?.takeIf { it >= 0 }
+        val at = route?.let { partRoutes(r.routes).indexOf(it) }?.takeIf { it >= 0 }
         if (parts != null) {
             if (!r.partChecked) { r.partChecked = true; Parts.startError(parts, at, "world")?.let { ctx.stop("failed: part run: $it") } }
-            if (at != null && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
-            if (r.dry && route?.bonus == true) ctx.stop("failed: dry run: a bonus world moves on only after its cats are taken (nothing is tapped in a dry run)")
+            if (at != null && route?.bonus != true && at > parts.to) ctx.stop("failed: part run: the party is in world ${at + 1}, past world ${parts.to + 1}")
+            if (r.dry && route?.bonus == true && !(parts.stopsBeforeExit && at == parts.to)) ctx.stop("failed: dry run: a bonus world moves on only after its cats are taken (nothing is tapped in a dry run)")
             if (r.dry && route == null) ctx.stop("failed: dry run: this world has no fixed route (a look around would tap its chests)")
         }
         if (route != null && parts != null && parts.stopsBeforeExit && at != null && at == parts.to) {
             // the part's last world: its chests and cats, but not the way on
             val keep = route.steps.takeWhile { it.substringBefore(' ').lowercase() !in setOf("portal", "stairs", "sensationalist", "moves_on") }
-            when (followRoute(r, route.copy(steps = keep))) {
-                RouteOut.DONE -> { r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END }
-                else -> ctx.stop("failed: part run: world ${r.world}'s route did not finish (a \"!\" was missing or the world moved on)")
+            while (true) {
+                when (followRoute(r, route.copy(steps = keep))) {
+                    RouteOut.DONE -> {}
+                    else -> ctx.stop("failed: part run: world ${r.world}'s route did not finish (a \"!\" was missing or the world moved on)")
+                }
+                if (r.pass >= parts.repeat) break
+                // another pass: back to the arrival spot by the route's net hold, then the same route again (dry run only: nothing is taken)
+                if (!walkBack(r, keep)) ctx.stop("failed: part run: repeat cannot walk back to the arrival spot of world ${r.world}: its route has a wall step")
+                r.pass++
+                MacroLog.i("part run: pass ${r.pass}/${parts.repeat} starts at the arrival spot (walked back by the route's net hold; the spot is approximate)")
             }
+            r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END
         }
         if (route == null) sweptNote(r, "no fixed route")
         else {
@@ -1087,6 +1099,21 @@ object PhantomCrystal {
     private fun walk(r: Run, dir: Double, ms: Long) {
         walk(r.ctx, dir, ms)
         r.pos += dir * r.walkTable.distance(ms.toDouble())
+    }
+
+    /** Walk back to where the route's steps started: the net of its L/R holds, the other way. False when the route has a `wall` step (no such net). */
+    private fun walkBack(r: Run, steps: List<String>): Boolean {
+        if (steps.any { it.substringBefore(' ').lowercase() == "wall" }) return false
+        var net = 0.0
+        for (s in steps) {
+            val p = s.split(Regex("\\s+"))
+            val ms = p.getOrNull(1)?.toDoubleOrNull() ?: 500.0
+            when (p[0].lowercase()) { "r" -> net += ms; "l" -> net -= ms }
+        }
+        if (net == 0.0) return true
+        MacroLog.status("Phantom Crystal Dimension: world ${r.world}: walking back to the arrival spot")
+        walk(r, if (net > 0) -1.0 else 1.0, kotlin.math.abs(net).toLong())
+        return true
     }
 
     /** A short look-around step: false when the party didn't move (a wall); only a move counts for the draft route. */

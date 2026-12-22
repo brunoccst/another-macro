@@ -195,6 +195,11 @@ These hold for macros you write and for any phone work you do.
     (`core/docs/writing-macros.md`, "Run a part"; `macroforge.logic.Parts`). A part run past part 1 never
     enters (no key spent) and stops at once if the party is not on the `from` part; part runs stay out of
     par times and Statistics totals. A dry run walks the fixed route and taps no chest or pickup.
+    **Standing rule (user, 2026-12-22): every macro made of several parts has `from` and `to` as options of the
+    SAME macro (never a separate macro), one part per map, world or cat at least, so a test restarts from one part
+    with no new key.** Bonus worlds of the Phantom Crystal Dimension are parts too (after the last numbered world,
+    called by name). A cat run's parts are today's cats in the first clue list. `tests/test_callable_steps.py`
+    fails when a dungeon macro or the cat run has no `from`/`to`. Still to build: the daily routine's parts. A dungeon map done by fixed steps (Toto) ends a `to` part run on arrival in the next map; Phantom `repeat` (with `dry_run`) walks back by the route's net hold.
 11. **Routine steps can be switched off.** Every step of a routine (`daily-routine`, ...) has an
     "Include <step>" option, made by the app from the routine's `steps:` (default on). A step
     that is off is skipped and listed as "skipped (off)". Never hard-wire a step into a routine
