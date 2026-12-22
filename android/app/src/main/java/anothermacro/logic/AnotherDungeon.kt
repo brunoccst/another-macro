@@ -316,7 +316,9 @@ object AnotherDungeon {
                          /** The cheapest order of all spots per entry statue (hunts); empty = the [spots] order for every entry. */
                          val orders: Map<String, List<String>> = emptyMap(),
                          /** With the option all_chests: the stored order per entry statue with the chest spots (ids of the chest tour) mixed in; empty = none stored. */
-                         val mixed: Map<String, List<String>> = emptyMap()) {
+                         val mixed: Map<String, List<String>> = emptyMap(),
+                         /** Spot ids that are active in every run (no look at the area map reads them); empty = read the look. */
+                         val always: Set<String> = emptySet()) {
         /** The statue a hop move (`H <statue>`, stored as an x below 0) takes the entry of. */
         fun hopTo(code: Double): String? = starts.keys.toList().getOrNull((-1.0 - code).toInt())
         /** The statue name this tour has stored legs for that matches [corner] (any case); null when unknown. */
@@ -356,7 +358,8 @@ object AnotherDungeon {
         } ?: emptyMap()
         val orders = (t["orders"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to ((w as? List<*>)?.map { it.toString() } ?: emptyList()) } ?: emptyMap()
         val mixed = (t["mixed_orders"] as? Map<*, *>)?.entries?.associate { (k, w) -> k.toString() to ((w as? List<*>)?.map { it.toString() } ?: emptyList()) } ?: emptyMap()
-        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs, starts, orders, mixed)
+        val always = (t["always"] as? List<*>)?.map { it.toString() }?.toSet() ?: emptySet()
+        return if (spots.isEmpty()) null else FixedTour(t["entry"]?.toString() ?: "", Point(start[0], start[1]), spots, legs, starts, orders, mixed, always)
     }
 
     /**
@@ -636,6 +639,8 @@ object AnotherDungeon {
             while (legDone < total) {
                 val count = if (total == Int.MAX_VALUE) "" else "/$total"
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
+                AreaNav.resetLooks()
+                MiniMap.compare = ctx.params["minimap_compare"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { blockedWalk(r) }
@@ -762,11 +767,13 @@ object AnotherDungeon {
                     MacroLog.i("following the path; chest order: ${r.order.map { it + 1 }}")
                 } else {
                     // line the layout up with where the party arrived (only when it just came in)
-                    val party = arrival?.let { a -> AreaNav.look(ctx) { emptyList() }.candidates.minByOrNull { abs(it.x - a.x) + 3 * abs(it.y - a.y) } }
+                    // a map with stored tours starts from the statue entry the party took (no look)
+                    val toured = hasTours(spec.maps[idx])
+                    val party = arrival?.takeIf { !toured }?.let { a -> AreaNav.look(ctx, why = "arrival: line the layout up") { emptyList() }.candidates.minByOrNull { abs(it.x - a.x) + 3 * abs(it.y - a.y) } }
                     // a map with a layout but no arrival yet: where the party came in, for its fixed path
                     // (copy into the dungeon data as `arrival`, then `another-macro dungeon-routes --write`)
-                    if (arrival == null) spec.maps[idx].layout?.let { l ->
-                        val seen = AreaNav.look(ctx) { emptyList() }.party
+                    if (arrival == null && !toured) spec.maps[idx].layout?.let { l ->
+                        val seen = AreaNav.look(ctx, why = "arrival draft (the map has no stored arrival)") { emptyList() }.party
                         val seg = seen?.let { Route.segOf(l, it) }
                         MacroLog.i("ARRIVAL draft for map ${idx + 1} (${spec.maps[idx].names.first()}): " +
                             if (seen != null && seg != null) "arrival: [${"%.3f".format(seen.x.coerceIn(seg.x1, seg.x2))}, ${"%.3f".format(seg.y)}]"
@@ -1078,6 +1085,7 @@ object AnotherDungeon {
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
             DungeonDoor.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the door map (no stored pan yet): ${it.joinToString("; ")}; " }.orEmpty() +
             (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
+            AreaNav.looksReport()?.let { "area map looks: $it; " }.orEmpty() +
             (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
             (if (r.shopSpent.isNotEmpty()) "Toto Medals spent: ${r.shopSpent.joinToString("; ")}; " else "") +
             (if (r.sams.isNotEmpty()) "Souvenir Sams: ${r.sams.joinToString(" | ")}; " else "") +
@@ -1858,7 +1866,7 @@ object AnotherDungeon {
             val deadBefore = r.deadStairs.size
             if (known != null && knownKey !in r.legsFailed && !hasDeadClimb(r, known.moves)) {
                 MacroLog.i("discovery: known leg from ${fmt(party)} to ${fmt(target)}, walked without a map look: ${fmtMoves(known.moves)}")
-                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r)) { openBubble(r, small = true) }
+                viaKnown = AreaNav.walkMoves(ctx, known.from, known.moves, onStep(r), ms.layout) { openBubble(r, small = true) }
                 // a battle or a banner cut it: one look, then the rest of the same known leg from where the party stands (twice at most)
                 var cutFrom = known.from
                 var cutLeft = known.moves
@@ -1867,11 +1875,11 @@ object AnotherDungeon {
                     if (noteFailedClimb(r)) break
                     cuts++
                     fight(r)
-                    val here = AreaNav.look(ctx) { emptyList() }.party ?: break
+                    val here = AreaNav.partySpot(ctx, ms.layout, AreaNav.nearLeg(ms.layout, cutFrom, cutLeft), "after a battle cut a known leg") ?: break
                     val rest = restOfLeg(ms, null, cutFrom, cutLeft, here) ?: break
                     MacroLog.i("discovery: the known leg to ${fmt(target)} was cut at ${fmt(here)}; walking the rest of the same leg")
                     cutFrom = here; cutLeft = rest
-                    viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r)) { openBubble(r, small = true) }
+                    viaKnown = AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout) { openBubble(r, small = true) }
                 }
                 if (!viaKnown) noteFailedClimb(r)
                 if (viaKnown) r.discovered += "known leg ${fmt(party)} to ${fmt(target)} walked without a map look"
@@ -3517,7 +3525,7 @@ object AnotherDungeon {
             if (seg.isEmpty()) return true
             val part = seg.toList()
             seg = mutableListOf()
-            return AreaNav.walkMoves(ctx, at, part, onStep(r)) { openBubble(r, small = true) }
+            return AreaNav.walkMoves(ctx, at, part, onStep(r), ms.layout) { openBubble(r, small = true) }
         }
         for (mv in moves) {
             if (mv.first == null && mv.second < 0) {
@@ -3770,10 +3778,16 @@ object AnotherDungeon {
         val min = if (medal && ms.sparkleIcon != null) 0.86 else 0.75
         var seen = emptyList<Point>()
         var sacks = emptyList<Point>()
-        task(r, "Map ${r.map + 1}: reading which $kind spots are active (one look at the area map)")
-        AreaNav.look(ctx, partyOverTargets = medal) { f ->
-            if (withChests) sacks = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
-            AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
+        if (medal && !withChests && tour.always.isNotEmpty()) {
+            // the medal spots are the same every run (the tour's `always:`): no look at the area map
+            seen = tour.spots.filter { it.id in tour.always }.map { Point(it.at.x, it.at.y - above) }
+            MacroLog.i("$kind tour: the stored spots ${tour.always.joinToString()} are the active ones (no area map look)")
+        } else {
+            task(r, "Map ${r.map + 1}: reading which $kind spots are active (one look at the area map)")
+            AreaNav.look(ctx, partyOverTargets = medal, why = "which $kind spots are active (sacks and icons)") { f ->
+                if (withChests) sacks = AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
+                AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { seen = it }
+            }
         }
         fun isSpot(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + above - sp.at.y) < 0.05
         fun isSack(sp: TourSpot, i: Point) = abs(i.x - sp.at.x) < 0.04 && abs(i.y + BAG_ABOVE - sp.at.y) < 0.05
@@ -3846,7 +3860,7 @@ object AnotherDungeon {
                 var got = if (medal) pickSparkle(r, ms, sp.at, sp.end) else (waitBubble(r, 3.0).also { if (it) repeat(2) { openBubble(r, small = true) } })
                 if (!got && medal && !r.missionAccomplished) {
                     // nothing: one look. A party that stopped short of the spot walks the rest of the way and picks once more
-                    val here = AreaNav.look(ctx) { emptyList() }.party
+                    val here = AreaNav.partySpot(ctx, ms.layout, listOf(sp.at), "nothing at the $kind spot ${sp.id}")
                     if (here != null && abs(here.x - sp.at.x) > 0.01 && abs(here.y - sp.at.y) < 0.02) {
                         MacroLog.i("$kind tour: nothing at ${sp.id} and the party stands at ${fmt(here)}, not on the spot: walking the rest, then picking once more")
                         if (walkTour(r, ms, tour, here, listOf(null to sp.at.x))) { fight(r); got = pickSparkle(r, ms, sp.at, sp.end) }
@@ -4091,17 +4105,17 @@ object AnotherDungeon {
      */
     private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
         val ctx = r.ctx
-        if (AreaNav.walkMoves(ctx, from, moves, onStep(r)) { openBubble(r, small = true) }) return true
+        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout) { openBubble(r, small = true) }) return true
         if (noteFailedClimb(r)) return false
         var start = from
         var left = moves
         repeat(2) {
             fight(r)
-            val here = AreaNav.look(ctx) { emptyList() }.party ?: return false
+            val here = AreaNav.partySpot(ctx, ms.layout, AreaNav.nearLeg(ms.layout, start, left), "after a cut way back to a statue") ?: return false
             val rest = restOfLeg(ms, null, start, left, here) ?: return false
             MacroLog.i("$tag: the way back to the statue was cut at ${fmt(here)}; walking the rest")
             start = here; left = rest
-            if (AreaNav.walkMoves(ctx, here, rest, onStep(r)) { openBubble(r, small = true) }) return true
+            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout) { openBubble(r, small = true) }) return true
             if (noteFailedClimb(r)) return false
         }
         return false

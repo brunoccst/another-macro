@@ -98,8 +98,60 @@ object AreaNav {
      * [readText] also OCRs the map (its title names the area). [partyOverTargets]: the party marker
      * may sit on a target (for targets that are not gold like the marker).
      */
-    fun look(ctx: Context, readText: Boolean = false, partyOverTargets: Boolean = false, targets: (Frame) -> List<Point>): View =
-        ctx.timed("area map look") { lookInner(ctx, readText, partyOverTargets, targets) }
+    fun look(ctx: Context, readText: Boolean = false, partyOverTargets: Boolean = false, why: String? = null, targets: (Frame) -> List<Point>): View {
+        noteLook(why)
+        return ctx.timed("area map look") { lookInner(ctx, readText, partyOverTargets, targets) }
+    }
+
+    /** The area-map looks of the current run and why each was needed (a perfect Toto run has none); told in the run outcome. */
+    private val lookReasons = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    @Volatile var looks = 0
+
+    private fun noteLook(why: String?) {
+        val reason = why ?: "no reason given"
+        looks++
+        lookReasons.merge(reason, 1, Int::plus)
+        if (why != null) MacroLog.i("area map look (fallback): $why")
+    }
+
+    /** Starts the look count of a new run. */
+    fun resetLooks() { looks = 0; lookReasons.clear() }
+
+    /** "n (reason x count, ...)" for the run outcome; null when no look was taken. */
+    fun looksReport(): String? =
+        if (looks == 0) null else "$looks (" + lookReasons.entries.sortedByDescending { it.value }.joinToString(", ") { "${it.key} x${it.value}" } + ")"
+
+    /**
+     * The party's spot: the minimap first (no area map), the area map ([why] says why it was needed) only when the minimap read is not clear.
+     * [near] are the spots the party can be at (a read far from all of them is left out).
+     */
+    fun partySpot(ctx: Context, layout: Layout?, near: List<Point>, why: String): Point? {
+        fun areaMap(): Point? {
+            val v = look(ctx, why = why) { emptyList() }
+            if (v.blocked) { MacroLog.i("$why: the area map is blocked by a box over the field"); return null }
+            return v.party
+        }
+        if (layout == null || near.isEmpty()) return areaMap()
+        return Route.seen(ctx, layout, near, why) { areaMap() }
+    }
+
+    /** The spots a party can be at on its way through stored [moves] from [from] (each walk's end, each stair's far end, and the middle of a walk). */
+    fun nearLeg(layout: Layout?, from: Point, moves: List<Pair<Boolean?, Double>>): List<Point> {
+        val out = mutableListOf(from)
+        var cur = from
+        for ((up, raw) in moves) {
+            if (up == null) {
+                if (raw < 0) continue
+                val x = if (raw >= CLEAR / 2) raw - CLEAR else raw
+                out += Point((cur.x + x) / 2, cur.y)
+                cur = Point(x, cur.y)
+            } else {
+                cur = (layout?.let { Route.climbed(it, cur, up, 0.04) }) ?: cur
+            }
+            out += cur
+        }
+        return out
+    }
 
     /**
      * The game asks "Use <item> to cut the weeds / the tree?" (Yes / No) when the party walks into a blockage; cutting is free and opens
@@ -714,18 +766,27 @@ object AreaNav {
      * corrections), as a hold stops short of its target. False also when a battle interrupted a move; the caller then
      * walks live from a fresh look.
      */
-    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
+    fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, layout: Layout? = null, onBlocked: () -> Boolean = { false }): Boolean {
         lastFailedClimb = null
         lastShutBlockage = null
         var x = start.x
         var y = start.y
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
         class Cut : RuntimeException()
-        fun seen(): Point? {
-            var v = look(ctx) { emptyList() }
+        // the party's spot is read on the minimap ([layout] given); the area map only when that read is not clear (each such look is reasoned and counted)
+        var goalX = start.x
+        fun seen(why: String = "walking a stored leg"): Point? {
+            if (layout != null) {
+                val here = Point(x, y)
+                val near = listOfNotNull(here, Point(goalX, y), Route.climbed(layout, here, true, 0.05), Route.climbed(layout, here, false, 0.05))
+                val mini = try { MiniMap.locate(ctx, layout, near) } catch (e: Exception) { null }
+                if (mini != null && !MiniMap.compare) return mini.at
+                if (mini != null) MacroLog.i("minimap check ($why): minimap (${"%.3f".format(mini.at.x)}, ${"%.3f".format(mini.at.y)})")
+            }
+            var v = look(ctx, why = "$why (the minimap read was not clear)") { emptyList() }
             if (v.blocked) {
                 if (onStep()) throw Cut()
-                v = look(ctx) { emptyList() }
+                v = look(ctx, why = "$why (a box covered the field)") { emptyList() }
                 if (v.blocked) { MacroLog.i("known leg: the area map is blocked by a box over the field; the leg stops here (no blind moves)"); throw Cut() }
             }
             return v.party
@@ -744,6 +805,7 @@ object AreaNav {
             // "X x": walk to x as any walk, then press the "!" in front (a blockage: the blocked-walk hook answers the tool prompt) until none is left
             val clear = up == null && rawAt >= CLEAR / 2
             val at = if (clear) rawAt - CLEAR else rawAt
+            goalX = at
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
@@ -761,7 +823,7 @@ object AreaNav {
                     var gain = 1.0
                     var lastD = 0.0
                     var fixes = 0
-                    var here = seen()
+                    var here = seen("walking to a stored stop")
                     MacroLog.i("known leg: ${if (clear) "walk" else "last walk"} to x ${"%.3f".format(at)}: the map shows the party ${here?.let { "at x ${"%.3f".format(it.x)}" } ?: "nowhere"}, walking speed ${"%.3f".format(spd)}")
                     while (true) {
                         val cur = here ?: break
@@ -773,7 +835,7 @@ object AreaNav {
                         Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                         ctx.wait(0.5)
                         if (onStep()) throw Cut()
-                        val after = seen()
+                        val after = seen("walking to a stored stop")
                         if (after != null) learn(ms, cur.x, after.x)
                         if (after != null && abs(after.x - cur.x) < 0.004 && presses < 3 && onBlocked()) {
                             presses++
@@ -822,7 +884,7 @@ object AreaNav {
                 var lastD = 0.0
                 var here: Point? = null
                 while (true) {
-                    here = seen()
+                    here = seen("before a stored climb")
                     var fixes = 0
                     while (true) {
                         val cur = here ?: break
@@ -834,7 +896,7 @@ object AreaNav {
                         Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                         ctx.wait(0.5)
                         if (onStep()) return false
-                        val moved = seen()
+                        val moved = seen("before a stored climb")
                         if (moved != null) learn(ms, cur.x, moved.x)
                         // no progress: something stands in the way, press its "!"
                         if (moved != null && abs(moved.x - cur.x) < 0.004 && blockerPresses < 3 && onBlocked()) {
@@ -853,7 +915,7 @@ object AreaNav {
                     }
                     flick(ctx, up)
                     if (onStep()) return false
-                    now = seen()
+                    now = seen("after a stored climb")
                     if (now != null && abs(now.y - y) >= 0.03) break
                     if (missed < 5) { missed++; continue }
                     if (blockerPresses >= 3 || !onBlocked()) break

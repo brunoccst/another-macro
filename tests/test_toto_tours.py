@@ -198,3 +198,12 @@ def test_the_stair_at_x_0610_lands_on_the_street_piece_east_of_the_break_on_row_
     assert "U 0.610" in moves and "W 0.643" in moves and moves.index("U 0.643") < moves.index("U 0.610")
     # the stored data must not bridge the break again with a gap entry or a street over it
     assert not any(abs(g[0] - 0.466) < 0.02 and g[1] >= 0.58 for g in raw.get("gaps", []))
+
+
+def test_the_always_active_medal_spots_are_stored_spots():
+    m = factory_map()["medal_tour"]
+    ids = {s["id"] for s in m["spots"]}
+    assert m["always"] and set(m["always"]) <= ids
+    at = {s["id"]: s["at"] for s in m["spots"]}
+    # the three spots found in every run
+    assert [at[i] for i in m["always"]] == [[0.660, 0.403], [0.520, 0.790], [0.464, 0.467]]

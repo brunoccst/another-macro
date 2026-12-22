@@ -36,6 +36,7 @@ params:
   # the engine reads these options for every dungeon: declared, not used here
   cat_ticket: {default: false, type: bool, help: "not used: this dungeon has no Cat Express Ticket skip (the engine reads the option)"}
   use_fireworks: {default: false, type: bool, help: "let a walk that is blocked use a Firework on guards and rubble when the game asks (it uses the item up: off by default); the Sabre on weeds and the Handy Fan on poison mist are free and always used"}
+  minimap_compare: {default: false, type: bool, help: "check run: read the party on the minimap and on the area map at each position, log both, use the area map's (to prove the minimap fits)"}
   discover_sparkles: {default: true, type: bool, help: "find the medal spots (and the exit) on the live area map instead of the fixed street graph, and tell the run outcome so (discovery, a reported fallback: its numbers become the fixed path)"}
   boss_setup: {default: false, help: "not used: this dungeon has no boss (the engine reads the option)"}
 screens: [field, battle_command, battle, battle_result]
@@ -75,7 +76,6 @@ unknown:
 dungeon:
   name: Toto Theater World
   era: Future
-  area_map_scrolls: true
   maps:
     # the start map as recorded by hand (2026-12-06): right 2.8 s to the shop's "!" (right of the portal; 2.0 s and 2.4 s stopped one step short, see the knowledge base), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
     - names: [Central Theater, "Toto Dreamland - Central Theater"]
@@ -126,6 +126,7 @@ dungeon:
         entry: Northeast
         start: [0.550, 0.274]
         starts: {Northeast: [0.550, 0.274], Northwest: [0.340, 0.272], Southeast: [0.659, 0.724], Southwest: [0.415, 0.724]}
+        always: [m1, m3, m5]
         spots:
           - {id: m1, at: [0.660, 0.403], end: 1}
           - {id: m2, at: [0.341, 0.337], end: -1}
