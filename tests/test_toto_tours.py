@@ -207,3 +207,19 @@ def test_the_always_active_medal_spots_are_stored_spots():
     at = {s["id"]: s["at"] for s in m["spots"]}
     # the three spots found in every run
     assert [at[i] for i in m["always"]] == [[0.660, 0.403], [0.520, 0.790], [0.464, 0.467]]
+
+
+def test_every_stored_leg_ends_at_an_anchor_and_the_dungeon_walks_by_the_hold_table():
+    """A leg ends at a spot (a star or a "!" shows on the screen there) or a statue (its "!" shows), never at a bare street point;
+    the dungeon reads no minimap (the hold table and these anchors replace the position reads)."""
+    d = yaml.safe_load(tt.FILE.read_text(encoding="utf-8"))["dungeon"]
+    assert d["minimap"] is False
+    m = factory_map()
+    assert 0.4 <= m["walk_fit"] <= 1.6
+    statues = {f"@{s[0]}" for s in m["statues"]}
+    for key in TOURS:
+        t = m[key]
+        spots = {s["id"] for s in t["spots"]} | {s["id"] for s in m["chest_tour"]["spots"]}
+        for k in t["legs"]:
+            _, _, b = k.partition(">")
+            assert b in spots or b in statues, (key, k)

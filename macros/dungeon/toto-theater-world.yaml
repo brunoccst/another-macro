@@ -76,6 +76,8 @@ unknown:
 dungeon:
   name: Toto Theater World
   era: Future
+  # the minimap read has no separation on a fresh entry here (docs/knowledge-base/learned/dungeons/toto-theater-world.md): walks go by the hold table and screen anchors
+  minimap: false
   maps:
     # the start map as recorded by hand (2026-12-06): right 2.8 s to the shop's "!" (right of the portal; 2.0 s and 2.4 s stopped one step short, see the knowledge base), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
     - names: [Central Theater, "Toto Dreamland - Central Theater"]
@@ -103,6 +105,7 @@ dungeon:
     # the Factory (weeds on the streets are cut by the walk, see the notes): the medal spots (hand icons on the area map), then back to the corner statue and its menu: the Lab
     - names: [Secret Factory, "Toto Dreamland - Secret Factory"]
       enemies: false
+      walk_fit: 0.75   # start value of the hold table's fit on this map (why: the knowledge base page above); the run learns it further
       sparkle_icons: true
       sparkle_icon: area_map_hand_core.png
       mission_sparkles: true
