@@ -716,6 +716,7 @@ object AreaNav {
      */
     fun walkMoves(ctx: Context, start: Point, moves: List<Pair<Boolean?, Double>>, onStep: () -> Boolean, onBlocked: () -> Boolean = { false }): Boolean {
         lastFailedClimb = null
+        lastShutBlockage = null
         var x = start.x
         var y = start.y
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
@@ -752,33 +753,59 @@ object AreaNav {
                     if (onStep()) return false
                 }
                 x = at
-                if (clear) {
-                    var pressed = 0
-                    while (pressed < 3 && onBlocked()) pressed++
-                    MacroLog.i("known leg: cleared the \"!\" at x ${"%.3f".format(at)} ($pressed press(es))")
-                    if (onStep()) return false
-                    if (idx != moves.lastIndex) continue
-                }
-                // the last walk ends at a machine's "!" (the hold stops short of the target by ~0.02): looks correct it, as before a climb
-                if (idx == moves.lastIndex) {
+                // looks correct the hold's drift onto x (a hold stops short of its target by ~0.02), as before a climb: a "!" is then in reach.
+                // A walk that does not move the party has a "!" in front of it: it is pressed (up to 3 presses, as at a climb); a spot still
+                // short of x after that is a wall
+                var presses = 0
+                fun correct(tol: Double): Point? {
                     var gain = 1.0
                     var lastD = 0.0
                     var fixes = 0
                     var here = seen()
-                    MacroLog.i("known leg: last walk to x ${"%.3f".format(at)}: the map shows the party ${here?.let { "at x ${"%.3f".format(it.x)}" } ?: "nowhere"}, walking speed ${"%.3f".format(spd)}")
-                    while (here != null && abs(here.x - at) > LAST_WALK_TOL && fixes < 4) {
+                    MacroLog.i("known leg: ${if (clear) "walk" else "last walk"} to x ${"%.3f".format(at)}: the map shows the party ${here?.let { "at x ${"%.3f".format(it.x)}" } ?: "nowhere"}, walking speed ${"%.3f".format(spd)}")
+                    while (here != null && abs(here.x - at) > tol && fixes < 4) {
                         val d = at - here.x
                         if (lastD * d < 0) gain *= 0.5
                         lastD = d
                         val ms = (abs(d) / spd * 1000 * gain).toLong().coerceIn(40, 12000)
                         ctx.drag(Point(0.5, 0.65), Point(0.5 + 0.1 * (if (d > 0) 1 else -1), 0.65), ms)
                         ctx.wait(0.5)
-                        if (onStep()) return false
+                        if (onStep()) throw Cut()
                         val after = seen()
                         if (after != null) learn(ms, here.x, after.x)
+                        if (after != null && abs(after.x - here.x) < 0.004 && presses < 3 && onBlocked()) {
+                            presses++
+                            MacroLog.i("known leg: a \"!\" in the way to x ${"%.3f".format(at)} was pressed ($presses)")
+                        }
                         here = after
                         fixes++
                     }
+                    return here
+                }
+                fun shut(here: Point?): Boolean {
+                    if (presses < 3 || here == null || abs(here.x - at) <= 0.03) return false
+                    lastShutBlockage = at
+                    MacroLog.i("known leg: the blockage at x ${"%.3f".format(at)} stays shut after $presses presses (party at x ${"%.3f".format(here.x)}): the leg fails")
+                    return true
+                }
+                if (clear) {
+                    val near = correct(0.005)
+                    if (near != null) { x = near.x; y = near.y }
+                    var pressed = 0
+                    while (pressed < 3 && onBlocked()) pressed++
+                    MacroLog.i("known leg: cleared the \"!\" at x ${"%.3f".format(at)} ($pressed press(es))")
+                    if (onStep()) return false
+                    if (pressed >= 3 && onBlocked()) {
+                        lastShutBlockage = at
+                        MacroLog.i("known leg: the blockage at x ${"%.3f".format(at)} stays shut after ${pressed + 1} presses: the leg fails")
+                        return false
+                    }
+                    if (idx != moves.lastIndex) continue
+                }
+                // the last walk ends at a machine's "!" (the hold stops short of the target by ~0.02): looks correct it, as before a climb
+                if (idx == moves.lastIndex) {
+                    val here = correct(LAST_WALK_TOL)
+                    if (shut(here)) return false
                     if (here != null) { x = here.x; y = here.y }
                 }
             } else {
@@ -850,6 +877,9 @@ object AreaNav {
     const val CLEAR = 10.0
 
     @Volatile var lastFailedClimb: Pair<Double, Double>? = null
+
+    /** The x of a blockage ("!") of the last [walkMoves] that stayed shut after every press (a wall: that leg fails); null when none. */
+    @Volatile var lastShutBlockage: Double? = null
 
     /** The least a hold of [ms] must move to teach the party's speed: a third of what [spd] says it should. */
     internal fun learnFloor(spd: Double, ms: Long) = spd * (ms / 1000.0) / 3.0
