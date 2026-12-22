@@ -5,6 +5,8 @@
 # the steps above sent there, e.g. the login-bonus ad reward), then turn the game off. If the game
 # doesn't open (start-game gets stuck or fails), the steps that need it are skipped and only
 # stop-game runs.
+# A run that starts further on (`from`) still runs start-game first (it is `required:`), unless it
+# is switched off or only stop-game would run.
 name: daily-routine
 group: daily
 description: "Daily: start game, dungeon keys, 5 menu ads, shop ad, dungeon keys again, cat scratchbook, claim the inbox, then turn the game off."
