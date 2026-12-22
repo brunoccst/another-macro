@@ -106,6 +106,10 @@ stands (see History, 2026-11-26).
 
 Dated run notes. Newest first.
 
+### 2026-12-22 Restarting inside a world
+An opened chest or a taken cat shows no "!" again. A rerun of an emptied world looked for the cat, found the
+portal's "!" during its nudges and left the world. World I's title does not show again once the party is inside.
+
 ### 2026-12-22 Nuaru Uplands bonus world and World II
 - The cat world is the wiki's Nuaru Uplands bonus world. On arrival: cats gather round the party, the
   screen goes black, then the banner "You got 20 stamps. Stamps collected: N", then the party can move.

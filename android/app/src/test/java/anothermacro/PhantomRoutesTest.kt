@@ -69,6 +69,16 @@ class PhantomRoutesTest {
         assertNull(PhantomCrystal.rememberedRoute(placed, k, 500L))
     }
 
+    @Test fun aNewWorldReplacesTheRememberedOne() {
+        // its title was read during the fade: that world is remembered, with nothing taken in it
+        val k = PhantomCrystal.knownAfter(placed, "", "HARD Phantom Crystal Dimension World II", 5_000L)
+        assertEquals("World II", k?.title)
+        assertEquals(emptySet<Int>(), k?.taken)
+        // not read: nothing is remembered (never the world left behind)
+        assertNull(PhantomCrystal.knownAfter(placed, "", "", 5_000L))
+        assertNull(PhantomCrystal.knownAfter(placed, "", "HARD Phantom Crystal Dimension World", 5_000L))
+    }
+
     @Test fun theMacroFileRoutesParse() {
         @Suppress("UNCHECKED_CAST")
         val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
