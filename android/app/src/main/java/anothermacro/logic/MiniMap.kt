@@ -53,6 +53,15 @@ object MiniMap {
     /** True on a dungeon whose data says `minimap: false`: no read is taken (the read has no separation there); [compare] still reads it. */
     @Volatile var off = false
 
+    /**
+     * For a map whose area map scrolls (data `minimap_jump`): a read is taken there only this close (x) to a spot the party can be at.
+     * Null: the minimap is not trusted on such a map.
+     */
+    @Volatile var jump: Double? = null
+
+    /** Whether a read at [x] is within [limit] of one of the spots the party can be at, so walking can explain it. */
+    internal fun explained(x: Double, near: List<Point>, limit: Double) = near.any { abs(x - it.x) <= limit }
+
     data class Read(val at: Point, val score: Double, val other: Double)
 
     private var cacheKey: Any? = null
@@ -79,15 +88,23 @@ object MiniMap {
      * [near] are considered (the followed spot; after a flick, both ends of the stairs).
      */
     fun locate(ctx: Context, l: AreaNav.Layout, near: List<Point>, tol: Double = 0.08): Read? {
-        // a map whose area map scrolls: only the area map is trusted there (its see-through minimap
-        // can give a wrong "clear" read)
-        // (the check mode reads it anyway, to compare the two)
-        if (AreaNav.align != null && !compare) return none("this map's area map scrolls: the minimap is not trusted here")
+        // a map whose area map scrolls: its see-through minimap can give a wrong "clear" read, so it is
+        // trusted only with a [jump] limit (the check mode reads it anyway, to compare the two)
+        val scrolls = AreaNav.align != null
+        val limit = jump
+        if (scrolls && limit == null && !compare) return none("this map's area map scrolls: the minimap is not trusted here")
         if (off && !compare) return none("switched off for this dungeon")
         val bgr = ctx.colorMat() ?: return none("no screen picture")
-        try {
-            return locate(bgr, l, near, tol)
-        } finally { bgr.release() }
+        val read = try {
+            locate(bgr, l, near, tol)
+        } finally { bgr.release() } ?: return null
+        // the far read is dropped after the whole search, not by searching less: a narrow search has no rival fit to call it unclear
+        if (scrolls && limit != null && !explained(read.at.x, near, limit)) {
+            MacroLog.i("minimap: x ${"%.3f".format(read.at.x)} is more than ${"%.3f".format(limit)} from where the party can be" +
+                if (compare) " (a normal run drops this read)" else ": read dropped")
+            if (!compare) return null
+        }
+        return read
     }
 
     fun locate(bgr: Mat, l: AreaNav.Layout, near: List<Point>, tol: Double = 0.08): Read? {

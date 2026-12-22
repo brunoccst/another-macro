@@ -123,6 +123,8 @@ object AnotherDungeon {
         val requires: List<String> = emptyList(),
         /** False: the party is never read on the minimap in this dungeon (its read has no separation there); walks go by the hold table and screen anchors. */
         val minimap: Boolean = true,
+        /** On maps whose area map scrolls, the minimap is read only within this (x) of where the party can be; null = not read there. */
+        val minimapJump: Double? = null,
     )
 
     private const val BUBBLE = "field_interact_bubble"
@@ -305,7 +307,7 @@ object AnotherDungeon {
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
             (d["requires"] as? List<*>)?.map { it.toString() } ?: emptyList(),
-            d["minimap"] != false)
+            d["minimap"] != false, (d["minimap_jump"] as? Number)?.toDouble())
     }
 
     /**
@@ -654,12 +656,13 @@ object AnotherDungeon {
                 AreaNav.resetLooks()
                 MiniMap.compare = ctx.params["minimap_compare"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
                 MiniMap.off = !spec.minimap
+                MiniMap.jump = spec.minimapJump
                 AreaNav.resetFit()
                 MacroLog.i("dungeon data: minimap ${if (spec.minimap) "on" else "off"}, walk fit ${spec.maps.joinToString(", ") { "${it.names.first()} ${"%.2f".format(it.walkFit)}" }}")
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 Route.cameraLags = spec.cameraLags
                 Route.stallHook = { at -> blockedWalk(r, at) }
-                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null }
+                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; MiniMap.jump = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
                     OutOfKeys.mark(key)
@@ -2909,7 +2912,7 @@ object AnotherDungeon {
                     // a battle cut a walk short: read the real spot once, stairs need it
                     if (Route.disturbed && !resync("before the stairs after a battle")) { r.pos = p; offPath("not on the street the path expects"); return }
                     // no battle: still check the spot on the minimap (no area map, it's cheap); stairs need ±0.006
-                    if (!Route.disturbed) try {
+                    if (!Route.disturbed && !MiniMap.compare) try {
                         MiniMap.locate(ctx, l, listOf(p))?.let { m ->
                             if (Route.segOf(l, m.at) == Route.segOf(l, plan) && abs(m.at.x - p.x) >= 0.003) {
                                 MacroLog.i("before the stairs: the minimap shows x ${"%.3f".format(m.at.x)}, followed ${"%.3f".format(p.x)}")
@@ -2970,8 +2973,11 @@ object AnotherDungeon {
                                 continue
                             }
                             // check on the map: on the far end of the stairs, or still at their foot?
-                            val seen = Route.seen(ctx, l, listOf(next, Point(p.x, plan.y)), "after the flick ${st}") { AreaNav.look(ctx, why = "after the flick ${st}: did it take the stairs") { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
-                                .minByOrNull { minOf(abs(it.x - next.x) + 2 * abs(it.y - next.y), abs(it.x - plan.x) + 2 * abs(it.y - plan.y)) } }
+                            fun flickSpot() = AreaNav.look(ctx, why = "after the flick ${st}: did it take the stairs") { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
+                                .minByOrNull { minOf(abs(it.x - next.x) + 2 * abs(it.y - next.y), abs(it.x - plan.x) + 2 * abs(it.y - plan.y)) }
+                            // on a scrolling map only the area map decides a flick: a missed one is where the minimap has read wrong
+                            val seen = if (AreaNav.align != null && !MiniMap.compare) flickSpot()
+                                else Route.seen(ctx, l, listOf(next, Point(p.x, plan.y)), "after the flick ${st}") { flickSpot() }
                             Route.disturbed = false
                             if (seen != null && abs(seen.y - next.y) < AreaNav.ROW_TOL) {
                                 took = true

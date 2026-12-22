@@ -785,7 +785,8 @@ object AreaNav {
         // the party's spot is read on the minimap ([layout] given); the area map only when that read is not clear (each such look is reasoned and counted)
         var goalX = start.x
         fun seen(why: String = "walking a stored leg"): Point? {
-            if (layout != null && !MiniMap.off) {
+            // (not on a scrolling map: the leg's goal counts as a near spot here, so a wrong read by it would pass)
+            if (layout != null && !MiniMap.off && (align == null || MiniMap.compare)) {
                 val here = Point(x, y)
                 val near = listOfNotNull(here, Point(goalX, y), Route.climbed(layout, here, true, 0.05), Route.climbed(layout, here, false, 0.05))
                 val mini = try { MiniMap.locate(ctx, layout, near) } catch (e: Exception) { null }
