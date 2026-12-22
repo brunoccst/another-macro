@@ -35,7 +35,7 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 ## Seen 2026-12-20 (trail 20261220-100009)
 - Hits score 0.85 to 0.88 on a Lab "!", misses 0.80 to 0.81 (threshold 0.85). A "!" seen for one frame below 0.85 was lost.
 - The stair start varies: the stored 750 ms hold ended east of a Sam on 2026-12-15 and right under one (x 0.50) on 2026-12-20. Search hops left the party east of the stored spot, so the stored holds to the 4th Sam and to the door fell short. The search hops are now walked back before each stored hold, and after a press both ways are scanned.
-- 2026-12-22 (user): the Sams are found by sight first: from the stair wall west in short steps, look after each (only the Sam beside the party shows its "!"); the stored stops are the fallback.
+- 2026-12-22 (user): the Sams are found by sight first: from the stair wall west in short steps, look after each (only the Sam beside the party shows its "!"); the stored stops are the fallback (replaced the same day, see "Shorter walk").
 - 2026-12-22: the 4th Sam's "!" scored 0.83-0.84 on the inside template at the stored stops (3 of 4 Sams, two passes); the Lab inside template now takes 0.82. Other spots of the band score 0.41-0.55.
 - Frames with a best score of 0.82 to 0.85 are saved in the app's debug folder (`lab-near-miss-N.png`) for a template capture.
 
@@ -54,6 +54,14 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The Toto's Voice Guide (the mission swap machine, "swap out the mission you received") has a "!" at about (0.46, 0.28), west of the stair. It is no Sam. The sweep pressed it 10 times and never moved on; now it is pressed once, its box closed (the mission is never swapped), and the same "!" is skipped while it drifts across the screen.
 - Second test (trail 20261221-192745): after the guide was skipped, 41 steps all saw the guide's "!" at x 0.46 and the run found 0 of 4 Sams. The guide stays in view and scores best, and a look returned only that one match, so a Sam's "!" next to it was never seen. Not proven on the phone (the trail has no party position). Now the guide's "!" is blanked out of a copy of the frame and the search runs again, so any other "!" in view is found; the fallback search walk does the same.
 - The `MISSING` line saved no screenshot because the installed app was older than the screenshot API; the logic now saves the last frame itself in that case.
+
+## Shorter walk (2026-12-22, from trails; not yet tested on the phone)
+
+- A full Lab visit took 97 s (trail 20261222-173230). In 5 of 5 runs with the step search, the first "!" showed only at step 9 or 10.
+- Sams pressed from one spot: the 08:27 run pressed 3 at the first stop and the 4th at the next stop that showed one; the 10:22 run pressed 2 there, with a third "!" at 0.83 (under the limit of that time). The last Sam's "!" stood at screen x 0.44.
+- The door "overshoot" of the 21:27 run was none: the guide's "!" (x 0.40) was pressed instead of the door's (about 0.57). The door is east of the guide, so the "!" furthest east is taken.
+- The walk now: stair wall, hold 3270 ms west (3 Sams), about 950 ms (4th Sam), about 1450 ms (door). The 950 and 1450 ms holds are calculated from the measured ones, not measured. The step search and the walk from the west wall are the fallbacks.
+- The item box is closed once the field's menu button is back; the field's own "Menu" and "Rewards" were read as more box text.
 
 ## Open questions
 
