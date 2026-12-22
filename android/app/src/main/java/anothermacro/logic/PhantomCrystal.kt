@@ -48,6 +48,8 @@ object PhantomCrystal {
         var partOptions = true
         /** The part run's start world was checked. */
         var partChecked = false
+        /** The pass of a repeated part run now walking (1-based). */
+        var pass = 1
         /** The part run reached the end of its last world: it stops there, before the way on. */
         var partEnd = false
         /** The run entered the dimension itself, so [world] is the world's real place in it (started inside, it isn't known). */
@@ -345,7 +347,6 @@ object PhantomCrystal {
             r.parts = p.range!!.takeIf { it.partial }
         }
         r.parts?.let { p ->
-            if (p.repeat > 1) ctx.stop("failed: repeat is not built for the Phantom Crystal Dimension yet (no walk back to a world's arrival spot)")
             MacroLog.i("Phantom Crystal Dimension: part run, ${Parts.outcome(p, 1, "world")}")
         }
         // a world's title or an item banner hides the field's buttons for a few seconds: look again before
@@ -377,7 +378,7 @@ object PhantomCrystal {
             MacroLog.status("Phantom Crystal Dimension: world ${r.world}${if (r.cape) " (the Cape)" else ""}")
             when (clearWorld(r)) {
                 Next.WORLD -> { logDraft(r); noteWorldItems(r); if (!r.bonus) r.world++; r.newWorld() }
-                Next.END -> { logDraft(r); noteWorldItems(r); return if (r.partEnd) Parts.outcome(r.parts!!, 1, "world") else finish(r) }
+                Next.END -> { logDraft(r); noteWorldItems(r); return if (r.partEnd) Parts.outcome(r.parts!!, r.pass, "world") else finish(r) }
             }
         }
     }
@@ -472,10 +473,18 @@ object PhantomCrystal {
         if (route != null && parts != null && parts.stopsBeforeExit && at != null && at == parts.to) {
             // the part's last world: its chests and cats, but not the way on
             val keep = route.steps.takeWhile { it.substringBefore(' ').lowercase() !in setOf("portal", "stairs", "sensationalist", "moves_on") }
-            when (followRoute(r, route.copy(steps = keep))) {
-                RouteOut.DONE -> { r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END }
-                else -> ctx.stop("failed: part run: world ${r.world}'s route did not finish (a \"!\" was missing or the world moved on)")
+            while (true) {
+                when (followRoute(r, route.copy(steps = keep))) {
+                    RouteOut.DONE -> {}
+                    else -> ctx.stop("failed: part run: world ${r.world}'s route did not finish (a \"!\" was missing or the world moved on)")
+                }
+                if (r.pass >= parts.repeat) break
+                // another pass: back to the arrival spot by the route's net hold, then the same route again (dry run only: nothing is taken)
+                if (!walkBack(r, keep)) ctx.stop("failed: part run: repeat cannot walk back to the arrival spot of world ${r.world}: its route has a wall step")
+                r.pass++
+                MacroLog.i("part run: pass ${r.pass}/${parts.repeat} starts at the arrival spot (walked back by the route's net hold; the spot is approximate)")
             }
+            r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END
         }
         if (route == null) sweptNote(r, "no fixed route")
         else {
@@ -1090,6 +1099,21 @@ object PhantomCrystal {
     private fun walk(r: Run, dir: Double, ms: Long) {
         walk(r.ctx, dir, ms)
         r.pos += dir * r.walkTable.distance(ms.toDouble())
+    }
+
+    /** Walk back to where the route's steps started: the net of its L/R holds, the other way. False when the route has a `wall` step (no such net). */
+    private fun walkBack(r: Run, steps: List<String>): Boolean {
+        if (steps.any { it.substringBefore(' ').lowercase() == "wall" }) return false
+        var net = 0.0
+        for (s in steps) {
+            val p = s.split(Regex("\\s+"))
+            val ms = p.getOrNull(1)?.toDoubleOrNull() ?: 500.0
+            when (p[0].lowercase()) { "r" -> net += ms; "l" -> net -= ms }
+        }
+        if (net == 0.0) return true
+        MacroLog.status("Phantom Crystal Dimension: world ${r.world}: walking back to the arrival spot")
+        walk(r, if (net > 0) -1.0 else 1.0, kotlin.math.abs(net).toLong())
+        return true
     }
 
     /** A short look-around step: false when the party didn't move (a wall); only a move counts for the draft route. */
