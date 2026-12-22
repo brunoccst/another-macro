@@ -802,6 +802,46 @@ object AreaNav {
                 "hold_ms" to lastHoldMs, "dir" to lastHoldDir, "fit" to fitOf(mapKey))
             return v.party
         }
+        // a stored hold of [dist] map widths toward [dir] by the table, watched: when the field's menu button goes (something stopped the party)
+        // or a battle comes, it is waited out and only the rest is walked, with no look. False when the leg has to stop here
+        fun tableWalk(dir: Double, dist: Double): Boolean {
+            var left = dist
+            var rests = 0
+            while (true) {
+                val ms = holdFor(left)
+                lastHoldMs = ms; lastHoldDir = dir
+                val w = Route.watchedWalk(ctx, dir > 0, ms)
+                ctx.wait(0.5)
+                var fought = onStep()
+                ctx.refresh()
+                var back = ctx.find("field_menu_button") != null
+                var goneMs = 0L
+                var text: List<String>? = null
+                if (!back) {
+                    val t0 = System.currentTimeMillis()
+                    while (!back && System.currentTimeMillis() - t0 < CUT_WAIT_MS) {
+                        ctx.wait(0.3)
+                        ctx.refresh()
+                        if (Battle.inBattle(ctx)) fought = onStep() || fought else back = ctx.find("field_menu_button") != null
+                        // what stands on the screen while the button is gone, kept for the trail
+                        if (!back && text == null && System.currentTimeMillis() - t0 >= CUT_GONE_MS) text = ctx.readText().map { it.text }
+                    }
+                    goneMs = System.currentTimeMillis() - t0
+                }
+                if (!fought && !w.cancelled && goneMs < CUT_GONE_MS) return true
+                val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk)
+                Trail.event(ctx, "cut_hold", "map" to mapKey, "from" to listOf(x, y), "dir" to dir, "hold_ms" to ms, "last_walk_ms" to w.lastWalk,
+                    "no_menu_ms" to goneMs, "battle" to fought, "rest" to rest, "text" to text)
+                MacroLog.i("known leg: the ${ms}ms hold was cut (walking seen to ${w.lastWalk}ms, ${if (fought) "battle fought" else "no menu button for ${goneMs}ms"}); " +
+                    "${"%.3f".format(rest)} of ${"%.3f".format(left)} left")
+                // no walking frame at all: nothing to measure the rest from (a battle ends the leg, the caller looks)
+                if (w.lastWalk == 0L) return !fought
+                if (!back && !fought) return false
+                if (rest <= 0.004) return true
+                if (++rests > 2) return false
+                left = rest
+            }
+        }
         try {
         // a correction walk of >= 400 ms tells the real speed: the next walks of this tour use it (fewer correcting looks)
         var spd = speed
@@ -826,11 +866,15 @@ object AreaNav {
             if (up == null) {
                 val d = at - x
                 if (abs(d) > 0.004) {
-                    val ms = if (table != null) holdFor(d) else (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
-                    lastHoldMs = ms; lastHoldDir = if (d > 0) 1.0 else -1.0
-                    Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
-                    ctx.wait(0.5)
-                    if (onStep()) return false
+                    if (table != null) {
+                        if (!tableWalk(if (d > 0) 1.0 else -1.0, abs(d))) return false
+                    } else {
+                        val ms = (abs(d) / spd * 1000).toLong().coerceIn(40, 12000)
+                        lastHoldMs = ms; lastHoldDir = if (d > 0) 1.0 else -1.0
+                        Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
+                        ctx.wait(0.5)
+                        if (onStep()) return false
+                    }
                 }
                 x = at
                 // looks correct the hold's drift onto x (a hold stops short of its target by ~0.02), as before a climb: a "!" is then in reach.
@@ -911,12 +955,15 @@ object AreaNav {
                 var now: Point? = null
                 var blockerPresses = 0
                 var missed = 0
+                // a read of the party's spot with no move after it: the next "before a stored climb" uses it instead of looking again
+                var unmoved: Point? = null
                 if (table != null && layout != null) {
                     // the party stands at x by the walk before (no read): stairs by a street's end are taken from the wall (the party stops there,
                     // x exact) with one table hold back; the flick counts when the view changes. Else the loop below looks (with its reason)
                     val here0 = Point(x, y)
                     // +1 when the stair search starts east; a wall hold into an east wall leaves the party at or past the stair on the wall's side, so it starts west
                     var searchDir = 1.0
+                    var wall: Double? = null
                     val seg = Route.segOf(layout, here0)
                     if (seg != null) {
                         val toEnd = if (at - seg.x1 <= seg.x2 - at) seg.x1 else seg.x2
@@ -925,18 +972,13 @@ object AreaNav {
                         if (wallD <= 0.03 || (wallD <= 0.05 && wallD < abs(at - x))) {
                             val dir = if (toEnd < at) -1.0 else 1.0
                             searchDir = -dir
+                            wall = toEnd
                             MacroLog.i("anchor: wall at x ${"%.3f".format(toEnd)}: held into it, then back to the stairs at x ${"%.3f".format(at)}")
-                            Stick.walk(ctx, dir, holdFor(abs(x - toEnd) + 0.05)); ctx.wait(0.5)
-                            if (onStep()) return false
-                            val back = holdFor(abs(at - toEnd))
-                            lastHoldMs = back; lastHoldDir = -dir
-                            Stick.walk(ctx, -dir, back); ctx.wait(0.5)
-                            if (onStep()) return false
+                            if (!tableWalk(dir, abs(x - toEnd) + 0.05)) return false
+                            if (!tableWalk(-dir, abs(at - toEnd))) return false
                         } else if (abs(x - at) > 0.004) {
                             val d = at - x
-                            lastHoldMs = holdFor(d); lastHoldDir = if (d > 0) 1.0 else -1.0
-                            Stick.walk(ctx, lastHoldDir, lastHoldMs); ctx.wait(0.5)
-                            if (onStep()) return false
+                            if (!tableWalk(if (d > 0) 1.0 else -1.0, abs(d))) return false
                         }
                     }
                     val view = ctx.refresh().gray.clone()
@@ -945,21 +987,27 @@ object AreaNav {
                     var moved = Route.change(view, ctx.refresh().gray) > Route.table(ctx).flickChange
                     view.release()
                     val far = Route.climbed(layout, Point(at, y), up, 0.05)
+                    var hit = if (moved) 0 else -1
                     if (!moved && far != null) {
                         // the flick did not change the view: the party stands a little off the stair (it takes the party within about 0.004). A look is
-                        // not needed yet: shuffle 250 ms away from the wall it was held against (east when none), 500 ms back, 750 ms away again (about +-0.008 either side) and flick after each
-                        for ((n, sh) in listOf(searchDir to 250L, -searchDir to 500L, searchDir to 750L).withIndex()) {
+                        // not needed yet: flick again from the offsets of [stairSearch], away from the wall it was held against first (east when none)
+                        var offset = 0.0
+                        for ((n, next) in stairSearch(searchDir).withIndex()) {
                             MacroLog.i("anchor: stair search at x ${"%.3f".format(at)} (try ${n + 1} of 3)")
-                            Stick.walk(ctx, sh.first, sh.second); ctx.wait(0.5)
+                            val step = next - offset
+                            offset = next
+                            Stick.walk(ctx, if (step > 0) 1.0 else -1.0, holdFor(step)); ctx.wait(0.5)
                             if (onStep()) return false
                             val before = ctx.refresh().gray.clone()
                             flickSettled(ctx, up)
                             if (onStep()) { before.release(); return false }
                             moved = Route.change(before, ctx.refresh().gray) > Route.table(ctx).flickChange
                             before.release()
-                            if (moved) break
+                            if (moved) { hit = n + 1; break }
                         }
                     }
+                    Trail.event(ctx, "climb", "map" to mapKey, "stair" to at, "row" to y, "up" to up, "wall" to wall,
+                        "offset" to wall?.let { at - it }, "try" to hit)
                     if (moved && far != null) {
                         MacroLog.i("anchor: the view changed after the flick at x ${"%.3f".format(at)}: climbed to ${"%.3f".format(far.y)}, no look")
                         x = far.x; y = far.y
@@ -969,12 +1017,14 @@ object AreaNav {
                     // a flick that did climb but showed no change must not be flicked again from the new row: the look decides
                     val after = seen("after a flick the view did not show")
                     if (after != null && abs(after.y - y) >= 0.03) { x = after.x; y = after.y; continue }
+                    unmoved = after
                 }
                 var gain = 1.0
                 var lastD = 0.0
                 var here: Point? = null
                 while (true) {
-                    here = seen("before a stored climb")
+                    here = unmoved ?: seen("before a stored climb")
+                    unmoved = null
                     var fixes = 0
                     while (true) {
                         val cur = here ?: break
@@ -1007,7 +1057,7 @@ object AreaNav {
                     if (onStep()) return false
                     now = seen("after a stored climb")
                     if (now != null && abs(now.y - y) >= 0.03) break
-                    if (missed < 5) { missed++; continue }
+                    if (missed < 5) { missed++; unmoved = now; continue }
                     if (blockerPresses >= 3 || !onBlocked()) break
                     blockerPresses++
                     MacroLog.i("known leg: a \"!\" in front of the climb at x ${"%.3f".format(at)} was pressed ($blockerPresses)")
@@ -1032,6 +1082,14 @@ object AreaNav {
      */
     /** A stored move "X x" (walk to x, then clear the "!" there) is held as a walk to x + CLEAR; a hop is a walk to a negative x. */
     const val CLEAR = 10.0
+
+    /** Where the stair search flicks, as offsets in map widths from the first flick, [away] (+1 east, -1 west) being away from the wall. */
+    internal fun stairSearch(away: Double): List<Double> = listOf(0.006, 0.012, -0.006).map { it * away }
+
+    /** After a stored hold, how long the field's menu button may take to come back (or a battle to show). */
+    private const val CUT_WAIT_MS = 12_000L
+    /** The menu button gone this long after a stored hold: something cut the hold. */
+    private const val CUT_GONE_MS = 1500L
 
     @Volatile var lastFailedClimb: Pair<Double, Double>? = null
 

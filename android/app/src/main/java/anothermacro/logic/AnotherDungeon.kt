@@ -4138,9 +4138,9 @@ object AnotherDungeon {
      * Walks a stored way back (or exit walk) [moves] from [from]. A walk cut by a box or a battle is not given up: one look tells where the party
      * stands and the rest of the same walk is taken from there, twice at most (as [walkLeg] does for a tour leg). False when it could not be walked.
      */
-    private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String): Boolean {
+    private fun walkWayBack(r: Run, ms: MapSpec, from: Point, moves: List<Pair<Boolean?, Double>>, tag: String, endsAtStatue: Boolean = true): Boolean {
         val ctx = r.ctx
-        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }) return true
+        if (AreaNav.walkMoves(ctx, from, moves, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue) { openBubble(r, small = true) }) return true
         if (noteFailedClimb(r)) return false
         var start = from
         var left = moves
@@ -4150,7 +4150,7 @@ object AnotherDungeon {
             val rest = restOfLeg(ms, null, start, left, here) ?: return false
             MacroLog.i("$tag: the way back to the statue was cut at ${fmt(here)}; walking the rest")
             start = here; left = rest
-            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first()) { openBubble(r, small = true) }) return true
+            if (AreaNav.walkMoves(ctx, here, rest, onStep(r), ms.layout, anchorTable(r, ms), mapKey = ms.names.first(), endsAtStatue = endsAtStatue) { openBubble(r, small = true) }) return true
             if (noteFailedClimb(r)) return false
         }
         return false
@@ -4212,7 +4212,7 @@ object AnotherDungeon {
         // and then with a time limit, told in the run outcome
         val arrival = ms.arrival
         val viaMoves = ms.exitMoves.isNotEmpty() && abs(exit.x - ms.exit!!.x) < 0.01 && abs(exit.y - ms.exit.y) < 0.01 && leg != null && arrival != null && r.pos.let { it != null && abs(it.x - arrival.x) < 0.03 && abs(it.y - arrival.y) < 0.03 } &&
-            walkWayBack(r, ms, r.pos!!, ms.exitMoves, "exit")
+            walkWayBack(r, ms, r.pos!!, ms.exitMoves, "exit", endsAtStatue = false)
         if (viaMoves) { r.pos = exit; MacroLog.i("exit: the stored moves (${fmtMoves(ms.exitMoves)}) reached the exit spot") }
         else if (leg != null && r.pos != null) walkLeg(r, ms, leg, exit)
         else if (ms.sparkleIcons && discovers(ctx, ms)) {
