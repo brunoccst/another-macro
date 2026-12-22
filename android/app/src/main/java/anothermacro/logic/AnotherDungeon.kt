@@ -3363,8 +3363,8 @@ object AnotherDungeon {
      * 4 Sam stops and presses every "!" in view there by its words: a Sam gives its item (a used Sam shows no "!"), the swap guide is closed
      * once and skipped, the exit door answers No. A Sam missing after the 4 stops sends the party back to the start mark for one more pass over
      * the same stops. A run that resumed inside the Lab (no key used this run) counts a Sam with no "!" as pressed by the earlier run (a used
-     * Sam shows no "!"): no second pass, nothing reported missing. Then west until the wall by the swap guide stops the party (a press walks the party to its Sam, so the stops' end
-     * is not exact), and the stored hold east to the exit door, the "!" nearest the party: Yes. A Sam missed in a
+     * Sam shows no "!"): no second pass, nothing reported missing. Then west until the wall by the swap guide stops the party (the sweep ends at no fixed
+     * spot), and the stored hold east to the exit door, the "!" nearest the party: Yes. A Sam missed in a
      * fresh visit and a door not under the party are told in the log and the run outcome. Never a blind tap.
      */
     private fun labSamTour(r: Run, t: SamTour) {
@@ -3484,7 +3484,7 @@ object AnotherDungeon {
             noteMissing(r, "map ${r.map + 1}: only $got of the 4 Souvenir Sams showed a \"!\" at the stored stops")
             r.searched += "map ${r.map + 1}: only $got of the 4 Souvenir Sams were pressed (the others showed no \"!\" at the stored stops)"
         }
-        // the exit door: a press walks the party to its Sam, so the door is walked from the other end mark: west until the wall by the swap
+        // the exit door: the Sam search ends at no fixed spot, so the door is walked from the other end mark: west until the wall by the swap
         // guide stops the party, then the stored hold east; the "!" nearest the party is the door's (the guide's shows beside it)
         task(r, "Map ${r.map + 1}: Research Lab, walking west to the wall by the swap guide (end mark of the street)")
         toWall(r, -1.0, 2000, "the wall by the swap guide")
