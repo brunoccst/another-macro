@@ -186,6 +186,24 @@ object PhantomCrystal {
         return if (world > 0 && (t.isEmpty() || t == "world" || world == 1)) routes.firstOrNull { it.world == world } else null
     }
 
+    /**
+     * The world the last run identified (by banner or title), kept in memory so a later run started inside it, when the
+     * title no longer shows, knows where it is. [endSteps] = the route steps the party walked when that run stopped at
+     * the end of this world (a `to` stop): the next run walks them back to the arrival spot first; null = position unknown.
+     */
+    internal data class KnownWorld(val title: String, val at: Long, val endSteps: List<String>? = null)
+
+    @Volatile private var known: KnownWorld? = null
+
+    /** A remembered world is trusted for this long (the party may be moved by hand in between). */
+    internal const val KNOWN_WORLD_MAX_AGE_MS = 45 * 60_000L
+
+    /** The route of the remembered world [k] when it is still fresh and listed in [routes]; else null. */
+    internal fun rememberedRoute(routes: List<WorldRoute>, k: KnownWorld?, now: Long): WorldRoute? {
+        if (k == null || now - k.at > KNOWN_WORLD_MAX_AGE_MS || now < k.at) return null
+        return routes.firstOrNull { it.title == k.title }
+    }
+
     /** How many times a run that stopped inside the dimension starts again from where the party stands. */
     internal const val MAX_RESUMES = 3
     private const val RESUME_WINDOW_MS = 10 * 60_000L
@@ -367,6 +385,7 @@ object PhantomCrystal {
             isInside = inside(ctx)
         }
         if (!isInside) {
+            known = null
             // a resume never enters again (it would spend a White Key): the party is no longer inside
             if (r.resumed.isNotEmpty()) { r.within = false; ctx.stop("not inside the dimension any more (after ${r.resumed.size} resume(s))") }
             // a part run past the first world never enters (it would spend a White Key)
@@ -459,7 +478,20 @@ object PhantomCrystal {
             ctx.stop("no way out of world ${r.world} found (test_stuck_world)")
         }
         // a bonus world is known by the banner on the black of the fade into it (its title banner is cut); it has no number
-        val route = routeByArrival(r.routes, r.arrival) ?: routeFor(r.routes, r.title, if (r.entered) r.world else 0)
+        val identified = routeByArrival(r.routes, r.arrival) ?: routeFor(r.routes, r.title, if (r.entered) r.world else 0)
+        // started inside a world whose title no longer shows: the world the last run identified (while the party stayed inside)
+        val rem = if (identified == null && !r.entered && worldName(r.title).isEmpty()) rememberedRoute(r.routes, known, System.currentTimeMillis()) else null
+        if (rem != null) {
+            val k = known!!
+            if (!rem.bonus) rem.world?.let { r.world = it }
+            MacroLog.i("World ${r.world}: title not read, using the last world identified: '${rem.title}' (${(System.currentTimeMillis() - k.at) / 60_000} min ago, the party stayed inside)")
+            if (k.endSteps != null && !walkBack(r, k.endSteps)) MacroLog.i("World ${r.world}: the last stop's walk cannot be undone (wall step): the route starts from where the party stands")
+        } else if (identified == null && !r.entered && worldName(r.title).isEmpty() && r.parts?.fromGiven == true) {
+            // a part run with `from` must not look around blind: nothing identifies the world, so stop with no tap
+            ctx.stop("failed: part run: the world is not known (its title no longer shows and no earlier run identified it); start it from its arrival or run the whole dimension")
+        }
+        val route = identified ?: rem
+        if (route != null) known = KnownWorld(route.title, System.currentTimeMillis())
         r.current = route
         if (route?.bonus == true) { r.bonus = true; MacroLog.i("a bonus world: '${route.title}' (not counted in the world number)") }
         val parts = r.parts
@@ -484,6 +516,7 @@ object PhantomCrystal {
                 r.pass++
                 MacroLog.i("part run: pass ${r.pass}/${parts.repeat} starts at the arrival spot (walked back by the route's net hold; the spot is approximate)")
             }
+            known = KnownWorld(route.title, System.currentTimeMillis(), keep)
             r.partEnd = true; MacroLog.status("Phantom Crystal Dimension: world ${r.world}: part run done, stopped before the way on"); return Next.END
         }
         if (route == null) sweptNote(r, "no fixed route")
@@ -1040,6 +1073,7 @@ object PhantomCrystal {
     /** Congratulations → autosave → the Another Dungeon map: tap through and close it. */
     private fun finish(r: Run): String {
         val ctx = r.ctx
+        known = null
         repeat(20) {
             val lines = ctx.readText()
             if (lines.any { Ocr.norm(it.text) == "another dungeon" } && lines.any { Ocr.norm(it.text) == "hollow" }) {

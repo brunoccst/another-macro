@@ -57,6 +57,18 @@ class PhantomRoutesTest {
         assertNull(PhantomCrystal.routeFor(placed, "Phantom Crystal Dimension Somewhere Else", 2))
     }
 
+    @Test fun aRememberedWorldIsUsedWhileFresh() {
+        val k = PhantomCrystal.KnownWorld("World I", at = 1_000L, endSteps = listOf("R 1450"))
+        assertEquals("World I", PhantomCrystal.rememberedRoute(placed, k, 1_000L + 60_000L)?.title)
+        // too old: the party may have been moved by hand
+        assertNull(PhantomCrystal.rememberedRoute(placed, k, 1_000L + PhantomCrystal.KNOWN_WORLD_MAX_AGE_MS + 1))
+        // nothing remembered, or a world that has no route any more
+        assertNull(PhantomCrystal.rememberedRoute(placed, null, 5_000L))
+        assertNull(PhantomCrystal.rememberedRoute(placed, k.copy(title = "World IX"), 5_000L))
+        // a clock that went back is not trusted
+        assertNull(PhantomCrystal.rememberedRoute(placed, k, 500L))
+    }
+
     @Test fun theMacroFileRoutesParse() {
         @Suppress("UNCHECKED_CAST")
         val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
