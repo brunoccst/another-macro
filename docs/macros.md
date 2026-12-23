@@ -31,7 +31,7 @@ A test checks that this table names every macro in `macros/`.
 | Basic | [grind-battles](../macros/basic/grind-battles.yaml) | Walks a map back and forth and fights every encounter. Also works on its own. |
 | Basic | [watch-ad](../macros/basic/watch-ad.yaml) | Waits out the commercial that just started, closes it and takes the reward. |
 | Basic | [open-menu](../macros/basic/open-menu.yaml) | From the field, opens the game's menu. |
-| Basic | [open-menu-page](../macros/basic/open-menu-page.yaml) | Opens one page of the menu (commercials, shop, inbox), starting the game first if needed. |
+| Basic | [open-menu-page](../macros/basic/open-menu-page.yaml) | Opens one page of the menu (commercials, shop, inbox) with the game open. |
 | Basic | [pick-party](../macros/basic/pick-party.yaml) | Puts party N (its number in the game's party list) in front. |
 | Basic | [back-to-field](../macros/basic/back-to-field.yaml) | Presses Back until the field shows. |
 | Basic | [teleport](../macros/basic/teleport.yaml) | Travels by the World Map to a place (era, continent, place, destination). Every trip of the other macros goes through it. |

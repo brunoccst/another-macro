@@ -18,7 +18,7 @@ params:
   connecting_wait_s: {default: 30, help: "how long to wait out the shop's \"Connecting\" overlay before deciding there is no commercial button"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
-  - {run: open-menu-page, params: {page: "'shop'"}, text: "Open Menu → Shop, starting the game if needed"}
+  - {run: open-menu-page, params: {page: "'shop'"}, text: "Open Menu → Shop (the game must be open)"}
   - "Look for the play button (top left), waiting out the shop's \"Connecting\" overlay for up to {connecting_wait_s} s"
   - "No play button: already watched today, close the shop and the menu and stop"
   - "Tap the play button"
@@ -104,8 +104,7 @@ handlers:
     - tap: dialog_ok_button
     - wait: 2
 
-  # Menu → Shop: the basic macro open-menu-page (it opens the menu from the field, and the game
-  # first if it isn't open)
+  # Menu → Shop: the basic macro open-menu-page (it opens the menu from the field)
   menu_open:
     - if: done
       then:
@@ -130,15 +129,18 @@ handlers:
       then: [{stop: "{result}"}]
 
 unknown:
-  # the game isn't open: open-menu-page starts it (once) and goes back to the shop
   - if: not game_in_front()
     then:
+      # the run never opens the game; it only brings it back (once) after a commercial took it away
+      - if: stats.ads_started == 0
+        then: [{stop: "failed: the game is not in front: open it first"}]
       - if: game_starts > 0
         then: [{stop: "failed: the game is not in front"}]
       - set: {game_starts: game_starts + 1}
       - if: done
         then: [{stop: "shop: {stats.ad_rewards} commercial reward(s) this run (then the game closed)"}]
       - set: {shop_since: 0, shop_misses: 0}
+      - run: start-game
       - run: {macro: open-menu-page, params: {page: "'shop'"}}
       - if: result != 'shop open'
         then: [{stop: "{result}"}]
