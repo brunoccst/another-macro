@@ -59,15 +59,15 @@ the same grids; it needs Asellus, Gustave and Polka in the party) and Antiquity 
 | Riftbreaker Ark | Future | 50 | 70 | light + shadow | - | - | Hard and Very Hard | Garnet (Light), Steiner (Light), Vivi (Shadow), Zidane (Light) | Riftbreaker Ark (Another Dungeon) |
 | Wyrmrest Isle - Dragon's Depths | Antiquity | 50 | 70 | light + shadow | - | - | Hard and Very Hard | Wryz (Light) | Wyrmrest Isle - Dragon's Depths (Another Dungeon) |
 | Wyrmrest Isle - Quadra Wastes | Antiquity | 50 | 70 | light + shadow | - | - | Hard and Very Hard | Wryz (Light) | Wyrmrest Isle - Quadra Wastes (Another Dungeon) |
-| Otherlands: Baruoki Region. Area 1 | Present | 50-70 | - | light + shadow | weak fire, slash, wind; resist earth, water, wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 1 |
-| Otherlands: Elzion Region. Area 1 | Future | 50-70 | - | light + shadow | weak blunt, wind; resist blunt, earth, slash | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 1 |
-| Otherlands: Ratle Region. Area 1 | Antiquity | 50-70 | - | light + shadow | weak earth, fire, slash, water; resist fire, water, wind | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 1 |
+| Otherlands: Baruoki Region. Area 1 | Present | 50 | 70 | light + shadow | weak fire, slash, wind; resist earth, water, wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 1 |
+| Otherlands: Elzion Region. Area 1 | Future | 50 | 70 | light + shadow | weak blunt, wind; resist blunt, earth, slash | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 1 |
+| Otherlands: Ratle Region. Area 1 | Antiquity | 50 | 70 | light + shadow | weak earth, fire, slash, water; resist fire, water, wind | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 1 |
 | Mayu's Dream World | Future | 52 | 62 | light | weak wind | weak wind | Hard and Very Hard | Saki (Light) | Mayu's Dream World (Another Dungeon) |
 | The Riftbreaker | Future | 52 | 70 | light | weak earth; resist water | weak earth; resist fire, water | Hard and Very Hard | Helena (Shadow) | The Riftbreaker (Another Dungeon) |
 | Tower of Stars | Antiquity | 55 | - | shadow | weak wind; resist earth | - | Hard | - | Tower of Stars (Another Dungeon) |
-| Otherlands: Baruoki Region. Area 2 | Present | 55-75 | - | light + shadow | weak fire, slash; resist wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 2 |
-| Otherlands: Elzion Region. Area 2 | Future | 55-75 | - | light + shadow | weak blunt, fire, wind; resist earth | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 2 |
-| Otherlands: Ratle Region. Area 2 | Antiquity | 55-75 | - | light + shadow | weak earth, fire, slash, water; resist fire, water, wind | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 2 |
+| Otherlands: Baruoki Region. Area 2 | Present | 55 | 75 | light + shadow | weak fire, slash; resist wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 2 |
+| Otherlands: Elzion Region. Area 2 | Future | 55 | 75 | light + shadow | weak blunt, fire, wind; resist earth | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 2 |
+| Otherlands: Ratle Region. Area 2 | Antiquity | 55 | 75 | light + shadow | weak earth, fire, slash, water; resist fire, water, wind | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 2 |
 | Dogma Tower | Present | 60 | 65 | light + shadow | weak fire; resist blunt | weak fire; resist blunt | Hard and Very Hard | Nopaew (Light) | Dogma Tower (Another Dungeon) |
 | Otherlands: Baruoki Region. Area 3 | Present | 60-80 | - | light + shadow | weak fire, slash, wind; resist earth, water, wind; absorb wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 3 |
 | Otherlands: Baruoki Region. Area 4 | Present | 60-80 | - | shadow | weak magic, wind | - | neither | - | Otherlands: Baruoki Region/Area 4 |

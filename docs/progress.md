@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 70 / 82 |
+| Dungeons with wiki facts stored | 76 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 70 / 82 |
+| Dungeons with icon maps | 76 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -57,9 +57,15 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Riftbreaker Ark | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 1 | - | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 1 | - | ✅ | - | ✅ |
 | Mayu's Dream World | - | ✅ | - | ✅ |
 | The Riftbreaker | - | ✅ | - | ✅ |
 | Tower of Stars | - | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 2 | - | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 2 | - | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
 | Beast King's Castle | - | ✅ | - | ✅ |
 | Former KMS HQ | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
@@ -98,12 +104,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 1 | - | - | - | - |
-| Otherlands: Elzion Region. Area 1 | - | - | - | - |
-| Otherlands: Ratle Region. Area 1 | - | - | - | - |
-| Otherlands: Baruoki Region. Area 2 | - | - | - | - |
-| Otherlands: Elzion Region. Area 2 | - | - | - | - |
-| Otherlands: Ratle Region. Area 2 | - | - | - | - |
 | Otherlands: Baruoki Region. Area 3 | - | - | - | - |
 | Otherlands: Baruoki Region. Area 4 | - | - | - | - |
 | Otherlands: Elzion Region. Area 3 | - | - | - | - |

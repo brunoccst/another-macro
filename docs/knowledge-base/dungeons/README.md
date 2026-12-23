@@ -58,6 +58,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Mysterious Vortex - Warped Cochlea | [mysterious-vortex-warped-cochlea.md](mysterious-vortex-warped-cochlea.md) | wiki facts only: no macro or phone notes yet |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
 | Omegapolis | [omegapolis.md](omegapolis.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands (shared rules) | [otherlands.md](otherlands.md) | wiki facts only: what Areas 1 and 2 share |
+| Otherlands: Baruoki Region. Area 1 | [otherlands-baruoki-area-1.md](otherlands-baruoki-area-1.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Baruoki Region. Area 2 | [otherlands-baruoki-area-2.md](otherlands-baruoki-area-2.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 1 | [otherlands-elzion-area-1.md](otherlands-elzion-area-1.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 2 | [otherlands-elzion-area-2.md](otherlands-elzion-area-2.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Ratle Region. Area 1 | [otherlands-ratle-area-1.md](otherlands-ratle-area-1.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | wiki facts only: no macro or phone notes yet |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 | Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
