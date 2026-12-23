@@ -197,6 +197,12 @@ out get `enemies: false` in the `dungeon:` block). Every map walks its stops fir
 battles on the way (the walk reads its spot again after each one); with `defeat_all` on, the
 enemies left are fought after the stops, before the exit. A test checks the option matches the data.
 
+## Before the dungeon counts as done
+
+Check the macro against AGENTS.md 6.14 to 6.16 (no blind taps, a screenshot when something is
+missing, no area map on a perfect run) and test it as section 7 says (a full test starts from a
+fresh entry).
+
 ## What we know about Another Dungeons
 
 Read [learned/dungeons/README.md](../../../docs/knowledge-base/learned/dungeons/README.md) (what the project learned on
