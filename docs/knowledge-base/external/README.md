@@ -32,6 +32,7 @@ a note the project wrote never mix. The whole knowledge base: [README.md](../REA
 | [dungeons/dogma-tower.md](dungeons/dogma-tower.md) | wiki "Dogma Tower (Another Dungeon)", rev 319644 |
 | [dungeons/moonlight-forest.md](dungeons/moonlight-forest.md) | wiki "Moonlight Forest (Another Dungeon)", rev 319627 |
 | [dungeons/sea-of-ice.md](dungeons/sea-of-ice.md) | wiki "Sea of Ice (Another Dungeon)", rev 325485 |
+| [dungeons/underworld.md](dungeons/underworld.md) | wiki "Underworld (Another Dungeon)", rev 319653 (saved 2026-12-23) |
 | [dungeons/phantom-crystal.md](dungeons/phantom-crystal.md): worlds, prizes, bonus worlds, Varuo, Sensationalist, paw stamps | wiki "Phantom Crystal Dimension", rev 334997 |
 | [dungeons/toto-theater-world.md](dungeons/toto-theater-world.md) | wiki "Toto Theater World (Another Dungeon)", rev 325046 (saved 2026-12-01) |
 | [dungeons/toto-theater-world-village.md](dungeons/toto-theater-world-village.md) | wiki labelled map of Toto's Village (Magical Forest safe zone), shared 2026-12-14 |
@@ -43,6 +44,4 @@ a note the project wrote never mix. The whole knowledge base: [README.md](../REA
 Pages the macros use but nobody has shared yet. Until they are, the matching notes come only
 from the phone (see the project docs), not from a source:
 
-- **Underworld (Another Dungeon)**: Demon's Den, Dimensional Cathedral, Ark of the Underworld,
-  Mark of God's Tomb (map names, chests, enemies, Sea-Drift currency, the Lost Traveler's shop).
 - The other dungeons in [the list](another-dungeon-list.md) as each gets a macro.

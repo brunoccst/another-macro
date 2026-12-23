@@ -3,8 +3,9 @@
 Source: nine pictures the user shared on 2026-12-14: Zero Point, Demon's Den (labels "Key" and a
 mushroom), Dimensional Cathedral (labels "Key" and a mirror), Ark of the Underworld (a note "only
 accessible after opening wooden chest"), Mark of God's Tomb, and four of Nazrik, City of Shadows
-(two with red numbers 1-3 and 1-5). Text only, no image saved. The wiki page name and revision are
-not known; the pictures with labels look like wiki pictures, the others like game screenshots.
+(two with red numbers 1-3 and 1-5). Text only, no image saved. They are the pictures of the wiki page
+"Underworld (Another Dungeon)", revision 319653 ([facts](../../external/dungeons/underworld.md), shared
+2026-12-23).
 Compared against `macros/dungeon/underworld.yaml` (AGENTS.md 6.9a). Not checked on the phone.
 
 ## Conversion
@@ -88,7 +89,9 @@ Pictures 1 and 2 are one map (the first dungeon map), pictures 3 and 4 another (
   street's right end (the keyhole "!" and the Ark portal). The numbered picture shows doors 1-5
   (1 (0.464, 0.515), 2 (0.531, 0.406), 3 (0.414, 0.406), 4 (0.531, 0.622), 5 (0.516, 0.298)), two
   bars signs and a gear where the "!" is.
-- What the numbers 1-5 and 1-3 mean is not known: no wiki text came with them.
+- The numbers are the wiki's merchant list. Map 1: 1 Lost Traveler, 2 Nopaew Clan, 3 Child of Chaos.
+  Upper floor: 1 Present Man, 2 Future Beast Lady, 3 Antiquity Lady, 4 Future Old Man, 5 Present
+  Specter Boy.
 
 ## Against the stored data (2026-12-14)
 
@@ -98,14 +101,16 @@ Pictures 1 and 2 are one map (the first dungeon map), pictures 3 and 4 another (
   upper floor's rows, arrival and the two exits (ladder up, ladder down).
 - **Ark: a 5th chest the macro does not take.** The wiki picture shows 5 pink chests; the data keeps 4.
   The 5th is in a red street at the top right, reached only after the wooden chest at the top stub is
-  opened. How that chest opens is not known, so the data is not changed. Ask the user.
+  opened (wiki: the way there is cleared with a bought tool). The wiki counts 4 chests for the Ark, so the
+  data is not changed. Not checked on the phone.
 - **Wooden and gold-edged chests**: Cathedral row 3's right end (dark wooden), Cathedral top-right and
   Den top-right (gold-edged), Ark top stub (wooden). The notes already say two one-time chests are
   skipped in the Cathedral (hidden room above row 2's left end, top-right stub): the "Key" "!" at
   (0.332, 0.440) is at that hidden room's entrance. Whether the dark wooden chest on row 3 is a third
   one is not known.
-- **"Key", mushroom and mirror** (Den, Cathedral): wiki labels on a "!" and on a ring at the top street's
-  right end. What they give is not known; the macro takes none of them.
+- **"Key", mushroom and mirror** (Den, Cathedral; wiki): the "Key" "!" is the mark that needs the
+  Crooked-Tailed Cat Key (one-time armor). The mushroom (Aged Mushroom) and mirror (Prayer Mirror) are
+  tools bought to clear a barricade on the way to the wooden chest. The macro takes none of them.
 - **Zero Point's lone "!"** next to the Den door (0.686, 0.720) is not a bag: not in the data.
 - **Nazrik**: a heart icon, a door with "!"/gear and a lower left street with a bars sign are not in
   the stored map 1. The upper floor has three house doors; the data uses none.

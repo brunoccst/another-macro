@@ -12,7 +12,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 80 |
-| Dungeons with wiki facts stored | 5 / 80 |
+| Dungeons with wiki facts stored | 6 / 80 |
 | Dungeons with phone notes | 6 / 80 |
 | Dungeons with icon maps | 6 / 80 |
 | Cats with a stored route | 32 / 73 |
@@ -31,9 +31,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
+| Underworld | ✅ | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Underworld | ✅ | - | ✅ | ✅ |
 | Industrial Ruins | - | - | - | - |
 | Transitory Time Space | - | - | - | - |
 | Nadara Volcano | - | - | - | - |
