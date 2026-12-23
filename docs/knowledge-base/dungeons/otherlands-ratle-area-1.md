@@ -58,7 +58,7 @@ The page lists none ([shared page](otherlands.md#completion-rewards)).
 ### Open questions
 
 - Which drawn chest is which chest number: the pictures don't number them.
-- Which boss spot starts which fight, where no enemy picture is drawn, and whether the run ends after the last one.
+- Which boss spot starts which fight, where no enemy picture is drawn, and whether the leaving portal needs every boss or one.
 - Which arrow leads where.
 
 ## Icons on the area maps

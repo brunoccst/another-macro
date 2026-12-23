@@ -6,7 +6,23 @@ What the Otherlands dungeons share. Read it with the dungeon's own page: [Baruok
 ## From the wiki
 
 Source: anothereden.wiki, the twelve area pages ("Otherlands: <Region> Region/Area <1 to 4>", revisions on each
-dungeon's page), read 2026-12-23. The wiki has no parent page for Otherlands. Text under CC BY-SA 4.0. Facts only; no game art.
+dungeon's page), and the three region pages "Otherlands: <Region> Region" (Baruoki revision 343292, Elzion 343290,
+Ratle 343291), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+### Running one
+
+- Entry costs 2 green keys, on Hard and on Very Hard (the page's key icon 564000001, read as the green key).
+- Areas 1 to 3 have several bosses, fought in any order. The page says that when they are defeated, a portal
+  to leave is unlocked; it does not say whether one boss is enough.
+- The next Area opens once every boss of the Area before has been defeated at least once, in one run or
+  several.
+- Hidden paths lead to other parts of a map. The page does not say where they are.
+- Each map has 5 random fights.
+- A Shiny (its name starts with "Alarmed") tries to flee on turn 1: it takes a pre-emptive attack or Another
+  Force to beat it.
+- Skipping with a Cat Express Ticket (the page's icon, read as the ticket) gives the items of every boss in the region's dungeon, whichever area
+  was chosen.
+- The Hard version drops armor materials and the Very Hard version weapon materials.
 
 ### Shape of a dungeon
 
