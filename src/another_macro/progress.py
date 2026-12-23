@@ -1,0 +1,104 @@
+"""Fills the generated tables of docs/progress.md from the repo's own files.
+
+The dungeon list is the "All dungeons" table of docs/macros.md, the docs columns are the files under
+docs/knowledge-base/, and the cat list is cat_spots.yaml, so no status is kept in two places.
+Text outside the `<!-- generated:NAME -->` blocks is written by hand and left alone.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = ROOT / "docs/progress.md"
+PLAN = ROOT / "docs/macros.md"
+KNOWLEDGE = ROOT / "docs/knowledge-base"
+CATS = ROOT / "src/another_macro/scenarios/cat_scratchbook/templates/cat_spots.yaml"
+
+
+def dungeons() -> list[dict]:
+    """One dict per row of the "All dungeons" table: what exists for that dungeon."""
+    out = []
+    for line in PLAN.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\| `([a-z0-9_]+)` \| (.+?) \| \w+ \| (.+?) \|$", line)
+        if not m:
+            continue
+        slug = m.group(1).replace("_", "-")
+        learned = KNOWLEDGE / "learned/dungeons"
+        icons = [learned / f"{slug}-icons.md", *sorted(learned.glob(f"{slug}-*-icons.md"))]
+        out.append({
+            "name": m.group(2),
+            "macro": m.group(3) != "todo",
+            "wiki": (KNOWLEDGE / f"external/dungeons/{slug}.md").exists(),
+            "notes": (learned / f"{slug}.md").exists(),
+            "icons": any(p.exists() for p in icons),
+        })
+    return out
+
+
+def cats() -> list[dict]:
+    """One dict per cat spot: its place and how far its fixed route is."""
+    spots = yaml.safe_load(CATS.read_text(encoding="utf-8"))
+    out = []
+    for name, spot in spots.items():
+        if spot.get("path"):
+            state = "stored"
+        elif spot.get("sweep_ms"):
+            state = "short sweep"
+        else:
+            state = "to do"
+        out.append({"name": name, "era": spot.get("era") or "", "state": state})
+    return out
+
+
+def _mark(done: bool) -> str:
+    return "✅" if done else "-"
+
+
+def blocks() -> dict[str, str]:
+    d = dungeons()
+    c = cats()
+    summary = ["| Process | Done |", "|---|---|"]
+    for label, key in (("Dungeons with a macro", "macro"), ("Dungeons with wiki facts stored", "wiki"),
+                       ("Dungeons with phone notes", "notes"), ("Dungeons with icon maps", "icons")):
+        summary.append(f"| {label} | {sum(x[key] for x in d)} / {len(d)} |")
+    for label, state in (("Cats with a stored route", "stored"), ("Cats found by a short sweep", "short sweep")):
+        summary.append(f"| {label} | {sum(x['state'] == state for x in c)} / {len(c)} |")
+
+    # dungeons with the most done first, then the order of the full list
+    order = sorted(d, key=lambda x: -(2 * x["macro"] + x["wiki"] + x["notes"] + x["icons"]))
+    dungeon_rows = ["| Dungeon | Macro | Wiki facts | Phone notes | Icon maps |", "|---|---|---|---|---|"]
+    dungeon_rows += [f"| {x['name']} | {_mark(x['macro'])} | {_mark(x['wiki'])} | {_mark(x['notes'])} | {_mark(x['icons'])} |"
+                     for x in order]
+
+    cat_rows = ["| Cat | Era | Fixed route |", "|---|---|---|"]
+    rank = {"stored": 0, "short sweep": 1, "to do": 2}
+    cat_rows += [f"| {x['name']} | {x['era']} | {x['state']} |" for x in sorted(c, key=lambda x: rank[x["state"]])]
+
+    return {"summary": "\n".join(summary), "dungeons": "\n".join(dungeon_rows), "cats": "\n".join(cat_rows)}
+
+
+def render(text: str) -> str:
+    """The page with every generated block filled in again."""
+    for name, body in blocks().items():
+        start, end = f"<!-- generated:{name} -->", f"<!-- /generated:{name} -->"
+        head, found, rest = text.partition(start)
+        _, closed, tail = rest.partition(end)
+        if not found or not closed:
+            raise ValueError(f"docs/progress.md has no {name} block")
+        text = f"{head}{start}\n{body}\n{end}{tail}"
+    return text
+
+
+def main(write: bool = False) -> int:
+    text = PAGE.read_text(encoding="utf-8")
+    new = render(text)
+    if write:
+        PAGE.write_text(new, encoding="utf-8")
+        return 0
+    if new != text:
+        print("docs/progress.md is out of date: run `another-macro progress --write`")
+        return 1
+    return 0

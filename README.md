@@ -92,6 +92,11 @@ templates it needs, saves the macro as a **Custom** draft and tries it. Macros t
 then added to `macros/<group>/` here, for everyone. The format is in
 [writing macros](../../../macro-forge/blob/main/docs/writing-macros.md) (macro-forge) and this game's notes in [docs/writing-scenarios.md](docs/writing-scenarios.md).
 
+## Progress
+
+What is done and what is left, per process and task (every dungeon, every cat):
+[docs/progress.md](docs/progress.md).
+
 ## Docs
 
 - [docs/setup-android.md](docs/setup-android.md): install and set up the app
@@ -99,6 +104,7 @@ then added to `macros/<group>/` here, for everyone. The format is in
 - [macros/README.md](macros/README.md): the macro library and basic macros
 - [docs/writing-scenarios.md](docs/writing-scenarios.md): this game's macros, its Kotlin steps and input notes
 - macro-forge: [writing macros](../../../macro-forge/blob/main/docs/writing-macros.md), [the Android app](../../../macro-forge/blob/main/docs/android-app.md), [the logic pack](../../../macro-forge/blob/main/docs/logic-pack.md), [the game profile](../../../macro-forge/blob/main/docs/game-profile.md)
+- [docs/progress.md](docs/progress.md): progress per process and task
 - [docs/macros.md](docs/macros.md): every macro, every Another Dungeon and the plan for their macros
 - [docs/knowledge-base/](docs/knowledge-base/README.md): everything known about the game, split into what outside sources say (`external/`: the wiki, Altema) and what the project learned itself while building and testing macros (`learned/`)
 - [android/README.md](android/README.md): what this app adds to the core, build and releases

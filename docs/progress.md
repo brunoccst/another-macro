@@ -1,0 +1,242 @@
+# Progress
+
+What is being built, task by task. Read this to see what is done and what is left. The tables between
+`generated` markers come from the repo's files: after adding a dungeon doc, a dungeon macro or a cat
+route, run `another-macro progress --write` (a test checks it). The other tables are kept by hand.
+
+✅ means the file or macro exists. It does not mean it was tested on the phone.
+
+## Summary
+
+<!-- generated:summary -->
+| Process | Done |
+|---|---|
+| Dungeons with a macro | 6 / 80 |
+| Dungeons with wiki facts stored | 5 / 80 |
+| Dungeons with phone notes | 6 / 80 |
+| Dungeons with icon maps | 6 / 80 |
+| Cats with a stored route | 32 / 73 |
+| Cats found by a short sweep | 2 / 73 |
+<!-- /generated:summary -->
+
+## Map all Another Dungeons
+
+One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons). Page layouts:
+[templates](templates/README.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
+[its worlds](#route-every-phantom-crystal-world).
+
+<!-- generated:dungeons -->
+| Dungeon | Macro | Wiki facts | Phone notes | Icon maps |
+|---|---|---|---|---|
+| Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
+| Dogma Tower | ✅ | ✅ | ✅ | ✅ |
+| Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
+| Sea of Ice | ✅ | ✅ | ✅ | ✅ |
+| Toto Theater World | ✅ | ✅ | ✅ | ✅ |
+| Underworld | ✅ | - | ✅ | ✅ |
+| Industrial Ruins | - | - | - | - |
+| Transitory Time Space | - | - | - | - |
+| Nadara Volcano | - | - | - | - |
+| Man-eating Marsh | - | - | - | - |
+| Miglance Labyrinth | - | - | - | - |
+| Saki's Dream World | - | - | - | - |
+| Tower of Time | - | - | - | - |
+| Dragon Palace | - | - | - | - |
+| Miglance Castle | - | - | - | - |
+| Xeno-Domain | - | - | - | - |
+| Mementos | - | - | - | - |
+| Corridor of Time Layers | - | - | - | - |
+| Darkrealm - Wyrmking's Domain | - | - | - | - |
+| Dream Flower | - | - | - | - |
+| Dreamslip Tower of Time | - | - | - | - |
+| Edge of Contradiction | - | - | - | - |
+| Evil's Nest Arena | - | - | - | - |
+| Forgotten Tale: Unborn Visions | - | - | - | - |
+| Path of Avarice | - | - | - | - |
+| Riftbreaker Ark | - | - | - | - |
+| Wyrmrest Isle - Dragon's Depths | - | - | - | - |
+| Wyrmrest Isle - Quadra Wastes | - | - | - | - |
+| Otherlands: Baruoki Region. Area 1 | - | - | - | - |
+| Otherlands: Elzion Region. Area 1 | - | - | - | - |
+| Otherlands: Ratle Region. Area 1 | - | - | - | - |
+| Mayu's Dream World | - | - | - | - |
+| The Riftbreaker | - | - | - | - |
+| Tower of Stars | - | - | - | - |
+| Otherlands: Baruoki Region. Area 2 | - | - | - | - |
+| Otherlands: Elzion Region. Area 2 | - | - | - | - |
+| Otherlands: Ratle Region. Area 2 | - | - | - | - |
+| Otherlands: Baruoki Region. Area 3 | - | - | - | - |
+| Otherlands: Baruoki Region. Area 4 | - | - | - | - |
+| Otherlands: Elzion Region. Area 3 | - | - | - | - |
+| Otherlands: Elzion Region. Area 4 | - | - | - | - |
+| Otherlands: Ratle Region. Area 3 | - | - | - | - |
+| Otherlands: Ratle Region. Area 4 | - | - | - | - |
+| Beast King's Castle | - | - | - | - |
+| Former KMS HQ | - | - | - | - |
+| Ruins of Rucyana | - | - | - | - |
+| Snake Liver Damaku | - | - | - | - |
+| Proto Eden | - | - | - | - |
+| Toto Dreamland | - | - | - | - |
+| Antiquity Garulea Continent | - | - | - | - |
+| Edax Unigan | - | - | - | - |
+| Entrana | - | - | - | - |
+| Future Garulea Continent | - | - | - | - |
+| Jasmond | - | - | - | - |
+| Omegapolis | - | - | - | - |
+| Present Garulea Continent | - | - | - | - |
+| Mysterious Vortex - Warped Cochlea | - | - | - | - |
+| Mysterious Vortex - Dust City | - | - | - | - |
+| Mysterious Vortex - Isle of Gospel | - | - | - | - |
+| Mysterious Vortex - Land of Ro | - | - | - | - |
+| Mysterious Vortex - The Tower Argentauri | - | - | - | - |
+| Mysterious Vortex - Thundering Fortress | - | - | - | - |
+| Mysterious Vortex - Tower of Selection | - | - | - | - |
+| Forest of Forgetfulness | - | - | - | - |
+| Hanging Garden | - | - | - | - |
+| Astral Ruins | - | - | - | - |
+| Burning Kurosagi Castle | - | - | - | - |
+| Meigoku | - | - | - | - |
+| What the Planet Dreamt | - | - | - | - |
+| Home's Lost Atelier | - | - | - | - |
+| Ephemeral Time Space | - | - | - | - |
+| Antiquity Zerberiya Continent: Crystal | - | - | - | - |
+| Antiquity Zerberiya Continent: Thunder | - | - | - | - |
+| City of Lost Paradise | - | - | - | - |
+| Iscariot | - | - | - | - |
+| Sapient Complex: Midnight | - | - | - | - |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | - | - | - | - |
+| Temporal Surveillance Ship Kairos - Holy Meadow | - | - | - | - |
+| Temporal Surveillance Ship Kairos - Institute of Despair | - | - | - | - |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | - | - | - | - |
+<!-- /generated:dungeons -->
+
+## Make every dungeon run clean
+
+The goal for each mapped dungeon: every item on a fixed path, no discovery, no area map looks where
+possible. Kept by hand, last checked 2026-12-23.
+
+| Dungeon | Last known state | Left to do |
+|---|---|---|
+| Burning Beast King's Castle | Clean run with no area map looks (2026-12-22) | Nothing known |
+| Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
+| Sea of Ice | All chests (2026-12-23) | Sparkles give nothing; fewer area map looks |
+| Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
+| Underworld | Demon's Den, Cathedral and Ark have fixed paths | Zero Point sparkles; first macro run of Mark of God's Tomb |
+| Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
+
+The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
+is confirmed on the phone yet.
+
+## Finish Toto Theater World
+
+| Task | State |
+|---|---|
+| "Find Toto Medals" mission | Done, phone-tested |
+| Souvenir Sams and exit | Done, phone-tested |
+| "Open 2 chests" mission | Route stored, not tested on the phone |
+| Hologram search | Route stored, not tested on the phone |
+| Mimic hunt | Route stored, not tested on the phone |
+| Horror mission | No Horror spot stored |
+| Magical Forest | Area maps read, routes not built |
+| Choose which missions to swap | Not built |
+
+## Route every Phantom Crystal world
+
+A White Key opens a few of these worlds per run
+([phone spots](knowledge-base/learned/dungeons/phantom-crystal-icons.md)).
+
+| World | State |
+|---|---|
+| World I | Route done, phone-tested |
+| World II | Route stored, holds not confirmed |
+| World III | Route stored, last hold is a guess |
+| World IV (Acteul) | To do |
+| World V (Baruoki) | To do |
+| Final World (Elzion) | To do |
+| World's Cape | Route done, phone-tested |
+| Nuaru Uplands (bonus) | Route stored, not tested |
+| Ratle shop (bonus) | To do |
+| Izana building (bonus) | To do |
+
+## Route every Cat Scratchbook cat
+
+One task per cat: a stored walk from the travel point to the cat, so no search is needed
+([notes](knowledge-base/learned/cat-scratchbook.md)). "Stored" does not mean tested on the phone.
+
+<!-- generated:cats -->
+| Cat | Era | Fixed route |
+|---|---|---|
+| Last Island | Future | stored |
+| Acteul | Antiquity | stored |
+| Sarupa | Antiquity | stored |
+| Unigan | Present | stored |
+| Zarbo | Present | stored |
+| Route 99 (Enter from Industrial Ruins) | Future | stored |
+| Miglance Castle 2F | Present | stored |
+| Ratle | Antiquity | stored |
+| Keruri Highroad | Antiquity | stored |
+| Palsifal Palace | Antiquity | stored |
+| Baruoki | Present | stored |
+| Nilva | Future | stored |
+| Laula Dome | Future | stored |
+| Snake Neck Igoma (Enter from Konium) | Present | stored |
+| Konium | Present | stored |
+| Purgatory | Antiquity | stored |
+| Cat Shrine | Present | stored |
+| Hidden Village Itoise | Present | stored |
+| Ikarga | Present | stored |
+| Cat Shrine Remnants | Future | stored |
+| Light's Fading, Garulea | Present | stored |
+| Sky Fortress Eeza | Future | stored |
+| Angal Settlement | Future | stored |
+| Zami | Antiquity | stored |
+| Gadaro | Antiquity | stored |
+| Pador | Antiquity | stored |
+| Satellite Stadium | Future | stored |
+| Nagsham | Present | stored |
+| Nazrik, City of Shadows | ??? | stored |
+| Izana | Present | stored |
+| Specter Palace | Present | stored |
+| Elzion (Gamma District) | Future | stored |
+| Snake Skull Mescita | Present | short sweep |
+| Hot Springs | Present | short sweep |
+| Lake Tiilen | Antiquity | to do |
+| Nuaru Uplands | Present | to do |
+| Nadara Volcano - Caldera Edge | Antiquity | to do |
+| Zol Plains | Antiquity | to do |
+| Man-eating Marsh (Enter from Acteul) | Antiquity | to do |
+| Corinda Plains | Antiquity | to do |
+| Charol Plains | Antiquity | to do |
+| Elzion Airport | Future | to do |
+| Vasu Mountains | Antiquity | to do |
+| Industrial Ruins (Link Hall) | Future | to do |
+| Rucyana Sands | Present | to do |
+| Moonlight Forest (Forest Edge) | Present | to do |
+| Tower of Stars | Antiquity | to do |
+| Karek Swampland (Enter from Baruoki) | Present | to do |
+| Tower of Time 7F | Antiquity | to do |
+| Xeno-Domain 2F Research Sector (1F below Xianhua's Lab) | Future | to do |
+| Toto Dreamland ("Toto Dreamland" quick destination) | Future | to do |
+| Snake Spine Gabaraki | Present | to do |
+| Beast King-s Castle, Throne Room | Present | to do |
+| Museum - Library | Future | to do |
+| Ancient Battlefield | Present | to do |
+| Snake Liver Damaku | Present | to do |
+| Contaminated Pit | Future | to do |
+| Demon's Den Lv 1 | Antiquity | to do |
+| Kurochi Cove (Enter from Zami) | Antiquity | to do |
+| Valley of the Ancients | Antiquity | to do |
+| Dragon God's Swamp | Antiquity | to do |
+| Funeral Cavern | Antiquity | to do |
+| Talgana Mountain Trail (Enter from Funeral Cavern) | Antiquity | to do |
+| Vermillion Road (Enter from Nagsham) | Present | to do |
+| Inanari Plateau | Present | to do |
+| Temple Ruins - Main Hall Front | Present | to do |
+| Specter Citadel | Present | to do |
+| Wasteland | Future | to do |
+| Ship Graveyard - First: Ship Bilge | Antiquity | to do |
+| Kunlun Mountains (Enter from Specter Palace) | Present | to do |
+| Wicked Meadow (Enter from Ikarga) | Present | to do |
+| Zero Point - East | ??? | to do |
+| Hokishi Forest | Antiquity | to do |
+<!-- /generated:cats -->
