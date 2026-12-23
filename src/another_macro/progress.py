@@ -46,6 +46,7 @@ def dungeons() -> list[dict]:
         out.append({
             "name": m.group(2),
             "macro": m.group(3) != "todo",
+            "untested": m.group(3).endswith(", not tested"),
             "wiki": has_section(sections, WIKI),
             "notes": has_section(sections, PHONE),
             "icons": has_section(sections, ICONS),
@@ -79,13 +80,14 @@ def blocks() -> dict[str, str]:
     for label, key in (("Dungeons with a macro", "macro"), ("Dungeons with wiki facts stored", "wiki"),
                        ("Dungeons with phone notes", "notes"), ("Dungeons with icon maps", "icons")):
         summary.append(f"| {label} | {sum(x[key] for x in d)} / {len(d)} |")
+    summary.append(f"| Dungeon macros not tested yet | {sum(x['untested'] for x in d)} / {sum(x['macro'] for x in d)} |")
     for label, state in (("Cats with a stored route", "stored"), ("Cats found by a short sweep", "short sweep")):
         summary.append(f"| {label} | {sum(x['state'] == state for x in c)} / {len(c)} |")
 
     # dungeons with the most done first, then the order of the full list
     order = sorted(d, key=lambda x: -(2 * x["macro"] + x["wiki"] + x["notes"] + x["icons"]))
     dungeon_rows = ["| Dungeon | Macro | Wiki facts | Phone notes | Icon maps |", "|---|---|---|---|---|"]
-    dungeon_rows += [f"| {x['name']} | {_mark(x['macro'])} | {_mark(x['wiki'])} | {_mark(x['notes'])} | {_mark(x['icons'])} |"
+    dungeon_rows += [f"| {x['name']} | {'built, not tested' if x['untested'] else _mark(x['macro'])} | {_mark(x['wiki'])} | {_mark(x['notes'])} | {_mark(x['icons'])} |"
                      for x in order]
 
     cat_rows = ["| Cat | Era | Fixed route |", "|---|---|---|"]

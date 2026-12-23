@@ -1,7 +1,7 @@
 # Industrial Ruins
 
-What the wiki says about Industrial Ruins and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Industrial Ruins and where everything sits on its area maps. The macro `industrial-ruins` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Industrial Ruins (Another Dungeon)", revision 337285 (last edited
@@ -119,11 +119,11 @@ end. "?" is an end hidden under a chest or a box, estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the bottom row | (0.644, 0.609) | no macro yet |
-| Red box, double arrow | exit, above the west end of the middle row | (0.346, 0.451) | no macro yet |
-| Chest | east end of the top row | (0.592, 0.389) | no macro yet |
-| Chest beside a "!" | above the west end of the bottom row; the "!" is at (0.436, 0.561) | (0.419, 0.561) | no macro yet |
-| Horror, facing left | top row | (0.507, 0.389) | no macro yet |
+| Blue box, empty | arrival, east end of the bottom row | (0.644, 0.609) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the middle row | (0.346, 0.451) | yes, unchecked |
+| Chest | east end of the top row | (0.592, 0.389) | yes, unchecked |
+| Chest beside a "!" | above the west end of the bottom row; the "!" is at (0.436, 0.561) | (0.419, 0.561) | yes, unchecked |
+| Horror, facing left | top row | (0.507, 0.389) | yes, unchecked |
 | Red double arrow | above the Horror, x 0.484 to 0.530 | (0.507, 0.347) | not a stop |
 | Party marker | middle row | (0.536, 0.499) | not a stop |
 
@@ -142,10 +142,10 @@ end. "?" is an end hidden under a chest or a box, estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, "!" | arrival, west end of the middle row's left part | (0.350, 0.471) | no macro yet |
-| Red box, "!" | exit, east end of the top row; it has to be pressed | (0.649, 0.360) | no macro yet |
-| Chest | west end of the middle row's right part | (0.537, 0.496) | no macro yet |
-| Horror, facing right | bottom row | (0.525, 0.610) | no macro yet |
+| Blue box, "!" | arrival, west end of the middle row's left part | (0.350, 0.471) | yes, unchecked |
+| Red box, "!" | exit, east end of the top row; it has to be pressed | (0.649, 0.360) | yes, unchecked |
+| Chest | west end of the middle row's right part | (0.537, 0.496) | yes, unchecked |
+| Horror, facing right | bottom row | (0.525, 0.610) | yes, unchecked |
 | Red double arrow | above the Horror, x 0.500 to 0.547 | (0.523, 0.569) | not a stop |
 | Party marker | west end of the bottom row | (0.460, 0.610) | not a stop |
 
@@ -164,11 +164,11 @@ end. "?" is an end hidden under a chest or a box, estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, above the east end of the top row | (0.655, 0.348) | no macro yet |
-| Red box, double arrow | exit, above the east end of the bottom row | (0.637, 0.555) | no macro yet |
-| Chest under a big red down arrow | west end of the middle row's left part; the wiki points at it, the page doesn't say why | (0.320, 0.499) | no macro yet |
-| Chest beside a "!" | above the middle row's right part; the "!" is at (0.498, 0.459) | (0.514, 0.459) | no macro yet |
-| Chest beside a "!" | above the bottom row; the "!" is at (0.426, 0.569) | (0.442, 0.569) | no macro yet |
+| Blue box, double arrow | arrival, above the east end of the top row | (0.655, 0.348) | yes, unchecked |
+| Red box, double arrow | exit, above the east end of the bottom row | (0.637, 0.555) | yes, unchecked |
+| Chest under a big red down arrow | west end of the middle row's left part; the wiki points at it, the page doesn't say why | (0.320, 0.499) | yes, unchecked |
+| Chest beside a "!" | above the middle row's right part; the "!" is at (0.498, 0.459) | (0.514, 0.459) | yes, unchecked |
+| Chest beside a "!" | above the bottom row; the "!" is at (0.426, 0.569) | (0.442, 0.569) | yes, unchecked |
 | Party marker | bottom row, near the exit | (0.601, 0.610) | not a stop |
 
 No Horror is drawn on map 3. No map shows a sparkle, a fishing spot, an NPC or a blockage.
@@ -186,7 +186,7 @@ No Horror is drawn on map 3. No map shows a sparkle, a fishing spot, an NPC or a
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

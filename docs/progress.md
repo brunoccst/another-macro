@@ -11,10 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 6 / 82 |
+| Dungeons with a macro | 8 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
+| Dungeon macros not tested yet | 2 / 8 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -37,9 +38,9 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Underworld | ✅ | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Industrial Ruins | - | ✅ | - | ✅ |
+| Industrial Ruins | built, not tested | ✅ | - | ✅ |
+| Nadara Volcano | built, not tested | ✅ | - | ✅ |
 | Transitory Time Space | - | ✅ | - | ✅ |
-| Nadara Volcano | - | ✅ | - | ✅ |
 | Man-eating Marsh | - | ✅ | - | ✅ |
 | Miglance Labyrinth | - | ✅ | - | ✅ |
 | Saki's Dream World | - | ✅ | - | ✅ |
@@ -128,6 +129,10 @@ possible. Kept by hand, last checked 2026-12-23.
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
+
+Drafted from their pages and not run on the phone yet (first runs line each map up):
+[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) and
+[Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

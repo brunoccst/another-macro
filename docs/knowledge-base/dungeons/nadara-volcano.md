@@ -1,7 +1,7 @@
 # Nadara Volcano
 
-What the wiki says about Nadara Volcano and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Nadara Volcano and where everything sits on its area maps. The macro `nadara-volcano` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -115,11 +115,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the middle row | (0.642, 0.499) | no macro yet |
-| Red box, double arrow | exit, above the west end of the top row | (0.337, 0.351) | no macro yet |
-| Chest | east end of the top row | (0.603, 0.382) | no macro yet |
-| Chest | west end of the bottom row | (0.457, 0.621) | no macro yet |
-| Horror, facing right | west end of the middle row | (0.360, 0.501) | not a stop |
+| Blue box, empty | arrival, east end of the middle row | (0.642, 0.499) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the top row | (0.337, 0.351) | yes, unchecked |
+| Chest | east end of the top row | (0.603, 0.382) | yes, unchecked |
+| Chest | west end of the bottom row | (0.457, 0.621) | yes, unchecked |
+| Horror, facing right | west end of the middle row | (0.360, 0.501) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -136,10 +136,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the bottom row | (0.637, 0.643) | no macro yet |
-| Red box, double arrow | exit, above the west end of the top row | (0.365, 0.351) | no macro yet |
-| Chest | east end of the middle row | (0.593, 0.501) | no macro yet |
-| Horror, facing left | bottom row, west part | (0.419, 0.618) | not a stop |
+| Blue box, double arrow | arrival, below the east end of the bottom row | (0.637, 0.643) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the top row | (0.365, 0.351) | yes, unchecked |
+| Chest | east end of the middle row | (0.593, 0.501) | yes, unchecked |
+| Horror, facing left | bottom row, west part | (0.419, 0.618) | yes, unchecked (Horror hunt) |
 | Red double arrow | above the Horror | (0.420, 0.570) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -157,11 +157,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the bottom row | (0.615, 0.641) | no macro yet |
-| Red box, double arrow | exit, above the west end of the middle row | (0.342, 0.464) | no macro yet |
-| Chest | west end of the top row | (0.433, 0.381) | no macro yet |
-| Chest | east end of the middle row | (0.653, 0.502) | no macro yet |
-| Chest | west end of the bottom row | (0.354, 0.622) | no macro yet |
+| Blue box, double arrow | arrival, below the east end of the bottom row | (0.615, 0.641) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the middle row | (0.342, 0.464) | yes, unchecked |
+| Chest | west end of the top row | (0.433, 0.381) | yes, unchecked |
+| Chest | east end of the middle row | (0.653, 0.502) | yes, unchecked |
+| Chest | west end of the bottom row | (0.354, 0.622) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -176,7 +176,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -1,0 +1,4 @@
+# Answers for `another-macro dungeon-draft` where a dungeon's page can't say for sure (never a guess: ask
+# or look first). <id>: {difficulties: [hard, very_hard], cat_ticket: true, requires: [Name], boss: Name,
+# key_cost: 2, maps: {<number>: {arrival: [x, y], exit: [x, y], chests: [[x, y]], segs: [...], links: [...],
+# walk_scale: 1.1}}}. A map's key given here replaces what the tool would read.

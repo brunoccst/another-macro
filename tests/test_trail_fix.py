@@ -39,3 +39,18 @@ def test_no_fallbacks(tmp_path, capsys):
     (tmp_path / "a.jsonl").write_text(json.dumps(RUN[0]) + "\n")
     assert cli.main(["fix-from-trail", str(tmp_path / "a.jsonl")]) == 0
     assert "nothing to fix" in capsys.readouterr().out
+
+
+def test_first_run_of_an_unchecked_map_gives_the_values_to_store():
+    events = [
+        {"k": "start", "macro": "industrial-ruins"},
+        {"k": "fit", "dungeon": "Industrial Ruins", "map": 1, "title": "Industrial Ruins Area A", "party": [0.65, 0.62],
+         "fit": [1.0, 0.01, 0.01]},
+        {"k": "stop", "dungeon": "Industrial Ruins", "map": 1, "target": "chest 1", "opened": True, "party": [0.6, 0.4]},
+        {"k": "exit_taken", "dungeon": "Industrial Ruins", "map": 1, "party": [0.35, 0.5]},
+    ]
+    [row] = trail_fix.learned(events)
+    assert row["lined_up"] and row["values"]["arrival"] == [0.654, 0.62] and row["values"]["segs"][0] == [0.401, 0.422, 0.602]
+    assert row["stops"][0]["opened"] and row["exit_taken"] == [0.35, 0.5]
+    assert "walk_scale" not in row["values"]
+    assert "unchecked" in trail_fix.render_learned([row])

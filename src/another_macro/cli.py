@@ -27,6 +27,12 @@ def cmd_dungeon_from_recording(args) -> int:
     return recording_convert.main(args)
 
 
+def cmd_dungeon_draft(args) -> int:
+    from . import dungeon_draft
+
+    return dungeon_draft.main(args.dungeon, tested=args.command == "dungeon-tested")
+
+
 def cmd_progress(args) -> int:
     from . import progress
 
@@ -56,6 +62,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--walk-scale", type=float, default=1.0, help="the area map's zoom against walk.yaml (default 1)")
     s.add_argument("--row-step", type=float, default=0.12, help="y distance between streets on the area map (default 0.12)")
     s.set_defaults(fn=cmd_dungeon_from_recording)
+
+    s = sub.add_parser("dungeon-draft", help="write a new dungeon macro, marked not tested, from the dungeon's knowledge base page")
+    s.add_argument("dungeon", help="the page's name, e.g. industrial-ruins")
+    s.set_defaults(fn=cmd_dungeon_draft)
+
+    s = sub.add_parser("dungeon-tested", help="remove a dungeon macro's not-tested marks after its runs confirmed it")
+    s.add_argument("dungeon")
+    s.set_defaults(fn=cmd_dungeon_draft)
 
     s = sub.add_parser("fix-from-trail", help="draft the spots to fix from the fallbacks in saved run trails (read_trail JSON lines)")
     s.add_argument("trails", nargs="+", help="trail files saved from read_trail (keep them outside the repository)")

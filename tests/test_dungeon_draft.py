@@ -1,0 +1,171 @@
+"""The macros drafted from dungeon pages (`another-macro dungeon-draft`) and their not-tested marks."""
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+from another_macro import dungeon_draft as dd
+from another_macro import dungeon_routes as dr
+
+ROOT = Path(__file__).resolve().parents[1]
+MACROS = ROOT / "macros/dungeon"
+
+PAGE = """# Made Up Cave
+
+## From the wiki
+
+Source: made up.
+
+### Overview
+
+| Fact | Value |
+|---|---|
+| Era tab | Present |
+| Recommended level | Very Hard 60 |
+| Required character | none listed |
+| Cat Express Ticket | yes (Skip) |
+
+### Maps
+
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Cave Mouth | Odd Mouth | 2 | - |
+| 2 | Cave End (boss) | - | 1 | - |
+
+### Fights
+
+| Enemy | Type |
+|---|---|
+| Big Bat | Boss |
+
+## Icons on the area maps
+
+### Map 1, Cave Mouth
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Blue box | arrival, east end of the bottom row | (0.650, 0.611) | no macro yet |
+| Red box | exit, above the west end of the top row | (0.340, 0.355) | no macro yet |
+| Chest | top row | (0.600, 0.391) | no macro yet |
+| Chest beside a "!" | above the bottom row; the "!" is at (0.400, 0.560) | (0.420, 0.560) | no macro yet |
+| Party marker | bottom row | (0.500, 0.610) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.391 | 0.335? to 0.600 |
+| 0.610 | 0.380 to 0.500; 0.520 to 0.660 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.391 and 0.610 | 0.450, 0.550 |
+"""
+
+
+def draft(tmp_path, page=PAGE, choices="", door="Made Up Cave: {era: Present}"):
+    (tmp_path / "made-up-cave.md").write_text(page, encoding="utf-8")
+    (tmp_path / "choices.yaml").write_text(choices, encoding="utf-8")
+    (tmp_path / "doors.yaml").write_text(door, encoding="utf-8")
+    return dd.draft("made-up-cave", tmp_path, tmp_path / "choices.yaml", tmp_path / "doors.yaml")
+
+
+def test_page_in_data_out(tmp_path):
+    data = draft(tmp_path)
+    assert data["difficulties"] == ["very_hard"] and data["ticket"]
+    d = data["dungeon"]
+    assert (d["name"], d["era"], d["tested"], d["boss"]) == ("Made Up Cave", "Present", False, "Big Bat")
+    first, last = d["maps"]
+    assert first == {
+        "names": ["Cave Mouth", "Odd Mouth"],
+        "segs": [[0.391, 0.335, 0.6], [0.61, 0.38, 0.5], [0.61, 0.52, 0.66]],
+        "links": [[0.45, 0.391, 0.61], [0.55, 0.391, 0.61]],
+        "chests": [[0.6, 0.391], [0.4, 0.61]],
+        "arrival": [0.65, 0.61], "exit": [0.34, 0.391],
+        "walk_scale": 2.01, "unchecked": True,
+    }
+    assert last == {"names": ["Cave End"], "boss": True, "chests_count": 1, "unchecked": True}
+    spec = yaml.safe_load(dd.macro_text("made-up-cave", data))
+    assert spec["dungeon"]["maps"] == d["maps"]
+    assert spec["description"].startswith(dd.NOT_TESTED)
+    assert "red_key" in spec["params"] and "green_key" not in spec["params"]
+    assert spec["params"]["red_key"]["default"] is True and "cat_ticket" in spec["params"]
+
+
+@pytest.mark.parametrize("old, new, say", [
+    ("| 0.391 | 0.335? to 0.600 |", "| top | 0.335 to 0.600 |", "street row 'top'"),
+    ("0.450, 0.550", "0.450, 0.900", "stairs at 0.900"),
+    ("| Party marker |", "| Green thing |", "Green thing"),
+    ("| 1 | Cave Mouth | Odd Mouth | 2 |", "| 1 | Cave Mouth | Odd Mouth | 3 |", "2 chest icons"),
+    ("exit, above", "gate, above", "unknown icon"),
+    ("| none listed |", "| someone with a sword |", "Required character"),
+])
+def test_an_unclear_row_stops_and_names_it(tmp_path, old, new, say):
+    with pytest.raises(dd.DraftError, match=re.escape(say)) as e:
+        draft(tmp_path, PAGE.replace(old, new))
+    assert "made-up-cave.md" in str(e.value)
+
+
+def test_a_choice_answers_what_the_page_cannot(tmp_path):
+    page = PAGE.replace("| none listed |", "| someone with a sword |")
+    assert draft(tmp_path, page, "made-up-cave: {requires: [Ada]}")["dungeon"]["requires"] == ["Ada"]
+
+
+def test_two_unlabelled_ways(tmp_path):
+    page = PAGE.replace("| arrival, east", "| way, east").replace("| exit, above", "| way, above")
+    first = draft(tmp_path, page)["dungeon"]["maps"][0]
+    assert first["ways"] == [[0.65, 0.61], [0.34, 0.391]] and "arrival" not in first and "exit" not in first
+
+
+def specs():
+    return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(MACROS.glob("*.yaml"))}
+
+
+UNTESTED = [n for n, s in specs().items() if s.get("dungeon", {}).get("tested") is False]
+
+
+@pytest.mark.parametrize("name", UNTESTED)
+def test_unchecked_maps_still_equal_their_page(name):
+    """Until a run confirms a map, the page is the truth: a change to one goes with the other."""
+    stored = specs()[name]["dungeon"]
+    drafted = dd.draft(name)["dungeon"]
+    assert {k: v for k, v in stored.items() if k != "maps"} == {k: v for k, v in drafted.items() if k != "maps"}
+    for have, page in zip(stored["maps"], drafted["maps"], strict=True):
+        if have.get("unchecked"):
+            assert {k: v for k, v in have.items() if not k.endswith("path") and not k.startswith(("path", "horror_path"))} == page
+
+
+def test_not_tested_marks_agree():
+    """Data flag, description, both rows of docs/macros.md, progress.md and the daily routine say the same."""
+    macros_md = (ROOT / "docs/macros.md").read_text(encoding="utf-8")
+    progress_md = (ROOT / "docs/progress.md").read_text(encoding="utf-8")
+    params = yaml.safe_load((ROOT / "macros/daily/daily-routine.yaml").read_text(encoding="utf-8"))["params"]
+    offered = {c for colour in ("red", "green") for c in params[f"{colour}_dungeon"]["choices"]}
+    for name, spec in specs().items():
+        if "dungeon" not in spec:
+            continue
+        untested = spec["dungeon"].get("tested") is False
+        assert spec["description"].startswith(dd.NOT_TESTED) == untested, name
+        assert (f"{name}.yaml), not tested |" in macros_md) == untested, name
+        assert bool(re.search(rf"\| \[{name}\]\([^)]*\) \| [^|]* Not tested yet\. \|", macros_md)) == untested, name
+        assert (f"| {spec['dungeon']['name']} | built, not tested |" in progress_md) == untested, name
+        assert not (untested and name in offered), name
+
+
+def test_marking_tested_removes_every_mark(tmp_path, monkeypatch):
+    assert UNTESTED, "nothing to try it on"
+    name = UNTESTED[0]
+    for attr, path in (("MACROS", MACROS), ("LIST", dd.LIST), ("ROUTINE", dd.ROUTINE)):
+        copy = tmp_path / path.name
+        (shutil.copytree if path.is_dir() else shutil.copy)(path, copy)
+        monkeypatch.setattr(dd, attr, copy)
+    monkeypatch.setattr(dd.progress, "main", lambda write: 0)
+    dd.mark_tested(name)
+    text = (tmp_path / "dungeon" / f"{name}.yaml").read_text(encoding="utf-8")
+    assert "tested: false" not in text and "unchecked" not in text and "not tested" not in text.lower()
+    spec = yaml.safe_load(text)
+    assert dr.load_maps(tmp_path / "dungeon" / f"{name}.yaml")
+    assert f"{name}.yaml), not tested" not in (tmp_path / "macros.md").read_text(encoding="utf-8")
+    routine = yaml.safe_load((tmp_path / "daily-routine.yaml").read_text(encoding="utf-8"))["params"]
+    colours = [c for c in ("red", "green") if f"{c}_key" in spec["params"]]
+    assert colours and all(name in routine[f"{c}_dungeon"]["choices"] for c in colours)
