@@ -81,6 +81,7 @@ claude:
 # there. A macro option follows one with `global: <key>` and starts as "Global" (its value); set
 # on a macro itself, the macro keeps its own (core/docs/game-profile.md)
 globals:
+  defeat_all: {default: "off", choices: ["on", "off"], help: "dungeons: after a map's chests and pickups, fight the enemies still left until \"The enemies have disappeared\" (off = straight to the exit, faster)"}
   party: {default: current, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now"}
   skill_1: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 1 (front row, left): auto or skill 1-4 (4 = the last skill)"}
   skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 2: auto or skill 1-4"}
