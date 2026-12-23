@@ -14,9 +14,14 @@ needs, and the page layouts: [templates](../../templates.md).
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
+| Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
+| Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
+| Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
+| Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
+| Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 
