@@ -13,6 +13,7 @@ One folder per group, the same as the app's tabs (a macro's `group:` must match 
 | `basic/` | Basic | building blocks other macros run: `watch-ad`, `battle`, `grind-battles`, `open-menu`, `open-menu-page`, `back-to-field`, `pick-party`, `teleport`, `dungeon-door` |
 | `daily/` | Daily | `daily-routine`, `daily-ads`, `shop-ad`, `cat-scratchbook`, `inbox` |
 | `dungeon/` | Another Dungeon | `dogma-tower`, `burning-beast-kings-castle`, `sea-of-ice`, `moonlight-forest`, `toto-theater-world`, `underworld` (Demon's Den), `phantom-crystal` |
+| `items/` | Items | `list-items` |
 | `game/` | Game | `start-game`, `stop-game` |
 
 ## Basic macros: reuse them, don't copy them
@@ -40,12 +41,12 @@ A macro runs another one with `run:` and goes on when it ends:
 | `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed); ends with `won` / `none` / `failed: party was defeated` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
 | `grind-battles` | walks back and forth and runs `battle` for every encounter, until `battles` are won | for clearing a map |
 | `open-menu` | from the field, opens the game's menu | `open-menu-page`, `pick-party` |
-| `open-menu-page` | opens one page of the menu (`page`: `ads` = the commercials chest, `shop`, `inbox`) from wherever the game is: runs `start-game` if the game isn't open, `open-menu` on the field, then taps the page's button; ends with `<page> open` (or `no commercials left today` for `ads`) | `daily-ads`, `shop-ad`, `inbox` |
+| `open-menu-page` | opens one page of the menu (`page`: `ads` = the commercials chest, `shop`, `inbox`) with the game open (it never opens it): runs `open-menu` on the field, then taps the page's button; ends with `<page> open` (or `no commercials left today` for `ads`) | `daily-ads`, `shop-ad`, `inbox` |
 | `pick-party` | runs `open-menu`, then Menu → Party: puts party `party` (1-10, its number in the game's list; never a name) in front, then runs `back-to-field`; ends with `party N picked` | every dungeon macro's `party` option |
 | `back-to-field` | presses Back until the field shows | `stop-game` |
 | `teleport` | travels by the World Map: `era` tab (another continent first when that tab is greyed out), Expand → `continent`, the `area` label when the place sits in its panel or mini map (islands by themselves), the `place`'s label (panning; else every Expand entry, remembering where it was found), the `destination` in its panel, Yes; ends on the field with `arrived at <place>` | the cat scratchbook's trips, every dungeon macro's way to the Spacetime Rift (`go_to_door`) |
 | `dungeon-door` | goes to the Another Dungeon door and opens one dungeon's panel: the Rift trip and the door's "!" (`go_to_door`), the era tab, the stored `continent`/`area`/`label` of the dungeon (`templates/another_dungeon/known_doors.yaml`; a label not where it was stored is searched for, and the stop reason says so); `mode: map_doors` checks every stored door with no key spent; ends with `at <dungeon>'s door panel`, or `white key held` | every dungeon macro (the 7 Another Dungeon macros and the Phantom Crystal Dimension) |
-| `start-game` (Game) | opens the game, takes the login-bonus ad, stops on the field | `open-menu-page` when the game isn't open; the daily routine |
+| `start-game` (Game) | opens the game, takes the login-bonus ad, stops on the field | the daily routine; `daily-ads` and `shop-ad`, only to bring the game back after a commercial took it away |
 
 **The caller takes over the basic macro's options.** A macro that runs a basic macro (with
 `run:`, as a routine step, or through a Kotlin step such as the dungeon fights) gets that macro's

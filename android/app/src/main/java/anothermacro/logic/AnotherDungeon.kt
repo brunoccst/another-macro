@@ -597,7 +597,6 @@ object AnotherDungeon {
                 ctx.stop("failed: part run: map ${parts.to + 1} is done by fixed steps (they include the way out) and cannot be repeated")
             MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
         }
-        ensureGameOpen(ctx)
         // a part run is one pass with the first switched-on key (it enters only from the first map, where the key is spent)
         val plan = keyPlan(ctx.params).let { k ->
             if (parts == null) k else KeyPlan(listOf(k.keys.firstOrNull() ?: "green"), 1)
@@ -5243,18 +5242,6 @@ object AnotherDungeon {
     }
 
     private fun seen(ctx: Context) = ctx.readText().joinToString(" | ") { it.text }.take(300)
-
-    /** Opens the game when another app (or none of the game) is in front, then waits for the field; a loading or login screen is left to the later steps. */
-    private fun ensureGameOpen(ctx: Context) {
-        val pkg = GameProfile.current.packageName
-        if (ctx.foreground == pkg) return
-        MacroLog.status("Opening ${GameProfile.current.name}")
-        MacroLog.i("the game is not in front (${ctx.foreground ?: "unknown app"}): opening it")
-        ctx.launchApp(pkg)
-        ctx.wait(5.0)
-        if (waitForField(ctx, 60)) MacroLog.i("the game is open and on the field")
-        else MacroLog.i("the game was opened but the field did not show within 60 s: the run goes on and looks at the screen")
-    }
 
     internal fun waitForField(ctx: Context, seconds: Int = 20): Boolean {
         val end = System.currentTimeMillis() + seconds * 1000

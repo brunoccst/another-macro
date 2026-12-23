@@ -24,13 +24,14 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) | Moonlight Forest runs. |
 | Another Dungeon | [underworld](../macros/dungeon/underworld.yaml) | Underworld runs (2 green keys a run). |
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
+| Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
 | Basic | [battle](../macros/basic/battle.yaml) | Fights the battle on screen to its end, with a skill per party slot. Every fight uses it. |
 | Basic | [grind-battles](../macros/basic/grind-battles.yaml) | Walks a map back and forth and fights every encounter. Also works on its own. |
 | Basic | [watch-ad](../macros/basic/watch-ad.yaml) | Waits out the commercial that just started, closes it and takes the reward. |
 | Basic | [open-menu](../macros/basic/open-menu.yaml) | From the field, opens the game's menu. |
-| Basic | [open-menu-page](../macros/basic/open-menu-page.yaml) | Opens one page of the menu (commercials, shop, inbox), starting the game first if needed. |
+| Basic | [open-menu-page](../macros/basic/open-menu-page.yaml) | Opens one page of the menu (commercials, shop, inbox) with the game open. |
 | Basic | [pick-party](../macros/basic/pick-party.yaml) | Puts party N (its number in the game's party list) in front. |
 | Basic | [back-to-field](../macros/basic/back-to-field.yaml) | Presses Back until the field shows. |
 | Basic | [teleport](../macros/basic/teleport.yaml) | Travels by the World Map to a place (era, continent, place, destination). Every trip of the other macros goes through it. |
