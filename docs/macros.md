@@ -44,7 +44,7 @@ The details are below.
 
 ## Another Dungeons: one macro per dungeon
 
-The goal is a macro for every Another Dungeon. The full list (80 dungeons) is
+The goal is a macro for every Another Dungeon. The full list (82 dungeons) is
 [All dungeons](#all-dungeons) below: each row's Macro says which macro runs it (`todo` until one
 does). What the wiki says about each one is in
 [the knowledge base](knowledge-base/another-dungeon-list.md); what the project learned on the phone
@@ -100,10 +100,11 @@ only needed for a family with its own rules (below).
 
 ### Per dungeon (skill `map-dungeon`)
 
-1. **Interview the user** (step 0 of the skill): the saved wiki page (the wiki refuses automated
-   fetches), how to reach it (era, continent, location, sub-location, label), key cost,
+1. **Interview the user** (step 0 of the skill): anything the dungeon's
+   knowledge base page leaves open, how to reach it (era, continent, location, sub-location, label), key cost,
    required characters, own currency or special rules.
-2. **Read the wiki page**: map names (regular/rare), chests per map, minimaps → layouts.
+2. **Read the dungeon's page** in the knowledge base, or the wiki page when it has none yet
+   ([how](knowledge-base/README.md#rules)): map names (regular/rare), chests per map, minimaps → layouts.
 3. **Line it up on the phone** (the user's OK first; only one thread drives the phone): arrival
    offsets, stairs, exits. Or the user records the path by hand and Claude turns it into the route.
 4. **Write** the macro YAML with its `dungeon:` block, `dungeon-routes --write`, tests,
@@ -113,7 +114,7 @@ only needed for a family with its own rules (below).
 
 ### Order
 
-1. **Standard dungeons with an era tab** (46 left): same entry as the castle, so only
+1. **Standard dungeons with an era tab** (48 left): same entry as the castle, so only
    data. Start with the ones that drop tomes or that the user farms; easy low-level ones
    (Moonlight Forest, Industrial Ruins, Nadara Volcano, Man-eating Marsh) are good first
    checks that the generic flow holds on a new map style.
@@ -164,6 +165,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `xeno_domain` | Xeno-Domain | standard | todo |
 | `mementos` | Mementos | standard | todo |
 | `corridor_of_time_layers` | Corridor of Time Layers | standard | todo |
+| `another_grave` | Another Grave | standard | todo |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
 | `dream_flower` | Dream Flower | standard | todo |
 | `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | todo |
@@ -221,6 +223,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
 | `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | todo |
 | `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | todo |
+| `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | todo |
 | `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | todo |
 | `city_of_lost_paradise` | City of Lost Paradise | standard | todo |
 | `iscariot` | Iscariot | standard | todo |

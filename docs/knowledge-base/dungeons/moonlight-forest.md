@@ -177,8 +177,8 @@ background, not an icon. No sparkles, fish, jars or doors are drawn.
 ### Open
 
 - The red double arrow on map 2 sits on the stairs between the top and middle rows (stored link at
-  0.373, icon at 0.381). Not confirmed what it marks (Magical Forest's double arrows were
-  entrances to other areas, ignored).
+  0.373, icon at 0.381), right above the Horror. [Industrial Ruins](industrial-ruins.md#icons-on-the-area-maps)
+  draws the same arrow beside both its Horrors, so it most likely marks the stretch the Horror walks. Not confirmed.
 - Whether the macro should hunt the two Horrors for their drops.
 
 ### Horror spots stored (2026-12-14)

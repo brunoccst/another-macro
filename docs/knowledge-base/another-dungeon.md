@@ -323,10 +323,11 @@ column.
 | Alphen | Shadow | Dream Flower |
 | Altena | Shadow | Underworld |
 | Amy | Light | Industrial Ruins |
+| Asellus | Shadow | Another Grave |
 | Ashtear | Light | Omegapolis |
 | Azami | Light | Present Garulea Continent |
 | Cerrine | Light | Future Garulea Continent |
-| Clarte | Shadow | Antiquity Zerberiya Continent: Thunder; Antiquity Zerberiya Continent: Crystal; City of Lost Paradise |
+| Clarte | Shadow | Antiquity Zerberiya Continent: Shade; Antiquity Zerberiya Continent: Thunder; Antiquity Zerberiya Continent: Crystal; City of Lost Paradise |
 | Colette | Light | Dream Flower |
 | Cress | Light | Forgotten Tale: Unborn Visions |
 | Curio | Light | Sapient Complex: Midnight; Iscariot |
@@ -340,6 +341,7 @@ column.
 | Garnet | Light | Riftbreaker Ark |
 | Glenn | Light | Dreamslip Tower of Time |
 | Guildna | Shadow | Snake Liver Damaku; Astral Ruins |
+| Gustave | Shadow | Another Grave |
 | Harle | Shadow | Dreamslip Tower of Time |
 | Helena | Shadow | The Riftbreaker |
 | Jade | Shadow | Saki's Dream World |
@@ -357,6 +359,7 @@ column.
 | Nona | Shadow | Mysterious Vortex - Tower of Selection; Mysterious Vortex - The Tower Argentauri; Mysterious Vortex - Land of Ro; Mysterious Vortex - Isle of Gospel; Mysterious Vortex - Dust City; Mysterious Vortex - Warped Cochlea; Mysterious Vortex - Thundering Fortress |
 | Nopaew | Light | Dogma Tower |
 | Partitio | Light | Path of Avarice |
+| Polka | Light | Another Grave |
 | Riica | Light | Xeno-Domain |
 | Ruvi | Shadow | Temporal Surveillance Ship Kairos - Ruins of Glory; Temporal Surveillance Ship Kairos - Institute of Despair; Temporal Surveillance Ship Kairos - Holy Meadow; Temporal Surveillance Ship Kairos - Blood Ritual Site |
 | Ryza | Light | Edge of Contradiction |
@@ -378,7 +381,7 @@ column.
 | Yuri | Shadow | Forgotten Tale: Unborn Visions |
 | Zidane | Light | Riftbreaker Ark |
 
-79 character and dungeon pairs. Also on the page: Strawboy gains Light without keys, through the
+83 character and dungeon pairs. Also on the page: Strawboy gains Light without keys, through the
 Straw Dummy Cultivation (a game feature, not a dungeon); and every Free Character and Ramiu
 can gain from Toto Theater World. Only a few characters use Light/Shadow in their skills
 (the page names Aldo, Feinne, Glenn, Guildna, Serge, Spirika and their alternate styles).
