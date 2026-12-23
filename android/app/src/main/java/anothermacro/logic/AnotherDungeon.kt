@@ -34,6 +34,8 @@ import kotlin.math.abs
  * never tapped, and any purchase offer stops the run.
  */
 object AnotherDungeon {
+    /** The street rows' distance on the maps walk.yaml was measured on. */
+    private const val BASE_ROW_GAP = 0.109
     data class MapSpec(val names: List<String>, val layout: AreaNav.Layout?, val chests: List<Point>, val exit: Point?, val boss: Boolean, val arrival: Point? = null, val chestsCount: Int = 0,
                        /** The fixed walk: one leg per chest (in order), then the exit. */
                        val path: List<Route.Leg>? = null,
@@ -102,7 +104,9 @@ object AnotherDungeon {
                        /** No run has confirmed this map's stored data (`unchecked: true`): it is lined up with the area map on arrival and every repeat is capped ([CarefulRun]). */
                        val unchecked: Boolean = false,
                        /** Two ways off the map that the source does not tell apart (`ways:`): the one the party comes in at is the arrival, the other the exit. */
-                       val ways: List<Point> = emptyList()) {
+                       val ways: List<Point> = emptyList(),
+                       /** The positions are pixels of the wiki's drawing (`units: picture`): nothing is walked until the first look has placed them. */
+                       val picture: Boolean = false) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -123,8 +127,14 @@ object AnotherDungeon {
             horrors = horrors.map { f.at(it) }, ways = ways.map { f.at(it) },
             statues = statues.map { Statue(it.name, f.at(it.at)) },
             portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
-            walkScale = walkScale * f.scale,
+            walkScale = if (picture) rowScale(layout, f) else walkScale * f.scale,
+            picture = false,
         )
+        /** The zoom of a placed drawing against walk.yaml's, read off its street rows. */
+        private fun rowScale(l: AreaNav.Layout?, f: CarefulRun.Fit): Double {
+            val gaps = l?.segs?.map { f.y(it.y) }?.distinct()?.sorted()?.zipWithNext { a, b -> b - a }?.sorted().orEmpty()
+            return if (gaps.isEmpty()) walkScale else gaps[gaps.size / 2] / BASE_ROW_GAP
+        }
     }
     data class Spec(
         val id: String, val name: String, val era: String, val boss: String, val maps: List<MapSpec>,
@@ -350,6 +360,7 @@ object AnotherDungeon {
                 } ?: emptyList(),
                 unchecked = m["unchecked"] == true,
                 ways = lists(m["ways"]).map { Point(it[0], it[1]) },
+                picture = m["units"] == "picture",
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -1034,6 +1045,7 @@ object AnotherDungeon {
         AreaNav.align = null
         var live: AreaNav.Layout? = null
         var parties: List<Point> = emptyList()
+        var aspect = 0.0
         var icons: List<Point> = emptyList()
         for (attempt in 0..1) {
             val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { f ->
@@ -1041,23 +1053,32 @@ object AnotherDungeon {
             }
             icons = view.targets
             live = view.streets()
+            if (view.h > 0) aspect = view.w.toDouble() / view.h
             parties = view.candidates
             if (live != null && parties.isNotEmpty()) break
             ctx.wait(1.5)
         }
         // the spots the party can have come in at (none to hold it to on a run that began here)
         val ways = if (!fresh) emptyList() else stored.arrival?.let { listOf(it) } ?: stored.ways
-        val found = live?.let { CarefulRun.fit(layout, it, parties, ways) }
+        val found = live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
         var ms = found?.let { stored.fitted(it.fit) } ?: stored
-        val party = found?.party ?: parties.firstOrNull { Route.segOf(ms.layout!!, it) != null }
+        val party = found?.party ?: parties.firstOrNull { !stored.picture && Route.segOf(ms.layout!!, it) != null }
         Trail.event(ctx, "fit", "dungeon" to r.spec.name, "map" to idx + 1, "title" to r.rawTitle, "fresh" to fresh,
             "party" to party?.let { listOf(it.x, it.y) },
-            "fit" to found?.fit?.let { listOf(it.scale, it.dx, it.dy) },
+            "fit" to found?.fit?.let { listOfNotNull(it.scale, it.dx, it.dy, it.yRatio.takeIf { _ -> stored.picture }) },
             "stored_segs" to layout.segs.map { listOf(it.y, it.x1, it.x2) }, "stored_links" to layout.links.map { listOf(it.x, it.y1, it.y2) },
             "live_segs" to live?.segs?.map { listOf(it.y, it.x1, it.x2) }, "live_links" to live?.links?.map { listOf(it.x, it.y1, it.y2) })
         MacroLog.i("first run of map ${idx + 1} (title '${r.rawTitle}'): " + (found?.fit?.let {
             "stored layout lined up (zoom ${"%.3f".format(it.scale)}, x ${"%+.3f".format(it.dx)}, y ${"%+.3f".format(it.dy)})"
         } ?: "no sure line-up, the stored values are kept"))
+        if (found == null && stored.picture) {
+            // positions in picture pixels mean nothing on the phone: never walked on
+            val seen = live?.segs?.joinToString { "[%.3f, %.3f, %.3f]".format(it.y, it.x1, it.x2) } ?: "none read"
+            MacroLog.i("map ${idx + 1} live streets: $seen")
+            val what = "map ${idx + 1} (${stored.names.first()}): the drawing's layout could not be placed on the area map"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${r.spec.name}: stopped, $what (live streets in the log); " + (if (r.entered) "key spent, " else "") + "party still inside")
+        }
         if (found == null) r.searched += "map ${idx + 1}: the stored layout could not be lined up with the area map: stored values kept"
         // two unlabelled ways: the one the party came in at is the arrival (remembered for a run that begins on this map)
         if (stored.ways.size == 2) {
@@ -4903,11 +4924,11 @@ object AnotherDungeon {
      */
     private fun sweep(r: Run) {
         val ctx = r.ctx
-        if (!r.cleared && !r.onBossMap && defeatAll(ctx)) { grind(r, r.spec.maps[r.map]); return }
+        if (!r.cleared && !r.onBossMap && defeatAll(ctx)) { grind(r, r.fitted ?: r.spec.maps[r.map]); return }
         task(r, "Map ${r.map + 1}: looking around (chest, boss)")
         if (r.searched.none { it.startsWith("map ${r.map + 1}: looked around") })
             r.searched += "map ${r.map + 1}: looked around (no layout${if (r.onBossMap) ", boss map" else ""})"
-        val ms = r.spec.maps[r.map]
+        val ms = r.fitted ?: r.spec.maps[r.map]
         val hasChests = ms.chests.isNotEmpty() || ms.chestsCount > 0
         for (vertical in listOf(null, true, false)) {
             if (vertical != null) { AreaNav.flick(ctx, vertical); fight(r); if (r.bossBeaten) return }

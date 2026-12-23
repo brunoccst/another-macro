@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 36 / 82 |
+| Dungeons with a macro | 40 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 30 / 36 |
+| Dungeon macros not tested yet | 34 / 40 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -40,6 +40,8 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Industrial Ruins | built, not tested | ✅ | - | ✅ |
 | Nadara Volcano | built, not tested | ✅ | - | ✅ |
+| Man-eating Marsh | built, not tested | ✅ | - | ✅ |
+| Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
 | Tower of Time | built, not tested | ✅ | - | ✅ |
 | Dragon Palace | built, not tested | ✅ | - | ✅ |
@@ -47,12 +49,14 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Xeno-Domain | built, not tested | ✅ | - | ✅ |
 | Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
 | Another Grave | built, not tested | ✅ | - | ✅ |
+| Dream Flower | built, not tested | ✅ | - | ✅ |
 | Edge of Contradiction | built, not tested | ✅ | - | ✅ |
 | Evil's Nest Arena | built, not tested | ✅ | - | ✅ |
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
 | Mayu's Dream World | built, not tested | ✅ | - | ✅ |
 | The Riftbreaker | built, not tested | ✅ | - | ✅ |
+| Tower of Stars | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
 | Former KMS HQ | built, not tested | ✅ | - | ✅ |
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
@@ -69,11 +73,8 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
 | Transitory Time Space | - | ✅ | - | ✅ |
-| Man-eating Marsh | - | ✅ | - | ✅ |
-| Miglance Labyrinth | - | ✅ | - | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
-| Dream Flower | - | ✅ | - | ✅ |
 | Dreamslip Tower of Time | - | ✅ | - | ✅ |
 | Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
 | Path of Avarice | - | ✅ | - | ✅ |
@@ -81,7 +82,6 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Otherlands: Baruoki Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 1 | - | ✅ | - | ✅ |
-| Tower of Stars | - | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
@@ -163,6 +163,12 @@ And with sparkles that move every run, read on arrival and walked in one order w
 [Meigoku](knowledge-base/dungeons/meigoku.md),
 [What the Planet Dreamt](knowledge-base/dungeons/what-the-planet-dreamt.md) and
 [Wyrmrest Isle - Dragon's Depths](knowledge-base/dungeons/wyrmrest-isle-dragons-depths.md).
+And from wiki drawings in picture pixels, placed on the area map by the first look (no sure placing: the run
+stops):
+[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md),
+[Miglance Labyrinth](knowledge-base/dungeons/miglance-labyrinth.md),
+[Tower of Stars](knowledge-base/dungeons/tower-of-stars.md) and
+[Dream Flower](knowledge-base/dungeons/dream-flower.md).
 
 No macro yet, their pages lack something a run needs (the first look in the game can answer it):
 Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost

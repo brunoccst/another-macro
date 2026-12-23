@@ -12,7 +12,7 @@ KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_sc
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
-            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways"}
+            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units"}
 
 
 def specs():
@@ -74,6 +74,8 @@ def test_unchecked_maps_only_in_untested_dungeons():
             for m in data["maps"]:
                 if m.get("unchecked"):
                     assert data.get("tested") is False, f"{did}: an unchecked map needs tested: false"
+                if "units" in m:
+                    assert m["units"] == "picture" and m.get("unchecked") and "path" not in m, did
                 if "ways" in m:
                     assert m.get("unchecked") and len(m["ways"]) == 2 and "arrival" not in m and "exit" not in m, did
 

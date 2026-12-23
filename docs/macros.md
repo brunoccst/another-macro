@@ -53,6 +53,10 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml) | What the Planet Dreamt runs. Not tested yet. |
 | Another Dungeon | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml) | Wyrmrest Isle - Dragon's Depths runs. Not tested yet. |
 | Another Dungeon | [meigoku](../macros/dungeon/meigoku.yaml) | Meigoku runs. Not tested yet. |
+| Another Dungeon | [man-eating-marsh](../macros/dungeon/man-eating-marsh.yaml) | Man-eating Marsh runs. Not tested yet. |
+| Another Dungeon | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml) | Miglance Labyrinth runs. Not tested yet. |
+| Another Dungeon | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml) | Tower of Stars runs. Not tested yet. |
+| Another Dungeon | [dream-flower](../macros/dungeon/dream-flower.yaml) | Dream Flower runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -190,8 +194,8 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `industrial_ruins` | Industrial Ruins | standard | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml), not tested |
 | `transitory_time_space` | Transitory Time Space | sealed_realm | todo |
 | `nadara_volcano` | Nadara Volcano | standard | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml), not tested |
-| `man_eating_marsh` | Man-eating Marsh | standard | todo |
-| `miglance_labyrinth` | Miglance Labyrinth | standard | todo |
+| `man_eating_marsh` | Man-eating Marsh | standard | [man-eating-marsh](../macros/dungeon/man-eating-marsh.yaml), not tested |
+| `miglance_labyrinth` | Miglance Labyrinth | standard | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml), not tested |
 | `sakis_dream_world` | Saki's Dream World | standard | [sakis-dream-world](../macros/dungeon/sakis-dream-world.yaml), not tested |
 | `tower_of_time` | Tower of Time | standard | [tower-of-time](../macros/dungeon/tower-of-time.yaml), not tested |
 | `dragon_palace` | Dragon Palace | standard | [dragon-palace](../macros/dungeon/dragon-palace.yaml), not tested |
@@ -201,7 +205,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
 | `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
-| `dream_flower` | Dream Flower | standard | todo |
+| `dream_flower` | Dream Flower | standard | [dream-flower](../macros/dungeon/dream-flower.yaml), not tested |
 | `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | todo |
 | `edge_of_contradiction` | Edge of Contradiction | standard | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml), not tested |
 | `evils_nest_arena` | Evil's Nest Arena | standard | [evils-nest-arena](../macros/dungeon/evils-nest-arena.yaml), not tested |
@@ -215,7 +219,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | todo |
 | `mayus_dream_world` | Mayu's Dream World | standard | [mayus-dream-world](../macros/dungeon/mayus-dream-world.yaml), not tested |
 | `the_riftbreaker` | The Riftbreaker | standard | [the-riftbreaker](../macros/dungeon/the-riftbreaker.yaml), not tested |
-| `tower_of_stars` | Tower of Stars | standard | todo |
+| `tower_of_stars` | Tower of Stars | standard | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml), not tested |
 | `otherlands_baruoki_area_2` | Otherlands: Baruoki Region. Area 2 | otherlands | todo |
 | `otherlands_elzion_area_2` | Otherlands: Elzion Region. Area 2 | otherlands | todo |
 | `otherlands_ratle_area_2` | Otherlands: Ratle Region. Area 2 | otherlands | todo |

@@ -1,7 +1,7 @@
 # Dream Flower
 
-What the wiki says about Dream Flower and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Dream Flower and where everything sits on its area maps. The macro `dream-flower` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Dream Flower (Another Dungeon)", revision 338922 (last edited
@@ -128,13 +128,13 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | west end of the top row | (36, 80) | no macro yet |
-| Chest | east end of the top row | (453, 80) | no macro yet |
-| Double arrow | top row, east part | (347, 67) | no macro yet |
-| Bag with "!" | just above the middle row | (300, 142) | no macro yet |
-| Horror, facing right | middle row, under that bag | (306, 163) | no macro yet |
-| Bag with "!" | west end of the bottom row | (148, 221) | no macro yet |
-| Pot | east end of the bottom row | (413, 217) | no macro yet |
+| Chest | west end of the top row | (36, 80) | yes, unchecked |
+| Chest | east end of the top row | (453, 80) | yes, unchecked |
+| Double arrow | top row, east part | (347, 67) | yes, unchecked |
+| Bag with "!" | just above the middle row | (300, 142) | yes, unchecked |
+| Horror, facing right | middle row, under that bag | (306, 163) | yes, unchecked |
+| Bag with "!" | west end of the bottom row | (148, 221) | yes, unchecked |
+| Pot | east end of the bottom row | (413, 217) | yes, unchecked |
 | Party marker | bottom row | (286, 238) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -152,12 +152,12 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | east end of the top row's west part | (154, 54) | no macro yet |
-| Double arrow | west end of the top row's east part | (266, 40) | no macro yet |
-| Bag with "!" | top row, east part | (343, 38) | no macro yet |
-| Bag with "!" | west end of the middle row | (68, 117) | no macro yet |
-| Horror, facing left | middle row, east part | (332, 137) | no macro yet |
-| Double arrow | bottom row | (225, 233) | no macro yet |
+| Chest | east end of the top row's west part | (154, 54) | yes, unchecked |
+| Double arrow | west end of the top row's east part | (266, 40) | yes, unchecked |
+| Bag with "!" | top row, east part | (343, 38) | yes, unchecked |
+| Bag with "!" | west end of the middle row | (68, 117) | yes, unchecked |
+| Horror, facing left | middle row, east part | (332, 137) | yes, unchecked |
+| Double arrow | bottom row | (225, 233) | yes, unchecked |
 | Party marker | middle row, west part | (162, 137) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -175,14 +175,14 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Bag with "!" | west end of the first row | (73, 50) | no macro yet |
-| Double arrow | first row | (143, 48) | no macro yet |
-| Chest | west end of the second row | (47, 152) | no macro yet |
-| Chest | east end of the second row | (382, 154) | no macro yet |
-| Horror, facing right | second row | (278, 160) | no macro yet |
-| Bag with "!" | third row | (189, 230) | no macro yet |
-| Chest | east end of the fourth row | (393, 338) | no macro yet |
-| Double arrow | fourth row | (316, 366) | no macro yet |
+| Bag with "!" | west end of the first row | (73, 50) | yes, unchecked |
+| Double arrow | first row | (143, 48) | yes, unchecked |
+| Chest | west end of the second row | (47, 152) | yes, unchecked |
+| Chest | east end of the second row | (382, 154) | yes, unchecked |
+| Horror, facing right | second row | (278, 160) | yes, unchecked |
+| Bag with "!" | third row | (189, 230) | yes, unchecked |
+| Chest | east end of the fourth row | (393, 338) | yes, unchecked |
+| Double arrow | fourth row | (316, 366) | yes, unchecked |
 | Party marker | third row | (301, 251) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -200,7 +200,7 @@ a little before the drawn end.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -1,7 +1,7 @@
 # Tower of Stars
 
-What the wiki says about Tower of Stars and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Tower of Stars and where everything sits on its area maps. The macro `tower-of-stars` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -107,11 +107,11 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Arch | doorway, west end of the bottom east street | (400, 300) | no macro yet |
-| Double arrow | walk-through exit icon, above the west end of the middle row | (81, 198) | no macro yet |
-| Chest 1 | east end of the middle row | (594, 201) | no macro yet |
-| Chest 2 | west end of the top row | (183, 100) | no macro yet |
-| Star with a triangle | Horror, facing left, bottom west street | (246, 309) | no macro yet |
+| Arch | doorway, west end of the bottom east street | (400, 300) | yes, unchecked |
+| Double arrow | walk-through exit icon, above the west end of the middle row | (81, 198) | yes, unchecked |
+| Chest 1 | east end of the middle row | (594, 201) | yes, unchecked |
+| Chest 2 | west end of the top row | (183, 100) | yes, unchecked |
+| Star with a triangle | Horror, facing left, bottom west street | (246, 309) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -128,10 +128,10 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, top row, west part | (227, 79) | no macro yet |
-| Double arrow | walk-through exit icon, under the east end of the middle row | (615, 222) | no macro yet |
-| Chest 3 | top row, east part | (387, 80) | no macro yet |
-| Star with a triangle | Horror, facing left, middle row, west part; blue dots from x 110 to it | (249, 206) | no macro yet |
+| Double arrow | walk-through exit icon, top row, west part | (227, 79) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the east end of the middle row | (615, 222) | yes, unchecked |
+| Chest 3 | top row, east part | (387, 80) | yes, unchecked |
+| Star with a triangle | Horror, facing left, middle row, west part; blue dots from x 110 to it | (249, 206) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -148,11 +148,11 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the top west street | (137, 66) | no macro yet |
-| Double arrow | walk-through exit icon, under the east end of the right middle street | (626, 202) | no macro yet |
-| Chest 4 | west end of the bottom east street | (448, 278) | no macro yet |
-| Chest 5 | east end of the bottom west street | (331, 278) | no macro yet |
-| Chest 6 | west end of the middle row | (52, 167) | no macro yet |
+| Double arrow | walk-through exit icon, above the top west street | (137, 66) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the east end of the right middle street | (626, 202) | yes, unchecked |
+| Chest 4 | west end of the bottom east street | (448, 278) | yes, unchecked |
+| Chest 5 | east end of the bottom west street | (331, 278) | yes, unchecked |
+| Chest 6 | west end of the middle row | (52, 167) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -169,9 +169,9 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| "!" in a red shield | west end of the street | (259, 181) | no macro yet |
-| Chest 7 | west part of the street | (351, 189) | no macro yet |
-| Double arrow | walk-through exit icon, under the street | (414, 222) | no macro yet |
+| "!" in a red shield | west end of the street | (259, 181) | yes, unchecked |
+| Chest 7 | west part of the street | (351, 189) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the street | (414, 222) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -181,7 +181,7 @@ Stairs: the picture has one street row, so none.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -3,7 +3,7 @@
 # key_cost: 2,
 # random_sparkles: true (the page says a random number of sparkle points spawns on each map: the run reads
 # them off the area map on arrival, and their drawn icons are not stored), maps: {<number>: {arrival: [x, y], exit: [x, y], chests: [[x, y]], segs: [...], links: [...],
-# walk_scale: 1.1}}}. A map's key given here replaces what the tool would read.
+# walk_scale: 1.1}}, skip_icons: [Icon cell, ...] (drawn icons that are not stops)}. A map's key given here replaces what the tool would read.
 # Another Grave: the page has no chest list, enemy tables or boss name. Its red dots (the wiki's own marks,
 # most likely the chests) are the stops of maps 1-3; the first run says what is there. No picture of map 4.
 another-grave:
@@ -23,3 +23,6 @@ what-the-planet-dreamt:
   random_sparkles: true
 wyrmrest-isle-dragons-depths:
   random_sparkles: true
+# Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
+dream-flower:
+  skip_icons: ['Bag with "!"']
