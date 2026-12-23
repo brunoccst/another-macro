@@ -1,7 +1,7 @@
 # Riftbreaker Ark
 
-What the wiki says about Riftbreaker Ark and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Riftbreaker Ark and where everything sits on its area maps. The macro `riftbreaker-ark` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -117,11 +117,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest (cyan box) | top row | (0.556, 0.358) | no macro yet |
-| Chest (cyan box) | middle row, east part | (0.580, 0.484) | no macro yet |
-| Chest (cyan box) | bottom row | (0.456, 0.597) | no macro yet |
-| Star with a triangle | Horror, facing right, middle row, west part | (0.413, 0.499) | no macro yet |
-| Double arrow | walk-through exit icon at the west end of the bottom row | (0.356, 0.597) | no macro yet |
+| Chest (cyan box) | top row | (0.556, 0.358) | yes, unchecked |
+| Chest (cyan box) | middle row, east part | (0.580, 0.484) | yes, unchecked |
+| Chest (cyan box) | bottom row | (0.456, 0.597) | yes, unchecked |
+| Star with a triangle | Horror, facing right, middle row, west part | (0.413, 0.499) | yes, unchecked |
+| Double arrow | walk-through exit icon at the west end of the bottom row | (0.356, 0.597) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.565, 0.617) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -139,12 +139,12 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the west end of the top row | (0.363, 0.343) | no macro yet |
-| Double arrow | walk-through exit icon at the east end of the middle row | (0.635, 0.480) | no macro yet |
-| Chest (cyan box) | top row | (0.493, 0.358) | no macro yet |
-| Chest (cyan box) | west end of the middle row | (0.386, 0.476) | no macro yet |
-| Chest (cyan box) | middle row | (0.535, 0.476) | no macro yet |
-| Star with a triangle | Horror, facing right, bottom row | (0.535, 0.618) | no macro yet |
+| Double arrow | walk-through exit icon, above the west end of the top row | (0.363, 0.343) | yes, unchecked |
+| Double arrow | walk-through exit icon at the east end of the middle row | (0.635, 0.480) | yes, unchecked |
+| Chest (cyan box) | top row | (0.493, 0.358) | yes, unchecked |
+| Chest (cyan box) | west end of the middle row | (0.386, 0.476) | yes, unchecked |
+| Chest (cyan box) | middle row | (0.535, 0.476) | yes, unchecked |
+| Star with a triangle | Horror, facing right, bottom row | (0.535, 0.618) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.599, 0.499) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -162,13 +162,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the west end of the middle row | (0.380, 0.476) | no macro yet |
-| Double arrow | walk-through exit icon at the east end of the bottom row | (0.620, 0.584) | no macro yet |
+| Double arrow | walk-through exit icon at the west end of the middle row | (0.380, 0.476) | yes, unchecked |
+| Double arrow | walk-through exit icon at the east end of the bottom row | (0.620, 0.584) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.623, 0.618) | not a stop |
-| Chest (cyan box) | west end of the top row | (0.381, 0.356) | no macro yet |
-| Chest (cyan box) | middle row | (0.482, 0.478) | no macro yet |
-| Chest (cyan box) | bottom row | (0.497, 0.593) | no macro yet |
-| Star with a triangle | Horror, facing left, top row | (0.487, 0.382) | no macro yet |
+| Chest (cyan box) | west end of the top row | (0.381, 0.356) | yes, unchecked |
+| Chest (cyan box) | middle row | (0.482, 0.478) | yes, unchecked |
+| Chest (cyan box) | bottom row | (0.497, 0.593) | yes, unchecked |
+| Star with a triangle | Horror, facing left, top row | (0.487, 0.382) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -183,7 +183,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

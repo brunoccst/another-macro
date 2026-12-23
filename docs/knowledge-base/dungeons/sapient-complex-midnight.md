@@ -1,7 +1,7 @@
 # Sapient Complex: Midnight
 
-What the wiki says about Sapient Complex: Midnight and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Sapient Complex: Midnight and where everything sits on its area maps. The macro `sapient-complex-midnight` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -102,16 +102,16 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door A (double arrow) | exit to map 2, west end of the top row | (0.372, 0.361) | no macro yet |
-| Party marker | top row, probably where the picture was taken | (0.432, 0.383) | no macro yet |
-| Chest 1 | east end of the top row | (0.672, 0.375) | no macro yet |
-| Chest 2 | bottom row, west part | (0.425, 0.607) | no macro yet |
+| Door A (double arrow) | exit to map 2, west end of the top row | (0.372, 0.361) | yes, unchecked |
+| Party marker | top row, probably where the picture was taken | (0.432, 0.383) | yes, unchecked |
+| Chest 1 | east end of the top row | (0.672, 0.375) | yes, unchecked |
+| Chest 2 | bottom row, west part | (0.425, 0.607) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.384 | 0.348-0.460, 0.492-0.672 |
-| 0.503 | 0.332-0.667 |
-| 0.622 | 0.332-0.441, 0.476-0.667 |
+| 0.384 | 0.348 to 0.460; 0.492 to 0.672 |
+| 0.503 | 0.332 to 0.667 |
+| 0.622 | 0.332 to 0.441; 0.476 to 0.667 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -122,16 +122,16 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door A | arrival from map 1, top row, east part | (0.596, 0.363) | no macro yet |
-| Door B | exit to map 3, top row, west part | (0.404, 0.363) | no macro yet |
-| Chest 3 | west end of the bottom row | (0.347, 0.620) | no macro yet |
-| Horror, facing left | middle row, west part | (0.422, 0.504) | no macro yet |
+| Door A | arrival from map 1, top row, east part | (0.596, 0.363) | yes, unchecked |
+| Door B | exit to map 3, top row, west part | (0.404, 0.363) | yes, unchecked |
+| Chest 3 | west end of the bottom row | (0.347, 0.620) | yes, unchecked |
+| Horror, facing left | middle row, west part | (0.422, 0.504) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.384 | 0.333-0.540, 0.572-0.668 |
-| 0.503 | 0.333-0.412, 0.460-0.668 |
-| 0.622 | 0.347-0.588 |
+| 0.384 | 0.333 to 0.540; 0.572 to 0.668 |
+| 0.503 | 0.333 to 0.412; 0.460 to 0.668 |
+| 0.622 | 0.347 to 0.588 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -142,17 +142,17 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door B | arrival from map 2, bottom row, west end of its east part | (0.508, 0.600) | no macro yet |
-| Door BOSS | exit to map 4, west end of the bottom row | (0.349, 0.600) | no macro yet |
-| Chest 4 | east end of the bottom row | (0.670, 0.612) | no macro yet |
-| Chest 5 | east end of the top row | (0.644, 0.378) | no macro yet |
-| Chest 6 | bottom row, east end of its west part | (0.448, 0.612) | no macro yet |
+| Door B | arrival from map 2, bottom row, west end of its east part | (0.508, 0.600) | yes, unchecked |
+| Door BOSS | exit to map 4, west end of the bottom row | (0.349, 0.600) | yes, unchecked |
+| Chest 4 | east end of the bottom row | (0.670, 0.612) | yes, unchecked |
+| Chest 5 | east end of the top row | (0.644, 0.378) | yes, unchecked |
+| Chest 6 | bottom row, east end of its west part | (0.448, 0.612) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.384 | 0.388-0.644 |
-| 0.503 | 0.372-0.468, 0.531-0.660 |
-| 0.622 | 0.324-0.464, 0.484-0.682 |
+| 0.384 | 0.388 to 0.644 |
+| 0.503 | 0.372 to 0.468; 0.531 to 0.660 |
+| 0.622 | 0.324 to 0.464; 0.484 to 0.682 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -161,7 +161,7 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

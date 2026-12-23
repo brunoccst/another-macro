@@ -34,8 +34,9 @@ def test_path_takes_every_chest_then_the_exit(did, idx, m, raw, table):
     targets = [leg[0] for leg in legs]
     want = [f"chest {i + 1}" for i in range(len(m.chests))] + [f"sparkle {i + 1}" for i in range(len(m.sparkles))]
     want += [f"fish {i + 1}" for i in range(len(m.fish))] + [f"jar {i + 1}" for i in range(len(m.jars))]
-    assert sorted(targets[:-1]) == sorted(want)
-    assert targets[-1] == "exit"
+    # a map with no way on (a boss map) ends at its last stop
+    assert sorted(targets[:-1] if m.exit else targets) == sorted(want)
+    assert ("exit" in targets) == bool(m.exit) and (not m.exit or targets[-1] == "exit")
     pos = m.arrival
     for leg in legs:
         pos = dr.run_steps(m, table.scaled(m.walk_scale), pos, leg[1:])  # raises if a flick isn't at stairs

@@ -1,7 +1,7 @@
 # Beast King's Castle
 
-What the wiki says about Beast King's Castle and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Beast King's Castle and where everything sits on its area maps. The macro `beast-kings-castle` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Beast King's Castle (Another Dungeon)", revision 342966, read 2026-12-23.
@@ -118,10 +118,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon | steps going down, above the top row | (0.532, 0.331) | no macro yet |
-| Chest | chest, west end of the top row | (0.389, 0.349) | no macro yet |
-| Chest | chest, east end of the bottom row | (0.662, 0.613) | no macro yet |
-| Star with a triangle | Horror, facing right, middle row; dashes on to x 0.560 | (0.455, 0.499) | no macro yet |
+| Stairs icon | steps going down, above the top row | (0.532, 0.331) | yes, unchecked |
+| Chest | chest, west end of the top row | (0.389, 0.349) | yes, unchecked |
+| Chest | chest, east end of the bottom row | (0.662, 0.613) | yes, unchecked |
+| Star with a triangle | Horror, facing right, middle row; dashes on to x 0.560 | (0.455, 0.499) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.346, 0.632) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -139,10 +139,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon | steps going down, above the top row | (0.532, 0.331) | no macro yet |
-| Stairs icon | steps going up, under the east end of the bottom row | (0.644, 0.668) | no macro yet |
-| Chest | chest, middle row | (0.455, 0.486) | no macro yet |
-| Star with a triangle | Horror, facing right, middle row | (0.508, 0.499) | no macro yet |
+| Stairs icon | steps going down, above the top row | (0.532, 0.331) | yes, unchecked |
+| Stairs icon | steps going up, under the east end of the bottom row | (0.644, 0.668) | yes, unchecked |
+| Chest | chest, middle row | (0.455, 0.486) | yes, unchecked |
+| Star with a triangle | Horror, facing right, middle row | (0.508, 0.499) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.636, 0.366) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -160,11 +160,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon | steps going down, above the top row | (0.564, 0.331) | no macro yet |
-| Stairs icon | steps going up, under the bottom row | (0.627, 0.668) | no macro yet |
-| Chest | chest, east end of the top west street | (0.469, 0.349) | no macro yet |
-| Chest | chest, east end of the top east street | (0.661, 0.348) | no macro yet |
-| Chest | chest, west end of the middle row | (0.344, 0.482) | no macro yet |
+| Stairs icon | steps going down, above the top row | (0.564, 0.331) | yes, unchecked |
+| Stairs icon | steps going up, under the bottom row | (0.627, 0.668) | yes, unchecked |
+| Chest | chest, east end of the top west street | (0.469, 0.349) | yes, unchecked |
+| Chest | chest, east end of the top east street | (0.661, 0.348) | yes, unchecked |
+| Chest | chest, west end of the middle row | (0.344, 0.482) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.346, 0.364) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -182,10 +182,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest, on the way down from the arrival | (0.501, 0.539) | no macro yet |
-| Stairs icon | steps going up, under the chest | (0.500, 0.600) | no macro yet |
+| Chest | chest, on the way down from the arrival | (0.501, 0.539) | yes, unchecked |
+| Stairs icon | steps going up, under the chest | (0.500, 0.600) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.485, 0.432) | not a stop |
-| Faint "!" | right of the street, over the throne | (0.665, 0.492) | no macro yet |
+| Faint "!" | right of the street, over the throne | (0.665, 0.492) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -197,7 +197,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

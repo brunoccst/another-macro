@@ -1,7 +1,7 @@
 # Mayu's Dream World
 
-What the wiki says about Mayu's Dream World and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Mayu's Dream World and where everything sits on its area maps. The macro `mayus-dream-world` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -113,9 +113,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, top row, west | (0.356, 0.345) | no macro yet |
-| Chest | chest, east end of the top row | (0.599, 0.355) | no macro yet |
-| Chest | chest, west end of the bottom row | (0.385, 0.593) | no macro yet |
+| Double arrow | walk-through exit icon, top row, west | (0.356, 0.345) | yes, unchecked |
+| Chest | chest, east end of the top row | (0.599, 0.355) | yes, unchecked |
+| Chest | chest, west end of the bottom row | (0.385, 0.593) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.354, 0.378) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -133,9 +133,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, top row, west | (0.440, 0.344) | no macro yet |
-| Double arrow | walk-through exit icon, under the bottom row | (0.568, 0.651) | no macro yet |
-| Chest | chest, east end of the top row | (0.651, 0.358) | no macro yet |
+| Double arrow | walk-through exit icon, top row, west | (0.440, 0.344) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the bottom row | (0.568, 0.651) | yes, unchecked |
+| Chest | chest, east end of the top row | (0.651, 0.358) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.444, 0.379) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -153,11 +153,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the east end of the top row | (0.644, 0.320) | no macro yet |
-| Double arrow | walk-through exit icon, under the west end of the bottom row | (0.420, 0.676) | no macro yet |
-| Chest | chest, west end of the middle row | (0.353, 0.478) | no macro yet |
-| Chest | chest, middle row, east part | (0.529, 0.478) | no macro yet |
-| Chest | chest, east end of the bottom row | (0.630, 0.619) | no macro yet |
+| Double arrow | walk-through exit icon, above the east end of the top row | (0.644, 0.320) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the west end of the bottom row | (0.420, 0.676) | yes, unchecked |
+| Chest | chest, west end of the middle row | (0.353, 0.478) | yes, unchecked |
+| Chest | chest, middle row, east part | (0.529, 0.478) | yes, unchecked |
+| Chest | chest, east end of the bottom row | (0.630, 0.619) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.647, 0.355) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -173,7 +173,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
