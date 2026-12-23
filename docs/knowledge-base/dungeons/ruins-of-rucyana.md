@@ -1,0 +1,206 @@
+# Ruins of Rucyana
+
+What the wiki says about Ruins of Rucyana and where everything sits on its area maps. No macro runs it
+yet: read this page before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Ruins of Rucyana (Another Dungeon)", revision 344827 (last edited
+2026-12-18), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Present |
+| Recommended level | Hard 66 (no Very Hard) |
+| Required character | none listed |
+| Story character (Light/Shadow points) | none listed |
+| Cat Express Ticket (Skip) | the page ticks it; [the dungeon list](../another-dungeon-list.md) says neither |
+| 3rd reward | light and shadow icons |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+ |
+| Entry cost | 2 Green Keys |
+| Completion reward | Tsubura's Gems |
+
+### Maps
+
+| # | Regular name | Rare name | Chests |
+|---|---|---|---|
+| 1 | Ruins of Rucyana 1 | - | - |
+| 2 | Ruins of Rucyana 2 | - | - |
+| 3 | Ruins of Rucyana 3 | - | - |
+| 4 | (no name on the page) | - | - |
+
+Not four maps in a row: the page says the dungeon is **one large map, picked at random from three variations** (the three minimaps). The table above is the page's own, and it gives no chest count per map.
+
+### Every item spot
+
+Dungeon chests (the page numbers 5 kinds; it warns this table looks outdated: chest 5 seems removed and two new ones added):
+
+| Chest | Contents |
+|---|---|
+| 1 | Murmur Script x1 (60%), Prayer Script x1 (25%), Murmur Script x2 (15%) |
+| 2 | 30,000 (70%), 50,000 (20%) or 100,000 Git (10%) |
+| 3 | 50,000 (70%), 100,000 (20%) or 150,000 Git (10%) |
+| 4 | High Class Scroll x1 (60%), x2 (30%), x3 (10%) |
+| 5 | Broken Club x10 (90%), High Class Scroll x5 (10%) |
+
+Treasure Room chests (the text also names brown chests with Medium Class Scrolls):
+
+| Chest colour | Contents |
+|---|---|
+| White (rare) | Chant Script |
+| Green | Gold Lump x1 (50%), x2 (30%), x3 (20%) |
+| Purple | High Class Scroll x3 (70%), x5 (20%), x10 (10%) |
+| Black | Murmur Script x3 (65%), Prayer Script x2 (35%) |
+
+Rucyanan Ingots: 4 in the central room (two in pots by the exit, one each in the Treasure and Picture Rooms), and more in pots in the outer area. The orb-holding statues at the start show how many outer ones there are (one orb each). The pots are not drawn on the maps.
+
+### Fights
+
+| Enemy | Type | Level | Weak |
+|---|---|---|---|
+| Ruins Gator | Mob | 60 | earth |
+| Mimic | Mob | 60 | fire |
+| Ruins Wisp | Mob | 60 | water |
+| Ruins Beast | Mob | 60 | wind |
+| Ruins Feather | Mob | 60 | fire |
+| Armored Roller | Horror | 55-70 | - |
+| Darkness of Treasure | Boss | ?? | - |
+
+No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 waves of mobs (other dungeons cap at 5); a mob with a level gives 1,200 Git.
+
+### Special rules
+
+- On entry a trader (the page calls it a Nopaew) sells permanent power-ups for Rucyanan Ingots: Firehater Boots 5 (no fire damage), Funeral Melody 20 (kills Ruins Undead at once), Pictorial Key 30 (opens the Picture Room), Silence's Scent 10 (weakens Armored Rollers), Slothfiend's Bile 15 (fewer encounters), Smashy Hammer 5 (breaks cracked walls), Teleportant Core 25 (all teleports selectable), Wonderspark 15 (statues light up Mimics). With all eight: a gold award, and the trader then sells Treasure Room keys (5) or the whole map (8), for that run only.
+- The central area has three locked doors: the exit, the Treasure Room and the Picture Room. The exit's condition changes every run and is written on the inscription beside it (flip switches, open a number of chests, or kill Mimics, Armored Rollers or the Darkness of Treasure).
+- A teleporter starts the run, sending the party to a random corner; the other three teleporters are then activated by use.
+- The Treasure Room key is in one of the outer chests.
+- The Picture Room opens by setting the four portraits around its door. Using each outer statue records the right picture for one portrait (marked with a star). It holds the Darkness of Treasure fight (200,000 EXP, 100,000 Git).
+
+### Completion rewards
+
+- **Badges**: status resistance badges (Confusion, Pain, Stone, Rage, Bind, Sleep, Stun or Poison): 1st slot 5/10/15%, 2nd 10/15/20%, 3rd 15/20/30% (the page also writes EXP+).
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+- **Awards, once**: 10 Chronos Stones for clearing it on Hard.
+
+### Open questions
+
+- How the chest numbers 1 to 5 map to the drawn sacks, and what replaced chest 5.
+- Where the outer pots with Ingots are.
+- Which of the three variations comes up, and how to tell them apart on the phone.
+
+## Icons on the area maps
+
+Source: the three minimaps (1920 x 1080) on the wiki page above, read 2026-12-23. No image is saved. Nothing here is checked
+on the phone yet.
+
+### Conversion
+
+Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the picture's width and height (the same conversion as [Moonlight Forest](moonlight-forest.md#conversion)). The positions were read off a grid drawn over the picture: reading error about +-0.005. The pictures carry the wiki's own legend, and the maps use much tighter rows than other dungeons (about 0.065 apart).
+
+### Map variation 1
+
+| Icon | Meaning | Phone x, y |
+|---|---|---|
+| Sack | treasure chest | (0.450, 0.127); (0.371, 0.192); (0.535, 0.257); (0.488, 0.323); (0.566, 0.323); (0.651, 0.323); (0.365, 0.387); (0.444, 0.445); (0.491, 0.460); (0.501, 0.450); (0.511, 0.459); (0.520, 0.467); (0.434, 0.646); (0.527, 0.646); (0.627, 0.713); (0.372, 0.778); (0.473, 0.841) |
+| Lone "!" in a red ring | switch (the legend names three switch colours) | (0.442, 0.191) |
+| Lone "!" in a blue ring | switch | (0.573, 0.778) |
+| Lone "!" in a green ring | switch | (0.457, 0.646) |
+| Lone "!" in a brown ring | statue for the Picture Room door | (0.419, 0.380); (0.542, 0.380); (0.349, 0.642); (0.627, 0.642) |
+| Lone "!", no ring | breakable passage | (0.388, 0.239); (0.442, 0.370); (0.589, 0.370); (0.612, 0.500); (0.365, 0.695); (0.488, 0.760) |
+| Triangle "!" | fire hazard | (0.411, 0.207); (0.620, 0.336); (0.519, 0.402); (0.403, 0.597); (0.558, 0.662); (0.465, 0.727) |
+| Burst "!" | Ruins Undead | (0.511, 0.272); (0.419, 0.337); (0.612, 0.402); (0.388, 0.467); (0.452, 0.467); (0.566, 0.532); (0.558, 0.597); (0.419, 0.791); (0.535, 0.791); (0.504, 0.858) |
+| Gear | a teleporter (our reading; the legend doesn't draw it) | (0.365, 0.258); (0.635, 0.258); (0.604, 0.713); (0.403, 0.778) |
+| Gear in the middle | central teleporter (our reading) | (0.481, 0.515) |
+| Door | the three locked doors of the central area | (0.457, 0.515); (0.504, 0.515); (0.481, 0.580) |
+| Blue star with a triangle | a Horror and the way it faces | (0.494, 0.207); (0.584, 0.467); (0.409, 0.727) |
+| Gold teardrop | party marker, not a stop | (0.380, 0.272) |
+
+Streets and stairs:
+
+| Row y | Street parts, x from and to | Stairs down to the next row (x) |
+|---|---|---|
+| 0.142 | 0.411 to 0.458 | 0.426 |
+| 0.207 | 0.364 to 0.511 | 0.457, 0.496 |
+| 0.272 | 0.357 to 0.419; 0.442 to 0.550; 0.598 to 0.644 | 0.403, 0.473, 0.604 |
+| 0.337 | 0.372 to 0.527; 0.558 to 0.659 | 0.388, 0.504, 0.635 |
+| 0.402 | 0.357 to 0.450; 0.488 to 0.643 | 0.372, 0.573 |
+| 0.467 | 0.349 to 0.458; 0.535 to 0.636 | 0.403, 0.558 |
+| 0.532 | 0.388 to 0.512; 0.535 to 0.628 | 0.419, 0.488, 0.581 |
+| 0.597 | 0.372 to 0.434; 0.458 to 0.496; 0.527 to 0.612 | 0.388, 0.542, 0.597 |
+| 0.663 | 0.341 to 0.465; 0.496 to 0.636 | 0.411, 0.512, 0.574 |
+| 0.728 | 0.357 to 0.519; 0.542 to 0.643 | 0.388, 0.434, 0.558 |
+| 0.793 | 0.364 to 0.450; 0.473 to 0.581 | 0.519 |
+| 0.858 | 0.458 to 0.535 | - |
+
+Stair positions are estimated to +-0.01: check them on the phone.
+
+### Map variation 2
+
+| Icon | Meaning | Phone x, y |
+|---|---|---|
+| Sack | treasure chest | (0.445, 0.138); (0.484, 0.137); (0.648, 0.137); (0.454, 0.221); (0.311, 0.307); (0.525, 0.307); (0.434, 0.392); (0.498, 0.403); (0.511, 0.391); (0.525, 0.403); (0.536, 0.401); (0.628, 0.392); (0.301, 0.564); (0.505, 0.649); (0.341, 0.822); (0.557, 0.822); (0.648, 0.822) |
+| Lone "!" in a red ring | switch (the legend names three switch colours) | (0.607, 0.738) |
+| Lone "!" in a blue ring | switch | (0.598, 0.222) |
+| Lone "!" in a green ring | switch | (0.402, 0.822) |
+| Lone "!" in a brown ring | statue for the Picture Room door | (0.382, 0.302); (0.598, 0.302); (0.311, 0.646); (0.669, 0.646) |
+| Lone "!", no ring | breakable passage | (0.566, 0.199); (0.402, 0.285); (0.587, 0.456); (0.331, 0.628); (0.443, 0.714); (0.587, 0.800) |
+| Triangle "!" | fire hazard | (0.475, 0.242); (0.638, 0.327); (0.352, 0.500); (0.576, 0.584); (0.403, 0.757); (0.607, 0.841) |
+| Burst "!" | Ruins Undead | (0.393, 0.155); (0.597, 0.155); (0.474, 0.327); (0.372, 0.413); (0.446, 0.413); (0.617, 0.500); (0.352, 0.586); (0.628, 0.671); (0.434, 0.843); (0.525, 0.844) |
+| Gear | a teleporter (our reading; the legend doesn't draw it) | (0.331, 0.135); (0.658, 0.222); (0.321, 0.738); (0.658, 0.738) |
+| Gear in the middle | central teleporter (our reading) | (0.484, 0.481) |
+| Door | the three locked doors of the central area | (0.453, 0.479); (0.515, 0.479); (0.484, 0.564) |
+| Blue star with a triangle | a Horror and the way it faces | (0.332, 0.242); (0.599, 0.586); (0.506, 0.757) |
+| Gold teardrop | party marker, not a stop | (0.341, 0.155) |
+
+Streets and stairs:
+
+| Row y | Street parts, x from and to | Stairs down to the next row (x) |
+|---|---|---|
+| 0.156 | 0.320 to 0.443; 0.475 to 0.659 | 0.361, 0.423, 0.505, 0.638 |
+| 0.242 | 0.300 to 0.525; 0.557 to 0.668 | 0.331, 0.617 |
+| 0.327 | 0.290 to 0.680 | 0.352, 0.659 |
+| 0.414 | 0.311 to 0.412; 0.557 to 0.710 | 0.331, 0.392, 0.690 |
+| 0.500 | 0.300 to 0.402; 0.434 to 0.525; 0.547 to 0.699 | 0.371, 0.496, 0.556, 0.648 |
+| 0.586 | 0.290 to 0.505; 0.547 to 0.669 | 0.423, 0.597 |
+| 0.671 | 0.300 to 0.464; 0.496 to 0.689 | 0.352, 0.411, 0.525, 0.648 |
+| 0.757 | 0.311 to 0.546; 0.566 to 0.680 | 0.383, 0.494, 0.627 |
+| 0.844 | 0.331 to 0.659 | - |
+
+
+
+### Map variation 3
+
+| Icon | Meaning | Phone x, y |
+|---|---|---|
+| Sack | treasure chest | (0.550, 0.127); (0.504, 0.192); (0.341, 0.322); (0.511, 0.322); (0.419, 0.387); (0.453, 0.380); (0.499, 0.394); (0.509, 0.387); (0.519, 0.394); (0.528, 0.402); (0.658, 0.387); (0.645, 0.519); (0.501, 0.515); (0.511, 0.540); (0.357, 0.581); (0.504, 0.581); (0.612, 0.581); (0.380, 0.713); (0.542, 0.713); (0.473, 0.843) |
+| Lone "!" in a red ring | switch (the legend names three switch colours) | (0.589, 0.127) |
+| Lone "!" in a blue ring | switch | (0.504, 0.713) |
+| Lone "!" in a green ring | switch | (0.450, 0.322) |
+| Lone "!" in a brown ring | statue for the Picture Room door | (0.411, 0.318); (0.566, 0.316); (0.357, 0.640); (0.635, 0.640) |
+| Lone "!", no ring | breakable passage | (0.527, 0.174); (0.627, 0.370); (0.403, 0.434); (0.372, 0.630); (0.620, 0.630); (0.434, 0.760) |
+| Triangle "!" | fire hazard | (0.566, 0.207); (0.480, 0.337); (0.566, 0.402); (0.419, 0.597); (0.573, 0.597); (0.465, 0.791) |
+| Burst "!" | Ruins Undead | (0.597, 0.207); (0.450, 0.271); (0.372, 0.337); (0.459, 0.402); (0.627, 0.467); (0.581, 0.532); (0.388, 0.597); (0.473, 0.597); (0.457, 0.728); (0.566, 0.728) |
+| Gear | a teleporter (our reading; the legend doesn't draw it) | (0.627, 0.192); (0.372, 0.257); (0.635, 0.581); (0.403, 0.778) |
+| Gear in the middle | central teleporter (our reading) | (0.488, 0.450) |
+| Door | the three locked doors of the central area | (0.465, 0.450); (0.511, 0.450); (0.488, 0.515) |
+| Blue star with a triangle | a Horror and the way it faces | (0.588, 0.271); (0.381, 0.532); (0.494, 0.663) |
+| Gold teardrop | party marker, not a stop | (0.471, 0.532) |
+
+Streets and stairs:
+
+| Row y | Street parts, x from and to | Stairs down to the next row (x) |
+|---|---|---|
+| 0.142 | 0.512 to 0.620 | 0.612 |
+| 0.207 | 0.473 to 0.635 | 0.480, 0.550, 0.581 |
+| 0.272 | 0.341 to 0.380; 0.411 to 0.488; 0.512 to 0.620 | 0.357, 0.434, 0.465, 0.527, 0.604 |
+| 0.337 | 0.334 to 0.512; 0.543 to 0.636 | 0.388, 0.581 |
+| 0.402 | 0.364 to 0.426; 0.543 to 0.597; 0.620 to 0.666 | 0.550, 0.643 |
+| 0.467 | 0.357 to 0.519; 0.535 to 0.652 | 0.372, 0.426, 0.566, 0.612 |
+| 0.532 | 0.357 to 0.442; 0.535 to 0.643 | 0.403, 0.597 |
+| 0.598 | 0.348 to 0.643 | 0.434, 0.543 |
+| 0.663 | 0.341 to 0.457; 0.488 to 0.558; 0.574 to 0.652 | 0.411, 0.527, 0.589 |
+| 0.728 | 0.372 to 0.605 | 0.481 |
+| 0.793 | 0.396 to 0.496 | 0.450 |
+| 0.858 | 0.434 to 0.481 | - |
