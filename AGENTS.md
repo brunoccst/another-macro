@@ -158,8 +158,12 @@ These hold for macros you write and for any phone work you do.
    discovery, it MUST tell the user in the log AND in the run outcome. Plan one fastest order
    that mixes all stops. Rewards matter more than time: never trade collecting everything for
    speed, but keep runs as short as possible.
-5. **Dungeon macros start the game themselves.** When the game is not in front at the start, the macro runs `start-game` first (setup), and stops
-   with "failed: the game did not start" when that fails.
+5. **Only `daily-routine` opens the game (user, 2026-12-22 and 2026-12-23).** The game is opened by
+   `daily-routine`, by the user, or by the agent when the user asks or when it needs the game to
+   test another macro (`start-game`). No other macro opens the game itself: it expects the game to
+   be open. A macro that still runs `start-game` as setup is being changed; never add it to one.
+   Exception (the user, 2026-12-23): `daily-ads` and `shop-ad` may reopen the game when a commercial
+   takes it away mid-run.
 5b. **Dungeon macros go to the door themselves.** Every dungeon macro has the option
    `go_to_door` (default `true`): it travels to the Another Dungeon door on its own.
 6. **Parties by number only.** Pick a party with the `pick-party` macro by its number (1-10),
@@ -199,7 +203,7 @@ These hold for macros you write and for any phone work you do.
     SAME macro (never a separate macro), one part per map, world or cat at least, so a test restarts from one part
     with no new key.** Bonus worlds of the Phantom Crystal Dimension are parts too (after the last numbered world,
     called by name). A cat run's parts are today's cats in the first clue list. `tests/test_callable_steps.py`
-    fails when a dungeon macro or the cat run has no `from`/`to`. Still to build: the daily routine's parts. A dungeon map done by fixed steps (Toto) ends a `to` part run on arrival in the next map; Phantom `repeat` (with `dry_run`) walks back by the route's net hold.
+    fails when a dungeon macro or the cat run has no `from`/`to`. A dungeon map done by fixed steps (Toto) ends a `to` part run on arrival in the next map; Phantom `repeat` (with `dry_run`) walks back by the route's net hold.
 11. **Routine steps can be switched off.** Every step of a routine (`daily-routine`, ...) has an
     "Include <step>" option, made by the app from the routine's `steps:` (default on). A step
     that is off is skipped and listed as "skipped (off)". Never hard-wire a step into a routine
@@ -222,6 +226,15 @@ These hold for macros you write and for any phone work you do.
     may be missing only when the table row says "not shared yet" (what the user must share).
     Every page under `external/` starts with a `Source:` line. `tests/test_docs_set.py` checks this.
 
+14. **No blind taps (user, 2026-12-15).** A macro never taps around a spot hoping to hit something. It
+    finds the element on screen (template or text) and taps that. Not found is a fallback, reported in
+    the log and the run outcome.
+15. **Something expected is missing: screenshot it (user, 2026-12-21).** Report it with `Trail.missing`,
+    or `Trail.fallback` when the macro then searches: both keep a screenshot of the moment.
+16. **A perfect run never opens the area map (user, 2026-12-22)**, or only where it can't be avoided.
+17. **A lesson from one macro is checked in all of them (user, 2026-11-28).** Apply it everywhere it
+    holds, and move shared steps into a sub-macro or shared code when that is worth it.
+
 ## 7. Phone work and testing on the phone
 
 - Work that needs the phone (live tests, exploring the game, mapping dungeons, capturing
@@ -232,6 +245,8 @@ These hold for macros you write and for any phone work you do.
 - NEVER tap the app's own round floating buttons or its log line; fold them with the
   `floating_controls` tool.
 - If a screenshot is black, call `wake_screen` (the phone has no screen lock).
+- A full dungeon test counts only from a fresh entry (key spent). Resuming a run tests parts of it:
+  say which parts in the report. On a resumed run, an item already used counts as done, not missing.
 - When your phone work is done, run the `stop-game` macro to close the game.
 - In your own test runs of dungeon macros, turn the White Key auto-run option off.
 
@@ -244,9 +259,12 @@ How a change reaches the phone:
   install**.
 - The phone loads a new logic pack by itself only when it is idle: every 3 minutes, with no macro
   running and no connector call in the last minute. CI publishes the pack about 3 minutes after a
-  merge. So before a phone test of a fresh merge, call `update_app` (a logic-only build loads in
-  seconds, no install) and check that the run's first log line names
+  merge. So before a phone test of a fresh merge, call BOTH `update_app` (the logic pack; a
+  logic-only build loads in seconds, no install) and `update_macros` (macros, templates, dungeon
+  data), and check that the run's first log line names
   `logic pack <version> (main@<commit>)` with the merged commit, not `built-in logic`.
+- NEVER ask the user to update for a logic or macro change. After an app install, check the
+  installed app version yourself through the connector instead of asking the user to confirm it.
 - Any other app file needs an **install**. Offer the user a test build through the app's
   **System → Updates → Build to follow**, never through GitHub Actions links.
 
