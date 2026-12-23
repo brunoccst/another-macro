@@ -75,7 +75,9 @@ dungeon shares, so a fix to the shared flow reaches every dungeon at once:
   `defeat_all` on and the banner not seen yet, walk back and forth fighting until
   "The enemies have disappeared" (`clear_max_battles` is only a safety cap); then the exit
   (ground bars sign, or `door_sign` for grand staircases). The option is only offered by
-  dungeons with such a map.
+  dungeons with such a map. Sea of Ice follows the Global parameters' `defeat_all` (System →
+  Settings, off by default) unless set on the macro; Burning Beast King's Castle (on), Dogma Tower and
+  Moonlight Forest (off) keep their own switch.
 - **Small maps by steps** (`steps:`), maps without enemies (`enemies: false`), and the
   **boss map** (sweep, "!" taps, "A major trial awaits... Proceed?" → Yes, `boss_setup` skills).
 - **End of run**: rewards, light/shadow animation, "Continue to skip?" → End, White Key

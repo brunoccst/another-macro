@@ -179,6 +179,17 @@ def test_party_and_skills_are_global_parameters():
         assert "default" not in battle["params"][f"skill_{i}"]
 
 
+def test_sea_of_ice_follows_the_global_defeat_all():
+    import yaml
+    g = yaml.safe_load(Path("game.yaml").read_text(encoding="utf-8"))["globals"]["defeat_all"]
+    assert g["default"] == "off" and g["choices"] == ["on", "off"]
+    params = macro_pack.macros()["sea-of-ice"][1]["params"]
+    assert params["defeat_all"]["global"] == "defeat_all"
+    assert "default" not in params["defeat_all"]
+    # the option is a choice, not a switch: a show_if on it would hide the cap for good
+    assert "show_if" not in params["clear_max_battles"]
+
+
 def test_check_catches_empty_set_expression(tmp_path):
     (tmp_path / "macros" / "daily").mkdir(parents=True)
     (tmp_path / "macros" / "daily" / "x.yaml").write_text(yaml.safe_dump({

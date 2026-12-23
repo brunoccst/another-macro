@@ -194,7 +194,8 @@ the dungeon panel reads 0), `white_key` (phantom / stop / keep_going), `go_to_do
 true: from anywhere on the field to the Spacetime Rift door by itself), `cat_ticket`,
 the skill setups, and `defeat_all` + `clear_max_battles` only when one of the dungeon's maps
 has enemies that run out ("The enemies have disappeared" can show; maps whose enemies never run
-out get `enemies: false` in the `dungeon:` block). Every map walks its stops first, fighting the
+out get `enemies: false` in the `dungeon:` block). Sea of Ice takes `defeat_all` from the Global
+parameters (`global: defeat_all`, choices `on`/`off`, no `show_if` on the cap). Every map walks its stops first, fighting the
 battles on the way (the walk reads its spot again after each one); with `defeat_all` on, the
 enemies left are fought after the stops, before the exit. A test checks the option matches the data.
 

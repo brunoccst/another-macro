@@ -86,7 +86,15 @@ class MacroLibraryTest {
             assertFalse(n, p.containsKey("clear_battles"))
             assertFalse(n, p.containsKey("clear_first"))
             assertEquals(n, AnotherDungeon.CLEAR_MAX_BATTLES.toString(), p.getValue("clear_max_battles").default)
-            assertEquals(n, "bool", p.getValue("defeat_all").type)
+        }
+        // Sea of Ice follows the Global parameters' defeat_all, which starts off
+        val sea = macros.getValue("sea-of-ice").params.getValue("defeat_all")
+        assertEquals("defeat_all", sea.global)
+        assertEquals("global", sea.default)
+        assertEquals("off", GameProfile.current.globals.getValue("defeat_all").default)
+        assertEquals(listOf("on", "off"), sea.choices)
+        for (n in listOf("dogma-tower", "burning-beast-kings-castle")) {
+            assertEquals(n, "bool", macros.getValue(n).params.getValue("defeat_all").type)
         }
         // Dogma Tower goes to the exit once its stops are done by default
         assertEquals("false", macros.getValue("dogma-tower").params.getValue("defeat_all").default)
