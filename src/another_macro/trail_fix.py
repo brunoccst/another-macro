@@ -1,6 +1,6 @@
 """Fallbacks of a run trail -> a draft of the spots to fix (`another-macro fix-from-trail`).
 
-A trail (macro-forge docs/run-trails.md, saved from the connector's `read_trail`, plain or gzipped
+A trail (macro-forge docs/recording.md, saved from the connector's `read_trail`, plain or gzipped
 JSON lines; keep it outside the repository) holds every fallback the run made: where the macro left its
 fixed path and looked around. This reads them and writes, for each spot, a draft of what to fix:
 

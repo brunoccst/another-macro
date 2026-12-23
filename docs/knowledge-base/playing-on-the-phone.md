@@ -1,11 +1,15 @@
-# Playing the game on the phone: what the project learned
+# Playing the game on the phone
+
+How the game behaves under the app's taps, holds and screen reads: input, battles, menus, commercials and the Items menu.
+
+## Input, menus and walking
 
 How Another Eden behaves under the app's taps, holds and screen reads, found while building and
 testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat routine:
 [cat-scratchbook.md](cat-scratchbook.md); the Phantom Crystal Dimension:
 [phantom-crystal.md](dungeons/phantom-crystal.md).
 
-## Input, battles and ads
+### Input, battles and ads
 
 - **Walking is a virtual stick.** The party walks in the direction a held finger *slides*, not
   toward the side of the screen you press. Press mid-screen and slide a little left or right
@@ -36,7 +40,7 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
   character has 4 skills; a missing or unusable one leaves the list open, and the normal attack
   closes it. Tapping the portrait again does not close it.
 
-## Walking and encounters (behind `Route.kt` and `walk.yaml`)
+### Walking and encounters (behind `Route.kt` and `walk.yaml`)
 
 - The party accelerates from rest, so distance isn't time × speed (the table in `walk.yaml`).
   After a battle the party stands still, so the rest of a walk starts from rest again.
@@ -50,7 +54,7 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
   higher.
 - The walk table for the cat maps was measured in Unigan.
 
-## Menus
+### Menus
 
 - **Party page** (Menu → Party, 2026-11-15): one party at a time, a big arrow at each side
   (drawn, not text), a row of dots at the bottom, one per party (10), the one in front marked.
@@ -74,3 +78,62 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
   in, and tapping its X only pulled down the status bar. Once left with Home, a commercial still
   on 20 s later came back by itself. A blind Back after the commercials once reached the field
   and left "Close the app?" open for the next macro.
+
+## Commercials: the "Google Play" chip and the end screen
+
+Seen on the phone 2026-12-14 (daily-ads), told by the user:
+
+- Some commercials (an AppLovin activity) show a small "Google Play" chip in the top-left corner
+  for a few seconds. Back does nothing on them; tapping the chip is how they end.
+- Tapping the chip opens Google Play: once as the Play app itself (the user had to go back to the
+  game), once as a modal in the middle of the screen with the commercial visible behind it.
+- Back from Play returns to the commercial, which then shows an end screen: an "Interested" and a
+  "Not interested" button (bottom centre), a "GET" bubble in the middle, and a round X top right,
+  about 96% across and 8% down the screen.
+- Without the chip tap, the commercial stayed up until watch-ad left it (Home) and force-closed
+  the game, and the group gave no chest.
+
+Macro use: `macros/basic/watch-ad.yaml` (option `tap_chip`).
+
+## The Items menu
+
+What `list-items` runs on. Seen 2026-12-23.
+
+### Category list
+
+Menu → Items. 26 categories, in order: Key Item, Materials, Weapons, Armor, Badge, Fish Cooling Box,
+Cooling Box (Harpoon Fishing), Fishing Goods, Fishing Gear, Memoirs, Enhancement Items, Coal Mining
+Item, Construct Item, Alchemy Item, Sidekick Item, Grasta, Grasta Piece, Cat Equipment, Cat Materials,
+Straw Dummy Items, Grasta Upgrade Item, Cooking Ingredients, Element, OOPArt, Charm, Spt Abl Gear.
+Back from a category returns to this list, scrolled to the top.
+
+Beside it are six totals shown with an icon and no name: a gold coin, a Chronos Stone, a blue fish,
+a pink orb, a cat medal and a blue flame. The macro's names for the last four are by their icon.
+
+### Rows
+
+- Key Item, Materials and Enhancement Items: name and "Held: n", 7 whole rows a screen.
+- A count the game caps shows as "999+" (the user about Key Item, and seen in Coal Mining Item); it is saved as "999 or more". The totals
+  beside the category list are not capped: Gold shows in full, with "," between groups of three.
+- No amounts: Badge (name and effect), Fish Cooling Box (name and size), Weapons and Grasta (side
+  tabs of icons). Armor is likely like Weapons. These four and Weapons' kind are not read yet.
+- Also no amounts: Alchemy Item (formulas), Element (ability cards), Cat Equipment, Spt Abl Gear,
+  Cooling Box (Harpoon Fishing).
+- An empty category (Cat Materials, Charm) shows "Not held." and no rows.
+- In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
+  the button's own area.
+
+### Scrolling and reading
+
+- A slow swipe (400 to 120 px of 461, 2.5 s) moves 6 rows exactly, so one row repeats. A quick one
+  flings past a full screen.
+- On-device text recognition misses single digits ("1", "9") of some rows and can merge a long name
+  with "Held:". The macro reads the columns apart, looks again at a missed number enlarged and marks
+  what it is not sure of.
+
+### History
+
+- 2026-12-23: the user says Key Item counts above 999 show as "999+"; a Coal Mining Item row showing
+  "999+" was seen on the phone, and text recognition read it as written.
+- 2026-12-23: first macro run: the reading took 16 minutes for 17 lists and 608 entries.
+- 2026-12-23: first read on the phone.

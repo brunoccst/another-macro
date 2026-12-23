@@ -32,7 +32,7 @@ unknown:
     then: [{stop: "failed: the game is not in front"}]
   - wait: 1
 
-# The data the step runs on; what was seen on the phone: docs/knowledge-base/learned/items-menu.md
+# The data the step runs on; what was seen on the phone: docs/knowledge-base/playing-on-the-phone.md
 items:
   # the totals beside the category list, top to bottom (y: fraction of the screen's height)
   currencies:

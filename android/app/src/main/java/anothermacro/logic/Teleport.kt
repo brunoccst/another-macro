@@ -12,7 +12,7 @@ import macroforge.logic.ViewShift
  * Other macros run it with [via] (`ctx.runBasic`): the cat scratchbook (CatDaily.kt) and the way
  * to the Another Dungeon door (DungeonDoor.kt). Where it can't find the place, it tries the map the
  * era tab shows and then every entry of the Expand list, and remembers the continent it found
- * the place on ([KnownPlaces]). The places: docs/knowledge-base/learned/world-map.md.
+ * the place on ([KnownPlaces]). The places: docs/knowledge-base/world-map.md.
  */
 object Teleport {
     /** The basic macro that runs [go]. */
@@ -469,7 +469,7 @@ object Teleport {
     /**
      * Where World Map drags may start and end: below the top bar (about the top 150 px of the 461 px
      * screen, where a drag doesn't pan) and left of the floating buttons
-     * (why: docs/knowledge-base/learned/world-map.md).
+     * (why: docs/knowledge-base/world-map.md).
      */
     internal val MAP_SAFE = MapSweep.Safe(xMin = 0.04, xMax = 0.9, yMin = 0.33, yMax = 0.9)
 

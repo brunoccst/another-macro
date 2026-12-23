@@ -1,10 +1,12 @@
 # Every Another Dungeon
 
+## From the wiki
+
 Source: anothereden.wiki, page "Another Dungeon" (saved 2026-11-20, revision 342027), the
 "List of Dungeons (Hard)" and "List of Dungeons (Very Hard)" grids. Facts only; no game art.
 General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 [another-dungeon.md](another-dungeon.md). Which of these the macros run: see
-[the macro list](../../macros.md#all-dungeons).
+[the macro list](../macros.md#all-dungeons).
 
 80 dungeons; one with both difficulties is listed once. Columns:
 
@@ -26,7 +28,7 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 - **Story character who gains Light/Shadow**: the story characters the page names for that
   dungeon, with the point they can gain (Light or Shadow, read from the icon beside the
   character on the page). "-": none named. Chances: [another-dungeon.md](another-dungeon.md).
-  Same pairs by character: [another-dungeon-rewards.md](another-dungeon-rewards.md).
+  Same pairs by character: [another-dungeon-rewards.md](another-dungeon.md).
 - **Wiki page**: the dungeon's own page (maps, minimaps, chests, enemies). The wiki blocks
   automated fetches: the user saves the page and uploads it.
 
@@ -113,7 +115,7 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 | Temporal Surveillance Ship Kairos - Ruins of Glory | Present | - | 80 | light + shadow | - | - | Very Hard (Level 4 destinations only) | Ruvi (Shadow) | Kairos (Another Dungeon)/Ruins of Glory |
 | Toto Theater World | Future | - | 80 | light + shadow | - | - | neither | - | Toto Theater World (Another Dungeon) |
 
-## Tomes each dungeon drops
+### Tomes each dungeon drops
 
 From the same grids (4★ and 5★ class tomes, Psalms, and the Treatises/Codices/Opuses at 0.1%
 each).

@@ -1,10 +1,167 @@
-# Cat Scratchbook: what the project learned
+# Cat Scratchbook
+
+The daily cats: the wiki's clues and rewards, and what the project learned routing them. Read it before changing the cat macro or its data.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Cat Scratchbook" (saved 2026-11-20, revision 343355). Facts
+only; no game art. The daily macro's data: `riddles.yaml` (clue -> place) and `cat_spots.yaml`
+(how the app reaches each place);
+
+### Unlocking
+
+- Added in v3.7.10. Main Story Chapter 25 must be cleared; the unlock event starts by visiting
+  the Spacetime Rift.
+- The scratchbook's entries (clues) tell where cats out on walks are.
+
+### Daily cats and stamps
+
+- 1 to 3 cats a day, by scratchbook level; they reset at the daily reset. Campaigns can add one
+  more.
+- A cat can need finding up to 4 times a day: when it runs away, a new clue is given, and
+  finding it again gives another stamp.
+- A cat that can't be found any more is back in the Cats' Saucer: its portrait gets a stamp
+  and its location is replaced by a message:
+
+| Times found | Message |
+|---|---|
+| 1 | So, you have returned! I chose my assistant well! |
+| 2 | Nya! I did think you would be returning home shortly, yes! |
+| 3 | You took so long! I was worried! I won't let you go again, you hear me! |
+| 4 | I've been beside myself with worry! But you finally made it back home! |
+
+- Each find = 1 stamp. Up to 21 weekly stamps (capped by level); every 7th weekly stamp gives
+  10 Majestic Furballs. Stamps over the weekly cap still count toward awards and apply if the
+  cap rises.
+
+### Levels
+
+| Level | Main story | Stamps needed | Cat areas | Daily cats | Max weekly stamps | Max equipment level |
+|---|---|---|---|---|---|---|
+| 1 | Ch.25 | 0 | Main Story 1.0 maps | 1 | 7 | 6 |
+| 2 | Ch.44 | 5 | Main Story 1.5 maps | 2 | 14 | 11 |
+| 3 | Ch.84 | 20 | Main Story 2.0 maps | 3 | 21 | 16 |
+
+### Rewards per find
+
+Finding the same cat more times in a day gives better rewards.
+
+- 1-2 times: Medium Class Scroll x1-5, High Class Scroll x1-7, Frag. of Attack / Life /
+  Support (stacks of 10, x1-15; only from scratchbook level 3), Git (stacks of 1k, x1-220),
+  Murmur Script x1-3, Prayer Script x1-3, stat badges.
+- 3 times: Red Key x2, Green Key x2, Cat Express Ticket x6.
+- 4 times: 200 Chronos Stones (guaranteed; the page shows the stone icon).
+
+### Cat Queen exchange
+
+Majestic Furballs buy EXP equipment from the Cat Queen in the Cats' Saucer (several copies
+allowed): EXP +20% at Lv01, +25% Lv06, +30% Lv11, +35% Lv16. Catqueen's Cane, Sword, Katana,
+Ax, Lance, Bow, Fists, Hammer, Brace, Chain and Ring.
+
+### Awards
+
+Rookie Cat Finder (find 5 cats: 5 Chronos Stones), Veteran Cat Finder (20 cats: 10), Master Cat
+Finder (50 cats: 20).
+
+### Clues and locations
+
+"Enter from X": the place is reached by walking in from X. "???": the "???" era tab.
+
+#### Main Story 1.0 Maps
+
+| Clue | Location | Era |
+|---|---|---|
+| A peaceful and lovely seaside. I guess it's fine if this is the last place ever! | Last Island | Future |
+| A stone road over a lake! How long did that take to build? | Lake Tiilen | Antiquity |
+| A whole city atop a lake?! I want to ride a boat around. | Acteul | Antiquity |
+| All this grass is so soothing! Is that a castle in the distance? | Nuaru Uplands | Present |
+| All this magma around... Be careful not to be roasted! | Nadara Volcano – Caldera Edge | Antiquity |
+| Big mushrooms, big lizards! These fields are just...big! | Zol Plains | Antiquity |
+| Books and vases in the swamp... Does someone live here ? | Man-eating Marsh (Enter from Acteul) | Antiquity |
+| Colorful cloth on a round door. What a nice find in the plains. | Sarupa | Antiquity |
+| Glowing spores in the sky... This meadow is very pretty! | Corinda Plains | Antiquity |
+| How fashionable the capital is! With lovely flowers in front of palace! | Unigan | Present |
+| I saw a big waterfall in the plains! It seems like a fine place for a bath. | Charol Plains | Antiquity |
+| Iron boxes flying here and there... Humans are always so busy. | Elzion Airport | Future |
+| It gets hotter the higher you go... My throat feels so dry... | Vasu Mountains | Antiquity |
+| It's so sandy here...but... The windmills are so fun! | Zarbo | Present |
+| Lots of machines, but no people... These ruins are so lonely. | Industrial Ruins (Link Hall) | Future |
+| Nothing but sand, sand, sand...Do watch out for quicksand. | Rucyana Sands | Present |
+| Nya?! The road crumbles away here... Do be careful not to fall! | Route 99 (Enter from Industrial Ruins) | Future |
+| Oh no, the poor castle... War is such a terrible thing... | Miglance Castle 2F | Present |
+| So this is the village of flame! Eveything's burning hot! | Ratle | Antiquity |
+| The full moon reflected in this pond is always so pretty! | Moonlight Forest (Forest Edge) | Present |
+| The road is lined with candles. Something's creepy about them... | Keruri Highroad | Antiquity |
+| The tower's wall opens and closes. Does that pole do something? | Tower of Stars | Antiquity |
+| There are purple plant monsters here. Swamplands are so humid! | Karek Swampland (Enter from Baruoki) | Present |
+| This city is on the cutting edge! What kind of things are sold here? | Elzion Gamma District | Future |
+| This palace has so many flowers. Will they get mad if you sleep in them? | Palsifal Palace | Antiquity |
+| What a fancy statue this village has! It does seem quite heroic. | Baruoki | Present |
+| What a splendid town. And such a view of that big floating tree. | Nilva | Future |
+| What an awful clock this is. I want to knock it over. | Tower of Time 7F | Antiquity |
+| What could they be researching this high up, even above the city. | Xeno-Domain 2F Research Sector (1F below Xianhua's Lab) | Future |
+| What lovely golden wheatfields. It would be fun to hide here. | Laula Dome | Future |
+
+#### Main Story 1.5 Maps
+
+| Clue | Location | Era |
+|---|---|---|
+| A ruined amewsment park...it's a little sad it's all broken. | Toto Dreamland ("Toto Dreamland" quick destination) | Future |
+| A stone arch on a big snake's neck. Doesn't it ever fall over? | Snake Neck Igoma (Enter from Konium) | Present |
+| Boars run up and down the snake, be careful not to be trampled. | Snake Spine Gabaraki | Present |
+| Hehe. They're all so tired after losing in tag. | Konium | Present |
+| Hurry and bring them home! I don't think living creatures should be here! | Purgatory | Antiquity |
+| Nyaa! What a sunset! | Snake Skull Mescita | Present |
+| Ooh, stained glass! I like this throne! It's mine now. Bring it to me. | Beast King’s Castle, Throne Room | Present |
+| There are so many books in this big Museum! I love it here! | Museum - Library | Future |
+| Was there a battle here? I sense the wandering spirits of warriors... | Ancient Battlefield | Present |
+| What a weird jewel this is. Nyanya?! The scenery changed! | Snake Liver Damaku | Present |
+
+#### Main Story 2.0 Maps
+
+| Clue | Location | Era |
+|---|---|---|
+| Down, Down, beneath the pollution. What an awful place! | Contaminated Pit | Future |
+| I feel like this is a good shrine! For kitties, obviously! | Cat Shrine | Present |
+| I heard there was a gate somewhere in this cave. Where is it, though? | Demon's Den Lv 1 | Antiquity |
+| I saw a wrecked ship near the inlet. It gives me the creeps. | Kurochi Cove (Enter from Zami) | Antiquity |
+| It's nice and shady under this big Tree. Good place for a nap. | Valley of the Ancients | Antiquity |
+| It's too cold in this village! Hurry inside a snow hut! | Hidden Village Itoise | Present |
+| Look at all that food in the village! What a harvest! | Ikarga | Present |
+| Look what happened to that shrine. The flow of time is so cruel. | Cat Shrine Remnants | Future |
+| Nya! A bird took off and the road closed up! What a weird lake. | Dragon God's Swamp | Antiquity |
+| Nya?! Is that an eyeball?! This island is weird. | Light's Fading, Garulea | Present |
+| Nyaa! this cave is dark and gross and there are weird dogu everywhere | Funeral Cavern | Antiquity |
+| Sit on a bench and you can see the whole town from the air! | Sky Fortress Eeza | Future |
+| So there are people living on the surface even in this time...? | Angal Settlement | Future |
+| Strange decorations on the rocks here. I suppose that's Eastern culture. | Talgana Mountain Trail (Enter from Funeral Cavern) | Antiquity |
+| Straw dummies everywhere... This port town is weird... | Zami | Antiquity |
+| Such brilliant red leaves! I want to play with some! | Vermillion Road (Enter from Nagsham) | Present |
+| The mountain breeze is so nice. And the pinwheels make a lovely sound. | Gadaro | Antiquity |
+| The tall grass waving in the wind is so pretty here! | Inanari Plateau | Present |
+| The temple is in ruins... I don't like it here! | Temple Ruins - Main Hall Front | Present |
+| There are lots of BIG people atop these trees here. A whole village! | Pador | Antiquity |
+| There's so much energy here. And it's a BIG Stadium! | Satellite Stadium | Future |
+| This country is so colorful. And they even have races for us! | Nagsham | Present |
+| This palace is all frozen over. Do you think it ever melts? | Specter Citadel | Present |
+| This place is all ruined... The air is stagnant and gross. | Wasteland | Future |
+| This ship is pretty old... I hope the deck doesn't give out! | Ship Graveyard - First: Ship Bilge | Antiquity |
+| Unparalleled snowy scenery... Just don't fall asleep in the mountains! | Kunlun Mountains (Enter from Specter Palace) | Present |
+| Wandering this plain makes me wonder what it was like when it was in bloom. | Wicked Meadow (Enter from Ikarga) | Present |
+| What a bath... This is heavenly... | Hot Springs | Present |
+| What a sleepy city. What are these blue and red blobs? | Nazrik, City of Shadows | ??? |
+| What a strange place. Is that building in the distance a chapel? | Zero Point - West (Enter from Dimensional Cathedral) | ??? |
+| What a strange place. Is this shiny stuff falling down snow? | Zero Point - East | ??? |
+| What a vibrant forest this is. Anything tasty for me to eat? | Hokishi Forest | Antiquity |
+| What pretty paper lanterns. Have a rest looking out over the canal. | Izana | Present |
+| Who built this mansion all the way up here atop this mountain?! | Specter Palace | Present |
+
+## Found on the phone
 
 What the project found while routing the daily cat macro (data: `cat_spots.yaml` and
-`known_places.yaml` under `src/another_macro/scenarios/cat_scratchbook/`). The wiki's facts (the
-clue table, levels, rewards): [knowledge base](../external/cat-scratchbook.md).
+`known_places.yaml` under `src/another_macro/scenarios/cat_scratchbook/`).
 
-## Reaching places on the world map
+### Reaching places on the world map
 
 - Every trip is the basic macro teleport ([world-map.md](world-map.md)). Until 2026-11-23 the fixed
   routes started at "point zero" (the Present tab with Baruoki's label on screen); each era tab
@@ -28,7 +185,7 @@ clue table, levels, rewards): [knowledge base](../external/cat-scratchbook.md).
 - **Miglance Castle 2F**: the trip lands on 1F at the foot of the grand stairs; a flick up there
   is 2F (`enter: [U]`).
 
-## The world map
+### The world map
 
 How the World Map behaves (era tabs, Expand, panning, islands): [world-map.md](world-map.md),
 behind the basic macro teleport that makes every cat trip.
@@ -37,7 +194,7 @@ behind the basic macro teleport that makes every cat trip.
   end (2026-11-12).
 - A cat's spot is fixed (the user): the data wins over the area map's icons.
 
-## The feather bubble (behind `FeatherFinder.kt` and `CatSurvey.kt`)
+### The feather bubble (behind `FeatherFinder.kt` and `CatSurvey.kt`)
 
 - Some maps (e.g. tree-top villages) are zoomed further in or out than the map the template was
   cut on, so it is matched at five scales.
@@ -48,7 +205,7 @@ behind the basic macro teleport that makes every cat trip.
   as well (2026-11-03), and the cat's bubble shows right at the arrival. A hold too soon after
   the arrival there walked nothing ("hold R 539 ... view change 0.3", 2026-11-03).
 
-## Open questions (not in the data yet)
+### Open questions (not in the data yet)
 
 - The wiki (revision 343355) lists a clue the macro doesn't know: "What a strange place. Is that
   building in the distance a chapel?" → Zero Point - West (Enter from Dimensional Cathedral),
@@ -88,16 +245,16 @@ behind the basic macro teleport that makes every cat trip.
   map corner). So the app now saves where the party stands right after the catch (`found_at`) and
   measures a spot again when its saved reading can't be routed.
 
-## Measurements per spot
+### Measurements per spot
 
-### Pador
+#### Pador
 
 - 2026-12-21: fixed route imported from the app's survey of 2026-12-12 and the catches of 2026-12-20
   and 2026-12-21. Arrival and cat are on the same street (y 0.625): arrival x 0.532, cat found at
   x 0.593-0.607, `walk_scale` 1.07, path `R 2970`. The World Map path to Pador is stored (3 pans).
   Not yet run on the stored path (the 2026-12-21 run walked it by the area map, as a reported fallback).
 
-### Valley of the Ancients
+#### Valley of the Ancients
 
 - not a World Map travel point. The user (2026-11-26, checked by hand): travel to Pador (Antiquity),
   arrive on the south street, walk right about 2 s to the ground down arrow and flick down. That
@@ -112,7 +269,7 @@ behind the basic macro teleport that makes every cat trip.
 What was noted while each spot's data in `cat_spots.yaml` was measured (by hand or by the
 app's survey); the data itself stays in the YAML.
 
-### Baruoki
+#### Baruoki
 
 - measured by hand on the phone 2026-11-20: four streets (a short diagonal path up to the fish
   icon at the top left is left out); the feather sits on the long middle street, left of the arrival
@@ -125,7 +282,7 @@ app's survey); the data itself stays in the YAML.
   icon matches the feather template at 0.89 on a screenshot of the same map), so the steering
   walked to a quest marker instead. With the fixed route the steering is only the fallback.
 
-### Keruri Highroad
+#### Keruri Highroad
 
 - not a world-map travel point. The user (2026-11-22): travel to Tower of Time and leave by the
   door just below the spawn point (flick down); the party comes out at the north-west of Keruri
@@ -140,7 +297,7 @@ app's survey); the data itself stays in the YAML.
   main door (exit icon below the middle of the bottom street, flick down) leads to Derismo
   Highroad, whose top-left exit leads to Corinda Plains, not to Keruri Highroad
 
-### Nazrik, City of Shadows
+#### Nazrik, City of Shadows
 
 - measured by hand on the phone 2026-11-22 (positions on the area map as it opens at the arrival)
 - the world map writes the place's label on two lines ("Nazrik, City of" / "Shadows"); the trip
@@ -162,7 +319,7 @@ app's survey); the data itself stays in the YAML.
   (L 2960) added 1.3 s and overshot them. Fix: `camera_lags: true` on the spot and the down stairs at
   x 0.574 (was 0.569; 0.575 would match the right street's end, 0.595 - 0.02)
 
-### Snake Neck Igoma (Enter from Konium)
+#### Snake Neck Igoma (Enter from Konium)
 
 - measured by hand on the phone 2026-11-23 (positions on the area map as it opens on the arrival
   street): travel to Konium, walk left off its middle street's west end, through a short unnamed
@@ -180,7 +337,7 @@ app's survey); the data itself stays in the YAML.
 - `cat`: the feather at (0.473, 0.497); the cat was found there by hand 2026-11-23 (hunt mode)
 - `walk_scale`: L 3000 walked 0.066 (0.93)
 
-### Sarupa
+#### Sarupa
 
 - on the Antiquity tab, Migleina Continent, at the map's top right: north of Vulga Mountain Road,
   next to Vega Forest and Charol Plains (phone, 2026-11-20). The map scrolls further up than the
@@ -188,14 +345,14 @@ app's survey); the data itself stays in the YAML.
 - 2026-11-20 run missed it: the sweep's drags to the top-left corner started on place labels
   (Migleina's west is dense with them) and didn't move the map, so the top rows were never seen
 
-### Last Island
+#### Last Island
 
 - measured by hand on the phone 2026-11-18: the streets are pale lines over white sand, which the survey's street mask can't tell apart (it read none under the party or the feather)
 - `arrival`: the survey's party read, on the long middle street
 - `cat`: same street; feather drawn at y 0.413, x 0.592-0.610 over four reads
 - `walk_scale`: R 1500 from rest walked 0.0313 (3000 holds kept meeting battles)
 
-### Acteul
+#### Acteul
 
 - `continent`: the user: Antiquity > Migleina Continent > Acteul (middle of the map)
 - measured on the phone 2026-11-03 (grey stone floor: the street mask is noisy, so approximate)
@@ -204,7 +361,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: x 0.386-0.401 over ~2 min
 - `walk_scale`: R 3000 from rest walked 0.0713
 
-### Palsifal Palace
+#### Palsifal Palace
 
 - the trip lands on Palsifal Palace 1F, on the bottom street of its area map, by the main door
 - the cat walks on 1F's middle street, just above the stairs left of the arrival (checked by
@@ -215,11 +372,11 @@ app's survey); the data itself stays in the YAML.
   2026-11-26. The survey's 1.02 made the walk left stop short of the stairs, so the flick missed
   and the 2026-11-26 run missed the cat; a hold of about 2400 ms by hand reached the stairs
 
-### Unigan
+#### Unigan
 
 - `continent`: learned on the phone (known_places.yaml)
 
-### Zarbo
+#### Zarbo
 
 - `continent`: phone 2026-11-16: the map's far top-right corner, next to Rucyana Sands
 - measured on the phone 2026-11-16: four streets; the stairs down from the arrival street take a flick (a down hold does nothing)
@@ -228,11 +385,11 @@ app's survey); the data itself stays in the YAML.
 - `drift`: not timed yet: the hunt found it at once
 - `walk_scale`: R 3000 from rest walked 0.0657
 
-### Rucyana Sands
+#### Rucyana Sands
 
 - `continent`: next to Zarbo (phone 2026-11-16)
 
-### Miglance Castle 2F
+#### Miglance Castle 2F
 
 - `continent`: on the Present map with Baruoki (2026-11-08)
 - the trip lands on 1F at the foot of the grand stairs: a flick up there is 2F
@@ -242,7 +399,7 @@ app's survey); the data itself stays in the YAML.
 - `cat`: feather 0.589 / 0.599 / 0.595 over ~3 min, right end of the top street
 - `walk_scale`: L 2000 from rest walked 0.045 (0.0480 in Dogma Tower)
 
-### Ratle
+#### Ratle
 
 - `continent`: the user: Antiquity > Migleina Continent > Ratle
 - measured on the phone 2026-11-03 (icons cover parts of the map, so approximate). A big grey quill-in-a-circle icon at (0.59-0.61, 0.325) matches the feather template nearly as well: the app takes the feather nearest the cat's start
@@ -251,7 +408,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: x 0.481-0.496 over ~1.5 min
 - `walk_scale`: R 3000 from rest walked 0.063 (0.0709 in Dogma Tower)
 
-### Nilva
+#### Nilva
 
 - `continent`: on the map the Future tab opens, left side (phone 2026-11-16)
 - `sub`: its label opens a panel: Nilva / Macminal Museum / Museum - Library
@@ -261,7 +418,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: not timed yet
 - `walk_scale`: R 3000 from rest walked 0.0621
 
-### Laula Dome
+#### Laula Dome
 
 - `continent`: phone 2026-11-16: bottom right of the Future map, under Expand
 - measured on the phone 2026-11-16: six streets in steps under the dome
@@ -270,7 +427,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: not timed yet
 - `walk_scale`: R 3000 from rest walked 0.0653
 
-### Konium
+#### Konium
 
 - `continent`: learned on the phone (known_places.yaml)
 - `place`: on Snake Bone Island: its label on the continent map opens a panel with Konium (2026-11-03)
@@ -282,7 +439,7 @@ app's survey); the data itself stays in the YAML.
   stored hold is longer (R 5270, walk_scale 1.1) because the recorded drag was a different size, so
   the two holds are not comparable. No area map was opened, so nothing new was measured.
 
-### Purgatory
+#### Purgatory
 
 - `continent`: on the map the Antiquity tab opens (phone 2026-11-16)
 - measured on the phone 2026-11-16: the cat starts right by the arrival (its bubble shows at once)
@@ -291,7 +448,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: seen just right of the arrival
 - `walk_scale`: R 3000 from rest walked 0.0623
 
-### Hidden Village Itoise
+#### Hidden Village Itoise
 
 - `continent`: learned on the phone (known_places.yaml)
 - measured on the phone 2026-11-08: four streets; down the stairs by flicks (a down hold does nothing here) middle->lower went down at 0.4607, lower->bottom at 0.5065 in the live walk
@@ -299,26 +456,26 @@ app's survey); the data itself stays in the YAML.
 - `cat`: bottom street; feather reads 0.492, 0.483, 0.480, 0.486, 0.495
 - `walk_scale`: holds of 1500/2200/3000 ms walked 0.86/0.92/0.94 of walk.yaml
 
-### Ikarga
+#### Ikarga
 
 - measured by the app's survey 2026-11-17 (map 'Ikarga'): check it, then test it live
 - feather x reads: [0.519]
 
-### Sky Fortress Eeza
+#### Sky Fortress Eeza
 
 - measured by the app's survey 2026-11-18 (map 'Sky Fortress Eeza'): check it, then test it live
 - survey note: import: arrival: joined the street at y 0.389 across the icon (0.35-0.651)
 - survey note: import: cat: joined the street at y 0.5 across the icon (0.349-0.482)
 - feather x reads: [0.41, 0.4, 0.41, 0.398, 0.408]
 
-### Zami
+#### Zami
 
 - measured by the app's survey 2026-11-18 (map 'Zami'): check it, then test it live
 - survey note: screen-edge streets dropped by hand: [[0.482, 0, 0.032], [0.482, 0.879, 0.93], [0.499, 0, 0.069]] and the stairs between them
 - survey note: import: arrival: stretched the street at y 0.559 to 0.5
 - feather x reads: [0.575, 0.579, 0.571, 0.578, 0.58]
 
-### Gadaro
+#### Gadaro
 
 - `continent`: on the map the Antiquity tab opens (found without Expand, 2026-11-16)
 - measured on the phone 2026-11-16 (two screens of the same street: the cat is on the left one)
@@ -327,7 +484,7 @@ app's survey); the data itself stays in the YAML.
 - `drift`: it wanders both ways around the well
 - `walk_scale`: R 3000 from rest walked 0.0625
 
-### Satellite Stadium
+#### Satellite Stadium
 
 - `continent`: the user: Future > Garulea Continent > Satellite Stadium, north of the map
 - measured on the phone 2026-11-03 stairs where the flicks took them in the live test (bottom->middle at 0.509 after missing at 0.503/0.497, middle->top at 0.447 after missing at 0.453)
@@ -343,7 +500,7 @@ app's survey); the data itself stays in the YAML.
   third street); the recorded drag was wider than the app's, so hold times are not comparable.
   No area map was opened, so nothing new was measured.
 
-### Elzion (Gamma District)
+#### Elzion (Gamma District)
 
 - `continent`: learned on the phone (known_places.yaml)
 - measured by the app's survey 2026-11-27 (read back with `cat-scratchbook` `mode: measured`,
@@ -353,7 +510,7 @@ app's survey); the data itself stays in the YAML.
 - `walk_scale`: 0.96; `drift`: 0.015 either side (default)
 - the survey's streets joined across the party icon (0.354-0.545) on the arrival street
 
-### Angal Settlement
+#### Angal Settlement
 
 - measured by the app's survey 2026-11-27 (read back with `cat-scratchbook` `mode: measured`,
   checked by hand: no street at a screen edge)
@@ -362,7 +519,7 @@ app's survey); the data itself stays in the YAML.
 - `walk_scale`: 0.97; `drift`: 0.015 either side (default)
 - the survey's streets joined across an icon on the arrival street (0.303-0.669)
 
-### Hot Springs
+#### Hot Springs
 
 - no area map (the Map button opens the World Map straight away), so no survey; timed by hand on
   the phone 2026-11-27, 18:30-19:41 UTC
@@ -376,7 +533,7 @@ app's survey); the data itself stays in the YAML.
 - data: `approach: [L 3800]`, `sweep_ms: [600, 600]` (not yet run by the app; the next clue tests it)
 
 
-### Specter Palace
+#### Specter Palace
 
 - the cat is inside the palace, not on the arrival map. The trip lands on the outside area (a short
   street under the palace, an exit to Kunlun Mountains at its right end); that map's area map shows
@@ -413,34 +570,34 @@ app's survey); the data itself stays in the YAML.
   The hop to Specter Palace gave a dialog and arrived on the first try. Not yet tested: Specter
   Palace from Kunlun Mountains with the party's-map skip.
 
-## History
+### History
 
 Newest first.
 
-### Cat spot trip check (seen 2026-12-05)
+#### Cat spot trip check (seen 2026-12-05)
 
 `cat-scratchbook` with `mode: trips` travelled to every spot in `cat_spots.yaml` (73 spots, about
 1 h 34 m) without hunting. Result: 50 arrived, 23 failed. Fixed World Map paths were in use
 (teleport PR "every trip follows a learned fixed path").
 
-#### Arrived after this session's data fixes
+##### Arrived after this session's data fixes
 Museum - Library (Nilva, panel entry), Light's Fading, Cat Shrine (the start of Inanari Plateau's
 way in; the walk to the lower exit is still unmapped).
 
-#### Failed: no World Map travel (the place label was not found or gave no travel dialog)
+##### Failed: no World Map travel (the place label was not found or gave no travel dialog)
 Lake Tiilen, Nuaru Uplands, Zol Plains, Sarupa, Charol Plains, Elzion Airport, Vasu Mountains,
 Rucyana Sands, Snake Spine Gabaraki, Snake Liver Damaku, Wasteland, Zero Point - East,
 Hokishi Forest.
 
-#### Failed: no place at all in the known places (need mapping by hand)
+##### Failed: no place at all in the known places (need mapping by hand)
 Tower of Time 7F, Xeno-Domain 2F Research Sector, Beast King's Castle Throne Room, Demon's Den Lv 1.
 
-#### Failed: the walk across from the travel point did not reach the map
+##### Failed: the walk across from the travel point did not reach the map
 Man-eating Marsh (from Acteul), Route 99 (from Industrial Ruins), Kurochi Cove (from Zami),
 Talgana Mountain Trail (from Funeral Cavern), Vermillion Road (from Nagsham), Kunlun Mountains
 (from Specter Palace).
 
-#### Mapped by hand on the phone (2026-12-05, evening)
+##### Mapped by hand on the phone (2026-12-05, evening)
 
 Each failure was looked at on the phone (World Map, the place's panel, the area map title after
 the walk). What was found, and what `cat_spots.yaml` now holds:
@@ -487,7 +644,7 @@ Still open (need more mapping, or the user's help):
   Elzion Airport east of Elzion (Elzion Gamma District's east end didn't lead out by walking), Zero
   Point west of Nazrik.
 
-#### Mapped by hand on the phone (2026-12-06, night)
+##### Mapped by hand on the phone (2026-12-06, night)
 
 - **Charol Plains**: Vega Forest's arrival has a door below the party; it opens onto Charol
   Plains. `place: Vega Forest`, `enter: [D]`.
@@ -499,7 +656,7 @@ Still open (need more mapping, or the user's help):
 - **Lake Tiilen**: Ratle's arrival street runs out west into Lake Tiilen. `approach: [L 6000,
   L 6000]`. (Man-eating Marsh's arrival end doesn't lead to it.)
 
-#### start-game on a dark map (2026-12-06)
+##### start-game on a dark map (2026-12-06)
 
 The 2026-12-05 fix read the field's bar only after Continue. A game that was already running on a
 dark map never shows the title screen, so its login-bonus taps still hit the map. The bar is now

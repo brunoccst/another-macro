@@ -36,15 +36,15 @@ Claude chat ──(custom connector)──> relay (your Cloudflare Worker) <─�
 
 - **The app** (`android/`) holds the permissions, capture, vision, the macro runner, the
   floating buttons and the phone connector. Its UI has a sidebar with four pages: **Home**,
-  **Macros** (tabs: In use, Daily, Another Dungeon, Farming, Game, Basic, Other, Custom),
+  **Macros** (tabs: In use, Daily, Another Dungeon, Items, Farming, Game, Basic, Other, Custom),
   **Statistics** (every macro run, with totals and graphs) and
   **System** (Setup, Claude, Settings, Updates, Log).
 - **The macros** (`macros/`) are YAML files. They are not built into the app: CI packs them
   with their templates and data and the app downloads the pack, so a macro fix reaches the
-  phone without an app update. See [macros/README.md](macros/README.md).
+  phone without an app update. See [the macro library](docs/writing-scenarios.md#the-macro-library).
 - **The logic** (battles, Another Dungeons, routes, cat scratchbook, Phantom Crystal) ships as a
   downloadable logic pack, so most app changes also arrive without an install. See
-  [the logic pack](../../../macro-forge/blob/main/docs/logic-pack.md) (macro-forge).
+  [the Android app](../../../macro-forge/blob/main/docs/android-app.md) (macro-forge).
 - **The phone connector** turns the app into an MCP server that you add in claude.ai as a
   custom connector. A small Cloudflare Worker on your own account relays it (macro-forge's `relay/`, at `core/relay/` here).
 
@@ -63,6 +63,8 @@ each macro's file, is in [docs/macros.md](docs/macros.md).
   on the way), optionally clears the enemies left, then the boss. It stops at 0 keys (never
   buys) and reports a White Key; the Phantom Crystal Dimension a White Key opens has a macro
   too. Which dungeons have one so far: [docs/macros.md](docs/macros.md#all-dungeons).
+- **Items**: `list-items` reads the Items menu and saves it on the phone, searchable on the
+  macro's page.
 - **Farming**: repeated grinding of one thing (empty for now; `grind-battles` in Basic walks a
   map and fights every encounter).
 - **Game**: turning the game on (with the daily login-bonus ad) and off the clean way.
@@ -101,13 +103,12 @@ What is done and what is left, per process and task (every dungeon, every cat):
 
 - [docs/setup-android.md](docs/setup-android.md): install and set up the app
 - [Relay guide](../../../macro-forge/blob/main/relay/README.md): the Claude phone connector and its relay (macro-forge)
-- [macros/README.md](macros/README.md): the macro library and basic macros
-- [docs/writing-scenarios.md](docs/writing-scenarios.md): this game's macros, its Kotlin steps and input notes
-- macro-forge: [writing macros](../../../macro-forge/blob/main/docs/writing-macros.md), [the Android app](../../../macro-forge/blob/main/docs/android-app.md), [the logic pack](../../../macro-forge/blob/main/docs/logic-pack.md), [the game profile](../../../macro-forge/blob/main/docs/game-profile.md)
+- [docs/writing-scenarios.md](docs/writing-scenarios.md): this game's macros, the macro library and basic macros, its Kotlin steps, input notes, run trails
+- macro-forge: [writing macros](../../../macro-forge/blob/main/docs/writing-macros.md), [the Android app](../../../macro-forge/blob/main/docs/android-app.md), [the game profile](../../../macro-forge/blob/main/docs/game-profile.md)
 - [docs/progress.md](docs/progress.md): progress per process and task
 - [docs/macros.md](docs/macros.md): every macro, every Another Dungeon and the plan for their macros
-- [docs/knowledge-base/](docs/knowledge-base/README.md): everything known about the game, split into what outside sources say (`external/`: the wiki, Altema) and what the project learned itself while building and testing macros (`learned/`)
-- [android/README.md](android/README.md): what this app adds to the core, build and releases
+- [docs/knowledge-base/](docs/knowledge-base/README.md): everything known about the game, one page per dungeon or topic, with the wiki's facts and the project's own findings in separate sections
+- [docs/dungeon-data.md](docs/dungeon-data.md): dungeon map data and how a recording becomes a map
 
 ## Development
 
@@ -125,6 +126,47 @@ the macro pack to `macros-<branch>`. Phones on a dev build follow their branch (
 The Python package (`src/another_macro`) holds the shared templates, dungeon and route data
 and the macro packer, plus `another-macro dungeon-routes` / `cat-routes`, which plan the fixed
 walking routes the macros follow.
+
+### The Android app
+
+The app is macro-forge's Android core (the `core/` submodule, Gradle module `:core`) with this
+game's parts in `android/app`. How the app works (screens, phone connector and its safety layer,
+updates, the macro library, templates) is documented in macro-forge:
+**[the Android app](../../../macro-forge/blob/main/docs/android-app.md)**, and
+[the game profile](../../../macro-forge/blob/main/docs/game-profile.md) (`core/docs/` in a checkout).
+
+#### What this app adds
+
+- `game.yaml` (repo root): Another Eden's package and activity, safety words (Chronos Stones,
+  Tsubura, paid stones), macro groups (Daily, Another Dungeon, Farming, Game, Basic, Other,
+  Custom), Claude notes, the dungeon run report fields, the app id `anothermacro.app`.
+- `android/app/src/main/java/anothermacro/logic/`: the game plugin `AnotherEdenPlugin` and its
+  steps (battles, Another Dungeons, routes, area navigation, the cat scratchbook, the Phantom
+  Crystal). It ships in the logic pack with the core's logic, so most changes reach the phone
+  without an install.
+- `android/app/src/main/res/`: the app's name, launcher icon and floating-button art.
+- `android/app/src/test/`: the unit tests (`gradle -p android testDebugUnitTest`, no device).
+
+#### Build
+
+`git submodule update --init`, then `gradle -p android assembleDebug logicPack`. CI
+(`.github/workflows/android.yml`, which calls macro-forge's `app-build.yml`) builds the APK and the logic pack and publishes each pushed
+branch as the pre-release `dev-<branch>`. It is signed with the permanent key from the
+`ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD` secrets, so updates install over an
+existing copy. Keep a backup of that key: without it installed apps can't be updated.
+
+Releases: run `.github/workflows/release.yml` (macro-forge's `app-release.yml`) by hand on main with the version (it creates the
+tag). It publishes the signed APK as `another-macro.apk`, with `docs/releases/<tag>.md` above
+the generated notes.
+
+#### Install / first run
+
+See [docs/setup-android.md](docs/setup-android.md).
+
+#### Testing from a computer
+
+`adb shell am start -n anothermacro.app/macroforge.MainActivity --es run grind-battles --es params "battles=3"`
+and `adb logcat -s MacroForge` for the log.
 
 ## License
 

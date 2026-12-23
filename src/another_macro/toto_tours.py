@@ -1,6 +1,6 @@
 """Stored tours of the Toto Theater World's Secret Factory (`python -m another_macro.toto_tours`).
 
-The spots of the medal and chest missions are the same every run (docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md),
+The spots of the medal and chest missions are the same every run (docs/knowledge-base/dungeons/toto-theater-world.md),
 so the party walks stored moves to them. This module computes those moves from the Factory's street graph (the map's `segs:` and
 `links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of both tours.
 
@@ -29,7 +29,7 @@ MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.
 ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
 # the hologram mission: the 4 hologram spots (the user, 2026-12-15; every other lone "!" is a blockage opened by a tool); one works per run (the log names each answer); walked like a hunt
 HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.466), (0.341, 0.530)])}
-# what stands on the Factory's streets (docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md).
+# what stands on the Factory's streets (docs/knowledge-base/dungeons/toto-theater-world.md).
 # BLOCKAGES: the lone "!" that are not holograms; a tool (the Sabre) opens them. The fastest walk goes through one when that is shortest (user,
 # 2026-12-21): the leg then has an explicit clear step `X x` (walk to x, press the "!", answer the tool prompt) and pays OPEN_COST map widths.
 # CHESTS: a chest sack stays in the street after it is opened (2026-12-21: the party stopped at x 0.418 in front of the sack at (0.422, 0.530)
@@ -50,7 +50,7 @@ STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast":
 # the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
 # stored order is the cheapest one per entry statue (`orders:`)
 PAIR_TOURS = ("medal_tour", "chest_tour")
-# the medal spots that show a sparkle in every run (docs/knowledge-base/learned/dungeons/toto-theater-world.md: the same 3 every run): the tour
+# the medal spots that show a sparkle in every run (docs/knowledge-base/dungeons/toto-theater-world.md: the same 3 every run): the tour
 # takes them without a look at the area map (`always:`)
 ALWAYS = {"medal_tour": ("m1", "m3", "m5")}
 # a hop from one warp statue to another costs this many map widths (the app's HOP_SAVES: a hop is taken when it saves more than this)

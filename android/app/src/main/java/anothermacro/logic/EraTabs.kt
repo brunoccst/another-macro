@@ -8,7 +8,7 @@ import macroforge.MacroLog
  * A tab is blocked when the continent in view has nothing in that era: it ignores the tap and the
  * view stays the same. Then another continent first (Expand list, [PREFERRED] first), then the tab
  * again, until the view changes. Any continent and era can be blocked this way
- * (why: docs/knowledge-base/learned/world-map.md).
+ * (why: docs/knowledge-base/world-map.md).
  */
 object EraTabs {
     /** Tried first: it has a map in every era. */

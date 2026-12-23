@@ -1,7 +1,7 @@
 # The 5 daily commercial groups: Menu → video icon (top) → Watch Video, until the game says it is
 # done (the button's counter reads 0/5, or the video icon's red "!" is gone). Taps never count as
 # watched: a group that was left or force-closed gives no chest, so it is tried again
-# (max_tries only guards against a loop; why: docs/knowledge-base/learned/playing-on-the-phone.md).
+# (max_tries only guards against a loop; why: docs/knowledge-base/playing-on-the-phone.md).
 # The counter counts groups: one Watch Video can play 1 to 3 commercials in a row (watch-ad
 # watches the whole group).
 # Each commercial is the basic macro watch-ad (watch it, close it, take the reward); this one

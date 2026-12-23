@@ -3,8 +3,7 @@
 Every macro in the app's library, by group (the app's tabs; the README explains the groups),
 then the plan for an Another Dungeon macro per dungeon, with
 [the list of all dungeons](#all-dungeons) and which macro runs each. How the library is packed
-and how macros reuse each other: [macros/README.md](../macros/README.md).
-Where each macro still relies on discovery, and how it tells the user: [fixed-paths-audit.md](fixed-paths-audit.md).
+and how macros reuse each other: [the macro library](writing-scenarios.md#the-macro-library).
 
 ## All macros
 
@@ -48,8 +47,8 @@ The details are below.
 The goal is a macro for every Another Dungeon. The full list (80 dungeons) is
 [All dungeons](#all-dungeons) below: each row's Macro says which macro runs it (`todo` until one
 does). What the wiki says about each one is in
-[the knowledge base](knowledge-base/external/another-dungeon-list.md); what the project learned on the phone
-is in [learned/dungeons/](knowledge-base/learned/dungeons/README.md).
+[the knowledge base](knowledge-base/another-dungeon-list.md); what the project learned on the phone
+is in [the dungeon pages](knowledge-base/dungeons/README.md).
 
 ### What every dungeon macro reuses
 
@@ -108,8 +107,7 @@ only needed for a family with its own rules (below).
    offsets, stairs, exits. Or the user records the path by hand and Claude turns it into the route.
 4. **Write** the macro YAML with its `dungeon:` block, `dungeon-routes --write`, tests,
    link it in [All dungeons](#all-dungeons) and [All macros](#all-macros), the wiki's facts in
-   `docs/knowledge-base/external/dungeons/<dungeon>.md` and the mapping notes in
-   `docs/knowledge-base/learned/dungeons/<dungeon>.md`.
+   `docs/knowledge-base/dungeons/<dungeon>.md` with the mapping notes.
    Open a PR; merge once phone-tested.
 
 ### Order
@@ -148,7 +146,7 @@ Every dungeon in the game with its id in this list (a dungeon's macro is its id 
 kairos / sealed_realm = families with their own entry and rules) and the macro that runs it
 (`todo` until one does). A test checks this table against `macros/dungeon/`.
 The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
-[the knowledge base](knowledge-base/external/another-dungeon-list.md).
+[the knowledge base](knowledge-base/another-dungeon-list.md).
 
 | Id | Dungeon | Kind | Macro |
 |---|---|---|---|
