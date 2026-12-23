@@ -1,8 +1,8 @@
 # Underworld: mapping notes
 
 Links: macro `macros/dungeon/underworld.yaml` (its `dungeon:` block with the `cathedral`, `tomb` and
-`ark` areas); wiki facts: not shared yet (see [the knowledge base](../../external/README.md#missing)), so
-everything here comes from the phone; icons [underworld-icons.md](underworld-icons.md) (nine area maps the
+`ark` areas); wiki facts: [external page](../../external/dungeons/underworld.md). Everything here
+comes from the phone unless it says wiki; icons [underworld-icons.md](underworld-icons.md) (nine area maps the
 user shared on 2026-12-14). Last phone check: 2026-11-28. Read it before you change this macro.
 
 ## How it is entered
@@ -100,12 +100,13 @@ arrivals come from a dungeon run.
 ### Ark of the Underworld (mapped by hand 2026-11-18, 1 run; not yet run by the macro)
 
 - The portal at the right end of Nazrik's upper floor (Nazrik's top street, the ladder near its
-  left end). No item needed: "Go to The Ark of the Underworld?" Yes. Fixed steps in Nazrik
+  left end). No item was asked for: "Go to The Ark of the Underworld?" Yes (wiki: it
+  is opened once with a Genesis Dogu). Fixed steps in Nazrik
   missed the stairs (holds walk different lengths), so Nazrik is walked by its area map; the
   portal is the ⇔ near the upper floor's middle-street right end. How its question is answered
   (a flick up opens it) is untested.
 - Skip the keyhole "!" at the right end of the middle street: a one-time chest behind a Hooked
-  Tail Cat Key.
+  Tail Cat Key (the wiki calls it the Crooked-Tailed Cat Key).
 - The Ark: the same endless enemies; five streets in a brick pattern; no chest icons on the area
   map, chests show only when close. A Horror (red star) at row 2's left end (beaten in 1 turn).
   The door (⇔) on row 2.
