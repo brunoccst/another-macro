@@ -108,4 +108,25 @@ class TeleportTest {
         assertEquals(true, Math.hypot(p.x - 0.825, p.y - 0.10) > 0.06)
         assertEquals(true, p.x in 0.70..0.84)
     }
+
+    @Test fun aMappedPlaceRoundTripsThroughItsSeedLine() {
+        val drag = macroforge.logic.MapSweep.Drag(macroforge.Point(0.7, 0.6), macroforge.Point(0.3, 0.6))
+        val line = Teleport.seedLine(Teleport.Mapped("Winged People's Village", listOf(drag), macroforge.Point(0.4, 0.5)), "???", "Illusion World")
+        val e = KnownPlaces.parseSeed(line).values.single()
+        assertEquals("???", e.era)
+        assertEquals("Illusion World", e.continent)
+        assertEquals(listOf(drag), e.path)
+        assertEquals(macroforge.Point(0.4, 0.5), e.spot)
+        assertEquals(false, e.locked)
+    }
+
+    @Test fun aPlaceCanBeMarkedNotUnlocked() {
+        val m = KnownPlaces.parseSeed("Nowhere: {era: Present, continent: Migleina Continent, unlocked: false}")
+        assertEquals(true, m.values.single().locked)
+    }
+
+    @Test fun aMisreadLabelIsCollectedUnderTheKnownSpelling() {
+        assertEquals("izana", Teleport.canonical("lzana", listOf("izana", "konium")))
+        assertEquals("konium bridge", Teleport.canonical("Konium Bridge", listOf("konium")))
+    }
 }
