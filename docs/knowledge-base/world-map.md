@@ -172,8 +172,8 @@ and [dungeons/README.md](dungeons/README.md).
 Source: anothereden.wiki, page "Map", revision 340562 (last edited 2026-08-12), saved by the user on
 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art. The page has no map positions.
 
-Listed so far: the Migleina, "???", Garulea, Zerberiya and Hollow (Time Layer) tabs (saved as five
-files). The Edax tab is not listed yet. "Fast travel: yes" means the page marks the
+All six tabs are listed: Migleina, "???", Garulea, Zerberiya, Hollow (Time Layer) and Edax Domain
+(saved as six files). "Fast travel: yes" means the page marks the
 place as reachable from the World Map. A group is a set the page lists together (an island, a town).
 Whether a place is unlocked on this account is not on the page.
 
@@ -776,6 +776,95 @@ Whether a place is unlocked on this account is not on the page.
 | Rulezzo Caverns | - | Chapter 112 & Tome of Allsight | - | - |
 | Hollow Lake | - | Chapter 114 | - | food, enemies, rest, rift records |
 | Hollow Vestige | - | Chapter 115 | yes | enemies |
+
+### Edax Dimension (Dawn Time Layer & Hollow Time Layer)
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Edax Moonlight Forest | - | Chapter 115 | yes | food, rest |
+| Edax Nuaru Uplands | - | Chapter 115 | yes | enemies |
+| Edax Unigan | - | Chapter 115 | yes | food |
+| Transforming Battleship | - | Chapter 116 | yes | enemies |
+| Edax Synth Hydra | - | Chapter 116 | yes | food, rest |
+| Edax Domain | - | Chapter 116 | yes | - |
+| Edax Airport | - | Chapter 117 | - | enemies |
+| Edax Industrial Ruins | - | Chapter 117 | yes | enemies |
+| Edax Elzion | - | Chapter 117 | yes | food |
+| Edax Gamma District | - | Chapter 117 | yes | food |
+| Edax Theta District | - | Chapter 117 | - | - |
+| Edax The Administrator's Office | - | Chapter 117 | - | - |
+| Edax Arkiris Plains | - | Chapter 117 | - | enemies |
+| Edax Dr. Coo Laboratory | - | Ogre Revival Sidequest | yes | - |
+| Edax Beast King's Castle | - | Chapter 117 | yes | enemies |
+| Edax Konium | - | Chapter 117 | yes | food |
+| Edax Hokishi Forest | - | Chapter 117 | - | enemies |
+| Edax Gadaro | - | Chapter 117 | yes | food |
+| Edax Omegapolis | - | Chapter 117 | yes | food |
+| Edax Omegapolis Midlayer | - | Chapter 117 | yes | food |
+| Edax Omegapolis Topside | - | Chapter 117 | - | - |
+| Edax Shore Runner | - | Chapter 117 | yes | enemies |
+| Edax Satellite Stadium | - | Chapter 117 | yes | enemies |
+| Edax Rinde | - | Chapter 117 & Ogre Revival Sidequest | yes | food |
+| Edax Rucyana Sands | - | Chapter 117 & Ogre Revival Sidequest | - | enemies |
+| Edax Ogres Spike - Upper | - | Chapter 117 & Ogre Revival Sidequest | yes | enemies |
+| Edax Contaminated Pit | - | Chapter 117 & Ogre Revival Sidequest & Mysterious Amplifier & Unique Requirements | yes | enemies |
+| Edax Tree of Time | - | Chapter 118 | yes | enemies |
+| Edax Abyss | - | Chapter 119 | yes | - |
+| Edax Xeno-Domain | - | Chapter 120 | yes | enemies |
+| Edax Last Island | - | Chapter 120 | yes | food |
+| Edax Dreamland | - | Chapter 120 | yes | enemies |
+| Edax Torlutan | - | Chapter 120 | yes | food |
+| Edax Turialba | - | Chapter 120 | - | enemies |
+| Edax Parmonia Meadows | - | Chapter 120 | - | enemies |
+| Edax Sword Hall | - | Chapter 120 | yes | enemies |
+| Edax Corinda Plains | - | Chapter 120 | - | enemies |
+| Edax Palsifal Palace | - | Chapter 120 | yes | food |
+| Edax Haunted Chateau | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier & Unique Requirements | yes | enemies |
+| River of Time | - | Chapter 121 | yes | enemies |
+| Dimensional Fortress Chronos | - | Chapter 122 | yes | enemies |
+| Eroded Capital | - | Chapter 122 | yes | enemies |
+| Maze of Fate | - | Chapter 122 | yes | - |
+| Edax Ancient Battlefield | - | Ogre Revival Sidequest | yes | enemies |
+| Edax Vasu Mountains | - | Ogre Revival Sidequest | - | enemies |
+| Edax Tower of Stars | - | Ogre Revival Sidequest | yes | enemies |
+| Edax Cat Shrine | - | Ogre Revival Sidequest | yes | - |
+| Edax Cat Shrine Main Building | - | Ogre Revival Sidequest | - | - |
+| Edax Mahora Lake | - | Ogre Revival Sidequest | - | enemies |
+| Edax Ogres Spike - Depths | - | Ogre Revival Sidequest | yes | enemies |
+| Edax Itoise | - | Ogre Revival Sidequest | yes | food |
+| Edax Dungeon Ruins | - | Ogre Revival Sidequest | yes | enemies |
+| Edax Jasmond | - | Ogre Revival Sidequest | yes | food |
+| Edax Jasmond Alba District | - | Ogre Revival Sidequest | - | - |
+| Edax Jasmond Sulata District | - | Ogre Revival Sidequest | yes | food |
+| Edax Eeza | - | Ogre Revival Sidequest & Mysterious Amplifier | yes | - |
+| Edax Wasteland | - | Ogre Revival Sidequest & Mysterious Amplifier | yes | enemies |
+| Edax Spark Forge | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | yes | enemies |
+| Edax Witherfields | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | - | enemies |
+| Edax Illusialand | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | yes | enemies |
+| Edax Ferry Blossoms | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | - | - |
+| Edax Jiraiya Fortress | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | yes | enemies |
+| Edax Zami | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | yes | - |
+| Edax Valley of the Ancients | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | - | enemies |
+| Edax Ship Graveyard | - | Chapter 120 & Ogre Revival Sidequest & Mysterious Amplifier | yes | enemies |
+| Stranded Domain | - | Into the Hollow: Rhapsody | yes | - |
+| Stranded Island - Omegapolis | - | Into the Hollow: Rhapsody | yes | food |
+| Stranded Island - Moonsteel | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Planie | - | Into the Hollow: Rhapsody | yes | - |
+| Stranded Islet - Ollsaesön | - | Into the Hollow: Rhapsody Bonus & Progress in Planie Island Subquest | yes | - |
+| Stranded Island - Parmonia | - | Into the Hollow: Rhapsody | yes | enemies |
+| Stranded Island - Kirdis | - | Into the Hollow: Rhapsody | yes | - |
+| Stranded Island - Akrena | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Island - Weissel | - | Into the Hollow: Rhapsody | yes | enemies |
+| Stranded Island - Arkiris | - | Into the Hollow: Rhapsody | yes | enemies |
+| Stranded Islet - Ancient Battlefield | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Corinda | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Folkian | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Gabaraki | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Magic Ore Mountain | - | Into the Hollow: Rhapsody | - | enemies |
+| Stranded Islet - Nuaru | - | Into the Hollow: Rhapsody | - | - |
+| Stranded Islet - Stone Shore | - | Into the Hollow: Rhapsody | - | enemies |
+| The Watcher's Tomb | - | Into the Hollow: Rhapsody | - | - |
+| Stranded Islet - Wreckage | - | Complete Into the Hollow: Rhapsody | - | - |
 
 ## From the wiki: Keruri Highroad
 
