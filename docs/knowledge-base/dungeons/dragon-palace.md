@@ -1,7 +1,7 @@
 # Dragon Palace
 
-What the wiki says about Dragon Palace and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Dragon Palace and where everything sits on its area maps. The macro `dragon-palace` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Dragon Palace (Another Dungeon)", revision 324233 (last edited
@@ -111,10 +111,10 @@ Each street part is given as the x it is drawn from and to. Rows: top 0.369, mid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the bottom row | (0.672, 0.603) | no macro yet |
-| Red box, double arrow | exit, above the west end of the middle row | (0.341, 0.463) | no macro yet |
-| Chest | west end of the top row | (0.401, 0.369) | no macro yet |
-| Chest | east end of the bottom row's west part | (0.522, 0.606) | no macro yet |
+| Blue box, empty | arrival, east end of the bottom row | (0.672, 0.603) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the middle row | (0.341, 0.463) | yes, unchecked |
+| Chest | west end of the top row | (0.401, 0.369) | yes, unchecked |
+| Chest | east end of the bottom row's west part | (0.522, 0.606) | yes, unchecked |
 | Party marker | by the exit | (0.317, 0.487) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -132,9 +132,9 @@ Each street part is given as the x it is drawn from and to. Rows: top 0.369, mid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the middle row | (0.662, 0.518) | no macro yet |
-| Red box, double arrow | exit, above the west end of the bottom row | (0.343, 0.578) | no macro yet |
-| Chest | east end of the bottom row | (0.590, 0.606) | no macro yet |
+| Blue box, double arrow | arrival, below the east end of the middle row | (0.662, 0.518) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the bottom row | (0.343, 0.578) | yes, unchecked |
+| Chest | east end of the bottom row | (0.590, 0.606) | yes, unchecked |
 | Party marker | west end of the bottom row | (0.326, 0.606) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -152,11 +152,11 @@ Each street part is given as the x it is drawn from and to. Rows: top 0.369, mid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the bottom row | (0.563, 0.638) | no macro yet |
-| Red box, double arrow | exit, above the middle of the top row | (0.483, 0.330) | no macro yet |
-| Chest | west end of the middle row | (0.351, 0.487) | no macro yet |
-| Chest | east end of the middle row | (0.648, 0.487) | no macro yet |
-| Chest | bottom row, west part | (0.410, 0.606) | no macro yet |
+| Blue box, double arrow | arrival, below the bottom row | (0.563, 0.638) | yes, unchecked |
+| Red box, double arrow | exit, above the middle of the top row | (0.483, 0.330) | yes, unchecked |
+| Chest | west end of the middle row | (0.351, 0.487) | yes, unchecked |
+| Chest | east end of the middle row | (0.648, 0.487) | yes, unchecked |
+| Chest | bottom row, west part | (0.410, 0.606) | yes, unchecked |
 | Party marker | top row, under the exit | (0.470, 0.370) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -174,8 +174,8 @@ Each street part is given as the x it is drawn from and to. Rows: top 0.369, mid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | west end of the one short street | (0.508, 0.486) | no macro yet |
-| Red box, double arrow | just below the street | (0.524, 0.522) | no macro yet |
+| Chest | west end of the one short street | (0.508, 0.486) | yes, unchecked |
+| Red box, double arrow | just below the street | (0.524, 0.522) | yes, unchecked |
 | Party marker | west of the chest | (0.483, 0.486) | not a stop |
 
 Map 4's box has no clear colour on the small drawing: taking it for the way on is a guess.
@@ -185,7 +185,7 @@ Stairs: not given for this map.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

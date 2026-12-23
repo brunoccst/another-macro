@@ -1064,6 +1064,10 @@ object AnotherDungeon {
             ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[1 - way])
         }
         val start = if (fresh) ms.arrival ?: party else party ?: ms.arrival
+        if (ms.arrival == null) r.searched += "map ${idx + 1}: no stored arrival: " +
+            (party?.let { "the party was seen at ${fmt(it)}" } ?: "the party was not seen on a street")
+        if (start != null && ms.exit != null && AreaNav.moves(ms.layout!!, start, ms.exit!!) == null)
+            r.searched += "map ${idx + 1}: the stored streets have no way to the exit"
         // the stored path was planned from the stored values: kept only when nothing moved them
         if (start != null && (ms.path == null || !fresh || (found != null && !found.fit.identity))) {
             val stops = ms.chests.mapIndexed { i, p -> "chest ${i + 1}" to p } +

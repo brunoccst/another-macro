@@ -1,7 +1,7 @@
 # Miglance Castle
 
-What the wiki says about Miglance Castle and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Miglance Castle and where everything sits on its area maps. The macro `miglance-castle` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -114,11 +114,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, bottom row's east part | (0.620, 0.621) | no macro yet |
-| Red box, stairs | exit, above the middle row's west part | (0.381, 0.438) | no macro yet |
-| Chest | top row, east | (0.591, 0.354) | no macro yet |
-| Chest | west end of the middle row | (0.341, 0.483) | no macro yet |
-| Horror, facing right | west end of the bottom row | (0.348, 0.621) | no macro yet |
+| Blue box, empty | arrival, bottom row's east part | (0.620, 0.621) | yes, unchecked |
+| Red box, stairs | exit, above the middle row's west part | (0.381, 0.438) | yes, unchecked |
+| Chest | top row, east | (0.591, 0.354) | yes, unchecked |
+| Chest | west end of the middle row | (0.341, 0.483) | yes, unchecked |
+| Horror, facing right | west end of the bottom row | (0.348, 0.621) | yes, unchecked |
 | Party marker | middle row | (0.421, 0.487) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -136,10 +136,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, stairs | arrival, below the bottom row's east part | (0.587, 0.677) | no macro yet |
-| Red box, stairs | exit, above the bottom row's west part | (0.397, 0.576) | no macro yet |
-| Chest | west end of the top row | (0.347, 0.354) | no macro yet |
-| Horror, facing right | top row, middle | (0.513, 0.355) | no macro yet |
+| Blue box, stairs | arrival, below the bottom row's east part | (0.587, 0.677) | yes, unchecked |
+| Red box, stairs | exit, above the bottom row's west part | (0.397, 0.576) | yes, unchecked |
+| Chest | west end of the top row | (0.347, 0.354) | yes, unchecked |
+| Horror, facing right | top row, middle | (0.513, 0.355) | yes, unchecked |
 | Red double arrow | above the Horror | (0.513, 0.316) | not a stop |
 | Party marker | west end of the bottom row | (0.355, 0.621) | not a stop |
 
@@ -158,11 +158,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, stairs | arrival, below the top row's east part | (0.626, 0.409) | no macro yet |
-| Red box, stairs | exit, above the top row's west part | (0.403, 0.305) | no macro yet |
-| Chest | west end of the middle row | (0.355, 0.487) | no macro yet |
-| Chest | west end of the bottom row's west part | (0.383, 0.622) | no macro yet |
-| Chest | east end of the bottom row's east part | (0.578, 0.622) | no macro yet |
+| Blue box, stairs | arrival, below the top row's east part | (0.626, 0.409) | yes, unchecked |
+| Red box, stairs | exit, above the top row's west part | (0.403, 0.305) | yes, unchecked |
+| Chest | west end of the middle row | (0.355, 0.487) | yes, unchecked |
+| Chest | west end of the bottom row's west part | (0.383, 0.622) | yes, unchecked |
+| Chest | east end of the bottom row's east part | (0.578, 0.622) | yes, unchecked |
 | Party marker | by the exit | (0.377, 0.354) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -178,7 +178,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

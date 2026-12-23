@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 8 / 82 |
+| Dungeons with a macro | 16 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 2 / 8 |
+| Dungeon macros not tested yet | 10 / 16 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -40,16 +40,20 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Industrial Ruins | built, not tested | ✅ | - | ✅ |
 | Nadara Volcano | built, not tested | ✅ | - | ✅ |
+| Tower of Time | built, not tested | ✅ | - | ✅ |
+| Dragon Palace | built, not tested | ✅ | - | ✅ |
+| Miglance Castle | built, not tested | ✅ | - | ✅ |
+| Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
+| Hanging Garden | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Transitory Time Space | - | ✅ | - | ✅ |
 | Man-eating Marsh | - | ✅ | - | ✅ |
 | Miglance Labyrinth | - | ✅ | - | ✅ |
 | Saki's Dream World | - | ✅ | - | ✅ |
-| Tower of Time | - | ✅ | - | ✅ |
-| Dragon Palace | - | ✅ | - | ✅ |
-| Miglance Castle | - | ✅ | - | ✅ |
 | Xeno-Domain | - | ✅ | - | ✅ |
 | Mementos | - | ✅ | - | ✅ |
-| Corridor of Time Layers | - | ✅ | - | ✅ |
 | Another Grave | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
 | Dream Flower | - | ✅ | - | ✅ |
@@ -94,16 +98,12 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Mysterious Vortex - Thundering Fortress | - | ✅ | - | ✅ |
 | Mysterious Vortex - Tower of Selection | - | ✅ | - | ✅ |
 | Forest of Forgetfulness | - | ✅ | - | ✅ |
-| Hanging Garden | - | ✅ | - | ✅ |
 | Astral Ruins | - | ✅ | - | ✅ |
 | Burning Kurosagi Castle | - | ✅ | - | ✅ |
 | Meigoku | - | ✅ | - | ✅ |
 | What the Planet Dreamt | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | Ephemeral Time Space | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Crystal | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Shade | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Thunder | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
 | Sapient Complex: Midnight | - | ✅ | - | ✅ |
@@ -131,8 +131,16 @@ possible. Kept by hand, last checked 2026-12-23.
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
 Drafted from their pages and not run on the phone yet (first runs line each map up):
-[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) and
-[Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md).
+[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md),
+[Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md),
+[Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
+[Tower of Time](knowledge-base/dungeons/tower-of-time.md),
+[Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
+[Corridor of Time Layers](knowledge-base/dungeons/corridor-of-time-layers.md),
+[Hanging Garden](knowledge-base/dungeons/hanging-garden.md) and Antiquity Zerberiya Continent:
+[Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md),
+[Shade](knowledge-base/dungeons/antiquity-zerberiya-continent-shade.md) and
+[Thunder](knowledge-base/dungeons/antiquity-zerberiya-continent-thunder.md).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

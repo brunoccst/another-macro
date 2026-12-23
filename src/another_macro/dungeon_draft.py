@@ -28,6 +28,7 @@ ROUTINE = ROOT / "macros/daily/daily-routine.yaml"
 NOT_TESTED = "Not tested yet. "
 ROW_MARK = ", not tested"
 BASE_ROW_GAP = 0.109  # the street rows' distance on the maps walk.yaml was measured on
+EVEN_ROWS = 0.01  # rows whose gaps differ by no more than this are evenly spaced
 
 
 class DraftError(Exception):
@@ -135,16 +136,18 @@ def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
         icon, meaning = row["Icon"], row["Meaning"]
         line = f"{where}, icon row '{icon} | {meaning}'"
         first = meaning.split(",")[0].strip().lower()
-        if first.startswith(("arrival", "exit")):
-            kind = first.split()[0]
-        elif first.startswith("way"):
-            kind = "ways"
-        elif re.match(r"(gold )?chest\b", icon, re.I):
-            kind = "chests"
-        elif icon.startswith("Horror"):
-            kind = "horrors"
-        elif icon in ("Red double arrow", "Party marker"):
+        if first.startswith("not a stop") or icon in ("Red double arrow", "Party marker"):
             continue
+        way = first.startswith(("arrival", "exit", "way on", "way out"))
+        # a page that only reads which way is which (no drawing says it) leaves it to the run
+        if first.startswith(("arrival or exit", "way")) and not first.startswith(("way on", "way out")) or way and "our reading" in first:
+            kind = "ways"
+        elif way:
+            kind = "arrival" if first.startswith("arrival") else "exit"
+        elif re.match(r"(gold )?chest\b", icon, re.I) or re.match(r"chest\b", first):
+            kind = "chests"
+        elif icon.startswith("Horror") or first.startswith("horror"):
+            kind = "horrors"
         else:
             raise DraftError(f"{line}: unknown icon")
         if kind in given:
@@ -155,13 +158,25 @@ def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
     return out
 
 
-def _walk_scale(segs: list) -> float | None:
+def _row_scale(segs: list) -> float | None:
+    """The map's zoom read off its street rows; None when they are not evenly spaced (half levels)."""
     rows = sorted({s[0] for s in segs})
     gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
-    if not gaps:
+    if not gaps or gaps[-1] - gaps[0] > EVEN_ROWS:
         return None
-    scale = gaps[len(gaps) // 2] / BASE_ROW_GAP
-    return round(scale, 2) if abs(scale - 1) >= 0.04 else None
+    return gaps[len(gaps) // 2] / BASE_ROW_GAP
+
+
+def _walk_scales(maps: list[dict]) -> None:
+    """Each map's `walk_scale`: from its own rows, else the middle one of the dungeon's other maps."""
+    own = [_row_scale(m.get("segs", [])) for m in maps]
+    known = sorted(s for s in own if s)
+    for m, scale in zip(maps, own):
+        scale = scale or (known[len(known) // 2] if known else 1.0)
+        if m.get("segs") and "walk_scale" not in m and abs(scale - 1) >= 0.04:
+            keys = list(m)
+            tail = {k: m.pop(k) for k in keys[keys.index("unchecked"):]}
+            m.update(walk_scale=round(scale, 2), **tail)
 
 
 def _value(rows: list[dict], fact: str) -> str:
@@ -177,6 +192,9 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str) -> dict:
         raise DraftError(f"{where}: the Maps table's Chests cell is '{row['Chests']}'")
     count = int(row["Chests"])
     picture = part is not None and any("Icon" in t[0] for t in _tables(part) if t)
+    # a boss map drawn without its streets is swept like one with no picture
+    if picture and boss and not any("Street row (y)" in t[0] for t in _tables(part) if t):
+        picture = False
     out: dict = {"names": names}
     if boss:
         out["boss"] = True
@@ -205,11 +223,9 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str) -> dict:
                 continue
             if len(icons[kind]) == 1:
                 out[kind] = icons[kind][0]
-            elif not (boss and kind == "exit" and not icons[kind]):
+            # no arrival drawn: it stays unknown (the first run takes the party's spot and says so)
+            elif icons[kind] or (kind == "exit" and not boss):
                 raise DraftError(f"{where}: {len(icons[kind])} '{kind}' icons, need one")
-    scale = _walk_scale(segs)
-    if scale:
-        out["walk_scale"] = scale
     out["unchecked"] = True
     out.update(over)
     if len(out["chests"]) != count:
@@ -238,8 +254,9 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
         raise DraftError(f"{where}: known_doors.yaml has no era tab for '{name}'")
 
     levels = _value(overview, "Recommended level")
+    only = {"Hard only": ["hard"], "Very Hard only": ["very_hard"]}.get(_value(overview, "Difficulties"))
     difficulties = choices.get("difficulties") or (
-        (["hard"] if re.search(r"(?<!Very )\bHard \d", levels) else []) + (["very_hard"] if re.search(r"\bVery Hard \d", levels) else []))
+        (["hard"] if re.search(r"(?<!Very )\bHard \d", levels) else []) + (["very_hard"] if re.search(r"\bVery Hard \d", levels) else [])) or only
     if not difficulties:
         raise DraftError(f"{where}, Overview 'Recommended level': can't tell the difficulties from '{levels}'")
 
@@ -276,6 +293,7 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
         part = next((body for head, body in icons.items() if head.startswith(f"Map {n},")), None)
         over = (choices.get("maps") or {}).get(n) or {}
         maps.append(_map(row, part, over, f"{where}, map {n}"))
+    _walk_scales(maps)
     if not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
         raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")
 

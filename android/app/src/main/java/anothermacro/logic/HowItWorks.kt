@@ -108,7 +108,8 @@ object HowItWorks {
             val sub = ArrayList<Step>()
             if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
                 "one look at the area map lines the stored streets and stops up with the live ones, then they are walked (no sure line-up: the stored values, and the run outcome says so)" +
-                    (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "")
+                    (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
+                    "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"
                 else "no stored streets to line up") +
                 ". At most 3 tries at the exit, 2 empty looks around and 10 minutes without battles; then it stops and says where the party is")
             // a map whose enemies run out: the ones the walk to the stops didn't meet, before the exit

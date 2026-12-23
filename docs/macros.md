@@ -25,6 +25,14 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
 | Another Dungeon | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml) | Industrial Ruins runs. Not tested yet. |
 | Another Dungeon | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml) | Nadara Volcano runs. Not tested yet. |
+| Another Dungeon | [miglance-castle](../macros/dungeon/miglance-castle.yaml) | Miglance Castle runs. Not tested yet. |
+| Another Dungeon | [tower-of-time](../macros/dungeon/tower-of-time.yaml) | Tower of Time runs. Not tested yet. |
+| Another Dungeon | [dragon-palace](../macros/dungeon/dragon-palace.yaml) | Dragon Palace runs. Not tested yet. |
+| Another Dungeon | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml) | Corridor of Time Layers runs. Not tested yet. |
+| Another Dungeon | [hanging-garden](../macros/dungeon/hanging-garden.yaml) | Hanging Garden runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml) | Antiquity Zerberiya Continent: Crystal runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml) | Antiquity Zerberiya Continent: Shade runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml) | Antiquity Zerberiya Continent: Thunder runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -165,12 +173,12 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `man_eating_marsh` | Man-eating Marsh | standard | todo |
 | `miglance_labyrinth` | Miglance Labyrinth | standard | todo |
 | `sakis_dream_world` | Saki's Dream World | standard | todo |
-| `tower_of_time` | Tower of Time | standard | todo |
-| `dragon_palace` | Dragon Palace | standard | todo |
-| `miglance_castle` | Miglance Castle | standard | todo |
+| `tower_of_time` | Tower of Time | standard | [tower-of-time](../macros/dungeon/tower-of-time.yaml), not tested |
+| `dragon_palace` | Dragon Palace | standard | [dragon-palace](../macros/dungeon/dragon-palace.yaml), not tested |
+| `miglance_castle` | Miglance Castle | standard | [miglance-castle](../macros/dungeon/miglance-castle.yaml), not tested |
 | `xeno_domain` | Xeno-Domain | standard | todo |
 | `mementos` | Mementos | standard | todo |
-| `corridor_of_time_layers` | Corridor of Time Layers | standard | todo |
+| `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
 | `another_grave` | Another Grave | standard | todo |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
 | `dream_flower` | Dream Flower | standard | todo |
@@ -221,16 +229,16 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `mysterious_vortex_thundering_fortress` | Mysterious Vortex - Thundering Fortress | mysterious_vortex | todo |
 | `mysterious_vortex_tower_of_selection` | Mysterious Vortex - Tower of Selection | mysterious_vortex | todo |
 | `forest_of_forgetfulness` | Forest of Forgetfulness | standard | todo |
-| `hanging_garden` | Hanging Garden | standard | todo |
+| `hanging_garden` | Hanging Garden | standard | [hanging-garden](../macros/dungeon/hanging-garden.yaml), not tested |
 | `astral_ruins` | Astral Ruins | standard | todo |
 | `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | todo |
 | `meigoku` | Meigoku | standard | todo |
 | `what_the_planet_dreamt` | What the Planet Dreamt | standard | todo |
 | `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
 | `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | todo |
-| `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | todo |
-| `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | todo |
-| `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | todo |
+| `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |
+| `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |
+| `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml), not tested |
 | `city_of_lost_paradise` | City of Lost Paradise | standard | todo |
 | `iscariot` | Iscariot | standard | todo |
 | `sapient_complex_midnight` | Sapient Complex: Midnight | standard | todo |
