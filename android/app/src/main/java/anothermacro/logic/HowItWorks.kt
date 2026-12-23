@@ -220,8 +220,10 @@ object HowItWorks {
 
     private fun teleport(o: Map<String, String>): List<Step> {
         if (o["mode"] == "map_places") return listOf(
-            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving) and " +
-                "remember each place label with its era and continent (for later trips)", note = MacroSteps.optionsIn("mode", o)))
+            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving)",
+                note = MacroSteps.optionsIn("mode map_era continent", o)),
+            Step("Open the entry again and replay the pans to each label: only a way that shows the label again is stored. Open an island's panel for the places in it; no other place is tapped"),
+            Step("Save each map as known_places.yaml lines in the saved lists \"Map: <era> / <entry>\""))
         val t = Teleport.Trip.of(o)
         val place = t.place.ifEmpty { "the place" }
         return listOf(

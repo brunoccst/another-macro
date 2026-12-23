@@ -157,6 +157,301 @@ and [dungeons/README.md](dungeons/README.md).
 - Not yet confirmed on the phone: that the measured shift matches the real pan, and that Izana's
   path ends up at 2 to 3 pans.
 
+### Mapping every place (2026-12-23)
+
+- `teleport` mode `map_places` sweeps each era tab's maps (option `map_era` for one tab, `continent` for one
+  Expand entry), then opens the entry again and replays the pans to each label. A way is stored only when the
+  label shows again after it. An island's panel is opened for the places in it; no other place is tapped.
+- Each map is saved on the phone as `known_places.yaml` lines, in the saved list "Map: <era> / <entry>".
+- A place marked `unlocked: false` in `known_places.yaml` is not travelled to: the trip stops and says its way
+  was never checked. A later `map_places` run that finds it clears the mark on the phone.
+- Not yet run on the phone.
+
+## From the wiki: places
+
+Source: anothereden.wiki, page "Map", revision 340562 (last edited 2026-08-12), saved by the user on
+2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art. The page has no map positions.
+
+The saved page holds only the Migleina tab. The "???", Garulea, Zerberiya, Hollow (Time Layer) and Edax
+tabs were not loaded, so their places are not listed yet. "Fast travel: yes" means the page marks the
+place as reachable from the World Map. A group is a set the page lists together (an island, a town).
+Whether a place is unlocked on this account is not on the page.
+
+### Migleina Continent - Present Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Baruoki | - | Chapter 1 | yes | food |
+| Nuaru Uplands | - | Chapter 2 | - | enemies |
+| Moonlight Forest | - | Chapter 2 | yes | food, enemies, rest |
+| Karek Swampland | - | Chapter 12 | - | enemies |
+| Unigan | Unigan | Chapter 12 | yes | food |
+| Miglance Labyrinth | Unigan | Two Knights and the Holy Sword Chapter 1 | - | enemies |
+| Labyrinth Mirror Room | Unigan | Two Knights and the Holy Sword Chapter 1 | yes | - |
+| Royal Theater | Unigan | The Cat Beyond Time and Space 26 | yes | - |
+| Miglance Castle | Unigan | Chapter 13 | yes | rift records |
+| Forest of Forgetfulness | Unigan | Little Princess' Little Big Adventure Chapter 1 | yes | enemies |
+| Atratt Manor Grounds | Unigan | Some Small Power I | yes | - |
+| Atratt Manor | Unigan | Some Small Power I | - | food, enemies, rest |
+| Temple | Unigan | Not Accessible | not accessible | - |
+| Serena Coast | - | Chapter 14 | - | enemies |
+| Rinde | - | Chapter 14 | yes | food |
+| Lucniva | - | Symphony Persona 5 Collaboration Chapter 1 | yes | food |
+| Puppet Theater | - | Symphony Persona 5 Collaboration Chapter 2 | - | enemies, rift records |
+| Mementos | - | Symphony Persona 5 Collaboration Chapter 3 | - | enemies, rift records |
+| Mementos: Path of Flowers | - | Bound Wills and the Hollow Puppeteer: Promises, Vows, and Rings | - | enemies, rift records |
+| Wulfpack Manor | - | Commander and Sheep | yes | enemies |
+| Lonely Castle | - | Crystal of Wisdom and the Secret Castle Chapter 1 | yes | food, enemies, rest |
+| Farmlands | - | Crystal of Wisdom and the Secret Castle Chapter 2 | - | enemies |
+| Mining Site | - | Crystal of Wisdom and the Secret Castle Chapter 2 | - | enemies |
+| Edge of Contradiction | - | Crystal of Wisdom and the Secret Castle Chapter 4 | - | food, enemies, rest, rift records |
+| Zarbo | - | Chapter 21 | yes | food |
+| Rucyana Sands | - | Chapter 21 | - | food, enemies |
+| Mining Village / Horai | - | The Time Mine and the Dreamers Chapter 1 | yes | food |
+| Macky Forest | - | The Time Mine and the Dreamers Chapter 1 | - | enemies |
+| Mining Village - Mine 1 | - | The Time Mine and the Dreamers Chapter 1 | - | enemies |
+| Mining Village - Mine 2 | - | The Time Mine and the Dreamers Chapter 2 | - | enemies |
+| Mining Village - Mine 3 | - | The Time Mine and the Dreamers Chapter 3 | - | enemies |
+| Dogma Tower | - | Episode Tower & Witch Chapter 2 | - | enemies, rift records |
+| Beast King's Castle | - | Chapter 22 | yes | enemies |
+| Beast King's Castle Hidden Road | - | Chapter 30 | - | enemies |
+| Chronos' Umbra | - | Chapter 24 | - | enemies, rift records |
+| Hero's Graveyard | - | Heroes of Bygone Days and the Engraved Oath | - | enemies, rift records |
+| Ancient Battlefield | - | Chapter 27 | yes | enemies |
+| Snake Tail Corabel | Snake Bone Island | Chapter 29 | yes | - |
+| Snake Spine Gabaraki | Snake Bone Island | Chapter 29 | - | enemies |
+| Konium | Snake Bone Island | Chapter 29 | yes | food |
+| Konium Bridge | Snake Bone Island | An Ode to Origin: Act 1 Chapter 1 | - | - |
+| Snake Liver Damaku | Snake Bone Island | Chapter 31 | yes | enemies |
+| Snake Liver Damaku - Swamp | Snake Bone Island | Complex Dream - The Cursed Dragoon | - | enemies |
+| Snake Neck Igoma | Snake Bone Island | Chapter 32 | - | enemies |
+| Snake Dream | Snake Bone Island | Chapter 32 | yes | enemies |
+| Snake Skull Mescita | Snake Bone Island | Chapter 32 | yes | - |
+| Ogres Spike | - | Chapter 40 | - | food, enemies, rift records |
+| Astra Pier | Astra Island | An Ode to Origin: Act 1 Chapter 1 | - | - |
+| Astra Forest | Astra Island | An Ode to Origin: Act 1 Chapter 1 | - | enemies |
+| Resttin | Astra Island | An Ode to Origin: Act 1 Chapter 1 | yes | food |
+| Astra Mountains | Astra Island | An Ode to Origin: Act 1 Chapter 2 | - | enemies |
+| Astral Ruins | Astra Island | An Ode to Origin: Act 1 Chapter 2 | yes | enemies |
+| Astrarium | Astra Island | An Ode to Origin: Act 1 Chapter 2 | yes | - |
+| The Garden of Despair | Astra Island | An Ode to Origin: Act 1 Post Story | - | - |
+| Astra Woodlands | Astra Island | An Ode to Origin: Act 2 - Restore Future Resttin! | - | enemies |
+| Dhaat (Present) | Astra Island | An Ode to Origin: Act 3 Chapter 2 | - | - |
+| Floating City - Remulia | God Age Remulia | An Ode to Origin: Act 4 Chapter 3 | yes | - |
+| Corridor of Time Water | God Age Remulia | An Ode to Origin: Act 4 Chapter 3 | - | enemies, rift records |
+| The Planet's Dream | God Age Remulia | An Ode to Origin: Act 4 Chapter 3 | - | enemies, rift records |
+| Ark Exterior | God Age Remulia | An Ode to Origin: Act 4 Ark | yes | - |
+| Ark Interior | God Age Remulia | An Ode to Origin: Act 4 Ark | yes | enemies |
+| Ark (Astrarium) | God Age Remulia | An Ode to Origin: Act 4 Fix the Ark Interior | yes | - |
+
+### Migleina Continent - Parallel Time Layer Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Parallel Time Layer - Rippling Forest | - | Episode First Knight Chapter 1 | yes | food, rest |
+| Parallel Time Layer - Parallel Unigan | - | Episode First Knight Chapter 1 | yes | food, enemies |
+| Parallel Time Layer - Parallel Miglance Castle | - | Episode First Knight Chapter 1 | yes | - |
+| Parallel Time Layer - Parallel Serena Coast | - | Episode First Knight Chapter 2 | - | enemies, rift records |
+| Parallel Time Layer - The Port City of Rinde | - | Episode First Knight Chapter 2 | yes | - |
+| Parallel Time Layer - Uruala | - | Episode First Knight Chapter 2 | yes | food |
+| Parallel Time Layer - Burning Beast King's Castle | - | Episode First Knight Chapter 3 | yes | enemies, rift records |
+| Deliverance Sword | - | Episode First Knight Chapter 3 | - | enemies, rift records |
+
+### Migleina Continent - Antiquity Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Zol Plains | - | Chapter 6 | - | enemies |
+| Ratle | - | Chapter 6 | yes | food |
+| Vasu Mountains | - | Chapter 6 | - | enemies |
+| Nadara Volcano | - | Chapter 6 | yes | enemies |
+| Lake Tiilen | - | Chapter 7 | - | enemies |
+| Acteul | - | Chapter 7 | yes | food |
+| Derismo Highroad | - | Chapter 8 | - | enemies |
+| Palsifal Palace | - | Chapter 8 | yes | food |
+| Man-eating Marsh | - | Chapter 9 | yes | enemies |
+| Man-eating Marsh - Mire | - | Memories of Another Sky Finale | - | enemies |
+| Keruri Highroad | - | Chapter 10 | - | enemies |
+| Tower of Time | - | Chapter 10 | yes | enemies |
+| Kira Beach | - | Episode Ocean Palace Chapter 1 | yes | - |
+| Dragon Palace | - | Episode Ocean Palace Chapter 1 | yes | food, enemies |
+| Arcadia Base Camp | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | yes | food |
+| Flameclaw Valley | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | - | enemies |
+| Vanward Camp | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | yes | food, rest |
+| Windfang Plains | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
+| Aquatail Wilds | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
+| Terrawing Plateau | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
+| The Godspike | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
+| Primeval Forest | - | The Wings of Destiny - Wryz Saga II Chapter 1 | - | enemies |
+| Memhelba | - | The Wings of Destiny - Wryz Saga II Chapter 1 | yes | food |
+| Forbidden Cave | - | The Wings of Destiny - Wryz Saga II Chapter 1 | yes | enemies |
+| Cea Reef Caves | - | Symphony Tails of Time and the Brave Four Chapter 3 | yes | enemies |
+| Vulga Mountain Road | - | Symphony Tails of Time and the Brave Four Chapter 3 | yes | enemies |
+| Citadel of Time | - | Symphony Tails of Time and the Brave Four Chapter 3 | - | enemies, rift records |
+| Citadel of Time Ruin | - | Symphony Tails of Time and the Brave Four Chapter 3 | yes | enemies |
+| Asclepia Temple | - | Crown of the Pale Dawn Chapter 1 | yes | enemies |
+| Consuming Tree | - | Crown of the Pale Dawn Chapter 3 | yes | enemies, rift records |
+| Paupers' Cave | - | The Sickness Wealth Brings I | yes | food |
+| Saltore Mines | - | The Sickness Wealth Brings I | yes | enemies |
+| Aperture | - | Crystal of Wisdom and the Secret Castle Chapter 3 | yes | - |
+| Amatias Arena | - | The Ghosts of Hope Chapter 3 | yes | - |
+| Amatias | - | The Ghosts of Hope Chapter 3 | yes | food |
+| Palaestra | - | The Ghosts of Hope Chapter 3 | yes | enemies |
+| Palaestra - Wilds | - | The Ghosts of Hope Chapter 3 | yes | food, rest |
+| Palaestra - Restricted Area | - | The Scars Mark the Fighter | - | enemies |
+| Mountain Cave | - | Aisha 's Character Quest 2 | - | enemies |
+| Corinda Plains | - | Chapter 21 | - | enemies |
+| Tower of Stars | - | Chapter 21 | yes | enemies |
+| Sarupa | - | Chapter 21 | yes | food |
+| Charol Plains | - | Chapter 21 | - | enemies |
+| Vega Forest | - | Episode Tower & Witch Chapter 3 | yes | enemies |
+| Dimensional Vortex | - | Chapter 23 | - | food, enemies, rest, rift records |
+| Purgatory | - | Chapter 34 | yes | food |
+| Lotus Pond of Nirvana | - | Scythe of Rebirth and the Crimson Flower | yes | enemies |
+| Dragon's Spine | - | The Mists of Myth - Wryz Saga III Chapter 1 | - | enemies, rift records |
+| Dragon's Spine Ruins | - | The Mists of Myth - Wryz Saga III Chapter 1 | yes | - |
+| Dark Vortex | - | The Mists of Myth - Wryz Saga III Chapter 2 | yes | - |
+| Darkrealm - Deadtree Path | - | The Mists of Myth - Wryz Saga III Chapter 2 | - | enemies |
+| Darkrealm - Deadtree Cliffs | - | The Mists of Myth - Wryz Saga III Chapter 2 | - | enemies |
+| Nopaew Village | - | The Mists of Myth - Wryz Saga III Chapter 2 | yes | enemies |
+| Darkwing Village | - | The Mists of Myth - Wryz Saga III Chapter 2 | yes | food, enemies |
+| Darkrealm - Dark Wings | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
+| Nameless Gorge | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
+| Darkrealm - Treeline | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
+| Darkrealm - Triad Forest | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
+| Darkrealm - Dragon's Way | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
+| Wyrmking's Domain | - | The Mists of Myth - Wryz Saga III Chapter 3 | yes | food, rest, rift records |
+| Dragon Summoner Village | - | The Saga of the Saga | - | - |
+| Dragon Palace: Inner Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | - | enemies |
+| Siren's Village Inner Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | - | enemies |
+| Siren's Village | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | yes | food |
+| Atlantica: Inner Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | - | enemies |
+| 1000 Year Ark | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 & Levia's Character Quest 2 | yes | enemies |
+| Deep-sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 3 | yes | enemies |
+| Stormy Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 4 | - | enemies, rift records |
+| Astrarium (Antiquity) | Remulia Island | An Ode to Origin: Act 3 Chapter 1 | yes | - |
+| The Golden City - Remulia | Remulia Island | An Ode to Origin: Act 3 Chapter 1 | yes | food |
+| Treasury | Remulia Island | An Ode to Origin: Act 3 Chapter 1 | yes | - |
+| Remulia Cavern | Remulia Island | An Ode to Origin: Act 3 Chapter 1 | yes | enemies |
+| Garden of Longing for Eternal Stasis | Remulia Island | An Ode to Origin: Act 3 Chapter 1 | yes | enemies |
+| Dhaat | Remulia Island | An Ode to Origin: Act 3 Chapter 2 | yes | enemies |
+| Dhaat of the Past | Remulia Island | An Ode to Origin: Act 4 Chapter 1 | yes | enemies |
+
+### Migleina Continent - Future Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Elzion Airport | - | Chapter 4 | - | food, enemies, rest |
+| Elzion | Elzion | Chapter 4 | yes | food |
+| Babel Space Elevator | Elzion | Chapter 15 | - | - |
+| Brayk Town | Elzion | Where Light Does Not Fall | yes | food |
+| Cargo Port | Elzion | Dressed in Fame I | - | - |
+| Cargo Station | Elzion | IDA School Part 1 Chapter 1 | - | - |
+| Darkest Noah / White Ark | Elzion | The King of Fighters Chapter 1 | yes | food |
+| Darkest Noah (Past) | Elzion | The King of Fighters Chapter 2 | - | food, enemies, rest, rift records |
+| Delta District | Elzion | Not Accessible | not accessible | - |
+| Gamma District | Elzion | Chapter 4 | yes | food |
+| Gamma District - Minette Belle Outlet | Elzion | Chapter 26 | - | - |
+| Graveyard | Elzion | Jewel in Shade | - | - |
+| Epsilon District | Elzion | Not Accessible | not accessible | - |
+| KMS Headquarters | Elzion | Not Accessible | not accessible | - |
+| Iota District | Elzion | Episode Lost Tome Chapter 1 | yes | food |
+| Lambda District | Elzion | Not Accessible | not accessible | - |
+| La Vie En Rose | Elzion | The Apex of Logic and Cardinal Scales Chapter 1 | - | food |
+| Lost Sector | Elzion | Where Light Does Not Fall | yes | enemies |
+| Sigma District | Elzion | Dressed in Fame I | yes | - |
+| Sebastia's Lab | Elzion | Chapter 25 | yes | - |
+| Sigma Tower | Elzion | Dressed in Fame I | - | enemies |
+| Theta District | Elzion | Chapter 4 | - | - |
+| The Administrator's Office | Elzion | Chapter 14 | - | - |
+| Route 99 | - | Chapter 4 | - | enemies |
+| Industrial Ruins | - | Chapter 4 | yes | food, enemies, rest |
+| Industrial Ruins - Area Q | - | Episode Azure Rebel Chapter 2 | - | enemies |
+| Fraxinus Labs | - | Crown of the Pale Dawn Chapter 2 | yes | enemies |
+| Aenard's Hideout | - | Memories of Another Sky Chapter 2 | yes | - |
+| Triglav Outpost | - | The Ghosts of Hope Chapter 2 | yes | food |
+| Volos Research Institute | - | The Ghosts of Hope Chapter 2 | yes | enemies |
+| Xeno-Domain | - | Chapter 15 | yes | enemies |
+| Corridor of Time Layers | - | Chapter 17 | - | enemies, rift records |
+| Last Island | - | Chapter 20 | yes | food, enemies |
+| Last Island - Starview Shore | - | Complex Dream - The Planet Eater | - | - |
+| Laula Dome | - | Chapter 20 | yes | food |
+| Laula Dome - Airport | - | An Ode to Origin: Act 2 Chapter 1 | - | - |
+| The Riftbreaker | - | Chapter 20 | yes | food, rift records |
+| Garden Island | - | Foreign Skies and the Ship to Freedom Chapter 1 | yes | - |
+| Hanging Garden | - | Foreign Skies and the Ship to Freedom Chapter 1 | - | enemies |
+| Nilva | - | Chapter 21 | yes | food |
+| Spurr-ace Colony | - | Dance the Paw-Rondo! | - | - |
+| Macminal Museum | - | Chapter 37 | yes | enemies |
+| Haunted Chateau | - | Chapter 38 | yes | enemies |
+| Toto Dreamland | - | Chapter 38 | yes | enemies |
+| Toto Dream Ocean | - | The Apex of Logic and Cardinal Scales Chapter 5 | - | enemies |
+| Frontier Dome | - | Not Accessible | not accessible | - |
+| KMS City | - | The Apex of Logic and Cardinal Scales Chapter 3 | yes | food |
+| KMS City - Central Tower | - | The Apex of Logic and Cardinal Scales Chapter 3 | - | enemies |
+| Former KMS HQ | - | Episode Azure Rebel Chapter 2 | yes | enemies |
+| Tree of Eternity | - | Episode Azure Rebel Chapter 4 | yes | food, rest |
+| Sapient Complex: Midnight | - | The Apex of Logic and Cardinal Scales Chapter 4 | - | enemies, rift records |
+| Sapient Complex: Twilight | - | The Apex of Logic and Cardinal Scales Chapter 5 | - | enemies, rift records |
+| Past Xeno-Domain | - | A Paradise of Imperfections Chapter 1 | - | enemies, rift records |
+| Proto Eden | - | A Paradise of Imperfections Chapter 3 | - | enemies, rift records |
+| Aura Resort | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | yes | food |
+| Aura Resort - Airport | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | - | - |
+| Aura Resort - Luminous Beach | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | yes | food |
+| Aura Resort - Astra Beach | Aura Plate | Fix up the Resort Interiors & Fix up the Café Space | - | - |
+| Ruins Sector | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | - | - |
+| Remulia Ruins | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | yes | enemies |
+| Astrarium (Future) | Aura Plate | An Ode to Origin: Act 2 Chapter 1 | yes | - |
+| Development Site | Aura Plate | An Ode to Origin: Act 2 Restore Future Resttin! | - | enemies |
+| Resttin Ruins / Astra Monument / Astra Heritage Site | Aura Plate | An Ode to Origin: Act 2 Restore Future Resttin! | yes | food |
+| Iscariot | - | The Apex of Logic and Cardinal Scales Chapter 7 | yes | enemies |
+
+### Migleina Continent - Future (IDA School) Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Airtube Station | - | Episode IDA School 1 Chapter 1 | - | - |
+| IDA School - H Block | - | Episode IDA School 1 Chapter 1 | yes | food |
+| IDA School - H Block Sky Terrace | - | Episode IDA School 1 Chapter 2 | - | - |
+| IDEA Operation Room | - | Episode IDA School 1 Chapter 3 | - | - |
+| Saki's Dream World | - | Episode IDA School 1 Chapter 3 | - | enemies, dream record |
+| IDA City | - | Episode IDA School 2 Chapter 1 | yes | - |
+| IDA City - City Entrance | - | Episode IDA School 2 Chapter 1 | yes | - |
+| IDA City - Garden of IDA | - | Episode IDA School 2 Chapter 1 | - | - |
+| IDA City - Medical Realm | - | Episode IDA School 2 Chapter 1 | - | - |
+| Clock Tower | - | Episode IDA School 2 Chapter 1 | - | - |
+| Elzion Medical University Hospital | - | Episode IDA School 2 Chapter 2 | yes | food |
+| Mayu's Dream World | - | Episode IDA School 2 Chapter 2 | - | food, enemies, dream record |
+| Port Lezona | - | Episode IDA School 3 Chapter 1 | yes | - |
+| Dormitory - Aldo's Room | - | Episode IDA School 3 Chapter 2 | yes | - |
+| Hismena's Dream World | - | Episode IDA School 3 Chapter 4 | - | enemies, dream record |
+| IDA School - L Block | - | The Apex of Logic and Cardinal Scales Chapter 2 | yes | rift records |
+| IDA School - L Block Sky Park | - | The Apex of Logic and Cardinal Scales Chapter 2 | - | - |
+| IDA School - M Block | - | Not Accessible | not accessible | - |
+| City West | - | Not Accessible | not accessible | - |
+| Aqua Hills | - | Not Accessible | not accessible | - |
+
+### Gaia (FFIX) - Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Alexandria Castle Town | - | Memories of Another Sky Prologue | yes | food, rest |
+| Prima Vista | - | Memories of Another Sky Prologue | yes | - |
+| Misty Plains | - | Memories of Another Sky Chapter 1 | - | food, enemies, rest |
+| Ice Cavern | - | Memories of Another Sky Chapter 1 | - | food, enemies, rest |
+| Gaia | - | Memories of Another Sky Chapter 1 | - | - |
+| Dali | - | Memories of Another Sky Chapter 1 | yes | food, rest |
+| Dali Underground | - | Memories of Another Sky Chapter 1 | - | - |
+| Cargo Ship | - | Memories of Another Sky Chapter 1 | not accessible | - |
+| Lindblum Grand Castle | - | Memories of Another Sky Chapter 2 | yes | food, rest |
+| Chocobo's Forest | - | Memories of Another Sky Chapter 2 | yes | - |
+| Chocobo's Lagoon | - | Progression in Chocobo Hot & Cold | yes | - |
+| Black Mage Village | - | Memories of Another Sky Chapter 3 | yes | food, rest |
+| Path to the Great Tree | - | Memories of Another Sky Chapter 3 | - | - |
+| Iifa Tree | - | Memories of Another Sky Chapter 3 | yes | enemies |
+| Riftbreaker Ark | - | Memories of Another Sky Chapter 4 | yes | enemies |
+| Hanging Garden (Gaia) | - | Progression in Chocobo Hot & Cold & 1 Dead Pepper | yes | - |
+
 ## From the wiki: Keruri Highroad
 
 Source: anothereden.wiki, page "Keruri Highroad" (saved 2026-11-22, revision 310040). Facts only;
