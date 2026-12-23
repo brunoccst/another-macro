@@ -12,6 +12,9 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | wiki facts only: no macro or phone notes yet |
 | Astral Ruins | [astral-ruins.md](astral-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
@@ -23,11 +26,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dream Flower | [dream-flower.md](dream-flower.md) | wiki facts only: no macro or phone notes yet |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | wiki facts only: no macro or phone notes yet |
+| Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | wiki facts only: no macro or phone notes yet |
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
+| Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
