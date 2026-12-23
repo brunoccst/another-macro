@@ -1,7 +1,7 @@
 """Deterministic routes to the Cat Scratchbook cats (`another-macro cat-routes`).
 
 Like the Another Dungeon paths (dungeon_routes.py), the whole trip to a cat is a fixed list of
-actions (how the cats move: docs/knowledge-base/learned/cat-scratchbook.md):
+actions (how the cats move: docs/knowledge-base/cat-scratchbook.md):
 
 1. **Point zero**: the World Map on the Present era with Baruoki's label on screen.
 2. **World map**: the era tab (if not Present) and Expand -> continent (only when set), then the

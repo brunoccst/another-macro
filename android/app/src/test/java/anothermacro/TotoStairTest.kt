@@ -16,7 +16,7 @@ class TotoStairTest {
     private fun tryThatHits(first: Double, stair: Double, away: Double) =
         AreaNav.stairSearch(away).indexOfFirst { abs(first + it - stair) <= 0.004 }.let { if (it < 0) -1 else it + 1 }
 
-    // positions the runs measured (docs/knowledge-base/learned/dungeons/toto-theater-world.md), with the streets' ends still wrong
+    // positions the runs measured (docs/knowledge-base/dungeons/toto-theater-world.md), with the streets' ends still wrong
     @Test fun theSearchReachesTheMeasuredMisses() {
         assertEquals(2, tryThatHits(0.655, 0.643, -1.0))
         assertEquals(1, tryThatHits(0.527, 0.536, 1.0))

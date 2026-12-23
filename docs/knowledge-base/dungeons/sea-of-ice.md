@@ -1,14 +1,134 @@
-# Sea of Ice: mapping notes
+# Sea of Ice
 
-Links: macro `macros/dungeon/sea-of-ice.yaml` (its `dungeon:` block); wiki facts
-[external page](../../external/dungeons/sea-of-ice.md); icons [sea-of-ice-icons.md](sea-of-ice-icons.md).
+Everything known about Sea of Ice: what the wiki says, what the project saw on the phone, and the icons on its area maps. Read it before changing `macros/dungeon/sea-of-ice.yaml`.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Sea of Ice (Another Dungeon)" (saved 2026-11-20, revision
+325485). Facts only; no game art. Several values on this page are still placeholders on the
+wiki ("x%", "add"); they are left out here.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Antiquity |
+| Difficulty | Very Hard only |
+| Required character | Sheila |
+| Story character (Light/Shadow points) | Sheila |
+| Recommended level | Very Hard 80 |
+| Cat Express Ticket (Skip) | yes |
+| 3rd reward | light + shadow icons (see [the list](../another-dungeon-list.md)) |
+| Completion reward slots | Very Hard: 1st 24+, 2nd 60+, 3rd 120+ |
+
+Bonus characters (also their Another Style / Extra Style): Pizzica 1.5x; Sheila, Nagi, Chiyo,
+Milsha, Clarte 1.1x.
+
+### Maps
+
+| # | Regular name | Rare name | Chests |
+|---|---|---|---|
+| 1 | Sea of Rigor | - | 2 (chest 1 left, chest 2 right) |
+| 2 | Sea of Heat | Sea of Sear | 2 (chest 3 right, chest 4 left) |
+| 3 | Sea of Color | Sea of Splendor | 2 (chest 5 left, chest 6 right) |
+| 4 | The Abyss (boss) | - | 1 |
+
+The wiki has minimaps for maps 1 to 3 (read icon by icon in
+[the icons below](#icons-on-the-area-maps)). On them: map 1 has
+START and no FEAR mark; maps 2 and 3 each mark one Horror (FEAR) and show a door sign at the top;
+map 3's bottom exit is labelled BOSS. Bag icons with "!" are drawn at 3, 3 and 5 spots.
+
+- **T. Black Pearls** are picked up as sparkles, like Black Pearls; as many can be found on a
+  map as the Pip count at the map's start. 50 T. Black Pearls upgrade Otohime's Trident.
+- **After 50 T. Black Pearls** in total, the pearls and the Pips no longer appear on the maps
+  (Source: altema.jp/anaden/koorinoumi, read 2026-12-22).
+- **Harpoon fishing** works here. A trap set here takes as long as one set elsewhere.
+
+### Fights
+
+Every enemy drops Celestial Soul (the boss drops nothing listed).
+
+| Enemy | Type | Level | Weak | Resist | Absorb |
+|---|---|---|---|---|---|
+| Evilocto | Mob | 80 | thunder | | shade |
+| Lithoceras | Mob | 80 | magic, wind, thunder | slash | |
+| Megados | Mob | 80 | magic, earth | water | |
+| Neo Clionen | Mob | 80 | thunder | wind | |
+| Red Jaggy | Mob | 80 | blunt, water | fire | |
+| Marine Mymyne | Horror | 85 | earth, magic | slash, pierce, blunt | |
+| Mysterisaurus | Horror | 85 | earth | water | |
+| Jawes | Horror | 85 | pierce, thunder | slash, magic, earth | |
+| Coral Bloom | Horror | 85 | water, blunt | fire, magic | |
+| Abyssal Queen | Boss | ?? | crystal | | |
+
+### Every item spot
+
+All Celestial Soul (rates not on the wiki yet).
+
+| Chests | Contents |
+|---|---|
+| 1-6, regular maps | x300, x400 or x500 |
+| 3-6, rare maps | x800 or x1000 |
+| 7 (The Abyss) | x800 or x1000 |
+
+### Completion rewards
+
+- Class change tome: Sirenaria Tome.
+- Badges: Unyielding Bar, Fated Star Fragment.
+- All Opuses, Codices and Treatises at 0.1% each per reward slot (22 Opuses = 2.2%, 17 Codices
+  = 1.7% per slot on this revision).
+- EXP scrolls: High Class Scroll (500,000 EXP), Medium Class Scroll (50,000 EXP).
+- One-time award "Searching the Sea of Ice": clear Sea of Ice (Very Hard).
+
+### Special rules: fishing pond
+
+- Registered inside the Sea of Ice (Very Hard), with its own completion achievement for every
+  fish caught there.
+- One shrimp-marked spot, usable once per run, for bait or a trap, with the overworld rules:
+  traps take 1-3 h, a sprinkled spot reactivates after 1 h, and the timer can't be skipped by
+  starting new runs. A trap placed in one run can be picked up in a later run once its timer
+  ends.
+- The two Horror fish respawn on every new run, with no 1-hour wait.
+
+| Fish | Rarity | Traps | Respawn | Level needed |
+|---|---|---|---|---|
+| Tropical Coilconch | Common | work | 5 min | 1 |
+| Glossanodont | Common | work | 5 min | 1 |
+| Robester | Common | work | 5 min | 1 |
+| Grumblefish | Common | work | 5 min | 1 |
+| Spotlight Anglerfish | Common | work | 5 min | 1 |
+| Alohalibut | Common | work | 5 min | 1 |
+| Groggleblob | Common | work | 5 min | 1 |
+| Insulated Isopod | Common | work | 5 min | 1 |
+| Boogie Wonderfish | Uncommon | don't work | 5 min | 1 |
+| Archershark | Uncommon | don't work | 5 min | 1 |
+| Heligulpter Eel | Uncommon | don't work | 5 min | 1 |
+| Rekifish | Uncommon | don't work | 5 min | 1 |
+| Freakoutapod | Uncommon | don't work | 5 min | 1 |
+| Homolamola Fish | Rare | don't work | 5 min | 22 |
+| Sweetsharks | Rare | don't work | 5 min | 23 |
+| Broke Coelacanth | Rare | don't work | 5 min | 23 |
+| Coral Bloom | Horror | don't work | 1 hour | 4 |
+| Marine Mymyne | Horror | don't work | 1 hour | 6 |
+| Baccar Angel | Horror | don't work | 1 hour | 16 |
+| Jawes | Horror | don't work | 1 hour | 16 |
+| Mysterisaurus | Horror | don't work | 1 hour | 16 |
+
+
+### Open questions
+
+What the page leaves open is named in [the learned page](sea-of-ice.md).
+
+## Found on the phone
+
+Macro: `macros/dungeon/sea-of-ice.yaml` (its `dungeon:` block).
 Last phone check: 2026-11-28. What the project found on the phone; read it before you change this macro.
 
-## How it is entered
+### How it is entered
 
 - **Reach**: top left of the Migleina continent on the Antiquity map: "Glacial Place" opens a
   box with "Sea of Ice". Very Hard only (red key). The game asks for Sheila in the party.
-## Route per map
+### Route per map
 
 The data lives in the macro's `dungeon:` block; these are the facts behind it.
 
@@ -44,7 +164,7 @@ The data lives in the macro's `dungeon:` block; these are the facts behind it.
 - **Boss**: skill 4 of party slot 1 beat the Abyssal Queen in 4 of 4 runs (2026-11-17), about
   14-15 min a run.
 
-## What the macro's checks are based on
+### What the macro's checks are based on
 
 Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `Route.kt`,
 `AreaNav.kt`, `MiniMap.kt`).
@@ -74,7 +194,7 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   From 2026-11-17 on, runs found none at all (see the History note of 2026-12-23).
 - **Fish misses are the harpoon (user, 2026-11-25)**: "It nimbly dodged the harpoon!" is a
   harpoon that is too slow for that fish, not bad aim; a better harpoon lowers the chance (see
-  [harpoon-fishing](../../external/harpoon-fishing.md)). Runs on 2026-11-25 caught 6 of 6 and then
+  [harpoon-fishing](../another-dungeon.md)). Runs on 2026-11-25 caught 6 of 6 and then
   2 of 6 with the same code: the chance is per throw, so misses vary run to run.
 - **Fish**: a tap from far off threw nothing (2026-11-17). A miss says "It nimbly dodged the
   harpoon!", a catch shows a card with the fish's name over "Size ... cm"; a "Double Get" shows a
@@ -119,29 +239,29 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   before the look-around. Map 2's stairs down on the first street were taken at 0.550 (data 0.556, now 0.550); the
   other 0.556 stairs (third street) are not measured yet.
 
-## Fallbacks left
+### Fallbacks left
 
-See [fixed-paths-audit.md](../../../fixed-paths-audit.md). Stairs that miss their data spot by about
+Stairs that miss their data spot by about
 0.005 still take the stairs fallback offsets; a fish or sparkle not found on its stored spot is
 reported.
 
-## Open questions
+### Open questions
 
 - The other 0.556 stairs on map 2 (third street) are not measured yet.
 - Fish icons that never had a fish (map 2 stub at 0.476, map 3 at (0.483, 0.642)) are left out; two
   runs only.
 
-## History
+### History
 
 Dated run notes, newest first (the facts above hold the lasting findings; superseded notes were cut).
 
-### No sparkles since 2026-11-17 (explained 2026-12-23)
+#### No sparkles since 2026-11-17 (explained 2026-12-23)
 
 The game stops showing T. Black Pearls once 50 have been collected (see the
-[wiki facts page](../../external/dungeons/sea-of-ice.md)). A run that sees no light at any of 5 or
+[wiki facts page](sea-of-ice.md)). A run that sees no light at any of 5 or
 more stored stops now makes later runs walk the route without them (`sparkles_recheck` looks again).
 
-### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
+#### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
 
 - Exit of map 1 not found at once (23:04): the back and forth had ended against the street's east end (x 0.655), then
   the minimap read 0.646 there, so the walk to the exit (0.615) stopped about 0.009 short and the sign did not show.
@@ -151,7 +271,7 @@ more stored stops now makes later runs walk the route without them (`sparkles_re
 - Map 2's stairs at 0.556 stay as they are: both took on the first try from 0.556-0.557 in the 21:20 run. The "taken at
   0.550" lines of the 23:04 run are the retry's aimed offset after a missed first flick, not a measured spot.
 
-### Key run 2026-11-28 (1 red key, party 10)
+#### Key run 2026-11-28 (1 red key, party 10)
 
 - All chests and fish were collected; two stairs-data warnings and one stairs fallback came from
   stairs spots about 0.006 off their data: map 2's first stairs were taken at 0.556 (data said
@@ -161,3 +281,68 @@ more stored stops now makes later runs walk the route without them (`sparkles_re
 - A stairs try where the party stopped more than ~0.004 off its aimed spot (a battle or a short
   walk) used up one of the 5 offsets (0, -0.006, +0.006, -0.012, +0.012) without testing it. Such
   a try now aims at the same spot again, with up to 7 tries in all.
+
+## Icons on the area maps
+
+Source: three screenshots of the wiki's area-map pictures (Sea of Rigor, Sea of Heat, Sea of
+Splendor) that the user shared on 2026-12-14. Text only, no image. Wiki labels on them: START,
+FEAR (a Horror), BOSS, and red arrows for the way between maps. Sea of Splendor is map 3's rare
+name (the same layout as Sea of Color).
+Stored data compared against: `macros/dungeon/sea-of-ice.yaml` (AGENTS.md 6.9a).
+
+### Conversion
+
+Each wiki picture is ~1000 px wide. Phone coordinates (x, y = fractions of the screen) were fitted to
+the stored streets: x = x0 + (px - px0) / 1235 and y = y0 + (py - py0) / 560, with anchors
+Rigor (307,188) = (0.345,0.334); Heat (415,270) = (0.428,0.474); Splendor (365,175) = (0.389,0.310).
+Check: every stored chest, street end and exit lands within 0.02 of its icon, so the layouts agree.
+Icons for a bag, fish, jar or Horror are drawn ~0.03-0.05 above their street spot; the numbers
+below are the spot ON the street (icon position moved down). Chests sit on the street. Read by
+eye, +-0.015. Not checked on the phone.
+
+### Map 1, Sea of Rigor
+
+- START label and a lone "!" at (0.400, 0.283); arrival eye at (0.430, 0.334) on the top street's right end.
+- chests (2): (0.360, 0.590), (0.674, 0.728)
+- bags with "!" (3): (0.418, 0.475), (0.449, 0.586), (0.658, 0.618)
+- jar (shrimp icon) (1): (0.514, 0.475)
+- fish (1): (0.612, 0.618)
+- exit (double arrow, red arrow in): under the last street's left end, (0.610, 0.790); the street end is (0.590-0.615, 0.727)
+- no FEAR mark, no door sign
+
+### Map 2, Sea of Heat
+
+- arrival: double arrow (0.585, 0.284) with the eye on (0.584, 0.333) (top right, red arrow in)
+- chests (2): (0.581, 0.474), (0.426, 0.686)
+- bags with "!" (3): (0.605, 0.333), (0.503, 0.474), (0.503, 0.672)
+- fish (2): (0.424, 0.474), (0.521, 0.586)
+- FEAR fish icon on the short stub above the second street: (0.473, 0.333)
+- door sign at the top (0.499, 0.333), a down arrow just below it at (0.499, 0.405)
+- exit: double arrow at the bottom (0.473, 0.735), red arrow in
+
+### Map 3, Sea of Splendor (Color)
+
+- arrival: double arrow (0.610, 0.239) with the eye on (0.610, 0.289) (top right, red arrow in)
+- chests (2): (0.389, 0.310), (0.548, 0.530)
+- bags with "!" (5): (0.577, 0.405), (0.450, 0.405), (0.517, 0.530), (0.404, 0.642), (0.577, 0.783)
+- fish (2): (0.514, 0.279), (0.610, 0.642)
+- FEAR mark on a white sprite on the third street: (0.478, 0.642)
+- door sign at the top (0.498, 0.346), a down arrow below it at (0.498, 0.405)
+- exit: double arrow at the bottom (0.476, 0.790), labelled BOSS (leads to The Abyss)
+
+### Against the stored data (2026-12-14)
+
+- **Matches**: all 6 chests, all fish icons except the FEAR ones below, map 1's jar, both sparkle spots on maps 1 and 3 that the data keeps, map 2's two bag spots, every exit, every street end.
+- **FEAR = the "fish" icons the macro left out**: map 2's stub icon (0.476) and map 3's (0.483, 0.642) are the Horror marked FEAR, not a catchable common fish (notes: [sea-of-ice.md](sea-of-ice.md)). Keep them out of the fish list; a Horror is a battle, not a harpoon stop.
+- **Bags = sparkle spots (user, 2026-12-14)**: the wiki's 3, 3 and 5 bag spots per map are all sparkle spots.
+  The data now stores them all (2026-12-14): map 1 added (0.449, 0.586); map 2 added (0.508, 0.474);
+  map 3 added (0.450, 0.405), (0.404, 0.642), (0.577, 0.783). Only as many show per run as the Pip count, so
+  the run walks every spot and a spot with no sparkle is reported as missed. Not run on the phone yet.
+- **Map 1 arrival**: the eye sits at (0.430, 0.334); the data's arrival is (0.366, 0.334). Maps 2 and 3 agree within 0.02. The START "!" is at (0.400, 0.283); the data's fish 1 is at (0.436, 0.334), whose icon would be at about (0.436, 0.29): possibly the START "!" is that fish icon covered by the label. Not resolved.
+- **Door sign and down arrow (user, 2026-12-14)**: not map icons. They are the see-through overlay of the actual door of the previous area. Ignore them.
+- Map 1 chest 2: icon (0.674) vs data (0.652): the street ends at 0.655, the icon overhangs it.
+- **Horror spots stored (2026-12-14)**: the data's `horrors:` holds map 2 (0.473, 0.474) and map 3 (0.478, 0.642), walked only with the macro option `hunt_horrors`. Map 3's spot is on a stored street. Map 2's wiki icon sits on a short stub above the second street that the stored layout does not have (its top street starts at x 0.536), so the spot is taken on the street right under the stub. Whether the Horror starts its battle from there is not checked on the phone; a Horror that does not come is reported in the run outcome and skipped.
+
+### Open questions
+
+What is left open is named in the sections above and in the [mapping notes](sea-of-ice.md).

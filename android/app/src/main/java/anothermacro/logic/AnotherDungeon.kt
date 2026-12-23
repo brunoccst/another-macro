@@ -131,7 +131,7 @@ object AnotherDungeon {
     )
 
     private const val BUBBLE = "field_interact_bubble"
-    /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
+    /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/dungeons/toto-theater-world.md). */
     private val KNOWN_MEDAL_ENDS = listOf(Point(0.660, 0.660))
     private const val HOLOGRAM_ICON = "templates/another_dungeon/area_map_excl.png"
     /** A sparkle's bag icon on the area map. */
@@ -205,7 +205,7 @@ object AnotherDungeon {
     private fun goneKey(dungeon: String) = "sparkles.gone.$dungeon"
 
     /**
-     * An earlier run of [dungeon] saw no sparkle at any of its stored stops (why: docs/knowledge-base/external/dungeons/sea-of-ice.md):
+     * An earlier run of [dungeon] saw no sparkle at any of its stored stops (why: docs/knowledge-base/dungeons/sea-of-ice.md):
      * they are left out until the option `sparkles_recheck` is on, or a later look finds one.
      */
     private fun sparklesGone(ctx: Context, dungeon: String): Boolean =
@@ -1874,7 +1874,7 @@ object AnotherDungeon {
             var ends = false
             if (spots.isEmpty() && loose && ms.missionSparkles && !holo && !chests && !r.missionAccomplished) {
                 // the mission is short and no icon is left: the street ends not visited yet are tried, the places a medal was
-                // found before first (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md), told in the report
+                // found before first (why: docs/knowledge-base/dungeons/toto-theater-world.md), told in the report
                 val known = KNOWN_MEDAL_ENDS.mapNotNull { onLive(base, it) }
                 val all = base.segs.flatMap { sg -> listOf(Point(sg.x1, sg.y), Point(sg.x2, sg.y)) }
                 spots = (known + all).filter { s -> picked.none { abs(it.x - s.x) < 0.03 && abs(it.y - s.y) < 0.04 } }
@@ -2000,7 +2000,7 @@ object AnotherDungeon {
             } else {
                 fight(r)
                 // the walk stopped in front of a "!" (a weed or tree blockage asks to cut it with the Sabre: the profile's blocker
-                // rule answers Yes): press it and walk on, at most BLOCKER_TAPS times a map (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                // rule answers Yes): press it and walk on, at most BLOCKER_TAPS times a map (why: docs/knowledge-base/dungeons/toto-theater-world.md)
                 if (blockerTaps < BLOCKER_TAPS && openBubble(r, small = true)) {
                     blockerTaps++
                     MacroLog.i("discovery: the walk to ${fmt(target)} stopped at a \"!\" and it was pressed (blockage $blockerTaps)")
@@ -2300,7 +2300,7 @@ object AnotherDungeon {
 
     /**
      * At a lone "!" icon of the area map: open its "!" and read the answer. "Damaged" is the usual one
-     * (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); any other answer is logged whole and
+     * (why: docs/knowledge-base/dungeons/toto-theater-world.md); any other answer is logged whole and
      * the mission check then tells whether it was the working hologram.
      */
     private fun tryHologram(r: Run, at: Point, nudge: Boolean = true): String {
@@ -2314,7 +2314,7 @@ object AnotherDungeon {
         }
         // FALLBACK (reported in the run outcome): the exact walk to the icon (planned on the area map, within 0.005) ended with no "!" in sight:
         // short steps left and then right, a look after each
-        // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md, the phone run of 2026-12-07)
+        // (why: docs/knowledge-base/dungeons/toto-theater-world.md, the phone run of 2026-12-07)
         if (bubble == null && nudge) {
             r.discovered += "fallback: no \"!\" at the icon at ${fmt(at)} after the exact walk: short steps left and right"
             var stepped = 0
@@ -2519,7 +2519,7 @@ object AnotherDungeon {
         // street's end and the sparkle shows only once the party stands at that end (up to ~1.5 s of walking past the
         // map marker). With the street's end known (endDir): six steps toward it (about 5 s: the sparkle can stand that
         // far past the spot the map shows), then back past the spot the other way
-        // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+        // (why: docs/knowledge-base/dungeons/toto-theater-world.md)
         val looks = if (endDir != 0.0) mutableListOf(endDir, endDir, endDir, endDir, endDir, endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir)
             else mutableListOf(-1.0, 1.0, 1.0, 1.0)
         while (taps < 3) {
@@ -2567,7 +2567,7 @@ object AnotherDungeon {
                 break
             }
             // a sparkle far from the party is walked up to first: a tap only picks it up when the party stands by it
-            // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+            // (why: docs/knowledge-base/dungeons/toto-theater-world.md)
             // (reach: a tap picks the star up only within [SPARKLE_REACH] of screen x [SPARKLE_REACH_X]; measured 12-22: 0.548 picked, 0.48 / 0.647 / 0.654 missed)
             val near = abs(p.x - SPARKLE_REACH_X) < 0.2
             if (!stuckAtEnd && approach < 12 && (!near || nearSteps < 2) && (abs(p.x - SPARKLE_REACH_X) > SPARKLE_REACH || offSide)) {
@@ -3095,7 +3095,7 @@ object AnotherDungeon {
                                 break
                             }
                             // a marker on neither row of these stairs is a misread (a stray icon), not the party's spot
-                            // (why: docs/knowledge-base/learned/dungeons/underworld.md): flick again from here, a little to the side
+                            // (why: docs/knowledge-base/dungeons/underworld.md): flick again from here, a little to the side
                             if (seen != null && attempt <= 2 && abs(seen.y - plan.y) >= AreaNav.ROW_TOL && abs(seen.y - next.y) >= AreaNav.ROW_TOL) {
                                 MacroLog.i("after the flick ${st}: the map's marker at (${"%.3f".format(seen.x)}, ${"%.3f".format(seen.y)}) is on neither row of the stairs: not trusted, flicking again from here")
                                 Route.unseen = false
@@ -3443,14 +3443,14 @@ object AnotherDungeon {
      * walk the same distance here: [hop]'s longer drag walks about 1.13 times as far (Lab, 2026-12-21).
      */
     // the Toto Lab's holds were measured with the shorter slide of the connector's old walk tool (0.06 from (0.5, 0.55)),
-    // so this one keeps it; the reason: docs/knowledge-base/learned/dungeons/toto-theater-world.md
+    // so this one keeps it; the reason: docs/knowledge-base/dungeons/toto-theater-world.md
     private fun stickHold(r: Run, dir: Double, ms: Long) { r.ctx.drag(Point(0.5, 0.55), Point(0.5 + 0.06 * dir, 0.55), ms); r.ctx.wait(0.3) }
 
     /** One hop of the party along a street: [dir] -1 west, +1 east, for [ms] milliseconds. */
     private fun hop(r: Run, dir: Double, ms: Long) { Stick.walk(r.ctx, dir, ms); r.ctx.wait(0.3) }
 
     /**
-     * The Lab's search walk (layout: docs/knowledge-base/learned/dungeons/toto-theater-world.md): from the stair walk west in short hops
+     * The Lab's search walk (layout: docs/knowledge-base/dungeons/toto-theater-world.md): from the stair walk west in short hops
      * pressing each "!" by its words: a Sam gives its item, the swap pedestal's box is cancelled; the exit door after the 4th Sam: Yes.
      * Used only when the stored stops ([labSamTour]) are missing or find no Sam.
      */
@@ -3966,7 +3966,7 @@ object AnotherDungeon {
      * chest by its "!"; the mission book counts each. With the option `all_chests` every active chest sack is a stop of the same route
      * (one fastest order over the medals and the chests). The way back to the nearest statue is stored too (the exit walks it). A leg that
      * fails, a spot that gave nothing, an icon the tour does not know or a mission still short at the end hands over to the live search,
-     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md.
+     * told in the run outcome. Why the spots are fixed: docs/knowledge-base/dungeons/toto-theater-world.md.
      */
     private fun fixedTour(r: Run, ms: MapSpec, tour: FixedTour, kind: String) {
         r.medalTourDone = true
@@ -4474,10 +4474,10 @@ object AnotherDungeon {
     private const val FISH_REACH = 0.3
     private const val FISH_STEP_MS = 400L
     private const val SPARKLE_STAR_STEP_MS = 800L
-    /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
+    /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/dungeons/toto-theater-world.md). */
     private const val SPARKLE_REACH = 0.06
     private const val SPARKLE_REACH_X = 0.55
-    /** Where a ground sparkle's stars show with the party on its spot, and the height that is tapped (data: docs/knowledge-base/learned/dungeons/underworld.md). */
+    /** Where a ground sparkle's stars show with the party on its spot, and the height that is tapped (data: docs/knowledge-base/dungeons/underworld.md). */
     private val STAR_X = 0.39..0.63
     private val STAR_Y = 0.48..0.565
     /** The part of the screen read for them: wider than [STAR_X] and [STAR_Y], as the finder skips its own edges. */
@@ -4530,7 +4530,7 @@ object AnotherDungeon {
             val lines = ctx.readText()
             if (lines.isEmpty() || lines.any { val t = Ocr.norm(it.text); t == "yes" || t == "no" }) return tapped > 0
             if (buyWords(r.ctx).any { w -> lines.any { w in Ocr.norm(it.text) } }) return tapped > 0
-            // the mission swap box (spends medals): never confirmed, closed with Cancel (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+            // the mission swap box (spends medals): never confirmed, closed with Cancel (docs/knowledge-base/dungeons/toto-theater-world.md)
             if (lines.any { "swap missions" in Ocr.norm(it.text) }) {
                 lines.firstOrNull { Ocr.norm(it.text) == "cancel" }?.let { ctx.tapExact(it.center) }
                 MacroLog.i("talk: the mission swap box was cancelled, nothing spent")
@@ -4923,7 +4923,7 @@ object AnotherDungeon {
                 // "shop Souvenir Pass": the Souvenir Shop's "!" (nearest bubble), the shop's item for Toto Medals
                 // (an allowed spend: the user's rule, AGENTS.md 5.3). Skipped when the Pass is held or the shop shows
                 // anything but Toto Medals as the price; the run goes on without it and says so. Medals spent are logged
-                // and told in the run outcome (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                // and told in the run outcome (docs/knowledge-base/dungeons/toto-theater-world.md)
                 "SHOP" -> {
                     val item = parts.drop(1).joinToString(" ").ifBlank { "Souvenir Pass" }
                     // the macro's option `buy_pass` (default on): off = the shop is not visited
@@ -5051,7 +5051,7 @@ object AnotherDungeon {
                         ctx.wait(0.5)
                         ctx.refresh()
                         // the nearest "!" is pressed and told by its words (read until they stop typing), never by where it sits
-                        // (docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+                        // (docs/knowledge-base/dungeons/toto-theater-world.md)
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b == null) { Stick.walk(ctx, dir, 250); dir = -dir; continue }
                         ctx.tap(b)

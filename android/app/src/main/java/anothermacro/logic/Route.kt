@@ -190,7 +190,7 @@ object Route {
     /**
      * A battle's flash with no walking frame seen at all (a dark scene): the party stopped about this
      * long (ms) before the flash, and it had started about [DARK_START_LAG_MS] after the hold began.
-     * Measures: docs/knowledge-base/learned/dungeons/sea-of-ice.md.
+     * Measures: docs/knowledge-base/dungeons/sea-of-ice.md.
      */
     private const val FLASH_AFTER_STOP_MS = 2000L
     private const val DARK_START_LAG_MS = 1400L

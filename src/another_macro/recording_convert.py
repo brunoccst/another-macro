@@ -4,7 +4,7 @@ The recorder (macro-forge, `core/docs/recording.md`) keeps the user's touches, a
 the "Obtained ..." banner lines and the area map views on the phone. Claude reads one recording
 with `read_recording` and saves the JSON outside the repository; this module reads that file and
 makes the layout a map needs (fields: docs/dungeon-data.md), with the rules in
-docs/recording-conversion.md:
+docs/dungeon-data.md:
 
     another-macro dungeon-from-recording /tmp/<name>/recording.json --arrival 0.12 0.45 [--exit X Y]
 

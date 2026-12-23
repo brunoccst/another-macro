@@ -120,7 +120,7 @@ On **System → Settings**:
   the connector is on and idle, or on demand on **System → Updates → Install the newest
   build**.
   - Most changes only touch the app's logic and load as a **logic pack**, with no install and
-    no prompt ([the logic pack](../../../../macro-forge/blob/main/docs/logic-pack.md)).
+    no prompt ([the logic pack](../../../../macro-forge/blob/main/docs/android-app.md)).
   - Other changes need a real install. If Play Protect blocks it, the app does not retry that
     version: install it from System → Updates and choose **Install anyway**.
   - After any install or restart, allow screen capture again (step 2.2) and turn the

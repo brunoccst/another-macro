@@ -4,7 +4,7 @@ import kotlin.math.roundToInt
 
 /**
  * The little stars of a ground sparkle, found by their shape: four thin rays on the diagonals round a bright core,
- * whatever their colour (data: docs/knowledge-base/learned/dungeons/underworld.md). Plain pixels in and out, so it
+ * whatever their colour (data: docs/knowledge-base/dungeons/underworld.md). Plain pixels in and out, so it
  * runs without a phone.
  */
 object Twinkle {

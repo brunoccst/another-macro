@@ -22,7 +22,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 ## Map all Another Dungeons
 
 One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons). Page layouts:
-[templates](templates/README.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
+[templates](templates.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
 [its worlds](#route-every-phantom-crystal-world).
 
 <!-- generated:dungeons -->
@@ -119,9 +119,9 @@ possible. Kept by hand, last checked 2026-12-23.
 |---|---|---|
 | Burning Beast King's Castle | Clean run with no area map looks (2026-12-22) | Nothing known |
 | Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
-| Sea of Ice | All chests (2026-12-23) | Sparkles give nothing; fewer area map looks |
+| Sea of Ice | All chests; finished sparkles skipped (2026-12-23) | Fewer area map looks |
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
-| Underworld | Demon's Den, Cathedral and Ark have fixed paths | Zero Point sparkles; first macro run of Mark of God's Tomb |
+| Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
@@ -140,10 +140,22 @@ is confirmed on the phone yet.
 | Magical Forest | Area maps read, routes not built |
 | Choose which missions to swap | Not built |
 
+## Read the player's items
+
+The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
+([screen notes](knowledge-base/playing-on-the-phone.md#the-items-menu)).
+
+| Task | State |
+|---|---|
+| Currency totals and every list with amounts | Done, phone-tested (2026-12-23) |
+| Counts the game shows as "999+" | Built, not tested on the phone |
+| Gold total | Unread in the first run; to check in the next run |
+| Lists without amounts (Weapons, Armor, Grasta, Badge and others) | Not built |
+
 ## Route every Phantom Crystal world
 
 A White Key opens a few of these worlds per run
-([phone spots](knowledge-base/learned/dungeons/phantom-crystal-icons.md)).
+([phone spots](knowledge-base/dungeons/phantom-crystal.md)).
 
 | World | State |
 |---|---|
@@ -161,7 +173,7 @@ A White Key opens a few of these worlds per run
 ## Route every Cat Scratchbook cat
 
 One task per cat: a stored walk from the travel point to the cat, so no search is needed
-([notes](knowledge-base/learned/cat-scratchbook.md)). "Stored" does not mean tested on the phone.
+([notes](knowledge-base/cat-scratchbook.md)). "Stored" does not mean tested on the phone.
 
 <!-- generated:cats -->
 | Cat | Era | Fixed route |

@@ -21,6 +21,27 @@ class ItemRowsTest {
         assertNull(rows[1].amount)
     }
 
+    @Test fun readsLargeNumbersWithTheirSeparators() {
+        for (text in listOf("1234567", "1,234,567", "1.234.567", "1, 234,567", "1 ,234.567")) {
+            assertEquals(text, 1234567L, ItemRows.number(text))
+        }
+        for (text in listOf("9 100", "1,23", "12,3456", "5 LO", "")) assertNull(text, ItemRows.number(text))
+    }
+
+    @Test fun readsACappedCountAsThatOrMore() {
+        val row = ItemRows.rows(listOf(Text("Old Map", 0.27)), listOf(Text("999+", 0.27))).single()
+        assertEquals(999L, row.amount)
+        assertTrue(row.orMore)
+        assertEquals(false, ItemRows.count("999")!!.orMore)
+        assertNull(ItemRows.count("+"))
+        // two reads that differ only in the "+" don't agree
+        assertTrue(ItemRows.agree(listOf(row), listOf(row.copy(orMore = false))).single().unsure)
+    }
+
+    @Test fun keepsWhatWasReadInsteadOfANumber() {
+        assertEquals("1.O23", ItemRows.rows(listOf(Text("Old Map", 0.27)), listOf(Text("1.O23", 0.27))).single().seen)
+    }
+
     @Test fun marksWhatTwoReadsDisagreeOn() {
         val agreed = ItemRows.agree(rows("Apple", "Pear"), listOf(Row("Apple", 1, 0.15), Row("Pear", 7, 0.27)))
         assertEquals(false, agreed[0].unsure)

@@ -11,8 +11,17 @@ object ItemRows {
     /** One text of a column: what was read and its centre's height (fraction of the screen). */
     data class Text(val text: String, val y: Double)
 
-    /** One row on screen. [amount] null: no number could be read. */
-    data class Row(val name: String, val amount: Long?, val y: Double, val unsure: Boolean = false)
+    /**
+     * One row on screen. [amount] null: no number could be read, and [seen] is the text found there
+     * instead. [orMore]: the game shows the number with a "+" ("999+"), so [amount] is the least it is.
+     */
+    data class Row(
+        val name: String, val amount: Long?, val y: Double,
+        val unsure: Boolean = false, val seen: String = "", val orMore: Boolean = false,
+    )
+
+    /** An amount as read. */
+    data class Count(val value: Long, val orMore: Boolean)
 
     /** Two texts this close in height belong to one row (rows are 0.12 apart). */
     private const val SAME_ROW = 0.035
@@ -22,10 +31,22 @@ object ItemRows {
 
     private val LABEL = Regex("""\s*\bHe[l1i]d\s*[:;.]?.*$""", RegexOption.IGNORE_CASE)
 
-    /** A number as the game writes it ("1,125"), or null when the text is anything else. */
+    /** Digits, alone or in groups of three: text recognition reads the separator as "," or ".", with or without a space. */
+    private val NUMBER = Regex("""\d+|\d{1,3}(?: ?[,.] ?\d{3})+""")
+
+    /** A number with or without the "+" after it, or null when the text is anything else. */
+    fun count(text: String): Count? {
+        val t = text.trim()
+        val orMore = t.endsWith("+")
+        return number(t.removeSuffix("+"))?.let { Count(it, orMore) }
+    }
+
+    /** A number ("1125", "1,125"), or null when the text is anything else. */
     fun number(text: String): Long? {
-        val t = text.trim().replace(",", "")
-        return if (t.length in 1..12 && t.all { it.isDigit() }) t.toLong() else null
+        val t = text.trim()
+        if (!NUMBER.matches(t)) return null
+        val digits = t.filter { it.isDigit() }
+        return if (digits.length <= 12) digits.toLong() else null
     }
 
     /** The rows of one screen from its name column and its amount column, top to bottom. */
@@ -35,7 +56,8 @@ object ItemRows {
             val name = n.text.replace(LABEL, "").trim()
             if (n.y !in WHOLE || Ocr.norm(name).length < 2) continue
             val amount = amounts.filter { abs(it.y - n.y) <= SAME_ROW }.minByOrNull { abs(it.y - n.y) }
-            rows += Row(name, amount?.let { number(it.text) }, n.y)
+            val read = amount?.let { count(it.text) }
+            rows += Row(name, read?.value, n.y, seen = if (read == null) amount?.text.orEmpty() else "", orMore = read?.orMore == true)
         }
         return rows
     }
@@ -51,10 +73,14 @@ object ItemRows {
             if (other != null) left.remove(other)
             when {
                 other == null -> row.copy(unsure = true)
-                else -> row.copy(
-                    amount = row.amount.takeIf { it == other.amount },
-                    unsure = row.amount != other.amount || Ocr.norm(row.name) != Ocr.norm(other.name),
-                )
+                else -> {
+                    val sameAmount = row.amount == other.amount && row.orMore == other.orMore
+                    row.copy(
+                        amount = row.amount.takeIf { sameAmount },
+                        orMore = row.orMore && sameAmount,
+                        unsure = !sameAmount || Ocr.norm(row.name) != Ocr.norm(other.name),
+                    )
+                }
             }
         }
         return (out + left.map { it.copy(unsure = true) }).sortedBy { it.y }
@@ -84,7 +110,7 @@ object ItemRows {
         for (i in 0 until overlap) {
             val at = out.size - overlap + i
             val again = screen[i]
-            if (out[at].amount == null && again.amount != null) out[at] = out[at].copy(amount = again.amount, unsure = again.unsure)
+            if (out[at].amount == null && again.amount != null) out[at] = out[at].copy(amount = again.amount, unsure = again.unsure, orMore = again.orMore)
         }
         out += screen.drop(overlap)
         return out

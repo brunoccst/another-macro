@@ -1,7 +1,7 @@
 # Everything daily, unattended: open the game (login-bonus ad), spend the dungeon keys in the
 # dungeon picked for each colour (none by default), the 5 menu commercials, the shop commercial,
 # the dungeon keys again (the commercials can give keys; why spend them before too:
-# docs/knowledge-base/learned/dungeons/README.md), today's scratchbook cats, the inbox (claims what
+# docs/knowledge-base/dungeons/README.md), today's scratchbook cats, the inbox (claims what
 # the steps above sent there, e.g. the login-bonus ad reward), then turn the game off. If the game
 # doesn't open (start-game gets stuck or fails), the steps that need it are skipped and only
 # stop-game runs.

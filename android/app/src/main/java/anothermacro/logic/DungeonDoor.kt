@@ -17,7 +17,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  * the era tab ([EraTabs]), the continent and the area label when the dungeon's entry in the stored
  * door list ([KnownDoors]) says so, then the dungeon's own label. A label that isn't in the clear is
  * brought there by the pan stored for it; only a label not found that way is searched for, and the
- * stop reason ([SEARCHED]) and the run outcome say so. The places: docs/knowledge-base/learned/dungeons/README.md.
+ * stop reason ([SEARCHED]) and the run outcome say so. The places: docs/knowledge-base/dungeons/README.md.
  */
 object DungeonDoor {
     /** The basic macro that runs [go]. */

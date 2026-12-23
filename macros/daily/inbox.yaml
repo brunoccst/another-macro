@@ -1,7 +1,7 @@
 # Claim the inbox: Menu → Inbox, open every item not opened yet (that receives its rewards), OK.
 # The macro opens the top-most row without the "Opened" mark until the page has none, then
 # closes and reopens the inbox to bring the rest to the top, but only when the page shows no
-# "Opened" row (the items not opened yet are listed before the opened ones: docs/knowledge-base/learned/playing-on-the-phone.md);
+# "Opened" row (the items not opened yet are listed before the opened ones: docs/knowledge-base/playing-on-the-phone.md);
 # it is done when a freshly opened inbox starts with an opened item. Only rows, OK and the inbox's X are tapped: nothing is bought or spent.
 name: inbox
 group: daily
