@@ -153,7 +153,7 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 | Currency totals and every list with amounts | Done, phone-tested (2026-12-23) |
 | Counts the game shows as "999+" | Done, phone-tested (2026-12-23) |
 | Gold total | Done, phone-tested (2026-12-23) |
-| Grasta Upgrade Item list | Skipped once in a full run; read on its own (2026-12-23). Fix for a bad row at the end built, not tested in a full run |
+| Grasta Upgrade Item list | Done: a full run saved all 17 lists with every row (2026-12-23) |
 | Lists without amounts (Weapons, Armor, Grasta, Badge and others) | Not built |
 
 ## Route every Phantom Crystal world
