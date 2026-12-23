@@ -10,16 +10,17 @@ subpage "Underworld (Another Dungeon)/Mechanics", revision 341418, and the item 
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | none (the wiki shows "???") |
+| Recommended level | Hard 80 |
+| Required character | - |
+| Story character | Altena (Light/Shadow points) |
+| Entry cost | 2 green keys a run |
+| Cat Express Ticket | yes (Skip) |
+| Completion reward slots | 24+, 60+, 120+, 240+, 360+ |
 | Other name | UAD |
 | Difficulty | Hard only |
-| Keys | 2 green keys a run |
-| Recommended level | Hard 80 |
-| Story character (Light/Shadow points) | Altena |
-| Cat Express Ticket (Skip) | yes |
-| Completion reward slots | 24+, 60+, 120+, 240+, 360+ |
 
 The wiki says it works much like Future Garulea Continent (Another Dungeon).
 
@@ -29,21 +30,128 @@ that area's boss. Each chest area has 4 chests plus the boss chest.
 
 ### Maps
 
-| Map | Name | What it holds |
-|---|---|---|
-| Safe | Nazrik, City of Shadows (1st floor) | Lost Traveler, Nopaew Clan, Child of Chaos (two) |
-| Safe | Nazrik Upper Level (2nd floor) | Present Man, four Grasta sellers, the way to the Ark |
-| Sparkle | Zero Point | Sea-drift sparkle points, one Horror, the door to Demon's Den at its lower right |
-| Chest | Demon's Den | 4 chests, 1 Horror |
-| Chest | Dimensional Cathedral | 4 chests, 1 Horror |
-| Chest | Ark of the Underworld | 4 chests, 1 Horror |
-| Chest | Mark of God's Tomb (the page also calls it Dark Lord's Tomb) | 4 chests, 1 Horror; smaller, no hidden items |
-| Other | Stairway to the Ark (only when it snows) | a Cat Dogu |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Nazrik, City of Shadows (1st floor) | - | 0 | Safe: Lost Traveler, Nopaew Clan, Child of Chaos (two) |
+| 2 | Nazrik Upper Level (2nd floor) | - | 0 | Safe: Present Man, four Grasta sellers, the way to the Ark |
+| 3 | Zero Point | - | 0 | Sparkle: Sea-drift sparkle points, one Horror, the door to Demon's Den at its lower right |
+| 4 | Demon's Den | - | 4 | Chest: 1 Horror |
+| 5 | Dimensional Cathedral | - | 4 | Chest: 1 Horror |
+| 6 | Ark of the Underworld | - | 4 | Chest: 1 Horror |
+| 7 | Mark of God's Tomb (the page also calls it Dark Lord's Tomb) | - | 4 | Chest: 1 Horror; smaller, no hidden items |
+| 8 | Stairway to the Ark (only when it snows) | - | 0 | Other: a Cat Dogu |
 
 The wiki has a map for every area but the last. They are read icon by icon in
 [the icons below](#icons-on-the-area-maps).
 
-#### Opening the areas
+### Every item spot
+
+Each chest gives one of: Fragments x12, Fragments x20 or Crystals x4 of one kind (rates not on the
+wiki).
+
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Demon's Den | Chest 1 | - | Fragments x12, Fragments x20 or Crystals x4 of Life | - |
+| Demon's Den | Chest 2 | - | Fragments x12, Fragments x20 or Crystals x4 of Life | - |
+| Demon's Den | Chest 3 | - | Fragments x12, Fragments x20 or Crystals x4 of Support | - |
+| Demon's Den | Chest 4 | - | Fragments x12, Fragments x20 or Crystals x4 of Support | - |
+| Dimensional Cathedral | Chest 1 | - | Fragments x12, Fragments x20 or Crystals x4 of Life | - |
+| Dimensional Cathedral | Chest 2 | - | Fragments x12, Fragments x20 or Crystals x4 of Life | - |
+| Dimensional Cathedral | Chest 3 | - | Fragments x12, Fragments x20 or Crystals x4 of Attack | - |
+| Dimensional Cathedral | Chest 4 | - | Fragments x12, Fragments x20 or Crystals x4 of Attack | - |
+| Ark of the Underworld | Chest 1 | - | Fragments x12, Fragments x20 or Crystals x4 of Support | - |
+| Ark of the Underworld | Chest 2 | - | Fragments x12, Fragments x20 or Crystals x4 of Support | - |
+| Ark of the Underworld | Chest 3 | - | Fragments x12, Fragments x20 or Crystals x4 of Attack | - |
+| Ark of the Underworld | Chest 4 | - | Fragments x12, Fragments x20 or Crystals x4 of Attack | - |
+| Mark of God's Tomb | Chest 1 | - | Fragments of Life x42 or x80, or Crystals of Life x20 | - |
+| Mark of God's Tomb | Chest 2 | - | Fragments of Attack x42 or x80, or Crystals of Attack x20 | - |
+| Mark of God's Tomb | Chest 3 | - | Fragments of Support x42 or x80, or Crystals of Support x20 | - |
+| Mark of God's Tomb | Chest 4 | - | Fragments of Attack, Life or Support x80 | - |
+| Demon's Den | Boss chest (Titan Ogre; rates approximate) | - | Support: Fragments x50 (43%), Crystals x5 (30%) or x10 (20%), Jadeite x1 (6%); Chant Script (1%) | - |
+| Dimensional Cathedral | Boss chest (Haunted Queen Himika; rates approximate) | - | the same split for Life | - |
+| Ark of the Underworld | Boss chest (Dimensional Destroyer Himika; rates approximate) | - | the same split for Attack | - |
+| Mark of God's Tomb | Boss chest (Phantom Eden; rates approximate) | - | High Class Scroll x10 (49%), Jadeite of Attack, Support or Life (15% each), Chant Script (6%) | - |
+| Zero Point | Sparkle points | - | Sea-drift x1 or x2 (50% each) | - |
+| Demon's Den | Armor behind the purple mark (once) | - | Oriental Bracelet, Def / MDef 185 / 166 | - |
+| Dimensional Cathedral | Armor behind the purple mark (once) | - | Oriental Necklace, Def / MDef 166 / 166 | - |
+| Ark of the Underworld | Armor behind the purple mark (once) | - | Oriental Ring, Def / MDef 150 / 185 | - |
+
+Every Horror also drops Sea-drift.
+
+All are level 60 and give Eternity, Physical Resistance +10% and Type Resistance +10%.
+
+### Fights
+
+Area enemies drop Fragments (Zero Point: Support; Den and Cathedral: Life; Ark and Tomb: Attack).
+Horrors drop Crystals of the same kind and Sea-drift. Bosses drop nothing listed.
+
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Crazed Remnant of Chaos | Mob | Zero Point | 90 | - | water, wind, crystal, shade, magic | blunt, thunder | - | - | - | Fragments of Support |
+| Rift Wanderer | Mob | Zero Point | 90 | - | water, wind, crystal, shade | fire, earth, thunder | - | - | - | Fragments of Support |
+| Rift Lingerer | Mob | Zero Point | 90 | - | fire, earth, thunder, crystal | water, wind, shade | - | - | - | Fragments of Support |
+| Shadow Eater | Mob | Zero Point | 90 | - | water, wind, crystal, shade | fire, earth, thunder | - | - | - | Fragments of Support |
+| Shadow Ripper | Mob | Zero Point | 90 | - | fire, earth, thunder, crystal | water, wind, shade | - | - | - | Fragments of Support |
+| Cold Remnant | Mob | Zero Point | 90 | - | fire, earth, thunder, crystal, magic | blunt | - | - | - | Fragments of Support |
+| Immortal Remnant of Chaos | Horror | Zero Point | 100 | - | thunder, shade, crystal, magic | slash, blunt, pierce | - | - | - | Crystals of Support, Sea-drift |
+| Wind Tunneller | Mob | Demon's Den | 90 | - | fire, thunder, crystal | earth, shade | - | - | - | Fragments of Life |
+| Stone Serpent | Mob | Demon's Den | 90 | - | wind, thunder, crystal | water, shade | - | - | - | Fragments of Life |
+| Black Swell | Mob | Demon's Den | 90 | - | earth, thunder, crystal, slash, pierce | fire, blunt | water, shade | - | - | Fragments of Life |
+| Creeping Darkness | Horror | Demon's Den | 100 | - | earth, thunder, crystal, slash, pierce | fire, blunt | water, shade | - | - | Crystals of Life, Sea-drift |
+| Itha Hound | Mob | Cathedral | 90 | - | fire, thunder | - | - | - | - | Fragments of Life |
+| Fallen Sorrow | Mob | Cathedral | 90 | - | earth, shade | fire, crystal | - | - | - | Fragments of Life |
+| Black Templar | Mob | Cathedral | 90 | - | water, thunder, magic | fire | - | - | - | Fragments of Life |
+| Fallen Cathedral Knight | Horror | Cathedral | 100 | - | water, thunder, magic | fire | - | - | - | Crystals of Life, Sea-drift |
+| Beastortoise | Mob | Ark | 90 | - | blunt, wind, shade | water, thunder | - | - | - | Fragments of Attack |
+| Las Fallen | Mob | Ark | 90 | - | earth, shade | pierce, thunder | - | - | - | Fragments of Attack |
+| Miasma | Mob | Ark | 90 | - | wind, crystal | - | - | - | - | Fragments of Attack |
+| Filthening Wheel | Horror | Ark | 100 | - | wind, crystal | - | - | - | - | Crystals of Attack, Sea-drift |
+| Ode Duros | Mob | Tomb | 100 | - | fire, water, crystal | - | - | - | - | Fragments of Attack |
+| Paramegidos | Mob | Tomb | 100 | - | fire, water, wind, earth, shade, thunder, crystal | - | - | - | - | Fragments of Attack |
+| Gergber Bowra | Mob | Tomb | 100 | - | wind, crystal, thunder | - | - | - | - | Fragments of Attack |
+| Claws of Extinction Zagum | Mob | Tomb | 100 | - | wind | water | - | - | - | Fragments of Attack |
+| Ishgadidi | Mob | Tomb | 100 | - | earth | fire, shade | magic | - | - | Fragments of Attack |
+| Darken Animal | Mob | Tomb | 100 | - | water, magic | fire, thunder | - | - | - | Fragments of Attack |
+| Death Bird Gyakie | Mob | Tomb | 100 | - | pierce, fire | earth, thunder | - | - | - | Fragments of Attack |
+| Corrupt World Powerholder | Horror | Tomb | 110 | - | fire, water, crystal | - | - | - | - | Crystals of Attack, Sea-drift |
+| Titan Ogre | Boss | Den | ?? | - | earth | pierce, blunt | - | - | - | nothing listed |
+| Titan Ogre Magic Wheel | Boss part | Den | ?? | - | - | - | - | - | - | nothing listed |
+| Haunted Queen Himika | Boss | Cathedral | ?? | - | fire | - | - | - | - | nothing listed |
+| Dimensional Destroyer Himika | Boss | Ark | ?? | - | water | - | - | - | - | nothing listed |
+| Phantom Eden | Boss | Tomb | ?? | - | wind | - | - | - | - | nothing listed |
+
+### Special rules
+
+No fishing and no missions. See [area opening](#extra-opening-the-areas), [barricades](#extra-barricades-wooden-chests-and-purple-marks),
+[snow](#extra-snow-in-nazrik) and the [merchants](#extra-merchants-in-nazrik).
+
+### Completion rewards
+
+- Each unlocked reward slot can drop:
+  - ores: Bind, Pain, Poison and Rage Enhance, Bull's Eye, Cloud Cover, Combo Rate Enhance,
+    Critical Rate, Magic Critical Rate, Dormant, Reversion, Enemy Encounters- and +, HP+, MP+,
+    Improve Restore Skill, Insult-to-Injury, Last Stand, Nine Lives, Rose-with-Thorns,
+    Occasional PWR-, INT- and SPD-, Light/Shadow PWR+, INT+, SPD+, END+, SPR+, LCK+;
+  - Dragon Bearer Psalms;
+  - Codices (0.1% each, 17 listed) and Treatises (0.1% each, 95 listed);
+  - Fragments, Crystals and Jadeites of Attack and Life, Special Fragments and Crystals, Fated
+    Star Fragments;
+  - High and Medium Class Scrolls (500,000 and 50,000 EXP).
+- Badges raise a main stat (PWR, INT, SPD, END, SPR or LCK) by 20, 25, 30 or 35.
+- One-time award "Reclaiming the Underworld": clear Underworld (Hard), 10 Chronos Stones.
+
+### Open questions
+
+- 4 or 5 chests in the Ark: the wiki does not settle it. Its chest table lists chests 1-4 and the
+  Mechanics subpage says each area has 4, but its Ark map draws 5 chests with the same icon, one of
+  them in the red street marked "only accessible after opening wooden chest". Only the phone can
+  tell, after the wooden chest is opened.
+- The wiki names the area of each tool, not which blocked spot on the map each one clears.
+- The Cathedral map draws two wooden chests (row 3's right end and the top right); the page speaks
+  of one per area.
+- Chest drop rates are unknown.
+
+### Extra: Opening the areas
 
 | Area | How it opens |
 |---|---|
@@ -52,7 +160,7 @@ The wiki has a map for every area but the last. They are read icon by icon in
 | Ark of the Underworld | after completing the Cathedral, buy a Genesis Dogu (13 Sea-drift) and use it at the portal on Nazrik's upper floor |
 | Mark of God's Tomb | after completing the Ark, one Mural Fragment per visit (30 Sea-drift; the first is free), used in Nazrik's basement |
 
-#### Barricades, wooden chests and purple marks
+### Extra: Barricades, wooden chests and purple marks
 
 - Cheap tools bought from the Lost Traveler remove barricades and open shortcuts. In each of the
   Den, Cathedral and Ark, one such way is a dead end with a wooden chest.
@@ -71,58 +179,12 @@ The wiki has a map for every area but the last. They are read icon by icon in
 - The wiki's map pictures put a mushroom on the Den and a mirror on the Cathedral. The Ark picture
   marks a red street as reachable only after its wooden chest is opened.
 
-#### Snow in Nazrik
+### Extra: Snow in Nazrik
 
 About 5% of runs it snows in Nazrik. Then a glowing blue portal on the north side of Zero Point
 leads to the Stairway to the Ark, with one Cat Dogu.
 
-### Every item spot
-
-#### Area chests
-
-Each chest gives one of: Fragments x12, Fragments x20 or Crystals x4 of one kind (rates not on the
-wiki).
-
-| Area | Chests 1-2 | Chests 3-4 |
-|---|---|---|
-| Demon's Den | Life | Support |
-| Dimensional Cathedral | Life | Attack |
-| Ark of the Underworld | Support | Attack |
-
-Mark of God's Tomb:
-
-| Chest | Contents |
-|---|---|
-| 1 | Fragments of Life x42 or x80, or Crystals of Life x20 |
-| 2 | Fragments of Attack x42 or x80, or Crystals of Attack x20 |
-| 3 | Fragments of Support x42 or x80, or Crystals of Support x20 |
-| 4 | Fragments of Attack, Life or Support x80 |
-
-#### Boss chests (approximate rates)
-
-| Boss | Contents |
-|---|---|
-| Titan Ogre (Den) | Support: Fragments x50 (43%), Crystals x5 (30%) or x10 (20%), Jadeite x1 (6%); Chant Script (1%) |
-| Haunted Queen Himika (Cathedral) | the same split for Life |
-| Dimensional Destroyer Himika (Ark) | the same split for Attack |
-| Phantom Eden (Tomb) | High Class Scroll x10 (49%), Jadeite of Attack, Support or Life (15% each), Chant Script (6%) |
-
-#### Sea-drift
-
-- Zero Point sparkles: Sea-drift x1 or x2 (50% each).
-- Every Horror also drops Sea-drift.
-
-#### Armor behind the purple marks (once each)
-
-| Area | Armor | Def / MDef |
-|---|---|---|
-| Demon's Den | Oriental Bracelet | 185 / 166 |
-| Dimensional Cathedral | Oriental Necklace | 166 / 166 |
-| Ark of the Underworld | Oriental Ring | 150 / 185 |
-
-All are level 60 and give Eternity, Physical Resistance +10% and Type Resistance +10%.
-
-### Merchants in Nazrik
+### Extra: Merchants in Nazrik
 
 Every five runs a new merchant arrives. Each area must be cleared once to unlock them all. The
 numbers are the ones the wiki draws on its two Nazrik maps.
@@ -147,82 +209,12 @@ numbers are the ones the wiki draws on its two Nazrik maps.
 The Grastas sold here are sold nowhere else and can be bought only once. The ores can be bought
 again, and also drop from end rewards.
 
-### Fights
-
-Area enemies drop Fragments (Zero Point: Support; Den and Cathedral: Life; Ark and Tomb: Attack).
-Horrors drop Crystals of the same kind and Sea-drift. Bosses drop nothing listed.
-
-| Area | Enemy | Type | Level | Weak | Resist | Absorb |
-|---|---|---|---|---|---|---|
-| Zero Point | Crazed Remnant of Chaos | Mob | 90 | water, wind, crystal, shade, magic | blunt, thunder | |
-| Zero Point | Rift Wanderer | Mob | 90 | water, wind, crystal, shade | fire, earth, thunder | |
-| Zero Point | Rift Lingerer | Mob | 90 | fire, earth, thunder, crystal | water, wind, shade | |
-| Zero Point | Shadow Eater | Mob | 90 | water, wind, crystal, shade | fire, earth, thunder | |
-| Zero Point | Shadow Ripper | Mob | 90 | fire, earth, thunder, crystal | water, wind, shade | |
-| Zero Point | Cold Remnant | Mob | 90 | fire, earth, thunder, crystal, magic | blunt | |
-| Zero Point | Immortal Remnant of Chaos | Horror | 100 | thunder, shade, crystal, magic | slash, blunt, pierce | |
-| Demon's Den | Wind Tunneller | Mob | 90 | fire, thunder, crystal | earth, shade | |
-| Demon's Den | Stone Serpent | Mob | 90 | wind, thunder, crystal | water, shade | |
-| Demon's Den | Black Swell | Mob | 90 | earth, thunder, crystal, slash, pierce | fire, blunt | water, shade |
-| Demon's Den | Creeping Darkness | Horror | 100 | earth, thunder, crystal, slash, pierce | fire, blunt | water, shade |
-| Cathedral | Itha Hound | Mob | 90 | fire, thunder | | |
-| Cathedral | Fallen Sorrow | Mob | 90 | earth, shade | fire, crystal | |
-| Cathedral | Black Templar | Mob | 90 | water, thunder, magic | fire | |
-| Cathedral | Fallen Cathedral Knight | Horror | 100 | water, thunder, magic | fire | |
-| Ark | Beastortoise | Mob | 90 | blunt, wind, shade | water, thunder | |
-| Ark | Las Fallen | Mob | 90 | earth, shade | pierce, thunder | |
-| Ark | Miasma | Mob | 90 | wind, crystal | | |
-| Ark | Filthening Wheel | Horror | 100 | wind, crystal | | |
-| Tomb | Ode Duros | Mob | 100 | fire, water, crystal | | |
-| Tomb | Paramegidos | Mob | 100 | fire, water, wind, earth, shade, thunder, crystal | | |
-| Tomb | Gergber Bowra | Mob | 100 | wind, crystal, thunder | | |
-| Tomb | Claws of Extinction Zagum | Mob | 100 | wind | water | |
-| Tomb | Ishgadidi | Mob | 100 | earth | fire, shade | magic |
-| Tomb | Darken Animal | Mob | 100 | water, magic | fire, thunder | |
-| Tomb | Death Bird Gyakie | Mob | 100 | pierce, fire | earth, thunder | |
-| Tomb | Corrupt World Powerholder | Horror | 110 | fire, water, crystal | | |
-| Den | Titan Ogre | Boss | ?? | earth | pierce, blunt | |
-| Den | Titan Ogre Magic Wheel | Boss part | ?? | | | |
-| Cathedral | Haunted Queen Himika | Boss | ?? | fire | | |
-| Ark | Dimensional Destroyer Himika | Boss | ?? | water | | |
-| Tomb | Phantom Eden | Boss | ?? | wind | | |
-
-### Completion rewards
-
-- Each unlocked reward slot can drop:
-  - ores: Bind, Pain, Poison and Rage Enhance, Bull's Eye, Cloud Cover, Combo Rate Enhance,
-    Critical Rate, Magic Critical Rate, Dormant, Reversion, Enemy Encounters- and +, HP+, MP+,
-    Improve Restore Skill, Insult-to-Injury, Last Stand, Nine Lives, Rose-with-Thorns,
-    Occasional PWR-, INT- and SPD-, Light/Shadow PWR+, INT+, SPD+, END+, SPR+, LCK+;
-  - Dragon Bearer Psalms;
-  - Codices (0.1% each, 17 listed) and Treatises (0.1% each, 95 listed);
-  - Fragments, Crystals and Jadeites of Attack and Life, Special Fragments and Crystals, Fated
-    Star Fragments;
-  - High and Medium Class Scrolls (500,000 and 50,000 EXP).
-- Badges raise a main stat (PWR, INT, SPD, END, SPR or LCK) by 20, 25, 30 or 35.
-- One-time award "Reclaiming the Underworld": clear Underworld (Hard), 10 Chronos Stones.
-
-### Special rules
-
-No fishing and no missions. See the area opening, barricade and snow rules under Maps.
-
-### Open questions
-
-- 4 or 5 chests in the Ark: the wiki does not settle it. Its chest table lists chests 1-4 and the
-  Mechanics subpage says each area has 4, but its Ark map draws 5 chests with the same icon, one of
-  them in the red street marked "only accessible after opening wooden chest". Only the phone can
-  tell, after the wooden chest is opened.
-- The wiki names the area of each tool, not which blocked spot on the map each one clears.
-- The Cathedral map draws two wooden chests (row 3's right end and the top right); the page speaks
-  of one per area.
-- Chest drop rates are unknown.
-
 ## Found on the phone
 
 Macro: `macros/dungeon/underworld.yaml` (its `dungeon:` block with the `cathedral`, `tomb` and
 `ark` areas). Everything here
 comes from the phone unless it says wiki; icons below (nine area maps the
-user shared on 2026-12-14). Last phone check: 2026-11-28. Read it before you change this macro.
+user shared on 2026-12-14). Last phone check: 2026-12-23. Read it before you change this macro.
 
 ### How it is entered
 
@@ -235,6 +227,13 @@ user shared on 2026-12-14). Last phone check: 2026-11-28. Read it before you cha
 ### Route per map
 
 The data lives in the macro's `dungeon:` block; these are the facts behind it.
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| Zero Point | sparkle 1 | (0.478, 0.278) | 2026-12-23 | gave 1 Sea-drift |
+| Zero Point | sparkle 2 | (0.565, 0.390) | 2026-12-23 | gave 1 Sea-drift |
+| Zero Point | sparkle 3 | (0.491, 0.610) | 2026-12-23 | gave 2 Sea-drift |
+| Zero Point | sparkle 4 | (0.615, 0.720) | 2026-12-23 | gave 2 Sea-drift |
 
 #### Demon's Den (mapped 2026-11-15, Hard)
 
@@ -453,73 +452,159 @@ Precision: Zero Point, Tomb, Nazrik +-0.02; Den, Cathedral +-0.03; Ark +-0.05 in
   something to take or open at that spot (the wiki calls one in the Den and one in the Cathedral
   "Key"); bars sign = ladder or stairs sign on the ground.
 
-### Zero Point
+### Map 1, Zero Point
 
-Rows (y) top stub 0.278, A 0.390, B 0.499, C 0.610, D 0.720. Arrival eye (0.328, 0.496).
-- bags with "!" (4): (0.422, 0.390), (0.651, 0.499), (0.506, 0.720), (0.642, 0.720)
-- Horror (red star): (0.469, 0.390)
-- lone "!" at the east end of row D: (0.686, 0.720)
-- double arrow (the Den door): (0.680, 0.754) icon; street end (0.65, 0.720)
-- no door icon on the top stub's tip (no snow, no Cat Dogu portal)
-- Sparkle spots (fixed, confirmed 2026-12-23): (0.478, 0.278), (0.565, 0.390), (0.491, 0.610),
-  (0.615, 0.720). See [underworld.md](underworld.md).
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| arrival eye | arrival | (0.328, 0.496) | - |
+| bag with "!" | sparkle spot | (0.422, 0.390) | no (see [Against the stored data](#against-the-stored-data)) |
+| bag with "!" | sparkle spot | (0.651, 0.499) | no (see [Against the stored data](#against-the-stored-data)) |
+| bag with "!" | sparkle spot | (0.506, 0.720) | no (see [Against the stored data](#against-the-stored-data)) |
+| bag with "!" | sparkle spot | (0.642, 0.720) | no (see [Against the stored data](#against-the-stored-data)) |
+| red star | Horror | (0.469, 0.390) | no |
+| lone "!" | east end of row D | (0.686, 0.720) | no |
+| double arrow | the Den door (icon); street end (0.65, 0.720) | (0.680, 0.754) | yes, as the exit (0.640, 0.720) |
 
-### Demon's Den
+- No door icon on the top stub's tip (no snow, no Cat Dogu portal).
+- Sparkle spots (fixed, confirmed 2026-12-23): see the table under [Route per map](#route-per-map).
 
-- chests (4): (0.420, 0.322), (0.552, 0.441), (0.672, 0.558), (0.412, 0.677)
-- "!" (5): (0.364, 0.441) labelled "Key"; (0.414, 0.441); (0.499, 0.322); (0.531, 0.441); (0.549, 0.558)
-- mushroom ring (red arrow "mushroom"): (0.641, 0.322) on the top street's right part
-- big gold-edged chest: (0.703, 0.312), just past the top street's right end
-- Horror: (0.568, 0.677); exit double arrow: (0.318, 0.558)
+Streets: rows (y) top stub 0.278, A 0.390, B 0.499, C 0.610, D 0.720; the parts of each row are not listed for this picture.
 
-### Dimensional Cathedral
+Stairs: not listed for this picture; the yaml holds the stored links.
 
-- chests (4): (0.384, 0.322), (0.574, 0.322), (0.513, 0.440), (0.493, 0.558)
-- "!" (5): (0.332, 0.440) labelled "Key"; (0.451, 0.558); (0.557, 0.440); (0.589, 0.558); (0.419, 0.677)
-- exit double arrow (to the boss): (0.505, 0.322)
-- Horror: (0.634, 0.558)
-- dark wooden chest: (0.675, 0.558), row 3's right end
-- mirror ring (red arrow "mirror"): (0.699, 0.322); gold-edged chest beside it: (0.717, 0.310), top-right stub
+### Map 2, Demon's Den
 
-### Ark of the Underworld
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest | one of the 4 chests | (0.420, 0.322) | yes |
+| chest | one of the 4 chests | (0.552, 0.441) | yes |
+| chest | one of the 4 chests | (0.672, 0.558) | yes |
+| chest | one of the 4 chests | (0.412, 0.677) | yes |
+| "!" | labelled "Key" | (0.364, 0.441) | no |
+| "!" | round "!" | (0.414, 0.441) | no |
+| "!" | round "!" | (0.499, 0.322) | no |
+| "!" | round "!" | (0.531, 0.441) | no |
+| "!" | round "!" | (0.549, 0.558) | no |
+| mushroom ring | red arrow "mushroom", on the top street's right part | (0.641, 0.322) | no |
+| big gold-edged chest | just past the top street's right end | (0.703, 0.312) | no |
+| red star | Horror | (0.568, 0.677) | yes, `horrors:` |
+| double arrow | exit | (0.318, 0.558) | yes |
 
-Rows: top stub 0.275, row 2 0.386, row 3 0.499, row 4 0.609, row 5 0.718.
-- chests (5 pink): row 2 (0.630, 0.386); row 3 (0.417, 0.499) and (0.465, 0.499); row 4 (0.568, 0.609);
-  the 5th in a red (locked) street at the top right (0.72, 0.386)
+Streets: rows (y) 0.322, 0.441, 0.558, 0.677; the parts of each row are not listed for this picture.
+
+Stairs: not listed for this picture; the yaml holds the stored links.
+
+### Map 3, Dimensional Cathedral
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest | one of the 4 chests | (0.384, 0.322) | yes |
+| chest | one of the 4 chests | (0.574, 0.322) | yes |
+| chest | one of the 4 chests | (0.513, 0.440) | yes |
+| chest | one of the 4 chests | (0.493, 0.558) | yes |
+| "!" | labelled "Key" | (0.332, 0.440) | no |
+| "!" | round "!" | (0.451, 0.558) | no |
+| "!" | round "!" | (0.557, 0.440) | no |
+| "!" | round "!" | (0.589, 0.558) | no |
+| "!" | round "!" | (0.419, 0.677) | no |
+| double arrow | exit to the boss | (0.505, 0.322) | yes |
+| red star | Horror | (0.634, 0.558) | yes, `horrors:` |
+| dark wooden chest | row 3's right end | (0.675, 0.558) | no |
+| mirror ring | red arrow "mirror" | (0.699, 0.322) | no |
+| gold-edged chest | beside the mirror ring, top-right stub | (0.717, 0.310) | no |
+
+Streets: rows (y) 0.322, 0.440, 0.558, 0.677; the parts of each row are not listed for this picture.
+
+Stairs: not listed for this picture; the yaml holds the stored links.
+
+### Map 4, Ark of the Underworld
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| pink chest | chest, row 2 | (0.630, 0.386) | yes, as (0.590, 0.386) |
+| pink chest | chest, row 3 | (0.417, 0.499) | yes |
+| pink chest | chest, row 3 | (0.465, 0.499) | yes, as (0.519, 0.499) |
+| pink chest | chest, row 4 | (0.568, 0.609) | yes |
+| pink chest | the 5th, in a red (locked) street at the top right | (0.72, 0.386) | no |
+| wooden chest | top stub | (0.584, 0.262) | no |
+| "!" | at the stub's base | (0.557, 0.386) | no |
+| "!" | row 4 | (0.389, 0.609) | no |
+| "!" | row 4 | (0.490, 0.609) | no |
+| "!" | row 4 | (0.629, 0.609) | no |
+| "!" | row 5 | (0.568, 0.718) | no |
+| double arrow | door | (0.472, 0.386) | yes, as the exit (0.461, 0.386) |
+| red star | Horror | (0.363, 0.386) | yes, `horrors:` |
+
 - the red street: a bar at the right of row 2 and a stem down to row 3's right end (about x 0.73);
   the note says it is only accessible after the wooden chest is opened
-- wooden chest: top stub, (0.584, 0.262); a "!" at the stub's base (0.557, 0.386)
-- "!" (5): (0.557, 0.386); row 4 (0.389, 0.609), (0.490, 0.609), (0.629, 0.609); row 5 (0.568, 0.718)
-- door double arrow: (0.472, 0.386); Horror: (0.363, 0.386)
 
-### Mark of God's Tomb
+Streets: rows (y) top stub 0.275, row 2 0.386, row 3 0.499, row 4 0.609, row 5 0.718; the parts of each row are not listed for this picture.
 
-Rows: top 0.368, middle 0.502, bottom 0.638.
-- chests (4): (0.453, 0.368), (0.620, 0.497), (0.442, 0.638), (0.580, 0.635)
-- Horror: (0.387, 0.502); arrival ring (cyan): (0.506, 0.638)
-- door double arrow: (0.508, 0.317), with a second, faded round icon behind it at (0.494, 0.300)
-- a large down arrow at the bottom (0.497, 0.825): the way back
+Stairs: not listed for this picture; the yaml holds the stored links.
 
-### Nazrik, City of Shadows (four pictures, three maps)
+### Map 5, Mark of God's Tomb
 
-Pictures 1 and 2 are one map (the first dungeon map), pictures 3 and 4 another (the upper floor).
-- Map 1 (stored map 1; rows 0.382, 0.497, 0.607): steps sign (0.492, 0.357) = the top-street ladder
-  the cathedral and ark routes use (stored exit (0.493, 0.382)); a second steps sign far up on a
-  faint street (0.392, 0.247); heart icon (0.573, 0.469); door with "!" (0.574, 0.343), drawn as a gear
-  in the numbered picture; a bars sign at (0.512, 0.719) on a lower left street the stored layout
-  does not have. Red marks: 1 on the heart, 2 at the top street's right end (0.60, 0.39), 3 on the door.
-- Upper floor (stored cathedral/ark map 2; rows 0.330, 0.440, 0.556, 0.651): bars signs at (0.356, 0.476)
-  (ladder down, stored exit (0.394, 0.440)), (0.456, 0.594) (just under the arrival), and a large one
-  below the screen (0.50, 0.86) with a down arrow; house doors (0.500, 0.264), (0.396, 0.407),
-  (0.455, 0.517); "!" (0.602, 0.528) beside the door double arrow (0.637, 0.528), both at the middle
-  street's right end (the keyhole "!" and the Ark portal). The numbered picture shows doors 1-5
-  (1 (0.464, 0.515), 2 (0.531, 0.406), 3 (0.414, 0.406), 4 (0.531, 0.622), 5 (0.516, 0.298)), two
-  bars signs and a gear where the "!" is.
-- The numbers are the wiki's merchant list. Map 1: 1 Lost Traveler, 2 Nopaew Clan, 3 Child of Chaos.
-  Upper floor: 1 Present Man, 2 Future Beast Lady, 3 Antiquity Lady, 4 Future Old Man, 5 Present
-  Specter Boy.
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest | one of the 4 chests | (0.453, 0.368) | yes (stored x differs a little, see below) |
+| chest | one of the 4 chests | (0.620, 0.497) | yes (stored x differs a little, see below) |
+| chest | one of the 4 chests | (0.442, 0.638) | yes (stored x differs a little, see below) |
+| chest | one of the 4 chests | (0.580, 0.635) | yes (stored x differs a little, see below) |
+| red star | Horror | (0.387, 0.502) | as (0.412, 0.499), `horrors:` |
+| cyan ring | arrival | (0.506, 0.638) | yes |
+| double arrow | door, with a second, faded round icon behind it at (0.494, 0.300) | (0.508, 0.317) | yes |
+| large down arrow | the way back, at the bottom | (0.497, 0.825) | no |
 
-### Against the stored data (2026-12-14)
+Streets: rows (y) top 0.368, middle 0.502, bottom 0.638; the parts of each row are not listed for this picture.
+
+Stairs: not listed for this picture; the yaml holds the stored links.
+
+### Map 6, Nazrik, City of Shadows
+
+Pictures 1 and 2 of the four are this map (the first dungeon map, stored map 1). Red marks are the wiki's merchant numbers: 1 Lost Traveler,
+2 Nopaew Clan, 3 Child of Chaos.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| steps sign | the top-street ladder the cathedral and ark routes use | (0.492, 0.357) | yes, exit (0.493, 0.382) |
+| steps sign | far up on a faint street | (0.392, 0.247) | no |
+| heart | red mark 1 | (0.573, 0.469) | no |
+| door with "!" | red mark 3; drawn as a gear in the numbered picture | (0.574, 0.343) | no |
+| bars sign | on a lower left street the stored layout does not have | (0.512, 0.719) | no |
+| red mark 2 | the top street's right end | (0.60, 0.39) | no |
+
+Streets: rows (y) 0.382, 0.497, 0.607; the parts of each row are not listed for this picture.
+
+Stairs: not listed for this picture; the yaml holds the stored links.
+
+### Map 7, Nazrik Upper Level
+
+Pictures 3 and 4 of the four are this map (the upper floor, stored cathedral/ark map 2). The numbers are 1 Present Man, 2 Future Beast Lady, 3 Antiquity Lady,
+4 Future Old Man, 5 Present Specter Boy. The numbered picture shows doors 1-5, two bars signs and a gear where the "!" is.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| bars sign | ladder down | (0.356, 0.476) | yes, exit (0.394, 0.440) |
+| bars sign | just under the arrival | (0.456, 0.594) | no |
+| large bars sign with a down arrow | below the screen | (0.50, 0.86) | no |
+| house door | house door | (0.500, 0.264) | no |
+| house door | house door | (0.396, 0.407) | no |
+| house door | house door | (0.455, 0.517) | no |
+| "!" | beside the door double arrow (the keyhole "!") | (0.602, 0.528) | no |
+| double arrow | the Ark portal, middle street's right end | (0.637, 0.528) | ark route exit (0.606, 0.556) |
+| numbered door | door 1 | (0.464, 0.515) | no |
+| numbered door | door 2 | (0.531, 0.406) | no |
+| numbered door | door 3 | (0.414, 0.406) | no |
+| numbered door | door 4 | (0.531, 0.622) | no |
+| numbered door | door 5 | (0.516, 0.298) | no |
+
+Streets: rows (y) 0.330, 0.440, 0.556, 0.651; the parts of each row are not listed for this picture.
+
+Stairs: not listed for this picture; the yaml holds the stored links.
+
+### Against the stored data
+
+Compared on 2026-12-14.
 
 - **Matches**: Den chests (4, within 0.02), Cathedral chests (4, within 0.023), Tomb chests (4: the
   icons sit 0.02-0.03 outside the stored x, the stored spots are where the "!" shows), Ark chests on
@@ -542,7 +627,7 @@ Pictures 1 and 2 are one map (the first dungeon map), pictures 3 and 4 another (
   the stored map 1. The upper floor has three house doors; the data uses none.
 - Nothing in the stored data was changed: every difference needs the user or the phone first.
 
-### Horror spots stored (2026-12-14)
+#### Horror spots stored (2026-12-14)
 The data's `horrors:` holds Demon's Den (0.568, 0.677), Dimensional Cathedral (0.634, 0.558), Ark of the Underworld (0.363, 0.386) and Mark of God's Tomb (0.412, 0.499), all on stored streets, walked only with the macro option `hunt_horrors`. The Tomb icon (0.387, 0.502) is 0.025 off the stored street, so the spot is the street's west end: unverified. Zero Point's Horror (0.469, 0.390) is not stored: that map has no stored layout (it is swept at run time), so no fixed leg can reach it. A Horror that does not come is reported in the run outcome and skipped. Not checked on the phone.
 
 ### Open questions

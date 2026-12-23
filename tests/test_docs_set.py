@@ -100,8 +100,8 @@ otherlands-ratle-area-3 otherlands-ratle-area-4 path-of-avarice present-garulea-
 riftbreaker-ark ruins-of-rucyana sakis-dream-world sapient-complex-midnight snake-liver-damaku
 temporal-surveillance-ship-kairos temporal-surveillance-ship-kairos-blood-ritual-site
 temporal-surveillance-ship-kairos-holy-meadow temporal-surveillance-ship-kairos-institute-of-despair
-temporal-surveillance-ship-kairos-ruins-of-glory the-riftbreaker toto-dreamland toto-theater-world
-tower-of-stars tower-of-time transitory-time-space underworld what-the-planet-dreamt
+temporal-surveillance-ship-kairos-ruins-of-glory the-riftbreaker toto-dreamland
+tower-of-stars tower-of-time transitory-time-space what-the-planet-dreamt
 wyrmrest-isle-dragons-depths wyrmrest-isle-quadra-wastes xeno-domain
 """.split()
 
