@@ -113,6 +113,8 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 ### Rows
 
 - Key Item, Materials and Enhancement Items: name and "Held: n", 7 whole rows a screen.
+- A count the game caps shows as "999+" (the user about Key Item, and seen in Coal Mining Item); it is saved as "999 or more". The totals
+  beside the category list are not capped: Gold shows in full, with "," between groups of three.
 - No amounts: Badge (name and effect), Fish Cooling Box (name and size), Weapons and Grasta (side
   tabs of icons). Armor is likely like Weapons. These four and Weapons' kind are not read yet.
 - Also no amounts: Alchemy Item (formulas), Element (ability cards), Cat Equipment, Spt Abl Gear,
@@ -131,5 +133,7 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 ### History
 
+- 2026-12-23: the user says Key Item counts above 999 show as "999+"; a Coal Mining Item row showing
+  "999+" was seen on the phone, and text recognition read it as written.
 - 2026-12-23: first macro run: the reading took 16 minutes for 17 lists and 608 entries.
 - 2026-12-23: first read on the phone.

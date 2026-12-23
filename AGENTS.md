@@ -56,7 +56,7 @@ Run these from the repository root.
 | `docs/templates.md` | Page layouts and the doc set each macro needs (section 6.13) |
 | `docs/macros.md` | The table of all macros and all dungeons (tests check it) |
 | `docs/dungeon-data.md` | The `dungeon:` block, and turning a recording of a run played by hand into a map's layout (`another-macro dungeon-from-recording`) |
-| `docs/progress.md` | Progress per process and task. After a new dungeon doc, dungeon macro or cat route, run `another-macro progress --write`; change its hand-kept tables when a state changes (tests check the generated ones) |
+| `docs/progress.md` | Progress per process and task. After a new dungeon doc, dungeon macro or cat route, run `another-macro progress --write`; change its hand-kept tables when a state changes (tests check the generated ones). A pull request that changes a task listed there updates it too (user, 2026-12-23) |
 | `docs/writing-scenarios.md` | This game's macro steps, the macro library's rules, input notes, run trails |
 | `docs/setup-android.md` | Phone setup |
 | `docs/releases/<tag>.md` | Release notes for a version |

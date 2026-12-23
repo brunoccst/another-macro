@@ -25,4 +25,13 @@ class MiniMapFitTest {
     @Test fun aReadByTheFollowedSpotIsKept() = assertTrue(MiniMap.explained(0.537, listOf(Point(0.508, 0.697)), 0.04))
 
     @Test fun aClearReadFarFromTheFollowedSpotIsDropped() = assertFalse(MiniMap.explained(0.479, listOf(Point(0.559, 0.475)), 0.04))
+
+    // no stairs walked: a read on the street below is wrong, however close it is in x
+    @Test fun aReadOnAnotherFloorIsDropped() = assertFalse(MiniMap.onFloor(0.586, listOf(Point(0.428, 0.474), Point(0.430, 0.474))))
+
+    @Test fun aReadOnEitherEndOfTheStairsIsKept() {
+        val near = listOf(Point(0.416, 0.586), Point(0.416, 0.474))
+        assertTrue(MiniMap.onFloor(0.586, near))
+        assertTrue(MiniMap.onFloor(0.474, near))
+    }
 }
