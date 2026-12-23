@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 48 / 82 |
+| Dungeons with wiki facts stored | 52 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 48 / 82 |
+| Dungeons with icon maps | 52 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -65,6 +65,7 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Snake Liver Damaku | - | ✅ | - | ✅ |
 | Proto Eden | - | ✅ | - | ✅ |
 | Toto Dreamland | - | ✅ | - | ✅ |
+| Antiquity Garulea Continent | - | ✅ | - | ✅ |
 | Forest of Forgetfulness | - | ✅ | - | ✅ |
 | Hanging Garden | - | ✅ | - | ✅ |
 | Astral Ruins | - | ✅ | - | ✅ |
@@ -76,6 +77,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Antiquity Zerberiya Continent: Crystal | - | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | - | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | - | ✅ | - | ✅ |
+| City of Lost Paradise | - | ✅ | - | ✅ |
+| Iscariot | - | ✅ | - | ✅ |
+| Sapient Complex: Midnight | - | ✅ | - | ✅ |
 | Transitory Time Space | - | - | - | - |
 | Otherlands: Baruoki Region. Area 1 | - | - | - | - |
 | Otherlands: Elzion Region. Area 1 | - | - | - | - |
@@ -89,7 +93,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Otherlands: Elzion Region. Area 4 | - | - | - | - |
 | Otherlands: Ratle Region. Area 3 | - | - | - | - |
 | Otherlands: Ratle Region. Area 4 | - | - | - | - |
-| Antiquity Garulea Continent | - | - | - | - |
 | Edax Unigan | - | - | - | - |
 | Entrana | - | - | - | - |
 | Future Garulea Continent | - | - | - | - |
@@ -103,9 +106,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Mysterious Vortex - The Tower Argentauri | - | - | - | - |
 | Mysterious Vortex - Thundering Fortress | - | - | - | - |
 | Mysterious Vortex - Tower of Selection | - | - | - | - |
-| City of Lost Paradise | - | - | - | - |
-| Iscariot | - | - | - | - |
-| Sapient Complex: Midnight | - | - | - | - |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | - | - | - | - |
 | Temporal Surveillance Ship Kairos - Holy Meadow | - | - | - | - |
 | Temporal Surveillance Ship Kairos - Institute of Despair | - | - | - | - |
