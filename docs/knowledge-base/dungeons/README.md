@@ -12,8 +12,10 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
+| Astral Ruins | [astral-ruins.md](astral-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
+| Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | wiki facts only: no macro or phone notes yet |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | wiki facts only: no macro or phone notes yet |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
@@ -25,9 +27,11 @@ needs, and the page layouts: [templates](../../templates.md).
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
+| Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
+| Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
@@ -47,6 +51,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
+| What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
 | Xeno-Domain | [xeno-domain.md](xeno-domain.md) | wiki facts only: no macro or phone notes yet |
