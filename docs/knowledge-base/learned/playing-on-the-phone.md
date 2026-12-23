@@ -67,7 +67,9 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
 - **Starting**: a game data update asks "Confirming Downloaded Data ... Download Size: Approx.
   644.5 MB" (seen once). Some popups ignore taps (after the login-bonus ad when the game stayed
   open over the daily reset) and only Back closes them; a cold start's loading screens can take
-  ~40 s of taps.
+  ~40 s of taps. The field can come up between a macro's look and its tap, so loading taps go to
+  the left edge: on 2026-12-23 a tap in the upper middle opened the dungeon door the party stood
+  at, and the taps after it opened a dungeon panel on that map.
 - **Commercials**: a commercial that opens a Google Play app sheet by itself does so often ~45 s
   in, and tapping its X only pulled down the status bar. Once left with Home, a commercial still
   on 20 s later came back by itself. A blind Back after the commercials once reached the field

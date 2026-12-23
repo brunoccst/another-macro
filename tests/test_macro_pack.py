@@ -228,6 +228,15 @@ def test_start_game_always_watches_the_login_ad():
     assert stops and all(s.startswith("failed: login ad not watched") for s in stops)
 
 
+def test_start_game_loading_taps_stay_at_the_screen_edge():
+    # the field can come up between the look and the tap, so a loading tap must not be able to
+    # hit what stands on the map
+    _, spec = macro_pack.macros()["start-game"]
+    taps = [a["tap"] for a in _flat(spec["unknown"]) if isinstance(a.get("tap"), list)]
+    loading = [t for t in taps if t != [0.588, 0.638]]  # the update question's own Yes
+    assert loading and all(x <= 0.05 for x, _ in loading)
+
+
 def test_check_wants_how_steps(tmp_path):
     (tmp_path / "macros" / "daily").mkdir(parents=True)
     f = tmp_path / "macros" / "daily" / "x.yaml"
