@@ -76,7 +76,7 @@ object ListItems {
                     is Read.Rows -> read.rows.map { row ->
                         // what was there instead of a number: the log of a run shows why it was not read
                         if (row.amount == null) MacroLog.i("Items: $title: ${row.name}: no number in '${row.seen}'")
-                        SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null)
+                        SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null, row.orMore)
                     }
                 }
             }
@@ -178,8 +178,8 @@ object ListItems {
         val rows = ItemRows.rows(texts(read(screen, NAMES)), texts(read(screen, AMOUNTS))).map { row ->
             if (row.amount != null || !held) row else {
                 val text = cell(screen, row.y)
-                val value = ItemRows.number(text)
-                row.copy(amount = value, seen = if (value == null) "${row.seen} / $text" else "")
+                val read = ItemRows.count(text)
+                row.copy(amount = read?.value, orMore = read?.orMore == true, seen = if (read == null) "${row.seen} / $text" else "")
             }
         }
         return rows to held

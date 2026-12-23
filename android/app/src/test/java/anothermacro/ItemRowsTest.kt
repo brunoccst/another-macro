@@ -28,6 +28,16 @@ class ItemRowsTest {
         for (text in listOf("9 100", "1,23", "12,3456", "5 LO", "")) assertNull(text, ItemRows.number(text))
     }
 
+    @Test fun readsACappedCountAsThatOrMore() {
+        val row = ItemRows.rows(listOf(Text("Old Map", 0.27)), listOf(Text("999+", 0.27))).single()
+        assertEquals(999L, row.amount)
+        assertTrue(row.orMore)
+        assertEquals(false, ItemRows.count("999")!!.orMore)
+        assertNull(ItemRows.count("+"))
+        // two reads that differ only in the "+" don't agree
+        assertTrue(ItemRows.agree(listOf(row), listOf(row.copy(orMore = false))).single().unsure)
+    }
+
     @Test fun keepsWhatWasReadInsteadOfANumber() {
         assertEquals("1.O23", ItemRows.rows(listOf(Text("Old Map", 0.27)), listOf(Text("1.O23", 0.27))).single().seen)
     }
