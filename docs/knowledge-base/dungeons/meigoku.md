@@ -10,61 +10,61 @@ Source: anothereden.wiki, page "Meigoku (Another Dungeon)", revision 319664 (las
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
 | Recommended level | Very Hard 70 (no Hard) |
 | Required character | none listed |
-| Story character (Light/Shadow points) | Senya (Shadow) |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light and shadow icons |
+| Story character | Senya (Shadow) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Very Hard: 1st 24+, 2nd 60+, 3rd 120+ |
+| 3rd reward | light and shadow icons |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Meigoku - Sanzu River | - | 2 |
-| 2 | Meigoku - Hell of Spike Mounds | Meigoku - Samghāta | 2 |
-| 3 | Meigoku - Hell of Blood Ponds | Meigoku - Pratāpana | 2 |
-| 4 | Meigoku - Avici (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Meigoku - Sanzu River | - | 2 | - |
+| 2 | Meigoku - Hell of Spike Mounds | Meigoku - Samghāta | 2 | - |
+| 3 | Meigoku - Hell of Blood Ponds | Meigoku - Pratāpana | 2 | - |
+| 4 | Meigoku - Avici (boss) | - | 1 | - |
 
 The wiki has minimaps for maps 1 to 3, read icon by icon in [the icons below](#icons-on-the-area-maps);
 map 4 has none.
 
 ### Every item spot
 
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | top right | - | Screeching Claw x4, Eternal Burning Claw |
+| 1 | Chest 2 | bottom left | - | Wailing Blade Shard x4, Scorched Hell Blade |
+| 2 | Chest 3 | right | - | Howling Darkness Scale x4, Ash Crystal: Ember, Vivid Burnt Scale |
+| 2 | Chest 4 | left | - | Howling Darkness Scale x4, Vivid Burnt Scale |
+| 2 rare | Chest 3 | right | - | Howling Darkness Scale x8, Ash Crystal: Ember x2, Vivid Burnt Scale x2 |
+| 2 rare | Chest 4 | left | - | Prayer Script x1 or x2, Chant Script (0.5%) |
+| 3 | Chest 5 | top | - | Wailing Blade Shard x4, Screeching Claw x4, Ash Crystal: Ember |
+| 3 | Chest 6 | bottom | - | Scorched Hell Blade, Eternal Burning Claw, Ash Crystal: Ember |
+| 3 rare | Chest 5 | top | - | Prayer Script x1 or x2, Chant Script (0.5%) |
+| 3 rare | Chest 6 | bottom | - | Scorched Hell Blade x2, Eternal Burning Claw x2, Ash Crystal: Ember x2 |
+| 4 | Chest 7 | - | - | High Class Scroll x5, Murmur Script x3, Prayer Script x3, Chant Script (0.5%) |
+
 Very Hard contents, with the place the page names for each chest. It gives no chest drop rates ("??%") except
 the Chant Script's.
-
-| Map | Chest | Very Hard |
-|---|---|---|
-| 1 | 1, top right | Screeching Claw x4, Eternal Burning Claw |
-| 1 | 2, bottom left | Wailing Blade Shard x4, Scorched Hell Blade |
-| 2 | 3, right | Howling Darkness Scale x4, Ash Crystal: Ember, Vivid Burnt Scale |
-| 2 | 4, left | Howling Darkness Scale x4, Vivid Burnt Scale |
-| 2 rare | 3, right | Howling Darkness Scale x8, Ash Crystal: Ember x2, Vivid Burnt Scale x2 |
-| 2 rare | 4, left | Prayer Script x1 or x2, Chant Script (0.5%) |
-| 3 | 5, top | Wailing Blade Shard x4, Screeching Claw x4, Ash Crystal: Ember |
-| 3 | 6, bottom | Scorched Hell Blade, Eternal Burning Claw, Ash Crystal: Ember |
-| 3 rare | 5, top | Prayer Script x1 or x2, Chant Script (0.5%) |
-| 3 rare | 6, bottom | Scorched Hell Blade x2, Eternal Burning Claw x2, Ash Crystal: Ember x2 |
-| 4 | 7 | High Class Scroll x5, Murmur Script x3, Prayer Script x3, Chant Script (0.5%) |
 
 Sunstruck Alabaster sparkles are listed below; no fishing spots or one-time items.
 
 ### Fights
 
-| Enemy | Type | Lv | Weak | Resist | Absorb | HP | Speed |
-|---|---|---|---|---|---|---|---|
-| Billimar | Mob | 80 | water | blunt, earth |  | 121,568 | 126 |
-| Ripfall | Mob | 80 | slash | wind, shade, crystal |  | 60,784 | 181 |
-| Tenevora | Mob | 80 | fire | magic, slash, wind |  | 54,706 | 157 |
-| Hellshaker | Horror | 90 | blunt | magic, pierce, water, earth |  | 1.841 M | 214 |
-| Heavenly Tsukuyomi | Boss | ?? |  |  |  | 3.458 M | 178 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Billimar | Mob | - | - | 80 | water | blunt, earth | - | 121,568 | 126 | Screeching Claw, Eternal Burning Claw |
+| Ripfall | Mob | - | - | 80 | slash | wind, shade, crystal | - | 60,784 | 181 | Wailing Blade Shard, Scorched Hell Blade |
+| Tenevora | Mob | - | - | 80 | fire | magic, slash, wind | - | 54,706 | 157 | Howling Darkness Scale, Vivid Burnt Scale |
+| Hellshaker | Horror | - | - | 90 | blunt | magic, pierce, water, earth | - | 1.841 M | 214 | Ash Crystal: Ember |
+| Heavenly Tsukuyomi | Boss | - | - | ?? | - | - | - | 3.458 M | 178 | - |
 
-No Rare Horror is listed. Drops: Billimar: Screeching Claw, Eternal Burning Claw. Ripfall: Wailing Blade Shard,
-Scorched Hell Blade. Tenevora: Howling Darkness Scale, Vivid Burnt Scale. Hellshaker: Ash Crystal: Ember.
+No Rare Horror is listed.
 
 ### Special rules
 
@@ -85,6 +85,10 @@ Scorched Hell Blade. Tenevora: Howling Darkness Scale, Vivid Burnt Scale. Hellsh
 ### Open questions
 
 - Where map 4's chest is: the page has no picture of the map.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -108,6 +112,11 @@ Icon kinds:
 - **Star with a triangle**: a Horror and the way it faces.
 - **Gold teardrop**: the party's own marker when the picture was taken. Not a stop.
 
+Each street part is given as the x it is drawn from and to. The party stops a little before the drawn
+end. The rows are drawn at y 0.382, 0.499, 0.618 (map 1). An end hidden under an icon is estimated.
+
+A row with two parts has a gap: the way across is over another row.
+
 ### Map 1, Sanzu River
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -121,6 +130,17 @@ Icon kinds:
 | Sack with "!" | most likely a sparkling point, bottom row | (0.547, 0.618) | no macro yet |
 | Star, facing left | Horror, middle row | (0.381, 0.499) | no macro yet |
 
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.382 | 0.342 to 0.597 |
+| 0.499 | 0.388 to 0.453; 0.536 to 0.639 |
+| 0.618 | 0.420 to 0.657 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.382 and 0.499 | 0.395, 0.555 |
+| 0.499 and 0.618 | 0.427, 0.603 |
+
 ### Map 2, Hell of Spike Mounds
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -133,6 +153,17 @@ Icon kinds:
 | Sack with "!" | most likely a sparkling point, top row | (0.409, 0.382) | no macro yet |
 | Sack with "!" | most likely a sparkling point, bottom row | (0.388, 0.618) | no macro yet |
 | Star, facing right | Horror, middle row | (0.467, 0.499) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| top | 0.361 to 0.479; 0.559 to 0.612 |
+| middle | 0.384 to 0.627 |
+| bottom | 0.384 to 0.639 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.447, 0.591 |
+| middle and bottom | 0.415, 0.559 |
 
 ### Map 3, Hell of Blood Ponds (the picture is titled Pratāpana, its rare name)
 
@@ -149,24 +180,16 @@ Icon kinds:
 | Sack with "!" | most likely a sparkling point, bottom row | (0.575, 0.618) | no macro yet |
 | Star, facing left | Horror, top row | (0.476, 0.382) | no macro yet |
 
-### Streets and stairs
+| Street row (y) | Parts (x from to) |
+|---|---|
+| top | 0.488 to 0.600 |
+| middle | 0.364 to 0.592 |
+| bottom | 0.411 to 0.636 |
 
-Each street part is given as the x it is drawn from and to. The party stops a little before the drawn
-end. The rows are drawn at y 0.382, 0.499, 0.618 (map 1). An end hidden under an icon is estimated.
-
-| Map | Top row | Middle row | Bottom row |
-|---|---|---|---|
-| 1 | 0.342 to 0.597 | 0.388 to 0.453; 0.536 to 0.639 | 0.420 to 0.657 |
-| 2 | 0.361 to 0.479; 0.559 to 0.612 | 0.384 to 0.627 | 0.384 to 0.639 |
-| 3 | 0.488 to 0.600 | 0.364 to 0.592 | 0.411 to 0.636 |
-
-| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
-|---|---|---|
-| 1 | 0.395, 0.555 | 0.427, 0.603 |
-| 2 | 0.447, 0.591 | 0.415, 0.559 |
-| 3 | 0.481, 0.577 | 0.433, 0.544 |
-
-A row with two parts has a gap: the way across is over another row.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.481, 0.577 |
+| middle and bottom | 0.433, 0.544 |
 
 ### Against the stored data
 

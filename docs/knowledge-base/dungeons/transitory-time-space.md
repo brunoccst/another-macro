@@ -10,47 +10,44 @@ Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | none (Sealed Realm) |
 | Recommended level | Hard 25, Very Hard 60 |
-| Story character (Light/Shadow points) | none listed; the 3rd reward shows both light and shadow |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | no |
+| Story character | none listed; the 3rd reward shows both light and shadow |
+| Entry cost | - |
+| Cat Express Ticket | no |
 | Completion reward slots | Hard 0+ / 24+ / 96+, Very Hard 24+ / 60+ / 120+ points |
 
 ### Maps
 
-The page has one minimap and no map names. It says the dungeon is meant for earning EXP for characters and
-manifest weapons:
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | (no name on the page) | - | - | one minimap |
 
-| Source | Hard | Very Hard |
-|---|---|---|
-| Each mob | 20,140 | 38,136 |
-| Horror | 111,840 | 177,408 |
-| Boss | 96,120 | 152,280 |
-
-A mob encounter has 3 to 4 enemies.
+The page has one minimap and no map names. EXP per enemy: [Extra: EXP](#extra-exp).
 
 ### Every item spot
 
-| Difficulty | A chest holds one of (rates not given) |
-|---|---|
-| Hard | Medium Class Scroll x2, x3 or x10 |
-| Very Hard | High Class Scroll x1, x2 or x3 |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest (count not said) | - | Medium Class Scroll x2, x3 or x10 | High Class Scroll x1, x2 or x3 |
+
+The page gives what a chest holds per difficulty (rates not given).
 
 How many chests there are is not said, and the minimap draws none.
 
 ### Fights
 
-| Enemy | Type | Hard lv | Very Hard lv | Weak |
-|---|---|---|---|---|
-| Keeper | Mob | 25 | 60 | pierce, blunt |
-| Steward | Mob | 25 | 60 | slash, blunt |
-| Synth Uroboros | Mob | 25 | 60 | slash, magic |
-| House Keeper | Horror | 35 | 70 | pierce, blunt |
-| Land Steward | Horror | 35 | 70 | slash, blunt |
-| Visus Embryo | Boss | ?? | ?? | |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Keeper | Mob | - | 25 | 60 | pierce, blunt | - | - | - | - | - |
+| Steward | Mob | - | 25 | 60 | slash, blunt | - | - | - | - | - |
+| Synth Uroboros | Mob | - | 25 | 60 | slash, magic | - | - | - | - | - |
+| House Keeper | Horror | - | 35 | 70 | pierce, blunt | - | - | - | - | - |
+| Land Steward | Horror | - | 35 | 70 | slash, blunt | - | - | - | - | - |
+| Visus Embryo | Boss | - | ?? | ?? | - | - | - | - | - | - |
 
 No resistance, HP or speed is listed.
 
@@ -74,6 +71,23 @@ None listed beyond the EXP above.
 - Whether there are more maps than the one pictured (the boss room is not shown).
 - Which of the drawn stars are the Horrors: the page lists two Horror kinds and draws twelve stars.
 
+### Extra: EXP
+
+The page has one minimap and no map names. It says the dungeon is meant for earning EXP for characters and
+manifest weapons:
+
+| Source | Hard | Very Hard |
+|---|---|---|
+| Each mob | 20,140 | 38,136 |
+| Horror | 111,840 | 177,408 |
+| Boss | 96,120 | 152,280 |
+
+A mob encounter has 3 to 4 enemies.
+
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the one minimap (2560 x 1440) on the wiki page above, read 2026-12-23 with a grid laid over it. No image
@@ -84,7 +98,15 @@ is saved. Nothing here is checked on the phone yet.
 The picture is a full screenshot: phone x = (picture x * 0.75 + 240) / 2400, phone y = picture y / 1440.
 Reading error: +-0.008. The map is taller and wider than usual: six street rows from y 0.183 to 0.816.
 
-### The map
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: The map
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
@@ -121,7 +143,3 @@ Reading error: +-0.008. The map is taller and wider than usual: six street rows 
 | 0.436 and 0.563 | 0.349, 0.470, 0.530, 0.591 |
 | 0.563 and 0.690 | 0.379, 0.440, 0.560, 0.651 |
 | 0.690 and 0.816 | 0.409, 0.470, 0.530, 0.591 |
-
-### Against the stored data
-
-There is no macro and no stored data to compare with.

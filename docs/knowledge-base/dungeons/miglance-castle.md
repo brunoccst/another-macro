@@ -10,69 +10,61 @@ Source: anothereden.wiki, page "Miglance Castle (Another Dungeon)", revision 333
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
 | Recommended level | Hard 40, Very Hard 66 |
 | Required character | none listed |
-| Story character (Light/Shadow points) | Aldo (Light) |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light icon |
+| Story character | Aldo (Light) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+| 3rd reward | light icon |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Miglance Castle Entrance | - | 2 |
-| 2 | Miglance Castle Side Tower | Miglance Castle Gate Tower | 1 |
-| 3 | Miglance Castle Annex | Miglance Castle Gatehouse | 3 |
-| 4 | Miglance Castle Terrace (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Miglance Castle Entrance | - | 2 | - |
+| 2 | Miglance Castle Side Tower | Miglance Castle Gate Tower | 1 | - |
+| 3 | Miglance Castle Annex | Miglance Castle Gatehouse | 3 | - |
+| 4 | Miglance Castle Terrace (boss) | - | 1 | - |
 
 The wiki has minimaps for maps 1 to 3, read icon by icon in [the icons below](#icons-on-the-area-maps); map 4
 has none.
 
 ### Every item spot
 
-| Map | Chest | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 | Old Battleax x3 (59%), Beast Cop. Battleax (31%), Murmur Script x1-3 (10%) | Robust Battleax x3 (59%), Beast Steel Battleax (31%), Murmur Script x1-3 (10%) |
-| 1 | 2 | Old Gauntlets x3 (59%), Beast Copper Gaunt. (31%), Murmur Script x1-3 (10%) | Robust Gauntlets x3 (59%), Beast Steel Gaunt. (31%), Murmur Script x1-3 (10%) |
-| 2 | 3 | Old Spear x3 (59%), Beast Copper Spear (31%), Murmur Script x1-3 (10%) | Robust Spear x3 (59%), Beast Steel Spear (31%), Murmur Script x1-3 (10%) |
-| 2 rare | 3 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
-| 3 | 4 | Old Breastplate x3 (59%), Beast Cop. Breastp. (31%), Murmur Script x1-3 (10%) | Robust Breastplate x3 (59%), Beast Steel Breastp. (31%), Murmur Script x1-3 (10%) |
-| 3 | 5 | Old Belt x3 (60%), Beast Hard Belt (40%) | Robust Belt x3 (60%), Beast Sturdy Belt (40%) |
-| 3 | 6 | Old Breastplate x3 (60%), Beast Cop. Breastp. (40%) | Robust Breastplate x3 (60%), Beast Steel Breastp. (40%) |
-| 3 rare | 4 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
-| 3 rare | 5 | Beast Copper Spear x2 (60%), Beast Cop. Breastp. x2 (40%) | Beast Steel Spear x2 (60%), Beast Steel Breastp. x2 (40%) |
-| 3 rare | 6 | Beast Cop. Breastp. x2 (60%), Beast Hard Belt x2 (40%) | Beast Steel Breastp. x2 (60%), Beast Sturdy Belt x2 (40%) |
-| 4 | 7 | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | Old Battleax x3 (59%), Beast Cop. Battleax (31%), Murmur Script x1-3 (10%) | Robust Battleax x3 (59%), Beast Steel Battleax (31%), Murmur Script x1-3 (10%) |
+| 1 | Chest 2 | - | Old Gauntlets x3 (59%), Beast Copper Gaunt. (31%), Murmur Script x1-3 (10%) | Robust Gauntlets x3 (59%), Beast Steel Gaunt. (31%), Murmur Script x1-3 (10%) |
+| 2 | Chest 3 | - | Old Spear x3 (59%), Beast Copper Spear (31%), Murmur Script x1-3 (10%) | Robust Spear x3 (59%), Beast Steel Spear (31%), Murmur Script x1-3 (10%) |
+| 2 rare | Chest 3 | - | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 | Chest 4 | - | Old Breastplate x3 (59%), Beast Cop. Breastp. (31%), Murmur Script x1-3 (10%) | Robust Breastplate x3 (59%), Beast Steel Breastp. (31%), Murmur Script x1-3 (10%) |
+| 3 | Chest 5 | - | Old Belt x3 (60%), Beast Hard Belt (40%) | Robust Belt x3 (60%), Beast Sturdy Belt (40%) |
+| 3 | Chest 6 | - | Old Breastplate x3 (60%), Beast Cop. Breastp. (40%) | Robust Breastplate x3 (60%), Beast Steel Breastp. (40%) |
+| 3 rare | Chest 4 | - | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 rare | Chest 5 | - | Beast Copper Spear x2 (60%), Beast Cop. Breastp. x2 (40%) | Beast Steel Spear x2 (60%), Beast Steel Breastp. x2 (40%) |
+| 3 rare | Chest 6 | - | Beast Cop. Breastp. x2 (60%), Beast Hard Belt x2 (40%) | Beast Steel Breastp. x2 (60%), Beast Sturdy Belt x2 (40%) |
+| 4 | Chest 7 | - | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
 
 No sparkles, fishing spots or one-time items are listed.
 
 ### Fights
 
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Beast Warrior | Mob | - | 40 | 66 | - | - | - | 18,831 | 130 | Hard: Old Spear, Beast Copper Spear. Very Hard: Robust Spear, Beast Steel Spear |
+| Beast Guard | Mob | - | 40 | 65-66 | - | - | - | 20,850-21,656 | 130-131 | Hard: Old Belt, Beast Hard Belt. Very Hard: Robust Belt, Beast Sturdy Belt |
+| Beast Knight | Mob | - | 40 | 65-66 | - | - | - | 18,130-18,831 | 129-130 | Hard: Old Breastplate, Beast Cop. Breastp.. Very Hard: Robust Breastplate, Beast Steel Breastp |
+| Beast Soldier | Mob | - | 40 | 65-66 | - | - | - | 15,765-16,375 | 128-129 | Hard: Old Battleax, Beast Cop. Battleax. Very Hard: Robust Battleax, Beast Steel Battleax |
+| Female Beast Warrior | Mob | - | 40 | 65-66 | - | - | - | 18,130-18,831 | 129-130 | Hard: Old Gauntlets, Beast Copper Gaunt.. Very Hard: Robust Gauntlets, Beast Steel Gaunt |
+| Royal Knight | Horror | - | 50 | 76 | - | - | - | 603,915 | 152 | Captain's Ax / Chieftain's Ax |
+| Royal Guard (Gate Tower) | Rare Horror | - | 50 | 76 | - | - | - | - | - | Grinding Gloves / Determination Gloves |
+| Beast King Guildna | Boss | - | ?? | ?? | - | - | - | 425,174 | 133 | nothing |
+
 HP and speed are given for Very Hard only. No enemy has a weakness or resistance listed.
-
-| Enemy | Type | Hard lv | Very Hard lv | HP (Very Hard) | Speed (Very Hard) |
-|---|---|---|---|---|---|
-| Beast Warrior | Mob | 40 | 66 | 18,831 | 130 |
-| Beast Guard | Mob | 40 | 65-66 | 20,850-21,656 | 130-131 |
-| Beast Knight | Mob | 40 | 65-66 | 18,130-18,831 | 129-130 |
-| Beast Soldier | Mob | 40 | 65-66 | 15,765-16,375 | 128-129 |
-| Female Beast Warrior | Mob | 40 | 65-66 | 18,130-18,831 | 129-130 |
-| Royal Knight | Horror | 50 | 76 | 603,915 | 152 |
-| Royal Guard (Gate Tower) | Rare Horror | 50 | 76 | - | - |
-| Beast King Guildna | Boss | ?? | ?? | 425,174 | 133 |
-
-Drops (Hard / Very Hard); the boss drops nothing:
-
-- Beast Warrior: Old Spear, Beast Copper Spear / Robust Spear, Beast Steel Spear
-- Beast Guard: Old Belt, Beast Hard Belt / Robust Belt, Beast Sturdy Belt
-- Beast Knight: Old Breastplate, Beast Cop. Breastp. / Robust Breastplate, Beast Steel Breastp.
-- Beast Soldier: Old Battleax, Beast Cop. Battleax / Robust Battleax, Beast Steel Battleax
-- Female Beast Warrior: Old Gauntlets, Beast Copper Gaunt. / Robust Gauntlets, Beast Steel Gaunt.
-- Royal Knight: Captain's Ax / Chieftain's Ax. Royal Guard: Grinding Gloves / Determination Gloves
 
 ### Special rules
 
@@ -94,6 +86,10 @@ None listed on the page beyond what the other sections say.
 
 - Which drawn chest is which chest number: the pictures don't number them.
 - Map 4's layout, and where its chest is.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -125,6 +121,17 @@ Icon kinds:
 | Horror, facing right | west end of the bottom row | (0.348, 0.621) | no macro yet |
 | Party marker | middle row | (0.421, 0.487) | not a stop |
 
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.354 | 0.405 to 0.628 |
+| 0.487 | 0.354? to 0.484; 0.501 to 0.660 |
+| 0.621 | 0.364? to 0.452; 0.579 to 0.660 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.354 and 0.487 | 0.444, 0.524, 0.620 |
+| 0.487 and 0.621 | 0.412, 0.587, 0.652 |
+
 ### Map 2, Miglance Castle Side Tower
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -135,6 +142,17 @@ Icon kinds:
 | Horror, facing right | top row, middle | (0.513, 0.355) | no macro yet |
 | Red double arrow | above the Horror | (0.513, 0.316) | not a stop |
 | Party marker | west end of the bottom row | (0.355, 0.621) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.354 | 0.362 to 0.402; 0.436 to 0.596 |
+| 0.487 | 0.340 to 0.500; 0.515 to 0.660 |
+| 0.621 | 0.364? to 0.452; 0.548 to 0.660 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.354 and 0.487 | 0.380, 0.476, 0.557 |
+| 0.487 and 0.621 | 0.427, 0.620 |
 
 ### Map 3, Miglance Castle Annex
 
@@ -147,28 +165,16 @@ Icon kinds:
 | Chest | east end of the bottom row's east part | (0.578, 0.622) | no macro yet |
 | Party marker | by the exit | (0.377, 0.354) | not a stop |
 
-### Streets and stairs
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.354 | 0.389 to 0.474; 0.538 to 0.650 |
+| 0.487 | 0.369? to 0.599 |
+| 0.621 | 0.395? to 0.443; 0.489 to 0.565 |
 
-Each street part is given as the x it is drawn from and to. Rows: top 0.354, middle 0.487, bottom 0.621.
-"?" is an end hidden under an icon or a box, estimated.
-
-| Map | Top row | Middle row | Bottom row |
-|---|---|---|---|
-| 1 | 0.405 to 0.628 | 0.354? to 0.484; 0.501 to 0.660 | 0.364? to 0.452; 0.579 to 0.660 |
-| 2 | 0.362 to 0.402; 0.436 to 0.596 | 0.340 to 0.500; 0.515 to 0.660 | 0.364? to 0.452; 0.548 to 0.660 |
-| 3 | 0.389 to 0.474; 0.538 to 0.650 | 0.369? to 0.599 | 0.395? to 0.443; 0.489 to 0.565 |
-
-| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
-|---|---|---|
-| 1 | 0.444, 0.524, 0.620 | 0.412, 0.587, 0.652 |
-| 2 | 0.380, 0.476, 0.557 | 0.427, 0.620 |
-| 3 | 0.450, 0.578 | 0.418, 0.530 |
-
-What this means for a path:
-
-- Map 1: the middle and bottom rows are each split in two; the top row links the halves (stairs 0.444 or 0.524
-  west, 0.620 east).
-- Map 2: the chest is on the top row's short west stub, reached by the stairs at 0.380.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.354 and 0.487 | 0.450, 0.578 |
+| 0.487 and 0.621 | 0.418, 0.530 |
 
 ### Against the stored data
 
@@ -177,3 +183,12 @@ There is no macro and no stored data to compare with.
 ### Open questions
 
 - Whether the Horror at the west end of map 1 has to be fought on the way to the exit.
+
+### Extra: What this means for a path
+
+Each street part is given as the x it is drawn from and to. Rows: top 0.354, middle 0.487, bottom 0.621.
+"?" is an end hidden under an icon or a box, estimated.
+
+- Map 1: the middle and bottom rows are each split in two; the top row links the halves (stairs 0.444 or 0.524
+  west, 0.620 east).
+- Map 2: the chest is on the top row's short west stub, reached by the stairs at 0.380.

@@ -10,44 +10,46 @@ CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
-| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#difficulty-levels) |
-| Light/Shadow story character | Ruvi (Shadow) |
-| Cat Express Ticket (Skip) | yes, after a level 4 clear |
-| Currency | Despair Relived (536,500 buys every limited item) |
+| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#extra-difficulty-levels) |
 | Required character | none listed |
+| Story character | Ruvi (Shadow) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip), after a level 4 clear |
+| Completion reward slots | - |
+| Currency | Despair Relived (536,500 buys every limited item) |
 
 ### Maps
 
-| # | Regular name |
-|---|---|
-| 1 | Institute of Despair - The Great Reef |
-| 2 | Institute of Despair - Deep Trough |
-| 3 | Institute of Despair - Abyssal Road |
-| 4 | Institute of Despair - Void Zone |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Institute of Despair - The Great Reef | - | 3 | - |
+| 2 | Institute of Despair - Deep Trough | - | 3 | - |
+| 3 | Institute of Despair - Abyssal Road | - | 3 | - |
+| 4 | Institute of Despair - Void Zone | - | 1 | - |
 
 No rare map name is listed. The wiki has minimaps for maps 1 to 3.
 
 ### Every item spot
 
 Three chests on each of maps 1 to 3 and one on map 4, all holding Despair Relived
-([amounts](temporal-surveillance-ship-kairos.md#chests)). No sparkles, fishing spots or one-time items are
+([amounts](temporal-surveillance-ship-kairos.md#every-item-spot)). No sparkles, fishing spots or one-time items are
 listed.
 
 ### Fights
 
-| Enemy | Type | Level | Weak | Resist | Drops |
-|---|---|---|---|---|---|
-| Veles Sentinel | Mob | 80-130 | crystal, blunt | thunder, shade | Veles Bolt, Veles Shaft |
-| Titanium Warden | Mob | 80-130 | thunder, shade, crystal, magic | fire, earth, wind, water | Veles Bolt, Veles Shaft |
-| Veles Drone | Mob | 80-130 | pierce | fire, earth, wind, water | Neon Fiber, Turbid Reagent |
-| Rhodocalkus | Mob | 80-130 | blunt | thunder, shade, crystal | Neon Fiber, Turbid Reagent |
-| Veles Launcher | Mob | 80-130 | | magic | Neon Fiber, Turbid Reagent |
-| Forgotten Guardian | Horror | 90-140 | thunder, shade, crystal, magic | fire, earth, wind, water | Archaic Gear |
-| Abyssal Aberration | Horror | 90-140 | blunt | thunder, shade, crystal | Aberrant Nucleus |
-| Phantom Tilda | Boss | ?? | crystal, blunt | earth, wind, magic | |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Veles Sentinel | Mob | - | - | 80-130 | crystal, blunt | thunder, shade | - | - | - | Veles Bolt, Veles Shaft |
+| Titanium Warden | Mob | - | - | 80-130 | thunder, shade, crystal, magic | fire, earth, wind, water | - | - | - | Veles Bolt, Veles Shaft |
+| Veles Drone | Mob | - | - | 80-130 | pierce | fire, earth, wind, water | - | - | - | Neon Fiber, Turbid Reagent |
+| Rhodocalkus | Mob | - | - | 80-130 | blunt | thunder, shade, crystal | - | - | - | Neon Fiber, Turbid Reagent |
+| Veles Launcher | Mob | - | - | 80-130 | - | magic | - | - | - | Neon Fiber, Turbid Reagent |
+| Forgotten Guardian | Horror | - | - | 90-140 | thunder, shade, crystal, magic | fire, earth, wind, water | - | - | - | Archaic Gear |
+| Abyssal Aberration | Horror | - | - | 90-140 | blunt | thunder, shade, crystal | - | - | - | Aberrant Nucleus |
+| Phantom Tilda | Boss | - | - | ?? | crystal, blunt | earth, wind, magic | - | - | - | - |
 
 No HP or speed is listed.
 
@@ -66,6 +68,10 @@ See [the shared page](temporal-surveillance-ship-kairos.md#completion-rewards).
 - Map 4's layout and where its chest is: no picture.
 - Which drawn chest is which chest number.
 - Which exit box is the arrival.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -88,13 +94,16 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 | Red star | Horror, facing right | (0.367, 0.500) | no macro yet |
 | Party marker | where the party was | (0.638, 0.380) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.336 to 0.429; 0.514 to 0.660 |
 | middle | 0.328 to 0.646 |
 | bottom | 0.341? to 0.486; 0.563? to 0.671 |
 
-Stairs, top to middle: x 0.414, 0.525, 0.621. Middle to bottom: x 0.366, 0.462, 0.590.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.414, 0.525, 0.621 |
+| middle and bottom | 0.366, 0.462, 0.590 |
 
 ### Map 2, Institute of Despair - Deep Trough
 
@@ -108,13 +117,16 @@ Stairs, top to middle: x 0.414, 0.525, 0.621. Middle to bottom: x 0.366, 0.462, 
 | Red star | Horror, facing left | (0.443, 0.381) | no macro yet |
 | Party marker | where the party was | (0.640, 0.617) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.332? to 0.396; 0.443 to 0.578? |
 | middle | 0.363 to 0.636 |
 | bottom | 0.348 to 0.443; 0.487? to 0.668 |
 
-Stairs, top to middle: x 0.380, 0.460, 0.555. Middle to bottom: x 0.412, 0.507, 0.603.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.380, 0.460, 0.555 |
+| middle and bottom | 0.412, 0.507, 0.603 |
 
 ### Map 3, Institute of Despair - Abyssal Road
 
@@ -128,14 +140,21 @@ Stairs, top to middle: x 0.380, 0.460, 0.555. Middle to bottom: x 0.412, 0.507, 
 | Red star | Horror, facing right | (0.546, 0.500) | no macro yet |
 | Party marker | where the party was | (0.597, 0.380) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.349 to 0.546?; 0.613? to 0.669 |
 | middle | 0.331 to 0.654 |
 | bottom | 0.341? to 0.491; 0.555 to 0.614? |
 
-Stairs, top to middle: x 0.412, 0.507, 0.620. Middle to bottom: x 0.364, 0.476, 0.572.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.412, 0.507, 0.620 |
+| middle and bottom | 0.364, 0.476, 0.572 |
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

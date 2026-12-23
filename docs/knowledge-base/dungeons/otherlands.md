@@ -9,7 +9,44 @@ Source: anothereden.wiki, the twelve area pages ("Otherlands: <Region> Region/Ar
 dungeon's page), and the three region pages "Otherlands: <Region> Region" (Baruoki revision 343292, Elzion 343290,
 Ratle 343291), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
-### Running one
+### Overview
+
+| Fact | Value |
+|---|---|
+| Era tab | different per dungeon |
+| Recommended level | different per dungeon |
+| Required character | different per dungeon |
+| Story character | different per dungeon |
+| Entry cost | 2 green keys |
+| Cat Express Ticket | different per dungeon |
+| Completion reward slots | different per dungeon |
+
+### Maps
+
+Different per dungeon: see its page.
+
+### Every item spot
+
+Different per dungeon: see its page.
+
+### Fights
+
+Different per dungeon: see its page. The mobs and the Horrors each region shares are under [Extra: Mobs and Horrors](#extra-mobs-and-horrors).
+
+### Special rules
+
+Different per dungeon: see its page.
+
+### Completion rewards
+
+Areas 1 to 3 list none ([the dungeon list](../another-dungeon-list.md) says the same, and that they take 2
+tickets). Area 4 has three reward slots and badges: see each Area 4 page.
+
+### Open questions
+
+Different per dungeon: see its page.
+
+### Extra: Running one
 
 - Entry costs 2 green keys, on Hard and on Very Hard (the page's key icon 564000001, read as the green key).
 - Areas 1 to 3 have several bosses, fought in any order. The page says that when they are defeated, a portal
@@ -24,7 +61,7 @@ Ratle 343291), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art
   was chosen.
 - The Hard version drops armor materials and the Very Hard version weapon materials.
 
-### Shape of a dungeon
+### Extra: Shape of a dungeon
 
 - Three regions: Baruoki (Present), Elzion (Future), Ratle (Antiquity).
 - Areas 1 and 2 have three maps and six chests (two, one and three).
@@ -33,12 +70,7 @@ Ratle 343291), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art
 - The area pages list Hard and Very Hard, with their own chest contents. Whether the phone offers both is not checked.
 - The pages mark the Cat Express Ticket as usable for Areas 1 to 3, not for Area 4.
 
-### Completion rewards
-
-Areas 1 to 3 list none ([the dungeon list](../another-dungeon-list.md) says the same, and that they take 2
-tickets). Area 4 has three reward slots and badges: see each Area 4 page.
-
-### Mobs and Horrors
+### Extra: Mobs and Horrors
 
 Levels are Hard / Very Hard. "-" is no icon on the page. Drops are Hard / Very Hard. A Shiny is the rare mob.
 
@@ -78,9 +110,28 @@ Very Hard Forest Guardian: HP 920,310, speed 121.
 
 Very Hard: the first three mobs have HP 37,908 and speed 137; King of Extinction HP 920,310, speed 178.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
-### Area-map icons
+### Conversion
+
+Each picture is scaled to 1080 high and centred in 2400 wide, then x is divided by 2400 and y by 1080. For a
+16:9 picture 2560 wide this is phone x = (0.75 px + 240) / 2400, phone y = 0.75 py / 1080. Some pictures are not
+exactly 16:9, so their offset differs by a few pixels. Nothing is checked on the phone yet, and the street rows
+differ from map to map: check the scale on the phone before a path is stored.
+
+### Against the stored data
+
+Different per dungeon: see its page.
+
+### Open questions
+
+Different per dungeon: see its page.
+
+### Extra: Area-map icons
 
 - **Chest**: a chest the wiki added to the picture. Elzion Area 2 draws chests as **red crosses**; their count per map
   matches its chest table.
@@ -94,10 +145,3 @@ Very Hard: the first three mobs have HP 37,908 and speed 137; King of Extinction
 - **Gold teardrop or ring**: the party's own marker when the picture was taken. Not a stop.
 - Faded door and arrow shapes off the streets belong to the previous door, not to the map (the user, 2026-12-14, for
   other dungeons).
-
-### Conversion
-
-Each picture is scaled to 1080 high and centred in 2400 wide, then x is divided by 2400 and y by 1080. For a
-16:9 picture 2560 wide this is phone x = (0.75 px + 240) / 2400, phone y = 0.75 py / 1080. Some pictures are not
-exactly 16:9, so their offset differs by a few pixels. Nothing is checked on the phone yet, and the street rows
-differ from map to map: check the scale on the phone before a path is stored.
