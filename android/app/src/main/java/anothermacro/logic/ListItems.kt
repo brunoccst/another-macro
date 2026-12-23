@@ -26,6 +26,8 @@ object ListItems {
     private const val CELL_X = 0.728
     private const val CELL_W = 0.122
     private const val CELL_H = 0.085
+    /** The menu's Items button: read on its own, so its word doesn't merge with the buttons beside it. */
+    private val ITEMS_BUTTON = Region(0.398, 0.80, 0.064, 0.12)
     private val TOTALS = Region(0.21, 0.20, 0.17, 0.64)
 
     private val SCROLL_FROM = Point(0.635, 0.868)
@@ -104,7 +106,7 @@ object ListItems {
         repeat(4) {
             val seen = lines(ctx)
             if (onCategories(seen, categories)) return true
-            seen.firstOrNull { Ocr.norm(it.text) == "items" && it.center.y > 0.75 }?.let { ctx.tapExact(it.center) }
+            ctx.readText(ITEMS_BUTTON).firstOrNull { Ocr.norm(it.text) == "items" }?.let { ctx.tapExact(it.center) }
             ctx.wait(2.0)
         }
         return false
@@ -208,6 +210,8 @@ object ListItems {
     }
 
     private fun readList(ctx: Context, title: String): Read {
+        // an empty category says so instead of showing rows: it holds nothing, which is saved
+        if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return Read.Rows(emptyList())
         val (first, held) = settled(ctx)
         if (!held) return Read.NoAmounts
         var rows = first
