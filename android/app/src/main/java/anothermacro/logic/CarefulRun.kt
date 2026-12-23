@@ -1,0 +1,168 @@
+package anothermacro.logic
+
+import macroforge.Point
+import kotlin.math.abs
+
+/**
+ * The first run of a map whose stored data no run has confirmed (the dungeon data's `unchecked: true`): the stored
+ * layout is lined up with what the area map shows, the stops are planned over it, and every repeat is capped.
+ * Only reading and working out here; AnotherDungeon.kt looks, walks and stops. Docs: docs/dungeon-data.md.
+ */
+object CarefulRun {
+    /** How far the stored layout may be moved and zoomed to meet the live streets (about the screen's middle). */
+    const val MAX_DX = 0.05
+    const val MAX_DY = 0.03
+    const val MIN_SCALE = 0.9
+    const val MAX_SCALE = 1.15
+
+    /** A stored position drawn where the phone draws it. */
+    data class Fit(val scale: Double, val dx: Double, val dy: Double) {
+        fun x(v: Double) = 0.5 + scale * (v - 0.5) + dx
+        fun y(v: Double) = 0.5 + scale * (v - 0.5) + dy
+        fun at(p: Point) = Point(x(p.x), y(p.y))
+        fun layout(l: AreaNav.Layout) = AreaNav.Layout(
+            l.segs.map { AreaNav.Seg(y(it.y), x(it.x1), x(it.x2)) }, l.links.map { AreaNav.Link(x(it.x), y(it.y1), y(it.y2)) })
+        val identity get() = scale == 1.0 && dx == 0.0 && dy == 0.0
+    }
+
+    val SAME = Fit(1.0, 0.0, 0.0)
+
+    /** A fit and the party marker it put on a street. */
+    data class Found(val fit: Fit, val party: Point)
+
+    private const val ROW = 0.018
+    private const val STAIR = 0.008
+    private const val END = 0.008
+    private const val SLACK = 0.012
+    /** The live street length the stored layout must explain (icons and floors read as streets take the rest). */
+    private const val EXPLAINED = 0.8
+    /** Stairs and street ends that must meet: fewer can be matched by chance. */
+    private const val ANCHORS = 2
+    /** Fits this close in error to the best one count as just as good, and must agree within [AGREE]. */
+    private const val EVEN = 0.002
+    private const val AGREE = 0.012
+    private const val NEAR_WAY = 0.04
+
+    private class Score(val fit: Fit, val party: Point, val anchors: Int, val explained: Double, val error: Double)
+
+    /**
+     * The move and zoom that puts [stored] on the [live] streets (which show only the explored parts), with the party
+     * marker (one of [parties]) on a street and, when [ways] is not empty, at one of those spots. Null when unsure:
+     * too little matches, or fits that are just as good disagree about where things are.
+     */
+    fun fit(stored: AreaNav.Layout, live: AreaNav.Layout, parties: List<Point>, ways: List<Point> = emptyList()): Found? {
+        val total = live.segs.sumOf { it.x2 - it.x1 }
+        if (total <= 0 || parties.isEmpty() || stored.segs.isEmpty()) return null
+        val scores = ArrayList<Score>()
+        for (si in 0..50) for (yi in -6..6) for (xi in -25..25) {
+            val f = Fit(Math.round((MIN_SCALE + si * 0.005) * 1000) / 1000.0, xi * 0.002, yi * 0.005)
+            score(f, stored, live, total, parties, ways)?.let { scores += it }
+        }
+        val same = score(SAME, stored, live, total, parties, ways)
+        val most = scores.maxOfOrNull { it.anchors } ?: return null
+        val full = scores.filter { it.anchors == most }
+        val covered = full.maxOf { it.explained }
+        val good = full.filter { it.explained >= covered - 0.02 }
+        val best = good.minByOrNull { it.error } ?: return null
+        val even = good.filter { it.error <= best.error + EVEN }
+        // every stored stair and street end must land in the same place under all the fits that are just as good
+        val xs = stored.links.map { it.x } + stored.segs.flatMap { listOf(it.x1, it.x2) }
+        val ys = stored.segs.map { it.y }
+        if (xs.any { x -> even.maxOf { it.fit.x(x) } - even.minOf { it.fit.x(x) } > AGREE }) return null
+        if (ys.any { y -> even.maxOf { it.fit.y(y) } - even.minOf { it.fit.y(y) } > ROW }) return null
+        // the stored values as they are, when they are as good as any
+        if (same != null && same.anchors == most && same.explained >= covered - 0.02 && same.error <= best.error + EVEN) return Found(SAME, same.party)
+        return Found(best.fit, best.party)
+    }
+
+    private fun score(f: Fit, stored: AreaNav.Layout, live: AreaNav.Layout, total: Double, parties: List<Point>, ways: List<Point>): Score? {
+        val segs = f.layout(stored)
+        val party = parties.firstOrNull { p ->
+            segs.segs.any { abs(it.y - p.y) < AreaNav.ROW_TOL && p.x >= it.x1 - SLACK && p.x <= it.x2 + SLACK } &&
+                (ways.isEmpty() || ways.any { w -> f.at(w).let { abs(it.x - p.x) < NEAR_WAY && abs(it.y - p.y) < AreaNav.ROW_TOL } })
+        } ?: return null
+        var anchors = 0
+        var xError = 0.0
+        var yError = 0.0
+        var rows = 0
+        var explained = 0.0
+        for (g in live.segs) {
+            val s = segs.segs.filter { abs(it.y - g.y) <= ROW && g.x1 >= it.x1 - SLACK && g.x2 <= it.x2 + SLACK }.minByOrNull { abs(it.y - g.y) } ?: continue
+            explained += g.x2 - g.x1
+            yError += abs(s.y - g.y); rows++
+            for (d in listOf(abs(s.x1 - g.x1), abs(s.x2 - g.x2))) if (d <= END) { anchors++; xError += d }
+        }
+        if (explained < total * EXPLAINED) return null
+        for (k in live.links) {
+            val d = segs.links.filter { abs(it.x - k.x) <= STAIR && abs(it.y1 - k.y1) <= ROW && abs(it.y2 - k.y2) <= ROW }
+                .minOfOrNull { abs(it.x - k.x) } ?: continue
+            anchors++; xError += d
+        }
+        if (anchors < ANCHORS || rows == 0) return null
+        return Score(f, party, anchors, explained / total, xError / anchors + yError / rows)
+    }
+
+    /** Which of two unlabelled ways is the arrival: the one nearest the party (0 when the party is not known). */
+    fun arrivalWay(ways: List<Point>, party: Point?): Int =
+        if (party == null) 0 else ways.indices.minByOrNull { abs(ways[it].x - party.x) + 3 * abs(ways[it].y - party.y) } ?: 0
+
+    /** Above this many stops the order is picked nearest first instead of trying every order. */
+    private const val ALL_ORDERS = 7
+
+    /**
+     * The fixed walk from [start] through every stop (leg target like "chest 1" to its spot) to [exit], in the
+     * shortest order over [layout]. Null when the layout has no way to one of them.
+     */
+    fun path(layout: AreaNav.Layout, table: Route.Table, start: Point, stops: List<Pair<String, Point>>, exit: Point?): List<Route.Leg>? {
+        fun cost(order: List<Pair<String, Point>>): Double {
+            var at = start
+            var sum = 0.0
+            for ((_, p) in order) { sum += AreaNav.pathCost(layout, at, p); at = p }
+            return sum + (exit?.let { AreaNav.pathCost(layout, at, it) } ?: 0.0)
+        }
+        fun orders(l: List<Pair<String, Point>>): List<List<Pair<String, Point>>> =
+            if (l.size <= 1) listOf(l) else l.indices.flatMap { i -> orders(l.filterIndexed { j, _ -> j != i }).map { listOf(l[i]) + it } }
+        val order = if (stops.size <= ALL_ORDERS) orders(stops).minByOrNull { cost(it) } ?: stops else {
+            val left = stops.toMutableList()
+            var at = start
+            buildList { while (left.isNotEmpty()) { val n = left.minByOrNull { AreaNav.pathCost(layout, at, it.second) }!!; add(n); left.remove(n); at = n.second } }
+        }
+        var at = start
+        return (order + listOfNotNull(exit?.let { "exit" to it })).map { (target, p) ->
+            val leg = Route.plan(layout, table, at, p, target) ?: return null
+            at = p
+            Route.parseLeg(listOf(target)).copy(steps = leg.steps)
+        }
+    }
+
+    /** How often an unchecked map may be tried before the run stops and says so. */
+    class Caps(private val startMs: Long) {
+        private var exits = 0
+        private var sweeps = 0
+        private var emptySweeps = 0
+        private var steps = 0
+
+        /** Why the run must stop instead of another walk to the exit; null = go. */
+        fun exitRound(): String? = if (++exits > EXIT_ROUNDS) "the exit was not taken after $EXIT_ROUNDS tries" else null
+
+        /** The same for another look around a map without a layout. */
+        fun sweepRound(): String? = if (emptySweeps >= SWEEP_ROUNDS || ++sweeps > SWEEPS_IN_ALL)
+            "looked around ${sweeps.coerceAtMost(SWEEPS_IN_ALL)} times and the way on was not found" else null
+
+        fun sweepFoundNothing() { emptySweeps++ }
+
+        /** The same for another go of a map's fixed steps. */
+        fun stepsRound(): String? = if (++steps > EXIT_ROUNDS) "its steps ran $EXIT_ROUNDS times and the party is still here" else null
+
+        /** The same for the time on the map, battles ([battleMs]) left out. */
+        fun time(now: Long, battleMs: Long): String? =
+            if (now - startMs - battleMs > MAP_MS) "more than ${MAP_MS / 60_000} minutes on this map without the way on" else null
+
+        companion object {
+            const val EXIT_ROUNDS = 3
+            const val SWEEP_ROUNDS = 2
+            const val SWEEPS_IN_ALL = 4
+            const val MAP_MS = 600_000L
+        }
+    }
+}

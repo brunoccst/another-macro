@@ -8,11 +8,11 @@ from another_macro import dungeon_routes as dr
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
-KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump"}
+KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested"}
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
-            "path_no_sparkles", "horror_path_no_sparkles"}
+            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways"}
 
 
 def specs():
@@ -65,6 +65,17 @@ def test_dungeon_block_keys(name):
         assert bosses == 1 if data.get("boss") else bosses <= 1, f"{did}: one boss map when the dungeon names a boss"
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps"}, (name, a)
+
+
+def test_unchecked_maps_only_in_untested_dungeons():
+    """A map no run has confirmed makes its dungeon untested; unlabelled ways come in twos and only on such maps."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            for m in data["maps"]:
+                if m.get("unchecked"):
+                    assert data.get("tested") is False, f"{did}: an unchecked map needs tested: false"
+                if "ways" in m:
+                    assert m.get("unchecked") and len(m["ways"]) == 2 and "arrival" not in m and "exit" not in m, did
 
 
 def test_known_dungeons_load_as_before():
