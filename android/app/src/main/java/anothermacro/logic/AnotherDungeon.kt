@@ -216,6 +216,13 @@ object AnotherDungeon {
     internal fun huntsHorrors(ctx: Context): Boolean =
         ctx.params["hunt_horrors"]?.trim()?.lowercase()?.let { it in setOf("1", "true", "yes", "on", "y") } ?: false
 
+    /**
+     * A hunt [mission] still open that no stored tour of this map took: the run stops. A hunt whose tour ended the mission
+     * ([accomplished], or [done] on the book's first read) goes on to the exit.
+     */
+    internal fun huntHasNoTour(mission: String?, done: Boolean, accomplished: Boolean): Boolean =
+        mission in setOf("mimic", "horror", "enemy") && !done && !accomplished
+
     /** The `area` option as an `areas:` key ("Demon's Den" -> "demon_s_den"), or null. */
     internal fun area(params: Map<String, String>): String? =
         params["area"]?.trim()?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.takeIf { it.isNotEmpty() }
@@ -870,7 +877,7 @@ object AnotherDungeon {
                 // the Mimic and Horror hunts: every stored spot in the stored order (no icon look: a Mimic can be any triangle and moves), until the book's count is reached
                 ms.mimicTour != null && r.mission == "mimic" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("mimic tour") { fixedTour(r, ms, ms.mimicTour, "mimic") }
                 ms.enemyTour != null && r.mission == "enemy" && !r.missionDone && !r.medalTourDone && r.live == null -> ctx.timed("enemy tour") { fixedTour(r, ms, ms.enemyTour, "enemy") }
-                (r.mission == "mimic" || r.mission == "horror" || r.mission == "enemy") && !r.missionDone && ms.layout != null && ms.sparkleIcons ->
+                huntHasNoTour(r.mission, r.missionDone, r.missionAccomplished) && ms.layout != null && ms.sparkleIcons ->
                     ctx.stop("${r.spec.name}: the mission is the ${r.mission} hunt and map ${idx + 1} has no stored ${r.mission} tour: do it by hand (the exit unlocks when it is done); the key is spent")
                 ms.sparkleIcons && ms.layout != null && r.live == null && discovers(ctx, ms) -> ctx.timed("discover sparkles") { if (r.mission == null) missionRead(r); if (!r.missionDone) {
                     // a second pass when the first gave up before the mission was done (the exit stays locked until it is)
@@ -3779,7 +3786,7 @@ object AnotherDungeon {
      * The part of the stored leg [moves] (walked from [start]) still to walk for a party seen at [here]: the first move whose street row is the
      * party's and whose walk range (or climb stair) holds its x, with the rows followed along the layout's stairs. Null when no move fits.
      */
-    private fun restOfLeg(ms: MapSpec, tour: FixedTour?, start: Point, moves: List<Pair<Boolean?, Double>>, here: Point): List<Pair<Boolean?, Double>>? {
+    internal fun restOfLeg(ms: MapSpec, tour: FixedTour?, start: Point, moves: List<Pair<Boolean?, Double>>, here: Point): List<Pair<Boolean?, Double>>? {
         val links = ms.layout?.links ?: return null
         var x = start.x
         var y = start.y
@@ -4172,18 +4179,8 @@ object AnotherDungeon {
                 }
                 task(r, "Map ${r.map + 1}: $kind ${if (holo) "candidates" else "hunt, pass $pass,"} stop ${n + 1} of ${order.size} at ${fmt(sp.at)}")
                 MacroLog.i("$kind tour: pass $pass stop ${n + 1} (${sp.id}): from ${fmt(at)} to ${fmt(sp.at)} by ${fmtMoves(moves)}")
-                var reached = walkTour(r, ms, tour, at, moves)
-                if (!reached) {
-                    // a battle or a missed stair cut the leg: one look, back to the nearest stored spot with a leg to this stop, and the leg once more
-                    val via = relocateOnTour(r, ms, tour, legs, order, sp.id)
-                    val again = via?.let { legs["${it.id}>${sp.id}"] }
-                    if (via != null && again != null) {
-                        MacroLog.i("$kind tour: the walk to ${sp.id} was cut; located at the stored spot ${via.id} ${fmt(via.at)}, walking the leg again")
-                        at = via.at; from = via.id
-                        reached = walkTour(r, ms, tour, at, again)
-                    }
-                }
-                if (!reached) {
+                // a leg cut on the way is walked on from where the party stands, else from the nearest stored spot
+                if (!walkLeg(r, ms, tour, legs, order, at, sp.id, moves, "$kind tour")) {
                     fight(r)
                     hand("map ${r.map + 1}: the fixed walk to $kind spot ${sp.id} at ${fmt(sp.at)} did not get there from ${fmt(at)}: stop ${sp.id} skipped")
                     // the stored tour goes on: locate the party again and take the next wanted stop's leg from the nearest stored spot
