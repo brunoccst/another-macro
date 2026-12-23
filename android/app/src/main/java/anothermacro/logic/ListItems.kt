@@ -233,6 +233,8 @@ object ListItems {
             if (ItemRows.same(shown, next)) return Read.Rows(rows)
             val overlap = ItemRows.overlap(rows, next)
             if (overlap == null) {
+                // the rows on both sides of the gap: the log of a run shows what broke the join
+                MacroLog.i("Items: $title: read so far ends '${rows.takeLast(7).joinToString("|") { it.name }}', the screen shows '${next.joinToString("|") { it.name }}'")
                 if (retried) { MacroLog.i("Items: $title: a scroll passed rows over twice"); return Read.Broken }
                 MacroLog.i("Items: $title: no row repeated after the scroll, going back to read again")
                 retried = true
