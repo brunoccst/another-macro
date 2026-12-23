@@ -11,3 +11,81 @@ Moonlight Forest: {era: Present}
 Dogma Tower: {era: Present, pan: [[0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65]]}
 Burning Beast King's Castle: {era: Present, area: Parallel Time Layer, label: Burning Beast King's}
 Phantom Crystal Dimension: {era: "???", continent: Illusion World, label: Phantom Crystal, max_x: 0.9}
+# `unchecked: true`: from the wiki only, nothing seen on the phone. dungeon-door's `mode: survey` reads the
+# names here and reports where each one is; an entry without an `era` has no known tab yet.
+Industrial Ruins: {era: Future, unchecked: true}
+Transitory Time Space: {unchecked: true}
+Nadara Volcano: {era: Antiquity, unchecked: true}
+Man-eating Marsh: {era: Antiquity, unchecked: true}
+Miglance Labyrinth: {era: Present, unchecked: true}
+Saki's Dream World: {era: Future, unchecked: true}
+Tower of Time: {era: Antiquity, unchecked: true}
+Dragon Palace: {era: Antiquity, unchecked: true}
+Miglance Castle: {era: Present, unchecked: true}
+Xeno-Domain: {era: Future, unchecked: true}
+Mementos: {era: Present, unchecked: true}
+Corridor of Time Layers: {era: Future, unchecked: true}
+Another Grave: {era: Present, unchecked: true}
+Darkrealm - Wyrmking's Domain: {era: Antiquity, unchecked: true}
+Dream Flower: {era: Antiquity, unchecked: true}
+Dreamslip Tower of Time: {era: Present, area: "???", unchecked: true}
+Edge of Contradiction: {era: Present, unchecked: true}
+Evil's Nest Arena: {era: Future, unchecked: true}
+"Forgotten Tale: Unborn Visions": {era: Antiquity, unchecked: true}
+Path of Avarice: {era: Antiquity, unchecked: true}
+Riftbreaker Ark: {era: Future, unchecked: true}
+Wyrmrest Isle - Dragon's Depths: {era: Antiquity, unchecked: true}
+Wyrmrest Isle - Quadra Wastes: {era: Antiquity, unchecked: true}
+"Otherlands: Baruoki Region. Area 1": {era: Present, unchecked: true}
+"Otherlands: Elzion Region. Area 1": {era: Future, unchecked: true}
+"Otherlands: Ratle Region. Area 1": {era: Antiquity, unchecked: true}
+Mayu's Dream World: {era: Future, unchecked: true}
+The Riftbreaker: {era: Future, unchecked: true}
+Tower of Stars: {era: Antiquity, unchecked: true}
+"Otherlands: Baruoki Region. Area 2": {era: Present, unchecked: true}
+"Otherlands: Elzion Region. Area 2": {era: Future, unchecked: true}
+"Otherlands: Ratle Region. Area 2": {era: Antiquity, unchecked: true}
+"Otherlands: Baruoki Region. Area 3": {era: Present, unchecked: true}
+"Otherlands: Baruoki Region. Area 4": {era: Present, unchecked: true}
+"Otherlands: Elzion Region. Area 3": {era: Future, unchecked: true}
+"Otherlands: Elzion Region. Area 4": {era: Future, unchecked: true}
+"Otherlands: Ratle Region. Area 3": {era: Antiquity, unchecked: true}
+"Otherlands: Ratle Region. Area 4": {era: Antiquity, unchecked: true}
+Beast King's Castle: {era: Present, unchecked: true}
+Former KMS HQ: {era: Future, unchecked: true}
+Ruins of Rucyana: {era: Present, unchecked: true}
+Snake Liver Damaku: {era: Present, unchecked: true}
+Proto Eden: {era: Future, unchecked: true}
+Toto Dreamland: {era: Future, unchecked: true}
+Antiquity Garulea Continent: {era: Antiquity, unchecked: true}
+Edax Unigan: {unchecked: true}
+Entrana: {unchecked: true}
+Future Garulea Continent: {era: Future, unchecked: true}
+Jasmond: {unchecked: true}
+Omegapolis: {unchecked: true}
+Present Garulea Continent: {era: Present, unchecked: true}
+Mysterious Vortex - Warped Cochlea: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - Dust City: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - Isle of Gospel: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - Land of Ro: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - The Tower Argentauri: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - Thundering Fortress: {era: Present, label: Mysterious Vortex, unchecked: true}
+Mysterious Vortex - Tower of Selection: {era: Present, label: Mysterious Vortex, unchecked: true}
+Forest of Forgetfulness: {era: Present, unchecked: true}
+Hanging Garden: {era: Future, unchecked: true}
+Astral Ruins: {era: Present, unchecked: true}
+Burning Kurosagi Castle: {era: Present, unchecked: true}
+Meigoku: {era: Present, unchecked: true}
+What the Planet Dreamt: {era: Present, unchecked: true}
+Home's Lost Atelier: {era: Present, unchecked: true}
+Ephemeral Time Space: {unchecked: true}
+"Antiquity Zerberiya Continent: Crystal": {era: Antiquity, unchecked: true}
+"Antiquity Zerberiya Continent: Shade": {era: Antiquity, unchecked: true}
+"Antiquity Zerberiya Continent: Thunder": {era: Antiquity, unchecked: true}
+City of Lost Paradise: {era: Antiquity, unchecked: true}
+Iscariot: {era: Future, unchecked: true}
+"Sapient Complex: Midnight": {era: Future, unchecked: true}
+Temporal Surveillance Ship Kairos - Blood Ritual Site: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true}
+Temporal Surveillance Ship Kairos - Holy Meadow: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true}
+Temporal Surveillance Ship Kairos - Institute of Despair: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true}
+Temporal Surveillance Ship Kairos - Ruins of Glory: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true}

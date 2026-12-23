@@ -178,7 +178,7 @@ object AnotherDungeon {
         return if (rewardScreen) null else premium.firstOrNull { it in all }
     }
 
-    private fun purchaseHit(ctx: Context, all: String): String? =
+    internal fun purchaseHit(ctx: Context, all: String): String? =
         Game.of(ctx).let { purchaseHit(it.purchaseWords, it.premiumWords, it.rewardWords, all) }
 
     /**

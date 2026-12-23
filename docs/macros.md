@@ -34,7 +34,7 @@ A test checks that this table names every macro in `macros/`.
 | Basic | [pick-party](../macros/basic/pick-party.yaml) | Puts party N (its number in the game's party list) in front. |
 | Basic | [back-to-field](../macros/basic/back-to-field.yaml) | Presses Back until the field shows. |
 | Basic | [teleport](../macros/basic/teleport.yaml) | Travels by the World Map to a place (era, continent, place, destination). Every trip of the other macros goes through it. |
-| Basic | [dungeon-door](../macros/basic/dungeon-door.yaml) | Goes to the Another Dungeon door and opens one dungeon's panel (era tab, area, label from the stored door list). Every dungeon macro runs it. |
+| Basic | [dungeon-door](../macros/basic/dungeon-door.yaml) | Goes to the Another Dungeon door and opens one dungeon's panel (era tab, area, label from the stored door list). Every dungeon macro runs it. `mode: survey` reads every dungeon's panel without a key. |
 
 Every Another Dungeon run (except the Phantom Crystal Dimension) works the same way: it enters
 with the chosen key (or skips with a Cat Express Ticket), walks fixed routes to every chest
