@@ -14,12 +14,12 @@ group: basic
 icon: sun
 description: "Basic: travel by the World Map to a place (era, continent, place, destination), then stop on the field there. Every trip of the other macros goes through it."
 params:
-  mode: {default: travel, choices: [travel, map_places], help: "travel = go to the place below; map_places = no trip: sweep every era's maps and remember where each place label is (the options below aren't used)"}
+  mode: {default: travel, choices: [travel, map_places], help: "Travel = go to the place. Map places = no trip, only remember where labels are."}
   era: {default: Present, choices: [Antiquity, Present, Future, "???"], help: "the World Map's era tab"}
-  continent: {default: "", help: "the Expand list's entry to open (e.g. Migleina Continent, Illusion World); empty = the one remembered for the place, else the map the tab shows, then every entry"}
+  continent: {default: "", help: "Entry in the Expand list. Empty = found by itself."}
   place: {default: Baruoki, help: "the place's label on the World Map"}
-  area: {default: "", help: "a label on the map that opens a panel or mini map holding the place (e.g. an island); empty = none, or the island the place is known to be on"}
-  destination: {default: "", help: "the entry to pick when the place's label opens a list of destinations; empty = none"}
+  area: {default: "", help: "Label that opens a mini map holding the place. Empty = none or known."}
+  destination: {default: "", help: "Entry to pick when the label lists several."}
 # what it does, in order, for the app's "How it works" ({option} = the option's value)
 how:
   - {teleport: true}

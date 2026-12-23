@@ -40,16 +40,16 @@ description: "Basic: watch the commercial that just started, close it and take t
 templates: [start_game, daily_ads]
 params:
   ad_wait_s: {default: 45, help: "how long to let a commercial play before pressing Back to close it"}
-  retry_s: {default: 15, help: "after a Back that didn't end it (or the next commercial in a row), press Back again after this long"}
+  retry_s: {default: 15, help: "After a Back that didn't end it, press Back again after this long."}
   max_backs: {default: 10, help: "give up after this many Backs (a group of up to 3 commercials takes a few each)"}
-  field_s: {default: 5, help: "stop once the field has shown this long (a short field between two commercials of a group doesn't count)"}
+  field_s: {default: 5, help: "Stop once the field has shown this long."}
   max_play: {default: 6, help: "give up after closing this many Google Play sheets"}
-  no_ad_s: {default: 10, help: "no commercial seen and the game's own screen on this long: there was no commercial, stop (the caller opens the chest)"}
-  leave_after: {default: 4, help: "a commercial still on after this many Backs (no close button): leave it with Home and go back to the game"}
-  tap_chip: {default: true, help: "tap the \"Google Play\" chip a commercial shows top-left (once per commercial): that is how those commercials end; Back returns from Google Play"}
-  early_close: {default: true, help: "close a commercial as soon as it shows it is over (its progress bar full, its countdown done, its end card up), instead of waiting ad_wait_s"}
-  still_s: {default: 5, show_if: early_close, help: "a picture that hasn't moved for this long is the end card (0: don't use this sign)"}
-  min_watch_s: {default: 15, show_if: early_close, help: "never take a still picture for the end card before this long into a commercial"}
+  no_ad_s: {default: 10, help: "No commercial seen for this long means there was none."}
+  leave_after: {default: 4, help: "Leave a commercial with Home after this many Backs."}
+  tap_chip: {default: true, help: "Tap a commercial's \"Google Play\" chip once: that is how those end."}
+  early_close: {default: true, help: "Close a commercial as soon as it shows it is over."}
+  still_s: {default: 5, show_if: early_close, help: "A picture still for this long is the end card (0 = off)."}
+  min_watch_s: {default: 15, show_if: early_close, help: "No still picture counts as the end card before this long."}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
   - "No commercial starts and the game's own screen stays {no_ad_s} s: stop (the caller opens the chest)"

@@ -188,8 +188,15 @@ def test_dungeons_follow_the_global_defeat_all():
     for name, params in with_option.items():
         assert params["defeat_all"]["global"] == "defeat_all", name
         assert "default" not in params["defeat_all"], name
-        # the option is a choice, not a switch: a show_if on it would hide the cap for good
-        assert "show_if" not in params["clear_max_battles"], name
+        # the cap shows only while Defeat all is on (the app follows the choice and its global)
+        assert params["clear_max_battles"]["show_if"] == "defeat_all", name
+
+
+def test_option_help_stays_short():
+    for name, (_, spec) in macro_pack.macros().items():
+        for key, p in (spec.get("params") or {}).items():
+            if isinstance(p, dict):
+                assert len(p.get("help", "")) <= 100, (name, key)
 
 
 def test_check_catches_empty_set_expression(tmp_path):

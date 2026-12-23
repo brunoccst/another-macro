@@ -13,29 +13,29 @@ params:
   green_key: {default: true, type: bool, help: "use green keys (Hard)"}
   red_key: {default: false, type: bool, help: "use red keys (Very Hard)"}
   # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops
-  runs: {default: 1, type: number, help: "runs in a row, any number; switch All keys on (beside it) to run until the keys run out. With both keys on, that many runs with each: red keys first, then green"}
-  all_keys: {default: false, type: bool, beside: runs, help: "run until the switched-on keys run out (runs above not used)"}
-  white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "when a White Key drops: phantom = run the Phantom Crystal Dimension, then back to the runs; stop = stop for you; keep_going = ignore it"}
-  go_to_door: {default: true, type: bool, help: "start anywhere on the field: the macro opens the World Map's \"???\" tab, travels to the Spacetime Rift and walks to the Another Dungeon door by itself; off = start it next to the door (or inside the dungeon)"}
-  # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
-  from: {default: "", help: "part run: start on this map (its number or name; empty = the first). Past map 1 it never enters (no key spent) and stops at once if the party is not on that map"}
-  to: {default: "", help: "part run: stop on this map before its exit (number or name; empty = the last)"}
-  repeat: {default: 1, type: number, help: "part run: passes over one map (from = to), each walking back to the map's arrival spot; needs Dry run"}
-  dry_run: {default: false, type: bool, help: "part run: walk the fixed route and stop at each chest, pickup, fish and jar without tapping it; the log tells whether its \"!\" showed (battles still happen)"}
-  minimap_compare: {default: false, type: bool, help: "check run: read the party on the minimap and on the area map at each position, log both, use the area map's (to prove the minimap fits)"}
-  hunt_horrors: {default: false, type: bool, help: "also fight each Horror on the maps whose data stores its spot; a Horror that is not there is reported and skipped. Off = the usual route, no detour. Only maps with stored Horror spots are affected"}
-  party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "the game's party to use, by its number in the game's party list (1 = the first; Menu → Party, the dots under it); current = the party in front now; global = the Global parameters' party. Picked once on the field before the first run (basic macro pick-party)"}
-  cat_ticket: {default: false, type: bool, help: "use a Cat Express Ticket if you have one (Skip: straight to the clear screen with the chest and enemy loot)"}
-  use_fireworks: {default: false, type: bool, help: "let a walk that is blocked use a Firework on guards and rubble when the game asks (it uses the item up: off by default); the Sabre on weeds and the Handy Fan on poison mist are free and always used"}
-  defeat_all: {global: defeat_all, choices: ["on", "off"], help: "after every chest and pickup of a map, fight the enemies still left until \"The enemies have disappeared\", then go to the exit (the battles met on the way count); off = straight to the exit once the stops are done (faster); global = the Global parameters' Defeat all"}
-  clear_max_battles: {default: 15, help: "only used when Defeat all is on: a safety cap on the fights for the enemies left on one map, in case the banner is missed (0 = no cap)"}
+  runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}
+  all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
+  white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
+  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}
+  party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
+  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}
+  use_fireworks: {default: false, type: bool, help: "Use up a Firework when guards or rubble block the way. Sabre and Handy Fan are free.", section: Items it may use}
+  defeat_all: {global: defeat_all, choices: ["on", "off"], help: "After each map's chests, fight the remaining enemies before leaving. Off is faster."}
+  clear_max_battles: {default: 15, show_if: defeat_all, type: number, help: "Most fights for one map, in case the banner is missed (0 = no limit)."}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
   # battle by the app (not declared here; they start as the battle macro's own skills)
-  boss_setup: {default: false, type: bool, help: "fight the boss with its own skills (below) instead of this macro's Battle options"}
-  boss_skill_1: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "boss, party slot 1: auto or skill 1-4"}
-  boss_skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "boss, party slot 2: auto or skill 1-4"}
-  boss_skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "boss, party slot 3: auto or skill 1-4"}
-  boss_skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "boss, party slot 4: auto or skill 1-4"}
+  boss_setup: {default: false, type: bool, help: "Give the boss its own skills instead of the Battle options.", section: Boss fight}
+  boss_skill_1: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 1: auto or skill 1-4.", section: Boss fight}
+  boss_skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 2: auto or skill 1-4.", section: Boss fight}
+  boss_skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 3: auto or skill 1-4.", section: Boss fight}
+  boss_skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 4: auto or skill 1-4.", section: Boss fight}
+  go_to_door: {default: true, type: bool, help: "Travel to the dungeon door from anywhere. Off = start next to the door or inside.", section: Test runs}
+  # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
+  from: {default: "", help: "First map to run (number or name). Past map 1 no key is spent.", section: Test runs}
+  to: {default: "", help: "Last map to run (number or name).", section: Test runs}
+  repeat: {default: 1, type: number, help: "Passes over one map (From = To). Needs Dry run.", section: Test runs}
+  dry_run: {default: false, type: bool, help: "Walk the route without tapping anything. Battles still happen.", section: Test runs}
+  minimap_compare: {default: false, type: bool, help: "Log the minimap position beside the area map's, to check it.", section: Test runs}
 screens: [field, battle_command, battle, battle_result]
 unknown_timeout_s: 120
 

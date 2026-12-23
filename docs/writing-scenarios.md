@@ -148,6 +148,9 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
 
 ### Rules
 
+- Options screen: an option's `help:` is at most two short sentences (100 characters). What a run
+  always needs (keys, runs, party, White Key, Defeat all) is shown; the rest goes in a `section:`:
+  `What to collect`, `Items it may use`, `Boss fight` or `Test runs`.
 - Reuse: before writing steps into a macro, check whether that part is (or should be) a basic
   macro, and run it. Never copy a basic macro's options into the caller: they come along by
   themselves.
