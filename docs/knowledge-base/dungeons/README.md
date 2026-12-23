@@ -12,6 +12,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
+| Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | wiki facts only: no macro or phone notes yet |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
@@ -22,8 +23,10 @@ needs, and the page layouts: [templates](../../templates.md).
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | wiki facts only: no macro or phone notes yet |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
+| Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
+| Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
@@ -33,7 +36,9 @@ needs, and the page layouts: [templates](../../templates.md).
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | wiki facts only: no macro or phone notes yet |
 | Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
+| The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | wiki facts only: no macro or phone notes yet |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
+| Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |
