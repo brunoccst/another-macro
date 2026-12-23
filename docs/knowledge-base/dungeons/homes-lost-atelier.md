@@ -84,8 +84,19 @@ waves of 5, then the boss. Some trap places differ between the two.
 **Lost Sector.** 5 minutes. Four combat areas around an entrance (only A and B in Glow), then the Dungeon
 Depths with the boss. The timer starts on entering a combat area, and stops during Another Force and in the
 entrance; in an area there is no way back until its Horror is beaten. At time-out the party goes to the
-boss. Each cleared area raises the warning level (stronger enemies, more score). Areas and their effects:
-A Piercing Wind, B Oil, C Calming Spores, D Magnetic Switch.
+boss. Each cleared area raises the warning level (stronger enemies, more score); a battle running when time
+runs out is finished first. Enemies are visible and come in 1 to 3 waves, shown on their icon.
+
+| Area | Effect (severe form) | Horror |
+|---|---|---|
+| A | Piercing Wind (Gale) | LND-620 Drone L |
+| B | Oil (Concentrated Oil) | Steel Incinerator |
+| C | Calming Spores (Sleeping Spores) | Grim Jester |
+| D | Magnetic Switch (Superflare) | Mighty Steel Soldier |
+
+Gloom's warning levels: 0 is lv. 100-102, 1 adds enemy resistances (lv. 110-112), 2 and 3 add the severe
+effects (lv. 120-122, then 140-142). (Source for the table and levels: the page's "Mechanics/Lost Sector"
+subpage, read 2026-12-23.)
 
 ### Completion rewards
 

@@ -4,14 +4,16 @@ What the four Kairos dungeons share. Read it with the dungeon's own page: [Holy 
 
 ## From the wiki
 
-Source: anothereden.wiki, page "Kairos (Another Dungeon)", revision 343285, and the four dungeon pages, read
-2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+Source: anothereden.wiki, page "Kairos (Another Dungeon)", revision 343285, the four dungeon pages and the place page
+"Temporal Surveillance Ship Kairos" (revision 336292), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Getting in
 
 - The dungeons are listed under the Present era tab (see [the dungeon list](../another-dungeon-list.md)).
 - The first map is the Temporal Surveillance Ship Kairos, where the dungeon and its difficulty level are
-  picked. The page does not describe the way to the ship.
+  picked. The dungeon pages do not describe the way to the ship.
+- The ship's place page puts it in the Illusion World, in the "???" era, unlocked with the prologue of The
+  Ghosts of Hope.
 
 ### Difficulty levels
 
@@ -57,7 +59,7 @@ Each dungeon has four levels of its own. All are Very Hard, recommended level 80
 
 ### Open questions
 
-- How the ship is reached.
+- Whether the ship is picked on the "???" World Map or entered from the Another Dungeon door's Present tab.
 - Whether maps 2 and 3 have rare variants: the pages name none.
 - How many sparkling points there are, if any: the pages mention none.
 
