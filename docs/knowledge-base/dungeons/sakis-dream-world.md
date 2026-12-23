@@ -1,7 +1,7 @@
 # Saki's Dream World
 
-What the wiki says about Saki's Dream World and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Saki's Dream World and where everything sits on its area maps. The macro `sakis-dream-world` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -110,9 +110,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | the only door drawn, above the top row's west part | (0.452, 0.350) | no macro yet |
-| Chest | east end of the top row | (0.590, 0.382) | no macro yet |
-| Chest | west end of the bottom row | (0.345, 0.616) | no macro yet |
+| Double arrow | the only door drawn, above the top row's west part | (0.452, 0.350) | yes, unchecked |
+| Chest | east end of the top row | (0.590, 0.382) | yes, unchecked |
+| Chest | west end of the bottom row | (0.345, 0.616) | yes, unchecked |
 | Party marker | top row, just west of the door | (0.414, 0.380) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -130,9 +130,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the top row | (0.522, 0.348) | no macro yet |
-| Double arrow | door, below the bottom row | (0.577, 0.650) | no macro yet |
-| Chest | west end of the top row | (0.336, 0.380) | no macro yet |
+| Double arrow | door, above the top row | (0.522, 0.348) | yes, unchecked |
+| Double arrow | door, below the bottom row | (0.577, 0.650) | yes, unchecked |
+| Chest | west end of the top row | (0.336, 0.380) | yes, unchecked |
 | Party marker | top row, beside the top door | (0.472, 0.383) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -150,11 +150,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the top row's west part | (0.402, 0.345) | no macro yet |
-| Double arrow | door, below the east end of the bottom row | (0.641, 0.651) | no macro yet |
-| Chest | west end of the middle row | (0.336, 0.498) | no macro yet |
-| Chest | east end of the middle row | (0.642, 0.498) | no macro yet |
-| Chest | east end of the bottom row's west part | (0.483, 0.616) | no macro yet |
+| Double arrow | door, above the top row's west part | (0.402, 0.345) | yes, unchecked |
+| Double arrow | door, below the east end of the bottom row | (0.641, 0.651) | yes, unchecked |
+| Chest | west end of the middle row | (0.336, 0.498) | yes, unchecked |
+| Chest | east end of the middle row | (0.642, 0.498) | yes, unchecked |
+| Chest | east end of the bottom row's west part | (0.483, 0.616) | yes, unchecked |
 | Party marker | top row, beside the top door | (0.422, 0.383) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -172,8 +172,8 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | middle of the one street | (0.507, 0.492) | no macro yet |
-| Double arrow | door, below the street | (0.532, 0.535) | no macro yet |
+| Chest | middle of the one street | (0.507, 0.492) | yes, unchecked |
+| Double arrow | door, below the street | (0.532, 0.535) | yes, unchecked |
 | Party marker | east end of the street | (0.542, 0.497) | not a stop |
 
 No boss icon is drawn.
@@ -186,7 +186,7 @@ Stairs: the picture has one street row, so none.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

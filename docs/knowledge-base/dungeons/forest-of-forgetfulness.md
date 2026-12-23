@@ -1,7 +1,7 @@
 # Forest of Forgetfulness
 
-What the wiki says about Forest of Forgetfulness and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Forest of Forgetfulness and where everything sits on its area maps. The macro `forest-of-forgetfulness` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Forest of Forgetfulness (Another Dungeon)", revision 330886 (last edited
@@ -98,11 +98,11 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.576, 0.369) | no macro yet |
-| Gold chest | treasure chest | (0.630, 0.605) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.345, 0.499) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.420, 0.348) | no macro yet |
-| Gold teardrop | party marker, not a stop | (0.451, 0.380) | no macro yet |
+| Gold chest | treasure chest | (0.576, 0.369) | yes, unchecked |
+| Gold chest | treasure chest | (0.630, 0.605) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.345, 0.499) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.420, 0.348) | yes, unchecked |
+| Gold teardrop | party marker, not a stop | (0.451, 0.380) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -119,11 +119,11 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.424, 0.605) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.624, 0.499) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.499, 0.347) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.563, 0.653) | no macro yet |
-| Gold teardrop | party marker, not a stop | (0.529, 0.383) | no macro yet |
+| Gold chest | treasure chest | (0.424, 0.605) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.624, 0.499) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.499, 0.347) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.563, 0.653) | yes, unchecked |
+| Gold teardrop | party marker, not a stop | (0.529, 0.383) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -140,12 +140,12 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.473, 0.370) | no macro yet |
-| Gold chest | treasure chest | (0.642, 0.488) | no macro yet |
-| Gold chest | treasure chest | (0.434, 0.604) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.358, 0.586) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.582, 0.653) | no macro yet |
-| Gold teardrop | party marker, not a stop | (0.550, 0.500) | no macro yet |
+| Gold chest | treasure chest | (0.473, 0.370) | yes, unchecked |
+| Gold chest | treasure chest | (0.642, 0.488) | yes, unchecked |
+| Gold chest | treasure chest | (0.434, 0.604) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.358, 0.586) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.582, 0.653) | yes, unchecked |
+| Gold teardrop | party marker, not a stop | (0.550, 0.500) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -162,7 +162,7 @@ No Horror is drawn.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -1,7 +1,7 @@
 # Proto Eden
 
-What the wiki says about Proto Eden and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Proto Eden and where everything sits on its area maps. The macro `proto-eden` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -99,9 +99,9 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.622, 0.383) | no macro yet |
-| Gold chest | treasure chest | (0.360, 0.619) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.404, 0.349) | no macro yet |
+| Gold chest | treasure chest | (0.622, 0.383) | yes, unchecked |
+| Gold chest | treasure chest | (0.360, 0.619) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.404, 0.349) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.402, 0.380) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -121,11 +121,11 @@ The faded door button over the top row is part of the game's screen. No Horror i
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.652, 0.383) | no macro yet |
-| Gold chest | treasure chest | (0.470, 0.617) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.432, 0.381) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.356, 0.588) | no macro yet |
-| Blue double arrow in a box | another way on; most likely to the rare map (our reading) | (0.548, 0.649) | no macro yet |
+| Gold chest | treasure chest | (0.652, 0.383) | yes, unchecked |
+| Gold chest | treasure chest | (0.470, 0.617) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.432, 0.381) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.356, 0.588) | yes, unchecked |
+| Blue double arrow in a box | another way on; most likely to the rare map (our reading) | (0.548, 0.649) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.635, 0.499) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -143,11 +143,11 @@ The faded door button over the top row is part of the game's screen. No Horror i
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.335, 0.385) | no macro yet |
-| Gold chest | treasure chest | (0.501, 0.619) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.542, 0.383) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.412, 0.352) | no macro yet |
-| Blue double arrow in a box | another way on; most likely to the rare map (our reading) | (0.651, 0.649) | no macro yet |
+| Gold chest | treasure chest | (0.335, 0.385) | yes, unchecked |
+| Gold chest | treasure chest | (0.501, 0.619) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.542, 0.383) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.412, 0.352) | yes, unchecked |
+| Blue double arrow in a box | another way on; most likely to the rare map (our reading) | (0.651, 0.649) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.609, 0.383) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -163,7 +163,7 @@ The faded door button over the top row is part of the game's screen. No Horror i
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

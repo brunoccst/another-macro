@@ -1,7 +1,7 @@
 # Xeno-Domain
 
-What the wiki says about Xeno-Domain and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Xeno-Domain and where everything sits on its area maps. The macro `xeno-domain` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -113,10 +113,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | above the west end of the top row | (0.390, 0.313) | no macro yet |
-| Chest | east end of the middle row's west part | (0.448, 0.491) | no macro yet |
-| Chest | east end of the top row | (0.642, 0.348) | no macro yet |
-| Horror, facing right | middle row's east part | (0.543, 0.489) | no macro yet |
+| Double arrow | above the west end of the top row | (0.390, 0.313) | yes, unchecked |
+| Chest | east end of the middle row's west part | (0.448, 0.491) | yes, unchecked |
+| Chest | east end of the top row | (0.642, 0.348) | yes, unchecked |
+| Horror, facing right | middle row's east part | (0.543, 0.489) | yes, unchecked |
 | Party marker | by the double arrow | (0.386, 0.345) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,10 +134,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | west end of the bottom row, under the party marker | (0.346, 0.612) | no macro yet |
-| Double arrow | below the east end of the bottom row | (0.612, 0.647) | no macro yet |
-| Chest | west end of the top row | (0.408, 0.362) | no macro yet |
-| Horror, facing right | middle row | (0.500, 0.487) | no macro yet |
+| Double arrow | west end of the bottom row, under the party marker | (0.346, 0.612) | yes, unchecked |
+| Double arrow | below the east end of the bottom row | (0.612, 0.647) | yes, unchecked |
+| Chest | west end of the top row | (0.408, 0.362) | yes, unchecked |
+| Horror, facing right | middle row | (0.500, 0.487) | yes, unchecked |
 | Party marker | west end of the bottom row | (0.346, 0.612) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -155,11 +155,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | above the west end of the top row, by the party marker | (0.420, 0.312) | no macro yet |
-| Double arrow | below the middle row | (0.548, 0.522) | no macro yet |
-| Chest | west end of the middle row's west part | (0.343, 0.490) | no macro yet |
-| Chest | east end of the top row's west part | (0.528, 0.348) | no macro yet |
-| Chest | west end of the top row's east part | (0.582, 0.349) | no macro yet |
+| Double arrow | above the west end of the top row, by the party marker | (0.420, 0.312) | yes, unchecked |
+| Double arrow | below the middle row | (0.548, 0.522) | yes, unchecked |
+| Chest | west end of the middle row's west part | (0.343, 0.490) | yes, unchecked |
+| Chest | east end of the top row's west part | (0.528, 0.348) | yes, unchecked |
+| Chest | west end of the top row's east part | (0.582, 0.349) | yes, unchecked |
 | Party marker | by the first double arrow | (0.415, 0.345) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -175,7 +175,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

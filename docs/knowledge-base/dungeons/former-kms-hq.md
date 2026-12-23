@@ -1,7 +1,7 @@
 # Former KMS HQ
 
-What the wiki says about Former KMS HQ and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Former KMS HQ and where everything sits on its area maps. The macro `former-kms-hq` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Former KMS HQ (Another Dungeon)", revision 319645, read 2026-12-23.
@@ -111,9 +111,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the top row | (0.476, 0.333) | no macro yet |
-| Chest | chest, east end of the top west street | (0.546, 0.363) | no macro yet |
-| Chest | chest, east end of the top east street | (0.698, 0.363) | no macro yet |
+| Double arrow | walk-through exit icon, above the top row | (0.476, 0.333) | yes, unchecked |
+| Chest | chest, east end of the top west street | (0.546, 0.363) | yes, unchecked |
+| Chest | chest, east end of the top east street | (0.698, 0.363) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.473, 0.361) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -131,9 +131,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the west end of the top row | (0.382, 0.328) | no macro yet |
-| Double arrow | walk-through exit icon, under the east end of the bottom row | (0.662, 0.663) | no macro yet |
-| Chest | chest, east end of the bottom west street | (0.512, 0.629) | no macro yet |
+| Double arrow | walk-through exit icon, above the west end of the top row | (0.382, 0.328) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the east end of the bottom row | (0.662, 0.663) | yes, unchecked |
+| Chest | chest, east end of the bottom west street | (0.512, 0.629) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.377, 0.361) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -151,11 +151,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the west end of the middle row | (0.372, 0.461) | no macro yet |
-| Double arrow | walk-through exit icon, under the east end of the bottom row | (0.630, 0.663) | no macro yet |
-| Chest | chest, east end of the top row | (0.686, 0.363) | no macro yet |
-| Chest | chest, west end of the middle east street | (0.527, 0.497) | no macro yet |
-| Chest | chest, west end of the bottom row | (0.390, 0.629) | no macro yet |
+| Double arrow | walk-through exit icon, above the west end of the middle row | (0.372, 0.461) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the east end of the bottom row | (0.630, 0.663) | yes, unchecked |
+| Chest | chest, east end of the top row | (0.686, 0.363) | yes, unchecked |
+| Chest | chest, west end of the middle east street | (0.527, 0.497) | yes, unchecked |
+| Chest | chest, west end of the bottom row | (0.390, 0.629) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.373, 0.499) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -171,7 +171,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

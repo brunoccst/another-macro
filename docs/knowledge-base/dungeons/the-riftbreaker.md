@@ -1,7 +1,7 @@
 # The Riftbreaker
 
-What the wiki says about The Riftbreaker and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about The Riftbreaker and where everything sits on its area maps. The macro `the-riftbreaker` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -116,9 +116,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the west end of the top row | (0.366, 0.324) | no macro yet |
-| Chest | chest, middle row, west part | (0.425, 0.499) | no macro yet |
-| Chest | chest, east end of the bottom row | (0.573, 0.637) | no macro yet |
+| Double arrow | walk-through exit icon, above the west end of the top row | (0.366, 0.324) | yes, unchecked |
+| Chest | chest, middle row, west part | (0.425, 0.499) | yes, unchecked |
+| Chest | chest, east end of the bottom row | (0.573, 0.637) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.362, 0.363) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -136,9 +136,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the east end of the top row | (0.616, 0.324) | no macro yet |
-| Double arrow | walk-through exit icon, under the bottom row | (0.533, 0.672) | no macro yet |
-| Chest | chest under the red arrow, west end of the top row | (0.394, 0.363) | no macro yet |
+| Double arrow | walk-through exit icon, above the east end of the top row | (0.616, 0.324) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the bottom row | (0.533, 0.672) | yes, unchecked |
+| Chest | chest under the red arrow, west end of the top row | (0.394, 0.363) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.617, 0.363) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -156,11 +156,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the west end of the middle row | (0.341, 0.464) | no macro yet |
-| Double arrow | walk-through exit icon, under the east end of the middle row | (0.644, 0.535) | no macro yet |
-| Chest | chest under the red arrow, west end of the top row | (0.412, 0.369) | no macro yet |
-| Chest | chest, east end of the top row | (0.637, 0.369) | no macro yet |
-| Chest | chest, bottom row, east part | (0.570, 0.636) | no macro yet |
+| Double arrow | walk-through exit icon, above the west end of the middle row | (0.341, 0.464) | yes, unchecked |
+| Double arrow | walk-through exit icon, under the east end of the middle row | (0.644, 0.535) | yes, unchecked |
+| Chest | chest under the red arrow, west end of the top row | (0.412, 0.369) | yes, unchecked |
+| Chest | chest, east end of the top row | (0.637, 0.369) | yes, unchecked |
+| Chest | chest, bottom row, east part | (0.570, 0.636) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.345, 0.501) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -178,8 +178,8 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the east end of the street | (0.637, 0.457) | no macro yet |
-| Chest | chest, middle of the street | (0.491, 0.504) | no macro yet |
+| Double arrow | walk-through exit icon, above the east end of the street | (0.637, 0.457) | yes, unchecked |
+| Chest | chest, middle of the street | (0.491, 0.504) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.376, 0.491) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -190,7 +190,7 @@ Stairs: the picture has one street row, so none.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

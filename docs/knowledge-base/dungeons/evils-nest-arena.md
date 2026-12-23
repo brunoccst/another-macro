@@ -1,7 +1,7 @@
 # Evil's Nest Arena
 
-What the wiki says about Evil's Nest Arena and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Evil's Nest Arena and where everything sits on its area maps. The macro `evils-nest-arena` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Evil's Nest Arena (Another Dungeon)", revision 338923 (last edited 2026-07-11), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -112,11 +112,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, west end of the middle row | (0.356, 0.478) | no macro yet |
-| Star with a triangle | Horror, facing left, top row | (0.569, 0.382) | no macro yet |
-| Gold chest | middle row | (0.483, 0.495) | no macro yet |
-| Gold chest | west end of the bottom row | (0.375, 0.629) | no macro yet |
-| Gold chest | bottom row, east part | (0.483, 0.629) | no macro yet |
+| Double arrow | walk-through exit icon, west end of the middle row | (0.356, 0.478) | yes, unchecked |
+| Star with a triangle | Horror, facing left, top row | (0.569, 0.382) | yes, unchecked |
+| Gold chest | middle row | (0.483, 0.495) | yes, unchecked |
+| Gold chest | west end of the bottom row | (0.375, 0.629) | yes, unchecked |
+| Gold chest | bottom row, east part | (0.483, 0.629) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.455, 0.501) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,12 +134,12 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, above the top row | (0.422, 0.300) | no macro yet |
-| Gold chest | east end of the top row | (0.481, 0.328) | no macro yet |
-| Gold chest | west end of the third row | (0.375, 0.571) | no macro yet |
-| Gold chest | third row, middle | (0.529, 0.570) | no macro yet |
-| Double arrow | walk-through exit icon, east part of the third row | (0.614, 0.585) | no macro yet |
-| Star with a triangle | Horror, bottom row; the way it faces can't be read | (0.562, 0.680) | no macro yet |
+| Double arrow | walk-through exit icon, above the top row | (0.422, 0.300) | yes, unchecked |
+| Gold chest | east end of the top row | (0.481, 0.328) | yes, unchecked |
+| Gold chest | west end of the third row | (0.375, 0.571) | yes, unchecked |
+| Gold chest | third row, middle | (0.529, 0.570) | yes, unchecked |
+| Double arrow | walk-through exit icon, east part of the third row | (0.614, 0.585) | yes, unchecked |
+| Star with a triangle | Horror, bottom row; the way it faces can't be read | (0.562, 0.680) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.461, 0.561) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -161,12 +161,12 @@ The west end of the bottom row is hidden under the chest and the Horror (estimat
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon, top row, west part | (0.434, 0.362) | no macro yet |
-| Double arrow | walk-through exit icon, top row, east part | (0.629, 0.410) | no macro yet |
-| Gold chest | west end of the middle row | (0.356, 0.510) | no macro yet |
-| Gold chest | east end of the middle row | (0.605, 0.511) | no macro yet |
-| Gold chest | west end of the bottom row | (0.394, 0.632) | no macro yet |
-| Star with a triangle | Horror, facing left, bottom row | (0.416, 0.624) | no macro yet |
+| Double arrow | walk-through exit icon, top row, west part | (0.434, 0.362) | yes, unchecked |
+| Double arrow | walk-through exit icon, top row, east part | (0.629, 0.410) | yes, unchecked |
+| Gold chest | west end of the middle row | (0.356, 0.510) | yes, unchecked |
+| Gold chest | east end of the middle row | (0.605, 0.511) | yes, unchecked |
+| Gold chest | west end of the bottom row | (0.394, 0.632) | yes, unchecked |
+| Star with a triangle | Horror, facing left, bottom row | (0.416, 0.624) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.601, 0.386) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -182,7 +182,7 @@ The west end of the bottom row is hidden under the chest and the Horror (estimat
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

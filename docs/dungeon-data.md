@@ -113,6 +113,10 @@ the progress tables. It never overwrites a macro.
 - A way the page only reads ("(our reading)", "arrival or exit") becomes one of `ways`: the run takes the
   one the party came in at as the arrival. A map with no arrival drawn has none: the run takes the party's
   spot and says so.
+- A door or stairs icon whose words say no more than where it is counts as one of the two `ways`. On the
+  first map a single one is its exit (nothing comes before that map); a boss map's single one is its
+  arrival. A blue arrow beside two others is left out.
+- A boss map whose rows or stairs are not given as y values is treated as one with no picture.
 - `walk_scale` comes from evenly spaced street rows; a map with half levels takes the dungeon's other maps'.
 - A boss map drawn without streets is treated as one with no picture.
 - An icon sits on the street row its words name ("... of the top row"), else the nearest row; a chest with

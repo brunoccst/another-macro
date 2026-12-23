@@ -91,7 +91,9 @@ def _streets(part: list[str], where: str) -> tuple[list[list[float]], list[list[
             if not m:
                 raise DraftError(f"{line}: can't read the part '{piece.strip()}'")
             segs.append([y, float(m.group(1)), float(m.group(2))])
-    for row in _table(part, "Between rows (y)", where):
+    # a map with one street row has no stairs, and no table for them
+    one_row = len({s[0] for s in segs}) == 1 and not any("Between rows (y)" in t[0] for t in _tables(part) if t)
+    for row in [] if one_row else _table(part, "Between rows (y)", where):
         line = f"{where}, stairs between '{row['Between rows (y)']}'"
         m = re.fullmatch(r"(0\.\d+) and (0\.\d+)", row["Between rows (y)"])
         if not m:
@@ -129,14 +131,21 @@ def _snap(at: tuple[float, float], meaning: str, segs: list, where: str) -> list
     return [min(max(at[0], seg[1]), seg[2]), y]
 
 
+WAY_ICON = re.compile(r"double arrow|stairs icon", re.I)
+
+
 def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
     """arrival/exit/ways/chests/horrors from the icon table; kinds in [given] come from the choices file."""
     out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": []}
-    for row in _table(part, "Icon", where):
+    rows = _table(part, "Icon", where)
+    # a blue arrow "most likely to the rare map" is a way only when the map draws no two others
+    plain = sum(1 for r in rows if WAY_ICON.search(r["Icon"]) and not r["Icon"].startswith(("Blue", "Red")))
+    for row in rows:
         icon, meaning = row["Icon"], row["Meaning"]
         line = f"{where}, icon row '{icon} | {meaning}'"
         first = meaning.split(",")[0].strip().lower()
-        if first.startswith("not a stop") or icon in ("Red double arrow", "Party marker"):
+        if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop")
+                or icon.startswith('Faint "!"') or icon.startswith("Blue double arrow") and plain >= 2):
             continue
         way = first.startswith(("arrival", "exit", "way on", "way out"))
         # a page that only reads which way is which (no drawing says it) leaves it to the run
@@ -146,8 +155,12 @@ def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
             kind = "arrival" if first.startswith("arrival") else "exit"
         elif re.match(r"(gold )?chest\b", icon, re.I) or re.match(r"chest\b", first):
             kind = "chests"
-        elif icon.startswith("Horror") or first.startswith("horror"):
+        elif icon.startswith("Horror") or first.startswith(("horror", "a horror")):
             kind = "horrors"
+        elif icon == "Red dot" and "chests" in given:
+            kind = "chests"  # the wiki's own marks: they count only through the choices file
+        elif WAY_ICON.search(icon):
+            kind = "ways"
         else:
             raise DraftError(f"{line}: unknown icon")
         if kind in given:
@@ -183,17 +196,30 @@ def _value(rows: list[dict], fact: str) -> str:
     return next((r["Value"] for r in rows if r["Fact"] == fact), "-")
 
 
-def _map(row: dict, part: list[str] | None, over: dict, where: str) -> dict:
+def _placed(part: list[str]) -> bool:
+    """Whether every street row and stairs row of the map's tables is given as y values."""
+    tables = [t for t in _tables(part) if t]
+    streets = [r["Street row (y)"] for t in tables if "Street row (y)" in t[0] for r in t]
+    stairs = [r["Between rows (y)"] for t in tables if "Between rows (y)" in t[0] for r in t]
+    return bool(streets) and all(re.fullmatch(r"0\.\d+", y) for y in streets) and all(
+        re.fullmatch(r"0\.\d+ and 0\.\d+", y) for y in stairs)
+
+
+def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False) -> dict:
     """One map's data from its "Maps" row and its icon section [part] (None: no section)."""
     regular = row["Regular name"].replace("(boss)", "").strip()
     boss = "(boss)" in row["Regular name"]
-    names = [regular] + ([row["Rare name"]] if row["Rare name"] not in ("-", "") else [])
-    if not re.fullmatch(r"\d+", row["Chests"]):
+    names = [regular] + ([row["Rare name"]] if row["Rare name"] not in ("-", "", "(not named)") else [])
+    if re.fullmatch(r"\d+", row["Chests"]):
+        count = int(row["Chests"])
+    elif "chests" in over or "chests_count" in over:
+        count = len(over.get("chests", []))
+    else:
         raise DraftError(f"{where}: the Maps table's Chests cell is '{row['Chests']}'")
-    count = int(row["Chests"])
     picture = part is not None and any("Icon" in t[0] for t in _tables(part) if t)
-    # a boss map drawn without its streets is swept like one with no picture
-    if picture and boss and not any("Street row (y)" in t[0] for t in _tables(part) if t):
+    # a boss map drawn without its streets, or with rows or stairs the picture doesn't place, is
+    # swept like one with no picture
+    if picture and boss and not _placed(part):
         picture = False
     out: dict = {"names": names}
     if boss:
@@ -213,10 +239,17 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str) -> dict:
         out["chests"] = icons["chests"]
     if icons["horrors"]:
         out["horrors"] = icons["horrors"]
-    if icons["ways"]:
-        if len(icons["ways"]) != 2:
-            raise DraftError(f"{where}: {len(icons['ways'])} unlabelled ways, need 2")
-        out["ways"] = icons["ways"]
+    ways = icons["ways"]
+    if len(ways) == 2:
+        out["ways"] = ways
+    elif len(ways) == 1 and boss:
+        # the last map has no way on: its one door is where the party comes in
+        out["arrival"] = ways[0]
+    elif len(ways) == 1 and first and not icons["exit"] and not icons["arrival"]:
+        # nothing comes before the first map, so its one door leads on (where the party comes in is not drawn)
+        out["exit"] = ways[0]
+    elif ways:
+        raise DraftError(f"{where}: {len(ways)} unlabelled ways, need 2")
     else:
         for kind in ("arrival", "exit"):
             if kind in over:
@@ -275,10 +308,12 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
         requires = choices["requires"]
     elif required in ("-", "none", "none listed"):
         requires = []
-    elif re.fullmatch(r"[A-Z][a-z]+(, [A-Z][a-z]+)*", required):
-        requires = required.split(", ")
     else:
-        raise DraftError(f"{where}, Overview 'Required character': can't read '{required}'")
+        # "A, B (the page shows both)": the note in brackets is the page's, not a name
+        plain = re.sub(r"\s*\(.*\)$", "", required)
+        if not re.fullmatch(r"[A-Z][a-z]+((, | and )[A-Z][a-z]+)*", plain):
+            raise DraftError(f"{where}, Overview 'Required character': can't read '{required}'")
+        requires = re.split(r", | and ", plain)
 
     boss = choices.get("boss")
     if boss is None:
@@ -292,7 +327,7 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     for n, row in enumerate(rows, 1):
         part = next((body for head, body in icons.items() if head.startswith(f"Map {n},")), None)
         over = (choices.get("maps") or {}).get(n) or {}
-        maps.append(_map(row, part, over, f"{where}, map {n}"))
+        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1))
     _walk_scales(maps)
     if not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
         raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")

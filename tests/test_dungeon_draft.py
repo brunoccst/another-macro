@@ -129,6 +129,21 @@ def test_a_map_with_no_arrival_drawn_has_none(tmp_path):
     assert "arrival" not in first and first["exit"] == [0.34, 0.391]
 
 
+def test_one_door_on_the_first_map_is_its_way_on(tmp_path):
+    page = PAGE.replace("| Blue box | arrival, east end of the bottom row | (0.650, 0.611) | no macro yet |\n", "").replace(
+        "| Red box | exit, above the west end of the top row |", "| Double arrow | above the west end of the top row |")
+    first = draft(tmp_path, page)["dungeon"]["maps"][0]
+    assert first["exit"] == [0.34, 0.391] and "arrival" not in first and "ways" not in first
+
+
+def test_a_blue_arrow_is_not_a_way_beside_two_others(tmp_path):
+    page = PAGE.replace("arrival, east end of the bottom row", "a walk-through way").replace(
+        "exit, above the west end of the top row", "a walk-through way").replace("| Blue box |", "| White double arrow in a box |").replace(
+        "| Red box |", "| Double arrow |").replace(
+        "| Party marker |", "| Blue double arrow in a box | another way on | (0.550, 0.611) | no macro yet |\n| Party marker |")
+    assert len(draft(tmp_path, page)["dungeon"]["maps"][0]["ways"]) == 2
+
+
 def test_one_difficulty_told_by_its_own_row(tmp_path):
     page = PAGE.replace("| Very Hard 60 |", "| 60 |\n| Difficulties | Hard only |")
     assert draft(tmp_path, page)["difficulties"] == ["hard"]

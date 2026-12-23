@@ -1,7 +1,7 @@
 # Edge of Contradiction
 
-What the wiki says about Edge of Contradiction and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Edge of Contradiction and where everything sits on its area maps. The macro `edge-of-contradiction` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Edge of Contradiction (Another Dungeon)", revision 338924 (last edited
@@ -121,11 +121,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Horror, facing left | top row | (0.512, 0.389) | no macro yet |
-| Chest | west end of the middle row | (0.374, 0.498) | no macro yet |
-| Chest | east end of the middle row | (0.614, 0.498) | no macro yet |
-| Chest | bottom row | (0.444, 0.610) | no macro yet |
-| Double arrow | west end of the bottom row | (0.364, 0.586) | no macro yet |
+| Horror, facing left | top row | (0.512, 0.389) | yes, unchecked |
+| Chest | west end of the middle row | (0.374, 0.498) | yes, unchecked |
+| Chest | east end of the middle row | (0.614, 0.498) | yes, unchecked |
+| Chest | bottom row | (0.444, 0.610) | yes, unchecked |
+| Double arrow | west end of the bottom row | (0.364, 0.586) | yes, unchecked |
 | Party marker | middle row, east | (0.592, 0.499) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -143,12 +143,12 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Horror, facing right | top row | (0.495, 0.389) | no macro yet |
-| Chest | west end of the middle row | (0.392, 0.498) | no macro yet |
-| Chest | middle row | (0.545, 0.498) | no macro yet |
-| Chest | bottom row, east part | (0.566, 0.610) | no macro yet |
-| Double arrow | bottom row, west | (0.371, 0.587) | no macro yet |
-| Double arrow | above the east end of the middle row | (0.641, 0.476) | no macro yet |
+| Horror, facing right | top row | (0.495, 0.389) | yes, unchecked |
+| Chest | west end of the middle row | (0.392, 0.498) | yes, unchecked |
+| Chest | middle row | (0.545, 0.498) | yes, unchecked |
+| Chest | bottom row, east part | (0.566, 0.610) | yes, unchecked |
+| Double arrow | bottom row, west | (0.371, 0.587) | yes, unchecked |
+| Double arrow | above the east end of the middle row | (0.641, 0.476) | yes, unchecked |
 | Party marker | middle row, east end | (0.630, 0.501) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -166,12 +166,12 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | top row | (0.502, 0.389) | no macro yet |
-| Chest | middle row | (0.481, 0.498) | no macro yet |
-| Chest | west end of the bottom row | (0.389, 0.608) | no macro yet |
-| Horror, facing right | bottom row | (0.450, 0.610) | no macro yet |
-| Double arrow | west end of the middle row | (0.388, 0.477) | no macro yet |
-| Double arrow | east end of the top row | (0.611, 0.365) | no macro yet |
+| Chest | top row | (0.502, 0.389) | yes, unchecked |
+| Chest | middle row | (0.481, 0.498) | yes, unchecked |
+| Chest | west end of the bottom row | (0.389, 0.608) | yes, unchecked |
+| Horror, facing right | bottom row | (0.450, 0.610) | yes, unchecked |
+| Double arrow | west end of the middle row | (0.388, 0.477) | yes, unchecked |
+| Double arrow | east end of the top row | (0.611, 0.365) | yes, unchecked |
 | Party marker | east end of the top row | (0.605, 0.389) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -187,7 +187,7 @@ a little before the drawn end.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

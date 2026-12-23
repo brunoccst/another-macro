@@ -1,7 +1,7 @@
 # Snake Liver Damaku
 
-What the wiki says about Snake Liver Damaku and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Snake Liver Damaku and where everything sits on its area maps. The macro `snake-liver-damaku` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -102,10 +102,10 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.657, 0.366) | no macro yet |
-| Gold chest | treasure chest | (0.374, 0.612) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.339, 0.499) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.404, 0.343) | no macro yet |
+| Gold chest | treasure chest | (0.657, 0.366) | yes, unchecked |
+| Gold chest | treasure chest | (0.374, 0.612) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.339, 0.499) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.404, 0.343) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.642, 0.616) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -125,10 +125,10 @@ The chest at the top right sits on the short part of the top row, reached by the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.347, 0.612) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.368, 0.499) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.466, 0.343) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.530, 0.655) | no macro yet |
+| Gold chest | treasure chest | (0.347, 0.612) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.368, 0.499) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.466, 0.343) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.530, 0.655) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.526, 0.616) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -148,11 +148,11 @@ A faded door button over an arrow, bottom right of the picture, is part of the g
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.416, 0.366) | no macro yet |
-| Gold chest | treasure chest | (0.657, 0.366) | no macro yet |
-| Gold chest | treasure chest | (0.491, 0.594) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.329, 0.496) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.579, 0.532) | no macro yet |
+| Gold chest | treasure chest | (0.416, 0.366) | yes, unchecked |
+| Gold chest | treasure chest | (0.657, 0.366) | yes, unchecked |
+| Gold chest | treasure chest | (0.491, 0.594) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.329, 0.496) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.579, 0.532) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.579, 0.493) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -172,8 +172,8 @@ No Horror is drawn. The top row is split in two.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.486, 0.489) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.526, 0.493) | no macro yet |
+| Gold chest | treasure chest | (0.486, 0.489) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.526, 0.493) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.514, 0.492) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -186,7 +186,7 @@ The boss map is a single short street. The big faded chest, "!" and door in the 
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

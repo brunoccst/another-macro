@@ -1,7 +1,7 @@
 # Toto Dreamland
 
-What the wiki says about Toto Dreamland and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Toto Dreamland and where everything sits on its area maps. The macro `toto-dreamland` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -99,10 +99,10 @@ dungeons have, which supports it. Reading error about +-0.005.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.373, 0.501) | no macro yet |
-| Gold chest | treasure chest | (0.594, 0.501) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.424, 0.607) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.394, 0.352) | no macro yet |
+| Gold chest | treasure chest | (0.373, 0.501) | yes, unchecked |
+| Gold chest | treasure chest | (0.594, 0.501) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.424, 0.607) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.394, 0.352) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -121,10 +121,10 @@ The faded blue box west of the map is scenery behind it. No party marker is draw
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.412, 0.387) | no macro yet |
-| Star with a triangle | a Horror and the way it faces | (0.610, 0.495) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.565, 0.351) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.647, 0.642) | no macro yet |
+| Gold chest | treasure chest | (0.412, 0.387) | yes, unchecked |
+| Star with a triangle | a Horror and the way it faces | (0.610, 0.495) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.565, 0.351) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.647, 0.642) | yes, unchecked |
 | Gold teardrop | party marker, not a stop | (0.679, 0.605) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -142,11 +142,11 @@ The faded blue box west of the map is scenery behind it. No party marker is draw
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gold chest | treasure chest | (0.369, 0.498) | no macro yet |
-| Gold chest | treasure chest | (0.479, 0.496) | no macro yet |
-| Gold chest | treasure chest | (0.672, 0.393) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.441, 0.351) | no macro yet |
-| White double arrow in a box | a walk-through way on or in | (0.569, 0.641) | no macro yet |
+| Gold chest | treasure chest | (0.369, 0.498) | yes, unchecked |
+| Gold chest | treasure chest | (0.479, 0.496) | yes, unchecked |
+| Gold chest | treasure chest | (0.672, 0.393) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.441, 0.351) | yes, unchecked |
+| White double arrow in a box | a walk-through way on or in | (0.569, 0.641) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -163,7 +163,7 @@ No Horror and no party marker are drawn.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

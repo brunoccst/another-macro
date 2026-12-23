@@ -1,7 +1,7 @@
 # Another Grave
 
-What the wiki says about Another Grave and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Another Grave and where everything sits on its area maps. The macro `another-grave` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Another Grave (Another Dungeon)", revision 344427 (last edited
@@ -90,11 +90,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon | beside the marker, west end of the top row | (0.388, 0.350) | no macro yet |
+| Stairs icon | beside the marker, west end of the top row | (0.388, 0.350) | yes, unchecked |
 | Party marker | west end of the top row | (0.368, 0.382) | not a stop |
-| Red dot | west end of the top row's east part | (0.502, 0.379) | no macro yet |
-| Red dot | east end of the middle row | (0.626, 0.498) | no macro yet |
-| Red dot | west end of the bottom row | (0.354, 0.616) | no macro yet |
+| Red dot | west end of the top row's east part | (0.502, 0.379) | yes, unchecked |
+| Red dot | east end of the middle row | (0.626, 0.498) | yes, unchecked |
+| Red dot | west end of the bottom row | (0.354, 0.616) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -111,11 +111,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon, steps | middle row's west part, east end | (0.412, 0.476) | no macro yet |
-| Stairs icon, bars | bottom row's east part | (0.619, 0.658) | no macro yet |
-| Red dot | west end of the top row | (0.330, 0.379) | no macro yet |
-| Red dot | west end of the top row's east part, under the marker | (0.523, 0.381) | no macro yet |
-| Red dot | east end of the bottom row's west part | (0.542, 0.616) | no macro yet |
+| Stairs icon, steps | middle row's west part, east end | (0.412, 0.476) | yes, unchecked |
+| Stairs icon, bars | bottom row's east part | (0.619, 0.658) | yes, unchecked |
+| Red dot | west end of the top row | (0.330, 0.379) | yes, unchecked |
+| Red dot | west end of the top row's east part, under the marker | (0.523, 0.381) | yes, unchecked |
+| Red dot | east end of the bottom row's west part | (0.542, 0.616) | yes, unchecked |
 | Party marker | on the second red dot | (0.530, 0.381) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -133,11 +133,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon, steps | west end of the top row | (0.372, 0.361) | no macro yet |
-| Stairs icon, bars | bottom row's east part | (0.596, 0.636) | no macro yet |
-| Red dot | east end of the top row | (0.517, 0.381) | no macro yet |
-| Red dot | east end of the middle row's east part | (0.660, 0.498) | no macro yet |
-| Red dot | west end of the bottom row | (0.338, 0.616) | no macro yet |
+| Stairs icon, steps | west end of the top row | (0.372, 0.361) | yes, unchecked |
+| Stairs icon, bars | bottom row's east part | (0.596, 0.636) | yes, unchecked |
+| Red dot | east end of the top row | (0.517, 0.381) | yes, unchecked |
+| Red dot | east end of the middle row's east part | (0.660, 0.498) | yes, unchecked |
+| Red dot | west end of the bottom row | (0.338, 0.616) | yes, unchecked |
 | Party marker | bottom row | (0.387, 0.618) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -153,7 +153,7 @@ a little before the drawn end.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

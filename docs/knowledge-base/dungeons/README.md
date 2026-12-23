@@ -11,13 +11,13 @@ needs, and the page layouts: [templates](../../templates.md).
 
 | Dungeon | Page | Not shared yet |
 |---|---|---|
-| Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
+| Another Grave | [another-grave.md](another-grave.md) | no phone notes yet (macro not tested) |
 | Antiquity Garulea Continent | [antiquity-garulea-continent.md](antiquity-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | no phone notes yet (macro not tested) |
 | Astral Ruins | [astral-ruins.md](astral-ruins.md) | wiki facts only: no macro or phone notes yet |
-| Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
+| Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | no phone notes yet (macro not tested) |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | wiki facts only: no macro or phone notes yet |
 | City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | wiki facts only: no macro or phone notes yet |
@@ -28,13 +28,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dream Flower | [dream-flower.md](dream-flower.md) | wiki facts only: no macro or phone notes yet |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
-| Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | wiki facts only: no macro or phone notes yet |
+| Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | no phone notes yet (macro not tested) |
 | Entrana | [entrana.md](entrana.md) | wiki facts only: no macro or phone notes yet |
 | Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
-| Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | wiki facts only: no macro or phone notes yet |
-| Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
+| Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | no phone notes yet (macro not tested) |
+| Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | no phone notes yet (macro not tested) |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
-| Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
+| Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | no phone notes yet (macro not tested) |
 | Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
@@ -42,7 +42,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
 | Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
-| Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
+| Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
 | Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | no phone notes yet (macro not tested) |
@@ -74,20 +74,20 @@ needs, and the page layouts: [templates](../../templates.md).
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 | Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
-| Proto Eden | [proto-eden.md](proto-eden.md) | wiki facts only: no macro or phone notes yet |
-| Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | wiki facts only: no macro or phone notes yet |
+| Proto Eden | [proto-eden.md](proto-eden.md) | no phone notes yet (macro not tested) |
+| Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | no phone notes yet (macro not tested) |
 | Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | wiki facts only: no macro or phone notes yet |
-| Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | wiki facts only: no macro or phone notes yet |
-| Sapient Complex: Midnight | [sapient-complex-midnight.md](sapient-complex-midnight.md) | wiki facts only: no macro or phone notes yet |
+| Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | no phone notes yet (macro not tested) |
+| Sapient Complex: Midnight | [sapient-complex-midnight.md](sapient-complex-midnight.md) | no phone notes yet (macro not tested) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
-| Snake Liver Damaku | [snake-liver-damaku.md](snake-liver-damaku.md) | wiki facts only: no macro or phone notes yet |
+| Snake Liver Damaku | [snake-liver-damaku.md](snake-liver-damaku.md) | no phone notes yet (macro not tested) |
 | Temporal Surveillance Ship Kairos (shared rules) | [temporal-surveillance-ship-kairos.md](temporal-surveillance-ship-kairos.md) | wiki facts only: what the four share |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | [temporal-surveillance-ship-kairos-blood-ritual-site.md](temporal-surveillance-ship-kairos-blood-ritual-site.md) | wiki facts only: no macro or phone notes yet |
 | Temporal Surveillance Ship Kairos - Holy Meadow | [temporal-surveillance-ship-kairos-holy-meadow.md](temporal-surveillance-ship-kairos-holy-meadow.md) | wiki facts only: no macro or phone notes yet |
 | Temporal Surveillance Ship Kairos - Institute of Despair | [temporal-surveillance-ship-kairos-institute-of-despair.md](temporal-surveillance-ship-kairos-institute-of-despair.md) | wiki facts only: no macro or phone notes yet |
 | Temporal Surveillance Ship Kairos - Ruins of Glory | [temporal-surveillance-ship-kairos-ruins-of-glory.md](temporal-surveillance-ship-kairos-ruins-of-glory.md) | wiki facts only: no macro or phone notes yet |
-| The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | wiki facts only: no macro or phone notes yet |
-| Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | wiki facts only: no macro or phone notes yet |
+| The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | no phone notes yet (macro not tested) |
+| Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | no phone notes yet (macro not tested) |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | no phone notes yet (macro not tested) |
@@ -96,7 +96,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
-| Xeno-Domain | [xeno-domain.md](xeno-domain.md) | wiki facts only: no macro or phone notes yet |
+| Xeno-Domain | [xeno-domain.md](xeno-domain.md) | no phone notes yet (macro not tested) |
 
 ## Every dungeon (seen on the phone)
 
