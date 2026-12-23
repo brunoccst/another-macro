@@ -4,43 +4,53 @@ What the wiki says about Edge of Contradiction and where everything sits on its 
 yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Edge of Contradiction (Another Dungeon)", revision 338924 (last edited
 2026-07-11), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
 | Recommended level | Hard 50, Very Hard 70 |
 | Required character | Empel, Klaudia, Ryza (the page shows all three) |
-| Story character (Light/Shadow points) | Empel (Shadow), Klaudia (Light), Ryza (Light); one of them at random |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light and shadow icons |
+| Story character | Empel (Shadow), Klaudia (Light), Ryza (Light); one of them at random (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+| 3rd reward | light and shadow icons |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Edge of Contradiction | - | 3 |
-| 2 | Edge of Contradiction - The Transient Road | ... The Transient Alley | 3 |
-| 3 | Edge of Contradiction - The Purposeful Road | ... The Purposeful Alley | 3 |
-| 4 | Edge of Contradiction - The Rejected Lands (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Edge of Contradiction | - | 3 | - |
+| 2 | Edge of Contradiction - The Transient Road | ... The Transient Alley | 3 | - |
+| 3 | Edge of Contradiction - The Purposeful Road | ... The Purposeful Alley | 3 | - |
+| 4 | Edge of Contradiction - The Rejected Lands (boss) | - | 1 | - |
 
 ### Every item spot
 
 Every chest holds Blended Wisdom.
 
-| Map | Chests | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1, 2, 3 | 100 each | 200 each |
-| 2 | 4, 5, 6 | 100 each | 200 each |
-| 2 rare | 4, 5, 6 | 200 each | 600 each |
-| 3 | 7, 8, 9 | 100 each | 200 each |
-| 3 rare | 7, 8, 9 | 200 each | 600 each |
-| 4 | 10 | 200 | 600 |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | 100 | 200 |
+| 1 | Chest 2 | - | 100 | 200 |
+| 1 | Chest 3 | - | 100 | 200 |
+| 2 | Chest 4 | - | 100 | 200 |
+| 2 | Chest 5 | - | 100 | 200 |
+| 2 | Chest 6 | - | 100 | 200 |
+| 2 rare | Chest 4 | - | 200 | 600 |
+| 2 rare | Chest 5 | - | 200 | 600 |
+| 2 rare | Chest 6 | - | 200 | 600 |
+| 3 | Chest 7 | - | 100 | 200 |
+| 3 | Chest 8 | - | 100 | 200 |
+| 3 | Chest 9 | - | 100 | 200 |
+| 3 rare | Chest 7 | - | 200 | 600 |
+| 3 rare | Chest 8 | - | 200 | 600 |
+| 3 rare | Chest 9 | - | 200 | 600 |
+| 4 | Chest 10 | - | 200 | 600 |
 
 No sparkles or fishing spots are listed.
 
@@ -48,13 +58,13 @@ No sparkles or fishing spots are listed.
 
 The page lists no Rare Horror. The boss's level is "??", and Hard gives it no HP or speed.
 
-| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Hard / VH) | Speed (Hard / VH) |
-|---|---|---|---|---|---|---|---|
-| Eltz Licht | Mob | 50 | 70 | thunder | water, wind, shade, crystal | 30,470 / 70,188 | 10 / 14 |
-| Eltz Lumina | Mob | 50 | 70 | slash, pierce, blunt, crystal | water, wind, thunder, shade | 54,410 / 125,335 | 101 / 139 |
-| Eltz Lux | Mob | 50 | 70 | wind | slash | 48,969 / 112,802 | 51 / 70 |
-| Ephemeral Monster | Horror | 60 | 80 | earth, crystal | fire, water, wind, shade, thunder | 469,791 / 960,692 | 12 / 16 |
-| Karna Genesis | Boss | ?? | ?? |  |  | - / 1.372M | - / 144 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Eltz Licht | Mob | - | 50 | 70 | thunder | water, wind, shade, crystal | - | 30,470 / 70,188 | 10 / 14 | Blended Wisdom |
+| Eltz Lumina | Mob | - | 50 | 70 | slash, pierce, blunt, crystal | water, wind, thunder, shade | - | 54,410 / 125,335 | 101 / 139 | Blended Wisdom |
+| Eltz Lux | Mob | - | 50 | 70 | wind | slash | - | 48,969 / 112,802 | 51 / 70 | Blended Wisdom |
+| Ephemeral Monster | Horror | - | 60 | 80 | earth, crystal | fire, water, wind, shade, thunder | - | 469,791 / 960,692 | 12 / 16 | Blended Wisdom |
+| Karna Genesis | Boss | - | ?? | ?? | - | - | - | - / 1.372M | - / 144 | Blended Wisdom |
 
 Every enemy drops Blended Wisdom.
 
@@ -81,8 +91,11 @@ Every enemy drops Blended Wisdom.
 - Which double arrow on maps 2 and 3 is the arrival and which the exit.
 - Map 4: no picture.
 
-## Icons on the area maps
+## Found on the phone
 
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the three minimaps (1920 x 1080) on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is saved. Nothing here is
 checked on the phone yet.
 
@@ -99,6 +112,11 @@ Icon kinds:
 - **Gold teardrop**: the party's own marker when the picture was taken. Not a stop.
 - **Door in a circle** (faint), and a large chest at the right of map 1: background, not map icons.
 
+Streets and stairs of the maps below:
+
+Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
+a little before the drawn end.
+
 ### Map 1, Edge of Contradiction
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -109,6 +127,17 @@ Icon kinds:
 | Chest | bottom row | (0.444, 0.610) | no macro yet |
 | Double arrow | west end of the bottom row | (0.364, 0.586) | no macro yet |
 | Party marker | middle row, east | (0.592, 0.499) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.39 | 0.421 to 0.561 |
+| 0.50 | 0.363 to 0.620 |
+| 0.61 | 0.343 to 0.513; 0.567 to 0.657 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.39 and 0.50 | 0.444, 0.540 |
+| 0.50 and 0.61 | 0.396, 0.492, 0.588 |
 
 ### Map 2, The Transient Road
 
@@ -122,6 +151,17 @@ Icon kinds:
 | Double arrow | above the east end of the middle row | (0.641, 0.476) | no macro yet |
 | Party marker | middle row, east end | (0.630, 0.501) | not a stop |
 
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.39 | 0.446 to 0.584 |
+| 0.50 | 0.389 to 0.632 |
+| 0.61 | 0.350 to 0.440; 0.493 to 0.632 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.39 and 0.50 | 0.467, 0.562 |
+| 0.50 and 0.61 | 0.419, 0.514, 0.610 |
+
 ### Map 3, The Purposeful Road
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -134,19 +174,21 @@ Icon kinds:
 | Double arrow | east end of the top row | (0.611, 0.365) | no macro yet |
 | Party marker | east end of the top row | (0.605, 0.389) | not a stop |
 
-### Streets and stairs
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.39 | 0.447 to 0.633 |
+| 0.50 | 0.367 to 0.584 |
+| 0.61 | 0.376 to 0.537 |
 
-Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
-a little before the drawn end.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.39 and 0.50 | 0.467, 0.564 |
+| 0.50 and 0.61 | 0.420, 0.516 |
 
-| Map | Top row (0.39) | Middle row (0.50) | Bottom row (0.61) |
-|---|---|---|---|
-| 1 | 0.421 to 0.561 | 0.363 to 0.620 | 0.343 to 0.513; 0.567 to 0.657 |
-| 2 | 0.446 to 0.584 | 0.389 to 0.632 | 0.350 to 0.440; 0.493 to 0.632 |
-| 3 | 0.447 to 0.633 | 0.367 to 0.584 | 0.376 to 0.537 |
+### Against the stored data
 
-| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
-|---|---|---|
-| 1 | 0.444, 0.540 | 0.396, 0.492, 0.588 |
-| 2 | 0.467, 0.562 | 0.419, 0.514, 0.610 |
-| 3 | 0.467, 0.564 | 0.420, 0.516 |
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

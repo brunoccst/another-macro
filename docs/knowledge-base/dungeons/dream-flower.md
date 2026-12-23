@@ -4,43 +4,48 @@ What the wiki says about Dream Flower and where everything sits on its area maps
 yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Dream Flower (Another Dungeon)", revision 338922 (last edited
 2026-07-11), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
 | Recommended level | Hard 50, Very Hard 70 |
 | Required character | Alphen, Colette, Lloyd, Shionne (the page shows all four) |
-| Story character (Light/Shadow points) | Alphen (Shadow), Colette (Light), Lloyd (Light), Shionne (Shadow); one of those present, at random |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light and shadow icons |
+| Story character | Alphen (Shadow), Colette (Light), Lloyd (Light), Shionne (Shadow); one of those present, at random (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+| 3rd reward | light and shadow icons |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Lonely Temple | - | 2 |
-| 2 | Rusted Lab | Overgrown Lab | 1 |
-| 3 | Dawning Tree | Daybreak Tree | 3 |
-| 4 | Fading Tree (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Lonely Temple | - | 2 | - |
+| 2 | Rusted Lab | Overgrown Lab | 1 | - |
+| 3 | Dawning Tree | Daybreak Tree | 3 | - |
+| 4 | Fading Tree (boss) | - | 1 | - |
 
 ### Every item spot
 
 Every chest holds Dream Petals.
 
-| Map | Chests | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1, 2 | 100 each | 200 each |
-| 2 | 3 | 100 | 200 |
-| 2 rare | 3 | 200 | 600 |
-| 3 | 4, 5, 6 | 100 each | 200 each |
-| 3 rare | 4, 5, 6 | 200 each | 600 each |
-| 4 | 7 | 100, 200 or 300 (about a third each) | 200, 400 or 600 (about a third each) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | 100 | 200 |
+| 1 | Chest 2 | - | 100 | 200 |
+| 2 | Chest 3 | - | 100 | 200 |
+| 2 rare | Chest 3 | - | 200 | 600 |
+| 3 | Chest 4 | - | 100 | 200 |
+| 3 | Chest 5 | - | 100 | 200 |
+| 3 | Chest 6 | - | 100 | 200 |
+| 3 rare | Chest 4 | - | 200 | 600 |
+| 3 rare | Chest 5 | - | 200 | 600 |
+| 3 rare | Chest 6 | - | 200 | 600 |
+| 4 | Chest 7 | - | 100, 200 or 300 (about a third each) | 200, 400 or 600 (about a third each) |
 
 **Ingredient points**: each map also has ingredient collection points that give 2 ingredients, 4 on a
 rare map.
@@ -49,21 +54,21 @@ rare map.
 
 The page lists no Rare Horror. The boss's level is "??".
 
-| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Hard / VH) | Speed (Hard / VH) |
-|---|---|---|---|---|---|---|---|
-| Raptor (map 1) | Mob | 51 | 71 | earth | water | 8,640 / 19,635 | 101 / 139 |
-| Dancing Flower (map 1) | Mob | 51 | 71 | slash, fire | wind | 8,640 / 19,635 | 101 / 139 |
-| Hornet (map 1) | Mob | 51 | 71 | pierce, fire | wind | 8,640 / 19,635 | 101 / 139 |
-| Mana Drone (map 2) | Mob | 50 | 70 | fire, slash |  | 11,888 / 27,386 | 112 / 154 |
-| Mana Guard (map 2) | Mob | 50 | 70 | pierce | magic | 11,012 / 25,368 | 122 / 168 |
-| Mana Scorpion (map 2) | Mob | 50 | 70 | magic | wind | 11,888 / 27,386 | 92 / 126 |
-| Tree Fairy (map 3) | Mob | 50 | 70 | magic | pierce | 11,263 / 25,944 | 92 / 126 |
-| Treebone Dragon (map 3) | Mob | 50 | 70 | pierce | magic | 12,514 / 28,827 | 102 / 140 |
-| World Fencer (map 3) | Mob | 50 | - (no Very Hard row) | fire | wind | 11,263 / - | 128 / - |
-| King of Extinction (map 1) | Horror | 60 | 80 | water | fire | 335,565 / 1.372M | 122 / 160 |
-| Ancient Scorpion (map 2) | Horror | 60 | 80 | fire | water, blunt | 335,565 / 1.372M | 110 / 144 |
-| Tree Eater Dragon (map 3) | Horror | 60 | 80 | fire | water, blunt | 335,565 / 1.372M | 110 / 144 |
-| Divine Tree Asclepia (map 4) | Boss | ?? | ?? |  |  | 402,678 / 1.372M | 98 / 128 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Raptor | Mob | 1 | 51 | 71 | earth | water | - | 8,640 / 19,635 | 101 / 139 | - |
+| Dancing Flower | Mob | 1 | 51 | 71 | slash, fire | wind | - | 8,640 / 19,635 | 101 / 139 | - |
+| Hornet | Mob | 1 | 51 | 71 | pierce, fire | wind | - | 8,640 / 19,635 | 101 / 139 | - |
+| Mana Drone | Mob | 2 | 50 | 70 | fire, slash | - | - | 11,888 / 27,386 | 112 / 154 | - |
+| Mana Guard | Mob | 2 | 50 | 70 | pierce | magic | - | 11,012 / 25,368 | 122 / 168 | - |
+| Mana Scorpion | Mob | 2 | 50 | 70 | magic | wind | - | 11,888 / 27,386 | 92 / 126 | - |
+| Tree Fairy | Mob | 3 | 50 | 70 | magic | pierce | - | 11,263 / 25,944 | 92 / 126 | - |
+| Treebone Dragon | Mob | 3 | 50 | 70 | pierce | magic | - | 12,514 / 28,827 | 102 / 140 | - |
+| World Fencer | Mob | 3 | 50 | - (no Very Hard row) | fire | wind | - | 11,263 / - | 128 / - | - |
+| King of Extinction | Horror | 1 | 60 | 80 | water | fire | - | 335,565 / 1.372M | 122 / 160 | - |
+| Ancient Scorpion | Horror | 2 | 60 | 80 | fire | water, blunt | - | 335,565 / 1.372M | 110 / 144 | - |
+| Tree Eater Dragon | Horror | 3 | 60 | 80 | fire | water, blunt | - | 335,565 / 1.372M | 110 / 144 | - |
+| Divine Tree Asclepia | Boss | 4 | ?? | ?? | - | - | - | 402,678 / 1.372M | 98 / 128 | - |
 
 Drops: cooking ingredients (beef, pork, lamb, salmon, egg, chicken, tofu, milk, berries, tomato, pepper) and
 Dream Petals.
@@ -90,8 +95,11 @@ Dream Petals.
 - Where the ingredient points are: the maps' bag icons may be them.
 - Which drawn chest is which chest number.
 
-## Icons on the area maps
+## Found on the phone
 
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the three minimaps (515 x 300, 478 x 282, 461 x 422) on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is saved. Nothing here is
 checked on the phone yet.
 
@@ -111,6 +119,11 @@ Icon kinds:
 
 Positions below are picture px.
 
+Streets and stairs of the maps below:
+
+Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
+a little before the drawn end.
+
 ### Map 1 picture (515 x 300)
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -124,6 +137,17 @@ Positions below are picture px.
 | Pot | east end of the bottom row | (413, 217) | no macro yet |
 | Party marker | bottom row | (286, 238) | not a stop |
 
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 87 | 29 to 118 and 245 to 461 |
+| 163 | 54 to 461 |
+| 239 | 146 to 433 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 87 and 163 | 95, 255, 415 |
+| 163 and 239 | 187, 347 |
+
 ### Map 2 picture (478 x 282)
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -135,6 +159,17 @@ Positions below are picture px.
 | Horror, facing left | middle row, east part | (332, 137) | no macro yet |
 | Double arrow | bottom row | (225, 233) | no macro yet |
 | Party marker | middle row, west part | (162, 137) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 60 | 72 to 159 and 248 to 437 |
+| 136 | 64 to 202 and 271 to 437 |
+| 213 | 133 to 363 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 60 and 136 | 111, 294, 409 |
+| 136 and 213 | 179, 340 |
 
 ### Map 3 picture (461 x 422)
 
@@ -150,13 +185,23 @@ Positions below are picture px.
 | Double arrow | fourth row | (316, 366) | no macro yet |
 | Party marker | third row | (301, 251) | not a stop |
 
-### Streets and stairs
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 68 | 63 to 224 |
+| 159 | 40 to 384 |
+| 251 | 109 to 372 |
+| 343 | 196 to 395 |
 
-Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
-a little before the drawn end.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 68 and 159 | 201 |
+| 159 and 251 | 132, 315 |
+| 251 and 343 | 235 |
 
-| Map | Rows (py) | Street parts (px), top to bottom | Stairs (px), top to bottom |
-|---|---|---|---|
-| 1 | 87, 163, 239 | 29 to 118 and 245 to 461; 54 to 461; 146 to 433 | 95, 255, 415; 187, 347 |
-| 2 | 60, 136, 213 | 72 to 159 and 248 to 437; 64 to 202 and 271 to 437; 133 to 363 | 111, 294, 409; 179, 340 |
-| 3 | 68, 159, 251, 343 | 63 to 224; 40 to 384; 109 to 372; 196 to 395 | 201; 132, 315; 235 |
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

@@ -4,19 +4,18 @@ What the wiki says about Entrana and where everything sits on its area maps. No 
 yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Entrana (Another Dungeon)", revision 321918, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | none (Hollow Era) |
 | Recommended level | Hard 80 (no other difficulty listed) |
-| Story character (Light/Shadow points) | Kamlanage (Shadow) |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | Kamlanage (Shadow) (Light/Shadow points) |
 | Entry cost | 2 keys (the page's key icon 564000001, read as the green key) |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+, 4th 240+, 5th 360+ points |
 
 The wiki says it works much like Omegapolis. You start in Entrana (a safe hub for trading), can go to
@@ -25,39 +24,39 @@ beat the boss (or flee). The currency is Kyatnap, from sparkles in Arkiris Plain
 
 ### Maps
 
-| Group | Maps |
-|---|---|
-| Safe | Entrana, Torlutan |
-| Sparkle map | Arkiris Plains |
-| Chest maps | Sakoritas Ruins, Labyrinth of Thanatos, Turialba, The Blood Ring |
-| Phase Shift | Sakoritas, Labyrinth, Turialba |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Entrana | - | - | Safe |
+| - | Torlutan | - | - | Safe |
+| - | Arkiris Plains | - | - | Sparkle map |
+| - | Sakoritas Ruins | - | 4 plus 1 one-time | Chest map, Phase Shift |
+| - | Labyrinth of Thanatos | - | 4 plus 1 one-time | Chest map, Phase Shift |
+| - | Turialba | - | 4 plus 1 one-time | Chest map, Phase Shift |
+| - | The Blood Ring | - | 5 | Chest map |
 
 The first three dungeon maps each have a Phase Shift device near the entrance, 4 chests plus a one-time chest
 behind a shortcut tool, 1 Horror, 3 aggressive and 2 standing enemies, then a boss room with a chest. The
 Blood Ring has a Horror and 5 chests, no normal enemies, no Phase Shift, no environmental effect.
 
-| Dungeon map | Environmental effect | Aura mob in Phase Shift |
-|---|---|---|
-| Sakoritas Ruins | Sunken Air | Ritas Golem |
-| Labyrinth of Thanatos | Glaring Sun | Scale Warrior |
-| Turialba | Time Distortion | Rage Hulk |
-
-### Opening the maps (story steps, once per account)
-
-Only Sakoritas is open at first. Buy the Master Key (13 Kyatnap, the Cat Scientist) to unblock the path to
-Torlutan (press the purple lights on the way); the Labyrinth is up and right of Torlutan. Press the purple
-light bottom left in the Labyrinth and clear it; next visit press the sparkle in Torlutan, buy the Fuel Tank
-(13) and give it to the person in Torlutan's centre left house: Turialba (upper left of Torlutan) opens next
-visit. Press the purple light top left in Turialba and clear it; next visit the Blood Ring opens through the
-Entrana Inn for 30 Kyatnap.
-
 ### Every item spot
 
-| Map | Chest 1 | Chest 2 | Chest 3 | Chest 4 | Chest 5 (one time) |
-|---|---|---|---|---|---|
-| Sakoritas | top right: Fine Meowmite x1, Meowmite x2 | middle left: High Class Scroll x2-10 | middle right: Attack frag. x24-39 or crystal x6 | bottom left: Life | right: Thundercrack Gem |
-| Labyrinth | middle left: Support | right: High Class Scroll | middle right: Life | top left: Meowcord x2, Fine x1 | left: Darkshade Gem |
-| Turialba | bottom right: Attack | top right: Meowtal x2, Fine x1 | top middle: High Class Scroll | middle left: Support | bottom left: Prismblade Gem |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Sakoritas | Chest 1 | top right | Fine Meowmite x1, Meowmite x2 | - |
+| Sakoritas | Chest 2 | middle left | High Class Scroll x2-10 | - |
+| Sakoritas | Chest 3 | middle right | Attack frag. x24-39 or crystal x6 | - |
+| Sakoritas | Chest 4 | bottom left | Life | - |
+| Sakoritas | Chest 5 | right | Thundercrack Gem (one time) | - |
+| Labyrinth | Chest 1 | middle left | Support | - |
+| Labyrinth | Chest 2 | right | High Class Scroll | - |
+| Labyrinth | Chest 3 | middle right | Life | - |
+| Labyrinth | Chest 4 | top left | Meowcord x2, Fine x1 | - |
+| Labyrinth | Chest 5 | left | Darkshade Gem (one time) | - |
+| Turialba | Chest 1 | bottom right | Attack | - |
+| Turialba | Chest 2 | top right | Meowtal x2, Fine x1 | - |
+| Turialba | Chest 3 | top middle | High Class Scroll | - |
+| Turialba | Chest 4 | middle left | Support | - |
+| Turialba | Chest 5 | bottom left | Prismblade Gem (one time) | - |
 
 The Blood Ring's four listed chests hold Life and Support fragments, Attack and Life fragments, Support and
 Attack fragments, and 28 crystals. A Phase Shift map has one extra chest (100 fragments of one kind). Boss
@@ -73,13 +72,29 @@ rare currency.
 Mobs are level 110 (120 in a Phase Shift), Horrors 120 (130). Drops include Deep Blue Ore. Mob HP is not
 listed.
 
-| Map | Mobs: weak to | Horror |
-|---|---|---|
-| Arkiris Plains | Wing Iris, Featheraptor (wind), Vibit Crow (slash) | Vibrant Talon (weak slash) |
-| Sakoritas | Chaoscopio, Ritas Golem (thunder, absorbs shade), Silver Urbat (pierce) | Fierceroar Statue (weak thunder, absorbs shade) |
-| Labyrinth | Labyrista (shade), Scale Warrior, Stray Insect (crystal) | Scaled Vanguard |
-| Turialba | Grim Gryphon (magic), Abysgenia (thunder, immune magic), Rage Hulk (water) | Redwing Phantom (weak magic) |
-| Blood Ring | none | Meteor Rex (immune shade and pierce) |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Wing Iris | Mob | Arkiris Plains | 110 | - | wind | - | - | - | - | - |
+| Featheraptor | Mob | Arkiris Plains | 110 | - | wind | - | - | - | - | - |
+| Vibit Crow | Mob | Arkiris Plains | 110 | - | slash | - | - | - | - | - |
+| Vibrant Talon | Horror | Arkiris Plains | 120 | - | slash | - | - | - | - | - |
+| Chaoscopio | Mob | Sakoritas | 110 | - | thunder | - | shade | - | - | - |
+| Ritas Golem | Mob | Sakoritas | 110 | - | thunder | - | shade | - | - | - |
+| Silver Urbat | Mob | Sakoritas | 110 | - | pierce | - | - | - | - | - |
+| Fierceroar Statue | Horror | Sakoritas | 120 | - | thunder | - | shade | - | - | - |
+| Labyrista | Mob | Labyrinth | 110 | - | shade | - | - | - | - | - |
+| Scale Warrior | Mob | Labyrinth | 110 | - | crystal | - | - | - | - | - |
+| Stray Insect | Mob | Labyrinth | 110 | - | crystal | - | - | - | - | - |
+| Scaled Vanguard | Horror | Labyrinth | 120 | - | - | - | - | - | - | - |
+| Grim Gryphon | Mob | Turialba | 110 | - | magic | - | - | - | - | - |
+| Abysgenia | Mob | Turialba | 110 | - | thunder | immune magic | - | - | - | - |
+| Rage Hulk | Mob | Turialba | 110 | - | water | - | - | - | - | - |
+| Redwing Phantom | Horror | Turialba | 120 | - | magic | - | - | - | - | - |
+| Meteor Rex | Horror | Blood Ring | 120 | - | - | immune shade and pierce | - | - | - | - |
+| Empty Echo | Boss | Sakoritas | - | - | thunder | - | - | 9.1M | - | - |
+| Gajiram | Boss | Labyrinth | - | - | wind | - | - | 13.7M | - | - |
+| Imperial Special Forces | Boss | Turialba top floor | - | - | - | - | - | - | - | - |
+| Grand Hades II | Boss | Blood Ring | - | - | - | - | - | 13.2M | - | - |
 
 Bosses: Empty Echo (Sakoritas, HP 9.1M, weak thunder), Gajiram (Labyrinth, 13.7M, wind), Imperial Special
 Forces (Turialba top floor), Grand Hades II (Blood Ring, 13.2M).
@@ -107,10 +122,41 @@ Forces (Turialba top floor), Grand Hades II (Blood Ring, 13.2M).
 - Which four Blood Ring squares are which chest, and where the fifth is.
 - What Turialba's "?" is.
 
+### Extra: Map groups and effects
+
+| Group | Maps |
+|---|---|
+| Safe | Entrana, Torlutan |
+| Sparkle map | Arkiris Plains |
+| Chest maps | Sakoritas Ruins, Labyrinth of Thanatos, Turialba, The Blood Ring |
+| Phase Shift | Sakoritas, Labyrinth, Turialba |
+| Dungeon map | Environmental effect | Aura mob in Phase Shift |
+|---|---|---|
+| Sakoritas Ruins | Sunken Air | Ritas Golem |
+| Labyrinth of Thanatos | Glaring Sun | Scale Warrior |
+| Turialba | Time Distortion | Rage Hulk |
+
+### Extra: Opening the maps (story steps, once per account)
+
+Only Sakoritas is open at first. Buy the Master Key (13 Kyatnap, the Cat Scientist) to unblock the path to
+Torlutan (press the purple lights on the way); the Labyrinth is up and right of Torlutan. Press the purple
+light bottom left in the Labyrinth and clear it; next visit press the sparkle in Torlutan, buy the Fuel Tank
+(13) and give it to the person in Torlutan's centre left house: Turialba (upper left of Torlutan) opens next
+visit. Press the purple light top left in Turialba and clear it; next visit the Blood Ring opens through the
+Entrana Inn for 30 Kyatnap.
+
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the minimaps on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is
-saved. Nothing here is checked on the phone yet. Coordinates are phone fractions (x, y) from the picture
+saved. Nothing here is checked on the phone yet.
+
+### Conversion
+
+Coordinates are phone fractions (x, y) from the picture
 scaled to the phone's height and centred, as on [Moonlight Forest](moonlight-forest.md#conversion). Reading
 error about +-0.01, more for street ends.
 
@@ -124,78 +170,183 @@ Icon kinds:
 - **Blue swirl**: the Phase Shift gate. **"!"**: something to press. **Sack "!"**: a sparkle point.
 - **White double arrow** or door or stairs: a way out or through.
 
-### Arkiris Plains
+### Map 1, Arkiris Plains
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Gear and double arrow | way out | (0.653, 0.469) | no macro yet |
+| Gear and double arrow | way out | (0.673, 0.469) | no macro yet |
+| "!" | one faded | (0.273, 0.454) | no macro yet |
+| "!" | one faded | (0.335, 0.584) | no macro yet |
+| Sparkle points | sacks | (0.511, 0.350) | no macro yet |
+| Sparkle points | sacks | (0.386, 0.467) | no macro yet |
+| Sparkle points | sacks | (0.593, 0.467) | no macro yet |
+| Sparkle points | sacks | (0.433, 0.585) | no macro yet |
+| Sparkle points | sacks | (0.625, 0.585) | no macro yet |
+| Sparkle points | sacks | (0.481, 0.700) | no macro yet |
+| Enemies | - | (0.419, 0.501) | no macro yet |
+| Enemies | - | (0.568, 0.501) | no macro yet |
+| Enemies | - | (0.480, 0.735) | no macro yet |
+| Horror | - | (0.595, 0.618) | no macro yet |
+| Party marker | the arrival | (0.347, 0.619) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Gear and double arrow (way out) | (0.653, 0.469), (0.673, 0.469) |
-| "!" (one faded) | (0.273, 0.454), (0.335, 0.584) |
-| Sparkle points (sacks) | (0.511, 0.350), (0.386, 0.467), (0.593, 0.467), (0.433, 0.585), (0.625, 0.585), (0.481, 0.700) |
-| Enemies | (0.419, 0.501), (0.568, 0.501), (0.480, 0.735) |
-| Horror | (0.595, 0.618) |
-| Party marker: the arrival | (0.347, 0.619) |
+| 0.264 | 0.376 to 0.433 |
+| 0.381 | 0.394 to 0.565 |
+| 0.501 | 0.366 to 0.470; 0.518 to 0.694 |
+| 0.618 | 0.284 to 0.474; 0.510 to 0.550; 0.588 to 0.680 |
+| 0.735 | 0.414 to 0.630 |
 
-### Sakoritas Ruins
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Stairs icon at the top (way out) | (0.491, 0.242) |
-| Yellow chest | (0.569, 0.231) |
-| Blue chests | (0.429, 0.483), (0.647, 0.510), (0.466, 0.728) |
-| "!" | (0.549, 0.380), (0.453, 0.598), (0.540, 0.704) |
-| Enemies | (0.566, 0.264), (0.437, 0.516), (0.546, 0.515), (0.498, 0.618), (0.629, 0.618) |
-| Horror | (0.446, 0.395) |
-| Party marker (not a stop) | (0.524, 0.737) |
+| 0.264 and 0.381 | 0.418 |
+| 0.381 and 0.501 | 0.449, 0.543 |
+| 0.501 and 0.618 | 0.401, 0.642 |
+| 0.618 and 0.735 | 0.449, 0.529, 0.609 |
 
-### Labyrinth of Thanatos
+### Map 2, Sakoritas Ruins
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Stairs icon at the top | way out | (0.491, 0.242) | no macro yet |
+| Yellow chest | - | (0.569, 0.231) | no macro yet |
+| Blue chests | - | (0.429, 0.483) | no macro yet |
+| Blue chests | - | (0.647, 0.510) | no macro yet |
+| Blue chests | - | (0.466, 0.728) | no macro yet |
+| "!" | - | (0.549, 0.380) | no macro yet |
+| "!" | - | (0.453, 0.598) | no macro yet |
+| "!" | - | (0.540, 0.704) | no macro yet |
+| Enemies | - | (0.566, 0.264) | no macro yet |
+| Enemies | - | (0.437, 0.516) | no macro yet |
+| Enemies | - | (0.546, 0.515) | no macro yet |
+| Enemies | - | (0.498, 0.618) | no macro yet |
+| Enemies | - | (0.629, 0.618) | no macro yet |
+| Horror | - | (0.446, 0.395) | no macro yet |
+| Party marker | not a stop | (0.524, 0.737) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Way out | (0.452, 0.302) |
-| Faded swirl "!" (Phase Shift device) | (0.499, 0.401) |
-| Yellow chest | (0.377, 0.326) |
-| Blue chests | (0.566, 0.437), (0.447, 0.554), (0.505, 0.555) |
-| "!" | (0.387, 0.399), (0.643, 0.399), (0.420, 0.510), (0.531, 0.530), (0.547, 0.640) |
-| Enemies | (0.405, 0.334), (0.521, 0.334), (0.372, 0.555), (0.565, 0.555), (0.611, 0.665) |
-| Horror | (0.507, 0.444) |
-| Phase Shift gate | (0.483, 0.616) |
-| Party marker (not a stop) | (0.483, 0.664) |
+| 0.263 | 0.440 to 0.571 |
+| 0.398 | 0.348 to 0.395; 0.452 to 0.591 |
+| 0.515 | 0.360 to 0.652 |
+| 0.618 | 0.424 to 0.625 |
+| 0.735 | 0.460 to 0.588 |
 
-### Turialba
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Way out | (0.612, 0.298) |
-| Yellow chest | (0.674, 0.437) |
-| Blue chests | (0.516, 0.321), (0.402, 0.550), (0.613, 0.675) |
-| Orange one-time chest, behind the green-marked shortcut | (0.306, 0.554) |
-| "?" (meaning not given) | (0.362, 0.418) |
-| "!" | (0.484, 0.413), (0.643, 0.413), (0.436, 0.531), (0.355, 0.652), (0.579, 0.647) |
-| Enemies | (0.477, 0.322), (0.411, 0.440), (0.492, 0.559), (0.602, 0.559), (0.572, 0.676) |
-| Horror | (0.539, 0.440) |
-| Phase Shift gate | (0.451, 0.623) |
-| Party marker (not a stop) | (0.466, 0.675) |
+| 0.263 and 0.398 | 0.459 |
+| 0.398 and 0.515 | 0.379, 0.491, 0.571 |
+| 0.515 and 0.618 | 0.603 |
+| 0.618 and 0.735 | 0.491, 0.555 |
 
-### The Blood Ring
+### Map 3, Labyrinth of Thanatos
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way out | - | (0.452, 0.302) | no macro yet |
+| Faded swirl "!" | Phase Shift device | (0.499, 0.401) | no macro yet |
+| Yellow chest | - | (0.377, 0.326) | no macro yet |
+| Blue chests | - | (0.566, 0.437) | no macro yet |
+| Blue chests | - | (0.447, 0.554) | no macro yet |
+| Blue chests | - | (0.505, 0.555) | no macro yet |
+| "!" | - | (0.387, 0.399) | no macro yet |
+| "!" | - | (0.643, 0.399) | no macro yet |
+| "!" | - | (0.420, 0.510) | no macro yet |
+| "!" | - | (0.531, 0.530) | no macro yet |
+| "!" | - | (0.547, 0.640) | no macro yet |
+| Enemies | - | (0.405, 0.334) | no macro yet |
+| Enemies | - | (0.521, 0.334) | no macro yet |
+| Enemies | - | (0.372, 0.555) | no macro yet |
+| Enemies | - | (0.565, 0.555) | no macro yet |
+| Enemies | - | (0.611, 0.665) | no macro yet |
+| Horror | - | (0.507, 0.444) | no macro yet |
+| Phase Shift gate | - | (0.483, 0.616) | no macro yet |
+| Party marker | not a stop | (0.483, 0.664) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Way out | (0.366, 0.366) |
-| Chests (blue squares, yellow edge) | (0.538, 0.381), (0.419, 0.498), (0.574, 0.496), (0.501, 0.619) |
-| Horror | (0.459, 0.500) |
-| Party marker: the arrival | (0.403, 0.382) |
+| 0.334 | 0.372 to 0.567 |
+| 0.443 | 0.336 to 0.661 |
+| 0.554 | 0.336 to 0.455; 0.500 to 0.663 |
+| 0.665 | 0.368 to 0.661 |
 
-### Phase Shift maps
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.334 and 0.443 | 0.547 |
+| 0.443 and 0.554 | 0.355, 0.612 |
+| 0.554 and 0.665 | 0.403, 0.643 |
+
+### Map 4, Turialba
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way out | - | (0.612, 0.298) | no macro yet |
+| Yellow chest | - | (0.674, 0.437) | no macro yet |
+| Blue chests | - | (0.516, 0.321) | no macro yet |
+| Blue chests | - | (0.402, 0.550) | no macro yet |
+| Blue chests | - | (0.613, 0.675) | no macro yet |
+| Orange one-time chest | behind the green-marked shortcut | (0.306, 0.554) | no macro yet |
+| "?" | meaning not given | (0.362, 0.418) | no macro yet |
+| "!" | - | (0.484, 0.413) | no macro yet |
+| "!" | - | (0.643, 0.413) | no macro yet |
+| "!" | - | (0.436, 0.531) | no macro yet |
+| "!" | - | (0.355, 0.652) | no macro yet |
+| "!" | - | (0.579, 0.647) | no macro yet |
+| Enemies | - | (0.477, 0.322) | no macro yet |
+| Enemies | - | (0.411, 0.440) | no macro yet |
+| Enemies | - | (0.492, 0.559) | no macro yet |
+| Enemies | - | (0.602, 0.559) | no macro yet |
+| Enemies | - | (0.572, 0.676) | no macro yet |
+| Horror | - | (0.539, 0.440) | no macro yet |
+| Phase Shift gate | - | (0.451, 0.623) | no macro yet |
+| Party marker | not a stop | (0.466, 0.675) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.322 | 0.380 to 0.515; 0.555 to 0.668 |
+| 0.440 | 0.364 to 0.673 |
+| 0.558 | 0.301 to 0.377; 0.407 to 0.619 |
+| 0.677 | 0.331 to 0.635 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.322 and 0.440 | 0.403, 0.579 |
+| 0.440 and 0.558 | 0.547 |
+| 0.558 and 0.677 | 0.352, 0.499 |
+
+### Map 5, The Blood Ring
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way out | - | (0.366, 0.366) | no macro yet |
+| Chests | blue squares, yellow edge | (0.538, 0.381) | no macro yet |
+| Chests | blue squares, yellow edge | (0.419, 0.498) | no macro yet |
+| Chests | blue squares, yellow edge | (0.574, 0.496) | no macro yet |
+| Chests | blue squares, yellow edge | (0.501, 0.619) | no macro yet |
+| Horror | - | (0.459, 0.500) | no macro yet |
+| Party marker | the arrival | (0.403, 0.382) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.381 | 0.412 to 0.537 |
+| 0.498 | 0.412 to 0.591 |
+| 0.619 | 0.489 to 0.640 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.381 and 0.498 | 0.437, 0.501 |
+| 0.498 and 0.619 | 0.533 |
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: Phase Shift maps
 
 They show more street than the normal maps (shortcuts open), one yellow chest square each, enemies, one
 green circle and the Horror. Not read in detail.
-
-### Streets and stairs
-
-| Map | Streets (y: x from-to) | Stairs x, top row pair first |
-|---|---|---|
-| Arkiris Plains | 0.264: 0.376-0.433; 0.381: 0.394-0.565; 0.501: 0.366-0.470, 0.518-0.694; 0.618: 0.284-0.474, 0.510-0.550, 0.588-0.680; 0.735: 0.414-0.630 | 0.418 / 0.449, 0.543 / 0.401, 0.642 / 0.449, 0.529, 0.609 |
-| Sakoritas | 0.263: 0.440-0.571; 0.398: 0.348-0.395, 0.452-0.591; 0.515: 0.360-0.652; 0.618: 0.424-0.625; 0.735: 0.460-0.588 | 0.459 / 0.379, 0.491, 0.571 / 0.603 / 0.491, 0.555 |
-| Labyrinth | 0.334: 0.372-0.567; 0.443: 0.336-0.661; 0.554: 0.336-0.455, 0.500-0.663; 0.665: 0.368-0.661 | 0.547 / 0.355, 0.612 / 0.403, 0.643 |
-| Turialba | 0.322: 0.380-0.515, 0.555-0.668; 0.440: 0.364-0.673; 0.558: 0.301-0.377, 0.407-0.619; 0.677: 0.331-0.635 | 0.403, 0.579 / 0.547 / 0.352, 0.499 |
-| Blood Ring | 0.381: 0.412-0.537; 0.498: 0.412-0.591; 0.619: 0.489-0.640 | 0.437, 0.501 / 0.533 |
