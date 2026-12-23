@@ -35,7 +35,7 @@ application_id: anothermacro.app
 # the game's own macro steps (logic pack): the Kotlin object implementing GamePlugin
 plugin: anothermacro.logic.AnotherEdenPlugin
 # the plugin's steps that describe themselves in the app's "How it works" (no how: list needed)
-plugin_steps: [another_dungeon, phantom_crystal, cat_daily, fight, pick_party, find_feather, read_cat_clues]
+plugin_steps: [another_dungeon, phantom_crystal, cat_daily, fight, pick_party, find_feather, read_cat_clues, list_items]
 # where the macro pack takes templates from (core/tools/macroforge_pack.py)
 pack:
   common: src/another_macro/assets/templates
@@ -60,6 +60,7 @@ groups:
   - {id: daily, title: Daily, icon: sun}
   - {id: dungeon, title: Another Dungeon, icon: keycard}
   - {id: farm, title: Farming, icon: swords}
+  - {id: items, title: Items, icon: chest}
   - {id: game, title: Game, icon: power}
   - {id: basic, title: Basic, icon: blocks}
   - {id: other, title: Other, icon: puzzle}
