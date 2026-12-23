@@ -169,6 +169,92 @@ Source: the wiki's Secret Factory guide, section for the Lab (a minimap with num
 
 Marks 3 to 9 are story and hidden-item people; a normal run needs only marks 1 and 2 and the statue.
 
+### The Mechanics subpage and its six legend maps
+
+Source: anothereden.wiki, page "Toto Theater World (Another Dungeon)/Mechanics", revision 343277,
+read 2026-12-23. Text only, no image.
+
+#### What it adds to the facts above
+
+- Chest contents have fixed drop rates and are shuffled between the spots. Clearing can also give
+  Tsubura's Gems.
+- One-time hidden items: Mimi Incense Deluxe on the dinosaur down the village well (a sword),
+  T. Toto's Sabre on the sword pedestal in the Forest (an ax), Turbo Handy Fan on the beehive in the
+  Lost Forest (a lance); Firework Bomb on the rubble in the Incinerator (a staff), Premium Pass at the
+  Lost and Found Center (a bow), Pro Toto Watch on the cafe menu (a hammer). The staff room bonus
+  also gives a katana.
+- Red Slate: talk to Proud Abbetos, then the Elite Goblin, buy the Seared Filet Mignon at the tavern
+  (10 medals), give it to the goblin, then win a timing game (3 blocks in a row; it gets easier after
+  failures). Yellow Slate: buy the Spirit Scope (10 medals), then follow the spirits in the Lost Woods
+  (the first exit has a spirit, the second one moves the other way, the last moves straight sideways).
+  Blue Slate: buy a rope (10 medals), go down the well, solve the pillars in the order of the straw
+  dolls' ages, eldest first (the Cave map gives 4132), and water the flowers in the Forest's middle.
+- Secret Factory keys: A, the cat tournament (3 cats to invite, DX Kitty Catnip from the Cat Toy
+  Researcher); B, Super Cooler Spray from the Lab, then fetch from the Incinerator within 5 minutes;
+  C, the Toto Costume from the Janitor, then a package without being seen by the sweeper; D, the
+  Special Metal Detector, then robot parts (talk to the north-west researcher first); E, the
+  Membership Card from a boy, the guard, then cafe orders (huntress pudding, android tarts,
+  researcher coffee).
+
+#### Magical Forest legend map
+
+Positions are phone fractions, fitted on the four corner statues and put on the nearest street row
+(about +-0.01). The fit matches the game's area map icons further down.
+
+| Mark | Spots |
+|---|---|
+| Chests (12) | (0.426,0.164) (0.598,0.164) (0.302,0.335) (0.441,0.335) (0.618,0.335) (0.546,0.421) (0.440,0.592) (0.370,0.679) (0.549,0.679) (0.700,0.679) (0.400,0.851) (0.609,0.851) |
+| Toto Medals (6, 3 active) | (0.310,0.247) (0.496,0.247) (0.400,0.506) (0.591,0.506) (0.502,0.765) (0.702,0.765) |
+| Holograms (4) | (0.529,0.164) (0.303,0.506) (0.684,0.506) (0.466,0.851) |
+| Poison mist, weak or strong (6) | (0.640,0.164) (0.353,0.247) (0.558,0.335) (0.383,0.592) (0.487,0.592 strong) (0.658,0.765 strong) |
+| Wood (2) | (0.507,0.164) (0.486,0.851) |
+| Grass (4) | (0.641,0.335) (0.404,0.421) (0.588,0.592) (0.355,0.765) |
+| Horrors (3) | (0.368,0.335) (0.606,0.679) (0.373,0.765) |
+| Goblin King (3) | (0.497,0.421) (0.660,0.421) (0.343,0.592) |
+| Goblin (6) | (0.430,0.247) (0.594,0.247) (0.361,0.421) (0.626,0.592) (0.447,0.679) (0.566,0.765) |
+| Quest places | 1 slate pedestal (0.50,0.49); 2 flower spirit (0.47,0.49); 3 Spirit Scope seller (0.30,0.66); 4 Elite Goblin (0.59,0.32); Abbetos, a red star (0.57,0.14) |
+| Sword pedestal | (0.702,0.421) |
+| Exits | Lost Woods (0.515,0.818). The boss area's entrance opens near the centre after the slates and stays in later runs |
+
+#### Secret Factory legend map
+
+| Mark | Spots |
+|---|---|
+| Chests (12) | (0.351,0.143) (0.496,0.208) (0.457,0.337) (0.596,0.337) (0.440,0.401) (0.587,0.466) (0.423,0.530) (0.546,0.595) (0.351,0.659) (0.502,0.659) (0.559,0.724) (0.633,0.853) |
+| Toto Medals (6, 3 active) | (0.342,0.337) (0.660,0.401) (0.470,0.466) (0.430,0.659) (0.660,0.659) (0.520,0.789) |
+| Holograms (4) | (0.441,0.143) (0.660,0.466) (0.342,0.530) (0.561,0.853) |
+| Poison mist, weak or strong (6) | (0.405,0.208 strong) (0.481,0.272) (0.536,0.401 strong) (0.450,0.595 strong) (0.619,0.659 strong) (0.570,0.789) |
+| Wood (4) | (0.367,0.466) (0.504,0.466) (0.504,0.595) (0.612,0.595) |
+| Grass (2) | (0.552,0.272) (0.433,0.724) |
+| Horrors (3) | (0.634,0.337) (0.447,0.466) (0.596,0.530) |
+| Vengeful Soldier (6) | (0.452,0.208) (0.505,0.337) (0.627,0.466) (0.456,0.530) (0.579,0.595) (0.495,0.724) |
+| Guard Bot (3) | (0.393,0.272) (0.383,0.595) (0.620,0.789) |
+| Cats 1-3 | (0.407,0.143) (0.555,0.530) (0.366,0.724) |
+| Robot parts (7 on the map, 3 spots) | (0.460,0.401) (0.340,0.595) (0.527,0.659) |
+| Quest places | 1 Authentication Key Gate (0.35,0.22); 2 huntress (0.43,0.34); 3 Research Staff (0.35,0.40); 4 android (0.57,0.34); 5 Research Staff (0.63,0.27); 6 researcher (0.59,0.72); Lost and Found Center (0.49,0.14) |
+| Exit | Incinerator (0.655,0.789) |
+
+#### Against the icons read from the game's area map
+
+- The 8 chest sacks of the game's map are 8 of the wiki's 12 chest spots. On both maps the other 4
+  wiki chest spots and the 6 poison mist spots are exactly the 10 "triangle !" icons. So the wiki
+  reads 4 of the triangles as the Mimic chest spots and 6 as poison mist. This differs from the
+  user's 2026-12-14 note that a Mimic can be any triangle. Not checked on the phone.
+- Factory medal spots: the wiki draws a 6th one at (0.660,0.659). The stored medal tour has the
+  other 5 only.
+- The 4 hologram spots are the 4 the user marked. The wood and grass marks are 6 of the lone "!"
+  blockages; the lone "!" at (0.504,0.401) has no mark on the wiki.
+- The Vengeful Soldiers and Guard Bots are the 9 "star !" field enemies on both maps.
+- The robot parts marks may belong to the story only.
+
+#### Side maps and safe zones
+
+- Cave (down the village well, with the rope): 1 a hint for the puzzle, 2 the dinosaur, 3 the pillar
+  puzzle, 4 the spring (water for the Blue Slate).
+- Incinerator: 4 marked cases, one of them (top middle) the one the errand needs, and the debris for
+  the Firework Bomb at the bottom left. The errand has a 5-minute clock.
+- The Lab and Village legend maps show the same places as the sections below.
+
 ### Open questions
 
 What the page leaves open is named in [the learned page](toto-theater-world.md).
@@ -696,7 +782,8 @@ Source: a screenshot of the game's area map the user shared on 2026-12-14 (Pro T
 ##### Reading notes
 - The lone "!" list matches the project's stored `lone_icons`, so the conversion holds.
 - The 3 medal hands differ from the stored medal tour (spots A (0.660,0.403) and B (0.464,0.467) are not hands here; (0.341,0.337) and (0.429,0.659) are). The wiki says 6 medal spots, 3 active per run, so the tour must cope with any of them.
-- 8 chest sacks fit the wiki's 12 chest spots minus 4 Mimics; 10 triangle icons do not fit 4 Mimics: open question for the user.
+- 8 chest sacks fit the wiki's 12 chest spots minus 4 Mimics; the wiki's legend map reads 4 of the 10 triangles as Mimic spots and 6 as poison mist (see
+[the Mechanics subpage](#the-mechanics-subpage-and-its-six-legend-maps)).
 
 #### Stored tours (2026-12-14)
 The medal and chest spots are stored with their walking moves (`medal_tour` and `chest_tour` of the Factory map, generated by `python -m another_macro.toto_tours`). Medal spots: the 3 hands of the area map plus the spots earlier runs found, 5 distinct in all (the wiki's third hand (0.518, 0.789) is the run spot (0.520, 0.790)); 3 are active per run. Chest spots: the 8 sacks above. The legs come from the street graph with the map's gaps cut; legs that runs proved (`known_legs`) win. The row 0.466 stub east of the gap (x 0.608 to 0.617) is joined to its east end, as the repeated live plans walk it. Every tour has legs from all 4 statues (2026-12-15, so any entry works): medal and chest tours store every pair of spots both ways and the app picks the cheapest order of the active ones; the Southeast and Southwest entry start spots are the statue's own spot, not yet measured. Not measured on the phone yet: every leg except the ones in `known_legs`. Phone run 2026-12-15 09:22 Berlin (Northeast entry, medal mission): the first stored leg (to m2, climb at x 0.610) stopped at (0.610, 0.339) and the live plan finished it, so the hand-over was inside the tour's first leg, not before it. Mimic and enemy hunts store ALL 10 triangle spots (`mimic_tour`; the user 2026-12-14: a Mimic can be any triangle and moves between runs) and all 9 field-enemy spots (`enemy_tour`, the white star with "!"), walked in the shortest order of the statue entry the party came in at (each of the 4 entries has its own stored order, every order tried) until the mission book's count is reached, with a second pass if short. Not measured on the phone yet: how a Mimic or an enemy starts its battle at a spot, and how long a pass takes.
@@ -705,7 +792,7 @@ The medal and chest spots are stored with their walking moves (`medal_tour` and 
 
 - Horrors are the blue-cyan or red star icons (a spiky star with a small triangle inside; the triangle points the way the Horror faces). No Horror spot of the Secret Factory is stored: the 9 field-enemy spots above are not Horrors.
 - The white star with a "!" in the middle is a field enemy of the Toto Theater World: it can be fought, and a player with the tool that defeats them at once (the user believes a bomb) defeats it without a fight. This is the enemy the "defeat the enemies that block the path" mission counts.
-- Still unanswered: the 6th Toto Medal spot of the Factory (5 stored).
+- The 6th Toto Medal spot of the Factory (5 stored): the wiki's legend map puts it at (0.660, 0.659). Not checked on the phone.
 
 #### Stored tours from every statue (2026-12-15)
 

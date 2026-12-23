@@ -4,8 +4,9 @@ Everything known about Underworld: what the wiki says, what the project saw on t
 
 ## From the wiki
 
-Source: anothereden.wiki, page "Underworld (Another Dungeon)", revision 319653, saved 2026-12-23. Facts
-only; no game art.
+Source: anothereden.wiki, page "Underworld (Another Dungeon)", revision 319653, saved 2026-12-23; its
+subpage "Underworld (Another Dungeon)/Mechanics", revision 341418, and the item pages "Aged Mushroom",
+"Prayer Mirror" and "Underworld Bill Hook", read 2026-12-23. Facts only; no game art.
 
 ### Overview
 
@@ -55,6 +56,14 @@ The wiki has a map for every area but the last. They are read icon by icon in
 
 - Cheap tools bought from the Lost Traveler remove barricades and open shortcuts. In each of the
   Den, Cathedral and Ark, one such way is a dead end with a wooden chest.
+- Each tool works in one area and costs 6 Sea-drift. Once used, its effect stays in later runs:
+
+| Tool | Area | What the item page says it does |
+|---|---|---|
+| Aged Mushroom | Demon's Den | a food with a strong scent that certain monsters like |
+| Prayer Mirror | Dimensional Cathedral | reacts to passages hidden in walls |
+| Underworld Bill Hook | Ark of the Underworld | a scythe that cuts special plants |
+
 - Opening the wooden chest reveals that area's minimap for all later runs, and a new "!" with a
   purple dot.
 - The purple-dot "!" needs the Crooked-Tailed Cat Key (from the Present Man for 2 Cat Dogu,
@@ -199,10 +208,11 @@ No fishing and no missions. See the area opening, barricade and snow rules under
 
 ### Open questions
 
-- The page gives 4 chests for the Ark, but its Ark map draws 5 chest icons, one of them in the red
-  street behind the wooden chest.
-- It does not say which tool opens which barricade, or what the Bill Hook is for (the pictures name
-  only the Den's mushroom and the Cathedral's mirror).
+- 4 or 5 chests in the Ark: the wiki does not settle it. Its chest table lists chests 1-4 and the
+  Mechanics subpage says each area has 4, but its Ark map draws 5 chests with the same icon, one of
+  them in the red street marked "only accessible after opening wooden chest". Only the phone can
+  tell, after the wooden chest is opened.
+- The wiki names the area of each tool, not which blocked spot on the map each one clears.
 - The Cathedral map draws two wooden chests (row 3's right end and the top right); the page speaks
   of one per area.
 - Chest drop rates are unknown.
