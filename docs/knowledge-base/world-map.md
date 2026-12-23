@@ -172,8 +172,8 @@ and [dungeons/README.md](dungeons/README.md).
 Source: anothereden.wiki, page "Map", revision 340562 (last edited 2026-08-12), saved by the user on
 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art. The page has no map positions.
 
-The saved page holds only the Migleina tab. The "???", Garulea, Zerberiya, Hollow (Time Layer) and Edax
-tabs were not loaded, so their places are not listed yet. "Fast travel: yes" means the page marks the
+Listed so far: the Migleina, "???" and Garulea tabs (saved as three files). The Zerberiya, Hollow
+(Time Layer) and Edax tabs are not listed yet. "Fast travel: yes" means the page marks the
 place as reachable from the World Map. A group is a set the page lists together (an island, a town).
 Whether a place is unlocked on this account is not on the page.
 
@@ -451,6 +451,173 @@ Whether a place is unlocked on this account is not on the page.
 | Iifa Tree | - | Memories of Another Sky Chapter 3 | yes | enemies |
 | Riftbreaker Ark | - | Memories of Another Sky Chapter 4 | yes | enemies |
 | Hanging Garden (Gaia) | - | Progression in Chocobo Hot & Cold & 1 Dead Pepper | yes | - |
+
+### Illusion World - ???
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Spacetime Rift | - | Chapter 11 | yes | food |
+| Another Spacetime Rift | - | Complex Dream New Game+ Chapter 2 | - | - |
+| Journey's Outset | - | Octolight Conductors: The Prisoner's Odyssey Chapter 1 | yes | - |
+| Journey's End | - | Octolight Conductors: The Prisoner's Odyssey Chapter 3 | - | enemies |
+| Myrical Manor | - | Myrical Manor Hero of the Hidden Blade | - | - |
+| Temporal Surveillance Ship Kairos | - | The Ghosts of Hope Prologue | yes | - |
+| Arat: Maze Village | - | Wanderer in the Vortex Prologue | yes | food |
+| Cat's Saucer | - | Chapter 25 | - | - |
+| Nopaew Emporium | - | Chapter 25 | yes | - |
+| Manifestation Chamber | - | Chapter 25 | yes | - |
+| Dhaat of the End | - | An Ode to Origin: Act 4 Chapter 2 | - | enemies, rift records |
+
+### Kairos Only Access - ???
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Wall Exterior | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 | - | enemies |
+| Wall Exterior - Forest | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 & Conquest Campaign | - | enemies |
+| Wall Exterior - Cave | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 & Conquest Campaign | - | enemies |
+| Holy Order of Lancel Base | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 | yes | food |
+| Holy Order of Lancel Base - Abbey | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 | yes | - |
+| Holy Order of Lancel Base - Barracks | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 | yes | - |
+| Eastern Settlement | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 & Conquest Campaign | yes | - |
+| Beast Fortress | Present Migleina (~0 AD) | The Ghosts of Hope Chapter 1 & Conquest Campaign | yes | enemies |
+| Triglav Outpost | Future Migleina (1100 AD) | The Ghosts of Hope Chapter 2 | yes | food |
+| Volos Research Institute | Future Migleina (1100 AD) | The Ghosts of Hope Chapter 2 | yes | enemies |
+| Amatias Arena | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | - |
+| Amatias | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | food |
+| Palaestra | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | enemies |
+| Palaestra - Wilds | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | food, rest |
+| Palaestra - Restricted Area | Antiquity Migleina (~20000 BC) | The Scars Mark the Fighter | - | enemies |
+
+### White Night Time Layer & Connected Areas - Multiple Time Periods
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Arat: Maze Village | ??? | Wanderer in the Vortex Prologue | yes | food |
+| Dimensional Vortex Depths | ??? | Wanderer in the Binding Night Chapter 1 | - | enemies, rift records |
+| Warped Cochlea | ??? | Wanderer in the Binding Night Chapter 1 | - | enemies, rift records |
+| Cochlea Castle Town | Antiquity Cochlea (~?? BC) | Wanderer in the Binding Night Chapter 1 | - | food |
+| Cochlea Kingdom | Antiquity Cochlea (~?? BC) | Wanderer in the Binding Night Chapter 1 | yes | - |
+| The Sanctuary | Antiquity Cochlea (~?? BC) | Wanderer in the Binding Night Chapter 2 | - | enemies, rift records |
+| White Night Cocoon | Antiquity Cochlea (~?? BC) | Wanderer in the Binding Night Chapter 3 | - | enemies, rift records |
+| The Tower Argentauri | Antiquity Migleina (~20020 BC) | Wanderer in the Vortex Chapter 2 | yes | food |
+| Disposal Sector | Antiquity Migleina (~20020 BC) | Wanderer in the Vortex Chapter 2 | - | enemies |
+| Thundering Fortress | Ogre Wars (~3000 BC) | Wanderer in the Vortex Chapter 1 | yes | food, enemies, rift records |
+| Isle of Gospel - Forest of Whispers | Isle of Gospel (??) | Wanderer in the Vortex Chapter 5 | yes | enemies |
+| Isle of Gospel - Clock Tower | Isle of Gospel (??) | Wanderer in the Vortex Chapter 5 | yes | food, rest |
+| Cradle Tower | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | - | enemies |
+| Ashihara | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | yes | food |
+| Mercy Keep | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | - | enemies |
+| Parallel Time Layer - Inanari Plateau | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 1 | - | enemies |
+| Parallel Time Layer - Inanari Plateau Underground | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 1 | yes | enemies |
+| Yaksha Temple | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 1 | yes | - |
+| Parallel Time Layer - Cat Shrine | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 1 | yes | - |
+| Parallel Time Layer - Cat Shrine Main Building | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 4 | - | food |
+| Parallel Time Layer - Cat Shrine Underground | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 4 | - | enemies |
+| Parallel Time Layer - Vermilion Road | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 2 | - | food, enemies |
+| Kogane Village | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 2 | yes | food |
+| Yagara Grove | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 2 | - | enemies |
+| Parallel Time Layer - Nagsham | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | yes | food |
+| Parallel Time Layer - Kurosagi Castle | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | - | food, enemies, rest, rift records |
+| Parallel Time Layer - Izana | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | yes | food |
+| Garden of Petals | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | yes | - |
+| Garden of Petals - Inner Area | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | - | enemies |
+| Mt. Kamukura | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 4 | yes | enemies |
+| Kamukura Peak | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 4 | yes | - |
+| Parallel Time Layer - Kunlun Mountains | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 5 | yes | enemies |
+| Parallel Time Layer - Specter Palace | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 5 | yes | enemies |
+| Parallel Time Layer - Hidden Village Itoise | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 5 | yes | food |
+| Glacial Wharf | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | - | enemies |
+| Specter Tower | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | yes | enemies |
+| Parallel Time Layer - Mahora Lake | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 7 | - | enemies, rift records |
+| Meigoku | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 7 | - | enemies, rift records |
+| Rebel Base | Present Garulea (302 AD) | Beneath the Twilight Blooms | - | - |
+| Uya | Present Garulea (302 AD) | NA | not accessible | - |
+| Yatogami Village | Present Garulea (302 AD) | NA | not accessible | - |
+| Kelkale Palace | Future (1000 AD) | Wanderer in the Vortex Chapter 3 | yes | food |
+| Unclean Lands | Future (1000 AD) | Wanderer in the Vortex Chapter 3 | - | enemies |
+| Tower of Selection | Future (1000 AD) | Wanderer in the Vortex Chapter 3 | - | enemies |
+| Dust City | Future (~1100 AD) | Wanderer in the Vortex Chapter 6 | yes | food, enemies |
+
+### Looping Time Layer - ???
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Time Laboratory | - | Edge of the Vortex | - | rift records |
+
+### Underworld - ???
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Zero Point | - | Chapter 78 | - | enemies |
+| Nazrik, the City of Shadows | - | Chapter 78 | yes | food, enemies |
+| Dimensional Cathedral | - | Chapter 79 | yes | enemies |
+| Stairway to the Ark | - | Chapter 80 | - | enemies |
+| Ark of the Underworld | - | Chapter 80 | yes | enemies |
+
+### Garulea Continent - Present Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Izana | - | Chapter 48 | yes | food |
+| Inanari Plateau | - | Chapter 48 | - | food, enemies |
+| Cat Shrine | - | Chapter 48 | yes | - |
+| Cat Shrine Main Building | - | Chapter 81 | - | food |
+| Cat Shrine Underground | - | Chapter 81 | - | - |
+| Temple Ruins | - | Chapter 49 | yes | enemies |
+| Kurosagi Castle | - | Chapter 50 | yes | food, rest, rift records |
+| Vermilion Road | - | Chapter 48 | - | food, enemies |
+| Nagsham | - | Chapter 51 | yes | food |
+| Kunlun Mountains | - | Chapter 52 | - | enemies |
+| Kunlun Mountains (Hidden Path) | - | Chapter 69 | - | enemies |
+| Specter Palace | - | Chapter 52 | yes | enemies |
+| Wicked Meadow | - | Chapter 53 | - | enemies |
+| Ikarga | - | Chapter 53 | yes | food |
+| Mahora Lake | - | Chapter 54 | - | enemies |
+| Amato Island | - | Not Accessible | not accessible | - |
+| Chapel of the Goddess of Time | - | Chapter 54 | not accessible | - |
+| Jiraiya Fortress | - | Chapter 55 | yes | enemies |
+| Hidden Village Itoise | - | Chapter 70 | yes | food |
+| Demon Sea Caverns | - | Chapter 71 | - | enemies |
+| Specter Citadel | - | Chapter 71 | yes | enemies |
+| Land of Ro: Dungeon Ruins | - | Chapter 72 | yes | food, enemies, rest |
+| Light's Fading | - | Chapter 81 | yes | food, enemies, rest |
+| Mark of Man's Tomb | - | Chapter 82 | - | enemies, rift records |
+| Mark of Beast's Tomb | - | Chapter 82 | - | enemies, rift records |
+| Mark of God's Tomb | - | Chapter 83 | - | enemies, rift records |
+
+### Garulea Continent - Antiquity Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Hokishi Forest | - | Chapter 57 | - | enemies |
+| Gadaro | - | Chapter 57 | yes | food |
+| Talgana Mountain Trail | - | Chapter 57 | - | enemies |
+| Dragon God's Swamp | - | Chapter 57 | yes | enemies |
+| Iwato Island | - | Not Accessible | not accessible | - |
+| Zami | - | Chapter 58 | yes | food |
+| Sea Grotto | - | Chapter 58 | yes | enemies |
+| Funeral Cavern | - | Chapter 58 | yes | enemies |
+| Kuruchi Cove | - | Chapter 59 | - | enemies |
+| Ship Graveyard | - | Chapter 59 | yes | enemies |
+| Valley of the Ancients | - | Chapter 76 | - | enemies |
+| Pador, Grove of the Ancients | - | Chapter 77 | yes | food |
+| Demon Den | - | Chapter 77 | yes | enemies |
+
+### Garulea Continent - Future Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Wasteland | - | Chapter 60 | - | enemies |
+| Angal Settlement | - | Chapter 60 | yes | food |
+| Cat Shrine Remnants | - | Chapter 60 | yes | - |
+| Contaminated Pit | - | Chapter 60 | yes | enemies |
+| Sky Fortress Eeza | - | Chapter 61 | yes | food |
+| Prison Ship Gulfagin | - | Chapter 62 | yes | enemies |
+| KMS Eastern Division | - | Chapter 64 | yes | enemies |
+| KMS East - Underground | - | A Paradise of Imperfections Chapter 2 | yes | enemies |
+| Satellite Stadium | - | Chapter 74 | yes | food, enemies, rift records |
+| Satellite Stadium Staff Hallway | - | The Apex of Logic and Cardinal Scales Chapter 6 | - | enemies, rift records |
+| Wasteland Channel | - | The Apex of Logic and Cardinal Scales Chapter 6 | - | enemies |
 
 ## From the wiki: Keruri Highroad
 
