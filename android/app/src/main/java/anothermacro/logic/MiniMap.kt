@@ -24,6 +24,9 @@ import kotlin.math.abs
  * and no other fit (a spot more than 0.012 away along the street, or another floor) comes
  * close. Just after arriving little is drawn yet, and a lone street fits anywhere along a
  * longer one: those reads are left out (null).
+ *
+ * A read on a street the party can't be on (another floor than every spot given) is left out
+ * too: along a street nothing but stairs changes the floor.
  */
 object MiniMap {
     /** The minimap's scale: a step of 1.0 on the area map is this much of the screen. */
@@ -61,6 +64,9 @@ object MiniMap {
 
     /** Whether a read at [x] is within [limit] of one of the spots the party can be at, so walking can explain it. */
     internal fun explained(x: Double, near: List<Point>, limit: Double) = near.any { abs(x - it.x) <= limit }
+
+    /** Whether a read on the street at height [y] is on the floor of one of the spots the party can be at. */
+    internal fun onFloor(y: Double, near: List<Point>) = near.any { abs(y - it.y) < AreaNav.ROW_TOL }
 
     data class Read(val at: Point, val score: Double, val other: Double)
 
@@ -164,6 +170,8 @@ object MiniMap {
             }
             // the marker sits a little above its street (a teardrop when it faces up): take the street
             val seg = Route.segOf(l, Point(bx, by)) ?: return none("the best fit is on no street")
+            // the fit's height is loose enough to land between two floors: the street taken must be a floor the party can be on
+            if (!onFloor(seg.y, near)) return none("it is on another floor, y ${"%.3f".format(seg.y)}, than the party can be on")
             return Read(Point(bx.coerceIn(seg.x1, seg.x2), seg.y), sc, ot)
         } finally { barU.release(); marker.release() }
     }

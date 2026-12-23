@@ -64,7 +64,9 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   map looks the minimap gave 8 reads, all within 0.007 x of the area map, and none 3 times.
   Correct reads were at most 0.029 from the followed spot (after a battle). At map 1's stairs at
   x 0.559 it read 0.479 and 0.481 (0.08 off) as a clear fit, twice; the area map then showed
-  0.574. Hence the 0.04 limit.
+  0.574. Hence the 0.04 limit. A read can also land on the wrong floor inside that limit
+  (2026-12-23, map 2 after a battle: a clear read at (0.397, 0.586), the area map right after
+  showed (0.436, 0.476)), so a read on a floor the party can't be on is dropped.
 - **Sparkles** (T. Black Pearls): only as many show as the map's Pip count. The star finder
   (near-white green core in a teal glow) was measured on 15 screenshots of Sea of Ice and Zero
   Point (2026-11-15): every sparkle sat at y 0.53-0.58; a green thing at y 0.33 was no sparkle.
