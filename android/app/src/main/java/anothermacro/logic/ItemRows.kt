@@ -86,9 +86,15 @@ object ItemRows {
         return (out + left.map { it.copy(unsure = true) }).sortedBy { it.y }
     }
 
-    /** The screen did not move: the same names in the same places. */
-    fun same(a: List<Row>, b: List<Row>): Boolean =
-        a.size == b.size && a.zip(b).all { (x, y) -> abs(x.y - y.y) <= SAME_ROW && Ocr.similarity(x.name, y.name) >= 0.9 }
+    /**
+     * The screen did not move: the same names at the same heights. On a screen of four rows or more,
+     * one row may differ (read wrong, missed or read twice): taken as moved it would be added again.
+     */
+    fun same(a: List<Row>, b: List<Row>): Boolean {
+        val found = a.count { x -> b.any { y -> abs(x.y - y.y) <= SAME_ROW && Ocr.similarity(x.name, y.name) >= 0.9 } }
+        val size = maxOf(a.size, b.size)
+        return found >= if (size >= 4) size - 1 else size
+    }
 
     /**
      * How many rows at the top of [screen] repeat the end of [read] (the overlap of a scroll), or

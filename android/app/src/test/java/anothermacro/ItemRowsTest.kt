@@ -62,6 +62,15 @@ class ItemRowsTest {
         assertTrue(ItemRows.same(rows("Apple", "Pear"), rows("Apple", "Pear")))
     }
 
+    @Test fun aScreenThatDidNotMoveMayHaveOneRowReadWrong() {
+        val shown = rows("Apple", "Pear", "Plum", "Fig", "Lime")
+        assertTrue(ItemRows.same(shown, rows("Apple", "Pear", "Xqzt", "Fig", "Lime")))
+        assertTrue(ItemRows.same(shown, shown + Row("Lime", 1, 0.86)))
+        assertEquals(false, ItemRows.same(shown, rows("Apple", "Xqzt", "Wvuk", "Fig", "Lime")))
+        // a scroll of one row puts other names at the same heights
+        assertEquals(false, ItemRows.same(shown, rows("Pear", "Plum", "Fig", "Lime", "Date")))
+    }
+
     @Test fun aRepeatedRowFillsAMissedNumber() {
         val joined = ItemRows.join(listOf(Row("Apple", null, 0.8)), listOf(Row("Apple", 4, 0.15)), 1)
         assertEquals(4L, joined.single().amount)
