@@ -138,6 +138,7 @@ is confirmed on the phone yet.
 | "Open 2 chests" mission | Route stored, not tested on the phone |
 | Hologram search | Route stored, not tested on the phone |
 | Mimic hunt | Route stored, not tested on the phone |
+| Enemy hunt (blocked streets) | Walked on the phone (2026-12-23): done after a resume; fixes for the stop after the last enemy and for a cut leg not tested on the phone |
 | Horror mission | No Horror spot stored |
 | Magical Forest | Area maps read, routes not built |
 | Choose which missions to swap | Not built |
