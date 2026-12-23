@@ -68,11 +68,17 @@ needs, and the page layouts: [templates](../../templates.md).
 | Sapient Complex: Midnight | [sapient-complex-midnight.md](sapient-complex-midnight.md) | wiki facts only: no macro or phone notes yet |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
 | Snake Liver Damaku | [snake-liver-damaku.md](snake-liver-damaku.md) | wiki facts only: no macro or phone notes yet |
+| Temporal Surveillance Ship Kairos (shared rules) | [temporal-surveillance-ship-kairos.md](temporal-surveillance-ship-kairos.md) | wiki facts only: what the four share |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | [temporal-surveillance-ship-kairos-blood-ritual-site.md](temporal-surveillance-ship-kairos-blood-ritual-site.md) | wiki facts only: no macro or phone notes yet |
+| Temporal Surveillance Ship Kairos - Holy Meadow | [temporal-surveillance-ship-kairos-holy-meadow.md](temporal-surveillance-ship-kairos-holy-meadow.md) | wiki facts only: no macro or phone notes yet |
+| Temporal Surveillance Ship Kairos - Institute of Despair | [temporal-surveillance-ship-kairos-institute-of-despair.md](temporal-surveillance-ship-kairos-institute-of-despair.md) | wiki facts only: no macro or phone notes yet |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | [temporal-surveillance-ship-kairos-ruins-of-glory.md](temporal-surveillance-ship-kairos-ruins-of-glory.md) | wiki facts only: no macro or phone notes yet |
 | The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | wiki facts only: no macro or phone notes yet |
 | Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | wiki facts only: no macro or phone notes yet |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
+| Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |

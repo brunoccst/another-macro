@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 65 / 82 |
+| Dungeons with wiki facts stored | 70 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 65 / 82 |
+| Dungeons with icon maps | 70 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -35,6 +35,7 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Industrial Ruins | - | ✅ | - | ✅ |
+| Transitory Time Space | - | ✅ | - | ✅ |
 | Nadara Volcano | - | ✅ | - | ✅ |
 | Man-eating Marsh | - | ✅ | - | ✅ |
 | Miglance Labyrinth | - | ✅ | - | ✅ |
@@ -93,7 +94,10 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
 | Sapient Complex: Midnight | - | ✅ | - | ✅ |
-| Transitory Time Space | - | - | - | - |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | - | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 1 | - | - | - | - |
 | Otherlands: Elzion Region. Area 1 | - | - | - | - |
 | Otherlands: Ratle Region. Area 1 | - | - | - | - |
@@ -106,10 +110,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Otherlands: Elzion Region. Area 4 | - | - | - | - |
 | Otherlands: Ratle Region. Area 3 | - | - | - | - |
 | Otherlands: Ratle Region. Area 4 | - | - | - | - |
-| Temporal Surveillance Ship Kairos - Blood Ritual Site | - | - | - | - |
-| Temporal Surveillance Ship Kairos - Holy Meadow | - | - | - | - |
-| Temporal Surveillance Ship Kairos - Institute of Despair | - | - | - | - |
-| Temporal Surveillance Ship Kairos - Ruins of Glory | - | - | - | - |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
