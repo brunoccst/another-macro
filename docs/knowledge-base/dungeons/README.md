@@ -22,6 +22,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | wiki facts only: no macro or phone notes yet |
+| Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
@@ -33,10 +34,15 @@ needs, and the page layouts: [templates](../../templates.md).
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
+| Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
+| Proto Eden | [proto-eden.md](proto-eden.md) | wiki facts only: no macro or phone notes yet |
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | wiki facts only: no macro or phone notes yet |
+| Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | wiki facts only: no macro or phone notes yet |
 | Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
+| Snake Liver Damaku | [snake-liver-damaku.md](snake-liver-damaku.md) | wiki facts only: no macro or phone notes yet |
 | The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | wiki facts only: no macro or phone notes yet |
+| Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | wiki facts only: no macro or phone notes yet |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
@@ -44,7 +50,6 @@ needs, and the page layouts: [templates](../../templates.md).
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |
 | Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
 | Xeno-Domain | [xeno-domain.md](xeno-domain.md) | wiki facts only: no macro or phone notes yet |
-| Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 
 ## Every dungeon (seen on the phone)
 
