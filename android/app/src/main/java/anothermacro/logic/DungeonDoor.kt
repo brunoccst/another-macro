@@ -45,7 +45,8 @@ object DungeonDoor {
      * it isn't its name, [maxX] = how far right the label may sit, [pan] = the pan that brings the label into the clear.
      */
     data class Door(val dungeon: String, val era: String, val continent: String? = null, val area: String? = null,
-                    val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null) {
+                    val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null,
+                    val unchecked: Boolean = false) {
         /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
         fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
             "mode" to "travel", "dungeon" to dungeon, OPTION to "$goToDoor", "white_key_check" to "$whiteKeyCheck",
@@ -98,6 +99,7 @@ object DungeonDoor {
     /** The macro's step: open the panel of the dungeon in the options, or (mode map_doors) check every stored door. */
     fun go(ctx: Context): String {
         if (ctx.params["mode"] == "map_doors") return mapDoors(ctx)
+        if (ctx.params["mode"] == "survey") return survey(ctx)
         val dungeon = ctx.params["dungeon"]?.trim().orEmpty()
         val door = doorFor(ctx, dungeon) ?: return "failed: no door entry for '$dungeon': add it to the stored door list (known_doors.yaml)"
         return openPanel(ctx, door, ctx.bool("white_key_check"))
@@ -153,7 +155,7 @@ object DungeonDoor {
         return EraTabs.switch(EraTabs.WorldMapPort(ctx, era, tapTab = {
             if (era == "???") ctx.tap(AnotherDungeon.AD_OTHER_TAB) else AnotherDungeon.tapText(ctx, eraLabel(era))
             ctx.wait(1.5)
-        }, selected = { tabMarkerShows(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) },
+        }, selected = if (era == "Hollow") null else ({ tabMarkerShows(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) }),
             openEra = { other ->
                 AnotherDungeon.tapText(ctx, eraLabel(other)); ctx.wait(1.5)
                 tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
@@ -168,9 +170,13 @@ object DungeonDoor {
         wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
     }
 
-    private fun openContinent(ctx: Context, continent: String) {
+    private fun expand(ctx: Context) {
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
         ctx.tapExact(expand?.center ?: Teleport.EXPAND); ctx.wait(2.0)
+    }
+
+    private fun openContinent(ctx: Context, continent: String) {
+        expand(ctx)
         ctx.readText().firstOrNull { Ocr.norm(it.text) == Ocr.norm(continent) }?.let { ctx.tapExact(it.center); ctx.wait(2.0) }
     }
 
@@ -253,7 +259,8 @@ object DungeonDoor {
     private fun mapDoors(ctx: Context): String {
         val out = ArrayList<String>()
         var found = 0
-        val doors = KnownDoors.doors(ctx)
+        // entries nothing has confirmed on the phone yet are for the survey, not this check
+        val doors = KnownDoors.doors(ctx).filterNot { it.unchecked }
         for (door in doors) {
             // Phantom Crystal Dimension shows only with a White Key: nothing to check without one
             if (door.dungeon == PHANTOM) continue
@@ -271,6 +278,56 @@ object DungeonDoor {
             }
         }
         return "doors found $found/${doors.count { it.dungeon != PHANTOM }}: ${out.joinToString("; ")}"
+    }
+
+    /**
+     * Mode survey ([DoorSurvey]): every era tab (only the option `era` when set), every continent,
+     * every label's panel; no key spent. The report goes to the log and to the saved list "Door survey".
+     */
+    private fun survey(ctx: Context): String {
+        val names = KnownDoors.names(ctx).filterKeys { it != PHANTOM }
+        val only = ctx.params["era"]?.trim().orEmpty()
+        val eras = DoorSurvey.ERAS.filter { only.isEmpty() || it.equals(only, true) }
+        if (eras.isEmpty()) return "failed: no era tab '$only'"
+        var last = emptyList<String>()
+        val screen = object : DoorSurvey.Screen {
+            override fun read() = ctx.readText()
+            override fun tap(at: Point) = ctx.tapExact(at)
+            override fun back() = ctx.back()
+            override fun pause(seconds: Double) = ctx.wait(seconds)
+            override fun drag(from: Point, to: Point): Boolean {
+                val before = ctx.refresh().gray.clone()
+                ctx.drag(from, to, 700); ctx.wait(1.2)
+                val moved = Route.change(before, ctx.refresh().gray) >= Teleport.MAP_MOVED
+                before.release()
+                return moved
+            }
+            override fun onField() = ctx.refresh().let { ctx.find("field_menu_button") != null }
+            override fun openEra(era: String): Boolean {
+                if (onField() && openDoor(ctx) != null) return false
+                return switchEra(ctx, era)
+            }
+            override fun continents(): List<String> {
+                expand(ctx)
+                val entries = ctx.readText().filter { it.center.y in 0.2..0.93 && Teleport.isExpandEntry(it.text) }.map { it.text }.distinct()
+                Teleport.closeExpand(ctx)
+                return entries
+            }
+            override fun pickContinent(name: String) = openContinent(ctx, name)
+            override fun purchaseHit(all: String) = AnotherDungeon.purchaseHit(ctx, all)
+            override fun log(text: String) { MacroLog.i(text); if (text.startsWith("survey:")) MacroLog.status(text.take(90)) }
+            override fun save(lines: List<String>) {
+                last = lines
+                SavedLists.put(ctx.store, "Door survey", lines.map { SavedLists.Item(it, null) })
+            }
+        }
+        return try {
+            val report = DoorSurvey.run(screen, names, eras)
+            AnotherDungeon.closePanel(ctx)
+            "door survey done: ${report.last()}"
+        } catch (e: DoorSurvey.Abort) {
+            "failed: ${e.message} (${last.size} lines saved)"
+        }
     }
 
     /** Phantom Crystal Dimension's entry in the stored list. */
@@ -363,10 +420,19 @@ object KnownDoors {
             fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             val era = s("era") ?: return@forEach
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
-                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]))
+                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true)
         }
         return out
     }
+
+    /** Every dungeon of the seed with its map label (the name where none is stored), with or without an era. */
+    internal fun parseNames(text: String): Map<String, String> =
+        (Load(LoadSettings.builder().build()).loadFromString(text) as? Map<*, *>).orEmpty().entries.associate { (k, v) ->
+            k.toString() to ((v as? Map<*, *>)?.get("label")?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: k.toString())
+        }
+
+    fun names(ctx: Context): Map<String, String> =
+        parseNames(ctx.assets.open("templates/another_dungeon/known_doors.yaml").bufferedReader().use { it.readText() })
 
     @Synchronized
     private fun all(ctx: Context): MutableMap<String, DungeonDoor.Door> {

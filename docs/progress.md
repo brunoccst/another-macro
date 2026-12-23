@@ -25,6 +25,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 [templates](templates.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
 [its worlds](#route-every-phantom-crystal-world).
 
+Door survey for the dungeons without a macro (labels, key costs, required characters, no key spent):
+built (`dungeon-door`, `mode: survey`), not run on the phone yet.
+
 <!-- generated:dungeons -->
 | Dungeon | Macro | Wiki facts | Phone notes | Icon maps |
 |---|---|---|---|---|

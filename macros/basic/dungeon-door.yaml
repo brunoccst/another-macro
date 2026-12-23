@@ -13,11 +13,11 @@ icon: crystal
 templates: [another_dungeon]
 description: "Basic: go to an Another Dungeon's door and open its panel (Hard / Very Hard in view). Every dungeon macro runs it."
 params:
-  mode: {default: travel, choices: [travel, map_doors], help: "Travel = open the dungeon's panel. Map doors = check every known door, no key spent."}
+  mode: {default: travel, choices: [travel, map_doors, survey], help: "Travel: open one panel. Map doors: check known doors. Survey: read every panel. No key spent."}
   dungeon: {default: "", help: "Dungeon name as its label reads, e.g. Sea of Ice."}
   go_to_door: {default: true, type: bool, help: "Start anywhere on the field. Off = start next to the door."}
   white_key_check: {default: true, type: bool, help: "Stop when a White Key is held (the \"???\" tab glows)."}
-  era: {default: "", help: "Only for a dungeon not in the stored list: its era tab."}
+  era: {default: "", help: "Survey: only this tab. Else only for a dungeon not in the stored list: its era tab."}
   continent: {default: "", help: "Only for a dungeon not in the stored list: its Expand entry."}
   area: {default: "", help: "Only for a dungeon not in the stored list: the label whose map holds it."}
   label: {default: "", help: "Only when the label differs from the dungeon's name."}
@@ -25,7 +25,9 @@ how:
   - {dungeon_door: true}
   - if: mode == 'map_doors'
     then: ["Stop with how many doors were found on the door map"]
-  - if: mode != 'map_doors'
+  - if: mode == 'survey'
+    then: ["Stop with the survey of every door: keys and characters per dungeon"]
+  - if: mode == 'travel'
     then: ["Stop with the panel of {dungeon} open"]
 screens: [field]
 unknown_timeout_s: 30

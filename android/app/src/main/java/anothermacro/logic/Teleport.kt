@@ -412,6 +412,9 @@ object Teleport {
         return false
     }
 
+    /** A line of the open Expand list that names a continent or another of its entries. */
+    internal fun isExpandEntry(text: String) = text.contains("Continent", true) || REGION_NAMES.any { Ocr.similarity(text, it) >= 0.8 }
+
     /** The Expand list left open (one of its entries shows): Expand again folds it. */
     internal fun closeExpand(ctx: Context) {
         val open = ctx.readText().any { l -> l.text.contains("Continent", true) || REGION_NAMES.any { Ocr.similarity(l.text, it) >= 0.8 } }
