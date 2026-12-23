@@ -1,4 +1,5 @@
 """The macro pack the app downloads: every macro loads and finds what it needs."""
+import re
 import zipfile
 
 import yaml
@@ -36,6 +37,23 @@ def test_ads_go_through_watch_ad():
         for acts in spec["handlers"].values():
             runs += macro_pack._runs(acts)
         assert "watch-ad" in runs, name
+
+
+def test_only_the_daily_routine_opens_the_game():
+    # start-game is the one macro that launches it. Besides the routine, only the macros with
+    # commercials run it, and only once a commercial of this run took the game away.
+    all_macros = macro_pack.macros()
+    runners, launchers = set(), set()
+    for name, (f, spec) in all_macros.items():
+        text = f.read_text(encoding="utf-8")
+        if re.search(r"^\s*-\s*(run: start-game|start-game)\s*$|macro: start-game\b", text, re.M):
+            runners.add(name)
+        if re.search(r"^\s*-\s*launch:", text, re.M):
+            launchers.add(name)
+    assert launchers == {"start-game"}
+    assert runners == {"daily-routine", "daily-ads", "shop-ad"}
+    for name in ("daily-ads", "shop-ad"):
+        assert "stats.ads_started == 0" in all_macros[name][0].read_text(encoding="utf-8"), name
 
 
 def test_no_character_names():

@@ -60,16 +60,19 @@ class MacroLibraryTest {
         assertTrue(macros.getValue("battle").params.keys.containsAll(listOf("skill_1", "skill_4")))
         assertFalse(macros.getValue("grind-battles").params.containsKey("skill_1"))
         assertTrue("back-to-field" in (macros.getValue("stop-game") as FlowScenario).uses)
-        // the menu pages go through open-menu-page, which starts the game and opens the menu itself
+        // the menu pages go through open-menu-page, which opens the menu itself (and never the game)
         for (n in listOf("daily-ads", "shop-ad", "inbox")) {
             val m = macros.getValue(n) as FlowScenario
-            // daily-ads also runs start-game itself, to bring the game back after a force close
-            val expected = if (n == "daily-ads") listOf("open-menu-page", "start-game") else listOf("open-menu-page")
+            // the two with commercials run start-game, only to bring the game back after one took it away
+            val ads = n != "inbox"
+            val expected = if (ads) listOf("open-menu-page", "start-game") else listOf("open-menu-page")
             assertEquals(n, expected, m.uses.filter { it.startsWith("open-menu") || it == "start-game" }.distinct().sorted().sortedBy { expected.indexOf(it) })
             assertFalse(n, m.params.containsKey("open-menu-page.page"))   // each one passes its own page
-            assertTrue(n, m.params.containsKey("open-menu.max_taps") && m.params.containsKey("start-game.watch_ad"))
+            assertTrue(n, m.params.containsKey("open-menu.max_taps"))
+            assertEquals(n, ads, m.params.containsKey("start-game.watch_ad"))
         }
-        assertTrue((macros.getValue("open-menu-page") as FlowScenario).uses.containsAll(listOf("open-menu", "start-game")))
+        val page = (macros.getValue("open-menu-page") as FlowScenario).uses
+        assertTrue("open-menu" in page && "start-game" !in page)
     }
 
     @Test fun mapsAreFoughtUntilTheEnemiesDisappear() {

@@ -1,19 +1,19 @@
 # Basic macro: open one page of the game's menu (the commercials chest, the shop or the inbox),
-# from wherever the game is: it starts the game first if it isn't open (start-game), opens the
+# with the game open (it never opens the game): it opens the
 # menu from the field (open-menu), then taps the page's button. Other macros run it to reach their
 # page (`run: {macro: open-menu-page, params: {page: "'shop'"}}`) and do their own work there.
 # It ends with "<page> open" once the page shows, or with why not (e.g. "no commercials left today").
 name: open-menu-page
 group: basic
 icon: sun
-description: "Basic: open a page of the game's menu (commercials, shop, inbox), starting the game first if it isn't open. Other macros run it to reach their page."
+description: "Basic: open a page of the game's menu (commercials, shop, inbox) with the game open. Other macros run it to reach their page."
 templates: [start_game, daily_ads, shop_ad, inbox]
 params:
   page: {default: shop, choices: [ads, shop, inbox], help: "the menu page to open: ads = the daily commercials chest (video icon), shop, inbox"}
   max_page_taps: {default: 4, help: "give up after this many taps on the page's button"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
-  - {run: start-game, text: "If the game isn't open: start it first (once)"}
+  - "If the game isn't open: stop (it never opens the game)"
   - {run: open-menu, text: "From the field: open the menu"}
   - if: page == 'ads'
     then:
@@ -31,7 +31,7 @@ unknown_timeout_s: 60
 setup:
   - if: page != 'ads' and page != 'shop' and page != 'inbox'
     then: [{stop: "unknown menu page '{page}' (ads, shop or inbox)"}]
-  - set: {taps: 0, game_starts: 0, button_waits: 0}
+  - set: {taps: 0, button_waits: 0}
 
 handlers:
   # the page itself: done. Another menu page on top (left open by hand): Back closes it.
@@ -85,12 +85,7 @@ handlers:
       then: [{stop: "{result}"}]
 
 unknown:
-  # the game isn't open: the macro start-game opens it (once), and stops on the field
   - if: not game_in_front()
-    then:
-      - if: game_starts > 0
-        then: [{stop: "failed: the game is not in front"}]
-      - set: {game_starts: game_starts + 1}
-      - run: start-game
+    then: [{stop: "failed: the game is not in front: open it first"}]
     else:
       - wait: 1
