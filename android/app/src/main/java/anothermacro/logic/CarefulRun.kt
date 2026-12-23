@@ -106,8 +106,39 @@ object CarefulRun {
     fun arrivalWay(ways: List<Point>, party: Point?): Int =
         if (party == null) 0 else ways.indices.minByOrNull { abs(ways[it].x - party.x) + 3 * abs(ways[it].y - party.y) } ?: 0
 
-    /** Above this many stops the order is picked nearest first instead of trying every order. */
+    /** Above this many stops the order is found over subsets ([shortest]) instead of trying every order. */
     private const val ALL_ORDERS = 7
+    /** Above this many stops the order is picked nearest first. */
+    private const val SUBSET_STOPS = 15
+
+    /** The shortest order through [stops] from [start] to [exit], exact: the best walk per (stops done, last stop). */
+    private fun shortest(layout: AreaNav.Layout, start: Point, stops: List<Pair<String, Point>>, exit: Point?): List<Pair<String, Point>> {
+        val n = stops.size
+        val step = Array(n) { i -> DoubleArray(n) { j -> AreaNav.pathCost(layout, stops[i].second, stops[j].second) } }
+        val best = Array(1 shl n) { DoubleArray(n) { Double.MAX_VALUE } }
+        val prev = Array(1 shl n) { IntArray(n) { -1 } }
+        for (i in 0 until n) best[1 shl i][i] = AreaNav.pathCost(layout, start, stops[i].second)
+        for (set in 1 until (1 shl n)) for (last in 0 until n) {
+            val so = best[set][last]
+            if (so == Double.MAX_VALUE) continue
+            for (next in 0 until n) {
+                if (set and (1 shl next) != 0) continue
+                val to = set or (1 shl next)
+                if (so + step[last][next] < best[to][next]) { best[to][next] = so + step[last][next]; prev[to][next] = last }
+            }
+        }
+        val all = (1 shl n) - 1
+        var last = (0 until n).minByOrNull { best[all][it] + (exit?.let { e -> AreaNav.pathCost(layout, stops[it].second, e) } ?: 0.0) }!!
+        var set = all
+        val order = ArrayList<Pair<String, Point>>()
+        while (last >= 0) {
+            order += stops[last]
+            val before = prev[set][last]
+            set = set and (1 shl last).inv()
+            last = before
+        }
+        return order.reversed()
+    }
 
     /**
      * The fixed walk from [start] through every stop (leg target like "chest 1" to its spot) to [exit], in the
@@ -124,10 +155,14 @@ object CarefulRun {
         }
         fun orders(l: List<Pair<String, Point>>): List<List<Pair<String, Point>>> =
             if (l.size <= 1) listOf(l) else l.indices.flatMap { i -> orders(l.filterIndexed { j, _ -> j != i }).map { listOf(l[i]) + it } }
-        val order = if (stops.size <= ALL_ORDERS) orders(stops).minByOrNull { cost(it) } ?: stops else {
-            val left = stops.toMutableList()
-            var at = start
-            buildList { while (left.isNotEmpty()) { val n = left.minByOrNull { AreaNav.pathCost(layout, at, it.second) }!!; add(n); left.remove(n); at = n.second } }
+        val order = when {
+            stops.size <= ALL_ORDERS -> orders(stops).minByOrNull { cost(it) } ?: stops
+            stops.size <= SUBSET_STOPS -> shortest(layout, start, stops, out)
+            else -> {
+                val left = stops.toMutableList()
+                var at = start
+                buildList { while (left.isNotEmpty()) { val n = left.minByOrNull { AreaNav.pathCost(layout, at, it.second) }!!; add(n); left.remove(n); at = n.second } }
+            }
         }
         var at = start
         return (order + listOfNotNull(out?.let { "exit" to it })).map { (target, p) ->

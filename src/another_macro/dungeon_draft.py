@@ -132,9 +132,10 @@ def _snap(at: tuple[float, float], meaning: str, segs: list, where: str) -> list
 
 
 WAY_ICON = re.compile(r"double arrow|stairs icon", re.I)
+SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
-def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
+def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False) -> dict:
     """arrival/exit/ways/chests/horrors from the icon table; kinds in [given] come from the choices file."""
     out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": []}
     rows = _table(part, "Icon", where)
@@ -146,6 +147,9 @@ def _icons(part: list[str], segs: list, where: str, given: set[str]) -> dict:
         first = meaning.split(",")[0].strip().lower()
         if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop")
                 or icon.startswith('Faint "!"') or icon.startswith("Blue double arrow") and plain >= 2):
+            continue
+        # sparkles move every run: their drawn places are not stored, the run reads them on arrival
+        if sparkles and SPARKLE_ICON.match(icon):
             continue
         way = first.startswith(("arrival", "exit", "way on", "way out"))
         # a page that only reads which way is which (no drawing says it) leaves it to the run
@@ -205,7 +209,7 @@ def _placed(part: list[str]) -> bool:
         re.fullmatch(r"0\.\d+ and 0\.\d+", y) for y in stairs)
 
 
-def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False) -> dict:
+def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False, sparkles: bool = False) -> dict:
     """One map's data from its "Maps" row and its icon section [part] (None: no section)."""
     regular = row["Regular name"].replace("(boss)", "").strip()
     boss = "(boss)" in row["Regular name"]
@@ -233,12 +237,14 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     if part is None:
         raise DraftError(f"{where}: no '### Map' section under the icons")
     segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
-    icons = _icons(part, segs, where, set(over))
+    icons = _icons(part, segs, where, set(over), sparkles)
     out.update(segs=segs, links=links)
     if "chests" not in over:
         out["chests"] = icons["chests"]
     if icons["horrors"]:
         out["horrors"] = icons["horrors"]
+    if sparkles and not boss:
+        out["sparkle_icons"] = True
     ways = icons["ways"]
     if len(ways) == 2:
         out["ways"] = ways
@@ -327,7 +333,7 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     for n, row in enumerate(rows, 1):
         part = next((body for head, body in icons.items() if head.startswith(f"Map {n},")), None)
         over = (choices.get("maps") or {}).get(n) or {}
-        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1))
+        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1, sparkles=bool(choices.get("random_sparkles"))))
     _walk_scales(maps)
     if not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
         raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")
@@ -367,6 +373,8 @@ def macro_text(dungeon_id: str, data: dict) -> str:
         default = "false" if keys else "true"
         keys.append(f'  red_key: {{default: {default}, type: bool, help: "use red keys (Very Hard)"}}')
     optional = {
+        "@SPARKLES@": '  sparkles: {default: true, type: bool, help: "Pick up the sparkles the area map shows on arrival.", section: What to collect}'
+        if any(m.get("sparkle_icons") for m in d["maps"]) else None,
         "@HORRORS@": '  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}'
         if any(m.get("horrors") for m in d["maps"]) else None,
         "@TICKET@": '  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}'
@@ -418,12 +426,14 @@ def _list_it(dungeon_id: str, name: str) -> None:
     LIST.write_text("\n".join(lines), encoding="utf-8")
 
 
-def _update_page(dungeon_id: str) -> None:
+def _update_page(dungeon_id: str, sparkles: bool = False) -> None:
     """The sentences of the page and its index row that say there is no macro."""
     page = PAGES / f"{dungeon_id}.md"
     text = page.read_text(encoding="utf-8")
     text = re.sub(r"No macro runs it\s+yet: read this page before you plan one\.",
                   f"The macro `{dungeon_id}` was drafted\nfrom it and is not tested yet.", text)
+    if sparkles:
+        text = re.sub(r'(?mi)^(\| (?:sack|bag) with (?:a )?"!".*\| )no macro yet \|$', r"\g<1>no: read off the area map each run |", text)
     text = text.replace("| no macro yet |", "| yes, unchecked |")
     text = re.sub(r"(?m)^(\| Horror.*\| )not a stop \|$", r"\g<1>yes, unchecked (Horror hunt) |", text)
     text = text.replace("There is no macro and no stored data to compare with.",
@@ -447,7 +457,7 @@ def write(dungeon_id: str) -> Path:
     except Exception:
         path.unlink()
         raise
-    _update_page(dungeon_id)
+    _update_page(dungeon_id, any(m.get("sparkle_icons") for m in data["dungeon"]["maps"]))
     progress.main(write=True)
     return path
 

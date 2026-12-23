@@ -48,6 +48,11 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml) | Edge of Contradiction runs. Not tested yet. |
 | Another Dungeon | [evils-nest-arena](../macros/dungeon/evils-nest-arena.yaml) | Evil's Nest Arena runs. Not tested yet. |
 | Another Dungeon | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml) | Riftbreaker Ark runs. Not tested yet. |
+| Another Dungeon | [astral-ruins](../macros/dungeon/astral-ruins.yaml) | Astral Ruins runs. Not tested yet. |
+| Another Dungeon | [burning-kurosagi-castle](../macros/dungeon/burning-kurosagi-castle.yaml) | Burning Kurosagi Castle runs. Not tested yet. |
+| Another Dungeon | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml) | What the Planet Dreamt runs. Not tested yet. |
+| Another Dungeon | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml) | Wyrmrest Isle - Dragon's Depths runs. Not tested yet. |
+| Another Dungeon | [meigoku](../macros/dungeon/meigoku.yaml) | Meigoku runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -203,7 +208,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `forgotten_tale_unborn_visions` | Forgotten Tale: Unborn Visions | standard | todo |
 | `path_of_avarice` | Path of Avarice | standard | todo |
 | `riftbreaker_ark` | Riftbreaker Ark | standard | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml), not tested |
-| `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | todo |
+| `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
 | `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |
 | `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | todo |
 | `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | todo |
@@ -245,10 +250,10 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `mysterious_vortex_tower_of_selection` | Mysterious Vortex - Tower of Selection | mysterious_vortex | todo |
 | `forest_of_forgetfulness` | Forest of Forgetfulness | standard | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml), not tested |
 | `hanging_garden` | Hanging Garden | standard | [hanging-garden](../macros/dungeon/hanging-garden.yaml), not tested |
-| `astral_ruins` | Astral Ruins | standard | todo |
-| `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | todo |
-| `meigoku` | Meigoku | standard | todo |
-| `what_the_planet_dreamt` | What the Planet Dreamt | standard | todo |
+| `astral_ruins` | Astral Ruins | standard | [astral-ruins](../macros/dungeon/astral-ruins.yaml), not tested |
+| `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | [burning-kurosagi-castle](../macros/dungeon/burning-kurosagi-castle.yaml), not tested |
+| `meigoku` | Meigoku | standard | [meigoku](../macros/dungeon/meigoku.yaml), not tested |
+| `what_the_planet_dreamt` | What the Planet Dreamt | standard | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml), not tested |
 | `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
 | `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | todo |
 | `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |

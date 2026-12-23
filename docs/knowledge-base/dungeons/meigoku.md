@@ -1,7 +1,7 @@
 # Meigoku
 
-What the wiki says about Meigoku and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Meigoku and where everything sits on its area maps. The macro `meigoku` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -121,14 +121,14 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.363, 0.382) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.363, 0.382) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row (the arrival, on most maps) | (0.626, 0.618) | not a stop |
-| Gold chest | chest, top row | (0.582, 0.382) | no macro yet |
-| Gold chest | chest, bottom row | (0.404, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.415, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.624, 0.499) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.547, 0.618) | no macro yet |
-| Star, facing left | Horror, middle row | (0.381, 0.499) | no macro yet |
+| Gold chest | chest, top row | (0.582, 0.382) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.404, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.415, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, middle row | (0.624, 0.499) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.547, 0.618) | no: read off the area map each run |
+| Star, facing left | Horror, middle row | (0.381, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -145,55 +145,57 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.383, 0.382) | no macro yet |
-| Box, double arrow | arrival, bottom row | (0.623, 0.618) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.383, 0.382) | yes, unchecked |
+| Box, double arrow | arrival, bottom row | (0.623, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row | (0.620, 0.618) | not a stop |
-| Gold chest | chest, top row | (0.467, 0.382) | no macro yet |
-| Gold chest | chest, top row | (0.615, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.409, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.388, 0.618) | no macro yet |
-| Star, facing right | Horror, middle row | (0.467, 0.499) | no macro yet |
+| Gold chest | chest, top row | (0.467, 0.382) | yes, unchecked |
+| Gold chest | chest, top row | (0.615, 0.382) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.409, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.388, 0.618) | no: read off the area map each run |
+| Star, facing right | Horror, middle row | (0.467, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.361 to 0.479; 0.559 to 0.612 |
-| middle | 0.384 to 0.627 |
-| bottom | 0.384 to 0.639 |
+| 0.382 | 0.361 to 0.479; 0.559 to 0.612 |
+| 0.499 | 0.384 to 0.627 |
+| 0.618 | 0.384 to 0.639 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.447, 0.591 |
-| middle and bottom | 0.415, 0.559 |
+| 0.382 and 0.499 | 0.447, 0.591 |
+| 0.499 and 0.618 | 0.415, 0.559 |
 
 ### Map 3, Hell of Blood Ponds (the picture is titled Pratāpana, its rare name)
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, middle row | (0.385, 0.499) | no macro yet |
-| Box, double arrow | arrival, bottom row | (0.605, 0.618) | no macro yet |
+| Box, double arrow | way on to the next map, middle row | (0.385, 0.499) | yes, unchecked |
+| Box, double arrow | arrival, bottom row | (0.605, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row | (0.605, 0.618) | not a stop |
-| Gold chest | chest, top row | (0.449, 0.382) | no macro yet |
-| Gold chest | chest, bottom row | (0.399, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.415, 0.499) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.585, 0.499) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.468, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.575, 0.618) | no macro yet |
-| Star, facing left | Horror, top row | (0.476, 0.382) | no macro yet |
+| Gold chest | chest, top row | (0.449, 0.382) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.399, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, middle row | (0.415, 0.499) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, middle row | (0.585, 0.499) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.468, 0.618) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.575, 0.618) | no: read off the area map each run |
+| Star, facing left | Horror, top row | (0.476, 0.382) | yes, unchecked |
+
+The top row's west end is stored at its stairs (0.481): the end was read at 0.488, within the reading error.
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.488 to 0.600 |
-| middle | 0.364 to 0.592 |
-| bottom | 0.411 to 0.636 |
+| 0.382 | 0.481 to 0.600 |
+| 0.499 | 0.364 to 0.592 |
+| 0.618 | 0.411 to 0.636 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.481, 0.577 |
-| middle and bottom | 0.433, 0.544 |
+| 0.382 and 0.499 | 0.481, 0.577 |
+| 0.499 and 0.618 | 0.433, 0.544 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

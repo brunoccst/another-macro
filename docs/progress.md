@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 31 / 82 |
+| Dungeons with a macro | 36 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 25 / 31 |
+| Dungeon macros not tested yet | 30 / 36 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -50,6 +50,7 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Edge of Contradiction | built, not tested | ✅ | - | ✅ |
 | Evil's Nest Arena | built, not tested | ✅ | - | ✅ |
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
+| Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
 | Mayu's Dream World | built, not tested | ✅ | - | ✅ |
 | The Riftbreaker | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
@@ -59,6 +60,10 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
 | Forest of Forgetfulness | built, not tested | ✅ | - | ✅ |
 | Hanging Garden | built, not tested | ✅ | - | ✅ |
+| Astral Ruins | built, not tested | ✅ | - | ✅ |
+| Burning Kurosagi Castle | built, not tested | ✅ | - | ✅ |
+| Meigoku | built, not tested | ✅ | - | ✅ |
+| What the Planet Dreamt | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
@@ -72,7 +77,6 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Dreamslip Tower of Time | - | ✅ | - | ✅ |
 | Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
 | Path of Avarice | - | ✅ | - | ✅ |
-| Wyrmrest Isle - Dragon's Depths | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
@@ -99,10 +103,6 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Mysterious Vortex - The Tower Argentauri | - | ✅ | - | ✅ |
 | Mysterious Vortex - Thundering Fortress | - | ✅ | - | ✅ |
 | Mysterious Vortex - Tower of Selection | - | ✅ | - | ✅ |
-| Astral Ruins | - | ✅ | - | ✅ |
-| Burning Kurosagi Castle | - | ✅ | - | ✅ |
-| Meigoku | - | ✅ | - | ✅ |
-| What the Planet Dreamt | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | Ephemeral Time Space | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
@@ -157,6 +157,16 @@ Also drafted, from maps whose two ways the run tells apart:
 [Edge of Contradiction](knowledge-base/dungeons/edge-of-contradiction.md),
 [Evil's Nest Arena](knowledge-base/dungeons/evils-nest-arena.md) and
 [Riftbreaker Ark](knowledge-base/dungeons/riftbreaker-ark.md).
+And with sparkles that move every run, read on arrival and walked in one order with the chests:
+[Astral Ruins](knowledge-base/dungeons/astral-ruins.md),
+[Burning Kurosagi Castle](knowledge-base/dungeons/burning-kurosagi-castle.md),
+[Meigoku](knowledge-base/dungeons/meigoku.md),
+[What the Planet Dreamt](knowledge-base/dungeons/what-the-planet-dreamt.md) and
+[Wyrmrest Isle - Dragon's Depths](knowledge-base/dungeons/wyrmrest-isle-dragons-depths.md).
+
+No macro yet, their pages lack something a run needs (the first look in the game can answer it):
+Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost
+Paradise (map 2 draws three ways) and Iscariot (map 3 draws one way).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

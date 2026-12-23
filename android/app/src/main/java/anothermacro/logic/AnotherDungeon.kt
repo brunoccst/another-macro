@@ -1034,8 +1034,12 @@ object AnotherDungeon {
         AreaNav.align = null
         var live: AreaNav.Layout? = null
         var parties: List<Point> = emptyList()
+        var icons: List<Point> = emptyList()
         for (attempt in 0..1) {
-            val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { emptyList() }
+            val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { f ->
+                if (mixes(stored) && collects(ctx, "sparkles")) sparkleIconsOn(ctx, f, stored) else emptyList()
+            }
+            icons = view.targets
             live = view.streets()
             parties = view.candidates
             if (live != null && parties.isNotEmpty()) break
@@ -1069,15 +1073,19 @@ object AnotherDungeon {
         if (start != null && ms.exit != null && AreaNav.moves(ms.layout!!, start, ms.exit!!) == null)
             r.searched += "map ${idx + 1}: the stored streets have no way to the exit"
         // the stored path was planned from the stored values: kept only when nothing moved them
-        if (start != null && (ms.path == null || !fresh || (found != null && !found.fit.identity))) {
-            val stops = ms.chests.mapIndexed { i, p -> "chest ${i + 1}" to p } +
-                (if (collects(ctx, "sparkles")) ms.sparkles.mapIndexed { i, p -> "sparkle ${i + 1}" to p } else emptyList()) +
-                (if (collects(ctx, "fish")) ms.fish.mapIndexed { i, p -> "fish ${i + 1}" to p } else emptyList()) +
-                (if (collects(ctx, "jars")) ms.jars.mapIndexed { i, p -> "jar ${i + 1}" to p } else emptyList()) +
-                (if (huntsHorrors(ctx)) ms.horrors.mapIndexed { i, p -> "horror ${i + 1}" to p } else emptyList())
-            val path = CarefulRun.path(ms.layout!!, table(ctx, ms), start, stops, ms.exit)
+        // (a map with chests and moving sparkles is planned from this look: one order through both)
+        val bags = if (mixes(ms)) sparkleSpots(ms, icons) else emptyList()
+        if (start != null && (mixes(ms) || ms.path == null || !fresh || (found != null && !found.fit.identity))) {
+            val spec = if (mixes(ms)) ms.copy(sparkles = bags) else ms
+            val path = CarefulRun.path(spec.layout!!, table(ctx, spec), start, stopsOf(ctx, spec), spec.exit)
             if (path == null) r.searched += "map ${idx + 1}: no walk could be planned over the stored streets to every stop"
-            ms = ms.copy(path = path)
+            ms = spec.copy(path = path)
+        }
+        if (mixes(ms) && collects(ctx, "sparkles")) {
+            MacroLog.i("sparkles on the area map: ${bags.joinToString { fmt(it) }}")
+            if (bags.isEmpty()) r.noSparklesOnMap = true
+            // planned: the sparkles are stops of the path; not planned: each is taken by itself, before the chests
+            r.live = if (start != null && ms.path != null) mutableListOf() else bags.toMutableList()
         }
         r.fitted = ms
         r.shift = 0.0
@@ -1741,18 +1749,12 @@ object AnotherDungeon {
         var doors: List<Point> = emptyList()
         val view = AreaNav.look(ctx, why = "reading where the sparkles are this run") { f ->
             if (ms.portal != null) doors = AreaNav.findIcons(ctx, f, DOOR_ICON)
-            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75).filter { it.x < ICON_MAP_RIGHT } else emptyList()
+            if (collects(ctx, "sparkles")) sparkleIconsOn(ctx, f, ms) else emptyList()
         }
-        // a bag icon is drawn above its street; a custom icon sits on the street itself
-        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
         val portal = ms.portal?.takeIf { p -> doors.any { abs(it.x - p.sign.x) < 0.03 && abs(it.y - p.sign.y) < 0.04 } }
         if (ms.portal != null) MacroLog.i("${ms.portal.what} portal: ${if (portal != null) "open (its door icon is on the area map)" else "not open"}" +
             " (door icons: ${doors.joinToString { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }})")
-        val bags = view.targets.mapNotNull { p ->
-            val y = p.y + above
-            val seg = l.segs.filter { abs(it.y - y) < 0.05 && p.x >= it.x1 - 0.02 && p.x <= it.x2 + 0.02 }.minByOrNull { abs(it.y - y) }
-            seg?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
-        }
+        val bags = sparkleSpots(ms, view.targets)
         // the portal's spot is one more stop, planned with the sparkles
         val spots = bags.filter { b -> portal == null || abs(b.x - portal.at.x) > 0.01 || abs(b.y - portal.at.y) > 0.01 } + listOfNotNull(portal?.at)
         r.portalAt = portal?.at
@@ -1774,7 +1776,55 @@ object AnotherDungeon {
         r.live = order.toMutableList()
         // the party's spot from this look: the legs to the sparkles and the exit are walked as fixed steps from it
         view.party?.let { p -> Route.segOf(l, p)?.let { seg -> r.pos = Point(p.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false } }
+        // chests on the same map: one order through the chests and this run's sparkles (not planned: the sparkles first, as read)
+        val at = r.pos
+        if (mixes(ms) && at != null && order.isNotEmpty()) {
+            val spec = ms.copy(sparkles = order)
+            CarefulRun.path(l, table(ctx, spec), at, stopsOf(ctx, spec), spec.exit)?.let { path ->
+                r.fitted = spec.copy(path = path)
+                r.shift = 0.0
+                r.order = path.mapNotNull { it.chest }
+                r.live = mutableListOf()
+            }
+        }
     }
+
+    /**
+     * A map with chests and sparkles that move every run: both go into one walk, planned from one look at the area map.
+     * (A mission's spots and a map with a side trip keep their own way.)
+     */
+    internal fun mixes(ms: MapSpec): Boolean =
+        ms.sparkleIcons && !ms.missionSparkles && ms.portal == null && ms.chests.isNotEmpty() && ms.layout != null
+
+    /** The sparkle icons of the area map frame [f] (the bag, or the map's own icon), right-hand panel left out. */
+    private fun sparkleIconsOn(ctx: Context, f: Frame, ms: MapSpec): List<Point> =
+        AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75)
+            .filter { it.x < ICON_MAP_RIGHT }
+
+    /** The sparkle icons [icons], each put on the street it belongs to; on a map that [mixes] a chest's own icon is left out. */
+    internal fun sparkleSpots(ms: MapSpec, icons: List<Point>): List<Point> {
+        val l = ms.layout ?: return emptyList()
+        // a bag icon is drawn above its street; a custom icon sits on the street itself
+        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
+        val spots = icons.mapNotNull { p ->
+            val y = p.y + above
+            val seg = l.segs.filter { abs(it.y - y) < 0.05 && p.x >= it.x1 - 0.02 && p.x <= it.x2 + 0.02 }.minByOrNull { abs(it.y - y) }
+            seg?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
+        }
+        if (!mixes(ms)) return spots
+        return spots.filter { b -> ms.chests.none { abs(it.x - b.x) < CHEST_ICON_X && abs(it.y - b.y) < AreaNav.ROW_TOL } }
+    }
+
+    /** A sparkle icon this close to a stored chest is that chest's. */
+    private const val CHEST_ICON_X = 0.025
+
+    /** Every stop of the map that this run collects, by its leg name. */
+    private fun stopsOf(ctx: Context, ms: MapSpec): List<Pair<String, Point>> =
+        ms.chests.mapIndexed { i, p -> "chest ${i + 1}" to p } +
+            (if (collects(ctx, "sparkles")) ms.sparkles.mapIndexed { i, p -> "sparkle ${i + 1}" to p } else emptyList()) +
+            (if (collects(ctx, "fish")) ms.fish.mapIndexed { i, p -> "fish ${i + 1}" to p } else emptyList()) +
+            (if (collects(ctx, "jars")) ms.jars.mapIndexed { i, p -> "jar ${i + 1}" to p } else emptyList()) +
+            (if (huntsHorrors(ctx)) ms.horrors.mapIndexed { i, p -> "horror ${i + 1}" to p } else emptyList())
 
     /** The macro's switch for discovery: the medal spots (and the exit) of a sparkle map are found on the live area map (default off). */
     private fun discovers(ctx: Context, ms: MapSpec): Boolean = ms.sparkleIcons && ms.portal == null &&

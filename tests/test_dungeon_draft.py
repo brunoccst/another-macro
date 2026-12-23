@@ -111,6 +111,16 @@ def test_a_choice_answers_what_the_page_cannot(tmp_path):
     assert draft(tmp_path, page, "made-up-cave: {requires: [Ada]}")["dungeon"]["requires"] == ["Ada"]
 
 
+def test_random_sparkles_are_read_by_the_run_not_stored(tmp_path):
+    page = PAGE.replace("| Party marker |", '| Sack with "!" | most likely a sparkling point | (0.450, 0.610) | no macro yet |\n| Party marker |')
+    with pytest.raises(dd.DraftError, match="unknown icon"):
+        draft(tmp_path, page)
+    data = draft(tmp_path, page, "made-up-cave: {random_sparkles: true}")
+    first, boss = data["dungeon"]["maps"]
+    assert first["sparkle_icons"] and "sparkles" not in first and "sparkle_icons" not in boss
+    assert "\n  sparkles: {default: true" in dd.macro_text("made-up-cave", data)
+
+
 def test_two_unlabelled_ways(tmp_path):
     page = PAGE.replace("| arrival, east", "| way, east").replace("| exit, above", "| way, above")
     first = draft(tmp_path, page)["dungeon"]["maps"][0]

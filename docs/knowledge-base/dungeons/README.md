@@ -16,10 +16,10 @@ needs, and the page layouts: [templates](../../templates.md).
 | Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | no phone notes yet (macro not tested) |
-| Astral Ruins | [astral-ruins.md](astral-ruins.md) | wiki facts only: no macro or phone notes yet |
+| Astral Ruins | [astral-ruins.md](astral-ruins.md) | no phone notes yet (macro not tested) |
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | no phone notes yet (macro not tested) |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
-| Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | wiki facts only: no macro or phone notes yet |
+| Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | no phone notes yet (macro not tested) |
 | City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | wiki facts only: no macro or phone notes yet |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | no phone notes yet (macro not tested) |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
@@ -43,7 +43,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
-| Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
+| Meigoku | [meigoku.md](meigoku.md) | no phone notes yet (macro not tested) |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | no phone notes yet (macro not tested) |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
@@ -93,8 +93,8 @@ needs, and the page layouts: [templates](../../templates.md).
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | no phone notes yet (macro not tested) |
 | Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
-| What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | wiki facts only: no macro or phone notes yet |
-| Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | wiki facts only: no macro or phone notes yet |
+| What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | no phone notes yet (macro not tested) |
+| Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | no phone notes yet (macro not tested) |
 | Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
 | Xeno-Domain | [xeno-domain.md](xeno-domain.md) | no phone notes yet (macro not tested) |
 
