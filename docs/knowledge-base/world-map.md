@@ -172,8 +172,8 @@ and [dungeons/README.md](dungeons/README.md).
 Source: anothereden.wiki, page "Map", revision 340562 (last edited 2026-08-12), saved by the user on
 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art. The page has no map positions.
 
-Listed so far: the Migleina, "???", Garulea and Zerberiya tabs (saved as four files). The Hollow
-(Time Layer) and Edax tabs are not listed yet. "Fast travel: yes" means the page marks the
+Listed so far: the Migleina, "???", Garulea, Zerberiya and Hollow (Time Layer) tabs (saved as five
+files). The Edax tab is not listed yet. "Fast travel: yes" means the page marks the
 place as reachable from the World Map. A group is a set the page lists together (an island, a town).
 Whether a place is unlocked on this account is not on the page.
 
@@ -653,6 +653,129 @@ Whether a place is unlocked on this account is not on the page.
 | Lunar Ghost City | - | Song of Sword and Wings of Lost Paradise Chapter 9 | yes | food, enemies |
 | Schnaud Castle | - | Song of Sword and Wings of Lost Paradise Chapter 10 | yes | enemies |
 | Port Arinto | - | Song of Sword and Wings of Lost Paradise Chapter 10 | yes | - |
+
+### Metallanica - Vaporia Continent - (Hollow Time Layer) 300 AD
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Moonsteel Forest | - | Chapter 86 | - | enemies |
+| Bolton | - | Chapter 86 | yes | food |
+| Lightspark Hollow | - | Chapter 86 | yes | enemies |
+| Omegapolis Underbelly | - | Chapter 87 | yes | food |
+| Mt. Weissel | - | Chapter 87 | - | enemies |
+| Spark Forge | - | Chapter 87 | yes | enemies |
+| Lashval | - | Chapter 88 | yes | food |
+| Stone Shore | - | Chapter 89 | - | enemies |
+| Aquatic Fantasia | - | Chapter 89 | yes | enemies |
+| Vande Ocean | - | Chapter 89 | - | enemies |
+| Dierkuul Island | - | Chapter 89 | yes | enemies |
+| Dierkuul Island - Factory Tower | - | Chapter 89 & Defeat ViceChief Brigan | - | enemies |
+| Blistering Isle Gazarak | - | Chapter 89 | yes | enemies |
+| Flotsam Isle | - | Chapter 89 | yes | enemies |
+| Hamoul Island | - | Chapter 89 | yes | - |
+| Laranssa Plains | - | Chapter 89 | - | enemies |
+| Lernica | - | Chapter 89 | yes | - |
+| The Luffanna | - | Chapter 89 & Map to the Luffanna | yes | - |
+| Seafloor Cave | - | Chapter 89 & Exploration of Vaporia | yes | enemies |
+| Ghost Ship | - | Chapter 89 & Exploration of Vaporia | yes | enemies |
+| Mineral Bay | - | Chapter 89 | yes | - |
+| Rulezzo Peninsula | - | Chapter 89 & Exploration of Vaporia | - | - |
+| Rulezzo Underground | - | Chapter 89 & Exploration of Vaporia | yes | enemies |
+| Strissal Highlands | - | Chapter 89 & Exploration of Vaporia | - | enemies |
+| Fileria | - | Chapter 89 & Exploration of Vaporia | yes | food |
+| Barkhelm | - | Chapter 89 & Exploration of Vaporia | yes | enemies |
+| Leval Ruins | - | Chapter 89 & Leval Ruins | yes | enemies |
+| Waning Forest | - | Chapter 89 | yes | enemies |
+| Shore Runner | - | Chapter 90 | - | food, enemies, rest, rift records |
+| Omegapolis Midlayer | - | Chapter 91 | yes | food |
+| Erythule | - | Iron Pride And Determination | yes | food |
+| Omegapolis Topside | - | Chapter 92 | yes | - |
+| Rust Town | - | Chapter 92 | - | enemies |
+| Tree of Time | - | Chapter 92 | yes | enemies |
+
+### Platonos - Miu World - (Hollow Time Layer) 20,000 BC
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Entrana | - | Chapter 96 | yes | food |
+| Arkiris Plains | - | Chapter 97 | - | enemies |
+| Sakoritas Ruins | - | Chapter 97 | yes | enemies |
+| Pinovana Jungle | - | Chapter 98 | - | enemies |
+| Torlutan | - | Chapter 98 | yes | food |
+| Labyrinth of Thanatos | - | Chapter 99 | yes | - |
+| Ipusian Ocean | - | Chapter 100 | - | enemies |
+| Liriam Wastes | - | Chapter 100 | - | enemies |
+| Yanatu | - | Chapter 100 | yes | food |
+| Chronos Empire Excavation Site | - | Chapter 100 | yes | enemies |
+| Padess Forest | - | Chapter 100 | yes | - |
+| Nephila Island | - | Chapter 100 | yes | - |
+| The Lovis Desert | - | Chapter 100 | yes | enemies |
+| Egarim | - | Chapter 100 | yes | food |
+| Akrena Rocklands | - | Chapter 100 | yes | enemies |
+| Nelt Grotto | - | Chapter 100 | yes | food |
+| Volkiah Tunnels | - | Chapter 100 & Own Handheld Dynamo | yes | enemies |
+| Lake Aquantis | - | Chapter 100 | yes | enemies |
+| Norce Wetlands | - | Chapter 100 | - | enemies |
+| Gelado Ice Fields | - | Chapter 100 & Own Thermic Heat Coat | yes | enemies |
+| Abominus | - | Chapter 100 | yes | food, enemies, rest |
+| Turialba | - | Chapter 101 | yes | enemies |
+| Gardens of Bliss | - | Chapter 102 | - | enemies |
+| Izolpha | - | Chapter 102 | yes | food |
+| The Blood Ring | - | Chapter 104 | yes | enemies |
+| Shrine of the Sealed Blade | - | Chapter 100 & Treasure Hunting | yes | - |
+| Crimson Crater γ | - | Chapter 104 & Red Meteors | yes | - |
+| Crimson Crater α | - | Chapter 104 & Red Meteors | yes | - |
+| Crimson Crater β | - | Chapter 104 & Red Meteors | yes | - |
+| Crimson Crater ε | - | Chapter 104 & Red Meteors | yes | - |
+| Crimson Crater δ | - | Chapter 104 & Red Meteors | yes | - |
+
+### Refleque - Crystal Age - (Hollow Time Layer) 1100 AD
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Crystal Capital Jasmond | - | Chapter 105 | yes | food |
+| Jasmond Alba District | - | Chapter 105 | - | - |
+| Jasmond Sulata District | - | Chapter 105 | yes | food |
+| Jasmond Chloris District | - | Chapter 105 & Tome of Illusia | - | - |
+| Parmonia Meadows | - | Chapter 106 | - | enemies |
+| The Glass Mausoleum | - | Chapter 107 | yes | enemies |
+| Emur | - | Chapter 108 | yes | food |
+| The Folkian Wildlands | - | Chapter 108 | - | enemies |
+| Kirdis Forest | - | Chapter 108 | - | enemies |
+| Planie Island | - | Chapter 108 | yes | - |
+| Illusialand | - | Chapter 109 | yes | enemies |
+| Deep Vande | - | Chapter 109 | - | - |
+| Barkhelm Ruins | - | Chapter 109 | yes | enemies |
+| Boiling Caves of Gazarak | - | Chapter 109 & Tome of Unseal Quest | yes | enemies |
+| Dierkuul Depths | - | Chapter 109 | yes | enemies |
+| Magifactory Tower | - | Chapter 112 & Tome of Omnikinesis Quest | - | enemies |
+| Future Fileria | - | Chapter 109 | yes | food |
+| Laranssa Seabed | - | Chapter 109 | yes | enemies |
+| Lashval Ruins | - | Chapter 109 | yes | - |
+| Subnautic Fantasia | - | Chapter 109 | yes | enemies |
+| Wreckage Reef | - | Chapter 109 | yes | - |
+| The Prison of Calamity | - | Chapter 109 | - | - |
+| Shoal Runner | - | Chapter 111 | yes | food, enemies, rest |
+| Omegapolis Ruins Midlayer | - | Chapter 111 | yes | - |
+| Tower of Wisdom | - | Chapter 111 | yes | food, rest |
+| Effusia | - | Chapter 112 | - | - |
+| Hamoul Woodlands | - | Chapter 112 | yes | - |
+| Ritnem | - | Chapter 112 | yes | - |
+| Southern Krete | - | Chapter 112 | - | enemies |
+| Eternook | - | Chapter 112 | yes | food |
+| Northern Krete | - | Chapter 112 & Tome of Magikinesis | - | enemies |
+| Future Erythule | - | Chapter 112 & Iron Pride And Determination | yes | - |
+| Ferry Blossom | - | Chapter 112 | yes | - |
+| Jevan | - | Chapter 112 | yes | food |
+| Magic Ore Tunnels | - | Chapter 112 & Tome of Magikinesis Subquest | yes | enemies |
+| The Witherfields | - | Chapter 112 | - | enemies |
+| The Sword Hall | - | Chapter 112 | yes | enemies |
+| The Emperor's Road | - | Chapter 112 & Emperor's Key & Tome of Magikinesis & Uncover | yes | enemies |
+| Zevan Bridge | - | Chapter 112 & Tome of Allsight | - | - |
+| Petalfall Village | - | Chapter 112 & Tome of Allsight | yes | food |
+| Rulezzo Caverns | - | Chapter 112 & Tome of Allsight | - | - |
+| Hollow Lake | - | Chapter 114 | - | food, enemies, rest, rift records |
+| Hollow Vestige | - | Chapter 115 | yes | enemies |
 
 ## From the wiki: Keruri Highroad
 
