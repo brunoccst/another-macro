@@ -22,7 +22,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 ## Map all Another Dungeons
 
 One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons). Page layouts:
-[templates](templates/README.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
+[templates](templates.md). "Phantom Crystal Dimension" is not in the game's dungeon list: see
 [its worlds](#route-every-phantom-crystal-world).
 
 <!-- generated:dungeons -->
@@ -143,7 +143,7 @@ is confirmed on the phone yet.
 ## Route every Phantom Crystal world
 
 A White Key opens a few of these worlds per run
-([phone spots](knowledge-base/learned/dungeons/phantom-crystal-icons.md)).
+([phone spots](knowledge-base/dungeons/phantom-crystal.md)).
 
 | World | State |
 |---|---|
@@ -161,7 +161,7 @@ A White Key opens a few of these worlds per run
 ## Route every Cat Scratchbook cat
 
 One task per cat: a stored walk from the travel point to the cat, so no search is needed
-([notes](knowledge-base/learned/cat-scratchbook.md)). "Stored" does not mean tested on the phone.
+([notes](knowledge-base/cat-scratchbook.md)). "Stored" does not mean tested on the phone.
 
 <!-- generated:cats -->
 | Cat | Era | Fixed route |

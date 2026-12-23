@@ -30,7 +30,7 @@
 #     (option tap_chip); it opens Google Play (the app, or a sheet over the commercial): Back returns,
 #     and Play is never tapped inside. A commercial's end screen with "Interested / Not interested"
 #     buttons and a round X top right: only that X is tapped (never GET, Interested, an install).
-#     Why: docs/knowledge-base/learned/ads/google-play-chip.md
+#     Why: docs/knowledge-base/playing-on-the-phone.md
 # Never taps inside a commercial except that chip and that X (never its "Play Now", never a store
 # page): otherwise only Back closes it.
 name: watch-ad

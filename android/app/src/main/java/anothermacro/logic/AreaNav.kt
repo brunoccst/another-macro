@@ -155,7 +155,7 @@ object AreaNav {
 
     /**
      * The game asks "Use <item> to cut the weeds / the tree?" (Yes / No) when the party walks into a blockage; cutting is free and opens
-     * the street (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md). Answers Yes when [lines] hold such a question and no
+     * the street (why: docs/knowledge-base/dungeons/toto-theater-world.md). Answers Yes when [lines] hold such a question and no
      * purchase word; true when Yes was pressed.
      */
     fun answerCutPrompt(ctx: Context, lines: List<Ocr.Line>): Boolean {
@@ -366,7 +366,7 @@ object AreaNav {
     /** The streets on the area map: light grey, unsaturated lines (the side buttons are cut off). */
     private fun pathMask(bgr: Mat): Mat {
         val hsv = Mat(); Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
-        // street grey: saturation up to 48 (the map tint pulses; why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+        // street grey: saturation up to 48 (the map tint pulses; why: docs/knowledge-base/dungeons/toto-theater-world.md)
         val mask = Mat(); Core.inRange(hsv, Scalar(0.0, 0.0, 125.0), Scalar(180.0, 48.0, 215.0), mask)
         hsv.release()
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, Mat.ones(9, 9, org.opencv.core.CvType.CV_8U))

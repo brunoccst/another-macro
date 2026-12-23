@@ -1,11 +1,15 @@
-# The World Map: what the project learned
+# The World Map
+
+How the World Map behaves and what is known about its places. Read it before changing `teleport` or a place list.
+
+## Found on the phone
 
 How the World Map behaves on the phone, behind the basic macro `teleport` (`logic/Teleport.kt`),
 which makes every trip of the other macros (the cat scratchbook's cats, the dungeon macros' way
 to the Spacetime Rift). Places reached one by one: [cat-scratchbook.md](cat-scratchbook.md#reaching-places-on-the-world-map)
 and [dungeons/README.md](dungeons/README.md).
 
-## Eras and continents
+### Eras and continents
 
 - **An era tab can be greyed out** (the user, 2026-11-23): a continent need not exist in every
   era. Zerberiya is on the Antiquity tab only (as far as the user knows); with the view on
@@ -34,7 +38,7 @@ and [dungeons/README.md](dungeons/README.md).
 - The "???" tab's Expand list has Illusion World (the Spacetime Rift) and Underworld (Nazrik,
   Zero Point), and opens on the continent of its last trip ([dungeons/README.md](dungeons/README.md)).
 
-## The map itself
+### The map itself
 
 
 - Baruoki is the game's first map, so every account has it (other places, and even the Expand
@@ -56,7 +60,7 @@ and [dungeons/README.md](dungeons/README.md).
   opens a panel of their places (the island list: anothereden.wiki/w/Map). Konium, on Snake Bone
   Island, is on Migleina Continent's map (2026-11-03).
 
-## Panning the World Map (2026-11-28)
+### Panning the World Map (2026-11-28)
 
 - The top bar (era tabs, title) takes about the top 150 px of the 461 px screen (y < 0.33). A
   drag that starts there doesn't pan, and the floating buttons sit at the right (x > 0.9), so
@@ -72,7 +76,7 @@ and [dungeons/README.md](dungeons/README.md).
 - Short labels read with a swapped letter: "Izana" is read "lzana" (similarity 0.8, below the
   0.85 match threshold). Letters l, 1 and i, and 0 and o, are treated as the same when matching.
 
-## A label with no travel dialog (2026-11-30)
+### A label with no travel dialog (2026-11-30)
 
 - Tapping a place's label gives no "travel here?" dialog when the party is already on that map (by hand
   2026-11-29: Specter Palace from Kunlun Mountains and from inside the palace, "Specter Palace - 1F
@@ -99,7 +103,7 @@ and [dungeons/README.md](dungeons/README.md).
   Not yet tested: Specter Palace from Kunlun Mountains with the party's-map skip; the next Specter
   Palace or Kunlun cat clue will test it.
 
-## Field names on the map (2026-12-05)
+### Field names on the map (2026-12-05)
 
 - Place labels come in two looks: a boxed label (a dark plate with a border) and plain small text
   straight on the map. The plain ones seen with no travel dialog are fields between towns: Kuruchi
@@ -124,7 +128,7 @@ and [dungeons/README.md](dungeons/README.md).
   top middle of the map counted as "near the buttons" (the era tabs only sit top left), so it was
   dragged down, which fails at the map's edge: only the top-left now counts. Needs a phone check.
 
-## Fixed paths to place labels (2026-12-03)
+### Fixed paths to place labels (2026-12-03)
 
 - Searching a continent for a label (corner first, row by row, OCR at every view) took about 22 s for
   Hidden Village Itoise on Garulea. So each place now keeps a fixed path in `known_places.yaml` (and
@@ -141,7 +145,7 @@ and [dungeons/README.md](dungeons/README.md).
   its label"), and learns the path again, so the next trip is direct. Not yet confirmed on the phone:
   that a continent opens on the same view every time.
 
-## Short fixed paths (2026-12-14)
+### Short fixed paths (2026-12-14)
 
 - A learned path was the whole search replayed: Izana's was 12 pans (about 22 s) every trip. The
   search's pans overshoot, hit the map's edge and go back and forth.
@@ -152,3 +156,18 @@ and [dungeons/README.md](dungeons/README.md).
   both are said in the log. A short path that missed once is not tried again for that place.
 - Not yet confirmed on the phone: that the measured shift matches the real pan, and that Izana's
   path ends up at 2 to 3 pans.
+
+## From the wiki: Keruri Highroad
+
+Source: anothereden.wiki, page "Keruri Highroad" (saved 2026-11-22, revision 310040). Facts only;
+no game art.
+
+- Era: Antiquity; continent: Migleina; unlocked in chapter 7.
+- It can't be fast traveled to from the world map; it is reached by walking from Derismo Highroad
+  or from the Tower of Time (it is the path between the two).
+- One of the Cat Scratchbook's places (clue: "The road is lined with candles. Something's creepy
+  about them..."; see [cat-scratchbook.md](cat-scratchbook.md)).
+
+What the user said (2026-11-22, not on the wiki page): from Tower of Time, the door below the
+spawn point leads out to Keruri Highroad's north-west. See
+[cat-scratchbook.md](cat-scratchbook.md).

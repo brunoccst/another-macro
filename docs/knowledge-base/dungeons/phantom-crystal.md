@@ -1,21 +1,109 @@
-# Phantom Crystal Dimension: what the project learned
+# Phantom Crystal Dimension
+
+Everything known about Phantom Crystal Dimension: what the wiki says, what the project saw on the phone, and the icons on its area maps. Read it before changing `macros/dungeon/phantom-crystal.yaml`.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Phantom Crystal Dimension", revision 334997, saved 2026-12-22. Facts
+only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Entry | only with a White Key (10% drop at the end of any Another Dungeon run, any difficulty) |
+| Keys held | one White Key at a time; while one is held the door glows and the "???" era tab glows light blue |
+| Enemies | none |
+| Outcome | since v2.1.2 the run's end is fixed when the key drops: which portal is taken plays no role |
+| Last World | reaching it gives the "Stroke of Luck" award |
+
+Before v2.1.2 a wrong portal sent the party to the Cape. The wiki gives the old odds of reaching the
+final world as about 2.2% and assumes today's are similar.
+
+### Maps
+
+| World | Place it shows | Chests | Portals (wiki names) |
+|---|---|---|---|
+| I | Aldo's Room | 0 | Drawer, Window, Bed |
+| II | Zol Plains | 3 | Lake, Plant |
+| III | Industrial Ruins | 3 | Ladder A, Ladder B, Ladder C |
+| IV | Acteul | 3 | Boat, Lake |
+| V | Baruoki | 3 | Well, Balloon, Statue, Varuo (see Special rules) |
+| Final | Elzion | 4 | none (stairs out) |
+| Cape | Palsifal Dungeon | 4 | none (stairs out) |
+| Bonus | Ratle shop (three straw dummies) | 3 rewards | none: moves on by itself once emptied |
+| Bonus | Nuaru Uplands (many cats) | 3 rewards | none: moves on by itself once emptied |
+| Bonus | Izana building | 3 rewards | none: moves on by itself once emptied |
+
+- Bonus worlds: 1% chance between any two worlds (from v1.7.5; Izana from v2.2.4). Two of the three
+  can show in one run. Never after a portal that leads to the Cape.
+- The wiki page has no area maps.
+
+### Every item spot
+
+The wiki lists prizes, not spots. Spots on the phone: [icons page](phantom-crystal.md).
+
+| World | Chest 1 | Chest 2 | Chest 3 | Chest 4 |
+|---|---|---|---|---|
+| II | 30,000 / 40,000 / 50,000 Git (70/20/10%) | High Class Scroll x1 | Murmur Script x5 | - |
+| III | 50,000 / 75,000 / 100,000 Git | High Class Scroll x1-2 | Prayer Script x5 | - |
+| IV | 100,000 / 200,000 / 300,000 Git | High Class Scroll x5 | Murmur Script x10 or Prayer Script x10 | - |
+| V | 1,000,000 Git | High Class Scroll x10 | Chant Script x1 | - |
+| Final | 3,000,000 Git | High Class Scroll x25 | Chant Script x3 | Cat Express Ticket x5 |
+| Cape | 10,000 Git | Medium Class Scroll x5 | Broken Club x1 | Cat Express Ticket x1-5 (random since v3.14.5) |
+| Ratle shop | High Class Weaponry Scroll x15 or High Class Scroll x50 (each of 3) | | | |
+| Nuaru Uplands | a random light or shadow weapon x1 (each of 3) | | | |
+| Izana | Frag. of Attack / Frag. of Life x150 or x300, Special Frag. x160, Special Crystal x20 | | | |
+
+Paw stamps: one cat in each of World II, III, IV and the Cape gives one stamp. Nuaru Uplands gives
+20 stamps at once on arrival. Varuo gives none.
+
+### Fights
+
+None: the dimension has no enemies.
+
+### Special rules
+
+- **Varuo** (World V, Baruoki): an estimated 5-10% chance that he waits next to the chests. He has no
+  "!" over him; tapping him gives a sure warp to the Final World (Elzion).
+- **Sensationalist**: always in the Final World; a 1% chance in the Cape. He offers one free Treatise,
+  Codex or Opus of the player's choice.
+- **Paw stamps**: since v3.14.2 tapping the cat's "!" skips the stamp animation; tapping the cat
+  itself plays it. When the album is close to full, the cat gives the rest with "You have filled out
+  your stamp book with N stamps. Stamps collected: N". A full album gives no more stamps, and Nuaru
+  Uplands then gives only the light/shadow rewards.
+- **Paw Stamp Album rewards**: claimed from the kingly-looking cat in front of the notice board in
+  World I. Claiming spends no stamps. The album's top reward is at 4,600 stamps; after it, 5 random
+  light/shadow items per 100 stamps.
+
+### Completion rewards
+
+The chests above. Awards for stamps collected (10 to 950) and "Stroke of Luck" for reaching the Last
+World.
+
+### Open questions
+
+- Where each world's chests, cats and portals sit on the phone: from runs only (no wiki maps).
+- Whether the Izana bonus world is the tatami room with three Cat Daruma seen on 2026-11-26.
+
+## Found on the phone
 
 Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
-wiki facts: [external/dungeons/phantom-crystal.md](../../external/dungeons/phantom-crystal.md); spots on the
-phone: [phantom-crystal-icons.md](phantom-crystal-icons.md). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
+wiki facts: [above](#from-the-wiki); spots on the
+phone: [phantom-crystal-icons.md](phantom-crystal.md). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
 before you change this macro.
 
-## How it is entered
+### How it is entered
 
 Seen live on 2026-11-02: door "!" → "???" tab (glows) → "Phantom Crystal Dimension" → Hard
 ("Using White Key×1", Back / Skip / Move: never Skip) → Move. The White Key can drop from a finished
 Another Dungeon run (10%, also with Skip). Skip on the entry panel would spend a Cat Express Ticket.
 
-## Route per map
+### Route per map
 
 Each world has a fixed route in the macro's data; which worlds a run visits varies (below).
 
-### Seen on the phone
+#### Seen on the phone
 
 Seen live on 2026-11-02: no enemies, no area map; the
 bottom bar has only Menu and Rewards. World I (the first room): no chests; the king cat and the
@@ -46,7 +134,7 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
 - A run that stops inside the dimension leaves the game there: on 2026-11-25 every later step of
   the daily routine (Underworld, ads, shop ad, inbox, cats) failed on the dimension's screen.
 
-### How a run goes
+#### How a run goes
 
 - Every world: chests show a "!" when the party is close; each cat gives a paw stamp; a portal
   is any other "!". Which portal is taken doesn't matter: the outcome was decided when the key
@@ -66,7 +154,7 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
   the cat ~0.29-0.30. The Cape's cat sits still, so the walking-cat check never took it (the
   user got its stamp by hand, 2026-11-16).
 
-## What the macro's checks are based on
+### What the macro's checks are based on
 
 - A world's title or an item banner hides the field's buttons for a few seconds: twice the
   "door" tapped was a chest inside (2026-11-12). "MenuRewards" was read as one word (world V,
@@ -87,13 +175,13 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
   by its title banner (the macro's `worlds:` data); looking around is only the fallback for a
   world with no route yet.
 
-## Fallbacks left
+### Fallbacks left
 
-See [fixed-paths-audit.md](../../../fixed-paths-audit.md). A world with no route yet is looked at by
+A world with no route yet is looked at by
 sweeping, reported in the log and the run outcome. A run that stops inside resumes from where the party
 stands (see History, 2026-11-26).
 
-## Open questions
+### Open questions
 
 - Nuaru Uplands: the real holds between its three cats and from the left wall to the hill cat (stored first guesses; the run logs the wall and nudge lines).
 - World II: the holds from chest 2 to chest 1 and on to the portal (first guesses).
@@ -102,15 +190,15 @@ stands (see History, 2026-11-26).
 - How far one hold moves a "!" on screen (the "nudge moved a "!" from x ... to x ..." log lines).
 - The wiki page (shared 2026-12-22) has no area maps: every spot comes from phone runs.
 
-## History
+### History
 
 Dated run notes. Newest first.
 
-### 2026-12-22 Restarting inside a world
+#### 2026-12-22 Restarting inside a world
 An opened chest or a taken cat shows no "!" again. A rerun of an emptied world looked for the cat, found the
 portal's "!" during its nudges and left the world. World I's title does not show again once the party is inside.
 
-### 2026-12-22 Nuaru Uplands bonus world and World II
+#### 2026-12-22 Nuaru Uplands bonus world and World II
 - The cat world is the wiki's Nuaru Uplands bonus world. On arrival: cats gather round the party, the
   screen goes black, then the banner "You got 20 stamps. Stamps collected: N", then the party can move.
   Three cats have a "!" (each gives an item: Guiding Light (Staff), Luring Shadow (Hammer), Luring
@@ -124,7 +212,7 @@ portal's "!" during its nudges and left the world. World I's title does not show
   party arrives between the third chest and the cat. Chest "!" taken at x 0.56, 0.50 and 0.54, the cat
   at 0.67, the portal at 0.44.
 
-### 2026-12-22 (build) Stamp world identity, Nuaru Uplands route, World II one pass
+#### 2026-12-22 (build) Stamp world identity, Nuaru Uplands route, World II one pass
 The user's White Key run showed the stamp world (Nuaru Uplands, a bonus world: 1% between two worlds, three cats, no portal)
 and its title banner read cut ("... Dimens"), so no route matched and the run looked around and resumed twice (about 2 minutes).
 Wiki and user answers: the portal taken plays no role (the run's end is fixed when the key drops), so World II takes the nearest
@@ -134,10 +222,10 @@ hill cat (0.27, 0.13, its "!" shows only when close), and waits for the world to
 then left over chest 3 (0.54), 2 (0.50), 1 (0.56), then the portal at 0.44. The outcome lists the chests per world against the
 stored count. Untested on the phone: needs the next White Key.
 
-### 2026-12-14 World III walked (the user watching)
+#### 2026-12-14 World III walked (the user watching)
 World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 ms each, the cat's "!" at x 0.33 after a further left hold, and the way on (a ladder at the left end, the last "!" tapped) at (0.48, 0.33), about 500 ms further left (exact hold not measured). The cat walks about, so its "!" position says nothing about where the party stands; the Cape's cat showed at x 0.17 with no nudge.
 
-### World changes the run missed (2026-12-01 log, fixed 2026-12-05)
+#### World changes the run missed (2026-12-01 log, fixed 2026-12-05)
 
 - A bonus world (the cat world) can open with a stamp banner ("You got 20 stamps") right after the
   screen goes dark. That banner is the arrival in a new world, not a late banner of the old one.
@@ -145,7 +233,7 @@ World III: chests at x 0.33, 0.31 and 0.43 (all y 0.32) after left holds of 350 
   around: the screen fades with no tap. The look-around now checks for a dark screen each step.
 - A restart inside the dimension keeps the world's name when no fade happened since it was read.
 
-### First fixed-route run (2026-11-30)
+#### First fixed-route run (2026-11-30)
 
 A Monday White Key run entered by itself (go_to_door) and walked every world by its fixed route,
 with no looking around: World I (title read "World I"), World II ("World II"), then World's Cape
@@ -154,7 +242,7 @@ the planned spots: World II's last chest showed at x 0.50 (planned 0.55) and its
 300 ms nudge left; the Cape's cat showed at x 0.23 after a 300 ms nudge left, and the stairs at
 x 0.48 after a net 600 ms right. The routes were tuned to those spots.
 
-### Where the party ends up on a fixed route (2026-11-28)
+#### Where the party ends up on a fixed route (2026-11-28)
 
 - Each walk of a route is a timed hold, so the party ends a little off the expected spot, and
   the Phantom worlds have no area map to correct it. In the World's Cape run of 2026-11-28 the
@@ -168,7 +256,7 @@ x 0.48 after a net 600 ms right. The routes were tuned to those spots.
 - How far one hold moves a "!" on screen is not measured yet: the log lines "a ... ms nudge moved
   a "!" from x ... to x ..." record it on the next run; copy the numbers here.
 
-### A run that stops inside (2026-11-26, user's decision)
+#### A run that stops inside (2026-11-26, user's decision)
 
 The game stays in the dimension across closing and reopening it, so a run that ends inside
 leaves every later routine step failing on that screen (2026-11-25). The macro now starts again
@@ -180,7 +268,7 @@ reaches the last resort logs the Menu's words ("the dimension's Menu shows: ..."
 Test hook (never in the macro's options): param `test_stuck_world` = N stops the run once with
 "no way out" in world N of the run, to exercise the resume path.
 
-### Finishing the stuck run (2026-11-26)
+#### Finishing the stuck run (2026-11-26)
 
 The run left in world 3 on 2026-11-25 was finished by starting the macro inside, several times:
 world 3 → a bonus world of many cats ("You got 20 stamps" on black on arrival; cats with "!"
@@ -192,3 +280,84 @@ Express Ticket ×5, Chant Script ×3, High Class Scroll ×25, one not taken; the
 the far right; the stairs "!" at screen x 0.58). The run was restarted while the Last World's
 title banner still showed, the run read the title only after it was gone, so it didn't know it
 was the Last World, took the stairs out and skipped the Sensationalist.
+
+## Icons on the area maps
+
+Source: no picture. The wiki page (revision 334997, shared 2026-12-22) has no area maps, and the
+dimension has no area map in the game, so every spot here comes from phone runs (screen x, y fractions
+of the "!" as seen after the stored holds).
+Stored data compared against: `macros/dungeon/phantom-crystal.yaml` (`worlds:`). Read it before you
+change a world's route.
+
+### Conversion
+
+None: there is no map picture. A spot is the screen position of the "!" after the holds before it,
+starting where the party arrives. Holds drift, so each "!" found re-sets the party's offset.
+
+### World I (Aldo's Room)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| "!" on the drawer / window / bed | portal (any one: the outcome is fixed) | (0.64, 0.56) after R 1450 | yes |
+| "!" on the kingly-looking cat, notice board | paw stamp album menu (cancel) | not stored | no (skipped) |
+
+### World II (Zol Plains)
+
+Left to right (the user, 2026-12-22): portal, portal, chest 1, chest 2, chest 3, cat. Arrival between
+chest 3 and the cat.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest "!" | chest (3) | 0.56, 0.50, 0.54 (y 0.34-0.36), 2026-12-22 | yes (third as 0.50) |
+| cat "!" | paw stamp (walks about) | (0.67, 0.37) | yes |
+| portal "!" (lake, plant) | way on | (0.44, 0.37) | yes |
+
+### World III (Industrial Ruins)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| blue-grey chest "!" | chest (3) | 0.33, 0.31, 0.43 (y 0.32) | yes |
+| cat "!" | paw stamp (walks about) | (0.33, 0.32) | yes |
+| ladder "!" | way on | (0.48, 0.33) | yes (last hold a guess) |
+
+### World IV (Acteul), World V (Baruoki), Final World (Elzion)
+
+Not walked as fixed routes yet (seen 2026-11-11 and 2026-11-26 only): IV = water palace (3 chests on
+the right, cat, door "!" shows only close); V = village (3 chests, way on at the crystal pedestal);
+Final = 4 blue-grey chests, Sensationalist at the far right, stairs "!" at x 0.58.
+
+### World's Cape (Palsifal Dungeon)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest "!" | chest (4) | 0.50, 0.63, 0.64, 0.64 (y 0.26-0.28) | yes |
+| cat "!" | paw stamp (sits still) | x 0.17-0.34 (drifts), y 0.29-0.30 | yes (0.17) |
+| stairs "!" | way out (y about 0.234) | (0.46-0.48, 0.24) | yes |
+
+### Nuaru Uplands (bonus world, many cats)
+
+Arrival: cats gather, black screen, "You got 20 stamps" banner. No portal: it moves on by itself after
+the third cat.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| cat "!" | item | (0.66, 0.22) after R 1450 | no |
+| cat "!" | item | (0.38, 0.44) after a further L 500 | no |
+| hill cat "!" (shows only close) | item | (0.27, 0.13) after about R 1200 from the left wall | no |
+
+### Ratle shop and Izana building (bonus worlds)
+
+Three straw dummies (Ratle) or, likely, three Cat Daruma (Izana: see the open questions), each with a
+"!". No spots stored.
+
+### Against the stored data
+
+- World II: the third chest showed at x 0.54 (yaml 0.50). The stored order walks back and forth; one
+  pass right then left is shorter.
+- Nuaru Uplands: no route stored; the run looked around (2026-12-22).
+- Worlds IV, V, Final: no route stored.
+
+### Open questions
+
+- Exact holds between every stop of Nuaru Uplands and World II (measure on the next White Key).
+- Whether the tatami room with three Cat Daruma is the Izana bonus world.

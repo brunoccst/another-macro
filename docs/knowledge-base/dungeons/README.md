@@ -1,23 +1,23 @@
 # Another Dungeons: what the project learned on the phone
 
 Notes the project wrote while mapping and running dungeons with the app. Facts from the wiki are
-in [the knowledge base](../../README.md) instead
-([how Another Dungeons work](../../external/another-dungeon.md),
-[every dungeon](../../external/another-dungeon-list.md)). The plan for one macro per dungeon:
-[macros.md](../../../macros.md#another-dungeons-one-macro-per-dungeon). Which pages every dungeon
-needs, and the page layouts: [templates](../../../templates/README.md).
+in [the knowledge base](../README.md) instead
+([how Another Dungeons work](../another-dungeon.md),
+[every dungeon](../another-dungeon-list.md)). The plan for one macro per dungeon:
+[macros.md](../../macros.md#another-dungeons-one-macro-per-dungeon). Which pages every dungeon
+needs, and the page layouts: [templates](../../templates.md).
 
 ## Per dungeon
 
-| Dungeon | Mapping notes | Wiki facts |
+| Dungeon | Page | Not shared yet |
 |---|---|---|
-| Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md), icon map: [burning-beast-kings-castle-icons.md](burning-beast-kings-castle-icons.md) | [knowledge base](../../external/dungeons/burning-beast-kings-castle.md) |
-| Dogma Tower | [dogma-tower.md](dogma-tower.md), icon map: [dogma-tower-icons.md](dogma-tower-icons.md) | [knowledge base](../../external/dungeons/dogma-tower.md) |
-| Moonlight Forest | [moonlight-forest.md](moonlight-forest.md), icon map: [moonlight-forest-icons.md](moonlight-forest-icons.md) | [knowledge base](../../external/dungeons/moonlight-forest.md) |
-| Sea of Ice | [sea-of-ice.md](sea-of-ice.md), icon maps: [sea-of-ice-icons.md](sea-of-ice-icons.md) | [knowledge base](../../external/dungeons/sea-of-ice.md) |
-| Toto Theater World | [toto-theater-world.md](toto-theater-world.md), icon maps: [Secret Factory](toto-theater-world-secret-factory-icons.md), [Magical Forest](toto-theater-world-magical-forest-icons.md), [Lab](toto-theater-world-lab-icons.md) | [knowledge base](../../external/dungeons/toto-theater-world.md), [village](../../external/dungeons/toto-theater-world-village.md) |
-| Underworld | [underworld.md](underworld.md), icon maps: [underworld-icons.md](underworld-icons.md) | [knowledge base](../../external/dungeons/underworld.md) |
-| Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md), spots: [phantom-crystal-icons.md](phantom-crystal-icons.md) (the wiki has no maps) | [knowledge base](../../external/dungeons/phantom-crystal.md) |
+| Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
+| Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
+| Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
+| Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
+| Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
+| Underworld | [underworld.md](underworld.md) | - |
+| Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 
 ## Every dungeon (seen on the phone)
 
@@ -123,3 +123,32 @@ The door map's era tabs can ignore taps: after a dungeon in Antiquity > Zerberiy
 did nothing, because no other area of that continent has dungeons. Pick another continent first
 (e.g. Migleina), then the era. Any continent/era with nothing else unlocked can do this; see
 [../world-map.md](../world-map.md).
+
+## Area-map icons: the user's answers (2026-12-14)
+
+What the user said about icons on the wiki area maps of Sea of Ice, Moonlight Forest, Beast King's
+Castle and Underworld. Apply them to every dungeon's icon page.
+
+### Not map icons (ignore)
+
+- **Overlay transparencies**: the see-through door, door sign, down arrows and other shapes in the
+  background belong to the previous area's door, not to the map. Seen on Sea of Ice maps 2-3 and
+  Beast King's Castle map 3.
+- **One-time items the player takes by hand**: the Ark's fifth chest (opened from the wooden chest at the top
+  stub), and the Key, mushroom and mirror labels of the Den and the Cathedral. The macro skips them.
+  The Cathedral's dark wooden chest is probably one-time as well (user: "probably").
+
+### Icons and what they mean
+
+- **Red numbers on the Nazrik maps** are NPCs.
+- **Nazrik maps, lone "!"**: a teleport that is not active (its item was not bought).
+- **Nazrik maps, gear**: a teleport that is active (the item is owned).
+- **Heart**: a door to a place to rest. It means a rest place everywhere in the game.
+- **Nazrik map 1, lower-left street**: leads to the map that opens the Mark of God's Tomb (that map was not shared).
+
+### Horrors (Moonlight Forest and others)
+
+- Horrors are in most dungeons. Some are always there, some only in special versions of a map.
+- Hunting them should be a macro option (a parameter), not a fixed stop. Moonlight Forest: Forest Guardian
+  on map 1 and map 2. Not built yet.
+- The red double arrow on Moonlight Forest map 2: the user did not know; check the knowledge base page for the dungeon.

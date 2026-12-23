@@ -5,7 +5,7 @@
 # Never buys keys and never spends premium currency: a purchase offer stops it. Stops when the run ends,
 # and says so when a White Key opened the Phantom Crystal Dimension. Start it anywhere on the field: away
 # from the Another Dungeon door it travels to the Spacetime Rift (go_to_door) and walks to the door.
-# Walks follow the user's hand-played run of 2026-12-06 (recorded legs, one look at nothing): docs/knowledge-base/learned/dungeons/toto-theater-world.md.
+# Walks follow the user's hand-played run of 2026-12-06 (recorded legs, one look at nothing): docs/knowledge-base/dungeons/toto-theater-world.md.
 # Notes: same page. The recorded legs of 12-06 (#291) are not yet seen on the phone as a macro run.
 name: toto-theater-world
 group: dungeon
@@ -67,12 +67,12 @@ unknown:
 
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt).
 # The maps' titles on the phone read "Toto Dreamland - <map>" (the dungeon's list name differs): each map lists its short name first (the log shows it) and the whole title too (the screen reader matches both).
-# The fields: docs/dungeon-data.md. Mapping notes: docs/knowledge-base/learned/dungeons/toto-theater-world.md
+# The fields: docs/dungeon-data.md. Mapping notes: docs/knowledge-base/dungeons/toto-theater-world.md
 # Only the Secret Factory is mapped; the Magical Forest and the other mission kinds are not built yet.
 dungeon:
   name: Toto Theater World
   era: Future
-  # the minimap read has no separation on a fresh entry here (docs/knowledge-base/learned/dungeons/toto-theater-world.md): walks go by the hold table and screen anchors
+  # the minimap read has no separation on a fresh entry here (docs/knowledge-base/dungeons/toto-theater-world.md): walks go by the hold table and screen anchors
   minimap: false
   maps:
     # the start map as recorded by hand (2026-12-06): right 2.8 s to the shop's "!" (right of the portal; 2.0 s and 2.4 s stopped one step short, see the knowledge base), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
@@ -101,7 +101,7 @@ dungeon:
     # the Factory (weeds on the streets are cut by the walk, see the notes): the medal spots (hand icons on the area map), then back to the corner statue and its menu: the Lab
     - names: [Secret Factory, "Toto Dreamland - Secret Factory"]
       enemies: false
-      walk_fit: 0.50   # start value of the hold table's fit on this map: the area map here is drawn at about half the scale of walk.yaml's (13 hold/look pairs, 0.50-0.54; docs/knowledge-base/learned/dungeons/toto-theater-world.md); the run learns it further
+      walk_fit: 0.50   # start value of the hold table's fit on this map: the area map here is drawn at about half the scale of walk.yaml's (13 hold/look pairs, 0.50-0.54; docs/knowledge-base/dungeons/toto-theater-world.md); the run learns it further
       sparkle_icons: true
       sparkle_icon: area_map_hand_core.png
       mission_sparkles: true
@@ -110,13 +110,13 @@ dungeon:
       exit: [0.341, 0.272]
       exit_steps: [ask, text Research Lab, settle]
       # the hologram mission by a fixed walk from the south-east statue: each down at its stair x (the first junction left of the statue, then the next), then left to the machine at the
-      # end of the lowest street; back the same way up (the timed holds of the 2026-12-06 recording overshot the first junction) (why and what it was: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
+      # end of the lowest street; back the same way up (the timed holds of the 2026-12-06 recording overshot the first junction) (why and what it was: docs/knowledge-base/dungeons/toto-theater-world.md)
       # the four warp statues (their entry names in the statue's list, and their street spots on the area map; measured 2026-12-06)
       statues: [[Northwest, 0.341, 0.272], [Northeast, 0.569, 0.272], [Southwest, 0.415, 0.724], [Southeast, 0.659, 0.724]]
       # lone "!" icons of the area map and what each answered in earlier runs (the log names the answer next to this list; the
       # answers change from run to run, so the list is only an order: an icon that worked before wins only a near tie, none is skipped)
       lone_icons: [[0.439, 0.144, damaged], [0.659, 0.456, damaged], [0.561, 0.855, hologram], [0.553, 0.273, blockage], [0.431, 0.726, blockage], [0.504, 0.596, blockage], [0.610, 0.596, blockage], [0.504, 0.467, blockage], [0.342, 0.338, blockage], [0.463, 0.467, blockage]]
-      # the medal and chest missions by fixed tours: their spots are the same every run (why: docs/knowledge-base/learned/dungeons/toto-theater-world-secret-factory-icons.md).
+      # the medal and chest missions by fixed tours: their spots are the same every run (why: docs/knowledge-base/dungeons/toto-theater-world.md).
       # One look at the area map at the start tells which spots are active; the party then walks the stored moves to them in the stored order, no discovery.
       # `legs` are keyed "@<statue>>spot", "spot>spot" (to a later spot) and "spot>@<statue>" (the way back to a statue); the moves are W = walk to x, D / U = climb at x.
       # Generated from this map's streets and known_legs by `python -m another_macro.toto_tours --write` (a test checks that this block is current); `end` = the side of the street end where a medal's sparkle shows
@@ -781,20 +781,20 @@ dungeon:
           "c1>c7": "W 0.414 U 0.414 W 0.364 U 0.364 X 0.389 W 0.430 U 0.430 X 0.455 W 0.496"
       # END generated tours
       # the 13 street gaps the area map draws as one street (the user's marking, 2026-12-02): [row y, from x, to x]
-      # medal legs the live plan made the same in 3 or more runs (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md); W = walk to x, D/U = climb at x
+      # medal legs the live plan made the same in 3 or more runs (why: docs/knowledge-base/dungeons/toto-theater-world.md); W = walk to x, D/U = climb at x
       known_legs:
         - {from: [0.340, 0.272], to: [0.660, 0.403], moves: [X 0.389, X 0.479, W 0.520, D 0.520, W 0.561, D 0.561, W 0.660]}
         - {from: [0.550, 0.274], to: [0.660, 0.403], moves: [W 0.610, D 0.610, W 0.643, D 0.643, W 0.660]}
         - {from: [0.660, 0.403], to: [0.464, 0.467], moves: [W 0.610, D 0.610, X 0.627, W 0.643, D 0.643, W 0.569, U 0.569, X 0.504, W 0.464]}
         - {from: [0.355, 0.532], to: [0.520, 0.790], moves: [W 0.357, D 0.357, X 0.381, X 0.447, W 0.479, D 0.479, W 0.455, D 0.455, X 0.496, W 0.537, D 0.537, W 0.520]}
       gaps: [[0.142, 0.388, 0.419], [0.211, 0.501, 0.602], [0.337, 0.419, 0.441], [0.337, 0.597, 0.619], [0.403, 0.430, 0.450], [0.465, 0.432, 0.457], [0.530, 0.387, 0.403], [0.530, 0.544, 0.569], [0.594, 0.530, 0.556], [0.660, 0.415, 0.430], [0.660, 0.505, 0.532], [0.727, 0.579, 0.597]]
-    # the safe zone again, fixed path (layout: docs/knowledge-base/learned/dungeons/toto-theater-world-lab-icons.md): down the stair, east to the
+    # the safe zone again, fixed path (layout: docs/knowledge-base/dungeons/toto-theater-world.md): down the stair, east to the
     # stair wall, west pressing each "!" (the four Souvenir Sams), on to the exit door, Leave the dungeon: Yes
     - names: ["Toto's Research Lab", "Toto Dreamland - Toto's Research Lab"]
       enemies: false
       steps: [settle, down, sams]
       # the four Souvenir Sams (pink machines) in a row on the middle street, west of the stair wall
-      # (docs/knowledge-base/learned/dungeons/toto-theater-world-lab-icons.md): wall = the first hold east to the stair wall (short holds follow
+      # (docs/knowledge-base/dungeons/toto-theater-world.md): wall = the first hold east to the stair wall (short holds follow
       # while the scene moves); stops = holds west from the wall, then from each stop, with the Sams pressed there (at = where the last of them
       # stands on the screen); to_door = the hold west from the last stop to the exit door; from_west = the fallback's hold east to the door from
       # the wall by the swap guide. The 950 and 1450 ms holds are calculated from measured ones, not measured yet

@@ -1,7 +1,7 @@
 """Fills the generated tables of docs/progress.md from the repo's own files.
 
-The dungeon list is the "All dungeons" table of docs/macros.md, the docs columns are the files under
-docs/knowledge-base/, and the cat list is cat_spots.yaml, so no status is kept in two places.
+The dungeon list is the "All dungeons" table of docs/macros.md, the docs columns are the sections of the
+dungeon pages under docs/knowledge-base/dungeons/, and the cat list is cat_spots.yaml, so no status is kept in two places.
 Text outside the `<!-- generated:NAME -->` blocks is written by hand and left alone.
 """
 from __future__ import annotations
@@ -26,14 +26,14 @@ def dungeons() -> list[dict]:
         if not m:
             continue
         slug = m.group(1).replace("_", "-")
-        learned = KNOWLEDGE / "learned/dungeons"
-        icons = [learned / f"{slug}-icons.md", *sorted(learned.glob(f"{slug}-*-icons.md"))]
+        page = KNOWLEDGE / f"dungeons/{slug}.md"
+        sections = page.read_text(encoding="utf-8").splitlines() if page.exists() else []
         out.append({
             "name": m.group(2),
             "macro": m.group(3) != "todo",
-            "wiki": (KNOWLEDGE / f"external/dungeons/{slug}.md").exists(),
-            "notes": (learned / f"{slug}.md").exists(),
-            "icons": any(p.exists() for p in icons),
+            "wiki": "## From the wiki" in sections,
+            "notes": "## Found on the phone" in sections,
+            "icons": "## Icons on the area maps" in sections,
         })
     return out
 

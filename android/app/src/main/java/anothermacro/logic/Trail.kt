@@ -3,7 +3,7 @@ package anothermacro.logic
 import macroforge.Context
 
 /**
- * The game's side of the run trail (docs/run-trails.md in macro-forge): events only the game knows
+ * The game's side of the run trail (docs/recording.md in macro-forge): events only the game knows
  * (positions, legs, map reads, pickups) and every fallback with the spot it was meant for.
  * An app without the trail API (older than this logic pack) throws NoSuchMethodError on the first
  * call: every call here swallows that, so the macros keep working.
@@ -25,7 +25,7 @@ object Trail {
 
     /**
      * [what] was expected on screen and is not there (and is no discovery): the app saves a screenshot, logs it, adds it to the
-     * run's outcome and the trail (macro-forge `ctx.missing`, docs/run-trails.md). An app older than that saves the screen itself.
+     * run's outcome and the trail (macro-forge `ctx.missing`, docs/recording.md). An app older than that saves the screen itself.
      */
     fun missing(ctx: Context, what: String, fields: Map<String, Any?> = emptyMap()) {
         val api = missingApi

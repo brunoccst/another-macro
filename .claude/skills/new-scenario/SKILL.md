@@ -20,11 +20,10 @@ Note: the live wiki can be Cloudflare-gated for automated fetches. If a page won
 load, try Altema, the wiki's `?action=raw` page source, or ask the user for a
 screenshot.
 
-Start from what the repo already knows: the knowledge base `docs/knowledge-base/`, with facts
-from the wiki and other sources in `external/` and what the project learned itself in `learned/`.
-Write what you learn there, not into code: sourced facts go to `docs/knowledge-base/external/`
-(text only, no images, with the page and revision), what you find on the phone or while testing
-to `docs/knowledge-base/learned/` (dated). Macros, YAML data and Kotlin only carry what they run
+Start from what the repo already knows: the knowledge base `docs/knowledge-base/`. Each page keeps
+facts from the wiki and other sources under "From the wiki" and what the project learned itself
+under "Found on the phone". Write what you learn there, not into code: sourced facts (text only, no
+images, with the page and revision) and what you find on the phone or while testing (dated). Macros, YAML data and Kotlin only carry what they run
 on, and their comments only say what the code does.
 
 Write down, as a numbered flow:
@@ -51,7 +50,7 @@ rough `region:`, but no `ref`/`file` yet.
 ## 3. Write the macro
 
 The macro is a YAML file in `macros/<group>/<name>.yaml` (format in
-`core/docs/writing-macros.md`, see `macros/README.md`). Build it from the basic macros instead
+`core/docs/writing-macros.md`, see `docs/writing-scenarios.md`). Build it from the basic macros instead
 of copying their steps: `run: {macro: watch-ad, until: [<your screen>]}` right after tapping
 any "watch" button, `run: {macro: grind-battles, params: {battles: N}}` or `fight: skill_` for
 battles. Keep it generic: party slots and skill numbers, never character names.
@@ -75,5 +74,5 @@ templates or handlers.
 - open a PR to this repository; once merged, a push publishes the macro pack to
   phones (no app update needed)
 
-Docs: a new macro gets its row in `docs/macros.md` and `macros/README.md`; a page about game behaviour
-follows `docs/templates/learned-topic.md` (AGENTS.md 6.13).
+Docs: a new macro gets its row in `docs/macros.md`; a page about game behaviour
+follows `docs/templates.md` (AGENTS.md 6.13).

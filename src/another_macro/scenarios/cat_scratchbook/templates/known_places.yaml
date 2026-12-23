@@ -5,7 +5,7 @@
 # what trips learned before. The app adds what it learns to its own copy.
 # travel: false = not a travel point: tapping the label gives no travel dialog, so a trip goes to a
 # neighbouring place and walks in (seen on the phone; these are drawn as plain text without a label
-# box, but not every plain label lacks a dialog: docs/knowledge-base/learned/world-map.md).
+# box, but not every plain label lacks a dialog: docs/knowledge-base/world-map.md).
 
 Merlot Ward: {era: Antiquity, continent: Zerberiya Continent}
 Lightning Haven: {era: Antiquity, continent: Zerberiya Continent}
