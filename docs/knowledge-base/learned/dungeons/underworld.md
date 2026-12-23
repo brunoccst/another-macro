@@ -31,12 +31,20 @@ sign at the west end of its third street → the boss area (also titled "Demon's
   Rows from the top: a short top street, A, B (the party comes in on its left part, ~0.427), C, D
   (the door sign to Demon's Den at its right end). Lined up on the phone; the wiki screenshot the
   user showed matched within ~0.005.
-- **Sea-Drift sparkles** in Zero Point change spots every run (seen: (0.476, top), (0.563, A),
-  (0.490, C), (0.613, D); on the wiki screenshot: (0.438, A), (0.621, B), (0.505, D), (0.614, D)),
-  so they are read off the area map's bag icons. The macro never spends Sea-Drifts (the user does).
+- **Sea-Drift sparkles** in Zero Point are at four fixed spots, the same every run (five run trails,
+  and all four picked by hand on 2026-12-23): (0.478, 0.278), (0.565, 0.390), (0.491, 0.610),
+  (0.615, 0.720). They gave 1, 1, 2 and 2 Sea-drift. The macro reads them off the area map's bag
+  icons. A wiki screenshot showed four others, (0.438, A), (0.621, B), (0.505, D) and (0.614, D),
+  never seen on the phone. The macro never spends Sea-Drifts (the user does).
 - **Demon's Den map 3** (seen 2026-12-14): after a flick on the stairs at x≈0.452 the area map once showed a marker at (0.453, 0.678), a row the party was not on; it was a misread. The flick is repeated instead of leaving the fixed path.
 - **Demon's Den map 3 exit** (seen 2026-12-14, two runs): the walk ends at the street's left end x≈0.309; the exit sign shows only a little to the right, at x≈0.317. A short step right finds it.
-- **Zero Point sparkles** (seen 2026-12-14, 4 sparkles on the map): 2 gave "Obtained Sea-drift" banners; the other taps (screen x 0.52-0.67, y 0.52-0.56) showed only the field, no banner. Cause still unknown (2026-12-14 afternoon: the no-banner taps were at 0.14 and 0.10 from the party, the ones that worked at 0.10; suspected reach, so the macro now walks up to a sparkle that is still more than 0.06 to one side after a no-banner tap and taps again; untested on the phone).
+- **Tapping a sparkle** (by hand, 2026-12-23): the party must stand on the spot (map x within about
+  0.008; from 0.03 away a tap does nothing). Tap the middle of the twinkle at screen y about 0.527
+  (px 243 of 461); y 248 or 258, or x 10 px off, missed, and the twinkle's bits move. Its screen x
+  was 0.46, 0.46, 0.58 and 0.47 (the camera lags; it is not 0.5). Other lights are scenery (one by
+  (0.500, 0.278), one at screen (0.60, 0.62)). The party can hide the twinkle. A banner ("Obtained
+  Sea-drift x1") blocks walking until tapped, and the spot's bag icon then leaves the area map. A
+  Horror walks street y 0.390.
 - **Demon's Den**: measured 2026-11-15; no barricades in the way. Its enemies didn't run out
   either (15 fights, ~9 min, no banner).
 
@@ -143,12 +151,10 @@ Dogu. Taken by hand on the phone on 2026-11-24, in a Demon's Den run:
   enough Mural Fragments" | Cancel: Back doesn't close that box and the purchase guard refuses a
   tap on its Cancel, so the user closes it; the Ark's portal "Go to The Ark of the Underworld?
   ... No / Yes".
-- **Sparkle bag icons** are drawn ~0.027 above their spot on the street (2026-11-15). Pickups:
-  twice by 2026-11-15 a tap got no banner; once two taps at x 0.46-0.47, right by the party in
-  the middle of the screen, got nothing (hence the step away before a retap). The blob finder
-  took green plants (x 0.16, 0.74, 0.79) and the party for sparkles (2026-11-15), and the camera
-  doesn't keep the party in the middle near a street's end. A bag icon stayed on the area map
-  after "no sparkle by" its spot (2026-11-18). OCR reads "Obtained" as "Obtalned" at times.
+- **Sparkle bag icons** are drawn ~0.027 above their spot on the street (2026-11-15). Without the
+  party on the spot, green plants and other lights look like sparkles (2026-11-15), and the camera
+  doesn't keep the party in the middle near a street's end. OCR reads "Obtained" as "Obtalned" at
+  times.
 - **Ladder-down sign** in Nazrik matches its template at 0.86 at scale 1.1, 0.44 at 1.0 (2026-11-18).
 - **Spare-key run 2026-11-27 (cathedral map 5)**: a long walk right ended with a battle starting
   as the party stopped; the chest's "!" is hidden during a fight, so the chest looked missing
@@ -159,17 +165,22 @@ Dogu. Taken by hand on the phone on 2026-11-24, in a Demon's Den run:
 ## Fallbacks left
 
 See [fixed-paths-audit.md](../../../fixed-paths-audit.md). Zero Point is walked by its area map (its
-sparkles change every run); the Tomb route was not yet run by the macro.
+sparkles are read off its bag icons); the Tomb route was not yet run by the macro.
 
 ## Open questions
 
-- Why some Zero Point sparkle taps show no banner (reach is the suspicion; untested).
 - How the Ark portal's question is answered by a flick up (untested).
 - Whether the Cat Shrine portal exists without snow (not checked).
 
 ## History
 
 Newest first.
+
+### Sparkle pickups (2026-12-23, the new tapping not yet run on the phone)
+
+5 of 18 sparkle spots gave a banner in five earlier runs: the macro tapped scenery lights and
+walked after them. It now taps only a light where the one at the spot shows (screen x 0.42-0.62,
+y 0.50-0.55), steps to both sides of the spot, and checks the bag icon after a miss.
 
 ### Fewer area-map looks (2026-12-22, not yet run on the phone)
 

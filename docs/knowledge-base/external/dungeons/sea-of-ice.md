@@ -37,6 +37,8 @@ map 3's bottom exit is labelled BOSS. Bag icons with "!" are drawn at 3, 3 and 5
 
 - **T. Black Pearls** are picked up as sparkles, like Black Pearls; as many can be found on a
   map as the Pip count at the map's start. 50 T. Black Pearls upgrade Otohime's Trident.
+- **After 50 T. Black Pearls** in total, the pearls and the Pips no longer appear on the maps
+  (Source: altema.jp/anaden/koorinoumi, read 2026-12-22).
 - **Harpoon fishing** works here. A trap set here takes as long as one set elsewhere.
 
 ## Fights
