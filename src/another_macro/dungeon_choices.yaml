@@ -26,3 +26,9 @@ wyrmrest-isle-dragons-depths:
 # Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
 dream-flower:
   skip_icons: ['Bag with "!"']
+# Otherlands: a skip takes 2 Cat Express Tickets (docs/knowledge-base/another-dungeon-list.md). Area 4 takes none.
+otherlands-baruoki-area-1: {ticket_cost: 2}
+otherlands-baruoki-area-2: {ticket_cost: 2}
+otherlands-baruoki-area-3: {ticket_cost: 2}
+otherlands-elzion-area-2: {ticket_cost: 2}
+otherlands-ratle-area-1: {ticket_cost: 2}

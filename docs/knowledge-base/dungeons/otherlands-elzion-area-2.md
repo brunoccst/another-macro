@@ -1,7 +1,7 @@
 # Otherlands: Elzion Region. Area 2
 
-What the wiki says about Otherlands: Elzion Region. Area 2 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Elzion Region. Area 2 and where everything sits on its area maps. The macro `otherlands-elzion-area-2` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md).
 
 ## From the wiki
 
@@ -88,10 +88,10 @@ The party stands beside the north-west arrow (the arrival). No other arrow is dr
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.358, 0.353) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.358, 0.353) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.355, 0.389) | not a stop |
-| Red X | chest (drawn as a red cross) | (0.479, 0.391) | no macro yet |
-| Red X | chest (drawn as a red cross) | (0.402, 0.608) | no macro yet |
+| Red X | chest (drawn as a red cross) | (0.479, 0.391) | yes, unchecked |
+| Red X | chest (drawn as a red cross) | (0.402, 0.608) | yes, unchecked |
 | Faded door and arrow, off the streets | left over from the previous door, not part of the map | (0.564, 0.310) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -111,12 +111,12 @@ Two arrows. The party stands at the bottom, away from both.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.438, 0.358) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.367, 0.474) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.647, 0.535) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.438, 0.358) | yes, unchecked |
+| Orange banner with "!" | boss spot (our reading) | (0.367, 0.474) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.647, 0.535) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.543, 0.608) | not a stop |
-| Blue star, pointing left | a Horror facing left | (0.583, 0.608) | no macro yet |
-| Red X | chest (drawn as a red cross) | (0.381, 0.612) | no macro yet |
+| Blue star, pointing left | a Horror facing left | (0.583, 0.608) | yes, unchecked |
+| Red X | chest (drawn as a red cross) | (0.381, 0.612) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -135,15 +135,15 @@ Two arrows at the bottom.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red X | chest (drawn as a red cross) | (0.411, 0.395) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.581, 0.368) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.352, 0.478) | no macro yet |
+| Red X | chest (drawn as a red cross) | (0.411, 0.395) | yes, unchecked |
+| Orange banner with "!" | boss spot (our reading) | (0.581, 0.368) | yes, unchecked |
+| Orange banner with "!" | boss spot (our reading) | (0.352, 0.478) | yes, unchecked |
 | Gold ring | the party's marker, mid-pulse (our reading) | (0.368, 0.506) | not a stop |
-| Blue star, pointing left | a Horror facing left | (0.528, 0.507) | no macro yet |
-| Red X | chest (drawn as a red cross) | (0.504, 0.620) | no macro yet |
-| Red X | chest (drawn as a red cross) | (0.557, 0.621) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.431, 0.653) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.628, 0.653) | no macro yet |
+| Blue star, pointing left | a Horror facing left | (0.528, 0.507) | yes, unchecked |
+| Red X | chest (drawn as a red cross) | (0.504, 0.620) | yes, unchecked |
+| Red X | chest (drawn as a red cross) | (0.557, 0.621) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.431, 0.653) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.628, 0.653) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -158,7 +158,7 @@ Two arrows at the bottom.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

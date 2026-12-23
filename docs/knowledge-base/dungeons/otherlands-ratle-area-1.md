@@ -1,7 +1,7 @@
 # Otherlands: Ratle Region. Area 1
 
-What the wiki says about Otherlands: Ratle Region. Area 1 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Ratle Region. Area 1 and where everything sits on its area maps. The macro `otherlands-ratle-area-1` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md).
 
 ## From the wiki
 
@@ -85,9 +85,9 @@ The party stands at the bottom; the arrow is at the north-west.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.360, 0.345) | no macro yet |
-| Chest | chest | (0.488, 0.373) | no macro yet |
-| Chest | chest | (0.657, 0.500) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.360, 0.345) | yes, unchecked |
+| Chest | chest | (0.488, 0.373) | yes, unchecked |
+| Chest | chest | (0.657, 0.500) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.585, 0.617) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -107,11 +107,11 @@ The party stands beside the east arrow (probably the arrival); the north-west ar
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.368, 0.345) | no macro yet |
-| Chest | chest | (0.488, 0.372) | no macro yet |
-| Pale banner with "!" under an enemy picture | boss spot: the picture is hornets, so the boss Hornet | (0.363, 0.483) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.368, 0.345) | yes, unchecked |
+| Chest | chest | (0.488, 0.372) | yes, unchecked |
+| Pale banner with "!" under an enemy picture | boss spot: the picture is hornets, so the boss Hornet | (0.363, 0.483) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.637, 0.497) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.640, 0.535) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.640, 0.535) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -130,13 +130,13 @@ The party stands beside the south-west arrow (probably the arrival). No other ar
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.359, 0.373) | no macro yet |
-| Red star, pointing right | a Horror facing right | (0.437, 0.382) | no macro yet |
-| Chest | chest | (0.500, 0.373) | no macro yet |
-| Pale banner with "!" under an enemy picture | boss spot: the picture is flowers, so Big Dancing Flower | (0.573, 0.347) | no macro yet |
-| Chest | chest | (0.522, 0.612) | no macro yet |
+| Chest | chest | (0.359, 0.373) | yes, unchecked |
+| Red star, pointing right | a Horror facing right | (0.437, 0.382) | yes, unchecked |
+| Chest | chest | (0.500, 0.373) | yes, unchecked |
+| Pale banner with "!" under an enemy picture | boss spot: the picture is flowers, so Big Dancing Flower | (0.573, 0.347) | yes, unchecked |
+| Chest | chest | (0.522, 0.612) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.363, 0.621) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.356, 0.655) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.356, 0.655) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -151,7 +151,7 @@ The party stands beside the south-west arrow (probably the arrival). No other ar
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

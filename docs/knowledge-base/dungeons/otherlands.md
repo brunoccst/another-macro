@@ -48,6 +48,9 @@ Different per dungeon: see its page.
 
 ### Extra: Running one
 
+- Macros exist for Areas 1 to 3 of Baruoki, Area 2 of Elzion, Area 1 of Ratle and each Area 4 (not tested).
+  None for Elzion Area 1, Ratle Areas 2 and 3 (a map draws three ways, so the way on is not known) or Elzion
+  Area 3 (map 2 draws one way, and an icon the page does not explain).
 - Entry costs 2 green keys, on Hard and on Very Hard (the page's key icon 564000001, read as the green key).
 - Areas 1 to 3 have several bosses, fought in any order. The page says that when they are defeated, a portal
   to leave is unlocked; it does not say whether one boss is enough.

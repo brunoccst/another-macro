@@ -34,6 +34,7 @@ def test_path_takes_every_chest_then_the_exit(did, idx, m, raw, table):
     targets = [leg[0] for leg in legs]
     want = [f"chest {i + 1}" for i in range(len(m.chests))] + [f"sparkle {i + 1}" for i in range(len(m.sparkles))]
     want += [f"fish {i + 1}" for i in range(len(m.fish))] + [f"jar {i + 1}" for i in range(len(m.jars))]
+    want += [f"boss {i + 1}" for i in range(len(m.bosses))]
     # a map with no way on (a boss map) ends at its last stop
     assert sorted(targets[:-1] if m.exit else targets) == sorted(want)
     assert ("exit" in targets) == bool(m.exit) and (not m.exit or targets[-1] == "exit")
@@ -41,7 +42,7 @@ def test_path_takes_every_chest_then_the_exit(did, idx, m, raw, table):
     for leg in legs:
         pos = dr.run_steps(m, table.scaled(m.walk_scale), pos, leg[1:])  # raises if a flick isn't at stairs
         kind, _, n = leg[0].partition(" ")
-        stops = {"chest": m.chests, "sparkle": m.sparkles, "fish": m.fish, "jar": m.jars}
+        stops = {"chest": m.chests, "sparkle": m.sparkles, "fish": m.fish, "jar": m.jars, "boss": m.bosses}
         goal = m.exit if kind == "exit" else stops[kind][int(n) - 1]
         assert dr.seg_of(m, pos) == dr.seg_of(m, goal), f"{leg[0]}: ended on the wrong street at {pos}"
         assert abs(pos[0] - goal[0]) <= table.wall_snap, f"{leg[0]}: ended at x={pos[0]:.3f}, goal {goal[0]:.3f}"
@@ -93,7 +94,7 @@ def test_horror_path_adds_the_horrors_and_leaves_the_path_alone(did, idx, m, raw
     assert sorted(t for t in targets if t.startswith("horror")) == [f"horror {i + 1}" for i in range(len(m.horrors))]
     # the usual path has the same stops without them
     assert sorted(t for t in targets if not t.startswith("horror")) == sorted(leg[0] for leg in raw["path"])
-    assert targets[-1] == "exit"
+    assert not m.exit or targets[-1] == "exit"
     pos = m.arrival
     for leg in legs:
         pos = dr.run_steps(m, mt, pos, leg[1:])

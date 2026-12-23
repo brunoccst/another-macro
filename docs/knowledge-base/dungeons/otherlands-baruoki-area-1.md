@@ -1,7 +1,7 @@
 # Otherlands: Baruoki Region. Area 1
 
-What the wiki says about Otherlands: Baruoki Region. Area 1 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Baruoki Region. Area 1 and where everything sits on its area maps. The macro `otherlands-baruoki-area-1` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md).
 
 ## From the wiki
 
@@ -85,9 +85,9 @@ Exit at the west end. The picture was taken with the party at the east end of th
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.349, 0.467) | no macro yet |
-| Chest | chest | (0.526, 0.358) | no macro yet |
-| Chest | chest | (0.472, 0.597) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.349, 0.467) | yes, unchecked |
+| Chest | chest | (0.526, 0.358) | yes, unchecked |
+| Chest | chest | (0.472, 0.597) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.643, 0.500) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -107,12 +107,12 @@ The party stands beside the north-east arrow, so that is probably the arrival; t
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.450, 0.353) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.626, 0.418) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.450, 0.353) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.626, 0.418) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.617, 0.381) | not a stop |
-| Chest | chest | (0.356, 0.483) | no macro yet |
-| Enemy picture beside a pale "!" | boss spot: the pale "!" is beside it (our reading) | (0.372, 0.585) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.335, 0.612) | no macro yet |
+| Chest | chest | (0.356, 0.483) | yes, unchecked |
+| Enemy picture beside a pale "!" | boss spot: the pale "!" is beside it (our reading) | (0.372, 0.585) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.335, 0.612) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -131,12 +131,12 @@ The party stands beside the south-east arrow (probably the arrival). No other ar
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.378, 0.357) | no macro yet |
-| Chest | chest | (0.462, 0.483) | no macro yet |
-| Chest | chest | (0.569, 0.616) | no macro yet |
-| Red star, pointing right | a Horror facing right | (0.390, 0.622) | no macro yet |
-| Enemy picture beside a pale "!" | boss spot: the pale "!" is beside it (our reading) | (0.390, 0.486) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.648, 0.655) | no macro yet |
+| Chest | chest | (0.378, 0.357) | yes, unchecked |
+| Chest | chest | (0.462, 0.483) | yes, unchecked |
+| Chest | chest | (0.569, 0.616) | yes, unchecked |
+| Red star, pointing right | a Horror facing right | (0.390, 0.622) | yes, unchecked |
+| Enemy picture beside a pale "!" | boss spot: the pale "!" is beside it (our reading) | (0.390, 0.486) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.648, 0.655) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.637, 0.620) | not a stop |
 | Faded door and arrow, off the streets | left over from the previous door, not part of the map | (0.356, 0.486) | not a stop |
 
@@ -153,7 +153,7 @@ The party stands beside the south-east arrow (probably the arrival). No other ar
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -1,7 +1,7 @@
 # Otherlands: Baruoki Region. Area 2
 
-What the wiki says about Otherlands: Baruoki Region. Area 2 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Baruoki Region. Area 2 and where everything sits on its area maps. The macro `otherlands-baruoki-area-2` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md).
 
 ## From the wiki
 
@@ -86,10 +86,10 @@ The party stands beside the west arrow (probably the arrival). No other arrow is
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.358, 0.465) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.358, 0.465) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.384, 0.502) | not a stop |
-| Chest | chest | (0.431, 0.370) | no macro yet |
-| Chest | chest | (0.604, 0.370) | no macro yet |
+| Chest | chest | (0.431, 0.370) | yes, unchecked |
+| Chest | chest | (0.604, 0.370) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -108,12 +108,12 @@ Two arrows and no party marker.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.326, 0.492) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.352, 0.488) | no macro yet |
-| Red star, pointing left | a Horror facing left | (0.544, 0.381) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.651, 0.469) | no macro yet |
-| Chest | chest | (0.441, 0.604) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.554, 0.650) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.326, 0.492) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.352, 0.488) | yes, unchecked |
+| Red star, pointing left | a Horror facing left | (0.544, 0.381) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.651, 0.469) | yes, unchecked |
+| Chest | chest | (0.441, 0.604) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.554, 0.650) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -132,14 +132,14 @@ One arrow and no party marker.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.487, 0.375) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.527, 0.371) | no macro yet |
-| Chest | chest | (0.583, 0.367) | no macro yet |
-| Chest | chest | (0.419, 0.486) | no macro yet |
-| Chest | chest | (0.598, 0.486) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.332, 0.611) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.391, 0.609) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.644, 0.650) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.487, 0.375) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.527, 0.371) | yes, unchecked |
+| Chest | chest | (0.583, 0.367) | yes, unchecked |
+| Chest | chest | (0.419, 0.486) | yes, unchecked |
+| Chest | chest | (0.598, 0.486) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.332, 0.611) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.391, 0.609) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.644, 0.650) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -154,7 +154,7 @@ One arrow and no party marker.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

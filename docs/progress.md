@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 40 / 82 |
+| Dungeons with a macro | 48 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 34 / 40 |
+| Dungeon macros not tested yet | 42 / 48 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -54,9 +54,14 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Evil's Nest Arena | built, not tested | ✅ | - | ✅ |
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 1 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 1 | built, not tested | ✅ | - | ✅ |
 | Mayu's Dream World | built, not tested | ✅ | - | ✅ |
 | The Riftbreaker | built, not tested | ✅ | - | ✅ |
 | Tower of Stars | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 2 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 2 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
 | Former KMS HQ | built, not tested | ✅ | - | ✅ |
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
@@ -72,6 +77,9 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
+| Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
+| Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
 | Transitory Time Space | - | ✅ | - | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
@@ -79,13 +87,8 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
 | Path of Avarice | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
-| Otherlands: Ratle Region. Area 1 | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 2 | - | ✅ | - | ✅ |
-| Otherlands: Elzion Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
@@ -111,9 +114,6 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 4 | - | ✅ | - | - |
-| Otherlands: Elzion Region. Area 4 | - | ✅ | - | - |
-| Otherlands: Ratle Region. Area 4 | - | ✅ | - | - |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
@@ -168,7 +168,9 @@ stops):
 [Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md),
 [Miglance Labyrinth](knowledge-base/dungeons/miglance-labyrinth.md),
 [Tower of Stars](knowledge-base/dungeons/tower-of-stars.md) and
-[Dream Flower](knowledge-base/dungeons/dream-flower.md).
+[Dream Flower](knowledge-base/dungeons/dream-flower.md);
+Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
+[Elzion 2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
 
 No macro yet, their pages lack something a run needs (the first look in the game can answer it):
 Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost

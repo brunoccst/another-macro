@@ -62,12 +62,12 @@ object HowItWorks {
 
         // 2. the runs
         val plan = AnotherDungeon.keyPlan(o)
-        val keyNote = opt(listOf("red_key", "green_key", "runs", "all_keys"))
+        val keyNote = opt(listOf("red_key", "green_key", "very_hard", "runs", "all_keys"))
         if (plan.keys.isEmpty()) {
             out += Step("Stop: no key is switched on, so no run is done (only the party is picked)", note = keyNote)
             return out
         }
-        fun keyName(k: String) = if (k == "red") "red keys (Very Hard)" else "green keys (Hard)"
+        fun keyName(k: String) = "${spec.colour(k)} keys (${if (k == "red") "Very Hard" else "Hard"})"
         val all = plan.runs == Int.MAX_VALUE
         val head = plan.keys.joinToString(", then ") { k -> if (all) "runs with ${keyName(k)} until they run out" else "${plan.runs} run(s) with ${keyName(k)}" }
             .replaceFirstChar { it.uppercase() } + (if (spec.keyCost > 1) " (${spec.keyCost} keys a run)" else "") + ". Each run:"
@@ -162,6 +162,9 @@ object HowItWorks {
                 }
             }
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
+            if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.exit != null || m.ways.isNotEmpty())
+                "Every stop done: leave by the map's way out (the portal the bosses unlock)"
+                else "Every stop done: look around for the portal out the bosses unlock, and answer Yes only to a question about leaving")
             val title = "Map ${i + 1}: ${m.names.first()}" + if (m.boss) " (${boss(spec)})" else ""
             out += Step(title, sub)
         }
@@ -188,6 +191,7 @@ object HowItWorks {
             leg.chest != null -> Step("Walk to chest ${leg.chest + 1} and open it")
             leg.sparkle != null -> collect("sparkles", "Walk to sparkle ${leg.sparkle + 1}: tap among its twinkling stars by the party until the \"Obtained\" banner, with short steps to both sides when none shows")
             leg.fish != null -> collect("fish", "Walk to fish ${leg.fish + 1} and throw the harpoon (one try)")
+            leg.boss != null -> Step("Walk to boss spot ${leg.boss + 1}, press its \"!\", say Yes and fight it (no fight there is reported)")
             leg.horror != null -> Step("Walk to Horror ${leg.horror + 1} and fight it (a Horror that is not there is reported and skipped)")
             leg.jar != null -> collect("jars", "Walk to bait jar ${leg.jar + 1} and empty it if it is full")
             leg.target == "exit" -> Step("Walk to the exit and take it to the next map")
