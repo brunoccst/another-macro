@@ -1,0 +1,184 @@
+# Man-eating Marsh
+
+What the wiki says about Man-eating Marsh and where everything sits on its area maps. No macro runs it
+yet: read this page before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Man-eating Marsh (Another Dungeon)", revision 323622, read 2026-12-23. Text under CC BY-SA 4.0. Facts only;
+no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Antiquity |
+| Recommended level | Hard 33, Very Hard 64 |
+| Required character | none listed |
+| Story character (Light/Shadow points) | Cyrus |
+| Cat Express Ticket (Skip) | yes |
+| 3rd reward | shadow icon |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+
+### Maps
+
+| # | Regular name | Rare name | Chests |
+|---|---|---|---|
+| 1 | Man-eating Marsh Cave Entrance | - | 2 |
+| 2 | Man-eating Marsh Hero's Path | Man-eating Marsh Champion's Path | 1 |
+| 3 | Man-eating Marsh Chaotic Site | Man-eating Marsh Glory Ground | 3 |
+| 4 | Man-eating Marsh Hermitage (boss) | - | 1 |
+
+The wiki has minimaps for all four maps, read icon by icon in [the icons below](#icons-on-the-area-maps).
+
+### Every item spot
+
+| Map | Chest | Hard | Very Hard |
+|---|---|---|---|
+| 1 | 1 | Aquamarine Jelly x3 (59%), Blue Cell (31%), Murmur Script x1-3 (10%) | Blue Gel x3 (59%), Blue Core (31%), Murmur Script x1-3 (10%) |
+| 1 | 2 | Large Thick Scale x3 (59%), Coelus Shell (31%), Murmur Script x1-3 (10%) | Flexible Dorsal Fin x3 (59%), Coelus Egg (31%), Murmur Script x1-3 (10%) |
+| 2 | 3 | Rat Poison x3 (59%), L Purple Breastplate (31%), Murmur Script x1-3 (10%) | Deadly Poison x3 (59%), Purple Antenna (31%), Murmur Script x1-3 (10%) |
+| 2 rare | 3 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 | 4 | Heat Jelly x3 (59%), Red Cell (31%), Murmur Script x1-3 (10%) | Red Gel x3 (59%), Red Core (31%), Murmur Script x1-3 (10%) |
+| 3 | 5 | Breeze Jelly x3 (60%), Green Cell (40%) | Green Gel x3 (60%), Green Core (40%) |
+| 3 | 6 | Large Thick Scale x3 (60%), Coelus Shell (40%) | Flexible Dorsal Fin x3 (60%), Coelus Egg (40%) |
+| 3 rare | 4 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 rare | 5 | Red Cell x3 (60%), Green Cell (40%) | Red Core x2 (60%), Green Core x2 (40%) |
+| 3 rare | 6 | Green Cell x3 (60%), Blue Cell (40%) | Green Core x2 (60%), Blue Core x2 (40%) |
+| 4 | 7 | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
+
+No sparkles, fishing spots or one-time items are listed.
+
+### Fights
+
+HP and speed are given for Very Hard only.
+
+| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Very Hard) | Speed (Very Hard) |
+|---|---|---|---|---|---|---|---|
+| Slime | Mob | 33-34 | 63-64 | earth | water | 14,588-15,170 | 124-126 |
+| Fossir | Mob | 33 | 63-64 |  |  | 16,776-17,445 | 125-127 |
+| Chloro Slime | Mob | 33 | 63-64 | fire | wind | 14,588-15,170 | 124-126 |
+| Azo Slime | Mob | 33 | 63-64 | water | fire | 14,588-15,170 | 124-126 |
+| Coelus | Mob | 33 | 63-64 | earth | water | 16,776-17,445 | 125-127 |
+| Giant Slime | Horror | 43 | 74 | earth | water | 565,127 | 148 |
+| Cyrus | Boss | 33 | 64 | earth | water (Very Hard also fire) | 393,881 | 130 |
+
+"Wind" is the icon the wiki names "wing". No Rare Horror is listed. Drops (Hard / Very Hard); the boss drops nothing:
+
+- Slime: Aquamarine Jelly, Blue Cell / Blue Gel, Blue Core
+- Fossir: Rat Poison, L Purple Breastplate / Deadly Poison, Purple Antenna
+- Chloro Slime: Breeze Jelly, Green Cell / Green Gel, Green Core
+- Azo Slime: Heat Jelly, Red Cell / Red Gel, Red Core
+- Coelus: Large Thick Scale, Coelus Shell / Flexible Dorsal Fin, Coelus Egg
+- Giant Slime: Living Liquid / Odd Moving Liquid
+
+### Special rules
+
+None listed on the page beyond what the other sections say.
+
+### Completion rewards
+
+- **Tomes**: see [the dungeon list](../another-dungeon-list.md#tomes-each-dungeon-drops). On Very Hard
+  each Opus, Codex and Treatise has 0.1% per reward slot. The page's totals are 2.2% for any of 22
+  Opuses, 1.7% for any of 17 Codices and 9.5% for any of 95 Treatises. The Hard tomes also drop on Very Hard,
+  at much lower rates.
+- **Materials**, Hard: Blue Cell, Coelus Shell, L Purple Breastplate, Red Cell, Green Cell. Very Hard: Blue Core, Coelus
+  Egg, Purple Antenna, Red Core, Green Core, Fated Star Fragment.
+- **Badges**: 1st slot SPD / LCK, 2nd PWR / END, 3rd INT / SPR. Main stat on Hard 6-10, 8-15, 11-20; on Very Hard
+  11-20, 13-25, 16-30. Any sub stat on Hard up to 5, 7, 10; on Very Hard up to 10, 12, 15.
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+- **Awards, once each**: 10 Chronos Stones for clearing it on Hard, 10 for clearing it on Very Hard.
+
+### Open questions
+
+- Which drawn chest is which chest number: the pictures don't number them.
+
+## Icons on the area maps
+
+Source: the four minimaps (692 x 399) on the wiki page above, read 2026-12-23 with a pixel grid laid over
+them. No image is saved. Nothing here is checked on the phone yet.
+
+### Conversion
+
+None. These pictures are drawn street plans on a flat grey background, not pictures of the phone's screen,
+so where they sit on the phone's area map is unknown. Every position below is in picture pixels (x from
+the left, y from the top). The first phone look at a map fixes its scale and offset. Reading error: +-3 px.
+
+Icon kinds:
+
+- **Double arrow**: a walk-through door. The picture doesn't say which way it leads.
+- **Stone arch**: a second kind of door, drawn only on map 1. Most likely the way back out, so the party arrives there.
+- **Red chest**: a chest.
+- **Red star with a triangle**: a Horror and the way it faces.
+- **Blue dots**: drawn from the Horror along its street, most likely the stretch it walks (our reading).
+- **Red shield with "!"**: drawn on map 4 only, most likely the boss.
+
+### Map 1, Man-eating Marsh Cave Entrance
+
+| Icon | Meaning | Picture px x, y | Stored in the yaml? |
+|---|---|---|---|
+| Stone arch | door, below the east end of the bottom row; likely the arrival | (524, 301) | no macro yet |
+| Double arrow | door, above the west end of the top row; likely the exit | (218, 94) | no macro yet |
+| Chest | east end of the top row | (361, 115) | no macro yet |
+| Chest | east end of the bottom row's west part | (309, 284) | no macro yet |
+| Horror, facing right | west end of the middle row | (158, 200) | not a stop |
+
+### Map 2, Man-eating Marsh Hero's Path
+
+| Icon | Meaning | Picture px x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | door, above the west end of the lower left street | (179, 264) | no macro yet |
+| Double arrow | door, below the bottom row's east part | (493, 298) | no macro yet |
+| Chest | west end of the middle row's east part | (458, 200) | no macro yet |
+| Horror, facing right | west end of the top row, dots to x 494 | (327, 113) | not a stop |
+
+### Map 3, Man-eating Marsh Chaotic Site
+
+| Icon | Meaning | Picture px x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | door, above the top row's west part | (228, 100) | no macro yet |
+| Double arrow | door, below the east end of the middle row | (551, 213) | no macro yet |
+| Chest | west end of the top row's east part | (406, 113) | no macro yet |
+| Chest | west end of the middle row's west part | (173, 198) | no macro yet |
+| Chest | east end of the bottom row | (406, 284) | no macro yet |
+
+### Map 4, Man-eating Marsh Hermitage (boss)
+
+| Icon | Meaning | Picture px x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red shield | west end of the one street | (216, 182) | no macro yet |
+| Double arrow | door, below the street; likely the arrival | (419, 213) | no macro yet |
+| Chest | east end of the street | (480, 199) | no macro yet |
+
+### Streets and stairs
+
+Each street part is given as the picture x it is drawn from and to. The party stops a little before the drawn end.
+
+| Map | Top row | Middle row | Bottom row |
+|---|---|---|---|
+| 1 | 179 to 375 | 128 to 486 | 154 to 325; 359 to 566 |
+| 2 | 304 to 513 | 279 to 409; 443 to 590 | 149 to 331; 383 to 538 |
+| 3 | 149 to 356; 391 to 486 | 158 to 279; 331 to 589 | 201 to 425 |
+| 4 | - | 205 to 495 | - |
+
+| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
+|---|---|---|
+| 1 | 320 | 192, 269, 372, 449 |
+| 2 | 343, 472 | 292, 396, 525 |
+| 3 | 188, 344, 447 | 240, 369 |
+| 4 | - | - |
+
+What this means for a path:
+
+- Map 1: one stair (x 320) leads to the top row, where the likely exit is. The Horror is at the far west of the middle row.
+- Map 2: the middle row has a gap from x 409 to 443. The chest is in its east part, reached by the stairs at x 525 from below or x 472 from above.
+- Map 3: the three chests sit in three separate dead ends, one in each row.
+- Map 4: the chest is east of the likely arrival and the boss west of it, so take the chest first.
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+- Which double arrow is the arrival on maps 2 and 3.
