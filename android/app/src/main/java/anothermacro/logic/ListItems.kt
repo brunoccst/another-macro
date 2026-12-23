@@ -73,7 +73,11 @@ object ListItems {
                 when (read) {
                     Read.NoAmounts -> { noAmounts += title; continue }
                     Read.Broken -> null
-                    is Read.Rows -> read.rows.map { SavedLists.Item(it.name, it.amount, it.unsure || it.amount == null) }
+                    is Read.Rows -> read.rows.map { row ->
+                        // what was there instead of a number: the log of a run shows why it was not read
+                        if (row.amount == null) MacroLog.i("Items: $title: ${row.name}: no number in '${row.seen}'")
+                        SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null)
+                    }
                 }
             }
             if (items == null) { failed += title; continue }
@@ -172,15 +176,19 @@ object ListItems {
         val panel = read(screen, PANEL)
         val held = panel.any { "held" in Ocr.norm(it.text) }
         val rows = ItemRows.rows(texts(read(screen, NAMES)), texts(read(screen, AMOUNTS))).map { row ->
-            if (row.amount != null || !held) row else row.copy(amount = cell(screen, row.y))
+            if (row.amount != null || !held) row else {
+                val text = cell(screen, row.y)
+                val value = ItemRows.number(text)
+                row.copy(amount = value, seen = if (value == null) "${row.seen} / $text" else "")
+            }
         }
         return rows to held
     }
 
     /** A second look at one row's number, enlarged and with its label beside it. */
-    private fun cell(screen: Bitmap, y: Double): Long? {
+    private fun cell(screen: Bitmap, y: Double): String {
         val text = read(screen, Region(CELL_X, y - CELL_H / 2, CELL_W, CELL_H), 3).sortedBy { it.center.x }.joinToString(" ") { it.text }
-        return ItemRows.number(text.substringAfter(':', text.substringAfter("Held", "")).trim())
+        return text.substringAfter(':', text.substringAfter("Held", "")).trim().trimStart('.', ';').trim()
     }
 
     /** The screen read twice (a third time when the two differ). */
@@ -249,8 +257,11 @@ object ListItems {
             val screen = ctx.colorBitmap() ?: return currencies.map { null }
             val column = read(screen, TOTALS)
             return currencies.map { c ->
-                column.firstOrNull { abs(it.center.y - c.y) < 0.04 }?.let { ItemRows.number(it.text) }
-                    ?: ItemRows.number(read(screen, Region(TOTALS.x, c.y - 0.045, TOTALS.w, 0.09), 3).joinToString("") { it.text })
+                val first = column.firstOrNull { abs(it.center.y - c.y) < 0.04 }?.text
+                first?.let { ItemRows.number(it) } ?: run {
+                    val again = read(screen, Region(TOTALS.x, c.y - 0.045, TOTALS.w, 0.09), 3).joinToString("") { it.text }
+                    ItemRows.number(again).also { if (it == null) MacroLog.i("Items: ${c.name}: no number in '${first.orEmpty()} / $again'") }
+                }
             }
         }
         val a = once()

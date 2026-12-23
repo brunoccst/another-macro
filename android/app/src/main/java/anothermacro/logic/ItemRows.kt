@@ -11,8 +11,8 @@ object ItemRows {
     /** One text of a column: what was read and its centre's height (fraction of the screen). */
     data class Text(val text: String, val y: Double)
 
-    /** One row on screen. [amount] null: no number could be read. */
-    data class Row(val name: String, val amount: Long?, val y: Double, val unsure: Boolean = false)
+    /** One row on screen. [amount] null: no number could be read, and [seen] is the text found there instead. */
+    data class Row(val name: String, val amount: Long?, val y: Double, val unsure: Boolean = false, val seen: String = "")
 
     /** Two texts this close in height belong to one row (rows are 0.12 apart). */
     private const val SAME_ROW = 0.035
@@ -22,10 +22,15 @@ object ItemRows {
 
     private val LABEL = Regex("""\s*\bHe[l1i]d\s*[:;.]?.*$""", RegexOption.IGNORE_CASE)
 
-    /** A number as the game writes it ("1,125"), or null when the text is anything else. */
+    /** Digits, alone or in groups of three: text recognition reads the separator as "," or ".", with or without a space. */
+    private val NUMBER = Regex("""\d+|\d{1,3}(?: ?[,.] ?\d{3})+""")
+
+    /** A number ("1125", "1,125"), or null when the text is anything else. */
     fun number(text: String): Long? {
-        val t = text.trim().replace(",", "")
-        return if (t.length in 1..12 && t.all { it.isDigit() }) t.toLong() else null
+        val t = text.trim()
+        if (!NUMBER.matches(t)) return null
+        val digits = t.filter { it.isDigit() }
+        return if (digits.length <= 12) digits.toLong() else null
     }
 
     /** The rows of one screen from its name column and its amount column, top to bottom. */
@@ -35,7 +40,8 @@ object ItemRows {
             val name = n.text.replace(LABEL, "").trim()
             if (n.y !in WHOLE || Ocr.norm(name).length < 2) continue
             val amount = amounts.filter { abs(it.y - n.y) <= SAME_ROW }.minByOrNull { abs(it.y - n.y) }
-            rows += Row(name, amount?.let { number(it.text) }, n.y)
+            val value = amount?.let { number(it.text) }
+            rows += Row(name, value, n.y, seen = if (value == null) amount?.text.orEmpty() else "")
         }
         return rows
     }
