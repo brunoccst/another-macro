@@ -1,0 +1,130 @@
+# Temporal Surveillance Ship Kairos - Blood Ritual Site
+
+What the wiki says about the Kairos dungeon Blood Ritual Site and where everything sits on its area maps. No macro
+runs it yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Kairos (Another Dungeon)/Blood Ritual Site", revision 343350, read 2026-12-23. Text under
+CC BY-SA 4.0. Facts only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Present |
+| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#difficulty-levels) |
+| Light/Shadow story character | Ruvi (Shadow) |
+| Cat Express Ticket (Skip) | yes, after a level 4 clear |
+| Currency | Bloody Memory (543,000 buys every limited item) |
+| Required character | none listed |
+
+### Maps
+
+| # | Regular name |
+|---|---|
+| 1 | Blood Ritual Site - Entry Path |
+| 2 | Blood Ritual Site - Back Path |
+| 3 | Blood Ritual Site - Shrine Grounds |
+| 4 | Blood Ritual Site - Bottom of the Deep Well |
+
+No rare map name is listed. The wiki has minimaps for maps 1 to 3.
+
+### Every item spot
+
+Three chests on each of maps 1 to 3 and one on map 4, all holding Bloody Memory
+([amounts](temporal-surveillance-ship-kairos.md#chests)). No sparkles, fishing spots or one-time items are
+listed.
+
+### Fights
+
+The page's enemy tables are empty ("No results"): no mob, Horror or boss is listed.
+
+### Special rules
+
+The dungeon's own shop entries are not recorded here. The rest is in [the shared page](temporal-surveillance-ship-kairos.md).
+
+### Completion rewards
+
+See [the shared page](temporal-surveillance-ship-kairos.md#completion-rewards).
+
+### Open questions
+
+- Map 4's layout and where its chest is: no picture.
+- Which drawn chest is which chest number.
+- Which exit box is the arrival.
+- Every enemy of the dungeon.
+
+## Icons on the area maps
+
+Source: the three minimaps (1920 x 1080) on the wiki page above, read 2026-12-23 with a grid laid over them. No
+image is saved. Nothing here is checked on the phone yet.
+
+### Conversion
+
+Phone x = (picture x + 240) / 2400, phone y = picture y / 1080. The three street rows land on 0.40 / 0.51 / 0.63 on maps 1 and 2, 0.38 / 0.50 / 0.62 on map 3: the rows are spaced wider than on older dungeons, so check
+the scale on the phone first. Reading error: +-0.007. "?" marks a street end hidden under an icon.
+
+### Map 1, Blood Ritual Site - Entry Path
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Box, double arrow | way in or out | (0.337, 0.478) | no macro yet |
+| Chest | chest | (0.382, 0.397) | no macro yet |
+| Chest | chest | (0.630, 0.512) | no macro yet |
+| Chest | chest | (0.347, 0.632) | no macro yet |
+| Orange star | Horror, facing right | (0.427, 0.399) | no macro yet |
+| Party marker | where the party was | (0.644, 0.627) | not a stop |
+
+| Street row | Parts (x from-to) |
+|---|---|
+| top | 0.395? to 0.563 |
+| middle | 0.327 to 0.429; 0.467 to 0.641 |
+| bottom | 0.343? to 0.511; 0.576 to 0.672 |
+
+Stairs, top to middle: x 0.414, 0.539. Middle to bottom: x 0.383, 0.492, 0.600.
+
+### Map 2, Blood Ritual Site - Back Path
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Box, double arrow | way in or out | (0.631, 0.363) | no macro yet |
+| Box, double arrow | way in or out | (0.383, 0.663) | no macro yet |
+| Chest | chest | (0.360, 0.397) | no macro yet |
+| Chest | chest | (0.536, 0.629) | no macro yet |
+| Chest | chest | (0.633, 0.631) | no macro yet |
+| Orange star | Horror, facing left | (0.463, 0.398) | no macro yet |
+| Party marker | where the party was | (0.384, 0.629) | not a stop |
+
+| Street row | Parts (x from-to) |
+|---|---|
+| top | 0.360? to 0.641 |
+| middle | 0.383 to 0.625 |
+| bottom | 0.358 to 0.547; 0.576 to 0.646 |
+
+Stairs, top to middle: x 0.399, 0.477, 0.569. Middle to bottom: x 0.430, 0.507, 0.600.
+
+### Map 3, Blood Ritual Site - Shrine Grounds
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Box, double arrow | way in or out | (0.404, 0.347) | no macro yet |
+| Box, double arrow | way in or out | (0.643, 0.654) | no macro yet |
+| Chest | chest | (0.448, 0.382) | no macro yet |
+| Chest | chest | (0.639, 0.500) | no macro yet |
+| Chest | chest | (0.449, 0.621) | no macro yet |
+| Orange star | Horror, facing right | (0.500, 0.383) | no macro yet |
+| Party marker | where the party was | (0.642, 0.619) | not a stop |
+
+| Street row | Parts (x from-to) |
+|---|---|
+| top | 0.331 to 0.414; 0.434 to 0.605 |
+| middle | 0.331 to 0.653 |
+| bottom | 0.388 to 0.461?; 0.506 to 0.669 |
+
+Stairs, top to middle: x 0.357, 0.484, 0.580. Middle to bottom: x 0.404, 0.532, 0.612.
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+- A faded door and a large arrow below the streets belong to the previous door, not to the map.
