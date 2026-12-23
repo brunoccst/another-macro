@@ -81,24 +81,17 @@ class MacroLibraryTest {
         assertEquals("false", grind.getValue("until_cleared").default)
         assertEquals("bool", grind.getValue("until_cleared").type)
         // the enemies left after every stop are fought until the banner; the fight count is only a safety cap
-        for (n in listOf("dogma-tower", "burning-beast-kings-castle", "sea-of-ice")) {
+        // every dungeon with the option follows the Global parameters' defeat_all, which starts off
+        for (n in listOf("dogma-tower", "burning-beast-kings-castle", "moonlight-forest", "sea-of-ice")) {
             val p = macros.getValue(n).params
             assertFalse(n, p.containsKey("clear_battles"))
             assertFalse(n, p.containsKey("clear_first"))
             assertEquals(n, AnotherDungeon.CLEAR_MAX_BATTLES.toString(), p.getValue("clear_max_battles").default)
+            assertEquals(n, "defeat_all", p.getValue("defeat_all").global)
+            assertEquals(n, "global", p.getValue("defeat_all").default)
+            assertEquals(n, listOf("on", "off"), p.getValue("defeat_all").choices)
         }
-        // Sea of Ice follows the Global parameters' defeat_all, which starts off
-        val sea = macros.getValue("sea-of-ice").params.getValue("defeat_all")
-        assertEquals("defeat_all", sea.global)
-        assertEquals("global", sea.default)
         assertEquals("off", GameProfile.current.globals.getValue("defeat_all").default)
-        assertEquals(listOf("on", "off"), sea.choices)
-        for (n in listOf("dogma-tower", "burning-beast-kings-castle")) {
-            assertEquals(n, "bool", macros.getValue(n).params.getValue("defeat_all").type)
-        }
-        // Dogma Tower goes to the exit once its stops are done by default
-        assertEquals("false", macros.getValue("dogma-tower").params.getValue("defeat_all").default)
-        assertEquals("true", macros.getValue("burning-beast-kings-castle").params.getValue("defeat_all").default)
     }
 
     @Test fun everyDungeonMacroCarriesItsOwnDungeon() {
