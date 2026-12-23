@@ -1,7 +1,7 @@
 # Wyrmrest Isle - Dragon's Depths
 
-What the wiki says about Wyrmrest Isle - Dragon's Depths and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Wyrmrest Isle - Dragon's Depths and where everything sits on its area maps. The macro `wyrmrest-isle-dragons-depths` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -114,13 +114,13 @@ Icon kinds:
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Gold teardrop | the party's marker when the picture was taken | (0.359, 0.618) | not a stop |
-| Double arrow | walk-through exit icon at the east end of the top row | (0.651, 0.358) | no macro yet |
-| Star with a triangle | Horror, facing left, top row | (0.524, 0.380) | no macro yet |
-| Yellow star | chest 2 (top right) | (0.588, 0.370) | no macro yet |
-| Yellow star | chest 1 (bottom) | (0.525, 0.605) | no macro yet |
-| Sack with "!" | sparkle point, middle row, west | (0.412, 0.477) | no macro yet |
-| Sack with "!" | sparkle point, middle row | (0.491, 0.477) | no macro yet |
-| Sack with "!" | sparkle point, middle row, east | (0.587, 0.477) | no macro yet |
+| Double arrow | walk-through exit icon at the east end of the top row | (0.651, 0.358) | yes, unchecked |
+| Star with a triangle | Horror, facing left, top row | (0.524, 0.380) | yes, unchecked |
+| Yellow star | chest 2 (top right) | (0.588, 0.370) | yes, unchecked |
+| Yellow star | chest 1 (bottom) | (0.525, 0.605) | yes, unchecked |
+| Sack with "!" | sparkle point, middle row, west | (0.412, 0.477) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row | (0.491, 0.477) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, east | (0.587, 0.477) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -137,17 +137,17 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the west end of the top row, beside the party | (0.348, 0.357) | no macro yet |
+| Double arrow | walk-through exit icon at the west end of the top row, beside the party | (0.348, 0.357) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.348, 0.382) | not a stop |
-| Double arrow | walk-through exit icon at the east end of the middle row | (0.651, 0.477) | no macro yet |
-| Star with a triangle | Horror, facing right, top row | (0.551, 0.382) | no macro yet |
-| Sack with "!" | sparkle point, middle row, west | (0.428, 0.477) | no macro yet |
-| Sack with "!" | sparkle point, middle row | (0.524, 0.477) | no macro yet |
-| Sack with "!" | sparkle point, middle row, east | (0.620, 0.477) | no macro yet |
-| Sack with "!" | sparkle point, west of the bottom row | (0.412, 0.595) | no macro yet |
-| Sack with "!" | sparkle point, bottom row | (0.572, 0.595) | no macro yet |
-| Yellow star | chest 3 (bottom left) | (0.477, 0.607) | no macro yet |
-| Yellow star | chest 4 (bottom right) | (0.633, 0.612) | no macro yet |
+| Double arrow | walk-through exit icon at the east end of the middle row | (0.651, 0.477) | yes, unchecked |
+| Star with a triangle | Horror, facing right, top row | (0.551, 0.382) | yes, unchecked |
+| Sack with "!" | sparkle point, middle row, west | (0.428, 0.477) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row | (0.524, 0.477) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, east | (0.620, 0.477) | no: read off the area map each run |
+| Sack with "!" | sparkle point, west of the bottom row | (0.412, 0.595) | no: read off the area map each run |
+| Sack with "!" | sparkle point, bottom row | (0.572, 0.595) | no: read off the area map each run |
+| Yellow star | chest 3 (bottom left) | (0.477, 0.607) | yes, unchecked |
+| Yellow star | chest 4 (bottom right) | (0.633, 0.612) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -164,17 +164,17 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the west end of the bottom row | (0.356, 0.642) | no macro yet |
-| Double arrow | walk-through exit icon at the east end of the middle row, under the party marker | (0.644, 0.483) | no macro yet |
+| Double arrow | walk-through exit icon at the west end of the bottom row | (0.356, 0.642) | yes, unchecked |
+| Double arrow | walk-through exit icon at the east end of the middle row, under the party marker | (0.644, 0.483) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.645, 0.495) | not a stop |
-| Star with a triangle | Horror, facing right, bottom row | (0.585, 0.618) | no macro yet |
-| Yellow star | chest 5 (top left) | (0.393, 0.365) | no macro yet |
-| Yellow star | chest 6 (top right) | (0.516, 0.365) | no macro yet |
-| Sack with "!" | sparkle point, top row, east | (0.563, 0.357) | no macro yet |
-| Sack with "!" | sparkle point, middle row, west | (0.420, 0.475) | no macro yet |
-| Sack with "!" | sparkle point, middle row | (0.516, 0.475) | no macro yet |
-| Sack with "!" | sparkle point, middle row, east | (0.612, 0.475) | no macro yet |
-| Sack with "!" | sparkle point, bottom row, west | (0.388, 0.593) | no macro yet |
+| Star with a triangle | Horror, facing right, bottom row | (0.585, 0.618) | yes, unchecked |
+| Yellow star | chest 5 (top left) | (0.393, 0.365) | yes, unchecked |
+| Yellow star | chest 6 (top right) | (0.516, 0.365) | yes, unchecked |
+| Sack with "!" | sparkle point, top row, east | (0.563, 0.357) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, west | (0.420, 0.475) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row | (0.516, 0.475) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, east | (0.612, 0.475) | no: read off the area map each run |
+| Sack with "!" | sparkle point, bottom row, west | (0.388, 0.593) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -189,7 +189,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

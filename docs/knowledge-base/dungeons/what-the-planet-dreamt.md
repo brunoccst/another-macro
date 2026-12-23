@@ -1,7 +1,7 @@
 # What the Planet Dreamt
 
-What the wiki says about What the Planet Dreamt and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about What the Planet Dreamt and where everything sits on its area maps. The macro `what-the-planet-dreamt` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -123,12 +123,12 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, bottom row | (0.335, 0.629) | no macro yet |
+| Box, double arrow | way on to the next map, bottom row | (0.335, 0.629) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row (the arrival, on most maps) | (0.583, 0.629) | not a stop |
-| Gold chest | chest, middle row | (0.360, 0.514) | no macro yet |
-| Gold chest | chest, bottom row | (0.597, 0.629) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.564, 0.514) | no macro yet |
-| Star, facing right | Horror, top row | (0.461, 0.398) | no macro yet |
+| Gold chest | chest, middle row | (0.360, 0.514) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.597, 0.629) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, middle row | (0.564, 0.514) | no: read off the area map each run |
+| Star, facing right | Horror, top row | (0.461, 0.398) | yes, unchecked |
 
 The party marker is mostly hidden under the bottom right chest. Big icons in the picture's background belong
 to the scene, not to the map.
@@ -148,53 +148,53 @@ to the scene, not to the map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | arrival or exit (the picture doesn't say), top row | (0.673, 0.382) | no macro yet |
-| Box, double arrow | arrival or exit (the picture doesn't say), middle row | (0.329, 0.499) | no macro yet |
+| Box, double arrow | arrival or exit (the picture doesn't say), top row | (0.673, 0.382) | yes, unchecked |
+| Box, double arrow | arrival or exit (the picture doesn't say), middle row | (0.329, 0.499) | yes, unchecked |
 | Party marker | where the party stood in the picture, top row | (0.522, 0.382) | not a stop |
-| Gold chest | chest, bottom row | (0.525, 0.618) | no macro yet |
-| Gold chest | chest, bottom row | (0.642, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.451, 0.499) | no macro yet |
-| Star, facing right | Horror, middle row | (0.543, 0.499) | no macro yet |
+| Gold chest | chest, bottom row | (0.525, 0.618) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.642, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, middle row | (0.451, 0.499) | no: read off the area map each run |
+| Star, facing right | Horror, middle row | (0.543, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.412 to 0.663 |
-| middle | 0.341 to 0.458; 0.492 to 0.650 |
-| bottom | 0.380 to 0.570; 0.604 to 0.644 |
+| 0.382 | 0.412 to 0.663 |
+| 0.499 | 0.341 to 0.458; 0.492 to 0.650 |
+| 0.618 | 0.380 to 0.570; 0.604 to 0.644 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.434, 0.515, 0.595 |
-| middle and bottom | 0.403, 0.547, 0.626 |
+| 0.382 and 0.499 | 0.434, 0.515, 0.595 |
+| 0.499 and 0.618 | 0.403, 0.547, 0.626 |
 
 ### Map 3, Twilight Dream
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.355, 0.382) | no macro yet |
-| Box, double arrow | arrival, bottom row | (0.673, 0.618) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.355, 0.382) | yes, unchecked |
+| Box, double arrow | arrival, bottom row | (0.673, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row | (0.643, 0.618) | not a stop |
-| Gold chest | chest, bottom row | (0.433, 0.618) | no macro yet |
-| Gold chest | chest, bottom row | (0.482, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.419, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.515, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.562, 0.618) | no macro yet |
-| Star, facing right | Horror, middle row | (0.386, 0.499) | no macro yet |
+| Gold chest | chest, bottom row | (0.433, 0.618) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.482, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.419, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, top row | (0.515, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.562, 0.618) | no: read off the area map each run |
+| Star, facing right | Horror, middle row | (0.386, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.332 to 0.570 |
-| middle | 0.364 to 0.618 |
-| bottom | 0.396 to 0.658 |
+| 0.382 | 0.332 to 0.570 |
+| 0.499 | 0.364 to 0.618 |
+| 0.618 | 0.396 to 0.658 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.386, 0.467, 0.547 |
-| middle and bottom | 0.419, 0.515, 0.594 |
+| 0.382 and 0.499 | 0.386, 0.467, 0.547 |
+| 0.499 and 0.618 | 0.419, 0.515, 0.594 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

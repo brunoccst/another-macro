@@ -1,7 +1,7 @@
 # Burning Kurosagi Castle
 
-What the wiki says about Burning Kurosagi Castle and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Burning Kurosagi Castle and where everything sits on its area maps. The macro `burning-kurosagi-castle` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Burning Kurosagi Castle (Another Dungeon)", revision 319662 (last edited
@@ -121,14 +121,14 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.355, 0.382) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.355, 0.382) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row (the arrival, on most maps) | (0.650, 0.618) | not a stop |
-| Gold chest | chest, top row | (0.558, 0.382) | no macro yet |
-| Gold chest | chest, bottom row | (0.353, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.340, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.444, 0.499) | no macro yet |
-| Sack with "!" | most likely a sparkling point, bottom row | (0.563, 0.618) | no macro yet |
-| Star, facing right | Horror, middle row | (0.544, 0.499) | no macro yet |
+| Gold chest | chest, top row | (0.558, 0.382) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.353, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.340, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, middle row | (0.444, 0.499) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, bottom row | (0.563, 0.618) | no: read off the area map each run |
+| Star, facing right | Horror, middle row | (0.544, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -145,14 +145,14 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.644, 0.382) | no macro yet |
-| Box, double arrow | arrival, bottom row | (0.357, 0.618) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.644, 0.382) | yes, unchecked |
+| Box, double arrow | arrival, bottom row | (0.357, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row | (0.357, 0.618) | not a stop |
-| Gold chest | chest, bottom row | (0.429, 0.618) | no macro yet |
-| Gold chest | chest, bottom row | (0.641, 0.618) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.500, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.486, 0.499) | no macro yet |
-| Star, facing left | Horror, middle row | (0.607, 0.499) | no macro yet |
+| Gold chest | chest, bottom row | (0.429, 0.618) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.641, 0.618) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.500, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, middle row | (0.486, 0.499) | no: read off the area map each run |
+| Star, facing left | Horror, middle row | (0.607, 0.499) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -169,14 +169,14 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | arrival, top row | (0.355, 0.382) | no macro yet |
-| Box, double arrow | way on to the next map, bottom row | (0.643, 0.618) | no macro yet |
+| Box, double arrow | arrival, top row | (0.355, 0.382) | yes, unchecked |
+| Box, double arrow | way on to the next map, bottom row | (0.643, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, top row | (0.358, 0.382) | not a stop |
-| Gold chest | chest, top row | (0.660, 0.382) | no macro yet |
-| Gold chest | chest, middle row | (0.359, 0.499) | no macro yet |
-| Sack with "!" | most likely a sparkling point, top row | (0.404, 0.382) | no macro yet |
-| Sack with "!" | most likely a sparkling point, middle row | (0.583, 0.499) | no macro yet |
-| Star, facing left | Horror, bottom row | (0.431, 0.618) | no macro yet |
+| Gold chest | chest, top row | (0.660, 0.382) | yes, unchecked |
+| Gold chest | chest, middle row | (0.359, 0.499) | yes, unchecked |
+| Sack with "!" | most likely a sparkling point, top row | (0.404, 0.382) | no: read off the area map each run |
+| Sack with "!" | most likely a sparkling point, middle row | (0.583, 0.499) | no: read off the area map each run |
+| Star, facing left | Horror, bottom row | (0.431, 0.618) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -191,7 +191,7 @@ A row with two parts has a gap: the way across is over another row.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

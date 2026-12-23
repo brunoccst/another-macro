@@ -78,6 +78,30 @@ class CarefulRunTest {
         assertNull(CarefulRun.path(stored, table, arrival, listOf("chest 1" to Point(0.5, 0.2)), null))
     }
 
+    @Test fun manyStopsStillGetTheShortestOrder() {
+        val table = Route.Table(doubleArrayOf(0.0, 1000.0), doubleArrayOf(0.0, 0.03), 0.03, 0.003, 0.008, 0, 8.0)
+        // nine stops on one street, the party in the middle: all of the near side first, then all of the far side
+        val street = AreaNav.Layout(listOf(AreaNav.Seg(0.50, 0.30, 0.70)), emptyList())
+        val xs = listOf(0.52, 0.32, 0.56, 0.36, 0.60, 0.40, 0.64, 0.44, 0.68)
+        val path = CarefulRun.path(street, table, Point(0.46, 0.50), xs.mapIndexed { i, x -> "chest ${i + 1}" to Point(x, 0.50) }, Point(0.70, 0.50))!!
+        assertEquals(listOf(0.44, 0.40, 0.36, 0.32, 0.52, 0.56, 0.60, 0.64, 0.68), path.dropLast(1).map { xs[it.chest!!] })
+    }
+
+    private fun chestMap(mission: Boolean = false, chests: List<Point> = listOf(Point(0.40, 0.50))) = AnotherDungeon.MapSpec(
+        listOf("x"), stored, chests, Point(0.34, 0.50), false, sparkleIcons = true, missionSparkles = mission)
+
+    @Test fun onlyAMapWithChestsAndMovingSparklesPlansBothTogether() {
+        assertTrue(AnotherDungeon.mixes(chestMap()))
+        assertFalse(AnotherDungeon.mixes(chestMap(chests = emptyList())))
+        assertFalse(AnotherDungeon.mixes(chestMap(mission = true)))
+    }
+
+    @Test fun aChestsOwnIconIsNoSparkle() {
+        // bag icons are drawn a little above their street; the first one is the chest's
+        val spots = AnotherDungeon.sparkleSpots(chestMap(), listOf(Point(0.401, 0.473), Point(0.55, 0.473), Point(0.55, 0.30)))
+        assertEquals(listOf(Point(0.55, 0.50)), spots)
+    }
+
     @Test fun leavesOutAnExitNoStreetLeadsTo() {
         val table = Route.Table(doubleArrayOf(0.0, 1000.0), doubleArrayOf(0.0, 0.03), 0.03, 0.003, 0.008, 0, 8.0)
         val path = CarefulRun.path(stored, table, arrival, listOf("chest 1" to Point(0.37, 0.39)), Point(0.5, 0.2))!!

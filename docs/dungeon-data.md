@@ -55,7 +55,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `enemies` | `false` = the run doesn't clear the map's enemies |
 | `steps` | fixed moves for a map without a layout: `bubble` (open the "!" here), `U`/`D` (flick), `L 1000`/`R 1000` (hold), `chest L` (walk until a chest's "!" shows), `boss L` (walk until the boss's question shows), `gate` (a "!" that asks to travel on: Yes), `yes` (Yes to a travel question), `ask` (tap the "!" and leave its menu open; before a `text` step it checks that the destination list shows, else closes the box and asks again), `shop <item>` (the Souvenir Shop: exchange the item for Toto Medals, allowed spend), `sams` (the Lab: press every "!" walking east from the door, up to four Sams), `leave` (at the exit door: press the "!" bubbles in turn, cancel the mission swap box, answer Yes to the door's question), `tap 0.59 0.28` (tap a fixed screen spot, fractions), `text <words>` (tap that on-screen text, e.g. a menu entry), `ok` (tap away a toast or box), `wait <s>`, `mission` (read the mission book; stops the run when it is not the medal search) |
 | `chests_count` | chests on a map without a layout |
-| `sparkle_icons` | read the sparkles' spots off the area map |
+| `sparkle_icons` | read the sparkles' spots off the area map. On a map that also has `chests` (and no `mission_sparkles` or `portal`), one look on arrival reads them and one walk is planned through the chests, those sparkles and the exit together (the exact shortest order); an icon at a chest's spot is the chest's. A party not seen on a street: the sparkles first, then the chests |
 | `exit_walk` | the way on is walking off the screen's edge at `exit` (no sign) |
 | `exit_sign` | only this sign template counts as the exit |
 | `sparkle_icon` | with `sparkle_icons`: the area-map icon template (file in `templates/another_dungeon/`) the stops are read off, instead of the bag icon; drawn on the street itself |
@@ -122,6 +122,9 @@ the progress tables. It never overwrites a macro.
 - An icon sits on the street row its words name ("... of the top row"), else the nearest row; a chest with
   `the "!" is at (x, y)` is stored there.
 - A boss map with no picture is `boss: true, chests_count: 1`: the run sweeps it and says so.
+- `random_sparkles: true` in the choices file (the page says a random number of sparkle points spawns on
+  each map): every map but the boss's gets `sparkle_icons`, their drawn icons are not stored, and the macro
+  gets the `sparkles` option.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
   `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
 
