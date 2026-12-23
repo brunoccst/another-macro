@@ -162,6 +162,8 @@ These hold for macros you write and for any phone work you do.
    `daily-routine`, by the user, or by the agent when the user asks or when it needs the game to
    test another macro (`start-game`). No other macro opens the game itself: it expects the game to
    be open. A macro that still runs `start-game` as setup is being changed; never add it to one.
+   Exception (the user, 2026-12-23): `daily-ads` and `shop-ad` may reopen the game when a commercial
+   takes it away mid-run.
 5b. **Dungeon macros go to the door themselves.** Every dungeon macro has the option
    `go_to_door` (default `true`): it travels to the Another Dungeon door on its own.
 6. **Parties by number only.** Pick a party with the `pick-party` macro by its number (1-10),
