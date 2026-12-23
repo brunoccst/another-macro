@@ -12,9 +12,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
+| Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
+| Dragon Palace | [dragon-palace.md](dragon-palace.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
+| Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
+| Miglance Castle | [miglance-castle.md](miglance-castle.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
@@ -23,6 +27,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
+| Xeno-Domain | [xeno-domain.md](xeno-domain.md) | wiki facts only: no macro or phone notes yet |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 
 ## Every dungeon (seen on the phone)

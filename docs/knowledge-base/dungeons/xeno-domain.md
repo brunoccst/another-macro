@@ -1,0 +1,173 @@
+# Xeno-Domain
+
+What the wiki says about Xeno-Domain and where everything sits on its area maps. No macro runs it
+yet: read this page before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Xeno-Domain (Another Dungeon)", revision 325529 (last edited
+2025-10-16), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Future |
+| Recommended level | Hard 44, Very Hard 68 |
+| Required character | none listed |
+| Story character (Light/Shadow points) | Riica (Light) |
+| Cat Express Ticket (Skip) | yes |
+| 3rd reward | light icon |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+
+### Maps
+
+| # | Regular name | Rare name | Chests |
+|---|---|---|---|
+| 1 | Xeno-Domain Entrance | - | 2 |
+| 2 | Xeno-Domain Industrial Sector | Xeno-Domain Manufacturing Sector | 1 |
+| 3 | Xeno-Domain Research District | Xeno-Domain Secret Research District | 3 |
+| 4 | Xeno-Domain Terminal (boss) | - | 1 |
+
+The wiki has minimaps for maps 1 to 3, read icon by icon in [the icons below](#icons-on-the-area-maps); map 4
+has none.
+
+### Every item spot
+
+| Map | Chest | Hard | Very Hard |
+|---|---|---|---|
+| 1 | 1 | Heavy Oil x3 (59%), White Wheel (31%), Murmur Script x1-3 (10%) | White Cylinder x3 (59%), Searchlight (31%), Murmur Script x1-3 (10%) |
+| 1 | 2 | Front Cover x3 (59%), Top Wing (31%), Murmur Script x1-3 (10%) | Bottom Wing x3 (59%), Telescopic Lens (31%), Murmur Script x1-3 (10%) |
+| 2 | 3 | Iron Bullet x3 (59%), Aluminum Bolt (31%), Murmur Script x1-3 (10%) | Steel Bullet x3 (59%), Geo Metal Bolt (31%), Murmur Script x1-3 (10%) |
+| 2 rare | 3 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 | 4 | Heavy Oil x3 (59%), White Wheel (31%), Murmur Script x1-3 (10%) | White Cylinder x3 (59%), Searchlight (31%), Murmur Script x1-3 (10%) |
+| 3 | 5 | Front Cover x3 (60%), Top Wing (40%) | Bottom Wing x3 (60%), Telescopic Lens (40%) |
+| 3 | 6 | Iron Bullet x3 (60%), Aluminum Bolt (40%) | Steel Bullet x3 (60%), Geo Metal Bolt (40%) |
+| 3 rare | 4 | Prayer Script x1 (75%) or x2 (25%) | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 rare | 5 | Aluminum Bolt x3 (60%), Mini-Booster (40%) | Geo Metal Bolt x2 (60%), Booster Pack x2 (40%) |
+| 3 rare | 6 | White Wheel x3 (60%), Nanocube (40%) | Searchlight x2 (60%), Road Tube x2 (40%) |
+| 4 | 7 | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
+
+No sparkles, fishing spots or one-time items are listed.
+
+### Fights
+
+HP and speed are given for Very Hard only.
+
+| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Very Hard) | Speed (Very Hard) |
+|---|---|---|---|---|---|---|---|
+| Guard Drone | Mob | 44 | 68 | pierce | | 17,636 | 133 |
+| Guard Bot | Mob | 44 | 68 | | | 19,548 | 132 |
+| Arianrhod | Mob | 44 | 68 | water, wind | fire, earth, blunt, pierce | 23,324 | 135 |
+| Rejected Robot | Horror | 54 | 68 | | | 644,256 | 156 |
+| Obliterator (Manufacturing Sector) | Rare Horror | 54 | 78 | pierce | | 644,256 | 156 |
+| Synth Drone | Boss | ?? | ?? | fire | wind (Very Hard also earth) | 457,931 | 137 |
+
+Drops (Hard / Very Hard); the boss drops nothing:
+
+- Guard Drone: Front Cover, Top Wing, Mini-Booster / Bottom Wing, Telescopic Lens, Booster Pack
+- Guard Bot: Heavy Oil, White Wheel, Battery Cable / White Cylinder, Searchlight, Energy Cable
+- Arianrhod: Iron Bullet, Aluminum Bolt, Nanotube / Steel Bullet, Geo Metal Bolt, Road Tube
+- Rejected Robot: Elimination Stick / Destruction Stick. Obliterator: Laser Blaster / Laser Cannon
+
+### Special rules
+
+None listed on the page beyond what the other sections say.
+
+### Completion rewards
+
+- **Tomes**: see [the dungeon list](../another-dungeon-list.md#tomes-each-dungeon-drops). On Very Hard
+  each Opus, Codex and Treatise has 0.1% per reward slot (2.2% any of 22 Opuses, 1.7% any of 17 Codices,
+  9.5% any of 95 Treatises). Gratinel Psalm is listed too. The Hard tomes also drop on Very Hard, at much lower rates.
+- **Materials**, Hard: White Wheel, Top Wing, Aluminum Bolt, Battery Cable, Mini-Booster, Nanotube. Very Hard:
+  Searchlight, Telescopic Lens, Geo Metal Bolt, Energy Cable, Booster Pack, Road Tube, Fated Star Fragment.
+- **Badges**: 1st slot SPD / LCK, 2nd PWR / END, 3rd INT / SPR. Main stat on Hard 8-15, 11-20, 13-25; on Very
+  Hard 11-20, 13-25, 16-30. Any sub stat on Hard up to 7, 10, 12; on Very Hard up to 10, 12, 15.
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+- **Awards, once each**: 10 Chronos Stones for clearing it on Hard, 10 for clearing it on Very Hard.
+
+### Open questions
+
+- Which drawn chest is which chest number.
+- Map 4's layout, and where its chest is.
+
+## Icons on the area maps
+
+Source: the three minimaps (about 1790 x 1006) on the wiki page above, and the chest icons the page lays over them, read 2026-12-23 with a grid laid over them. No image is saved. Nothing here is
+checked on the phone yet.
+
+### Conversion
+
+Phone x = (px x 1920 / width + 240) / 2400 and phone y = py / height, the rule of the other dungeons for any
+16:9 picture. Reading error: +-0.005.
+
+Icon kinds:
+
+- **Red star**: a chest spot. The wiki page draws a chest icon over each one (the pictures alone only have the
+  star). There are 2, 1 and 3, the chest counts of maps 1 to 3.
+- **White double arrow**: a walk-through way in or out. These pictures have no blue or red frames.
+- **Orange or blue star with a triangle**: a Horror and the way it faces.
+- **Grey circle with a door**: off the streets, not a map object (see
+  [the user's answers](README.md#area-map-icons-the-users-answers-2026-12-14)).
+- **Gold teardrop**: the party's own marker when the picture was taken. Not a stop.
+
+### Map 1, Xeno-Domain Entrance
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | above the west end of the top row | (0.390, 0.313) | no macro yet |
+| Chest | east end of the middle row's west part | (0.448, 0.491) | no macro yet |
+| Chest | east end of the top row | (0.642, 0.348) | no macro yet |
+| Horror, facing right | middle row's east part | (0.543, 0.489) | no macro yet |
+| Party marker | by the double arrow | (0.386, 0.345) | not a stop |
+
+### Map 2, Xeno-Domain Industrial Sector
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | west end of the bottom row, under the party marker | (0.346, 0.612) | no macro yet |
+| Double arrow | below the east end of the bottom row | (0.612, 0.647) | no macro yet |
+| Chest | west end of the top row | (0.408, 0.362) | no macro yet |
+| Horror, facing right | middle row | (0.500, 0.487) | no macro yet |
+| Party marker | west end of the bottom row | (0.346, 0.612) | not a stop |
+
+### Map 3, Xeno-Domain Research District
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | above the west end of the top row, by the party marker | (0.420, 0.312) | no macro yet |
+| Double arrow | below the middle row | (0.548, 0.522) | no macro yet |
+| Chest | west end of the middle row's west part | (0.343, 0.490) | no macro yet |
+| Chest | east end of the top row's west part | (0.528, 0.348) | no macro yet |
+| Chest | west end of the top row's east part | (0.582, 0.349) | no macro yet |
+| Party marker | by the first double arrow | (0.415, 0.345) | not a stop |
+
+### Streets and stairs
+
+Each street part is given as the x it is drawn from and to.
+
+| Map | Rows (y) | Top row | Middle row | Bottom row |
+|---|---|---|---|---|
+| 1 | 0.348, 0.489, 0.631 | 0.350 to 0.651 | 0.366 to 0.457; 0.493 to 0.639 | 0.366 to 0.608 |
+| 2 | 0.362, 0.487, 0.613 | 0.401 to 0.572 | 0.413 to 0.604 | 0.346 to 0.476; 0.508 to 0.652 |
+| 3 | 0.348, 0.489, 0.631 | 0.380 to 0.536; 0.576 to 0.653 | 0.335 to 0.412; 0.444 to 0.669 | 0.346 to 0.524 |
+
+| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
+|---|---|---|
+| 1 | 0.422, 0.502, 0.614 | 0.374, 0.566 |
+| 2 | 0.468, 0.532 | 0.436, 0.580 |
+| 3 | 0.452, 0.628 | 0.387, 0.500 |
+
+What this means for a path:
+
+- Map 3: the west chest's part of the middle row joins only the bottom row (0.387), and the two top chests
+  sit on opposite sides of a gap, one reached by stairs 0.452 and one by 0.628.
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+- Which double arrow is the arrival and which the exit: the pictures don't colour them.
+- Where map 1's other way in or out is: the picture has only one double arrow.
