@@ -9,19 +9,129 @@ revision 325046, last edited 2025-09-24). Facts only, in our own words; no game 
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Future |
 | Recommended level | Very Hard 80 (Very Hard only) |
-| Cost of a run | 1 Red Key (the Ruins of Rucyana, which works the same way, costs 2 Green Keys) |
-| Cat Express Ticket (Skip) | no |
-| Reward slots | Very Hard: 1st 24+, 2nd 60+, 3rd 120+ points |
+| Required character | - |
+| Story character | - |
+| Entry cost | 1 Red Key (the Ruins of Rucyana, which works the same way, costs 2 Green Keys) |
+| Cat Express Ticket | no (no Skip) |
+| Completion reward slots | Very Hard: 1st 24+, 2nd 60+, 3rd 120+ points |
 | Light/Shadow on leaving | 18% for 1 point, 1.6% for 2, 0.4% for 3 (about 20% of runs show a gain), shared at random among free characters in the party that aren't at 255 yet; at most 3 in total |
 | Boss | none in a normal run; the two story fights are in the story section |
 | Fight cap | 30 waves of mobs for the whole dungeon (the usual dungeon has 5 per map) |
 | Award | "Searching the Toto Theater World": clear it on Very Hard (reward x10) |
 
-### How a run goes
+### Maps
+
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Central Theater | - | - | start map: the way on |
+| 2 | Toto's Village | - | - | safe zone, Forest: exit, guide, vendor, mission machine, teleporter, Souvenir Sams |
+| 3 | Toto's Research Lab | - | - | safe zone, Factory: the same |
+| 4 | Magical Forest | - | 12 (4 Mimics) | exploration: 6 medal spots, 4 corner warp statues |
+| 5 | Secret Factory | - | 12 (4 Mimics) | exploration: the same as the Forest |
+| 6 | Toto's Village - Cave, Secret Factory - Incinerator | - | - | side maps: story and one-time items |
+
+The wiki's minimaps show the grid of streets with stairs, NPC and event marks, the corner warp
+statues, chest spots and medal spots. The wiki notes the chest positions on its map are only
+where chests can be; Mimics move.
+
+### Every item spot
+
+Positions of the chest and medal spots are phone fractions from the wiki's legend maps (see
+[the Mechanics subpage](#extra-the-mechanics-subpage-and-its-six-legend-maps)).
+
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Magical Forest | Chest spot 1 | (0.426,0.164) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 2 | (0.598,0.164) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 3 | (0.302,0.335) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 4 | (0.441,0.335) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 5 | (0.618,0.335) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 6 | (0.546,0.421) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 7 | (0.440,0.592) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 8 | (0.370,0.679) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 9 | (0.549,0.679) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 10 | (0.700,0.679) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 11 | (0.400,0.851) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Chest spot 12 | (0.609,0.851) | - | one of the list below (shuffled between runs) |
+| Magical Forest | Medal spot 1 | (0.310,0.247) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | Medal spot 2 | (0.496,0.247) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | Medal spot 3 | (0.400,0.506) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | Medal spot 4 | (0.591,0.506) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | Medal spot 5 | (0.502,0.765) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | Medal spot 6 | (0.702,0.765) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Chest spot 1 | (0.351,0.143) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 2 | (0.496,0.208) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 3 | (0.457,0.337) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 4 | (0.596,0.337) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 5 | (0.440,0.401) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 6 | (0.587,0.466) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 7 | (0.423,0.530) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 8 | (0.546,0.595) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 9 | (0.351,0.659) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 10 | (0.502,0.659) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 11 | (0.559,0.724) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Chest spot 12 | (0.633,0.853) | - | one of the list below (shuffled between runs) |
+| Secret Factory | Medal spot 1 | (0.342,0.337) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Medal spot 2 | (0.660,0.401) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Medal spot 3 | (0.470,0.466) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Medal spot 4 | (0.430,0.659) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Medal spot 5 | (0.660,0.659) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Secret Factory | Medal spot 6 | (0.520,0.789) | - | 1 or 2 Toto Medals when active (3 of 6 per run) |
+| Magical Forest | One-time hidden item | Dinosaur down the village well | - | Mimi Incense Deluxe (sword), with a hidden Guiding Light or Luring Shadow item |
+| Magical Forest | One-time hidden item | Sword pedestal in the Forest | - | T. Toto's Sabre (ax), with a hidden Guiding Light or Luring Shadow item |
+| Magical Forest | One-time hidden item | Beehive in the Lost Forest | - | Turbo Handy Fan (lance), with a hidden Guiding Light or Luring Shadow item |
+| Secret Factory | One-time hidden item | Rubble in the Incinerator | - | Firework Bomb (staff), with a hidden Guiding Light or Luring Shadow item |
+| Secret Factory | One-time hidden item | Lost and Found Center (north centre) | - | Premium Pass (bow), with a hidden Guiding Light or Luring Shadow item |
+| Secret Factory | One-time hidden item | Cafe menu | - | Pro Toto Watch (hammer), with a hidden Guiding Light or Luring Shadow item |
+| Safe zone | Souvenir Sam 1 | vending machine on the exit map | - | see [Souvenir Sams](#extra-souvenir-sams) |
+| Safe zone | Souvenir Sam 2 | vending machine on the exit map | - | see [Souvenir Sams](#extra-souvenir-sams) |
+| Safe zone | Souvenir Sam 3 | vending machine on the exit map | - | see [Souvenir Sams](#extra-souvenir-sams) |
+| Safe zone | Souvenir Sam 4 | vending machine on the exit map | - | see [Souvenir Sams](#extra-souvenir-sams) |
+
+Very Hard chest contents, shuffled between the spots:
+
+- Magical Forest: 4 Mimics, Attraction Map, Souvenir Pass, High Class Scroll x4, Medium Class Scroll x4 / x8 / x12, Murmur Script x4, 20000 Git. Contents are swapped between runs, so which spot holds which is random
+- Secret Factory: 4 Mimics, Attraction Map, Souvenir Pass, Gold Lump x4, Medium Class Scroll x4, Murmur Script x4, 20000 / 60000 / 100000 Git
+
+The Pro Toto Watch draws Mimics as obstacles instead of chests on the minimap. The Souvenir Pass
+in a chest is only useful if the Sams weren't already opened this run.
+
+### Fights
+
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Guard Drone | mob | both | - | 70 | pierce | - | - | - | - | - |
+| Arianrhod | mob | both | - | 70 | water, wing | fire, earth, blunt, pierce | - | - | - | - |
+| Plum Goblin | mob | both | - | 70-72 | slash, fire | wing | - | - | - | - |
+| Goblin | mob | both | - | 70-72 | - | - | - | - | - | - |
+| Mimic | mob | chests | - | 80 | fire | - | - | - | - | - |
+| Agateram | Horror | Forest | - | 65-81 | blunt | - | - | - | - | - |
+| Forest Guardian | Horror | Forest | - | 65-81 | - | - | - | - | - | - |
+| Chimera | story boss | Forest, behind the 3 slates | - | ?? | - | - | - | under 750k | - | - |
+| Synth Drone | story boss | Factory, behind the 5 keys | - | ?? | fire | earth, wing | - | under 750k | - | - |
+
+The whole run is capped at 30 waves of mobs. Mimics are mobs of level 80 that stand as chests.
+Firework Explosive skips Goblin and Guard Bot fights; Firework Bomb skips any.
+
+### Special rules
+
+Missions, Toto Medals, a vendor, Souvenir Sams and a story: see the Extra sections below.
+
+### Completion rewards
+
+Each reward slot rolls: class change tomes (Opuses, Codices and Treatises on Very Hard, 0.1% each,
+22 Opuses, 17 Codices and many Treatises on this page), materials and drops, badges and EXP
+scrolls. The full tome list is the wiki page's.
+
+### Open questions
+
+What the page leaves open is named in [the learned page](toto-theater-world.md).
+
+### Extra: How a run goes
 
 1. The party starts on the small map **Central Theater** (the start map).
 2. The next map is the **safe zone**: Toto's Village (Magical Forest) or Toto's Research Lab
@@ -36,7 +146,7 @@ revision 325046, last edited 2025-09-24). Facts only, in our own words; no game 
    given). The exit map ends the run.
 5. Enemies drop more EXP on the Forest and more Git on the Factory.
 
-### Missions (every kind the page lists)
+### Extra: Missions (every kind the page lists)
 
 | Mission | How it finishes |
 |---|---|
@@ -50,7 +160,7 @@ revision 325046, last edited 2025-09-24). Facts only, in our own words; no game 
 Swapping: the machine next to the portal in the safe zone changes the mission for **5 Toto
 Medals** (useful for something slow, such as defeating 3 Mimics).
 
-### Toto Medals
+### Extra: Toto Medals
 
 - Earned: 5 on completing a run; 1 or 2 at each of the 3 active medal spots (they count as
   sparkles on the map); 2 from the red-hat Souvenir Sam; 20 once from the bonus room after the
@@ -58,7 +168,7 @@ Medals** (useful for something slow, such as defeating 3 Mimics).
 - Spent on: the vendor (below), swapping a mission (5), story purchases (10 each).
 - Carry over between runs. Medals are also needed by the story, so spend them with that in mind.
 
-### Vendor items (Toto Medals)
+### Extra: Vendor items (Toto Medals)
 
 | Item | Effect | Cost |
 |---|---|---|
@@ -83,59 +193,14 @@ well, T. Toto's Sabre at the sword pedestal in the forest, Turbo Handy Fan at th
 Lost Forest. Factory: Firework Bomb at the rubble in the Incinerator, Premium Pass at the Lost
 and Found Center (north centre), Pro Toto Watch at the cafe menu.
 
-### Souvenir Sams
+### Extra: Souvenir Sams
 
 Four vending machines in the exit map; one Souvenir Pass serves all four in that run. Their hat
 colour is random: white = Chant Script (1% each), black = 2 Murmur or 2 Prayer Scripts (33%),
 green = Gold Lumps (33%), purple = High Class Scrolls (33%), red = 2 Toto Medals (always exactly
 one red machine).
 
-### Maps
-
-| Map | Kind | What it holds |
-|---|---|---|
-| Central Theater | start map | the way on |
-| Toto's Village | safe zone, Forest | exit, guide, vendor, mission machine, teleporter, Souvenir Sams |
-| Toto's Research Lab | safe zone, Factory | the same |
-| Magical Forest | exploration | 12 chest spots (4 Mimics), 6 medal spots, 4 corner warp statues |
-| Secret Factory | exploration | the same |
-| Toto's Village - Cave, Secret Factory - Incinerator | side maps | story and one-time items |
-
-The wiki's minimaps show the grid of streets with stairs, NPC and event marks, the corner warp
-statues, chest spots and medal spots. The wiki notes the chest positions on its map are only
-where chests can be; Mimics move.
-
-### Every item, chest and medal spot
-
-| Where | Spots | Contents (Very Hard) |
-|---|---|---|
-| Magical Forest | 12 chest spots | 4 Mimics, Attraction Map, Souvenir Pass, High Class Scroll x4, Medium Class Scroll x4 / x8 / x12, Murmur Script x4, 20000 Git. Contents are swapped between runs, so which spot holds which is random |
-| Secret Factory | 12 chest spots | 4 Mimics, Attraction Map, Souvenir Pass, Gold Lump x4, Medium Class Scroll x4, Murmur Script x4, 20000 / 60000 / 100000 Git |
-| Both | 6 medal spots | 3 give 1 or 2 Toto Medals per run |
-| Both | one-time hidden items | 3 Guiding Light / Luring Shadow per exploration map (above) |
-| Safe zone | 4 Souvenir Sams | see Souvenir Sams |
-
-The Pro Toto Watch draws Mimics as obstacles instead of chests on the minimap. The Souvenir Pass
-in a chest is only useful if the Sams weren't already opened this run.
-
-### Every fight
-
-| Enemy | Type | Level | Weak | Resist | Where |
-|---|---|---|---|---|---|
-| Guard Drone | mob | 70 | pierce | | both |
-| Arianrhod | mob | 70 | water, wing | fire, earth, blunt, pierce | both |
-| Plum Goblin | mob | 70-72 | slash, fire | wing | both |
-| Goblin | mob | 70-72 | | | both |
-| Mimic | mob | 80 | fire | | chests |
-| Agateram | Horror | 65-81 | blunt | | Forest |
-| Forest Guardian | Horror | 65-81 | | | Forest |
-| Chimera | story boss | ?? (under 750k HP) | | | Forest, behind the 3 slates |
-| Synth Drone | story boss | ?? (under 750k HP) | fire | earth, wing | Factory, behind the 5 keys |
-
-The whole run is capped at 30 waves of mobs. Mimics are mobs of level 80 that stand as chests.
-Firework Explosive skips Goblin and Guard Bot fights; Firework Bomb skips any.
-
-### Story (not part of a normal run)
+### Extra: Story (not part of a normal run)
 
 Forest: collect three slates (Red, Yellow, Blue) with purchases of 10 medals each, a timing
 mini-game, a spirit-sign puzzle and a pillar puzzle; insert them at the centre pedestal; the
@@ -145,13 +210,7 @@ detector search, a cafe delivery round); the Synth Drone follows and gives the T
 bonus room (the staff room past the spirits in Lost Woods 2, after Mimi is saved) gives 20
 medals and a Katana.
 
-### Completion rewards
-
-Each reward slot rolls: class change tomes (Opuses, Codices and Treatises on Very Hard, 0.1% each,
-22 Opuses, 17 Codices and many Treatises on this page), materials and drops, badges and EXP
-scrolls. The full tome list is the wiki page's.
-
-### Toto's Research Lab (Factory safe zone): the wiki's minimap (shared by the user 2026-12-14)
+### Extra: Toto's Research Lab (Factory safe zone): the wiki's minimap (shared by the user 2026-12-14)
 
 Source: the wiki's Secret Factory guide, section for the Lab (a minimap with numbered marks; the user shared a screenshot of it on 2026-12-14). Three street rows joined by stairs: the party arrives on the middle row; the Factory's warp statue is on the top row. The minimap has no scale, so these are relative places only.
 
@@ -169,7 +228,7 @@ Source: the wiki's Secret Factory guide, section for the Lab (a minimap with num
 
 Marks 3 to 9 are story and hidden-item people; a normal run needs only marks 1 and 2 and the statue.
 
-### The Mechanics subpage and its six legend maps
+### Extra: The Mechanics subpage and its six legend maps
 
 Source: anothereden.wiki, page "Toto Theater World (Another Dungeon)/Mechanics", revision 343277,
 read 2026-12-23. Text only, no image.
@@ -203,8 +262,8 @@ Positions are phone fractions, fitted on the four corner statues and put on the 
 
 | Mark | Spots |
 |---|---|
-| Chests (12) | (0.426,0.164) (0.598,0.164) (0.302,0.335) (0.441,0.335) (0.618,0.335) (0.546,0.421) (0.440,0.592) (0.370,0.679) (0.549,0.679) (0.700,0.679) (0.400,0.851) (0.609,0.851) |
-| Toto Medals (6, 3 active) | (0.310,0.247) (0.496,0.247) (0.400,0.506) (0.591,0.506) (0.502,0.765) (0.702,0.765) |
+| Chests (12) | see [Every item spot](#every-item-spot) |
+| Toto Medals (6, 3 active) | see [Every item spot](#every-item-spot) |
 | Holograms (4) | (0.529,0.164) (0.303,0.506) (0.684,0.506) (0.466,0.851) |
 | Poison mist, weak or strong (6) | (0.640,0.164) (0.353,0.247) (0.558,0.335) (0.383,0.592) (0.487,0.592 strong) (0.658,0.765 strong) |
 | Wood (2) | (0.507,0.164) (0.486,0.851) |
@@ -220,8 +279,8 @@ Positions are phone fractions, fitted on the four corner statues and put on the 
 
 | Mark | Spots |
 |---|---|
-| Chests (12) | (0.351,0.143) (0.496,0.208) (0.457,0.337) (0.596,0.337) (0.440,0.401) (0.587,0.466) (0.423,0.530) (0.546,0.595) (0.351,0.659) (0.502,0.659) (0.559,0.724) (0.633,0.853) |
-| Toto Medals (6, 3 active) | (0.342,0.337) (0.660,0.401) (0.470,0.466) (0.430,0.659) (0.660,0.659) (0.520,0.789) |
+| Chests (12) | see [Every item spot](#every-item-spot) |
+| Toto Medals (6, 3 active) | see [Every item spot](#every-item-spot) |
 | Holograms (4) | (0.441,0.143) (0.660,0.466) (0.342,0.530) (0.561,0.853) |
 | Poison mist, weak or strong (6) | (0.405,0.208 strong) (0.481,0.272) (0.536,0.401 strong) (0.450,0.595 strong) (0.619,0.659 strong) (0.570,0.789) |
 | Wood (4) | (0.367,0.466) (0.504,0.466) (0.504,0.595) (0.612,0.595) |
@@ -255,11 +314,7 @@ Positions are phone fractions, fitted on the four corner statues and put on the 
   the Firework Bomb at the bottom left. The errand has a 5-minute clock.
 - The Lab and Village legend maps show the same places as the sections below.
 
-### Open questions
-
-What the page leaves open is named in [the learned page](toto-theater-world.md).
-
-### Toto's Village (Magical Forest safe zone)
+### Extra: Toto's Village (Magical Forest safe zone)
 
 Source: a labelled map of Toto's Village from the Another Eden Wiki, shared by the user on
 2026-12-14 (page "Toto Theater World (Another Dungeon)"; revision not shown on the shared
@@ -295,7 +350,7 @@ What it means for the project:
 ## Found on the phone
 
 Macro: `macros/dungeon/toto-theater-world.yaml` (its `dungeon:` block).
-Last phone check: 2026-12-20. Read this page before you change the Toto macro. Dated run notes are at
+Last phone check: 2026-12-23. Read this page before you change the Toto macro. Dated run notes are at
 the end (History); a note a later one replaced was cut on 2026-12-20.
 
 ### How it is entered
@@ -317,6 +372,20 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
 - Menu on the field: Party / Food / Quit / Other. Quit leaves the dungeon (the macro never uses it).
 
 ### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| Secret Factory | north-west warp statue | (0.341, 0.272) | 2026-12-06 | measured |
+| Secret Factory | north-east warp statue | (0.569, 0.272) | 2026-12-06 | measured |
+| Secret Factory | south-west warp statue | (0.415, 0.724) | 2026-12-06 | measured |
+| Secret Factory | south-east warp statue | (0.659, 0.724) | 2026-12-06 | measured |
+| Secret Factory | medal spot 1 | (0.660, 0.403) | 2026-12-14 | stood the same in five runs |
+| Secret Factory | medal spot 2 | (0.464, 0.467) | 2026-12-14 | stood the same in five runs |
+| Secret Factory | medal spot 3 | (0.520, 0.790) | 2026-12-14 | stood the same in five runs |
+| Secret Factory | hologram 1 | (0.561, 0.855) | 2026-12-15 | the user's 4 spots |
+| Secret Factory | hologram 2 | (0.439, 0.144) | 2026-12-15 | the user's 4 spots |
+| Secret Factory | hologram 3 | (0.659, 0.466) | 2026-12-15 | the user's 4 spots |
+| Secret Factory | hologram 4 | (0.341, 0.530) | 2026-12-15 | the user's 4 spots |
 
 #### Central Theater (shop and portal)
 
@@ -352,7 +421,7 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
   width and not over a used Sam; pressing it does not move the party, who only turn their backs to the camera
   (user, 2026-12-22), and the banner follows (tap
   the lower middle to close it; a toast that stays blocks walking).
-- Sam path (2026-12-22): the Sams and the exit door are walked from the stair wall with stored holds; see the [Lab icons page](toto-theater-world.md). Older note: Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
+- Sam path (2026-12-22): the Sams and the exit door are walked from the stair wall with stored holds; see [the Lab Sam walk](#extra-lab-sams-by-sight-and-the-walk-to-them). Older note: Sam sweep (`sam_tour:`, 2026-12-21): dead reckoning by stored holds missed Sams (trail 20261221-171239: Sams 1 and 2 pressed
   by "!" at screen x 0.49 and 0.32, the third not found in 10 looks over only 300 ms west of Sam 2 plus 900 ms east; the 4th found
   3 of 4 times; scores of a "!" are 0.86 to 0.87, with no "!" 0.80 to 0.81). Machines are about 0.15 of the screen width apart (one
   350 ms hold), the gap between the third and fourth about 0.25, from the fourth Sam to the door about 1400 ms; a "!" shows only
@@ -534,17 +603,19 @@ street end (the macro then tries the known end first and the other street ends n
 
 ### History
 
+Newest first.
+
 - 2026-12-22 (trail 20261222-180950): a battle started as the party reached the statue; the short final hold showed no walking frame, so the run opened the area map, which had the party 0.002 from its goal. Change (phone-untested): after a cut walk to a statue the statue's "!" is looked for on screen, the walk is taken once more when it does not show, and the map is the last fallback. It only shows when a battle cuts that walk.
 - 2026-12-22 (trails 20261222-173230, 134030, 125343): the climbs at x 0.643 and x 0.536 missed because the wall anchor started from wrong street ends. Row 0.401 ends east at x 0.663, not 0.651 (measured: the looks of two runs gave 0.6633 and 0.6632). Row 0.789 ends west at about x 0.515, not 0.524 (**inferred** from which flicks hit and which missed; no look there). A flick takes the party within 0.0038 of a stair and misses from 0.0047. In run 173230 a 3348 ms hold from x 0.496 to 0.536 was also cut (party at about 0.493) and counted as walked: probably the field enemy at (0.496, 0.724), **not proven** (the screen was not recorded). Changes (phone-untested): the two ends; a stored hold that something cuts is waited out and only the rest is walked; the stair search flicks 0.006 and 0.012 away from the wall and 0.006 toward it; no second look without a move; a way back to a statue ends at its "!" with no look; trail events `climb` (stair, wall, try that hit) and `cut_hold` (hold, last walking frame, time without the menu button, screen text). To see: "anchor:" lines at x 0.643 and 0.536 with no look, "hold was cut" lines.
 - 2026-12-22 (trail 20261222-125343, PR 437 test, fresh key): 53 area-map looks (202 s of 15m54s). The PR 437 anchor code never ran: the phone used the macro pack from before it (minimap still read, linear holds, `fit` 1.0 in every `look` event). Hold table fit from 13 hold/look pairs: Factory real/table 0.50 (0.50-0.54 over 1.1-3.7 s holds, 0.34-0.60 under 1 s), Lab 1.03. The Factory's area map is drawn at about half the scale walk.yaml was measured on, so the Factory's `walk_fit` is 0.50 (Lab 1.0). A stair takes the party within about +-0.004 (climbed 0.0024-0.0039 off, missed at 0.0048-0.0050). Row 0.789 stalled at the field enemy (0.618, 0.789) and the Mimic triangle (0.569, 0.789): stored legs now clear every field enemy and Mimic spot on a walked row with an `X` step.
 - 2026-12-22 (trail 20261222-120818, PR 436 test, fresh key): 118 area-map looks in 25m14s (462 s). The minimap gives no clear fit on a fresh Factory entry (score 0.21-0.61, next one 0.01-0.07 lower); only 4 of ~100 reads gave a spot and one was on the wrong row. m1 and m3 "gave nothing" because the pick tap missed: the only tap that picked a star was at screen x 0.548; taps at 0.647, 0.654, 0.48 missed (reach about 0.06 around screen x 0.55). An approach step from 0.40-0.42 or 0.57 puts the party on the star (it "vanishes"); the old tap at (0.50, y) then missed. m1's star shows at screen 0.65 from the stored stop (out of reach); the stored stop may need to move about 0.03 east (to be confirmed by the first test's "sparkle in reach" line). Changes (phone-untested): a star out of reach gets one short step sized to bring it to 0.55 (at most 2 once within 0.2), a vanished star is tapped at its last screen spot, look steps go first toward the side it was last seen; `minimap: false` on the dungeon (no position read); walks use walk.yaml's hold table times a per-map fit (`walk_fit` 0.75 start: 2222 ms planned for 0.06 needed 753 ms more in the 12-21/12-22 pairs); a stored climb is flicked from the stored x (stairs by a street end: held into the wall first) and counts when the view changes, a look only when it does not; a medal stop's last walk takes no look. New trail event `look` (followed spot, party spot, hold ms and direction, fit) to fit the table from real pairs. Open: whether the Factory field shows a stair sign for a screen anchor (not built); statue stops, the Lab exit wall and battle-cut resumes still read the map. To see: "anchor:" and "sparkle in reach" lines, "area map looks: n".
 - 2026-12-22 (trail 20261222-082709, fresh run): medal spots "gave nothing" were not battle-cut legs (the rest of the leg was walked and ended within 0.01 of the spot). At m1 (0.660, 0.403) a star at screen x ~0.63 is scenery (tap gives no banner, both visits); the real sparkle sat under the party (~0.55) and showed only after a step. At m5 (0.464, 0.467) the hold to x 0.504 stopped short, so the blockage "!" was out of reach ("0 press(es)") and later no-progress walks never pressed it. At m3 the sparkle vanished after one approach step (under the party) and 14 blind look steps followed. The exit way back was cut by a box and went to the live map. Fixes (phone-untested): no-banner positions stay out of every read on star maps, no step away from a star near the party centre, look steps go on after a no-banner tap, a vanished sparkle gets one tap at the party centre and a half step back; a clear step looks onto its x before pressing, a no-progress walk presses the "!" (3 presses, then the leg fails and is reported); the stored way back resumes after a cut. To see: "a \"!\" in the way to x ... was pressed", "the way back to the statue was cut at ...; walking the rest".
+- 2026-12-22: the Lab's holds were measured with the connector walk tool's old gesture (press (0.5, 0.55), slide 0.06). Game logic's gesture
+  (press (0.5, 0.65), slide 0.1) walks about 1.13x farther per hold. The shared `Stick` helper now gives both tools the logic gesture; the
+  Lab's `stickHold` keeps the old one until its stops are measured again with the new one.
 - 2026-12-21 (trail 20261221-135156, afternoon run with PR 417): the stored leg to the third medal spot (0.520, 0.790) went west along row 0.532 past the chest sack at (0.422, 0.530). The party stopped at x 0.418 in front of the sack, "!" pressed (the chest popup, the chest opened), yet the street stayed shut: "the climb at x 0.357 did not change the row" 5 times in 27 min, and discovery planned the same leg. Cause: the generator used the street graph only. Now the generator treats a chest sack as a wall (a walk may end in front of it, never pass it) and a lone "!" blockage as passable at a cost: the leg then has an `X x` step (walk to x, press the "!", answer the tool prompt). A climb that fails after every try is never walked again in that map (stored leg, discovery plan), and is reported. A test fails when a stored leg passes a chest or a blockage without a clear step. Open: whether an opened chest ever clears the street (it did not here); whether the blockages other than (0.504, 0.466) and (0.430, 0.724), which runs walked through, open with the Sabre.
 - 2026-12-21 (trail 20261221-110620): the medal stop m5 at (0.520, 0.790) found no sparkle for about 100 s ("no sparkle in sight" steps), then the party was read at (0.593, 0.791), the position the look-around steps had left it at, not where the walk ended. One weeds "!" on the row-0.724 street held the party back for three long holds; the walk speed the tour learns dropped to its floor from those blocked holds, so later holds ran about 3 times too long. Fix (phone-untested): a hold that moved under a third of its expected distance no longer teaches the speed, and the last walk of a stored leg logs the party's read x and the speed. To see: the "last walk to x" log line at the next m5 stop.
 - 2026-12-20 (night, trail 214322): a run that began inside the Factory (party at (0.610, 0.530), no statue entry) fell to discovery for the medals and opened 0 chests (every tour needed a statue entry, the mission book was unread). The exit stair at x 0.610 (row 0.337 to 0.272) missed again and the exit "ask" pressed a Mimic spot's "!" (a reward box), then the destination text was searched blind. Fixes (phone-untested): tours start from the located spot, the book is read first, the "ask" needs the destination list, the climb retries at x +-0.010. To see: where the 0.610 stair stops.
-
-Newest first.
-
 - 2026-12-20: a run hung 15 min on the question "Use T. Toto's Sabre to cut the tree?" (Yes/No) during leg m2 to m3;
   the profile rule only knew "cut the weeds". Any "cut the ..." question is now answered Yes.
 - 2026-12-20: Central Theater shop walk 2.4 s right, tested in 4 trail runs; leftover fallbacks planned
@@ -573,39 +644,7 @@ Newest first.
   Toto Medal x2 with a Pass held. Light and Shadow totals were 412 and 95 (2026-12-03) and 417 and 97
   (2026-12-05).
 
-- 2026-12-22: the Lab's holds were measured with the connector walk tool's old gesture (press (0.5, 0.55), slide 0.06). Game logic's gesture
-  (press (0.5, 0.65), slide 0.1) walks about 1.13x farther per hold. The shared `Stick` helper now gives both tools the logic gesture; the
-  Lab's `stickHold` keeps the old one until its stops are measured again with the new one.
-
-## Icons on the area maps
-
-### The wiki minimap's marks as phone coordinates (user's screenshot, 2026-12-14)
-
-Source: the wiki page's minimap picture of the Lab (marks 1 to 9 over a street sketch; no scale). Marks 1 to 8 are drawn, 9 has no number on the sketch (its inset shows a door-and-arrow mark).
-
-#### Conversion
-
- the sketch's streets are lined up with the stored Lab layout (`macros/dungeon/toto-theater-world.yaml`, Lab map): top row y 0.361 (statue), middle row y 0.499, lower row y 0.640; stairs at x 0.508 (top to middle) and x 0.540 (middle to lower). On the 1280-pixel screenshot the stair at 0.508 stands at px x 650, the stair at 0.540 at px x 685; the rows sit at px y 205 / 295 / 380. So x = 0.508 + (px - 650) / 1094 and y = 0.361 + (py - 205) / 652. The two ends agree with the stored segments within about 0.02, the statue gear lands on the stored exit spot (0.509, 0.361). Marks hover a little above their street: each is put on the street under it. Precision: about +-0.02.
-
-#### Marks
-
-| mark | what | street spot (x, y) |
-|---|---|---|
-| 1 | mission change machine and the exit door (the same spot as 2) | (0.43, 0.499) west part of the middle row |
-| 2 | the 4 Souvenir Sams, a row of machines | (0.40 to 0.45, 0.499), matches the stored Sam stops (0.344 to 0.449 on the screen) |
-| 3 | robot research staff | (0.45, 0.361) top row, west of the statue |
-| 4 | boy (membership card) | (0.485, 0.361) top row, left of the statue |
-| 5 | cat-swipe and cat-toy researchers | (0.525, 0.361) top row, right of the statue |
-| statue | warp statue (gear) | (0.509, 0.361), the stored exit spot |
-| 6 | research staff (special metal detector) | (0.557, 0.499) east end of the middle row |
-| 7 | janitor | (0.57, 0.640) lower row |
-| 8 | research staff (incinerator) | (0.50, 0.640) west end of the lower row |
-| 9 | guard at the cafe door | not placed on the sketch; the lower row's east end (0.597, 0.640) is a guess |
-| stairs | top to middle / middle to lower | x 0.508 / x 0.540 |
-
-The party marker on the sketch (an eye symbol) sits at about (0.49, 0.50) next to marks 1 and 2.
-
-A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; marks 3 to 9 are story people and stay unvisited.
+### Extra: Lab Sams by sight, and the walk to them
 
 #### Sam "!" by sight (2026-12-15, phone trails)
 
@@ -644,85 +683,220 @@ A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; mark
 - The walk now: stair wall, hold 3270 ms west (3 Sams), about 950 ms (4th Sam), about 1450 ms (door). The 950 and 1450 ms holds are calculated from the measured ones, not measured. The step search and the walk from the west wall are the fallbacks.
 - The item box is closed once the field's menu button is back; the field's own "Menu" and "Rewards" were read as more box text.
 
-#### Open questions
-
 What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).
 
-### Icons on the game's area map (learned)
+## Icons on the area maps
+
+Source: the wiki page's minimap picture of the Lab, from the user's screenshot of 2026-12-14 (marks 1 to 9 over a street sketch; no scale). Marks 1 to 8 are drawn, 9 has no number on the sketch (its inset shows a door-and-arrow mark).
 
 Source: a screenshot of the game's area map of the Magical Forest that the user shared on
-2026-12-14 (Pro Toto Watch icons on). Text only, no image. The macro does not walk this map yet;
-this page is the base for its fixed paths (AGENTS.md 6.9a). Same method as
+2026-12-14 (Pro Toto Watch icons on). Text only, no image.
+
+The macro does not walk this map yet; this page is the base for its fixed paths (AGENTS.md 6.9a). Same method as
 [toto-theater-world-secret-factory-icons.md](toto-theater-world.md). The village hub:
 [toto-theater-world-village.md](toto-theater-world.md).
 
-#### Conversion
+Source: a screenshot of the game's area map the user shared on 2026-12-14 (Pro Toto Watch icons on). Text only, no image. Stored data compared against: `macros/dungeon/toto-theater-world.yaml` (Secret Factory map). Read it before you change the Factory's stored spots or tours.
+
+### Conversion
+
+#### Toto's Research Lab (the wiki minimap's marks)
+
+The sketch's streets are lined up with the stored Lab layout (`macros/dungeon/toto-theater-world.yaml`, Lab map): top row y 0.361 (statue), middle row y 0.499, lower row y 0.640; stairs at x 0.508 (top to middle) and x 0.540 (middle to lower). On the 1280-pixel screenshot the stair at 0.508 stands at px x 650, the stair at 0.540 at px x 685; the rows sit at px y 205 / 295 / 380. So x = 0.508 + (px - 650) / 1094 and y = 0.361 + (py - 205) / 652. The two ends agree with the stored segments within about 0.02, the statue gear lands on the stored exit spot (0.509, 0.361). Marks hover a little above their street: each is put on the street under it. Precision: about +-0.02.
+
+#### Magical Forest (game area map)
 
 Phone x = (240 + 1.5 px) / 2400 and phone y = 1.5 (py + 6) / 1080, where px/py are pixels of the
 1280x720 screenshot. This is the conversion checked on the Secret Factory's 4 statues. Icon
 positions were read by eye: +-0.01. Not yet checked on the phone for this map: the first
 mapping run should walk to one corner statue and one chest and confirm.
 
-#### Layout of the streets
+#### Secret Factory (game area map)
+
+phone x = (240 + 1.5 px) / 2400, row = nearest street row of py = 1.5 (y+6)/1080 (checked on the 4 statues: x .341/.569/.415/.659 match the stored ones). Icon pixel positions read by eye from a 1280x720 screenshot: +-0.01.
+
+### Map 1, Central Theater
+
+No picture of this map.
+
+### Map 2, Toto's Research Lab
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| 1 | mission change machine and the exit door (the same spot as 2) | (0.43, 0.499) west part of the middle row | walked by the stored holds (`sam_tour:`) |
+| 2 | the 4 Souvenir Sams, a row of machines | (0.40 to 0.45, 0.499), matches the stored Sam stops (0.344 to 0.449 on the screen) | walked by the stored holds (`sam_tour:`) |
+| 3 | robot research staff | (0.45, 0.361) top row, west of the statue | no |
+| 4 | boy (membership card) | (0.485, 0.361) top row, left of the statue | no |
+| 5 | cat-swipe and cat-toy researchers | (0.525, 0.361) top row, right of the statue | no |
+| statue | warp statue (gear) | (0.509, 0.361), the stored exit spot | yes, the exit (0.509, 0.361) |
+| 6 | research staff (special metal detector) | (0.557, 0.499) east end of the middle row | no |
+| 7 | janitor | (0.57, 0.640) lower row | no |
+| 8 | research staff (incinerator) | (0.50, 0.640) west end of the lower row | no |
+| 9 | guard at the cafe door | not placed on the sketch; the lower row's east end (0.597, 0.640) is a guess | no |
+| stairs | top to middle / middle to lower | x 0.508 / x 0.540 | stairs of the yaml links |
+
+The party marker on the sketch (an eye symbol) sits at about (0.49, 0.50) next to marks 1 and 2.
+
+A run needs only marks 1 and 2 (the Sam stops and the door) and the statue; marks 3 to 9 are story people and stay unvisited.
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.361 | 0.466 to 0.550 |
+| 0.499 | 0.402 to 0.550 |
+| 0.640 | 0.500 to 0.597 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.361 - 0.499 | 0.508 |
+| 0.499 - 0.640 | 0.540 |
+
+### Map 3, Secret Factory
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest (sack) | chest | (0.348,0.143) | yes, `chest_tour` |
+| chest (sack) | chest | (0.496,0.208) | yes, `chest_tour` |
+| chest (sack) | chest | (0.455,0.337) | yes, `chest_tour` |
+| chest (sack) | chest | (0.438,0.401) | yes, `chest_tour` |
+| chest (sack) | chest | (0.422,0.53) | yes, `chest_tour` |
+| chest (sack) | chest | (0.348,0.659) | yes, `chest_tour` |
+| chest (sack) | chest | (0.504,0.659) | yes, `chest_tour` |
+| chest (sack) | chest | (0.634,0.853) | yes, `chest_tour` |
+| triangle "!" | possible Mimic | (0.406,0.208) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.479,0.272) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.594,0.337) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.537,0.401) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.586,0.466) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.544,0.595) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.447,0.595) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.618,0.659) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.561,0.724) | yes, `mimic_tour` |
+| triangle "!" | possible Mimic | (0.569,0.789) | yes, `mimic_tour` |
+| white star "!" | field enemy | (0.455,0.208) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.389,0.272) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.504,0.337) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.627,0.466) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.455,0.53) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.381,0.595) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.578,0.595) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.496,0.724) | yes, `enemy_tour` |
+| white star "!" | field enemy | (0.618,0.789) | yes, `enemy_tour` |
+| hand | medal spot | (0.341,0.337) | yes, `medal_tour` |
+| hand | medal spot | (0.429,0.659) | yes, `medal_tour` |
+| hand | medal spot | (0.518,0.789) | yes, as (0.520, 0.790) |
+| gear | warp statue | (0.341,0.272) | yes, `statues` |
+| gear | warp statue | (0.569,0.272) | yes, `statues` |
+| gear | warp statue | (0.414,0.724) | yes, `statues` |
+| gear | warp statue | (0.659,0.724) | yes, `statues` |
+| lone "!" | blockage or hologram | (0.438,0.143) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.553,0.272) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.364,0.466) | no |
+| lone "!" | blockage or hologram | (0.659,0.466) | yes, `holo_tour` |
+| lone "!" | blockage or hologram | (0.341,0.53) | yes, `holo_tour` |
+| lone "!" | blockage or hologram | (0.504,0.466) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.504,0.595) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.609,0.595) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.43,0.724) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.561,0.853) | yes, `lone_icons` |
+| lone "!" | blockage or hologram | (0.504,0.401) | no |
+
+Streets: not listed for this picture; the stored layout in the yaml (`segs:`) holds them.
+
+Stairs: not listed for this picture; the stored layout in the yaml (`links:`) holds them.
+
+### Map 4, Magical Forest
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| gear | corner warp statue | (0.320,0.147) | no |
+| gear | corner warp statue | (0.699,0.147) | no |
+| gear | corner warp statue | (0.300,0.828) | no |
+| gear | corner warp statue | (0.689,0.832) | no |
+| sack | chest | (0.597,0.143) | no |
+| sack | chest | (0.300,0.314) | no |
+| sack | chest | (0.443,0.312) | no |
+| sack | chest | (0.546,0.401) | no |
+| sack | chest | (0.433,0.571) | no |
+| sack | chest | (0.372,0.657) | no |
+| sack | chest | (0.546,0.657) | no |
+| sack | chest | (0.402,0.831) | no |
+| triangle "!" | possible Mimic | (0.423,0.143) | no |
+| triangle "!" | possible Mimic | (0.637,0.163) | no |
+| triangle "!" | possible Mimic | (0.351,0.247) | no |
+| triangle "!" | possible Mimic | (0.556,0.335) | no |
+| triangle "!" | possible Mimic | (0.617,0.312) | no |
+| triangle "!" | possible Mimic | (0.382,0.592) | no |
+| triangle "!" | possible Mimic | (0.484,0.592) | no |
+| triangle "!" | possible Mimic | (0.699,0.657) | no |
+| triangle "!" | possible Mimic | (0.657,0.765) | no |
+| triangle "!" | possible Mimic | (0.607,0.831) | no |
+| star "!" | field enemy | (0.433,0.250) | no |
+| star "!" | field enemy | (0.586,0.251) | no |
+| star "!" | field enemy | (0.362,0.421) | no |
+| star "!" | field enemy | (0.504,0.421) | no |
+| star "!" | field enemy | (0.658,0.421) | no |
+| star "!" | field enemy | (0.331,0.592) | no |
+| star "!" | field enemy | (0.627,0.592) | no |
+| star "!" | field enemy | (0.443,0.679) | no |
+| star "!" | field enemy | (0.566,0.765) | no |
+| hand | medal spot | (0.311,0.228) | no |
+| hand | medal spot | (0.586,0.489) | no |
+| hand | medal spot | (0.699,0.746) | no |
+| lone "!" | lone "!" | (0.504,0.163) | no |
+| lone "!" | lone "!" | (0.525,0.143) | no |
+| lone "!" | lone "!" | (0.638,0.289) | no |
+| lone "!" | lone "!" | (0.402,0.421) | no |
+| lone "!" | lone "!" | (0.300,0.487) | no |
+| lone "!" | lone "!" | (0.688,0.489) | no |
+| lone "!" | lone "!" | (0.586,0.592) | no |
+| lone "!" | lone "!" | (0.351,0.721) | no |
+| lone "!" | lone "!" | (0.463,0.829) | no |
+| lone "!" | lone "!" | (0.484,0.850) | no |
+| cyan star | Horror | (0.403,0.338) | no |
+| cyan star | Horror | (0.659,0.679) | no |
+| cyan star | Horror | (0.361,0.765) | no |
+| eye (party marker) | next to the bottom-left statue: the run was at that corner | (0.300,0.851) | no |
+| double arrow | entrance to another area, not used | (0.501,0.476) | no |
+| double arrow | entrance to another area, not used | (0.515,0.818) | no |
+
+The user said on 2026-12-14 that the cyan stars are Horrors.
+
+- The big "!" at the top centre is the background statue showing through the semi-transparent
+  map; it is not part of the map (user, 2026-12-14).
+- The two double arrows, at (0.501,0.476) and (0.515,0.818), are entrances to another area; the
+
+The party marker sits next to the bottom-left statue in the picture: the run was at that corner.
 
 The grid has 9 street rows and runs from x 0.296 to 0.704 (the Secret Factory has 12 rows and
 runs from x 0.341 to 0.659). The Magical Forest is therefore wider and shorter.
 
-Street rows (phone y): 0.164, 0.247, 0.335, 0.421, 0.506, 0.592, 0.679, 0.765, 0.851.
+Streets: parts per row are not listed. Street rows (phone y): 0.164, 0.247, 0.335, 0.421, 0.506, 0.592, 0.679, 0.765, 0.851.
 
 Vertical connectors between two rows (phone x), measured from the picture:
 
-| Between rows | Connectors at x |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| 1 - 2 | 0.382, 0.453, 0.556, 0.607, 0.679 |
-| 2 - 3 | 0.331, 0.412, 0.525, 0.638 |
-| 3 - 4 | 0.382, 0.484, 0.576, 0.679 |
-| 4 - 5 | 0.321, 0.433, 0.525, 0.638 |
-| 5 - 6 | 0.361, 0.464, 0.556, 0.607 |
-| 6 - 7 | 0.310, 0.403, 0.504, 0.658 |
-| 7 - 8 | 0.464, 0.587, 0.679 |
-| 8 - 9 | 0.321, 0.382, 0.433, 0.546, 0.638 |
+| 1 - 2 (0.164 - 0.247) | 0.382, 0.453, 0.556, 0.607, 0.679 |
+| 2 - 3 (0.247 - 0.335) | 0.331, 0.412, 0.525, 0.638 |
+| 3 - 4 (0.335 - 0.421) | 0.382, 0.484, 0.576, 0.679 |
+| 4 - 5 (0.421 - 0.506) | 0.321, 0.433, 0.525, 0.638 |
+| 5 - 6 (0.506 - 0.592) | 0.361, 0.464, 0.556, 0.607 |
+| 6 - 7 (0.592 - 0.679) | 0.310, 0.403, 0.504, 0.658 |
+| 7 - 8 (0.679 - 0.765) | 0.464, 0.587, 0.679 |
+| 8 - 9 (0.765 - 0.851) | 0.321, 0.382, 0.433, 0.546, 0.638 |
 
 Some row 1 to 9 streets are broken into pieces by short gaps (for example row 1 between x about
 0.43 and 0.45 and again near 0.58): walk the connectors above, not straight along a row, and
 confirm every gap on the phone. Icons hide parts of the streets in the picture, so a gap that
 is only an icon may not be a real break.
 
-#### Icons (phone coordinates)
+### Map 5, Toto's Village
 
-##### corner statue (gear) (4)
-(0.320,0.147), (0.699,0.147), (0.300,0.828), (0.689,0.832)
+No phone positions measured: the labelled map is in [From the wiki](#extra-totos-village-magical-forest-safe-zone).
 
-The party marker sits next to the bottom-left statue in the picture: the run was at that corner
-(0.300,0.851).
+### Against the stored data
 
-##### chest (sack) (8)
-(0.597,0.143), (0.300,0.314), (0.443,0.312), (0.546,0.401), (0.433,0.571), (0.372,0.657), (0.546,0.657), (0.402,0.831)
-
-##### possible Mimic (triangle !) (10)
-(0.423,0.143), (0.637,0.163), (0.351,0.247), (0.556,0.335), (0.617,0.312), (0.382,0.592), (0.484,0.592), (0.699,0.657), (0.657,0.765), (0.607,0.831)
-
-##### field enemy (star !) (9)
-(0.433,0.250), (0.586,0.251), (0.362,0.421), (0.504,0.421), (0.658,0.421), (0.331,0.592), (0.627,0.592), (0.443,0.679), (0.566,0.765)
-
-##### medal hand (3)
-(0.311,0.228), (0.586,0.489), (0.699,0.746)
-
-##### lone ! (10)
-(0.504,0.163), (0.525,0.143), (0.638,0.289), (0.402,0.421), (0.300,0.487), (0.688,0.489), (0.586,0.592), (0.351,0.721), (0.463,0.829), (0.484,0.850)
-
-##### Horror (cyan star) (3)
-(0.403,0.338), (0.659,0.679), (0.361,0.765)
-
-The user said on 2026-12-14 that the cyan stars are Horrors.
-
-##### Left out of the lists
-- The big "!" at the top centre is the background statue showing through the semi-transparent
-  map; it is not part of the map (user, 2026-12-14).
-- The two double arrows, at (0.501,0.476) and (0.515,0.818), are entrances to another area; the
-  project does not use them (user, 2026-12-14).
-
-#### Reading notes
+#### Magical Forest: reading notes
 
 - The counts match the Secret Factory icon map exactly: 8 chests, 10 triangles, 9 stars, 3 hands,
   4 statues. So the two maps share the rules. A Mimic can be any of the 10 triangles and
@@ -733,7 +907,7 @@ The user said on 2026-12-14 that the cyan stars are Horrors.
 - Chest and enemy spots on the Factory repeated across runs (user, 2026-12-14); assume the
   same here until a second screenshot shows otherwise.
 
-#### Base plan for fixed paths (not built)
+#### Magical Forest: base plan for fixed paths (not built)
 
 1. Start corner is random (one of the 4 statues); the three other corner statues must be
    touched once before they can be used (wiki). Plan one tour per start corner.
@@ -746,46 +920,16 @@ The user said on 2026-12-14 that the cyan stars are Horrors.
 5. Before any macro code: map the Forest on the phone with the user's recording and check the
    conversion on one statue and one chest.
 
-#### Open questions
-
-What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).
-
-### Icons on the game's area map (learned)
-
-Source: a screenshot of the game's area map the user shared on 2026-12-14 (Pro Toto Watch icons on). Text only, no image. Stored data compared against: `macros/dungeon/toto-theater-world.yaml` (Secret Factory map). Read it before you change the Factory's stored spots or tours.
-
-#### Conversion
-
- phone x = (240 + 1.5 px) / 2400, row = nearest street row of py = 1.5 (y+6)/1080 (checked on the 4 statues: x .341/.569/.415/.659 match the stored ones). Icon pixel positions read by eye from a 1280x720 screenshot: +-0.01.
-
-#### Icons (phone coordinates)
-
-##### chest (sack) (8)
-(0.348,0.143), (0.496,0.208), (0.455,0.337), (0.438,0.401), (0.422,0.53), (0.348,0.659), (0.504,0.659), (0.634,0.853)
-
-##### mimic (triangle !) (10)
-(0.406,0.208), (0.479,0.272), (0.594,0.337), (0.537,0.401), (0.586,0.466), (0.544,0.595), (0.447,0.595), (0.618,0.659), (0.561,0.724), (0.569,0.789)
-
-##### field enemy (white star with "!") (9)
-(0.455,0.208), (0.389,0.272), (0.504,0.337), (0.627,0.466), (0.455,0.53), (0.381,0.595), (0.578,0.595), (0.496,0.724), (0.618,0.789)
-
-##### medal hand (3)
-(0.341,0.337), (0.429,0.659), (0.518,0.789)
-
-##### statue (gear) (4)
-(0.341,0.272), (0.569,0.272), (0.414,0.724), (0.659,0.724)
-
-##### lone ! (11)
-(0.438,0.143), (0.553,0.272), (0.364,0.466), (0.659,0.466), (0.341,0.53), (0.504,0.466), (0.504,0.595), (0.609,0.595), (0.43,0.724), (0.561,0.853), (0.504,0.401)
-#### Against the stored data
+#### Secret Factory
 
 ##### Reading notes
 - The lone "!" list matches the project's stored `lone_icons`, so the conversion holds.
 - The 3 medal hands differ from the stored medal tour (spots A (0.660,0.403) and B (0.464,0.467) are not hands here; (0.341,0.337) and (0.429,0.659) are). The wiki says 6 medal spots, 3 active per run, so the tour must cope with any of them.
 - 8 chest sacks fit the wiki's 12 chest spots minus 4 Mimics; the wiki's legend map reads 4 of the 10 triangles as Mimic spots and 6 as poison mist (see
-[the Mechanics subpage](#the-mechanics-subpage-and-its-six-legend-maps)).
+[the Mechanics subpage](#extra-the-mechanics-subpage-and-its-six-legend-maps)).
 
 #### Stored tours (2026-12-14)
+
 The medal and chest spots are stored with their walking moves (`medal_tour` and `chest_tour` of the Factory map, generated by `python -m another_macro.toto_tours`). Medal spots: the 3 hands of the area map plus the spots earlier runs found (the third hand (0.518, 0.789) is the run spot (0.520, 0.790)) and the wiki's (0.660, 0.659) (not checked on the phone), 6 in all; 3 are active per run. The tour first walks the 3 that runs found most (`always:`) with no look; when they leave the mission short, one look adds the other stored spots that show their icon (phone-untested). Chest spots: the 8 sacks above. The legs come from the street graph with the map's gaps cut; legs that runs proved (`known_legs`) win. The row 0.466 stub east of the gap (x 0.608 to 0.617) is joined to its east end, as the repeated live plans walk it. Every tour has legs from all 4 statues (2026-12-15, so any entry works): medal and chest tours store every pair of spots both ways and the app picks the cheapest order of the active ones; the Southeast and Southwest entry start spots are the statue's own spot, not yet measured. Not measured on the phone yet: every leg except the ones in `known_legs`. Phone run 2026-12-15 09:22 Berlin (Northeast entry, medal mission): the first stored leg (to m2, climb at x 0.610) stopped at (0.610, 0.339) and the live plan finished it, so the hand-over was inside the tour's first leg, not before it. Mimic and enemy hunts store ALL 10 triangle spots (`mimic_tour`; the user 2026-12-14: a Mimic can be any triangle and moves between runs) and all 9 field-enemy spots (`enemy_tour`, the white star with "!"), walked in the shortest order of the statue entry the party came in at (each of the 4 entries has its own stored order, every order tried) until the mission book's count is reached, with a second pass if short. Not measured on the phone yet: how a Mimic starts its battle at a spot, and how long a pass takes. Phone run 2026-12-23 (enemy mission): a battle can start right at the blockage on the leg e2 > e3, cutting the stored hold before the party moved, with no stored spot near; a cut hunt leg is now walked on from where the party stands. A hunt that ends with the mission done goes on to the exit (the same run stopped there). Both fixes are not tested on the phone.
 
 #### Icon answers (the user, 2026-12-15)
@@ -803,7 +947,9 @@ The medal and chest spots are stored with their walking moves (`medal_tour` and 
 - Why the leg from the north-east entry to the first medal stopped at (0.610, 0.339) on the 12-15 08:33 run: the street data has a gap on row 0.337 from x 0.597 to 0.619 and the stair at x 0.610 lands inside it (the generator joins the stair to the street east of it with a stub). A walk east from the landing may therefore be blocked in the game, or a battle interrupted it; the stored data cannot tell which. Open: check the party's row and what stands there on the next phone run.
 - The street on row 0.466 breaks between x 0.592 and 0.608 (2026-12-21, trail 20261221-153137, same stop on 12-15 and 12-20): the party stood at (0.585-0.590, 0.467) and the climb at x 0.610 missed 5 times, after a Mimic at (0.586, 0.466) was fought and won. The stair's foot is on the piece east of the break (0.608 to 0.651), so the way up to the first medal from the west goes by the stair at x 0.643 on row 0.530 (west of it nothing joins). The stored streets now hold the two pieces apart.
 
-#### Open questions
+### Open questions
 
 - Unchecked street ends: these spots lie just outside their stored street. No end was changed without a measurement: medals (0.464, 0.467) and (0.429, 0.659); chests (0.348, 0.143), (0.496, 0.208), (0.438, 0.401), (0.348, 0.659), (0.634, 0.853); Mimic spot (0.544, 0.595); holograms (0.561, 0.855), (0.659, 0.466), (0.341, 0.530). Some sit in a map gap, not at a street's outer end.
+What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).
+
 What is left open is named in the sections above and in the [mapping notes](toto-theater-world.md).

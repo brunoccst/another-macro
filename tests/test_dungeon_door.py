@@ -29,9 +29,23 @@ def test_phantom_crystal_has_a_door_entry():
     assert e["era"] == "???" and e["continent"] == "Illusion World"
 
 
-def test_every_entry_has_an_era_tab():
+def test_every_entry_has_an_era_tab_unless_unchecked():
     for name, e in doors().items():
+        if e.get("unchecked") and "era" not in e:
+            continue
         assert e.get("era") in {"Antiquity", "Present", "Future", "???"}, name
+
+
+def test_every_listed_dungeon_has_a_door_entry():
+    names = []
+    for line in (ROOT / "docs/knowledge-base/another-dungeon-list.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("### Tomes"):
+            break
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) > 10 and cells[1] not in ("Dungeon", "") and not cells[1].startswith("-"):
+            names.append(cells[1])
+    assert len(names) == 82
+    assert not sorted(set(names) - set(doors()))
 
 
 def test_dungeon_door_loads_the_door_templates():

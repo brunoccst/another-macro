@@ -106,7 +106,9 @@ needs, and the page layouts: [templates](../../templates.md).
   the dungeon's key(s); the count can't be chosen. The door's "!" is drawn ~10% larger
   than a chest's.
   The macro for this walk is the basic macro `dungeon-door`; where each dungeon's label sits
-  is stored in `templates/another_dungeon/known_doors.yaml` (new dungeon: add its entry).
+  is stored in `templates/another_dungeon/known_doors.yaml` (new dungeon: add its entry). Entries
+  marked `unchecked: true` hold wiki facts only; `dungeon-door` with `mode: survey` finds them on the
+  phone (not run yet).
 - **Never tap the "+"** beside the key and ticket counters at the bottom of the panel:
   they buy more (premium currency). The third counter ("17/50") is Cat Express Tickets.
 - **Key cap and ad rewards** (the user, 2026-11-20): at the cap (10/10 green, 5/5 red on the
