@@ -183,7 +183,7 @@ Whether a place is unlocked on this account is not on the page.
 |---|---|---|---|---|
 | Baruoki | - | Chapter 1 | yes | food |
 | Nuaru Uplands | - | Chapter 2 | - | enemies |
-| Moonlight Forest | - | Chapter 2 | yes | food, enemies, rest |
+| Moonlight Forest | - | Chapter 2 | yes | enemies, rest |
 | Karek Swampland | - | Chapter 12 | - | enemies |
 | Unigan | Unigan | Chapter 12 | yes | food |
 | Miglance Labyrinth | Unigan | Two Knights and the Holy Sword Chapter 1 | - | enemies |
@@ -192,7 +192,7 @@ Whether a place is unlocked on this account is not on the page.
 | Miglance Castle | Unigan | Chapter 13 | yes | rift records |
 | Forest of Forgetfulness | Unigan | Little Princess' Little Big Adventure Chapter 1 | yes | enemies |
 | Atratt Manor Grounds | Unigan | Some Small Power I | yes | - |
-| Atratt Manor | Unigan | Some Small Power I | - | food, enemies, rest |
+| Atratt Manor | Unigan | Some Small Power I | - | enemies, rest |
 | Temple | Unigan | Not Accessible | not accessible | - |
 | Serena Coast | - | Chapter 14 | - | enemies |
 | Rinde | - | Chapter 14 | yes | food |
@@ -204,7 +204,7 @@ Whether a place is unlocked on this account is not on the page.
 | Lonely Castle | - | Crystal of Wisdom and the Secret Castle Chapter 1 | yes | food, enemies, rest |
 | Farmlands | - | Crystal of Wisdom and the Secret Castle Chapter 2 | - | enemies |
 | Mining Site | - | Crystal of Wisdom and the Secret Castle Chapter 2 | - | enemies |
-| Edge of Contradiction | - | Crystal of Wisdom and the Secret Castle Chapter 4 | - | food, enemies, rest, rift records |
+| Edge of Contradiction | - | Crystal of Wisdom and the Secret Castle Chapter 4 | - | enemies, rest, rift records |
 | Zarbo | - | Chapter 21 | yes | food |
 | Rucyana Sands | - | Chapter 21 | - | food, enemies |
 | Mining Village / Horai | - | The Time Mine and the Dreamers Chapter 1 | yes | food |
@@ -253,17 +253,17 @@ Whether a place is unlocked on this account is not on the page.
 | Another Karek Swampland | - | Complex Dream Chapter 2 | - | enemies |
 | Another Baruoki | - | Complex Dream Chapter 2 | yes | - |
 | Another Nuaru Uplands | - | Complex Dream Chapter 2 | - | enemies |
-| Another Moonlight Forest | - | Complex Dream Chapter 2 | yes | food, enemies, rest |
+| Another Moonlight Forest | - | Complex Dream Chapter 2 | yes | enemies, rest |
 | Another Serena Coast | - | Complex Dream Chapter 2 | - | enemies |
 | Another Rinde | - | Complex Dream Chapter 2 | yes | food |
-| Underground Fortress | - | Complex Dream Chapter 2 | yes | food, enemies, rest |
+| Underground Fortress | - | Complex Dream Chapter 2 | yes | enemies, rest |
 | Dreamslip Tower of Time | - | Complex Dream Chapter 3 | yes | enemies |
 
 ### Migleina Continent - Parallel Time Layer Locations
 
 | Place | Group | Unlocked by | Fast travel | Other marks |
 |---|---|---|---|---|
-| Parallel Time Layer - Rippling Forest | - | Episode First Knight Chapter 1 | yes | food, rest |
+| Parallel Time Layer - Rippling Forest | - | Episode First Knight Chapter 1 | yes | rest |
 | Parallel Time Layer - Parallel Unigan | - | Episode First Knight Chapter 1 | yes | food, enemies |
 | Parallel Time Layer - Parallel Miglance Castle | - | Episode First Knight Chapter 1 | yes | - |
 | Parallel Time Layer - Parallel Serena Coast | - | Episode First Knight Chapter 2 | - | enemies, rift records |
@@ -292,7 +292,7 @@ Whether a place is unlocked on this account is not on the page.
 | Dragon Palace | - | Episode Ocean Palace Chapter 1 | yes | food, enemies |
 | Arcadia Base Camp | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | yes | food |
 | Flameclaw Valley | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | - | enemies |
-| Vanward Camp | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | yes | food, rest |
+| Vanward Camp | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 1 | yes | rest |
 | Windfang Plains | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
 | Aquatail Wilds | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
 | Terrawing Plateau | - | The Cliffs of Wyrmrest - Wryz Saga I Chapter 2 | - | enemies |
@@ -312,7 +312,7 @@ Whether a place is unlocked on this account is not on the page.
 | Amatias Arena | - | The Ghosts of Hope Chapter 3 | yes | - |
 | Amatias | - | The Ghosts of Hope Chapter 3 | yes | food |
 | Palaestra | - | The Ghosts of Hope Chapter 3 | yes | enemies |
-| Palaestra - Wilds | - | The Ghosts of Hope Chapter 3 | yes | food, rest |
+| Palaestra - Wilds | - | The Ghosts of Hope Chapter 3 | yes | rest |
 | Palaestra - Restricted Area | - | The Scars Mark the Fighter | - | enemies |
 | Mountain Cave | - | Aisha 's Character Quest 2 | - | enemies |
 | Corinda Plains | - | Chapter 21 | - | enemies |
@@ -320,7 +320,7 @@ Whether a place is unlocked on this account is not on the page.
 | Sarupa | - | Chapter 21 | yes | food |
 | Charol Plains | - | Chapter 21 | - | enemies |
 | Vega Forest | - | Episode Tower & Witch Chapter 3 | yes | enemies |
-| Dimensional Vortex | - | Chapter 23 | - | food, enemies, rest, rift records |
+| Dimensional Vortex | - | Chapter 23 | - | enemies, rest, rift records |
 | Purgatory | - | Chapter 34 | yes | food |
 | Lotus Pond of Nirvana | - | Scythe of Rebirth and the Crimson Flower | yes | enemies |
 | Dragon's Spine | - | The Mists of Myth - Wryz Saga III Chapter 1 | - | enemies, rift records |
@@ -335,7 +335,7 @@ Whether a place is unlocked on this account is not on the page.
 | Darkrealm - Treeline | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
 | Darkrealm - Triad Forest | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
 | Darkrealm - Dragon's Way | - | The Mists of Myth - Wryz Saga III Chapter 3 | - | enemies |
-| Wyrmking's Domain | - | The Mists of Myth - Wryz Saga III Chapter 3 | yes | food, rest, rift records |
+| Wyrmking's Domain | - | The Mists of Myth - Wryz Saga III Chapter 3 | yes | rest, rift records |
 | Dragon Summoner Village | - | The Saga of the Saga | - | - |
 | Dragon Palace: Inner Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | - | enemies |
 | Siren's Village Inner Sea | - | The 3000 Realm Ark and the Sea Abyss Chapter 1 | - | enemies |
@@ -356,14 +356,14 @@ Whether a place is unlocked on this account is not on the page.
 
 | Place | Group | Unlocked by | Fast travel | Other marks |
 |---|---|---|---|---|
-| Elzion Airport | - | Chapter 4 | - | food, enemies, rest |
+| Elzion Airport | - | Chapter 4 | - | enemies, rest |
 | Elzion | Elzion | Chapter 4 | yes | food |
 | Babel Space Elevator | Elzion | Chapter 15 | - | - |
 | Brayk Town | Elzion | Where Light Does Not Fall | yes | food |
 | Cargo Port | Elzion | Dressed in Fame I | - | - |
 | Cargo Station | Elzion | IDA School Part 1 Chapter 1 | - | - |
 | Darkest Noah / White Ark | Elzion | The King of Fighters Chapter 1 | yes | food |
-| Darkest Noah (Past) | Elzion | The King of Fighters Chapter 2 | - | food, enemies, rest, rift records |
+| Darkest Noah (Past) | Elzion | The King of Fighters Chapter 2 | - | enemies, rest, rift records |
 | Delta District | Elzion | Not Accessible | not accessible | - |
 | Gamma District | Elzion | Chapter 4 | yes | food |
 | Gamma District - Minette Belle Outlet | Elzion | Chapter 26 | - | - |
@@ -380,7 +380,7 @@ Whether a place is unlocked on this account is not on the page.
 | Theta District | Elzion | Chapter 4 | - | - |
 | The Administrator's Office | Elzion | Chapter 14 | - | - |
 | Route 99 | - | Chapter 4 | - | enemies |
-| Industrial Ruins | - | Chapter 4 | yes | food, enemies, rest |
+| Industrial Ruins | - | Chapter 4 | yes | enemies, rest |
 | Industrial Ruins - Area Q | - | Episode Azure Rebel Chapter 2 | - | enemies |
 | Fraxinus Labs | - | Crown of the Pale Dawn Chapter 2 | yes | enemies |
 | Aenard's Hideout | - | Memories of Another Sky Chapter 2 | yes | - |
@@ -405,7 +405,7 @@ Whether a place is unlocked on this account is not on the page.
 | KMS City | - | The Apex of Logic and Cardinal Scales Chapter 3 | yes | food |
 | KMS City - Central Tower | - | The Apex of Logic and Cardinal Scales Chapter 3 | - | enemies |
 | Former KMS HQ | - | Episode Azure Rebel Chapter 2 | yes | enemies |
-| Tree of Eternity | - | Episode Azure Rebel Chapter 4 | yes | food, rest |
+| Tree of Eternity | - | Episode Azure Rebel Chapter 4 | yes | rest |
 | Sapient Complex: Midnight | - | The Apex of Logic and Cardinal Scales Chapter 4 | - | enemies, rift records |
 | Sapient Complex: Twilight | - | The Apex of Logic and Cardinal Scales Chapter 5 | - | enemies, rift records |
 | Past Xeno-Domain | - | A Paradise of Imperfections Chapter 1 | - | enemies, rift records |
@@ -450,18 +450,18 @@ Whether a place is unlocked on this account is not on the page.
 
 | Place | Group | Unlocked by | Fast travel | Other marks |
 |---|---|---|---|---|
-| Alexandria Castle Town | - | Memories of Another Sky Prologue | yes | food, rest |
+| Alexandria Castle Town | - | Memories of Another Sky Prologue | yes | rest |
 | Prima Vista | - | Memories of Another Sky Prologue | yes | - |
-| Misty Plains | - | Memories of Another Sky Chapter 1 | - | food, enemies, rest |
-| Ice Cavern | - | Memories of Another Sky Chapter 1 | - | food, enemies, rest |
+| Misty Plains | - | Memories of Another Sky Chapter 1 | - | enemies, rest |
+| Ice Cavern | - | Memories of Another Sky Chapter 1 | - | enemies, rest |
 | Gaia | - | Memories of Another Sky Chapter 1 | - | - |
-| Dali | - | Memories of Another Sky Chapter 1 | yes | food, rest |
+| Dali | - | Memories of Another Sky Chapter 1 | yes | rest |
 | Dali Underground | - | Memories of Another Sky Chapter 1 | - | - |
 | Cargo Ship | - | Memories of Another Sky Chapter 1 | not accessible | - |
-| Lindblum Grand Castle | - | Memories of Another Sky Chapter 2 | yes | food, rest |
+| Lindblum Grand Castle | - | Memories of Another Sky Chapter 2 | yes | rest |
 | Chocobo's Forest | - | Memories of Another Sky Chapter 2 | yes | - |
 | Chocobo's Lagoon | - | Progression in Chocobo Hot & Cold | yes | - |
-| Black Mage Village | - | Memories of Another Sky Chapter 3 | yes | food, rest |
+| Black Mage Village | - | Memories of Another Sky Chapter 3 | yes | rest |
 | Path to the Great Tree | - | Memories of Another Sky Chapter 3 | - | - |
 | Iifa Tree | - | Memories of Another Sky Chapter 3 | yes | enemies |
 | Riftbreaker Ark | - | Memories of Another Sky Chapter 4 | yes | enemies |
@@ -500,7 +500,7 @@ Whether a place is unlocked on this account is not on the page.
 | Amatias Arena | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | - |
 | Amatias | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | food |
 | Palaestra | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | enemies |
-| Palaestra - Wilds | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | food, rest |
+| Palaestra - Wilds | Antiquity Migleina (~20000 BC) | The Ghosts of Hope Chapter 3 | yes | rest |
 | Palaestra - Restricted Area | Antiquity Migleina (~20000 BC) | The Scars Mark the Fighter | - | enemies |
 
 ### White Night Time Layer & Connected Areas - Multiple Time Periods
@@ -518,7 +518,7 @@ Whether a place is unlocked on this account is not on the page.
 | Disposal Sector | Antiquity Migleina (~20020 BC) | Wanderer in the Vortex Chapter 2 | - | enemies |
 | Thundering Fortress | Ogre Wars (~3000 BC) | Wanderer in the Vortex Chapter 1 | yes | food, enemies, rift records |
 | Isle of Gospel - Forest of Whispers | Isle of Gospel (??) | Wanderer in the Vortex Chapter 5 | yes | enemies |
-| Isle of Gospel - Clock Tower | Isle of Gospel (??) | Wanderer in the Vortex Chapter 5 | yes | food, rest |
+| Isle of Gospel - Clock Tower | Isle of Gospel (??) | Wanderer in the Vortex Chapter 5 | yes | rest |
 | Cradle Tower | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | - | enemies |
 | Ashihara | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | yes | food |
 | Mercy Keep | Present Garulea (297 AD) | Wanderer in the Vortex Chapter 4 | - | enemies |
@@ -532,7 +532,7 @@ Whether a place is unlocked on this account is not on the page.
 | Kogane Village | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 2 | yes | food |
 | Yagara Grove | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 2 | - | enemies |
 | Parallel Time Layer - Nagsham | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | yes | food |
-| Parallel Time Layer - Kurosagi Castle | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | - | food, enemies, rest, rift records |
+| Parallel Time Layer - Kurosagi Castle | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | - | enemies, rest, rift records |
 | Parallel Time Layer - Izana | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 3 | yes | food |
 | Garden of Petals | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | yes | - |
 | Garden of Petals - Inner Area | Present Garulea (302 AD) | Shadow of Sin and Steel Chapter 6 | - | enemies |
@@ -579,7 +579,7 @@ Whether a place is unlocked on this account is not on the page.
 | Cat Shrine Main Building | - | Chapter 81 | - | food |
 | Cat Shrine Underground | - | Chapter 81 | - | - |
 | Temple Ruins | - | Chapter 49 | yes | enemies |
-| Kurosagi Castle | - | Chapter 50 | yes | food, rest, rift records |
+| Kurosagi Castle | - | Chapter 50 | yes | rest, rift records |
 | Vermilion Road | - | Chapter 48 | - | food, enemies |
 | Nagsham | - | Chapter 51 | yes | food |
 | Kunlun Mountains | - | Chapter 52 | - | enemies |
@@ -594,8 +594,8 @@ Whether a place is unlocked on this account is not on the page.
 | Hidden Village Itoise | - | Chapter 70 | yes | food |
 | Demon Sea Caverns | - | Chapter 71 | - | enemies |
 | Specter Citadel | - | Chapter 71 | yes | enemies |
-| Land of Ro: Dungeon Ruins | - | Chapter 72 | yes | food, enemies, rest |
-| Light's Fading | - | Chapter 81 | yes | food, enemies, rest |
+| Land of Ro: Dungeon Ruins | - | Chapter 72 | yes | enemies, rest |
+| Light's Fading | - | Chapter 81 | yes | enemies, rest |
 | Mark of Man's Tomb | - | Chapter 82 | - | enemies, rift records |
 | Mark of Beast's Tomb | - | Chapter 82 | - | enemies, rift records |
 | Mark of God's Tomb | - | Chapter 83 | - | enemies, rift records |
@@ -686,7 +686,7 @@ Whether a place is unlocked on this account is not on the page.
 | Barkhelm | - | Chapter 89 & Exploration of Vaporia | yes | enemies |
 | Leval Ruins | - | Chapter 89 & Leval Ruins | yes | enemies |
 | Waning Forest | - | Chapter 89 | yes | enemies |
-| Shore Runner | - | Chapter 90 | - | food, enemies, rest, rift records |
+| Shore Runner | - | Chapter 90 | - | enemies, rest, rift records |
 | Omegapolis Midlayer | - | Chapter 91 | yes | food |
 | Erythule | - | Iron Pride And Determination | yes | food |
 | Omegapolis Topside | - | Chapter 92 | yes | - |
@@ -717,7 +717,7 @@ Whether a place is unlocked on this account is not on the page.
 | Lake Aquantis | - | Chapter 100 | yes | enemies |
 | Norce Wetlands | - | Chapter 100 | - | enemies |
 | Gelado Ice Fields | - | Chapter 100 & Own Thermic Heat Coat | yes | enemies |
-| Abominus | - | Chapter 100 | yes | food, enemies, rest |
+| Abominus | - | Chapter 100 | yes | enemies, rest |
 | Turialba | - | Chapter 101 | yes | enemies |
 | Gardens of Bliss | - | Chapter 102 | - | enemies |
 | Izolpha | - | Chapter 102 | yes | food |
@@ -755,9 +755,9 @@ Whether a place is unlocked on this account is not on the page.
 | Subnautic Fantasia | - | Chapter 109 | yes | enemies |
 | Wreckage Reef | - | Chapter 109 | yes | - |
 | The Prison of Calamity | - | Chapter 109 | - | - |
-| Shoal Runner | - | Chapter 111 | yes | food, enemies, rest |
+| Shoal Runner | - | Chapter 111 | yes | enemies, rest |
 | Omegapolis Ruins Midlayer | - | Chapter 111 | yes | - |
-| Tower of Wisdom | - | Chapter 111 | yes | food, rest |
+| Tower of Wisdom | - | Chapter 111 | yes | rest |
 | Effusia | - | Chapter 112 | - | - |
 | Hamoul Woodlands | - | Chapter 112 | yes | - |
 | Ritnem | - | Chapter 112 | yes | - |
@@ -774,18 +774,18 @@ Whether a place is unlocked on this account is not on the page.
 | Zevan Bridge | - | Chapter 112 & Tome of Allsight | - | - |
 | Petalfall Village | - | Chapter 112 & Tome of Allsight | yes | food |
 | Rulezzo Caverns | - | Chapter 112 & Tome of Allsight | - | - |
-| Hollow Lake | - | Chapter 114 | - | food, enemies, rest, rift records |
+| Hollow Lake | - | Chapter 114 | - | enemies, rest, rift records |
 | Hollow Vestige | - | Chapter 115 | yes | enemies |
 
 ### Edax Dimension (Dawn Time Layer & Hollow Time Layer)
 
 | Place | Group | Unlocked by | Fast travel | Other marks |
 |---|---|---|---|---|
-| Edax Moonlight Forest | - | Chapter 115 | yes | food, rest |
+| Edax Moonlight Forest | - | Chapter 115 | yes | rest |
 | Edax Nuaru Uplands | - | Chapter 115 | yes | enemies |
 | Edax Unigan | - | Chapter 115 | yes | food |
 | Transforming Battleship | - | Chapter 116 | yes | enemies |
-| Edax Synth Hydra | - | Chapter 116 | yes | food, rest |
+| Edax Synth Hydra | - | Chapter 116 | yes | rest |
 | Edax Domain | - | Chapter 116 | yes | - |
 | Edax Airport | - | Chapter 117 | - | enemies |
 | Edax Industrial Ruins | - | Chapter 117 | yes | enemies |
