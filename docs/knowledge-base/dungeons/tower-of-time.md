@@ -1,7 +1,7 @@
 # Tower of Time
 
-What the wiki says about Tower of Time and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Tower of Time and where everything sits on its area maps. The macro `tower-of-time` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -112,11 +112,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the bottom row | (0.635, 0.633) | no macro yet |
-| Red box, double arrow | exit, above the west end of the middle row | (0.364, 0.461) | no macro yet |
-| Chest | west end of the top row | (0.391, 0.363) | no macro yet |
-| Chest | east end of the middle row | (0.627, 0.499) | no macro yet |
-| Horror, facing right | bottom row, west part | (0.429, 0.634) | not a stop |
+| Blue box, empty | arrival, east end of the bottom row | (0.635, 0.633) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the middle row | (0.364, 0.461) | yes, unchecked |
+| Chest | west end of the top row | (0.391, 0.363) | yes, unchecked |
+| Chest | east end of the middle row | (0.627, 0.499) | yes, unchecked |
+| Horror, facing right | bottom row, west part | (0.429, 0.634) | yes, unchecked (Horror hunt) |
 | Red double arrow | above the Horror | (0.429, 0.591) | not a stop |
 | Party marker | middle row, west part | (0.463, 0.501) | not a stop |
 
@@ -135,10 +135,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the bottom row | (0.627, 0.662) | no macro yet |
-| Red box, double arrow | exit, above the west end of the top row | (0.357, 0.332) | no macro yet |
-| Chest | west end of the bottom row | (0.405, 0.634) | no macro yet |
-| Horror, facing right | middle row, west part | (0.431, 0.501) | not a stop |
+| Blue box, double arrow | arrival, below the east end of the bottom row | (0.627, 0.662) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the top row | (0.357, 0.332) | yes, unchecked |
+| Chest | west end of the bottom row | (0.405, 0.634) | yes, unchecked |
+| Horror, facing right | middle row, west part | (0.431, 0.501) | yes, unchecked (Horror hunt) |
 | Red double arrow | above the Horror | (0.431, 0.453) | not a stop |
 | Party marker | west end of the top row | (0.338, 0.364) | not a stop |
 
@@ -157,11 +157,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the middle row | (0.643, 0.529) | no macro yet |
-| Red box, double arrow | exit, above the west end of the bottom row | (0.357, 0.578) | no macro yet |
-| Chest | east end of the top row's west part | (0.467, 0.370) | no macro yet |
-| Chest | west end of the top row's east part | (0.546, 0.369) | no macro yet |
-| Chest | east end of the bottom row | (0.608, 0.633) | no macro yet |
+| Blue box, double arrow | arrival, below the east end of the middle row | (0.643, 0.529) | yes, unchecked |
+| Red box, double arrow | exit, above the west end of the bottom row | (0.357, 0.578) | yes, unchecked |
+| Chest | east end of the top row's west part | (0.467, 0.370) | yes, unchecked |
+| Chest | west end of the top row's east part | (0.546, 0.369) | yes, unchecked |
+| Chest | east end of the bottom row | (0.608, 0.633) | yes, unchecked |
 | Party marker | west end of the bottom row | (0.338, 0.633) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -177,7 +177,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

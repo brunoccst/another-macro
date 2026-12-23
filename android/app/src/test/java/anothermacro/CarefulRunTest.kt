@@ -78,6 +78,12 @@ class CarefulRunTest {
         assertNull(CarefulRun.path(stored, table, arrival, listOf("chest 1" to Point(0.5, 0.2)), null))
     }
 
+    @Test fun leavesOutAnExitNoStreetLeadsTo() {
+        val table = Route.Table(doubleArrayOf(0.0, 1000.0), doubleArrayOf(0.0, 0.03), 0.03, 0.003, 0.008, 0, 8.0)
+        val path = CarefulRun.path(stored, table, arrival, listOf("chest 1" to Point(0.37, 0.39)), Point(0.5, 0.2))!!
+        assertEquals(listOf("chest 1"), path.map { it.target })
+    }
+
     @Test fun repeatsAreCapped() {
         val exit = CarefulRun.Caps(0)
         repeat(3) { assertNull(exit.exitRound()) }

@@ -1,7 +1,7 @@
 # Antiquity Zerberiya Continent: Shade
 
-What the wiki says about Antiquity Zerberiya Continent: Shade and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Antiquity Zerberiya Continent: Shade and where everything sits on its area maps. The macro `antiquity-zerberiya-continent-shade` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Antiquity Zerberiya Continent: Shade (Another Dungeon)", revision 319649, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -105,10 +105,10 @@ way on** (the party's marker stands by the red one on several maps); the page do
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, double arrow | arrival (our reading), west end | (0.280, 0.555) | no macro yet |
-| Blue ring | way on (our reading), top east | (0.704, 0.334) | no macro yet |
-| Yellow ring | chest 1 (Top) | (0.429, 0.232) | no macro yet |
-| Yellow ring | chest 2 (Bottom) | (0.499, 0.775) | no macro yet |
+| Red ring, double arrow | arrival (our reading), west end | (0.280, 0.555) | yes, unchecked |
+| Blue ring | way on (our reading), top east | (0.704, 0.334) | yes, unchecked |
+| Yellow ring | chest 1 (Top) | (0.429, 0.232) | yes, unchecked |
+| Yellow ring | chest 2 (Bottom) | (0.499, 0.775) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.313, 0.556) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,11 +134,11 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, double arrow | arrival (our reading), west end | (0.270, 0.555) | no macro yet |
-| Blue ring, double arrow | way on (our reading), bottom east | (0.727, 0.662) | no macro yet |
-| Yellow ring | chest 4 (Left) | (0.323, 0.445) | no macro yet |
-| Yellow ring | chest 3 (Right) | (0.694, 0.446) | no macro yet |
-| Red star | Horror, facing right | (0.364, 0.445) | no macro yet |
+| Red ring, double arrow | arrival (our reading), west end | (0.270, 0.555) | yes, unchecked |
+| Blue ring, double arrow | way on (our reading), bottom east | (0.727, 0.662) | yes, unchecked |
+| Yellow ring | chest 4 (Left) | (0.323, 0.445) | yes, unchecked |
+| Yellow ring | chest 3 (Right) | (0.694, 0.446) | yes, unchecked |
+| Red star | Horror, facing right | (0.364, 0.445) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.393, 0.555) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -158,11 +158,11 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, stairs-down icon | arrival (our reading), top west | (0.405, 0.226) | no macro yet |
-| Blue ring, double arrow | way on (our reading), bottom east | (0.655, 0.697) | no macro yet |
-| Yellow ring | chest 6 (Left) | (0.328, 0.433) | no macro yet |
-| Yellow ring | chest 5 (Right) | (0.622, 0.302) | no macro yet |
-| Red star | Horror, facing left | (0.564, 0.433) | no macro yet |
+| Red ring, stairs-down icon | arrival (our reading), top west | (0.405, 0.226) | yes, unchecked |
+| Blue ring, double arrow | way on (our reading), bottom east | (0.655, 0.697) | yes, unchecked |
+| Yellow ring | chest 6 (Left) | (0.328, 0.433) | yes, unchecked |
+| Yellow ring | chest 5 (Right) | (0.622, 0.302) | yes, unchecked |
+| Red star | Horror, facing left | (0.564, 0.433) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.391, 0.567) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -182,7 +182,7 @@ No Horror is drawn on this map.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

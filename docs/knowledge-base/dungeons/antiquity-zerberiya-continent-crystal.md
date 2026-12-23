@@ -1,7 +1,7 @@
 # Antiquity Zerberiya Continent: Crystal
 
-What the wiki says about Antiquity Zerberiya Continent: Crystal and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Antiquity Zerberiya Continent: Crystal and where everything sits on its area maps. The macro `antiquity-zerberiya-continent-crystal` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Antiquity Zerberiya Continent: Crystal (Another Dungeon)", revision 319647, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -105,11 +105,11 @@ way on** (the party's marker stands by the red one on several maps); the page do
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, arrow | arrival (our reading), west end | (0.266, 0.440) | no macro yet |
-| Blue ring | way on (our reading), east end of a lower row | (0.719, 0.614) | no macro yet |
-| Yellow ring | chest 2, the west one | (0.393, 0.303) | no macro yet |
-| Yellow ring | chest 1, the east one | (0.537, 0.438) | no macro yet |
-| Red star | Horror, facing right | (0.570, 0.560) | no macro yet |
+| Red ring, arrow | arrival (our reading), west end | (0.266, 0.440) | yes, unchecked |
+| Blue ring | way on (our reading), east end of a lower row | (0.719, 0.614) | yes, unchecked |
+| Yellow ring | chest 2, the west one | (0.393, 0.303) | yes, unchecked |
+| Yellow ring | chest 1, the east one | (0.537, 0.438) | yes, unchecked |
+| Red star | Horror, facing right | (0.570, 0.560) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.436, 0.440) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,10 +134,10 @@ A slanted street joins the row at y 0.440 (x 0.579) to the row at y 0.496 (x 0.6
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, stairs-down icon | arrival (our reading), west end | (0.353, 0.567) | no macro yet |
-| Blue ring, stairs-up icon | way on (our reading), east end | (0.647, 0.434) | no macro yet |
-| Yellow ring | chest 3 | (0.456, 0.303) | no macro yet |
-| Red star | Horror, facing right | (0.520, 0.567) | no macro yet |
+| Red ring, stairs-down icon | arrival (our reading), west end | (0.353, 0.567) | yes, unchecked |
+| Blue ring, stairs-up icon | way on (our reading), east end | (0.647, 0.434) | yes, unchecked |
+| Yellow ring | chest 3 | (0.456, 0.303) | yes, unchecked |
+| Red star | Horror, facing right | (0.520, 0.567) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.381, 0.568) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -157,11 +157,11 @@ A slanted street joins the row at y 0.440 (x 0.579) to the row at y 0.496 (x 0.6
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red ring, "!" | arrival (our reading), top row | (0.522, 0.350) | no macro yet |
-| Blue ring, stairs-up icon | way on (our reading), bottom east | (0.700, 0.633) | no macro yet |
-| Yellow ring | chest 6 (the wiki's Left) | (0.315, 0.502) | no macro yet |
-| Yellow ring | chest 4 (Middle) | (0.541, 0.502) | no macro yet |
-| Yellow ring | chest 5 (Right) | (0.662, 0.364) | no macro yet |
+| Red ring, "!" | arrival (our reading), top row | (0.522, 0.350) | yes, unchecked |
+| Blue ring, stairs-up icon | way on (our reading), bottom east | (0.700, 0.633) | yes, unchecked |
+| Yellow ring | chest 6 (the wiki's Left) | (0.315, 0.502) | yes, unchecked |
+| Yellow ring | chest 4 (Middle) | (0.541, 0.502) | yes, unchecked |
+| Yellow ring | chest 5 (Right) | (0.662, 0.364) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.476, 0.366) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -177,8 +177,9 @@ A slanted street joins the row at y 0.440 (x 0.579) to the row at y 0.496 (x 0.6
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- Whether a sideways hold walks the slanted street on map 1. The macro's stored streets cannot hold it, so
+  the first run walks to the chests and then searches for the way on by the area map.

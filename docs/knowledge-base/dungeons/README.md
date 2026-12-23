@@ -13,18 +13,18 @@ needs, and the page layouts: [templates](../../templates.md).
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
 | Antiquity Garulea Continent | [antiquity-garulea-continent.md](antiquity-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
-| Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | wiki facts only: no macro or phone notes yet |
-| Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | wiki facts only: no macro or phone notes yet |
-| Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | no phone notes yet (macro not tested) |
+| Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | no phone notes yet (macro not tested) |
+| Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | no phone notes yet (macro not tested) |
 | Astral Ruins | [astral-ruins.md](astral-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | wiki facts only: no macro or phone notes yet |
 | City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | wiki facts only: no macro or phone notes yet |
-| Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | wiki facts only: no macro or phone notes yet |
+| Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | no phone notes yet (macro not tested) |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
-| Dragon Palace | [dragon-palace.md](dragon-palace.md) | wiki facts only: no macro or phone notes yet |
+| Dragon Palace | [dragon-palace.md](dragon-palace.md) | no phone notes yet (macro not tested) |
 | Dream Flower | [dream-flower.md](dream-flower.md) | wiki facts only: no macro or phone notes yet |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
@@ -36,7 +36,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
 | Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
-| Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
+| Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
@@ -45,7 +45,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
-| Miglance Castle | [miglance-castle.md](miglance-castle.md) | wiki facts only: no macro or phone notes yet |
+| Miglance Castle | [miglance-castle.md](miglance-castle.md) | no phone notes yet (macro not tested) |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Mysterious Vortex (shared rules) | [mysterious-vortex.md](mysterious-vortex.md) | wiki facts only: what the seven share |
@@ -90,7 +90,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | wiki facts only: no macro or phone notes yet |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
-| Tower of Time | [tower-of-time.md](tower-of-time.md) | wiki facts only: no macro or phone notes yet |
+| Tower of Time | [tower-of-time.md](tower-of-time.md) | no phone notes yet (macro not tested) |
 | Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | wiki facts only: no macro or phone notes yet |

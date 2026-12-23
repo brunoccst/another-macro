@@ -1,7 +1,7 @@
 # Antiquity Zerberiya Continent: Thunder
 
-What the wiki says about Antiquity Zerberiya Continent: Thunder and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Antiquity Zerberiya Continent: Thunder and where everything sits on its area maps. The macro `antiquity-zerberiya-continent-thunder` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Antiquity Zerberiya Continent: Thunder (Another Dungeon)", revision 319648, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -105,10 +105,10 @@ way on** (the party's marker stands by the red one on several maps); the page do
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.366, 0.393) | no macro yet |
-| Blue box | way on (our reading), bottom east | (0.634, 0.614) | no macro yet |
-| Yellow box, chest | chest, top row | (0.569, 0.321) | no macro yet |
-| Yellow box, chest | chest, bottom west | (0.369, 0.614) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.366, 0.393) | yes, unchecked |
+| Blue box | way on (our reading), bottom east | (0.634, 0.614) | yes, unchecked |
+| Yellow box, chest | chest, top row | (0.569, 0.321) | yes, unchecked |
+| Yellow box, chest | chest, bottom west | (0.369, 0.614) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.418, 0.395) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -130,10 +130,10 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.366, 0.381) | no macro yet |
-| Blue box, double arrow | way on (our reading), east | (0.648, 0.453) | no macro yet |
-| Yellow box, chest | chest 3, bottom west | (0.406, 0.674) | no macro yet |
-| Red star | Horror, facing left | (0.402, 0.497) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.366, 0.381) | yes, unchecked |
+| Blue box, double arrow | way on (our reading), east | (0.648, 0.453) | yes, unchecked |
+| Yellow box, chest | chest 3, bottom west | (0.406, 0.674) | yes, unchecked |
+| Red star | Horror, facing left | (0.402, 0.497) | yes, unchecked |
 | Orange box | not a stop: the street part the Horror walks (our reading), from the first point to the second | (0.340, 0.497), (0.474, 0.497) | not a stop |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.409, 0.383) | not a stop |
 
@@ -156,12 +156,12 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.356, 0.377) | no macro yet |
-| Blue box, double arrow | way on (our reading), bottom east | (0.643, 0.615) | no macro yet |
-| Yellow box, chest | chest, top middle | (0.453, 0.379) | no macro yet |
-| Yellow box, chest | chest, top east | (0.629, 0.377) | no macro yet |
-| Yellow box, chest | chest, bottom west | (0.408, 0.615) | no macro yet |
-| Red star | Horror, facing right | (0.576, 0.497) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.356, 0.377) | yes, unchecked |
+| Blue box, double arrow | way on (our reading), bottom east | (0.643, 0.615) | yes, unchecked |
+| Yellow box, chest | chest, top middle | (0.453, 0.379) | yes, unchecked |
+| Yellow box, chest | chest, top east | (0.629, 0.377) | yes, unchecked |
+| Yellow box, chest | chest, bottom west | (0.408, 0.615) | yes, unchecked |
+| Red star | Horror, facing right | (0.576, 0.497) | yes, unchecked |
 | Orange box | not a stop: the street part the Horror walks (our reading), from the first point to the second | (0.511, 0.497), (0.625, 0.497) | not a stop |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.389, 0.497) | not a stop |
 
@@ -178,7 +178,7 @@ No Horror is drawn on this map.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

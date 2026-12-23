@@ -85,7 +85,9 @@ and the party marker it shows: moved up to 0.05 sideways and 0.03 up or down, an
 1.15 (about the middle of the screen). The area map hides unexplored parts, so a few matching
 stairs and street ends are enough, but when they are too few, or two line-ups that fit equally well
 disagree, nothing is changed and the run outcome says the stored values were kept. The walk is
-planned over the result. With `ways`, the one the party came in at is the arrival and the other the
+planned over the result. An exit no stored street leads to (a slanted street) is left out of it: the chests
+are walked, then the exit is searched by the area map, and both a missing arrival and a missing way are told
+in the run outcome. With `ways`, the one the party came in at is the arrival and the other the
 exit (remembered on the phone, so a part run that begins there knows).
 
 So that a wrong value can't loop: at most 3 walks to the exit, 2 looks around that find nothing
@@ -108,6 +110,11 @@ the progress tables. It never overwrites a macro.
 - Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key
   switches), Cat Express Ticket (`cat_ticket`), required characters, streets, stairs, chests, Horrors,
   arrival and exit (or two `ways`). The era tab, area and label come from the stored door list.
+- A way the page only reads ("(our reading)", "arrival or exit") becomes one of `ways`: the run takes the
+  one the party came in at as the arrival. A map with no arrival drawn has none: the run takes the party's
+  spot and says so.
+- `walk_scale` comes from evenly spaced street rows; a map with half levels takes the dungeon's other maps'.
+- A boss map drawn without streets is treated as one with no picture.
 - An icon sits on the street row its words name ("... of the top row"), else the nearest row; a chest with
   `the "!" is at (x, y)` is stored there.
 - A boss map with no picture is `boss: true, chests_count: 1`: the run sweeps it and says so.

@@ -117,6 +117,23 @@ def test_two_unlabelled_ways(tmp_path):
     assert first["ways"] == [[0.65, 0.61], [0.34, 0.391]] and "arrival" not in first and "exit" not in first
 
 
+def test_a_way_the_page_only_reads_is_left_to_the_run(tmp_path):
+    page = PAGE.replace("| arrival, east", "| arrival (our reading), east").replace("| exit, above", "| way on (our reading), above")
+    first = draft(tmp_path, page)["dungeon"]["maps"][0]
+    assert len(first["ways"]) == 2 and "arrival" not in first and "exit" not in first
+
+
+def test_a_map_with_no_arrival_drawn_has_none(tmp_path):
+    page = PAGE.replace("| Blue box | arrival, east end of the bottom row | (0.650, 0.611) | no macro yet |\n", "")
+    first = draft(tmp_path, page)["dungeon"]["maps"][0]
+    assert "arrival" not in first and first["exit"] == [0.34, 0.391]
+
+
+def test_one_difficulty_told_by_its_own_row(tmp_path):
+    page = PAGE.replace("| Very Hard 60 |", "| 60 |\n| Difficulties | Hard only |")
+    assert draft(tmp_path, page)["difficulties"] == ["hard"]
+
+
 def specs():
     return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(MACROS.glob("*.yaml"))}
 

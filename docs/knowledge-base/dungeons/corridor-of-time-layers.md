@@ -1,7 +1,7 @@
 # Corridor of Time Layers
 
-What the wiki says about Corridor of Time Layers and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Corridor of Time Layers and where everything sits on its area maps. The macro `corridor-of-time-layers` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Corridor of Time Layers (Another Dungeon)", revision 319633 (last edited
@@ -112,11 +112,11 @@ Each street part is given as the x it is drawn from and to. Rows: top about 0.36
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the middle row | (0.652, 0.487) | no macro yet |
-| Red box, double arrow | exit, on the middle row | (0.435, 0.487) | no macro yet |
-| Chest | top row's east part | (0.554, 0.366) | no macro yet |
-| Chest | east end of the bottom row | (0.575, 0.608) | no macro yet |
-| Horror, facing right | west end of the top row | (0.356, 0.369) | no macro yet |
+| Blue box, empty | arrival, east end of the middle row | (0.652, 0.487) | yes, unchecked |
+| Red box, double arrow | exit, on the middle row | (0.435, 0.487) | yes, unchecked |
+| Chest | top row's east part | (0.554, 0.366) | yes, unchecked |
+| Chest | east end of the bottom row | (0.575, 0.608) | yes, unchecked |
+| Horror, facing right | west end of the top row | (0.356, 0.369) | yes, unchecked |
 | Party marker | beside the exit | (0.462, 0.487) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,10 +134,10 @@ Each street part is given as the x it is drawn from and to. Rows: top about 0.36
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, east end of the bottom row | (0.648, 0.601) | no macro yet |
-| Red box, double arrow | exit, west end of the top row | (0.425, 0.367) | no macro yet |
-| Chest | west end of the bottom row | (0.364, 0.606) | no macro yet |
-| Horror, facing right | middle row | (0.564, 0.487) | no macro yet |
+| Blue box, double arrow | arrival, east end of the bottom row | (0.648, 0.601) | yes, unchecked |
+| Red box, double arrow | exit, west end of the top row | (0.425, 0.367) | yes, unchecked |
+| Chest | west end of the bottom row | (0.364, 0.606) | yes, unchecked |
+| Horror, facing right | middle row | (0.564, 0.487) | yes, unchecked |
 | Red double arrow | above the Horror | (0.563, 0.444) | not a stop |
 | Party marker | top row, by the exit | (0.470, 0.367) | not a stop |
 
@@ -156,11 +156,11 @@ Each street part is given as the x it is drawn from and to. Rows: top about 0.36
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, east end of the top row | (0.638, 0.366) | no macro yet |
-| Red box, double arrow | exit, west end of the middle row | (0.335, 0.487) | no macro yet |
-| Chest | west end of the top row | (0.379, 0.366) | no macro yet |
-| Chest | west end of the bottom row's west part | (0.442, 0.601) | no macro yet |
-| Chest | east end of the bottom row | (0.655, 0.606) | no macro yet |
+| Blue box, double arrow | arrival, east end of the top row | (0.638, 0.366) | yes, unchecked |
+| Red box, double arrow | exit, west end of the middle row | (0.335, 0.487) | yes, unchecked |
+| Chest | west end of the top row | (0.379, 0.366) | yes, unchecked |
+| Chest | west end of the bottom row's west part | (0.442, 0.601) | yes, unchecked |
+| Chest | east end of the bottom row | (0.655, 0.606) | yes, unchecked |
 | Party marker | beside the exit | (0.369, 0.487) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -176,7 +176,7 @@ Each street part is given as the x it is drawn from and to. Rows: top about 0.36
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

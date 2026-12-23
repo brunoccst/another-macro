@@ -1,7 +1,7 @@
 # Hanging Garden
 
-What the wiki says about Hanging Garden and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Hanging Garden and where everything sits on its area maps. The macro `hanging-garden` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Hanging Garden (Another Dungeon)", revision 325531 (last edited
@@ -118,11 +118,11 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.444, 0.382) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.444, 0.382) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row (the arrival, on most maps) | (0.577, 0.618) | not a stop |
-| Gold chest | chest, middle row | (0.353, 0.499) | no macro yet |
-| Gold chest | chest, bottom row | (0.468, 0.618) | no macro yet |
-| Star, facing right | Horror, top row | (0.525, 0.382) | no macro yet |
+| Gold chest | chest, middle row | (0.353, 0.499) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.468, 0.618) | yes, unchecked |
+| Star, facing right | Horror, top row | (0.525, 0.382) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -139,11 +139,11 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | arrival or exit (the picture doesn't say), middle row | (0.380, 0.499) | no macro yet |
-| Box, double arrow | arrival or exit (the picture doesn't say), bottom row | (0.636, 0.618) | no macro yet |
+| Box, double arrow | arrival or exit (the picture doesn't say), middle row | (0.380, 0.499) | yes, unchecked |
+| Box, double arrow | arrival or exit (the picture doesn't say), bottom row | (0.636, 0.618) | yes, unchecked |
 | Party marker | where the party stood in the picture, bottom row | (0.600, 0.618) | not a stop |
-| Gold chest | chest, top row | (0.622, 0.382) | no macro yet |
-| Star, facing right | Horror, top row | (0.523, 0.382) | no macro yet |
+| Gold chest | chest, top row | (0.622, 0.382) | yes, unchecked |
+| Star, facing right | Horror, top row | (0.523, 0.382) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -160,12 +160,12 @@ A row with two parts has a gap: the way across is over another row.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way on to the next map, top row | (0.436, 0.382) | no macro yet |
-| Box, double arrow | arrival, middle row | (0.644, 0.499) | no macro yet |
+| Box, double arrow | way on to the next map, top row | (0.436, 0.382) | yes, unchecked |
+| Box, double arrow | arrival, middle row | (0.644, 0.499) | yes, unchecked |
 | Party marker | where the party stood in the picture, middle row | (0.612, 0.499) | not a stop |
-| Gold chest | chest, top row | (0.594, 0.382) | no macro yet |
-| Gold chest | chest, middle row | (0.506, 0.499) | no macro yet |
-| Gold chest | chest, bottom row | (0.394, 0.618) | no macro yet |
+| Gold chest | chest, top row | (0.594, 0.382) | yes, unchecked |
+| Gold chest | chest, middle row | (0.506, 0.499) | yes, unchecked |
+| Gold chest | chest, bottom row | (0.394, 0.618) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -180,7 +180,7 @@ A row with two parts has a gap: the way across is over another row.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
