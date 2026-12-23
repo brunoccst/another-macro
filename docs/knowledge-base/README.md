@@ -16,7 +16,7 @@ reader can always tell a documented fact from something the project observed:
 |---|---|
 | [dungeons/](dungeons/README.md) | What every dungeon shares, and one page per mapped dungeon (wiki facts, phone notes, map icons) |
 | [another-dungeon.md](another-dungeon.md) | Keys, rare maps, rewards, White Key, harpoon fishing |
-| [another-dungeon-list.md](another-dungeon-list.md) | All 80 Another Dungeons |
+| [another-dungeon-list.md](another-dungeon-list.md) | All 82 Another Dungeons |
 | [cat-scratchbook.md](cat-scratchbook.md) | The daily cats: clues, routes, measurements per spot |
 | [world-map.md](world-map.md) | Era tabs, continents, panning, islands (every trip) |
 | [playing-on-the-phone.md](playing-on-the-phone.md) | Input, battles, ads, menus, walking, the Items menu |
@@ -37,11 +37,13 @@ reader can always tell a documented fact from something the project observed:
 - `another-macro cat-routes --import` writes the app's survey notes as comments into
   `cat_spots.yaml`; once a spot is checked, move them to
   [cat-scratchbook.md](cat-scratchbook.md#measurements-per-spot).
-- The wiki refuses automated fetches: the user saves a page (.html or .mht) and uploads it.
-  When a page is updated, replace the facts and the revision line.
+- The wiki refuses automated fetches. Read it page by page in the user's own browser, when the session can
+  use it (the user, 2026-12-23), or from a page the user saved and shared. If the wiki shows a bot check,
+  the user passes it. Never save its pictures. When a page is updated, replace the facts and the revision line.
+- Take the whole page: closed tabs (Horrors, Boss, each minimap), icons that carry a fact (weak, resist,
+  character) and hover texts (HP) are not in its plain text.
 - Don't add a page for one more fact: add it to the page of its dungeon or topic.
 
 ## Missing
 
-Pages the macros use but nobody has shared yet: the other dungeons in
-[the list](another-dungeon-list.md), as each gets a macro.
+The dungeons with no wiki facts yet: see the table in [progress](../progress.md#map-all-another-dungeons).

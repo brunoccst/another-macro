@@ -13,6 +13,7 @@ needs, and the page layouts: [templates](../../templates.md).
 |---|---|---|
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
+| Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
@@ -151,4 +152,5 @@ Castle and Underworld. Apply them to every dungeon's icon page.
 - Horrors are in most dungeons. Some are always there, some only in special versions of a map.
 - Hunting them should be a macro option (a parameter), not a fixed stop. Moonlight Forest: Forest Guardian
   on map 1 and map 2. Not built yet.
-- The red double arrow on Moonlight Forest map 2: the user did not know; check the knowledge base page for the dungeon.
+- The red double arrow: drawn right beside a Horror on Moonlight Forest map 2 and Industrial Ruins maps 1 and 2, so
+  most likely the stretch that Horror walks (seen on the wiki pictures 2026-12-23; not checked on the phone).

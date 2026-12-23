@@ -8,7 +8,9 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 [another-dungeon.md](another-dungeon.md). Which of these the macros run: see
 [the macro list](../macros.md#all-dungeons).
 
-80 dungeons; one with both difficulties is listed once. Columns:
+82 dungeons; one with both difficulties is listed once. Two were added on 2026-12-23: Another Grave (now in
+the same grids; it needs Asellus, Gustave and Polka in the party) and Antiquity Zerberiya Continent: Shade
+(not in the grids; from its own page, revision 319649, its enemies column is the boss's). Columns:
 
 - **Era tab**: the era icon the wiki shows (the tab on the Another Dungeon map). "no era tab":
   the grid shows no era icon.
@@ -22,15 +24,14 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 - **Cat Express Ticket**: which difficulties the page's eligible list allows (Hard, Very Hard
   or both), "neither" for the page's list of ineligible dungeons, "not listed" for a dungeon on
   neither list. Kairos: Level 4 destinations only. Otherlands Areas 1-3: 2 tickets and no
-  completion rewards; Area 4 is not eligible. The page also lists "Antiquity Zerberiya
-  Continent: Shade (Very Hard)" as eligible; it is not in this list. Rules:
+  completion rewards; Area 4 is not eligible. Rules:
   [another-dungeon.md](another-dungeon.md#cat-express-ticket-skip).
 - **Story character who gains Light/Shadow**: the story characters the page names for that
   dungeon, with the point they can gain (Light or Shadow, read from the icon beside the
   character on the page). "-": none named. Chances: [another-dungeon.md](another-dungeon.md).
   Same pairs by character: [another-dungeon-rewards.md](another-dungeon.md).
 - **Wiki page**: the dungeon's own page (maps, minimaps, chests, enemies). The wiki blocks
-  automated fetches: the user saves the page and uploads it.
+  automated fetches: how to read it is in [the knowledge base rules](README.md#rules).
 
 | Dungeon | Era tab | Hard lv | Very Hard lv | 3rd reward icon | Hard: enemies | Very Hard: enemies | Cat Express Ticket | Story character who gains Light/Shadow | Wiki page |
 |---|---|---|---|---|---|---|---|---|---|
@@ -47,6 +48,7 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 | Xeno-Domain | Future | 44 | 68 | light | weak fire; resist wind | weak fire; resist earth, wind | Hard and Very Hard | Riica (Light) | Xeno-Domain (Another Dungeon) |
 | Mementos | Present | 45 | 65 | light + shadow | - | - | Hard and Very Hard | Joker (Shadow), Morgana (Shadow), Skull (Light), Violet (Light) | Mementos (Another Dungeon) |
 | Corridor of Time Layers | Future | 48 | - | shadow | - | - | Hard | - | Corridor of Time Layers (Another Dungeon) |
+| Another Grave | Present | 50 | 70 | light + shadow | - | - | Hard and Very Hard | Asellus (Shadow), Gustave (Shadow), Polka (Light) | Another Grave (Another Dungeon) |
 | Darkrealm - Wyrmking's Domain | Antiquity | 50 | 70 | light + shadow | resist shade | resist shade | Hard and Very Hard | Wryz (Light) | Darkrealm - Wyrmking's Domain (Another Dungeon) |
 | Dream Flower | Antiquity | 50 | 70 | light + shadow | resist earth, water, wind | resist earth, water, wind | Hard and Very Hard | Alphen (Shadow), Colette (Light), Lloyd (Light), Shionne (Shadow) | Dream Flower (Another Dungeon) |
 | Dreamslip Tower of Time | Present | 50 | 70 | light + shadow | - | - | Hard and Very Hard | Glenn (Light), Harle (Shadow), Kid (Light), Serge (Light), Starky (Light) | Dreamslip Tower of Time (Another Dungeon) |
@@ -104,6 +106,7 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 | Home's Lost Atelier | no era tab | - | 72 | light + shadow | - | weak blunt, earth, thunder; resist shade, water | neither | - | Home's Lost Atelier (Another Dungeon) |
 | Ephemeral Time Space | no era tab | - | 75 | light + shadow | - | - | neither | - | Sealed Realm/Ephemeral Time Space (Another Dungeon) |
 | Antiquity Zerberiya Continent: Crystal | Antiquity | - | 80 | light + shadow | - | weak crystal | Very Hard | Clarte (Shadow) | Antiquity Zerberiya Continent: Crystal (Another Dungeon) |
+| Antiquity Zerberiya Continent: Shade | Antiquity | - | 80 | light + shadow | - | weak thunder; absorb shade | Very Hard | Clarte (Shadow) | Antiquity Zerberiya Continent: Shade (Another Dungeon) |
 | Antiquity Zerberiya Continent: Thunder | Antiquity | - | 80 | light + shadow | - | weak shade; absorb thunder | Very Hard | Clarte (Shadow) | Antiquity Zerberiya Continent: Thunder (Another Dungeon) |
 | City of Lost Paradise | Antiquity | - | 80 | light + shadow | - | weak crystal | Very Hard | Clarte (Shadow) | City of Lost Paradise (Another Dungeon) |
 | Iscariot | Future | - | 80 | light + shadow | - | - | Very Hard | Curio (Light), Mayu (Light) | Iscariot (Another Dungeon) |
@@ -136,6 +139,7 @@ each).
 - **Xeno-Domain** (Very Hard): Detective Tome (5★), Narukami Tome (5★), Inspector Tome (5★), Gratinel Psalm (5★), Dual Persona Tome (5★), Dragoon Tome (5★), Dáinsleif Tome (5★), Bladesaint Tome (5★), Alphecca Tome (5★), Admiral Tome (5★), Agent Tome (5★), Vanguard Tome (4★), Wizard Tome (4★), Warrior Tome (4★), Sniper Tome (4★), Rune Knight Tome (4★), Patriarch Tome (4★), Mystic Tome (4★), Master Fencer Tome (4★), Elven Knight Tome (4★), Channeler Tome (4★), Bard Tome (4★), Alchemist Tome (4★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Mementos** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Corridor of Time Layers** (Hard): Amazon Tome (4★), Berserker Tome (4★), Bishop Tome (4★), Diviner Tome (4★), Druid Tome (4★), Monk Tome (4★), Phalanx Tome (4★), Rakshasa Tome (4★), Sword Master Tome (4★), Troubadour Tome (4★)
+- **Another Grave** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Darkrealm - Wyrmking's Domain** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Dream Flower** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Dreamslip Tower of Time** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
@@ -182,6 +186,7 @@ each).
 - **Home's Lost Atelier** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Ephemeral Time Space** (Very Hard): All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Antiquity Zerberiya Continent: Crystal** (Very Hard): Abyssal Devotee Tome (5★), Aima-Arravones Tome (5★), Isaiah Tome (5★), Judgment Tome (5★), Mal’akh Tome (5★), Bard Tome (4★), Bishop Tome (4★), Mercenary Tome (4★), Mystic Tome (4★), Rakshasa Tome (4★), Rune Knight Tome (4★), Sword Master Tome (4★), Wizard Tome (4★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
+- **Antiquity Zerberiya Continent: Shade** (Very Hard): Aima-Arravones Tome (5★), Isaiah Tome (5★), Abyssal Devotee Tome (5★), Judgment Tome (5★), Mal’akh Tome (5★), Mercenary Tome (4★), Mystic Tome (4★), Master Fencer Tome (4★), Rune Knight Tome (4★), Bard Tome (4★), Warlock Tome (4★), Troubadour Tome (4★), Bishop Tome (4★), Amazon Tome (4★), Rakshasa Tome (4★), Sword Master Tome (4★), Wizard Tome (4★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Antiquity Zerberiya Continent: Thunder** (Very Hard): Aima-Arravones Tome (5★), Abyssal Devotee Tome (5★), Isaiah Tome (5★), Judgment Tome (5★), Mal’akh Tome (5★), Wizard Tome (4★), Warlock Tome (4★), Troubadour Tome (4★), Sword Master Tome (4★), Rune Knight Tome (4★), Rakshasa Tome (4★), Mystic Tome (4★), Mercenary Tome (4★), Master Fencer Tome (4★), Bishop Tome (4★), Bard Tome (4★), Amazon Tome (4★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **City of Lost Paradise** (Very Hard): Abyssal Devotee Tome (5★), Aima-Arravones Tome (5★), Isaiah Tome (5★), Judgment Tome (5★), Mal’akh Tome (5★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)
 - **Iscariot** (Very Hard): Admiral Tome (5★), Dragoon Tome (5★), Dual Persona Tome (5★), Geomancer Tome (5★), Stormbreaker Tome (5★), All Treatises (0.1% each), All Codices (0.1% each), All Opuses (0.1% each)

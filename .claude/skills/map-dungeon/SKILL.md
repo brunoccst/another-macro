@@ -37,10 +37,10 @@ Before reading or mapping anything, ask the user in one message (skip what they 
 what the docs already answer, and say what you already know), then wait for their
 answers:
 
-1. **The wiki page**: "Please save the dungeon's anothereden.wiki page (Ctrl+S, .mht or
-   .html) and upload it." Give the page name from the Wiki page column of `docs/knowledge-base/another-dungeon-list.md`. The wiki
-   refuses automated fetches (robots), so the upload is the only way to read how the
-   dungeon works and its minimaps.
+1. **The wiki page**, only when `docs/knowledge-base/dungeons/<dungeon>.md` has no "From the wiki" section: read
+   it in the user's own browser if this session can use it, else ask: "Please save the dungeon's anothereden.wiki
+   page (Ctrl+S, .mht or .html) and upload it." The page name is in the Wiki page column of
+   `docs/knowledge-base/another-dungeon-list.md`. The wiki refuses automated fetches.
 2. **How to reach it**, step by step from the Another Dungeon door in the Spacetime Rift:
    the era tab (Antiquity / Present / Future, or another tab), the continent, the
    location name on the map, the sub-location if one opens a smaller map (like "Parallel
@@ -90,7 +90,8 @@ collect) and 4 (write the data) stay; steps 2 and 3 are replaced:
 
 ## 1. Read the wiki page
 
-The user sends the saved page (an .mht or .html upload; an .mht is MIME: split it on its
+When the dungeon's page already has its wiki facts and icons, use those. Otherwise read the wiki page in the
+user's browser, or the saved page the user sends (an .mht or .html upload; an .mht is MIME: split it on its
 boundary and read the first text/html part, in pieces, since pages run to ~12 MB). From it take:
 
 - the dungeon's name and era tab (Antiq./Pres./Fut.), the boss's name (Enemies → Boss);
