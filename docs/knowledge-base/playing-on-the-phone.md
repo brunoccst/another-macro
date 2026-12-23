@@ -133,6 +133,8 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 ### History
 
+- 2026-12-23: a full run read every count of 16 lists, "999+" and Gold included, with none unsure. Grasta
+  Upgrade Item was not read: a scroll passed rows over twice, and the list read before was kept.
 - 2026-12-23: the user says Key Item counts above 999 show as "999+"; a Coal Mining Item row showing
   "999+" was seen on the phone, and text recognition read it as written.
 - 2026-12-23: first macro run: the reading took 16 minutes for 17 lists and 608 entries.
