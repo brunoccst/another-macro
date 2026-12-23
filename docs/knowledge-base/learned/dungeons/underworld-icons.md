@@ -34,9 +34,8 @@ Rows (y) top stub 0.278, A 0.390, B 0.499, C 0.610, D 0.720. Arrival eye (0.328,
 - lone "!" at the east end of row D: (0.686, 0.720)
 - double arrow (the Den door): (0.680, 0.754) icon; street end (0.65, 0.720)
 - no door icon on the top stub's tip (no snow, no Cat Dogu portal)
-- Sparkle spots seen so far on the live map and on wiki pictures, by row: top 0.476; A 0.422-0.438,
-  0.563; B 0.621-0.651; C 0.490; D 0.505-0.506, 0.613-0.642. The spots overlap: a set of fixed candidate
-  spots with a few shown per run is likely.
+- Sparkle spots (fixed, confirmed 2026-12-23): (0.478, 0.278), (0.565, 0.390), (0.491, 0.610),
+  (0.615, 0.720). See [underworld.md](underworld.md).
 
 ## Demon's Den
 

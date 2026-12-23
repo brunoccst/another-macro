@@ -115,3 +115,11 @@ def test_every_macro_with_stored_horrors_offers_hunt_horrors_off_by_default():
         if any(m.horrors for _, _, m, _ in dr.load_maps(f) if m):
             opt = (yaml.safe_load(f.read_text(encoding="utf-8")).get("params") or {}).get("hunt_horrors")
             assert opt and opt.get("type") == "bool" and opt.get("default") is False, f.stem
+
+
+@pytest.mark.parametrize("did,idx,m,raw", [x for x in dr.load_maps() if x[2] is not None and x[2].sparkles])
+def test_the_path_without_sparkles_keeps_every_other_stop(did, idx, m, raw):
+    for key, bare in [("path", "path_no_sparkles")] + ([("horror_path", "horror_path_no_sparkles")] if m.horrors else []):
+        full = [leg[0] for leg in raw[key] if not leg[0].startswith("sparkle")]
+        stops = [leg[0] for leg in raw[bare]]
+        assert sorted(stops) == sorted(full) and stops[-1] == "exit"

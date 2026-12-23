@@ -94,6 +94,9 @@ object AnotherDungeon {
                        val horrors: List<Point> = emptyList(),
                        /** The path planned with the Horrors as stops (`horror_path:`); [path] stays the route without them. */
                        val horrorPath: List<Route.Leg>? = null,
+                       /** [path] and [horrorPath] planned without the sparkle stops (`path_no_sparkles:`, `horror_path_no_sparkles:`), walked when sparkles are not collected. */
+                       val barePath: List<Route.Leg>? = null,
+                       val bareHorrorPath: List<Route.Leg>? = null,
                        /** The Lab's Souvenir Sams as fixed stops west of the stair wall, then the exit door (the dungeon data's `sam_tour:`). */
                        val samTour: SamTour? = null) {
         /** The same map drawn [dx] further right. */
@@ -189,9 +192,25 @@ object AnotherDungeon {
         if (area != null && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
         val dungeon = spec(data, macro, area)
         // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
-        if (!huntsHorrors(ctx)) return dungeon
-        return dungeon.copy(maps = dungeon.maps.map { m -> if (m.horrorPath != null) m.copy(path = m.horrorPath) else m })
+        val horrors = huntsHorrors(ctx)
+        // sparkles not collected: the maps that have a path planned without their stops walk it
+        val bare = !collects(ctx, "sparkles") || sparklesGone(ctx, dungeon.name)
+        return dungeon.copy(maps = dungeon.maps.map { m ->
+            val path = if (horrors && m.horrorPath != null) (if (bare) m.bareHorrorPath ?: m.horrorPath else m.horrorPath)
+                else if (bare) m.barePath ?: m.path else m.path
+            if (path === m.path) m else m.copy(path = path)
+        })
     }
+
+    private fun goneKey(dungeon: String) = "sparkles.gone.$dungeon"
+
+    /**
+     * An earlier run of [dungeon] saw no sparkle at any of its stored stops (why: docs/knowledge-base/external/dungeons/sea-of-ice.md):
+     * they are left out until the option `sparkles_recheck` is on, or a later look finds one.
+     */
+    private fun sparklesGone(ctx: Context, dungeon: String): Boolean =
+        ctx.params["sparkles_recheck"]?.trim()?.lowercase() !in setOf("1", "true", "yes", "on", "y") &&
+            runCatching { ctx.store.get(goneKey(dungeon)) == "1" }.getOrDefault(false)
 
     /** The macro option `hunt_horrors` (off unless switched on): fight the Horrors a map's data lists. */
     internal fun huntsHorrors(ctx: Context): Boolean =
@@ -287,6 +306,8 @@ object AnotherDungeon {
                 holoTour = parseTour(m["holo_tour"], ::nums, ::parseMoves),
                 horrors = lists(m["horrors"]).map { Point(it[0], it[1]) },
                 horrorPath = (m["horror_path"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
+                barePath = (m["path_no_sparkles"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
+                bareHorrorPath = (m["horror_path_no_sparkles"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
                 samTour = (m["sam_tour"] as? Map<*, *>)?.let { t ->
                     val stops = (t["stops"] as? List<*>)?.mapNotNull { e ->
                         val st = e as? Map<*, *> ?: return@mapNotNull null
@@ -466,8 +487,15 @@ object AnotherDungeon {
         val base: Map<String, Int> = HashMap(ctx.stats)
         /** The run's timed parts when it started ([Timings]): the report says where this run's time went. */
         val timesBase: Map<String, Timings.Entry> = ctx.timings.snapshot()
-        /** Sparkle stops in a row that had none, with none picked up yet this run: the rest get only a glance. */
-        var emptySparkles = 0
+        /** Ground sparkles (not a mission's spots): stops tried, picked up, the ones missed (told in the run outcome). */
+        var sparklesTried = 0
+        var sparklesGot = 0
+        val sparklesMissed = ArrayList<String>()
+        /** Stored sparkle stops (a map's `sparkles:`) tried, and those where a light showed at the spot. */
+        var storedStops = 0
+        var storedLit = 0
+        /** A sparkle map's area map showed no bag icon at all. */
+        var noSparklesOnMap = false
         /** A White Key was already held before entering. */
         var heldKey = false
         /** Enter even though a White Key is held (the loop was told to keep going). */
@@ -1099,6 +1127,22 @@ object AnotherDungeon {
         return read
     }
 
+    /** The run outcome's sparkle part; also remembers a dungeon whose stored sparkle stops showed nothing at all. */
+    private fun sparkleReport(r: Run): String {
+        // at least this many stored stops, every one of them dark, before they are left out of later runs
+        if (!r.partial && r.storedStops >= 5 && r.storedLit == 0) runCatching { r.ctx.store.put(goneKey(r.spec.name), "1") }
+        if (r.storedLit > 0) runCatching { r.ctx.store.put(goneKey(r.spec.name), "0") }
+        val stored = r.spec.maps.any { it.sparkles.isNotEmpty() }
+        return when {
+            r.sparklesTried > 0 -> "sparkles ${r.sparklesGot}/${r.sparklesTried}" +
+                (if (r.sparklesMissed.isNotEmpty()) " (missed: ${r.sparklesMissed.joinToString("; ")})" else "") + "; "
+            stored && collects(r.ctx, "sparkles") && sparklesGone(r.ctx, r.spec.name) ->
+                "sparkles skipped: none showed at any stop in an earlier run (switch the option sparkles_recheck on to check); "
+            r.noSparklesOnMap -> "no sparkles on the map; "
+            else -> ""
+        }
+    }
+
     /** One line about the run: how long, what it got. Also appended to the app's runs.log. */
     private fun report(r: Run, outcome: String): String {
         val secs = (System.currentTimeMillis() - r.start) / 1000
@@ -1109,6 +1153,7 @@ object AnotherDungeon {
         val text = "$outcome — ${secs / 60}m ${secs % 60}s; " +
             (if (r.skipped) "skipped with a Cat Express Ticket; " else "chests ${st["chests"] ?: 0}/${r.chestsTotal}" +
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
+            sparkleReport(r) +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
@@ -1558,6 +1603,7 @@ object AnotherDungeon {
             ms.exit?.let { cost += AreaNav.pathCost(l, at, it) }
             cost
         } ?: spots
+        if (bags.isEmpty() && !ms.missionSparkles && collects(ctx, "sparkles")) r.noSparklesOnMap = true
         MacroLog.i("sparkles on the area map: ${order.joinToString { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }}" +
             " (party ${from?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "not seen"})")
         r.live = order.toMutableList()
@@ -2311,18 +2357,122 @@ object AnotherDungeon {
     }
 
 
-    /** Tap the sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
+    /**
+     * Pick up the sparkle at [at]. A mission's spot (medals) is chased by its star ([pickMissionSparkle]);
+     * a ground sparkle shows only with the party on its spot ([sweepSparkle]).
+     */
     private fun pickSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double = 0.0): Boolean {
+        if (ms.missionSparkles) return pickMissionSparkle(r, ms, at, endDir)
+        r.sparklesTried++
+        val lights = IntArray(1)
+        var got = sweepSparkle(r, ms, at, lights)
+        // on a map read by its bag icons the sparkle is known to be there: a miss is checked on the area map
+        if (!got && ms.sparkleIcons && ms.layout != null) got = checkBag(r, ms, at, lights)
+        if (!ms.sparkleIcons) { r.storedStops++; if (lights[0] > 0) r.storedLit++ }
+        if (got) r.sparklesGot++ else {
+            r.sparklesMissed += "map ${r.map + 1} at ${fmt(at)}"
+            MacroLog.i("no sparkle picked up at ${fmt(at)}")
+            // a stored stop can be empty by itself; a screenshot only where something was there to get
+            if (ms.sparkleIcons || lights[0] > 0) noteMissing(r, "map ${r.map + 1}: the sparkle at ${fmt(at)} was not picked up")
+        }
+        return got
+    }
+
+    /** A sparkle's light where the one under a party standing on its spot shows (data: docs/knowledge-base/learned/dungeons/underworld.md). */
+    private fun twinkle(ctx: Context, waitMs: Long): Point? {
+        val end = System.currentTimeMillis() + waitMs
+        while (true) {
+            sparkleStarsSettled(ctx).firstOrNull { it.x in SPARKLE_X && it.y in SPARKLE_Y }?.let { return it }
+            if (System.currentTimeMillis() >= end) return null
+            ctx.wait(0.2)
+        }
+    }
+
+    /**
+     * Look for the light at the spot and tap it until the banner; with none, short steps to both sides of the
+     * spot, ending back on it. Lights elsewhere on the screen are left alone. [lights] counts the looks that saw one.
+     */
+    private fun sweepSparkle(r: Run, ms: MapSpec, at: Point, lights: IntArray): Boolean {
+        val ctx = r.ctx
+        for (move in SPARKLE_SWEEP_MS) {
+            if (move != 0L) {
+                r.unsure = true
+                Stick.walk(ctx, if (move < 0) -1.0 else 1.0, abs(move)); ctx.wait(0.4)
+                fight(r)
+            }
+            var p = twinkle(ctx, 900) ?: continue
+            lights[0]++
+            for (dx in SPARKLE_TAP_DX) {
+                MacroLog.i("sparkle light at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}): tap")
+                ctx.tapExact(Point(p.x + dx, SPARKLE_TAP_Y)); ctx.wait(0.3)
+                r.unsure = true
+                if (sparkleBanner(r, ms, at, 1500)) return true
+                p = twinkle(ctx, 300) ?: p
+            }
+            MacroLog.i("tapped the light at the spot, no \"Obtained\" banner")
+        }
+        return false
+    }
+
+    /**
+     * After a miss: the area map tells whether the bag icon is still there. Gone (with the party not covering it):
+     * picked up after all. Still there with the party off the spot: walk the difference and look once more.
+     */
+    private fun checkBag(r: Run, ms: MapSpec, at: Point, lights: IntArray): Boolean {
+        val ctx = r.ctx
+        val view = AreaNav.look(ctx, why = "a sparkle gave nothing: is its bag icon still there, and where is the party") { f ->
+            AreaNav.findIcons(ctx, f, BAG_ICON, min = 0.75).filter { it.x < ICON_MAP_RIGHT }
+        }
+        val party = view.party ?: return false
+        val there = view.targets.any { abs(it.x - at.x) < 0.015 && abs(it.y + BAG_ABOVE - at.y) < 0.03 }
+        val dx = at.x - party.x
+        ms.layout?.let { l -> Route.segOf(l, party)?.let { seg -> r.pos = Point(party.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0 } }
+        if (!there && abs(dx) > 0.02) {
+            MacroLog.i("the bag icon at ${fmt(at)} is gone: picked up")
+            ctx.count("sparkles")
+            return true
+        }
+        if (!there || abs(party.y - at.y) > 0.05 || abs(dx) <= SPARKLE_ON_SPOT) return false
+        MacroLog.i("the party is ${"%.3f".format(dx)} from the sparkle's spot: walking the difference and looking again")
+        r.unsure = true
+        Stick.walk(ctx, if (dx < 0) -1.0 else 1.0, table(ctx, ms).holdMs(abs(dx)).toLong().coerceIn(120L, 2000L)); ctx.wait(0.4)
+        fight(r)
+        return sweepSparkle(r, ms, at, lights)
+    }
+
+    /** Waits up to [waitMs] for the "Obtained" banner; when it shows, counts it, taps it away and takes the party to be on [at]. */
+    private fun sparkleBanner(r: Run, ms: MapSpec, at: Point, waitMs: Long): Boolean {
+        val ctx = r.ctx
+        val until = System.currentTimeMillis() + waitMs
+        while (System.currentTimeMillis() < until) {
+            val read = ctx.readText(POPUP)
+            // ("obtain": OCR reads the banner as "Obtalned" at times)
+            if (read.any { val t = Ocr.norm(it.text); "obtain" in t || "obtalned" in t }) {
+                MacroLog.i("sparkle: ${read.joinToString(" ") { it.text }.take(120)}")
+                noteItems(r, read)
+                ctx.count("sparkles")
+                ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5)
+                if (!waitForField(ctx, 6)) { fight(r); return true }
+                // the tap walked the party onto the sparkle: it stands at the sparkle's spot, so no area-map
+                // look before the next leg
+                ms.layout?.let { l -> Route.segOf(l, at)?.let { seg ->
+                    r.pos = Point(at.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0
+                } }
+                return true
+            }
+            ctx.wait(0.2)
+        }
+        return false
+    }
+
+    /** Tap a mission spot's sparkle by the party (it must stand close: ~0.01 on the area map) and read its banner. */
+    private fun pickMissionSparkle(r: Run, ms: MapSpec, at: Point, endDir: Double): Boolean {
         val ctx = r.ctx
         // up to three taps: a tap that got no banner is tried again; from the 2nd try a sparkle right
         // by the party is first stepped away from, so the tap lands on it and not on the party
         var taps = 0
         // (3 s to see it, then 3 s more after a tap that got no banner)
         var end = System.currentTimeMillis() + 3000
-        // on a map with sparkle icons the bright star finder is used: the blob finder can take green
-        // scenery and the party for sparkles, and the party isn't always in the middle near a street's end
-        val star = ms.sparkleIcons
-        var steps = 0
         var approach = 0
         var lastNoBanner: Point? = null
         // every position tapped with no banner in this pick
@@ -2340,24 +2490,17 @@ object AnotherDungeon {
         var lastStarX: Double? = null
         var oriented = false
         var vanishTried = false
-        // none seen by the spot: the party (or the camera) can hide it, so a short step each way and a look again.
-        // After [GLANCE_AFTER] empty stops in a row with none picked up this run, a stop gets a glance only
-        // (no steps): the map then has none to give (see the knowledge base), and each look-around costs ~9 s
-        val picked = (ctx.stats["sparkles"] ?: 0) - (r.base["sparkles"] ?: 0)
-        val glance = !star && picked == 0 && r.emptySparkles >= GLANCE_AFTER
-        if (glance) { end = System.currentTimeMillis() + 1500; MacroLog.i("sparkle: ${r.emptySparkles} stops in a row had none: a glance only") }
-        // on a map with sparkle icons the icon sits at a street's end and the sparkle shows only once the party stands
-        // at that end (up to ~1.5 s of walking past the map marker): longer steps, one more to the right
+        // none seen by the spot: the party (or the camera) can hide it, so steps and a look again. The icon sits at a
+        // street's end and the sparkle shows only once the party stands at that end (up to ~1.5 s of walking past the
+        // map marker). With the street's end known (endDir): six steps toward it (about 5 s: the sparkle can stand that
+        // far past the spot the map shows), then back past the spot the other way
         // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-        val stepMs = if (star) SPARKLE_STAR_STEP_MS else SPARKLE_STEP_MS
-        // with the street's end known (endDir): six steps toward it (about 5 s: the sparkle can stand that far past the
-        // spot the map shows), then back past the spot the other way (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
-        val looks = if (glance) mutableListOf() else if (star && endDir != 0.0) mutableListOf(endDir, endDir, endDir, endDir, endDir, endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir)
-            else if (star) mutableListOf(-1.0, 1.0, 1.0, 1.0) else mutableListOf(-1.0, 1.0, 1.0)
+        val looks = if (endDir != 0.0) mutableListOf(endDir, endDir, endDir, endDir, endDir, endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir, -endDir)
+            else mutableListOf(-1.0, 1.0, 1.0, 1.0)
         while (taps < 3) {
             if (System.currentTimeMillis() >= end) {
-                // a star map goes on with the look steps after a tap that got no banner (the tapped star can be scenery); other maps end here
-                if ((taps > 0 && !star) || looks.isEmpty()) break
+                // the look steps go on after a tap that got no banner (the tapped star can be scenery)
+                if (looks.isEmpty()) break
                 if (!oriented) {
                     oriented = true
                     val side = lastStarX?.let { it - SPARKLE_REACH_X }
@@ -2367,19 +2510,18 @@ object AnotherDungeon {
                 MacroLog.i("no sparkle in sight: a ${if (abs(dir) < 1.0) "half " else ""}step ${if (dir < 0) "left" else "right"} and a look again")
                 // the steps move the party off its followed spot: the next leg reads it on the map first
                 r.unsure = true
-                Stick.walk(ctx, if (dir < 0) -1.0 else 1.0, (stepMs * abs(dir)).toLong()); ctx.wait(0.6)
+                Stick.walk(ctx, if (dir < 0) -1.0 else 1.0, (SPARKLE_STAR_STEP_MS * abs(dir)).toLong()); ctx.wait(0.6)
                 fight(r)
                 end = System.currentTimeMillis() + 1500
                 continue
             }
-            // star maps: the read waits for the camera to settle; of several sparkles the one nearest the party's
+            // the read waits for the camera to settle; of several sparkles the one nearest the party's
             // centre is taken first, and after a tap with no banner the next one before any step
             // (a position that got no banner stays out of both reads: the same scenery star is not chased again)
             fun fresh(c: Point) = noBanner.none { abs(c.x - it.x) < 0.03 && abs(c.y - it.y) < 0.03 }
-            val seenP = if (star) sparkleStarsSettled(ctx).filter { fresh(it) }.minByOrNull { abs(it.x - 0.55) }
+            val seenP = sparkleStarsSettled(ctx).filter { fresh(it) }.minByOrNull { abs(it.x - 0.55) }
                 ?: sparkleStars(ctx).filter { fresh(it) }.minByOrNull { abs(it.x - 0.55) }
-                else sparkle(ctx)
-            val vanished = seenP == null && star && xBeforeStep != null && vanishY != null && !vanishTried
+            val vanished = seenP == null && xBeforeStep != null && vanishY != null && !vanishTried
             val p = if (vanished) {
                 // the sparkle vanished right after an approach step: it is under the party now. One tap at the star's last screen spot,
                 // then (no banner) a half step back the other way and a look
@@ -2394,7 +2536,7 @@ object AnotherDungeon {
             xBeforeStep = null
             // the same spot again after a tap that got no banner: not a pickup, so no further taps here
             // (a sparkle still off to one side is walked up to first, below: the tap may have missed only for reach)
-            val offSide = star && taps > 0 && approach < 12 && abs(p.x - 0.5) > 0.06
+            val offSide = taps > 0 && approach < 12 && abs(p.x - 0.5) > 0.06
             if (!offSide && taps > 0 && lastNoBanner != null && abs(p.x - lastNoBanner.x) < 0.03 && abs(p.y - lastNoBanner.y) < 0.03) {
                 MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) again after a tap with no banner: left alone")
                 break
@@ -2403,7 +2545,7 @@ object AnotherDungeon {
             // (why: docs/knowledge-base/learned/dungeons/toto-theater-world.md)
             // (reach: a tap picks the star up only within [SPARKLE_REACH] of screen x [SPARKLE_REACH_X]; measured 12-22: 0.548 picked, 0.48 / 0.647 / 0.654 missed)
             val near = abs(p.x - SPARKLE_REACH_X) < 0.2
-            if (star && !stuckAtEnd && approach < 12 && (!near || nearSteps < 2) && (abs(p.x - SPARKLE_REACH_X) > SPARKLE_REACH || offSide)) {
+            if (!stuckAtEnd && approach < 12 && (!near || nearSteps < 2) && (abs(p.x - SPARKLE_REACH_X) > SPARKLE_REACH || offSide)) {
                 approach++
                 if (near) nearSteps++
                 // the step grows with the distance: 350 ms per 0.1 of screen, 120 to 800 ms
@@ -2420,41 +2562,12 @@ object AnotherDungeon {
                 end = maxOf(end, System.currentTimeMillis() + 2000)
                 continue
             }
-            // (not on a star map: there a star by the party's centre is the sparkle itself, tapped; a step away hid it before)
-            if (taps > 0 && !star && steps < 2 && abs(p.x - 0.5) < SPARKLE_NEAR) {
-                MacroLog.i("sparkle at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}) right by the party: a step away first")
-                val away = if (p.x < 0.5) 1.0 else -1.0
-                r.unsure = true
-                Stick.walk(ctx, away, SPARKLE_STEP_MS); ctx.wait(0.6)
-                fight(r)
-                steps++
-                end = maxOf(end, System.currentTimeMillis() + 2500)
-                continue
-            }
             end = System.currentTimeMillis() + 7000
             taps++
             MacroLog.i("sparkle in reach at screen x ${"%.2f".format(p.x)}, y ${"%.2f".format(p.y)}")
             ctx.tapExact(p); ctx.wait(0.5)
             r.unsure = true
-            val until = System.currentTimeMillis() + 3000
-            while (System.currentTimeMillis() < until) {
-                val read = ctx.readText(POPUP)
-                // ("obtain": OCR reads the banner as "Obtalned" at times)
-                if (read.any { val t = Ocr.norm(it.text); "obtain" in t || "obtalned" in t }) {
-                    MacroLog.i("sparkle: ${read.joinToString(" ") { it.text }.take(120)}")
-                    noteItems(r, read)
-                    ctx.count("sparkles")
-                    ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5)
-                    if (!waitForField(ctx, 6)) { fight(r); return true }
-                    // the tap walked the party onto the sparkle: it stands at the sparkle's spot, so no area-map
-                    // look before the next leg
-                    ms.layout?.let { l -> Route.segOf(l, at)?.let { seg ->
-                        r.pos = Point(at.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0
-                    } }
-                    return true
-                }
-                ctx.wait(0.2)
-            }
+            if (sparkleBanner(r, ms, at, 3000)) return true
             lastNoBanner = p
             noBanner += p
             MacroLog.i("tapped the sparkle, no \"Obtained\" banner: ${ctx.readText().joinToString(" | ") { it.text }.take(160)}")
@@ -2468,9 +2581,7 @@ object AnotherDungeon {
             }
             waitForField(ctx, 4)
         }
-        if (taps > 0) { r.emptySparkles = 0; return false }
-        r.emptySparkles++
-        MacroLog.i("no sparkle by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
+        if (taps == 0) MacroLog.i("no sparkle by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
         return false
     }
 
@@ -2786,36 +2897,6 @@ object AnotherDungeon {
         }
         listOf(bgr, hsv, core, glow, labels, stats, cents).forEach { it.release() }
         return found.sortedByDescending { it.first }.map { it.second }
-    }
-
-    /**
-     * A sparkle on the field: the biggest pale-green blob on the ground (lower half, y 0.53-0.57
-     * band, away from the edges and buttons), or null.
-     */
-    private fun sparkle(ctx: Context): Point? {
-        val bgr = ctx.colorMat() ?: return null
-        val hsv = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.cvtColor(bgr, hsv, org.opencv.imgproc.Imgproc.COLOR_BGR2HSV)
-        val mask = org.opencv.core.Mat()
-        org.opencv.core.Core.inRange(hsv, org.opencv.core.Scalar(60.0, 40.0, 140.0), org.opencv.core.Scalar(95.0, 255.0, 255.0), mask)
-        val w = bgr.cols(); val h = bgr.rows()
-        val keep = org.opencv.core.Mat.zeros(h, w, org.opencv.core.CvType.CV_8U)
-        val x0 = (w * 0.08).toInt(); val x1 = (w * 0.9).toInt(); val y0 = (h * 0.4).toInt(); val y1 = (h * 0.8).toInt()
-        keep.submat(y0, y1, x0, x1).setTo(org.opencv.core.Scalar(255.0))
-        org.opencv.core.Core.bitwise_and(mask, keep, mask)
-        val labels = org.opencv.core.Mat(); val stats = org.opencv.core.Mat(); val cents = org.opencv.core.Mat()
-        val n = org.opencv.imgproc.Imgproc.connectedComponentsWithStats(mask, labels, stats, cents)
-        // ~15 px of a 1024-wide screen at least, and no wider than a sparkle
-        val minArea = 15.0 * w * h / (1024.0 * 461.0)
-        var best: Point? = null; var bestArea = 0.0
-        for (k in 1 until n) {
-            val area = stats.get(k, org.opencv.imgproc.Imgproc.CC_STAT_AREA)[0]
-            val bw = stats.get(k, org.opencv.imgproc.Imgproc.CC_STAT_WIDTH)[0]
-            if (area < minArea || bw > w * 0.08 || area <= bestArea) continue
-            bestArea = area
-            best = Point(cents.get(k, 0)[0] / w, cents.get(k, 1)[0] / h)
-        }
-        listOf(bgr, hsv, mask, keep, labels, stats, cents).forEach { it.release() }
-        return best
     }
 
     /**
@@ -4367,18 +4448,21 @@ object AnotherDungeon {
     /** A fish further than this from the screen's middle (where the party stands) is walked toward before the throw. */
     private const val FISH_REACH = 0.3
     private const val FISH_STEP_MS = 400L
-    /** A sparkle this close to the screen's middle (where the party stands) is stepped away from before a retap. */
-    private const val SPARKLE_NEAR = 0.06
-    /** That step: a short walk. */
-    private const val SPARKLE_STEP_MS = 350L
     private const val SPARKLE_STAR_STEP_MS = 800L
     /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
     private const val SPARKLE_REACH = 0.06
     private const val SPARKLE_REACH_X = 0.55
+    /** Where a ground sparkle's light shows with the party on its spot, and the height that is tapped (data: docs/knowledge-base/learned/dungeons/underworld.md). */
+    private val SPARKLE_X = 0.42..0.62
+    private val SPARKLE_Y = 0.50..0.55
+    private const val SPARKLE_TAP_Y = 0.527
+    private val SPARKLE_TAP_DX = doubleArrayOf(0.0, -0.006, 0.006)
+    /** The party counts as on a sparkle's spot within this much of the area map. */
+    private const val SPARKLE_ON_SPOT = 0.008
+    /** The holds of the look around a sparkle's spot, left negative; they add up to the spot again. */
+    private val SPARKLE_SWEEP_MS = longArrayOf(0, -300, 600, -900, 1200, -600)
     // icons right of this x are the app's own buttons, not map icons
     private const val ICON_MAP_RIGHT = 0.88
-    /** Empty sparkle stops in a row (none picked up yet in the run) after which a stop gets a glance only. */
-    private const val GLANCE_AFTER = 1
 
     /**
      * A Yes/No question right after taking an exit ("Go to <map>? ..."): Yes. Never when the box

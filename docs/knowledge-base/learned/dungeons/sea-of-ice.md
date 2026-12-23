@@ -69,10 +69,7 @@ Measurements and sightings behind thresholds in the code (`AnotherDungeon.kt`, `
   (near-white green core in a teal glow) was measured on 15 screenshots of Sea of Ice and Zero
   Point (2026-11-15): every sparkle sat at y 0.53-0.58; a green thing at y 0.33 was no sparkle.
   After all 5 pickups of a run the map showed the party within ~0.01 of the data (2026-11-15).
-  From 2026-11-17 on, runs found none at all: on 2026-11-24 every one of the 6 sparkle stops had
-  none after its full look (3 s, then a step left and two right: ~9-12 s a stop, ~1 min a run).
-  So after 1 empty stop with none picked up (changed from 2 on 2026-11-25: the 2026-11-25 run had
-  none either, 31 s of sparkle time), a stop gets a 1.5 s glance only.
+  From 2026-11-17 on, runs found none at all (see the History note of 2026-12-23).
 - **Fish misses are the harpoon (user, 2026-11-25)**: "It nimbly dodged the harpoon!" is a
   harpoon that is too slow for that fish, not bad aim; a better harpoon lowers the chance (see
   [harpoon-fishing](../../external/harpoon-fishing.md)). Runs on 2026-11-25 caught 6 of 6 and then
@@ -135,6 +132,12 @@ reported.
 ## History
 
 Dated run notes, newest first (the facts above hold the lasting findings; superseded notes were cut).
+
+### No sparkles since 2026-11-17 (explained 2026-12-23)
+
+The game stops showing T. Black Pearls once 50 have been collected (see the
+[wiki facts page](../../external/dungeons/sea-of-ice.md)). A run that sees no light at any of 5 or
+more stored stops now makes later runs walk the route without them (`sparkles_recheck` looks again).
 
 ### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
 
