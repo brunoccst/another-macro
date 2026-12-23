@@ -119,9 +119,9 @@ possible. Kept by hand, last checked 2026-12-23.
 |---|---|---|
 | Burning Beast King's Castle | Clean run with no area map looks (2026-12-22) | Nothing known |
 | Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
-| Sea of Ice | All chests (2026-12-23) | Sparkles give nothing; fewer area map looks |
+| Sea of Ice | All chests, no new fallback (2026-12-23). Sparkles give nothing because the pearls are complete | Phone check of the run that skips sparkles; fewer area map looks |
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
-| Underworld | Demon's Den, Cathedral and Ark have fixed paths | Zero Point sparkles; first macro run of Mark of God's Tomb |
+| Underworld | Demon's Den, Cathedral and Ark have fixed paths | Phone check of the Zero Point sparkle fix; first macro run of Mark of God's Tomb |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
@@ -139,6 +139,18 @@ is confirmed on the phone yet.
 | Horror mission | No Horror spot stored |
 | Magical Forest | Area maps read, routes not built |
 | Choose which missions to swap | Not built |
+
+## Read the player's items
+
+The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
+([screen notes](knowledge-base/learned/items-menu.md)).
+
+| Task | State |
+|---|---|
+| Currency totals and every list with amounts | Done, phone-tested (2026-12-23) |
+| Counts the game shows as "999+" | Built, not tested on the phone |
+| Gold total | Not read yet; to check on the phone |
+| Lists without amounts (Weapons, Armor, Grasta, Badge and others) | Not built |
 
 ## Route every Phantom Crystal world
 
