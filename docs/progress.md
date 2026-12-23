@@ -121,7 +121,7 @@ possible. Kept by hand, last checked 2026-12-23.
 | Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
 | Sea of Ice | All chests; finished sparkles skipped (2026-12-23) | Fewer area map looks |
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
-| Underworld | All chests (2026-12-23); sparkles 0/4 | Fix Zero Point sparkle taps |
+| Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
