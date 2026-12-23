@@ -350,7 +350,7 @@ object AnotherDungeon {
                          val orders: Map<String, List<String>> = emptyMap(),
                          /** With the option all_chests: the stored order per entry statue with the chest spots (ids of the chest tour) mixed in; empty = none stored. */
                          val mixed: Map<String, List<String>> = emptyMap(),
-                         /** Spot ids that are active in every run (no look at the area map reads them); empty = read the look. */
+                         /** Spot ids walked first without a look at the area map; the look follows only when they leave the mission short. Empty = read the look. */
                          val always: Set<String> = emptySet()) {
         /** The statue a hop move (`H <statue>`, stored as an x below 0) takes the entry of. */
         fun hopTo(code: Double): String? = starts.keys.toList().getOrNull((-1.0 - code).toInt())
@@ -3991,8 +3991,9 @@ object AnotherDungeon {
         val min = if (medal && ms.sparkleIcon != null) 0.86 else 0.75
         var seen = emptyList<Point>()
         var sacks = emptyList<Point>()
-        if (medal && !withChests && tour.always.isNotEmpty()) {
-            // the medal spots are the same every run (the tour's `always:`): no look at the area map
+        var unread = medal && !withChests && tour.always.isNotEmpty()
+        if (unread) {
+            // the tour's `always:` spots are walked first: no look at the area map unless they leave the mission short
             seen = tour.spots.filter { it.id in tour.always }.map { Point(it.at.x, it.at.y - above) }
             MacroLog.i("$kind tour: the stored spots ${tour.always.joinToString()} are the active ones (no area map look)")
         } else {
@@ -4025,6 +4026,7 @@ object AnotherDungeon {
         val spares = active.filter { a0 -> picks.none { it.id == a0.id } }.toMutableList()
         val emptied = mutableListOf<TourSpot>()
         var retried = false
+        val walked = mutableSetOf<String>()
         var qi = 0
         while (true) {
             if (qi >= queue.size) {
@@ -4032,10 +4034,29 @@ object AnotherDungeon {
                     retried = true
                     MacroLog.i("$kind tour: the mission is still short (${missionProgress(r)}): trying the empty stop(s) ${emptied.joinToString { it.id }} once more by their stored legs")
                     queue.addAll(emptied); emptied.clear()
+                } else if (unread && !r.missionAccomplished) {
+                    // the `always:` spots were not enough: one look tells which of the other stored spots show their icon
+                    unread = false
+                    task(r, "Map ${r.map + 1}: mission still short, reading which other medal spots are active (one look at the area map)")
+                    var icons = emptyList<Point>()
+                    AreaNav.look(ctx, partyOverTargets = true, why = "which other medal spots are active (the mission is short)") { f ->
+                        AreaNav.findIcons(ctx, f, icon, min = min).filter { it.x < ICON_MAP_RIGHT }.also { icons = it }
+                    }
+                    var near = at
+                    val left = tour.spots.filter { sp -> sp.id !in walked && icons.any { isSpot(sp, it) } }.toMutableList()
+                    MacroLog.i("$kind tour: the mission is still short (${missionProgress(r)}): the look shows ${left.size} other stored spot(s) (${left.joinToString { it.id }})")
+                    // nearest first by stored leg
+                    var id = from
+                    while (left.isNotEmpty()) {
+                        val next = left.minByOrNull { sp -> legs["$id>${sp.id}"]?.let { legCost(near, it, tour) } ?: Double.MAX_VALUE }!!
+                        left.remove(next); queue.add(next); near = next.at; id = next.id
+                    }
+                    if (qi >= queue.size) break
                 } else break
             }
             val n = qi
             val sp = queue[qi++]
+            walked += sp.id
             val moves = legs["$from>${sp.id}"]
             if (moves == null) { hand("no stored leg $from>${sp.id}: live area map search"); return }
             val what = if (sp.id in chestIds) "chest" else kind

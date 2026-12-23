@@ -209,6 +209,14 @@ def test_the_always_active_medal_spots_are_stored_spots():
     assert [at[i] for i in m["always"]] == [[0.660, 0.403], [0.520, 0.790], [0.464, 0.467]]
 
 
+def test_the_wiki_only_medal_spot_is_stored_with_legs_from_every_statue_and_is_not_an_always_spot():
+    m = factory_map()
+    t = m["medal_tour"]
+    sp = next(s for s in t["spots"] if s["at"] == [0.660, 0.659])
+    assert sp["end"] == 1 and sp["id"] not in t["always"]
+    assert all(f"@{s[0]}>{sp['id']}" in t["legs"] and f"{sp['id']}>@{s[0]}" in t["legs"] for s in m["statues"])
+
+
 def test_every_stored_leg_ends_at_an_anchor_and_the_dungeon_walks_by_the_hold_table():
     """A leg ends at a spot (a star or a "!" shows on the screen there) or a statue (its "!" shows), never at a bare street point;
     the dungeon reads no minimap (the hold table and these anchors replace the position reads)."""

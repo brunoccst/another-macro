@@ -19,9 +19,9 @@ from .dungeon_routes import MACROS, ROW_TOL, Link, MapData, Seg
 FILE = MACROS / "toto-theater-world.yaml"
 FACTORY = "Secret Factory"
 
-# the medal hands (the wiki's area map shows 3 and earlier runs found 3 more spots, one of them the same: 5 spots) with the side of the
+# the medal spots (docs/knowledge-base/dungeons/toto-theater-world.md: 6, of which F is read from the wiki's map only) with the side of the
 # street end the sparkle shows on (1 right, -1 left), and the chest sacks of the area map: positions on the phone's area map
-MEDAL_SPOTS = {"A": ((0.660, 0.403), 1), "B": ((0.464, 0.467), -1), "C": ((0.520, 0.790), -1), "D": ((0.429, 0.659), -1), "E": ((0.341, 0.337), -1)}
+MEDAL_SPOTS = {"A": ((0.660, 0.403), 1), "B": ((0.464, 0.467), -1), "C": ((0.520, 0.790), -1), "D": ((0.429, 0.659), -1), "E": ((0.341, 0.337), -1), "F": ((0.660, 0.659), 1)}
 CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455, 0.337), 0), "d": ((0.438, 0.401), 0), "e": ((0.422, 0.530), 0),
                "f": ((0.348, 0.659), 0), "g": ((0.504, 0.659), 0), "h": ((0.634, 0.853), 0)}
 # the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the enemy mission: every field-enemy spot (white star with "!")
@@ -50,9 +50,9 @@ STARTS = {"Northeast": (0.550, 0.274), "Northwest": (0.340, 0.272), "Southeast":
 # the tours whose spots are all walked in the order that is cheapest for the active ones (legs between every pair, both ways) and the hunts, whose
 # stored order is the cheapest one per entry statue (`orders:`)
 PAIR_TOURS = ("medal_tour", "chest_tour")
-# the medal spots that show a sparkle in every run (docs/knowledge-base/dungeons/toto-theater-world.md: the same 3 every run): the tour
-# takes them without a look at the area map (`always:`)
-ALWAYS = {"medal_tour": ("m1", "m3", "m5")}
+# the medal spots (names in MEDAL_SPOTS) the tour walks first without a look at the area map (`always:`): the ones runs found active. When
+# they leave the mission short, the app takes one look and adds the other stored spots that show their icon
+ALWAYS = {"medal_tour": ("A", "B", "C")}
 # a hop from one warp statue to another costs this many map widths (the app's HOP_SAVES: a hop is taken when it saves more than this)
 HOP_COST = 0.3
 # the tours whose legs also reach the chest spots (the option all_chests mixes the chests into the mission's one route)
@@ -392,7 +392,8 @@ def render() -> str:
     """The generated YAML block (6 spaces of indent: it sits in the Secret Factory map)."""
     pad = "      "
     out = [pad + BEGIN]
-    for key, (entry, spots, legs, orders, mixed) in build().items():
+    built = build()
+    for key, (entry, spots, legs, orders, mixed) in built.items():
         sx, sy = STARTS[entry]
         out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]"]
         out.append(f"{pad}  starts: {{" + ", ".join(f"{n}: [{x:.3f}, {y:.3f}]" for n, (x, y) in STARTS.items()) + "}")
@@ -403,7 +404,8 @@ def render() -> str:
             out.append(f"{pad}  mixed_orders:")
             out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in mixed.items()]
         if key in ALWAYS:
-            out.append(f"{pad}  always: [{', '.join(ALWAYS[key])}]")
+            wanted = [MEDAL_SPOTS[n][0] for n in ALWAYS[key]]
+            out.append(f"{pad}  always: [{', '.join(i for i, p, _ in spots if p in wanted)}]")
         out.append(f"{pad}  spots:")
         for i, p, e in spots:
             out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
