@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 38 / 82 |
+| Dungeons with wiki facts stored | 43 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 38 / 82 |
+| Dungeons with icon maps | 43 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -66,6 +66,11 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Proto Eden | - | ✅ | - | ✅ |
 | Toto Dreamland | - | ✅ | - | ✅ |
 | Forest of Forgetfulness | - | ✅ | - | ✅ |
+| Hanging Garden | - | ✅ | - | ✅ |
+| Astral Ruins | - | ✅ | - | ✅ |
+| Burning Kurosagi Castle | - | ✅ | - | ✅ |
+| Meigoku | - | ✅ | - | ✅ |
+| What the Planet Dreamt | - | ✅ | - | ✅ |
 | Transitory Time Space | - | - | - | - |
 | Otherlands: Baruoki Region. Area 1 | - | - | - | - |
 | Otherlands: Elzion Region. Area 1 | - | - | - | - |
@@ -93,11 +98,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Mysterious Vortex - The Tower Argentauri | - | - | - | - |
 | Mysterious Vortex - Thundering Fortress | - | - | - | - |
 | Mysterious Vortex - Tower of Selection | - | - | - | - |
-| Hanging Garden | - | - | - | - |
-| Astral Ruins | - | - | - | - |
-| Burning Kurosagi Castle | - | - | - | - |
-| Meigoku | - | - | - | - |
-| What the Planet Dreamt | - | - | - | - |
 | Home's Lost Atelier | - | - | - | - |
 | Ephemeral Time Space | - | - | - | - |
 | Antiquity Zerberiya Continent: Crystal | - | - | - | - |
