@@ -1,0 +1,219 @@
+# Dreamslip Tower of Time
+
+What the wiki says about Dreamslip Tower of Time and where everything sits on its area maps. No macro runs it
+yet: read this page before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Dreamslip Tower of Time (Another Dungeon)", revision 330535 (last edited
+2026-02-19), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Present |
+| Recommended level | Hard 50, Very Hard 70 |
+| Required character | Glenn, Harle, Kid, Serge, Starky (the page shows all five) |
+| Story character (Light/Shadow points) | Glenn (Light), Harle (Shadow), Kid (Light), Serge (Light), Starky (Light) |
+| Cat Express Ticket (Skip) | yes |
+| 3rd reward | light and shadow icons |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+
+### Maps
+
+| # | Regular name | Rare name | Chests | Horrors or boss |
+|---|---|---|---|---|
+| 1 | Odd Dream Temptation | - | 3 | 1 Clock Guardian |
+| 2 | Forgotten Dream | Forgotten Dream: Fate's Slumber | 4 | 2 Clock Guardians |
+| 3 | one of five routes (below) | - | 3 | 1 Clock Guardian |
+| 4 | Parting with an Odd Dream (boss) | - | 1 | the route's boss |
+
+| Route | Map 3 name | Boss on map 4 | Open when |
+|---|---|---|---|
+| Kid | Bandit Dream | Lynx | always |
+| Harle | Red Moon Dream | Dragon Goddess | always |
+| Serge | Fate Weaver's Dream | FATE | always |
+| Starky | Sparkling Stars | Dynacticron | after the side quest "The Planet Eater" |
+| Glenn | The Acacia Dragoon's Dream | Dark Knight Garai | after the side quest "The Cursed Dragoon" |
+
+### Every item spot
+
+Every chest holds Growth Stars.
+
+| Maps | Hard | Very Hard |
+|---|---|---|
+| Normal | 100 (75%) or 150 (25%) | 200 (75%) or 300 (25%) |
+| Rare | 300 (75%) or 450 (25%) | 600 (75%) or 900 (25%) |
+
+### Fights
+
+The bosses' levels are "??". Dark Knight Garai has no HP or speed listed.
+
+| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Hard / VH) | Speed (Hard / VH) |
+|---|---|---|---|---|---|---|---|
+| Watchling | Mob | 50 | 70 | fire |  | 12,514 / 28,827 | 128 / 175 |
+| Clock Keeper | Mob | 50 | 70 | crystal |  | 12,514 / 28,827 | 122 / 168 |
+| Gear Gear | Mob | 50 | 70 | earth |  | 12,514 / 28,827 | 112 / 154 |
+| Clock Guardian | Horror | 50 | 70 | crystal | shade, thunder | 335,565 / 686,209 | 146 / 192 |
+| Lynx | Boss | ?? | ?? | fire | shade | 213,647 / 492,150 | 82 / 113 |
+| Dragon Goddess | Boss | ?? | ?? | crystal | fire, earth, water, wind, shade, thunder | 213,647 / 492,150 | 82 / 113 |
+| FATE | Boss | ?? | ?? |  |  | 213,647 / 492,150 | 82 / 113 |
+| Dynacticron | Boss | ?? | ?? |  | water | 170,918 / 566,214 | 82 / 128 |
+| Dark Knight Garai | Boss | ?? | ?? |  | shade, thunder, crystal | - / - | - / - |
+
+### Special rules
+
+- Maps 1 and 2 are always the same. At the end of map 2 the player picks a route.
+- A route can be picked without its character; that character gets a chance of Light/Shadow points only
+  if in the party.
+
+### Completion rewards
+
+- **Tomes**: see [the dungeon list](../another-dungeon-list.md#tomes-each-dungeon-drops). On Very Hard
+  each Opus, Codex and Treatise has 0.1% per reward slot: 2.2% for any of 22 Opuses, 1.7% for any of 17
+  Codices and 9.5% for any of 95 Treatises.
+- **Materials**: Fated Star Fragment on Very Hard; the page lists none for Hard.
+- **Badges**: 1st slot INT / SPR, 2nd END / LCK, 3rd SPD / PWR; no values listed.
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+- **Awards, once each**: 10 Chronos Stones for clearing it on Hard, 10 for clearing it on Very Hard.
+
+### Open questions
+
+- How the route choice looks on the phone, and which "!" on map 2 is which route.
+- The Glenn panel draws no Horror although the page's table gives that route one.
+- Where map 4's chest is opened from.
+- The wiki also has a photo of each chest on the field (not read here: the red crosses give the places).
+
+## Icons on the area maps
+
+Source: the four minimaps on the wiki page above (1366 x 768, 1920 x 1200, a 4209 x 3296 sheet of the five routes,
+2084 x 1080), read 2026-12-23 with a pixel grid laid over them. No image is saved. Nothing here is
+checked on the phone yet.
+
+### Conversion
+
+This dungeon's rows are 0.134 apart, not the usual 0.11.
+
+- **Map 1**: the picture's content sits 0.178 lower than a phone screen; y is corrected by that, x is read as
+  on a 16:9 picture.
+- **Map 2**: 16:10 with black bars of 60 px top and bottom; phone x = (px + 240) / 2400, y = (py - 60) / 1080.
+- **Map 3**: each panel of the sheet is one wide screenshot, scaled to 1080 high and centred in 2400.
+- **Map 4**: phone x = (px + 158) / 2400, y = py / 1080.
+
+Reading error: +-0.01.
+
+Icon kinds:
+
+- **Red cross**: drawn by the wiki. Their number matches the chest count of every map, so they are the chests.
+- **Blue or orange star with a triangle**: a Horror (Clock Guardian).
+- **Double arrow** (white, in a box): the game's own walk-through exit icon. The wiki draws no arrival or exit colours here.
+- **Gold teardrop**: the party's own marker when the picture was taken. Not a stop.
+- **"!" in a circle**: the game's own icon, something to press.
+- **Door in a circle** (faint): belongs to the background, not to the map.
+
+### Map 1, Odd Dream Temptation
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | east end of the top row | (0.665, 0.362) | no macro yet |
+| Red cross | west end of the middle row | (0.338, 0.500) | no macro yet |
+| Red cross | west end of the middle row's second part | (0.476, 0.497) | no macro yet |
+| Horror, facing right | middle row | (0.515, 0.501) | no macro yet |
+| Double arrow | bottom row's west part | (0.444, 0.603) | no macro yet |
+| Party marker | bottom row's east part | (0.576, 0.632) | not a stop |
+
+### Map 2, Forgotten Dream
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow | west end of the top row | (0.332, 0.266) | no macro yet |
+| Horror | top row | (0.460, 0.297) | no macro yet |
+| Red cross | top row, beside that Horror | (0.484, 0.297) | no macro yet |
+| Red cross | west end of the second row | (0.315, 0.434) | no macro yet |
+| Red cross | third row | (0.572, 0.562) | no macro yet |
+| Red cross | west end of the bottom row | (0.362, 0.697) | no macro yet |
+| Horror | bottom row | (0.429, 0.700) | no macro yet |
+| "!" | east end of the top row | (0.619, 0.268) | no macro yet |
+| "!" | east end of the top row | (0.651, 0.268) | no macro yet |
+| "!" | east end of the top row | (0.683, 0.268) | no macro yet |
+| Party marker | third row | (0.470, 0.568) | not a stop |
+
+The three "!" are most likely the three routes' exits (our reading; five characters' routes exist).
+
+### Map 3, Bandit Dream (Kid)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | second row | (0.509, 0.431) | no macro yet |
+| Red cross | third row | (0.558, 0.565) | no macro yet |
+| Red cross | bottom row, west | (0.429, 0.699) | no macro yet |
+| Horror | west end of the third row | (0.376, 0.565) | no macro yet |
+| Double arrow and marker | second row | (0.573, 0.430) | no macro yet |
+
+### Map 3, Red Moon Dream (Harle)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | east end of the top row | (0.590, 0.299) | no macro yet |
+| Red cross | west end of the third row | (0.381, 0.565) | no macro yet |
+| Red cross | east end of the bottom row | (0.621, 0.701) | no macro yet |
+| Horror | bottom row | (0.566, 0.701) | no macro yet |
+| Double arrow and marker | west end of the bottom row | (0.384, 0.701) | no macro yet |
+
+### Map 3, Fate Weaver's Dream (Serge)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | east end of the top row | (0.540, 0.300) | no macro yet |
+| Red cross | west end of the third row | (0.397, 0.565) | no macro yet |
+| Red cross | east end of the bottom row | (0.651, 0.701) | no macro yet |
+| Horror | third row | (0.449, 0.565) | no macro yet |
+| Double arrow and marker | west end of the top row | (0.389, 0.296) | no macro yet |
+
+### Map 3, Sparkling Stars (Starky)
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | east end of the second row | (0.654, 0.428) | no macro yet |
+| Red cross | third row, west part | (0.479, 0.562) | no macro yet |
+| Red cross | third row, east part | (0.559, 0.562) | no macro yet |
+| Horror, facing right | top row | (0.547, 0.296) | no macro yet |
+| Double arrow and marker | bottom row | (0.590, 0.698) | no macro yet |
+
+### Map 3, The Acacia Dragoon's Dream (Glenn)
+
+This panel's rows are 0.119 apart.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Red cross | west end of the top row | (0.467, 0.322) | no macro yet |
+| Red cross | east end of the third row | (0.629, 0.561) | no macro yet |
+| Red cross | west end of the bottom row | (0.397, 0.679) | no macro yet |
+| Double arrow and marker | west end of the third row | (0.364, 0.559) | no macro yet |
+
+### Map 4, Parting with an Odd Dream
+
+One short street. The chest behind it is the field's own chest seen through the map.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Party marker | west end of the street | (0.515, 0.500) | not a stop |
+| Double arrow | east end of the street | (0.559, 0.499) | no macro yet |
+| Chest (field, faint) | below and east of the street | (0.598, 0.613) | no macro yet |
+
+### Streets and stairs
+
+Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
+a little before the drawn end.
+
+| Map | Rows (y) | Street parts (x), top to bottom | Stairs (x), top to bottom |
+|---|---|---|---|
+| 1 | 0.37, 0.50, 0.64 | 0.389 to 0.676; 0.325 to 0.436, 0.469 to 0.564, 0.583 to 0.676; 0.341 to 0.468, 0.500 to 0.660 | 0.412, 0.492, 0.652; 0.365, 0.540, 0.604 |
+| 2 | 0.30, 0.43, 0.57, 0.70 | 0.308 to 0.451, 0.611 to 0.691; 0.308 to 0.563, 0.628 to 0.675; 0.310 to 0.451, 0.500 to 0.580, 0.611 to 0.675; 0.356 to 0.660 | 0.412, 0.635, 0.668; 0.332, 0.459, 0.556, 0.648; 0.396, 0.508, 0.569, 0.619 |
+| 3 Kid | 0.30, 0.43, 0.57, 0.70 | 0.454 to 0.550; 0.406 to 0.518, 0.549 to 0.662; 0.392 to 0.678; 0.374 to 0.438, 0.470 to 0.678 | 0.477; 0.430, 0.621; 0.398, 0.494, 0.653 |
+| 3 Harle | 0.30, 0.43, 0.57, 0.70 | 0.454 to 0.597; 0.405 to 0.502, 0.517 to 0.662; 0.374 to 0.469, 0.502 to 0.677; 0.356 to 0.629 | 0.477, 0.541; 0.638; 0.446, 0.525, 0.590 |
+| 3 Serge | 0.30, 0.43, 0.57, 0.70 | 0.378 to 0.436, 0.469 to 0.547; 0.388 to 0.563, 0.596 to 0.676; 0.388 to 0.548, 0.580 to 0.676; 0.404 to 0.659 | 0.411, 0.492; 0.524, 0.652; 0.427, 0.492, 0.604 |
+| 3 Starky | 0.30, 0.43, 0.56, 0.70 | 0.514 to 0.654; 0.435 to 0.664; 0.385 to 0.486, 0.552 to 0.654; 0.564 to 0.654 | 0.535, 0.632; 0.455, 0.584; 0.632 |
+| 3 Glenn | 0.32, 0.44, 0.56, 0.68 | 0.457 to 0.586; 0.418 to 0.621; 0.395 to 0.460, 0.515 to 0.636; 0.391 to 0.573 | 0.483, 0.562; 0.531, 0.611; 0.403, 0.450, 0.562 |
+| 4 | 0.50 | 0.491 to 0.545 | none |
