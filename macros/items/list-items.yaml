@@ -1,0 +1,67 @@
+# Reads the game's Items menu and saves every name and amount on the phone (the macro's page in the
+# app shows the list with a search box; the connector's read_list reads it). Start it on the field
+# with the game open. It only taps category names, scrolls and goes back: never an item.
+name: list-items
+group: items
+icon: chest
+description: "Read the Items menu and save every name and amount on the phone."
+templates: [daily_ads]
+params:
+  from: {default: "", help: "part run: start at this list (its number or name; empty = the first). The first is Currencies"}
+  to: {default: "", help: "part run: stop after this list (empty = the last)"}
+screens: [menu_open, field]
+unknown_timeout_s: 60
+
+handlers:
+  field:
+    - run: open-menu
+    - if: result != 'menu open'
+      then: [{stop: "{result}"}]
+    - list_items: list-items
+    - set: {listed: result}
+    - run: {macro: back-to-field, params: {centre_tap: "false"}}   # never a tap: a list could be under it
+    - stop: "{listed}"
+  menu_open:
+    - list_items: list-items
+    - set: {listed: result}
+    - run: {macro: back-to-field, params: {centre_tap: "false"}}   # never a tap: a list could be under it
+    - stop: "{listed}"
+
+unknown:
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front"}]
+  - wait: 1
+
+# The data the step runs on; what was seen on the phone: docs/knowledge-base/learned/items-menu.md
+items:
+  # the totals beside the category list, top to bottom (y: fraction of the screen's height)
+  currencies:
+    - {name: Gold, y: 0.267}
+    - {name: Chronos Stones, y: 0.369}
+    - {name: Blue fish tokens, y: 0.471}
+    - {name: Pink orbs, y: 0.575}
+    - {name: Cat medals, y: 0.675}
+    - {name: Blue flames, y: 0.777}
+  # the categories read, in the menu's order; one whose rows show no amount is skipped and said so
+  categories:
+    - Key Item
+    - Materials
+    - Cooling Box (Harpoon Fishing)
+    - Fishing Goods
+    - Fishing Gear
+    - Memoirs
+    - Enhancement Items
+    - Coal Mining Item
+    - Construct Item
+    - Alchemy Item
+    - Sidekick Item
+    - Grasta Piece
+    - Cat Equipment
+    - Cat Materials
+    - Straw Dummy Items
+    - Grasta Upgrade Item
+    - Cooking Ingredients
+    - Element
+    - OOPArt
+    - Charm
+    - Spt Abl Gear

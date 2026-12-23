@@ -18,7 +18,7 @@ params:
   max_tries: {default: 8, help: "loop guard: give up (as a failure, if the game still shows ads left) after this many Watch Video taps"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
-  - {run: open-menu-page, params: {page: "'ads'"}, text: "Open Menu → video icon (the daily commercials chest), starting the game if needed"}
+  - {run: open-menu-page, params: {page: "'ads'"}, text: "Open Menu → video icon (the daily commercials chest); the game must be open"}
   - "If the button reads 0/5, or {max_ads} chests were received: tap Don't watch, close it and stop"
   - "After {max_tries} Watch Video taps with ads still left: close it and stop with a failure naming how many are left"
   - "Wait for the Watch Video button to show (the page fades in), then tap it"
@@ -123,8 +123,7 @@ handlers:
     - tap: confirm_ok_button
     - wait: 1.5
 
-  # Menu → video icon: the basic macro open-menu-page (it opens the menu from the field, and the
-  # game first if it isn't open); it says so when the video icon's red "!" is gone (all done today)
+  # Menu → video icon: the basic macro open-menu-page (it opens the menu from the field); it says so when the video icon's red "!" is gone (all done today)
   menu_open:
     - run: {macro: open-menu-page, params: {page: "'ads'"}}
     - if: result == 'no commercials left today'
@@ -159,12 +158,15 @@ unknown:
       - if: result != 'ads open'
         then: [{stop: "{result}"}]
     else:
-      # the game isn't open: open-menu-page starts it (once) and goes back to the commercials
       - if: not game_in_front()
         then:
+          # the run never opens the game; it only brings it back (once) after a commercial took it away
+          - if: stats.ads_started == 0
+            then: [{stop: "failed: the game is not in front: open it first"}]
           - if: game_starts > 0
             then: [{stop: "failed: the game is not in front"}]
           - set: {game_starts: game_starts + 1}
+          - run: start-game
           - run: {macro: open-menu-page, params: {page: "'ads'"}}
           - if: result != 'ads open'
             then: [{stop: "{result}"}]

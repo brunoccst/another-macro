@@ -12,7 +12,7 @@ params:
   max_items: {default: 100, help: "open at most this many items in one run"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
-  - {run: open-menu-page, params: {page: "'inbox'"}, text: "Open Menu → Inbox, starting the game if needed"}
+  - {run: open-menu-page, params: {page: "'inbox'"}, text: "Open Menu → Inbox (the game must be open)"}
   - "Wait for the list (and out the \"Connecting...\" overlay)"
   - "Tap the top-most item not marked \"Opened\", then OK on its rewards (noted for the outcome message)"
   - "Again until the page has none left; if any were opened and the page shows no \"Opened\" row, close and reopen the inbox to bring the rest to the top"
@@ -21,7 +21,7 @@ screens: [inbox_item, close_app, inbox, menu_open, field]
 unknown_timeout_s: 45
 
 setup:
-  - set: {done: false, game_starts: 0, misses: 0, this_visit: 0, checks: 0, empty_looks: 0, connecting_looks: 0}
+  - set: {done: false, misses: 0, this_visit: 0, checks: 0, empty_looks: 0, connecting_looks: 0}
 
 handlers:
   inbox_item:   # an opened item: "The items below have been received" + the rewards, OK
@@ -80,7 +80,7 @@ handlers:
                     - wait: 1.5
 
   # Menu → Inbox (also to reopen it): the basic macro open-menu-page (it opens the menu from the
-  # field, and the game first if it isn't open)
+  # field)
   close_app:        # a Back too many (here or in the macro before) reached the field: keep the game open
     - status: "'Close the app?': tapping No"
     - tap: [0.412, 0.568]
@@ -104,14 +104,7 @@ handlers:
       then: [{stop: "{result}"}]
 
 unknown:
-  # the game isn't open: open-menu-page starts it (once) and goes back to the inbox
   - if: not game_in_front()
-    then:
-      - if: done or game_starts > 0
-        then: [{stop: "failed: the game is not in front"}]
-      - set: {game_starts: game_starts + 1}
-      - run: {macro: open-menu-page, params: {page: "'inbox'"}}
-      - if: result != 'inbox open'
-        then: [{stop: "{result}"}]
+    then: [{stop: "failed: the game is not in front: open it first"}]
     else:
       - wait: 1.5

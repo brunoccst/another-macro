@@ -1,0 +1,48 @@
+package anothermacro
+
+import anothermacro.logic.ItemRows
+import anothermacro.logic.ItemRows.Row
+import anothermacro.logic.ItemRows.Text
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ItemRowsTest {
+    private fun rows(vararg names: String) = names.mapIndexed { i, n -> Row(n, 1, 0.15 + i * 0.12) }
+
+    @Test fun makesRowsFromTheTwoColumns() {
+        val rows = ItemRows.rows(
+            listOf(Text("Soft Roast Held:", 0.15), Text("Old Map", 0.27), Text("Cut off row", 0.97)),
+            listOf(Text("1,125", 0.151), Text("5 LO", 0.269)),
+        )
+        assertEquals(listOf("Soft Roast", "Old Map"), rows.map { it.name })
+        assertEquals(1125L, rows[0].amount)
+        assertNull(rows[1].amount)
+    }
+
+    @Test fun marksWhatTwoReadsDisagreeOn() {
+        val agreed = ItemRows.agree(rows("Apple", "Pear"), listOf(Row("Apple", 1, 0.15), Row("Pear", 7, 0.27)))
+        assertEquals(false, agreed[0].unsure)
+        assertTrue(agreed[1].unsure)
+        assertNull(agreed[1].amount)
+    }
+
+    @Test fun joinsAScrolledScreenOnTheRepeatedRow() {
+        val read = rows("Apple", "Route 1 Chip", "Route 3 Chip")
+        val next = rows("Route 3 Chip", "Route 4 Chip", "Plum")
+        val overlap = ItemRows.overlap(read, next)
+        assertEquals(1, overlap)
+        assertEquals(listOf("Apple", "Route 1 Chip", "Route 3 Chip", "Route 4 Chip", "Plum"), ItemRows.join(read, next, overlap!!).map { it.name })
+    }
+
+    @Test fun seesAScrollThatPassedRowsOver() {
+        assertNull(ItemRows.overlap(rows("Apple", "Pear"), rows("Water", "Stone")))
+        assertTrue(ItemRows.same(rows("Apple", "Pear"), rows("Apple", "Pear")))
+    }
+
+    @Test fun aRepeatedRowFillsAMissedNumber() {
+        val joined = ItemRows.join(listOf(Row("Apple", null, 0.8)), listOf(Row("Apple", 4, 0.15)), 1)
+        assertEquals(4L, joined.single().amount)
+    }
+}
