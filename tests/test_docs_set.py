@@ -84,24 +84,18 @@ MAP_HEADING = re.compile(r"^(Map \d|World)")
 FAMILY_PAGES = ["otherlands", "mysterious-vortex", "temporal-surveillance-ship-kairos"]
 # pages still in the old layout: take a page off once converted; the list goes with the last one
 NOT_CONVERTED = """
-another-grave antiquity-garulea-continent antiquity-zerberiya-continent-crystal
-antiquity-zerberiya-continent-shade antiquity-zerberiya-continent-thunder astral-ruins beast-kings-castle
-burning-kurosagi-castle city-of-lost-paradise corridor-of-time-layers darkrealm-wyrmkings-domain dragon-palace
-dream-flower dreamslip-tower-of-time edax-unigan edge-of-contradiction entrana ephemeral-time-space
-evils-nest-arena forest-of-forgetfulness forgotten-tale-unborn-visions former-kms-hq future-garulea-continent
-hanging-garden homes-lost-atelier industrial-ruins iscariot jasmond man-eating-marsh mayus-dream-world meigoku
-mementos miglance-castle miglance-labyrinth mysterious-vortex mysterious-vortex-dust-city
-mysterious-vortex-isle-of-gospel mysterious-vortex-land-of-ro mysterious-vortex-the-tower-argentauri
-mysterious-vortex-thundering-fortress mysterious-vortex-tower-of-selection mysterious-vortex-warped-cochlea
-nadara-volcano omegapolis otherlands otherlands-baruoki-area-1 otherlands-baruoki-area-2
-otherlands-baruoki-area-3 otherlands-baruoki-area-4 otherlands-elzion-area-1 otherlands-elzion-area-2
-otherlands-elzion-area-3 otherlands-elzion-area-4 otherlands-ratle-area-1 otherlands-ratle-area-2
-otherlands-ratle-area-3 otherlands-ratle-area-4 path-of-avarice present-garulea-continent proto-eden
-riftbreaker-ark ruins-of-rucyana sakis-dream-world sapient-complex-midnight snake-liver-damaku
-temporal-surveillance-ship-kairos temporal-surveillance-ship-kairos-blood-ritual-site
-temporal-surveillance-ship-kairos-holy-meadow temporal-surveillance-ship-kairos-institute-of-despair
-temporal-surveillance-ship-kairos-ruins-of-glory the-riftbreaker toto-dreamland
-tower-of-stars tower-of-time transitory-time-space what-the-planet-dreamt
+jasmond man-eating-marsh mayus-dream-world meigoku mementos miglance-castle miglance-labyrinth
+mysterious-vortex mysterious-vortex-dust-city mysterious-vortex-isle-of-gospel mysterious-vortex-land-of-ro
+mysterious-vortex-the-tower-argentauri mysterious-vortex-thundering-fortress
+mysterious-vortex-tower-of-selection mysterious-vortex-warped-cochlea nadara-volcano omegapolis otherlands
+otherlands-baruoki-area-1 otherlands-baruoki-area-2 otherlands-baruoki-area-3 otherlands-baruoki-area-4
+otherlands-elzion-area-1 otherlands-elzion-area-2 otherlands-elzion-area-3 otherlands-elzion-area-4
+otherlands-ratle-area-1 otherlands-ratle-area-2 otherlands-ratle-area-3 otherlands-ratle-area-4
+path-of-avarice present-garulea-continent proto-eden riftbreaker-ark ruins-of-rucyana sakis-dream-world
+sapient-complex-midnight snake-liver-damaku temporal-surveillance-ship-kairos
+temporal-surveillance-ship-kairos-blood-ritual-site temporal-surveillance-ship-kairos-holy-meadow
+temporal-surveillance-ship-kairos-institute-of-despair temporal-surveillance-ship-kairos-ruins-of-glory
+the-riftbreaker toto-dreamland tower-of-stars tower-of-time transitory-time-space what-the-planet-dreamt
 wyrmrest-isle-dragons-depths wyrmrest-isle-quadra-wastes xeno-domain
 """.split()
 

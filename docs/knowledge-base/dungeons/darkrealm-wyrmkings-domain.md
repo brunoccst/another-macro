@@ -4,45 +4,48 @@ What the wiki says about Darkrealm - Wyrmking's Domain and where everything sits
 yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Darkrealm - Wyrmking's Domain (Another Dungeon)", revision 319656 (last edited
 2025-05-01), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
 | Recommended level | Hard 50, Very Hard 70 |
 | Required character | Wryz |
-| Story character (Light/Shadow points) | Wryz (Light) |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light and shadow icons |
+| Story character | Wryz (Light) (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+| 3rd reward | light and shadow icons |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Open Area | - | 2 |
-| 2 | Ruled Area | Raid Area | 2 |
-| 3 | Road of Glory | Road of Conquest | 2 |
-| 4 | Dark Sanctuary (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Open Area | - | 2 | - |
+| 2 | Ruled Area | Raid Area | 2 | - |
+| 3 | Road of Glory | Road of Conquest | 2 | - |
+| 4 | Dark Sanctuary (boss) | - | 1 | - |
 
 ### Every item spot
 
 The page gives no drop rates, and several contents as "??".
 
-| Map | Chest | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 (right) | Murmur Script x2, two "??" | Bone Iron x2, Cursebone Iron x2 or x3 |
-| 1 | 2 (left) | Cursebone Iron x1, two "??" | Bone Iron x2, Cursebone Iron x2, Mad Armor x1 |
-| 2 | 3, 4 | Underworld Fur x1, two "??" | Underworld Hide x2 or x3, Underworld Fur x2 or x3 |
-| 2 rare | 3 right, 3 left (sic) | Underworld Fur x2, two "??" | Underworld Hide x2, Underworld Fur x2, "??" |
-| 3 | 5 (bottom right) | Triple Mane x1, two "??" | Triple Mane x2, Thick Triple Mane x2, "??" |
-| 3 | 6 (top left) | Thick Triple Mane x1, two "??" | Triple Mane x2 or x3, Thick Triple Mane x2 |
-| 3 rare | 5, 6 | Triple or Thick Triple Mane x2, two "??" | Triple Mane x2, Thick Triple Mane x2, "??" |
-| 4 | 7 | Murmur Script x2 or x4, Prayer Script x2 | the same, plus Chant Script x1 (0.5%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | right | Murmur Script x2, two "??" | Bone Iron x2, Cursebone Iron x2 or x3 |
+| 1 | Chest 2 | left | Cursebone Iron x1, two "??" | Bone Iron x2, Cursebone Iron x2, Mad Armor x1 |
+| 2 | Chest 3 | - | Underworld Fur x1, two "??" | Underworld Hide x2 or x3, Underworld Fur x2 or x3 |
+| 2 | Chest 4 | - | Underworld Fur x1, two "??" | Underworld Hide x2 or x3, Underworld Fur x2 or x3 |
+| 2 rare | Chest 3 | right | Underworld Fur x2, two "??" | Underworld Hide x2, Underworld Fur x2, "??" |
+| 2 rare | Chest 3 | left (sic) | Underworld Fur x2, two "??" | Underworld Hide x2, Underworld Fur x2, "??" |
+| 3 | Chest 5 | bottom right | Triple Mane x1, two "??" | Triple Mane x2, Thick Triple Mane x2, "??" |
+| 3 | Chest 6 | top left | Thick Triple Mane x1, two "??" | Triple Mane x2 or x3, Thick Triple Mane x2 |
+| 3 rare | Chest 5 | - | Triple or Thick Triple Mane x2, two "??" | Triple Mane x2, Thick Triple Mane x2, "??" |
+| 3 rare | Chest 6 | - | Triple or Thick Triple Mane x2, two "??" | Triple Mane x2, Thick Triple Mane x2, "??" |
+| 4 | Chest 7 | - | Murmur Script x2 or x4, Prayer Script x2 | the same, plus Chant Script x1 (0.5%) |
 
 **Sparkles**: a random number of sparkling points spawns on each map (all of them on a rare map). Each
 gives 200 Dark Scales.
@@ -51,15 +54,15 @@ gives 200 Dark Scales.
 
 The page lists no Rare Horror. The boss's level is "??".
 
-| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Hard / VH) | Speed (Hard / VH) |
-|---|---|---|---|---|---|---|---|
-| Power's Messenger | Mob | 50 | 70 | water, thunder | wind, shade | 27,205 / 62,668 | 81 / 111 |
-| Alter Hound | Mob | 50 | 70 | earth, thunder | fire, shade | 27,205 / 62,668 | 116 / 160 |
-| Void Knight | Mob | 50 | 70 | fire, thunder | earth, shade | 27,205 / 62,668 | 101 / 139 |
-| Darkeater Beast (map 3) | Horror | 60 | 80 | earth | fire, thunder, shade | 385,900 / 789,140 | 140 / 184 |
-| Mad Servitor (map 2) | Horror | 60 | 80 | water | wind, thunder, shade | 560,394 / 1.146M | 98 / 128 |
-| Wandering Blade (map 1) | Horror | 60 | 80 | fire | earth, thunder, shade | 335,565 / 686,209 | 122 / 160 |
-| Wyrmking | Boss | ?? | ?? |  |  | 1.282M / 2.953M | 93 / 82 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Power's Messenger | Mob | - | 50 | 70 | water, thunder | wind, shade | - | 27,205 / 62,668 | 81 / 111 | - |
+| Alter Hound | Mob | - | 50 | 70 | earth, thunder | fire, shade | - | 27,205 / 62,668 | 116 / 160 | - |
+| Void Knight | Mob | - | 50 | 70 | fire, thunder | earth, shade | - | 27,205 / 62,668 | 101 / 139 | - |
+| Darkeater Beast | Horror | 3 | 60 | 80 | earth | fire, thunder, shade | - | 385,900 / 789,140 | 140 / 184 | - |
+| Mad Servitor | Horror | 2 | 60 | 80 | water | wind, thunder, shade | - | 560,394 / 1.146M | 98 / 128 | - |
+| Wandering Blade | Horror | 1 | 60 | 80 | fire | earth, thunder, shade | - | 335,565 / 686,209 | 122 / 160 | - |
+| Wyrmking | Boss | - | ?? | ?? | - | - | - | 1.282M / 2.953M | 93 / 82 | - |
 
 Drops: the mobs give their material (Underworld Hide or Fur, Triple Mane, Bone Iron) and Dark Scale.
 
@@ -87,8 +90,11 @@ Drops: the mobs give their material (Underworld Hide or Fur, Triple Mane, Bone I
 - Map 3's picture draws no chest although the table has two there.
 - Where the sparkling points of maps 1 to 3 can be on a normal (not rare) map.
 
-## Icons on the area maps
+## Found on the phone
 
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the three minimaps (1920 x 1080, map 2 1915 x 1062) on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is saved. Nothing here is
 checked on the phone yet.
 
@@ -110,6 +116,11 @@ Icon kinds:
 
 The screen label "Dark Particles" at the top left is the game's own.
 
+Streets and stairs of the maps below:
+
+Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
+a little before the drawn end.
+
 ### Map 1, Open Area
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -120,6 +131,17 @@ The screen label "Dark Particles" at the top left is the game's own.
 | Chest | bottom row, east | (0.567, 0.632) | no macro yet |
 | Bag with "!" | bottom row, west | (0.437, 0.605) | no macro yet |
 | Party marker | east end of the middle row | (0.653, 0.513) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.40 | 0.422 to 0.562 |
+| 0.51 | 0.376 to 0.652 |
+| 0.63 | 0.345 to 0.624 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.40 and 0.51 | 0.438, 0.546 |
+| 0.51 and 0.63 | 0.390, 0.500, 0.608 |
 
 ### Map 2, Raid Area (the rare version of Ruled Area)
 
@@ -137,6 +159,17 @@ The screen label "Dark Particles" at the top left is the game's own.
 | Horror, facing left | bottom row | (0.581, 0.612) | no macro yet |
 | Party marker | east end of the top row | (0.663, 0.370) | not a stop |
 
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.37 | 0.365 to 0.508; 0.605 to 0.669 |
+| 0.49 | 0.342 to 0.658 |
+| 0.61 | 0.333 to 0.444; 0.541 to 0.669 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.37 and 0.49 | 0.381, 0.493, 0.621 |
+| 0.49 and 0.61 | 0.349, 0.429, 0.557, 0.653 |
+
 ### Map 3, Road of Conquest (the rare version of Road of Glory)
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -151,19 +184,21 @@ The screen label "Dark Particles" at the top left is the game's own.
 | Horror, facing right | middle row, east | (0.619, 0.499) | no macro yet |
 | Party marker | under the top arrow | (0.636, 0.383) | not a stop |
 
-### Streets and stairs
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.38 | 0.428 to 0.638 |
+| 0.50 | 0.380 to 0.492; 0.524 to 0.651 |
+| 0.62 | 0.364 to 0.651 |
 
-Each street part is given as the x it is drawn from and to; rows run from top to bottom. The party stops
-a little before the drawn end.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.38 and 0.50 | 0.444, 0.587 |
+| 0.50 and 0.62 | 0.396, 0.476, 0.539, 0.636 |
 
-| Map | Top row | Middle row | Bottom row |
-|---|---|---|---|
-| 1 (0.40 / 0.51 / 0.63) | 0.422 to 0.562 | 0.376 to 0.652 | 0.345 to 0.624 |
-| 2 (0.37 / 0.49 / 0.61) | 0.365 to 0.508; 0.605 to 0.669 | 0.342 to 0.658 | 0.333 to 0.444; 0.541 to 0.669 |
-| 3 (0.38 / 0.50 / 0.62) | 0.428 to 0.638 | 0.380 to 0.492; 0.524 to 0.651 | 0.364 to 0.651 |
+### Against the stored data
 
-| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
-|---|---|---|
-| 1 | 0.438, 0.546 | 0.390, 0.500, 0.608 |
-| 2 | 0.381, 0.493, 0.621 | 0.349, 0.429, 0.557, 0.653 |
-| 3 | 0.444, 0.587 | 0.396, 0.476, 0.539, 0.636 |
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

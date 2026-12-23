@@ -4,50 +4,62 @@ What the wiki says about Future Garulea Continent and where everything sits on i
 yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Future Garulea Continent (Another Dungeon)", revision 319651 (last edited 2025-05-01), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-|  |  |
+| Fact | Value |
 |---|---|
 | Era tab | Future |
 | Recommended level | Hard 80 (no other difficulty listed) |
-| Story character (Light/Shadow points) | Cerrine (Light) |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | Cerrine (Light) (Light/Shadow points) |
+| Entry cost | 2 green keys |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+, 4th 240+, 5th 360+ points |
 
 The wiki also calls it FGAD. A run costs 2 green keys.
 
 ### Maps
 
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Angal Settlement | - | - | Safe hub |
+| - | Sky Fortress Eeza | - | - | Hub |
+| - | Wasteland | Cat Shrine Remnants | - | Ore map |
+| - | Contaminated Pit | - | 4 | Chest map, boss at the end |
+| - | Prison Ship Gulfagin | - | 4 | Chest map, boss at the end |
+| - | KMS Eastern Division | - | 4 | Chest map, boss at the end |
+| - | Satellite Stadium | - | 4 | Chest map, boss at the end |
+
 The run starts in Angal Settlement, a safe hub, with one exit on its left to the Wasteland; both can be walked
 back and forth. The left exit of the Wasteland leads to the Contaminated Pit, the only dungeon area open from the
 start. Once in a dungeon area there is no way back: it must be cleared to its boss.
 
-| Group | Maps | What is there |
-|---|---|---|
-| Hub | Angal Settlement, Sky Fortress Eeza | merchants; Eeza is reached by airship from Angal |
-| Ore map | Wasteland (and Cat Shrine Remnants, about 5%, from its upper part) | sparkle points |
-| Chest maps | Contaminated Pit, Prison Ship Gulfagin, KMS Eastern Division, Satellite Stadium | 4 chests each, a boss at the end |
-
-### Unlocking the areas (bought with Altered Ore, in this order)
-
-1. **Eeza and Gulfagin**: buy a Small Bomb (13) from the Researcher in Angal and give it to the beastman in the
-   upper-right corner; on the next visit speak to the beastman for air transport.
-2. **KMS Eastern Branch**: buy an ID Card (13) from the Owner in Eeza and give it to the man in the lower-right
-   corner; it opens from the next run.
-3. **Satellite Stadium**: after clearing KMS once, an NPC in Eeza gives a free Live Concert Ticket; more cost 30.
-
 ### Every item spot
 
-| Map | Chests 1-2 | Chests 3-4 | Sparkle (one, behind a barricade) |
-|---|---|---|---|
-| Contaminated Pit | Life fragments x12 or x20, or Life crystals x4 | Support fragments or crystals | Eastern Anchovy |
-| Prison Ship Gulfagin | Life | Attack | Autumn Lance Bass |
-| KMS Eastern Division | Support | Attack | Dew Roasted Tea Leaves |
-| Satellite Stadium | chest 1 Life x42/x80/crystals x20, 2 Attack, 3 Support | chest 4: x80 of all three | Tiger Blade Shrimp |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Contaminated Pit | Chest 1 | - | Life fragments x12 or x20, or Life crystals x4 | - |
+| Contaminated Pit | Chest 2 | - | Life fragments x12 or x20, or Life crystals x4 | - |
+| Contaminated Pit | Chest 3 | - | Support fragments or crystals | - |
+| Contaminated Pit | Chest 4 | - | Support fragments or crystals | - |
+| Contaminated Pit | Sparkle | behind a barricade | Eastern Anchovy | - |
+| Prison Ship Gulfagin | Chest 1 | - | Life | - |
+| Prison Ship Gulfagin | Chest 2 | - | Life | - |
+| Prison Ship Gulfagin | Chest 3 | - | Attack | - |
+| Prison Ship Gulfagin | Chest 4 | - | Attack | - |
+| Prison Ship Gulfagin | Sparkle | behind a barricade | Autumn Lance Bass | - |
+| KMS Eastern Division | Chest 1 | - | Support | - |
+| KMS Eastern Division | Chest 2 | - | Support | - |
+| KMS Eastern Division | Chest 3 | - | Attack | - |
+| KMS Eastern Division | Chest 4 | - | Attack | - |
+| KMS Eastern Division | Sparkle | behind a barricade | Dew Roasted Tea Leaves | - |
+| Satellite Stadium | Chest 1 | - | Life x42/x80/crystals x20 | - |
+| Satellite Stadium | Chest 2 | - | Attack | - |
+| Satellite Stadium | Chest 3 | - | Support | - |
+| Satellite Stadium | Chest 4 | - | x80 of all three | - |
+| Satellite Stadium | Sparkle | behind a barricade | Tiger Blade Shrimp | - |
 
 - Barricades are mostly shortcuts; one of them guards a purple sparkle with a weapon material.
 - The boss room chest: Hungry Hungry Zorme (Pit) Support, Gail Carrigo (Gulfagin) Life, Bosatsu Cryer (KMS)
@@ -61,20 +73,34 @@ start. Once in a dungeon area there is no way back: it must be cleared to its bo
 
 Mobs are level 80 (Satellite Stadium 90).
 
-| Map | Mobs: weak to | Horror: weak to |
-|---|---|---|
-| Wasteland | Glow-Orb Bird (pierce, water), Crystal Rhino (blunt, water), Heavy Imp (slash, fire) | Crimson Crusher (blunt, water) |
-| Contaminated Pit | Shovel Imp (blunt, fire), Crazy Imp (pierce, fire), Transport Tortoise (water, wind) | Polluted Conqueror (pierce, fire) |
-| Prison Ship Gulfagin | Drone Apparition (pierce, water), Key-Claws Jailer (fire, slash), Security Hound (water) | Underworld Gatekeeper (water) |
-| KMS Eastern Division | Mr. Onsa (fire, thunder, magic), Cyber Rikishi (blunt, wind, shade), Cyber Mononofu (pierce, wind, crystal), Cyber Dragon (slash, fire, thunder) | Wave Emissary (fire, magic) |
-| Satellite Stadium | the four KMS mobs | Dust Scoundrel, lv 100 (crystal, magic) |
-
-| Boss | Map | HP | Speed | Weak |
-|---|---|---|---|---|
-| Hungry Hungry Zorme | Contaminated Pit, deepest level | 4.386 M | 160 | none listed |
-| Gail Carrigo No. 1 and No. 2 | Prison Ship Gulfagin | 2.676 M each | 160 | water |
-| Bosatsu Cryer | KMS Eastern Division | 3.185 M | 161 | none listed |
-| Synth Drone Ver 2.0 | Satellite Stadium | 4.602 M | 178 | none listed |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Glow-Orb Bird | Mob | Wasteland | 80 | - | pierce, water | - | - | - | - | - |
+| Crystal Rhino | Mob | Wasteland | 80 | - | blunt, water | - | - | - | - | - |
+| Heavy Imp | Mob | Wasteland | 80 | - | slash, fire | - | - | - | - | - |
+| Crimson Crusher | Horror | Wasteland | 80 | - | blunt, water | - | - | - | - | - |
+| Shovel Imp | Mob | Contaminated Pit | 80 | - | blunt, fire | - | - | - | - | - |
+| Crazy Imp | Mob | Contaminated Pit | 80 | - | pierce, fire | - | - | - | - | - |
+| Transport Tortoise | Mob | Contaminated Pit | 80 | - | water, wind | - | - | - | - | - |
+| Polluted Conqueror | Horror | Contaminated Pit | 80 | - | pierce, fire | - | - | - | - | - |
+| Drone Apparition | Mob | Prison Ship Gulfagin | 80 | - | pierce, water | - | - | - | - | - |
+| Key-Claws Jailer | Mob | Prison Ship Gulfagin | 80 | - | fire, slash | - | - | - | - | - |
+| Security Hound | Mob | Prison Ship Gulfagin | 80 | - | water | - | - | - | - | - |
+| Underworld Gatekeeper | Horror | Prison Ship Gulfagin | 80 | - | water | - | - | - | - | - |
+| Mr. Onsa | Mob | KMS Eastern Division | 80 | - | fire, thunder, magic | - | - | - | - | - |
+| Cyber Rikishi | Mob | KMS Eastern Division | 80 | - | blunt, wind, shade | - | - | - | - | - |
+| Cyber Mononofu | Mob | KMS Eastern Division | 80 | - | pierce, wind, crystal | - | - | - | - | - |
+| Cyber Dragon | Mob | KMS Eastern Division | 80 | - | slash, fire, thunder | - | - | - | - | - |
+| Wave Emissary | Horror | KMS Eastern Division | 80 | - | fire, magic | - | - | - | - | - |
+| Mr. Onsa | Mob | Satellite Stadium | 90 | - | fire, thunder, magic | - | - | - | - | - |
+| Cyber Rikishi | Mob | Satellite Stadium | 90 | - | blunt, wind, shade | - | - | - | - | - |
+| Cyber Mononofu | Mob | Satellite Stadium | 90 | - | pierce, wind, crystal | - | - | - | - | - |
+| Cyber Dragon | Mob | Satellite Stadium | 90 | - | slash, fire, thunder | - | - | - | - | - |
+| Dust Scoundrel | Horror | Satellite Stadium | 100 | - | crystal, magic | - | - | - | - | - |
+| Hungry Hungry Zorme | Boss | Contaminated Pit, deepest level | - | - | none listed | - | - | 4.386 M | 160 | - |
+| Gail Carrigo No. 1 and No. 2 | Boss | Prison Ship Gulfagin | - | - | water | - | - | 2.676 M each | 160 | - |
+| Bosatsu Cryer | Boss | KMS Eastern Division | - | - | none listed | - | - | 3.185 M | 161 | - |
+| Synth Drone Ver 2.0 | Boss | Satellite Stadium | - | - | none listed | - | - | 4.602 M | 178 | - |
 
 ### Special rules
 
@@ -99,8 +125,27 @@ Mobs are level 80 (Satellite Stadium 90).
 - Where the purple material sparkle and the barricades are in each chest map: the pictures don't mark them for sure.
 - The Stadium picture shows only part of the map: no chest is drawn.
 
-## Icons on the area maps
+### Extra: Map groups and effects
 
+| Group | Maps | What is there |
+|---|---|---|
+| Hub | Angal Settlement, Sky Fortress Eeza | merchants; Eeza is reached by airship from Angal |
+| Ore map | Wasteland (and Cat Shrine Remnants, about 5%, from its upper part) | sparkle points |
+| Chest maps | Contaminated Pit, Prison Ship Gulfagin, KMS Eastern Division, Satellite Stadium | 4 chests each, a boss at the end |
+
+### Extra: Unlocking the areas (bought with Altered Ore, in this order)
+
+1. **Eeza and Gulfagin**: buy a Small Bomb (13) from the Researcher in Angal and give it to the beastman in the
+   upper-right corner; on the next visit speak to the beastman for air transport.
+2. **KMS Eastern Branch**: buy an ID Card (13) from the Owner in Eeza and give it to the man in the lower-right
+   corner; it opens from the next run.
+3. **Satellite Stadium**: after clearing KMS once, an NPC in Eeza gives a free Live Concert Ticket; more cost 30.
+
+## Found on the phone
+
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the minimaps on the wiki page above (the five dungeon maps 580 x 326, 16:9; Angal and Eeza wide shots), read 2026-12-23 with a grid laid over them. No image is saved.
 Nothing here is checked on the phone yet.
 
@@ -109,103 +154,191 @@ Nothing here is checked on the phone yet.
 The five dungeon maps are 16:9: phone x = (px x 1920 / 580 + 240) / 2400, y = py x 1920 / 580 / 1080. Angal and
 Eeza are about 2.14:1: phone x = (px + 48) / 2400, y = py / 1076. Values below are phone coordinates, +-0.005.
 
-### Wasteland
+### Map 1, Wasteland
 
 Sack icons are sparkle points.
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sparkle points | - | (0.495, 0.275) | no macro yet |
+| Sparkle points | - | (0.446, 0.406) | no macro yet |
+| Sparkle points | - | (0.583, 0.409) | no macro yet |
+| Sparkle points | - | (0.424, 0.638) | no macro yet |
+| Horror (facing left) | - | (0.411, 0.441) | no macro yet |
+| Exit to Angal (double arrow) | - | (0.356, 0.526) | no macro yet |
+| "!" beside it | - | (0.386, 0.526) | no macro yet |
+| Party marker | - | (0.527, 0.559) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Sparkle points | (0.495, 0.275), (0.446, 0.406), (0.583, 0.409), (0.424, 0.638) |
-| Horror (facing left) | (0.411, 0.441) |
-| Exit to Angal (double arrow), "!" beside it | (0.356, 0.526), (0.386, 0.526) |
-| Party marker | (0.527, 0.559) |
+| 0.325 | 0.436 to 0.580 |
+| 0.443 | 0.389 to 0.596 |
+| 0.56 | 0.341 to 0.468; 0.517 to 0.697 |
+| 0.679 | 0.421 to 0.580 |
 
-Streets (row y: x from-to): 0.325: 0.436-0.580; 0.443: 0.389-0.596; 0.56: 0.341-0.468 and 0.517-0.697;
-0.679: 0.421-0.580. Stairs, top to bottom: x 0.485, 0.564 / 0.420, 0.532 / 0.453, 0.564.
-
-### Contaminated Pit
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Chests | (0.517, 0.426), (0.368, 0.542), (0.431, 0.660), (0.583, 0.660) |
-| "!" drawn beside a chest (the spot to stop at) | (0.494, 0.412), (0.463, 0.648), (0.553, 0.651) |
-| Exit (double arrow and "!") | (0.463-0.483, 0.290) |
-| Arrival ("START") | (0.509, 0.724) |
-| Party marker | (0.648, 0.444) |
+| 0.325 and 0.443 | 0.485, 0.564 |
+| 0.443 and 0.56 | 0.420, 0.532 |
+| 0.56 and 0.679 | 0.453, 0.564 |
 
-Streets: 0.324: 0.389-0.445 and 0.459-0.621; 0.442: 0.348-0.642 (break near 0.48-0.50 under the chest);
-0.560: 0.385-0.637; 0.679: 0.395-0.620. Stairs: x 0.404, 0.548, 0.612 / 0.436, 0.580 / 0.405, 0.516, 0.612.
+### Map 2, Contaminated Pit
 
-### Prison Ship Gulfagin
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chests | - | (0.517, 0.426) | no macro yet |
+| Chests | - | (0.368, 0.542) | no macro yet |
+| Chests | - | (0.431, 0.660) | no macro yet |
+| Chests | - | (0.583, 0.660) | no macro yet |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.494, 0.412) | no macro yet |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.463, 0.648) | no macro yet |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.553, 0.651) | no macro yet |
+| Exit (double arrow and "!") | - | (0.463-0.483, 0.290) | no macro yet |
+| Arrival ("START") | - | (0.509, 0.724) | no macro yet |
+| Party marker | - | (0.648, 0.444) | no macro yet |
 
-| Icon | Phone x, y |
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Chests | (0.434, 0.270), (0.569, 0.376), (0.415, 0.599), (0.460, 0.706) |
-| "!" beside a chest | (0.532, 0.359), (0.452, 0.577), (0.500, 0.689) |
-| "!" with no chest | (0.500, 0.465), (0.628, 0.577) |
-| Horror (facing left) | (0.397, 0.388) |
-| Exit (double arrow) | (0.499, 0.246) |
-| Arrival ("START") | (0.518, 0.781) |
-| Party marker | (0.534, 0.282) |
+| 0.324 | 0.389 to 0.445; 0.459 to 0.621 |
+| 0.442 | 0.348 to 0.642 |
+| 0.560 | 0.385 to 0.637 |
+| 0.679 | 0.395 to 0.620 |
 
-Streets: 0.282: 0.43-0.54; 0.391: 0.356-0.569; 0.500: 0.388-0.580; 0.612: 0.414-0.644; 0.722: 0.460-0.627.
-Stairs: x 0.468 / 0.405 / 0.547 / 0.595.
-
-### KMS Eastern Division
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Chests | (0.376, 0.343), (0.538, 0.467), (0.428, 0.601), (0.507, 0.619) |
-| "!" beside a chest | (0.468, 0.595), (0.532, 0.595) |
-| "!" with no chest | (0.532, 0.327), (0.420, 0.462), (0.564, 0.735) |
-| Horror (facing left) | (0.616, 0.500) |
-| Exit (double arrow) | (0.468, 0.329) |
-| Arrival ("START") | (0.500, 0.816) |
-| Party marker | (0.489, 0.365) |
+| 0.324 and 0.442 | 0.404, 0.548, 0.612 |
+| 0.442 and 0.560 | 0.436, 0.580 |
+| 0.560 and 0.679 | 0.405, 0.516, 0.612 |
 
-Streets: 0.367: 0.373-0.564; 0.501: 0.372-0.643; 0.634: 0.356-0.483 and 0.494-0.643; 0.769: 0.404-0.643.
-Stairs: x 0.499 / 0.388, 0.595 / 0.420, 0.627.
+Street row 0.442 has a break near 0.48-0.50 under the chest.
 
-### Satellite Stadium
+### Map 3, Prison Ship Gulfagin
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chests | - | (0.434, 0.270) | no macro yet |
+| Chests | - | (0.569, 0.376) | no macro yet |
+| Chests | - | (0.415, 0.599) | no macro yet |
+| Chests | - | (0.460, 0.706) | no macro yet |
+| "!" beside a chest | - | (0.532, 0.359) | no macro yet |
+| "!" beside a chest | - | (0.452, 0.577) | no macro yet |
+| "!" beside a chest | - | (0.500, 0.689) | no macro yet |
+| "!" with no chest | - | (0.500, 0.465) | no macro yet |
+| "!" with no chest | - | (0.628, 0.577) | no macro yet |
+| Horror (facing left) | - | (0.397, 0.388) | no macro yet |
+| Exit (double arrow) | - | (0.499, 0.246) | no macro yet |
+| Arrival ("START") | - | (0.518, 0.781) | no macro yet |
+| Party marker | - | (0.534, 0.282) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Exit (double arrow) | (0.406, 0.381) |
-| Horror (facing right) | (0.460, 0.501) |
-| Party marker | (0.574, 0.499) |
+| 0.282 | 0.43 to 0.54 |
+| 0.391 | 0.356 to 0.569 |
+| 0.500 | 0.388 to 0.580 |
+| 0.612 | 0.414 to 0.644 |
+| 0.722 | 0.460 to 0.627 |
 
-Streets: 0.383: 0.420-0.523; 0.500: 0.473-0.579; 0.620: 0.460-0.572. Stairs: x 0.491 / 0.556. A faded "!" and
-a box are see-through background shapes, not stops.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.282 and 0.391 | 0.468 |
+| 0.391 and 0.500 | 0.405 |
+| 0.500 and 0.612 | 0.547 |
+| 0.612 and 0.722 | 0.595 |
 
-### Angal Settlement
+### Map 4, KMS Eastern Division
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chests | - | (0.376, 0.343) | no macro yet |
+| Chests | - | (0.538, 0.467) | no macro yet |
+| Chests | - | (0.428, 0.601) | no macro yet |
+| Chests | - | (0.507, 0.619) | no macro yet |
+| "!" beside a chest | - | (0.468, 0.595) | no macro yet |
+| "!" beside a chest | - | (0.532, 0.595) | no macro yet |
+| "!" with no chest | - | (0.532, 0.327) | no macro yet |
+| "!" with no chest | - | (0.420, 0.462) | no macro yet |
+| "!" with no chest | - | (0.564, 0.735) | no macro yet |
+| Horror (facing left) | - | (0.616, 0.500) | no macro yet |
+| Exit (double arrow) | - | (0.468, 0.329) | no macro yet |
+| Arrival ("START") | - | (0.500, 0.816) | no macro yet |
+| Party marker | - | (0.489, 0.365) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.367 | 0.373 to 0.564 |
+| 0.501 | 0.372 to 0.643 |
+| 0.634 | 0.356 to 0.483; 0.494 to 0.643 |
+| 0.769 | 0.404 to 0.643 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.367 and 0.501 | 0.499 |
+| 0.501 and 0.634 | 0.388, 0.595 |
+| 0.634 and 0.769 | 0.420, 0.627 |
+
+### Map 5, Satellite Stadium
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit (double arrow) | - | (0.406, 0.381) | no macro yet |
+| Horror (facing right) | - | (0.460, 0.501) | no macro yet |
+| Party marker | - | (0.574, 0.499) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.383 | 0.420 to 0.523 |
+| 0.500 | 0.473 to 0.579 |
+| 0.620 | 0.460 to 0.572 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.383 and 0.500 | 0.491 |
+| 0.500 and 0.620 | 0.556 |
+
+A faded "!" and a box are see-through background shapes, not stops.
+
+### Map 6, Angal Settlement
 
 The numbers are the wiki's merchants: 1 Girl, 2 Elderly Man, 3 Woman Merchant, 4 Researcher.
 
-| Icon | Phone x, y |
-|---|---|
-| Door 4 | (0.469, 0.467) |
-| Door 1 | (0.481, 0.587) |
-| Door 2 | (0.532, 0.579) |
-| "!" 3 | (0.548, 0.478) |
-| "!" (no number) | (0.516, 0.467), (0.552, 0.363) |
-| Heart (rest) | (0.581, 0.467) |
-| Party marker | (0.473, 0.622) |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Door 4 | - | (0.469, 0.467) | no macro yet |
+| Door 1 | - | (0.481, 0.587) | no macro yet |
+| Door 2 | - | (0.532, 0.579) | no macro yet |
+| "!" 3 | - | (0.548, 0.478) | no macro yet |
+| "!" (no number) | - | (0.516, 0.467) | no macro yet |
+| "!" (no number) | - | (0.552, 0.363) | no macro yet |
+| Heart (rest) | - | (0.581, 0.467) | no macro yet |
+| Party marker | - | (0.473, 0.622) | no macro yet |
 
-### Sky Fortress Eeza
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 7, Sky Fortress Eeza
 
 The numbers: 1 Ticket Seller, 2 Owner, 3 Strange Merchant, 4 Sushi Weaponsmith.
 
-| Icon | Phone x, y |
-|---|---|
-| Exit (double arrow), "!" | (0.387, 0.353), (0.415, 0.353) |
-| "!" 1 | (0.449, 0.366) |
-| Door 2 | (0.504, 0.469) |
-| "!" 3 | (0.546, 0.480) |
-| Door 4 | (0.569, 0.469) |
-| Heart (rest) | (0.504, 0.577) |
-| "!", exit (double arrow) | (0.559, 0.576), (0.583, 0.586) |
-| Party marker | (0.447, 0.612) |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit (double arrow) | - | (0.387, 0.353) | no macro yet |
+| "!" | - | (0.415, 0.353) | no macro yet |
+| "!" 1 | - | (0.449, 0.366) | no macro yet |
+| Door 2 | - | (0.504, 0.469) | no macro yet |
+| "!" 3 | - | (0.546, 0.480) | no macro yet |
+| Door 4 | - | (0.569, 0.469) | no macro yet |
+| Heart (rest) | - | (0.504, 0.577) | no macro yet |
+| "!" | - | (0.559, 0.576) | no macro yet |
+| exit (double arrow) | - | (0.583, 0.586) | no macro yet |
+| Party marker | - | (0.447, 0.612) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

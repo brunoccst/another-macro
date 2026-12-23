@@ -4,31 +4,32 @@ What the wiki says about Home's Lost Atelier (an Another Dungeon with a hub room
 trials) and where the icons sit on its pictures. No macro runs it yet: read this page before you plan one.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Home's Lost Atelier (Another Dungeon)", revision 344825, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present, Antiquity or Future (the page names all three); the dungeon list puts it under no era tab |
 | Recommended level | Very Hard 72; the trials are 72 or 80 |
-| Story character (Light/Shadow points) | none listed; the 3rd reward shows both light and shadow |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | none listed; the 3rd reward shows both light and shadow (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+ points |
 
 ### Maps
 
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Collection Room | - | - | Safe room at the start |
+| - | Graveyard of Sorrow | Graveyard of Tears | - | Painting |
+| - | Purgatory's Pilgrimage | Limbo's Pilgrimage | - | Painting |
+| - | The Shadowed Hall | The Horror Hall | - | Painting |
+| - | Glow | Gloom | - | Painting |
+
 The run starts in a safe room, the Collection Room, with a Bard. Paintings behind the Bard lead to the
 trials; once in a painting there is no way back to the Collection Room.
-
-| Painting (needs this ensemble) | Lv. 72 | Lv. 80 | Stones |
-|---|---|---|---|
-| Graveyard (Heroes of Bygone Days and the Engraved Oath) | Graveyard of Sorrow | Graveyard of Tears | Pale Scarlet |
-| Purgatory (Scythe of Rebirth and the Crimson Flower) | Purgatory's Pilgrimage | Limbo's Pilgrimage | Deep Scarlet |
-| Wulfpack Manor (Commander and Sheep) | The Shadowed Hall | The Horror Hall | True Scarlet |
-| Lost Sector (Where Light Does Not Fall) | Glow | Gloom | Lazuline |
 
 Graveyard of Tears, The Horror Hall and Gloom cost 200 Rust-colored Magic Stones to enter.
 
@@ -42,17 +43,6 @@ Graveyard of Tears, The Horror Hall and Gloom cost 200 Rust-colored Magic Stones
 ### Fights
 
 Weaknesses by trial (element or attack type); HP and speed are on the page per enemy.
-
-| Trial | Enemies | Level | Boss (HP) |
-|---|---|---|---|
-| Graveyard of Sorrow | Drip Geist (water, pierce), Waxing Widow (fire, slash), Living Armor (wind, blunt) | 72-73 | Spearbreaker (2.039 M), weak earth, blunt, thunder; resists water, shade |
-| Graveyard of Tears | Drip Geist, Waxing Widow, Living Armor; Horror: Chief Ax Armor (1.555 M, weak wind, blunt) | 90-91; Horror 105 | Spearbreaker (8.235 M to 801 M, by Sword Fragments) |
-| Purgatory's Pilgrimage | elemental souls and spirits, each weak to one element | 72-80 | Spirit of Undine, Sylph, Salamander or Gnome (30 M to 90 M) |
-| Limbo's Pilgrimage | the same, stronger | 90-105 | the same four (900 M to 4.5 B) |
-| Shadowed Hall | Chrome Chariot (weak water), Steel Seeker (slash), Fullmetal Maiden (wind) | 72 | Deluded Beast (54.632 M) |
-| Horror Hall | the same three | 90 | Deluded Beast (101.234 M) |
-| Glow | Lost machines and drones; Horror: LND-620 Drone L | 80-93 | Lucidium (42.813 M) |
-| Gloom | the same, plus BAT-307 Drone, Lost Agateram, Hound, Clown, Onsa, Arianrhod | 100-145 | Lucidium (6.5 B) |
 
 ### Special rules
 
@@ -87,13 +77,6 @@ entrance; in an area there is no way back until its Horror is beaten. At time-ou
 boss. Each cleared area raises the warning level (stronger enemies, more score); a battle running when time
 runs out is finished first. Enemies are visible and come in 1 to 3 waves, shown on their icon.
 
-| Area | Effect (severe form) | Horror |
-|---|---|---|
-| A | Piercing Wind (Gale) | LND-620 Drone L |
-| B | Oil (Concentrated Oil) | Steel Incinerator |
-| C | Calming Spores (Sleeping Spores) | Grim Jester |
-| D | Magnetic Switch (Superflare) | Mighty Steel Soldier |
-
 Gloom's warning levels: 0 is lv. 100-102, 1 adds enemy resistances (lv. 110-112), 2 and 3 add the severe
 effects (lv. 120-122, then 140-142). (Source for the table and levels: the page's "Mechanics/Lost Sector"
 subpage, read 2026-12-23.)
@@ -120,8 +103,42 @@ subpage, read 2026-12-23.)
 - The Horror Hall and Gloom pictures are missing on the page (broken links).
 - The warning-level layout of Lost Sector areas C and D (only Gloom has them).
 
-## Icons on the area maps
+### Extra: Map groups and effects
 
+| Painting (needs this ensemble) | Lv. 72 | Lv. 80 | Stones |
+|---|---|---|---|
+| Graveyard (Heroes of Bygone Days and the Engraved Oath) | Graveyard of Sorrow | Graveyard of Tears | Pale Scarlet |
+| Purgatory (Scythe of Rebirth and the Crimson Flower) | Purgatory's Pilgrimage | Limbo's Pilgrimage | Deep Scarlet |
+| Wulfpack Manor (Commander and Sheep) | The Shadowed Hall | The Horror Hall | True Scarlet |
+| Lost Sector (Where Light Does Not Fall) | Glow | Gloom | Lazuline |
+
+### Extra: Fights by trial
+
+| Trial | Enemies | Level | Boss (HP) |
+|---|---|---|---|
+| Graveyard of Sorrow | Drip Geist (water, pierce), Waxing Widow (fire, slash), Living Armor (wind, blunt) | 72-73 | Spearbreaker (2.039 M), weak earth, blunt, thunder; resists water, shade |
+| Graveyard of Tears | Drip Geist, Waxing Widow, Living Armor; Horror: Chief Ax Armor (1.555 M, weak wind, blunt) | 90-91; Horror 105 | Spearbreaker (8.235 M to 801 M, by Sword Fragments) |
+| Purgatory's Pilgrimage | elemental souls and spirits, each weak to one element | 72-80 | Spirit of Undine, Sylph, Salamander or Gnome (30 M to 90 M) |
+| Limbo's Pilgrimage | the same, stronger | 90-105 | the same four (900 M to 4.5 B) |
+| Shadowed Hall | Chrome Chariot (weak water), Steel Seeker (slash), Fullmetal Maiden (wind) | 72 | Deluded Beast (54.632 M) |
+| Horror Hall | the same three | 90 | Deluded Beast (101.234 M) |
+| Glow | Lost machines and drones; Horror: LND-620 Drone L | 80-93 | Lucidium (42.813 M) |
+| Gloom | the same, plus BAT-307 Drone, Lost Agateram, Hound, Clown, Onsa, Arianrhod | 100-145 | Lucidium (6.5 B) |
+
+### Extra: Lost Sector areas
+
+| Area | Effect (severe form) | Horror |
+|---|---|---|
+| A | Piercing Wind (Gale) | LND-620 Drone L |
+| B | Oil (Concentrated Oil) | Steel Incinerator |
+| C | Calming Spores (Sleeping Spores) | Grim Jester |
+| D | Magnetic Switch (Superflare) | Mighty Steel Soldier |
+
+## Found on the phone
+
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the seven pictures on the wiki page above, read 2026-12-23 with a grid laid over them. No image
 is saved. Nothing here is checked on the phone yet.
 
@@ -131,98 +148,581 @@ Most pictures are sheets of several cropped screenshots or drawn diagrams, so po
 pixels** of the file named in each heading, not phone coordinates. A macro must find these spots on the
 phone. Blue stars are the fixed enemies. A sack "!" is read as a sparkle.
 
-### Collection Room (1800 x 799, a drawn diagram)
+### Map 1, Collection Room
 
+A drawn diagram, 1800 x 799.
 The top row has the painting spots, left to right: Purgatory lv. 80 (692, 345) and lv. 72 (865, 345),
 Graveyard lv. 72 (1068, 345) and lv. 80 (1259, 345), Wulfpack Manor lv. 72 (1445, 345) and lv. 80
 (1606, 345). The bottom row, reached by one stairway: Gathering Orb (851, 601), Magic Key (914, 601), the
 Bard (1007, 601), attack (1070, 601), defense (1138, 601), speed (1203, 601) and status orbs (1263, 601).
 No macro yet.
 
-### Graveyard of Sorrow (1137 x 552, four screenshots)
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Painting | Purgatory lv. 80 | (692, 345) | no macro yet |
+| Painting | Purgatory lv. 72 | (865, 345) | no macro yet |
+| Painting | Graveyard lv. 72 | (1068, 345) | no macro yet |
+| Painting | Graveyard lv. 80 | (1259, 345) | no macro yet |
+| Painting | Wulfpack Manor lv. 72 | (1445, 345) | no macro yet |
+| Painting | Wulfpack Manor lv. 80 | (1606, 345) | no macro yet |
+| Orb or Bard | Gathering Orb | (851, 601) | no macro yet |
+| Orb or Bard | Magic Key | (914, 601) | no macro yet |
+| Orb or Bard | the Bard | (1007, 601) | no macro yet |
+| Orb or Bard | attack | (1070, 601) | no macro yet |
+| Orb or Bard | defense | (1138, 601) | no macro yet |
+| Orb or Bard | speed | (1203, 601) | no macro yet |
+| Orb or Bard | status orbs | (1263, 601) | no macro yet |
 
-| Panel | Sparkle (sack) | Enemies | Exits (double arrow) | Party |
-|---|---|---|---|---|
-| Map 1 (top left) | (207, 107), (246, 165) | (251, 111), (242, 142), (278, 142), (297, 142), (278, 173) | (270, 104) | (344, 173) |
-| Map 2 (top right) | (785, 168) | (857, 111), (885, 111), (820, 142), (857, 142), (799, 173) | (902, 104), (884, 182) | (864, 173) |
-| Map 3 (bottom left) | (277, 362), (327, 424), (231, 453) | (293, 367), (247, 398), (266, 398), (247, 429), (302, 429), (244, 459), (277, 459) | (339, 359), (293, 469) | (286, 459) |
-| Boss room (bottom right) | (850, 406) | none | not drawn | by the sack |
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
-### Graveyard of Tears (515 x 810, a drawn sheet: map 1, map 2, boss map)
+### Map 2, Graveyard of Sorrow map 1 (top left)
 
+One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sack | sparkle | (207, 107) | no macro yet |
+| Sack | sparkle | (246, 165) | no macro yet |
+| Enemy | enemy | (251, 111) | no macro yet |
+| Enemy | enemy | (242, 142) | no macro yet |
+| Enemy | enemy | (278, 142) | no macro yet |
+| Enemy | enemy | (297, 142) | no macro yet |
+| Enemy | enemy | (278, 173) | no macro yet |
+| Double arrow | exit | (270, 104) | no macro yet |
+| Party | party, not a stop | (344, 173) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 3, Graveyard of Sorrow map 2 (top right)
+
+One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sack | sparkle | (785, 168) | no macro yet |
+| Enemy | enemy | (857, 111) | no macro yet |
+| Enemy | enemy | (885, 111) | no macro yet |
+| Enemy | enemy | (820, 142) | no macro yet |
+| Enemy | enemy | (857, 142) | no macro yet |
+| Enemy | enemy | (799, 173) | no macro yet |
+| Double arrow | exit | (902, 104) | no macro yet |
+| Double arrow | exit | (884, 182) | no macro yet |
+| Party | party, not a stop | (864, 173) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 4, Graveyard of Sorrow map 3 (bottom left)
+
+One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sack | sparkle | (277, 362) | no macro yet |
+| Sack | sparkle | (327, 424) | no macro yet |
+| Sack | sparkle | (231, 453) | no macro yet |
+| Enemy | enemy | (293, 367) | no macro yet |
+| Enemy | enemy | (247, 398) | no macro yet |
+| Enemy | enemy | (266, 398) | no macro yet |
+| Enemy | enemy | (247, 429) | no macro yet |
+| Enemy | enemy | (302, 429) | no macro yet |
+| Enemy | enemy | (244, 459) | no macro yet |
+| Enemy | enemy | (277, 459) | no macro yet |
+| Double arrow | exit | (339, 359) | no macro yet |
+| Double arrow | exit | (293, 469) | no macro yet |
+| Party | party, not a stop | (286, 459) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 5, Graveyard of Sorrow, Boss room (bottom right)
+
+One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sack | sparkle | (850, 406) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+No enemies.
+The exit is not drawn.
+The party is by the sack.
+
+### Map 6, Graveyard of Tears, map 1
+
+Part of a drawn sheet (515 x 810): map 1, map 2, boss map.
 Doors marked A to D lead between maps 1 and 2 (same letter).
 
-| Map | Icon | Picture x, y |
-|---|---|---|
-| 1 | Doors A, B, C, D | (209, 174), (459, 148), (244, 72), (432, 70) |
-| 1 | Sword Fragments | (333, 180), (367, 180) |
-| 1 | AF refill, healing point | (300, 68), (478, 68) |
-| 1 | Exit to the boss map | (388, 70) |
-| 1 | Respawn points | (256, 262), (439, 262) |
-| 1 | Enemies (orange) | (334, 115), (330, 152), (427, 152), (248, 189), (322, 189), (378, 189), (350, 227) |
-| 1 | Red stars (probably the Horrors) | (451, 115), (241, 152) |
-| 2 | Doors A, B, C, D | (406, 423), (154, 423), (209, 517), (395, 517) |
-| 2 | Sword Fragments | (209, 388), (297, 388) |
-| 2 | AF refill, healing point | (418, 462), (230, 498) |
-| 2 | Exit to the boss map | (285, 516) |
-| 2 | Respawn points | (166, 360), (399, 360) |
-| 2 | Enemies | (264, 362), (186, 398), (334, 398), (193, 434), (278, 434), (226, 471), (384, 471), (322, 509), (365, 509) |
-| boss | "!", boss "!", chest | (217, 643), (265, 691), (287, 755) |
-| boss | Double arrows | (207, 744), (324, 764) |
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Door A | Doors A, B, C, D | (209, 174) | no macro yet |
+| Door B | Doors A, B, C, D | (459, 148) | no macro yet |
+| Door C | Doors A, B, C, D | (244, 72) | no macro yet |
+| Door D | Doors A, B, C, D | (432, 70) | no macro yet |
+| Sword Fragments | - | (333, 180) | no macro yet |
+| Sword Fragments | - | (367, 180) | no macro yet |
+| AF refill | AF refill, healing point | (300, 68) | no macro yet |
+| healing point | AF refill, healing point | (478, 68) | no macro yet |
+| Exit to the boss map | - | (388, 70) | no macro yet |
+| Respawn points | - | (256, 262) | no macro yet |
+| Respawn points | - | (439, 262) | no macro yet |
+| Enemies (orange) | - | (334, 115) | no macro yet |
+| Enemies (orange) | - | (330, 152) | no macro yet |
+| Enemies (orange) | - | (427, 152) | no macro yet |
+| Enemies (orange) | - | (248, 189) | no macro yet |
+| Enemies (orange) | - | (322, 189) | no macro yet |
+| Enemies (orange) | - | (378, 189) | no macro yet |
+| Enemies (orange) | - | (350, 227) | no macro yet |
+| Red stars (probably the Horrors) | - | (451, 115) | no macro yet |
+| Red stars (probably the Horrors) | - | (241, 152) | no macro yet |
 
-### Purgatory's Pilgrimage (822 x 835, a sheet: path choice, 4 paths x 3 maps, 4 boss rooms)
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
-Path choice map: wind exit (330, 112), water (493, 112), earth (297, 220), fire (526, 220); two "!" at
-(413, 104) and (484, 157). Each path's maps are named Silent, Peace and Origin. Every one of the twelve has
+### Map 7, Graveyard of Tears, map 2
+
+Part of a drawn sheet (515 x 810): map 1, map 2, boss map.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Door A | Doors A, B, C, D | (406, 423) | no macro yet |
+| Door B | Doors A, B, C, D | (154, 423) | no macro yet |
+| Door C | Doors A, B, C, D | (209, 517) | no macro yet |
+| Door D | Doors A, B, C, D | (395, 517) | no macro yet |
+| Sword Fragments | - | (209, 388) | no macro yet |
+| Sword Fragments | - | (297, 388) | no macro yet |
+| AF refill | AF refill, healing point | (418, 462) | no macro yet |
+| healing point | AF refill, healing point | (230, 498) | no macro yet |
+| Exit to the boss map | - | (285, 516) | no macro yet |
+| Respawn points | - | (166, 360) | no macro yet |
+| Respawn points | - | (399, 360) | no macro yet |
+| Enemies | - | (264, 362) | no macro yet |
+| Enemies | - | (186, 398) | no macro yet |
+| Enemies | - | (334, 398) | no macro yet |
+| Enemies | - | (193, 434) | no macro yet |
+| Enemies | - | (278, 434) | no macro yet |
+| Enemies | - | (226, 471) | no macro yet |
+| Enemies | - | (384, 471) | no macro yet |
+| Enemies | - | (322, 509) | no macro yet |
+| Enemies | - | (365, 509) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 8, Graveyard of Tears, the boss map
+
+Part of a drawn sheet (515 x 810): map 1, map 2, boss map.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| "!" | "!", boss "!", chest | (217, 643) | no macro yet |
+| boss "!" | "!", boss "!", chest | (265, 691) | no macro yet |
+| chest | "!", boss "!", chest | (287, 755) | no macro yet |
+| Double arrows | - | (207, 744) | no macro yet |
+| Double arrows | - | (324, 764) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 9, Purgatory's Pilgrimage, path choice
+
+Part of a sheet (822 x 835): path choice, 4 paths x 3 maps, 4 boss rooms.
+Path choice map. Each path's maps are named Silent, Peace and Origin. Every one of the twelve has
 10 enemies, one sparkle, one "!" and one exit.
 
-| Map | Exit | Sparkle | "!" | Party | Enemies |
-|---|---|---|---|---|---|
-| Silent, wind | (56, 323) | (103, 351) | (132, 399) | (156, 407) | (42, 328), (124, 328), (58, 354), (95, 354), (140, 354), (73, 381), (110, 381), (155, 381), (89, 407), (171, 407) |
-| Silent, water | (348, 323) | (332, 324) | (263, 374) | (276, 382) | (246, 328), (284, 328), (379, 328), (246, 355), (288, 355), (336, 355), (379, 355), (246, 382), (340, 382), (379, 382) |
-| Silent, earth | (514, 342) | (568, 314) | (511, 368) | (514, 378) | (463, 318), (495, 318), (534, 318), (463, 348), (566, 348), (463, 378), (566, 378), (495, 407), (534, 407), (566, 407) |
-| Silent, fire | (728, 313) | (711, 344) | (721, 396) | (712, 405) | (679, 319), (778, 319), (661, 348), (730, 348), (778, 348), (661, 376), (712, 376), (761, 376), (679, 405), (744, 405) |
-| Peace, wind | (64, 463) | (105, 499) | (90, 558) | (65, 572) | (46, 470), (105, 470), (144, 470), (66, 505), (164, 505), (66, 538), (164, 538), (46, 572), (105, 572), (144, 572) |
-| Peace, water | (349, 440) | (248, 476) | (287, 570) | (269, 582) | (250, 446), (368, 446), (296, 480), (368, 480), (250, 514), (368, 514), (250, 548), (321, 548), (250, 582), (368, 582) |
-| Peace, earth | (516, 466) | (584, 533) | (511, 559) | (516, 570) | (468, 473), (562, 473), (501, 505), (530, 505), (582, 505), (449, 537), (501, 537), (530, 537), (468, 570), (562, 570) |
-| Peace, fire | (732, 498) | (703, 533) | (709, 558) | (712, 570) | (676, 473), (712, 473), (754, 473), (789, 473), (657, 505), (789, 505), (657, 538), (770, 538), (676, 570), (750, 570) |
-| Origin, wind | (153, 627) | (88, 681) | (78, 706) | (48, 713) | (82, 632), (168, 632), (66, 659), (110, 659), (152, 659), (50, 686), (97, 686), (136, 686), (33, 713), (120, 713) |
-| Origin, water | (360, 627) | (317, 714) | (274, 708) | (259, 717) | (277, 633), (319, 633), (252, 661), (322, 661), (366, 661), (252, 689), (296, 689), (366, 689), (299, 716), (341, 716) |
-| Origin, earth | (518, 632) | (484, 716) | (512, 711) | (518, 720) | (452, 635), (502, 635), (584, 635), (452, 664), (584, 664), (452, 692), (584, 692), (452, 720), (533, 720), (584, 720) |
-| Origin, fire | (702, 636) | (765, 665) | (706, 713) | (710, 721) | (688, 641), (716, 641), (764, 641), (680, 668), (727, 668), (664, 694), (756, 694), (664, 721), (694, 721), (740, 721) |
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | wind path | (330, 112) | no macro yet |
+| Exit | water path | (493, 112) | no macro yet |
+| Exit | earth path | (297, 220) | no macro yet |
+| Exit | fire path | (526, 220) | no macro yet |
+| "!" | - | (413, 104) | no macro yet |
+| "!" | - | (484, 157) | no macro yet |
 
-Boss rooms, sparkle and boss "!": wind (111, 792) and (135, 786); water (325, 787) and (343, 783); earth (530, 789) and (556, 785); fire (726, 788) and (752, 783).
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
-### Limbo's Pilgrimage (836 x 836)
+### Map 10, Purgatory's Pilgrimage, Silent, wind
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (56, 323) | no macro yet |
+| Sack | sparkle | (103, 351) | no macro yet |
+| "!" | something to press | (132, 399) | no macro yet |
+| Party | party, not a stop | (156, 407) | no macro yet |
+| Enemy | enemy | (42, 328) | no macro yet |
+| Enemy | enemy | (124, 328) | no macro yet |
+| Enemy | enemy | (58, 354) | no macro yet |
+| Enemy | enemy | (95, 354) | no macro yet |
+| Enemy | enemy | (140, 354) | no macro yet |
+| Enemy | enemy | (73, 381) | no macro yet |
+| Enemy | enemy | (110, 381) | no macro yet |
+| Enemy | enemy | (155, 381) | no macro yet |
+| Enemy | enemy | (89, 407) | no macro yet |
+| Enemy | enemy | (171, 407) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 11, Purgatory's Pilgrimage, Silent, water
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (348, 323) | no macro yet |
+| Sack | sparkle | (332, 324) | no macro yet |
+| "!" | something to press | (263, 374) | no macro yet |
+| Party | party, not a stop | (276, 382) | no macro yet |
+| Enemy | enemy | (246, 328) | no macro yet |
+| Enemy | enemy | (284, 328) | no macro yet |
+| Enemy | enemy | (379, 328) | no macro yet |
+| Enemy | enemy | (246, 355) | no macro yet |
+| Enemy | enemy | (288, 355) | no macro yet |
+| Enemy | enemy | (336, 355) | no macro yet |
+| Enemy | enemy | (379, 355) | no macro yet |
+| Enemy | enemy | (246, 382) | no macro yet |
+| Enemy | enemy | (340, 382) | no macro yet |
+| Enemy | enemy | (379, 382) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 12, Purgatory's Pilgrimage, Silent, earth
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (514, 342) | no macro yet |
+| Sack | sparkle | (568, 314) | no macro yet |
+| "!" | something to press | (511, 368) | no macro yet |
+| Party | party, not a stop | (514, 378) | no macro yet |
+| Enemy | enemy | (463, 318) | no macro yet |
+| Enemy | enemy | (495, 318) | no macro yet |
+| Enemy | enemy | (534, 318) | no macro yet |
+| Enemy | enemy | (463, 348) | no macro yet |
+| Enemy | enemy | (566, 348) | no macro yet |
+| Enemy | enemy | (463, 378) | no macro yet |
+| Enemy | enemy | (566, 378) | no macro yet |
+| Enemy | enemy | (495, 407) | no macro yet |
+| Enemy | enemy | (534, 407) | no macro yet |
+| Enemy | enemy | (566, 407) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 13, Purgatory's Pilgrimage, Silent, fire
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (728, 313) | no macro yet |
+| Sack | sparkle | (711, 344) | no macro yet |
+| "!" | something to press | (721, 396) | no macro yet |
+| Party | party, not a stop | (712, 405) | no macro yet |
+| Enemy | enemy | (679, 319) | no macro yet |
+| Enemy | enemy | (778, 319) | no macro yet |
+| Enemy | enemy | (661, 348) | no macro yet |
+| Enemy | enemy | (730, 348) | no macro yet |
+| Enemy | enemy | (778, 348) | no macro yet |
+| Enemy | enemy | (661, 376) | no macro yet |
+| Enemy | enemy | (712, 376) | no macro yet |
+| Enemy | enemy | (761, 376) | no macro yet |
+| Enemy | enemy | (679, 405) | no macro yet |
+| Enemy | enemy | (744, 405) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 14, Purgatory's Pilgrimage, Peace, wind
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (64, 463) | no macro yet |
+| Sack | sparkle | (105, 499) | no macro yet |
+| "!" | something to press | (90, 558) | no macro yet |
+| Party | party, not a stop | (65, 572) | no macro yet |
+| Enemy | enemy | (46, 470) | no macro yet |
+| Enemy | enemy | (105, 470) | no macro yet |
+| Enemy | enemy | (144, 470) | no macro yet |
+| Enemy | enemy | (66, 505) | no macro yet |
+| Enemy | enemy | (164, 505) | no macro yet |
+| Enemy | enemy | (66, 538) | no macro yet |
+| Enemy | enemy | (164, 538) | no macro yet |
+| Enemy | enemy | (46, 572) | no macro yet |
+| Enemy | enemy | (105, 572) | no macro yet |
+| Enemy | enemy | (144, 572) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 15, Purgatory's Pilgrimage, Peace, water
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (349, 440) | no macro yet |
+| Sack | sparkle | (248, 476) | no macro yet |
+| "!" | something to press | (287, 570) | no macro yet |
+| Party | party, not a stop | (269, 582) | no macro yet |
+| Enemy | enemy | (250, 446) | no macro yet |
+| Enemy | enemy | (368, 446) | no macro yet |
+| Enemy | enemy | (296, 480) | no macro yet |
+| Enemy | enemy | (368, 480) | no macro yet |
+| Enemy | enemy | (250, 514) | no macro yet |
+| Enemy | enemy | (368, 514) | no macro yet |
+| Enemy | enemy | (250, 548) | no macro yet |
+| Enemy | enemy | (321, 548) | no macro yet |
+| Enemy | enemy | (250, 582) | no macro yet |
+| Enemy | enemy | (368, 582) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 16, Purgatory's Pilgrimage, Peace, earth
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (516, 466) | no macro yet |
+| Sack | sparkle | (584, 533) | no macro yet |
+| "!" | something to press | (511, 559) | no macro yet |
+| Party | party, not a stop | (516, 570) | no macro yet |
+| Enemy | enemy | (468, 473) | no macro yet |
+| Enemy | enemy | (562, 473) | no macro yet |
+| Enemy | enemy | (501, 505) | no macro yet |
+| Enemy | enemy | (530, 505) | no macro yet |
+| Enemy | enemy | (582, 505) | no macro yet |
+| Enemy | enemy | (449, 537) | no macro yet |
+| Enemy | enemy | (501, 537) | no macro yet |
+| Enemy | enemy | (530, 537) | no macro yet |
+| Enemy | enemy | (468, 570) | no macro yet |
+| Enemy | enemy | (562, 570) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 17, Purgatory's Pilgrimage, Peace, fire
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (732, 498) | no macro yet |
+| Sack | sparkle | (703, 533) | no macro yet |
+| "!" | something to press | (709, 558) | no macro yet |
+| Party | party, not a stop | (712, 570) | no macro yet |
+| Enemy | enemy | (676, 473) | no macro yet |
+| Enemy | enemy | (712, 473) | no macro yet |
+| Enemy | enemy | (754, 473) | no macro yet |
+| Enemy | enemy | (789, 473) | no macro yet |
+| Enemy | enemy | (657, 505) | no macro yet |
+| Enemy | enemy | (789, 505) | no macro yet |
+| Enemy | enemy | (657, 538) | no macro yet |
+| Enemy | enemy | (770, 538) | no macro yet |
+| Enemy | enemy | (676, 570) | no macro yet |
+| Enemy | enemy | (750, 570) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 18, Purgatory's Pilgrimage, Origin, wind
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (153, 627) | no macro yet |
+| Sack | sparkle | (88, 681) | no macro yet |
+| "!" | something to press | (78, 706) | no macro yet |
+| Party | party, not a stop | (48, 713) | no macro yet |
+| Enemy | enemy | (82, 632) | no macro yet |
+| Enemy | enemy | (168, 632) | no macro yet |
+| Enemy | enemy | (66, 659) | no macro yet |
+| Enemy | enemy | (110, 659) | no macro yet |
+| Enemy | enemy | (152, 659) | no macro yet |
+| Enemy | enemy | (50, 686) | no macro yet |
+| Enemy | enemy | (97, 686) | no macro yet |
+| Enemy | enemy | (136, 686) | no macro yet |
+| Enemy | enemy | (33, 713) | no macro yet |
+| Enemy | enemy | (120, 713) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 19, Purgatory's Pilgrimage, Origin, water
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (360, 627) | no macro yet |
+| Sack | sparkle | (317, 714) | no macro yet |
+| "!" | something to press | (274, 708) | no macro yet |
+| Party | party, not a stop | (259, 717) | no macro yet |
+| Enemy | enemy | (277, 633) | no macro yet |
+| Enemy | enemy | (319, 633) | no macro yet |
+| Enemy | enemy | (252, 661) | no macro yet |
+| Enemy | enemy | (322, 661) | no macro yet |
+| Enemy | enemy | (366, 661) | no macro yet |
+| Enemy | enemy | (252, 689) | no macro yet |
+| Enemy | enemy | (296, 689) | no macro yet |
+| Enemy | enemy | (366, 689) | no macro yet |
+| Enemy | enemy | (299, 716) | no macro yet |
+| Enemy | enemy | (341, 716) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 20, Purgatory's Pilgrimage, Origin, earth
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (518, 632) | no macro yet |
+| Sack | sparkle | (484, 716) | no macro yet |
+| "!" | something to press | (512, 711) | no macro yet |
+| Party | party, not a stop | (518, 720) | no macro yet |
+| Enemy | enemy | (452, 635) | no macro yet |
+| Enemy | enemy | (502, 635) | no macro yet |
+| Enemy | enemy | (584, 635) | no macro yet |
+| Enemy | enemy | (452, 664) | no macro yet |
+| Enemy | enemy | (584, 664) | no macro yet |
+| Enemy | enemy | (452, 692) | no macro yet |
+| Enemy | enemy | (584, 692) | no macro yet |
+| Enemy | enemy | (452, 720) | no macro yet |
+| Enemy | enemy | (533, 720) | no macro yet |
+| Enemy | enemy | (584, 720) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 21, Purgatory's Pilgrimage, Origin, fire
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | exit | (702, 636) | no macro yet |
+| Sack | sparkle | (765, 665) | no macro yet |
+| "!" | something to press | (706, 713) | no macro yet |
+| Party | party, not a stop | (710, 721) | no macro yet |
+| Enemy | enemy | (688, 641) | no macro yet |
+| Enemy | enemy | (716, 641) | no macro yet |
+| Enemy | enemy | (764, 641) | no macro yet |
+| Enemy | enemy | (680, 668) | no macro yet |
+| Enemy | enemy | (727, 668) | no macro yet |
+| Enemy | enemy | (664, 694) | no macro yet |
+| Enemy | enemy | (756, 694) | no macro yet |
+| Enemy | enemy | (664, 721) | no macro yet |
+| Enemy | enemy | (694, 721) | no macro yet |
+| Enemy | enemy | (740, 721) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 22, Purgatory's Pilgrimage, boss rooms
+
+Boss rooms, sparkle and boss "!".
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sack | wind boss room, sparkle | (111, 792) | no macro yet |
+| "!" | wind boss room, boss | (135, 786) | no macro yet |
+| Sack | water boss room, sparkle | (325, 787) | no macro yet |
+| "!" | water boss room, boss | (343, 783) | no macro yet |
+| Sack | earth boss room, sparkle | (530, 789) | no macro yet |
+| "!" | earth boss room, boss | (556, 785) | no macro yet |
+| Sack | fire boss room, sparkle | (726, 788) | no macro yet |
+| "!" | fire boss room, boss | (752, 783) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 23, Limbo's Pilgrimage
+
+A sheet of 836 x 836.
 
 The same sheet for lv. 80: by eye, the same path-choice map and the same twelve maps icon for icon. Its
 panels are cut a little differently, so use the table above for the arrangement, not for pixels. It has no
 boss-room pictures.
 
-### Shadowed Hall trap room (1027 x 685)
+### Map 24, Shadowed Hall trap room
 
-| Icon | Picture x, y |
-|---|---|
-| Gimmick spots, empty | (244, 250), (670, 250), (815, 369), (244, 487) |
-| Heat Trap lever (C) | (386, 250) |
-| Spike Floor lever (B) | (527, 371) |
-| Chandelier lever (D) | (670, 371) |
-| Sack "!" | (458, 225), (814, 225), (244, 344), (386, 462), (635, 462), (814, 462) |
-| Star "!", read as enemy spawn points | (139, 369), (920, 369), (139, 488), (920, 488), (165, 488) |
-| Party | (528, 488) |
+Picture size 1027 x 685.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Gimmick spots | empty | (244, 250) | no macro yet |
+| Gimmick spots | empty | (670, 250) | no macro yet |
+| Gimmick spots | empty | (815, 369) | no macro yet |
+| Gimmick spots | empty | (244, 487) | no macro yet |
+| Heat Trap lever (C) | - | (386, 250) | no macro yet |
+| Spike Floor lever (B) | - | (527, 371) | no macro yet |
+| Chandelier lever (D) | - | (670, 371) | no macro yet |
+| Sack "!" | - | (458, 225) | no macro yet |
+| Sack "!" | - | (814, 225) | no macro yet |
+| Sack "!" | - | (244, 344) | no macro yet |
+| Sack "!" | - | (386, 462) | no macro yet |
+| Sack "!" | - | (635, 462) | no macro yet |
+| Sack "!" | - | (814, 462) | no macro yet |
+| Star "!" | read as enemy spawn points | (139, 369) | no macro yet |
+| Star "!" | read as enemy spawn points | (920, 369) | no macro yet |
+| Star "!" | read as enemy spawn points | (139, 488) | no macro yet |
+| Star "!" | read as enemy spawn points | (920, 488) | no macro yet |
+| Star "!" | read as enemy spawn points | (165, 488) | no macro yet |
+| Party | - | (528, 488) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
 Traps A, E, F and G are in a box at the top left (items to place), two of each. The blue star at (165, 489)
 sits on the bottom-left spawn point.
 
-### Glow (681 x 752, a sheet of four screenshots)
+### Map 25, Glow, Entrance
 
-| Panel | Icons (picture x, y) |
-|---|---|
-| Entrance | two teal "!" (the doors of areas A and B) (323, 148), (359, 148) |
-| Combat Area A | Horror spot (blue star) (182, 356); enemies (green arrows) (211, 356), (211, 379), (239, 379) |
-| Combat Area B | Horror spot (608, 344); enemies (526, 368), (576, 368), (526, 392) |
-| Dungeon Depths | boss "!" (342, 590) |
+One of four screenshots in the picture (681 x 752) of Glow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Teal "!" | the doors of areas A and B | (323, 148) | no macro yet |
+| Teal "!" | the doors of areas A and B | (359, 148) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 26, Glow, Combat Area A
+
+One of four screenshots in the picture (681 x 752) of Glow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Horror spot | blue star | (182, 356) | no macro yet |
+| Enemy | green arrows | (211, 356) | no macro yet |
+| Enemy | green arrows | (211, 379) | no macro yet |
+| Enemy | green arrows | (239, 379) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 27, Glow, Combat Area B
+
+One of four screenshots in the picture (681 x 752) of Glow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| Horror spot | - | (608, 344) | no macro yet |
+| enemies | - | (526, 368) | no macro yet |
+| enemies | - | (576, 368) | no macro yet |
+| enemies | - | (526, 392) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
+
+### Map 28, Glow, Dungeon Depths
+
+One of four screenshots in the picture (681 x 752) of Glow.
+
+| Icon | Meaning | Picture x, y | Stored in the yaml? |
+|---|---|---|---|
+| boss "!" | - | (342, 590) | no macro yet |
+
+Streets: not read from this picture.
+Stairs: not read from this picture.
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
