@@ -14,6 +14,12 @@ object HowItWorks {
         "another_dungeon" -> dungeon(arg.toString(), env)
         "phantom_crystal" -> phantom(env)
         "cat_daily" -> catDaily(env)
+        "list_items" -> listOf(
+            Step("Tap Items in the menu; read the totals beside the category list"),
+            Step("For each category (options from, to): scroll to its name and tap it"),
+            Step("Read the names and amounts twice, scroll so that a row repeats, and read on until the list stops moving; a list with no amounts is skipped"),
+            Step("Save the list on this phone and press Back; no item is tapped"),
+        )
         "teleport" -> teleport(env.options)
         "fight" -> listOf(Step("Fight the battle on screen to its end: each party slot uses its skill from the options " +
             "(${skills(env.options, arg?.toString()?.takeIf { it != "true" } ?: "skill_")}); a defeat stops the macro"))

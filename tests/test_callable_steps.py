@@ -5,7 +5,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 # macros made of several parts that are not dungeons
-MULTI_PART = ["macros/daily/cat-scratchbook.yaml"]
+MULTI_PART = ["macros/daily/cat-scratchbook.yaml", "macros/items/list-items.yaml"]
 
 
 def params(path):
