@@ -244,6 +244,21 @@ Whether a place is unlocked on this account is not on the page.
 | Ark Interior | God Age Remulia | An Ode to Origin: Act 4 Ark | yes | enemies |
 | Ark (Astrarium) | God Age Remulia | An Ode to Origin: Act 4 Fix the Ark Interior | yes | - |
 
+### Migleina Continent - Another World 303 AD
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| New Beast King's Castle | - | Complex Dream Chapter 1 | yes | - |
+| Unigalna | - | Complex Dream Chapter 1 | yes | food |
+| Another Karek Swampland | - | Complex Dream Chapter 2 | - | enemies |
+| Another Baruoki | - | Complex Dream Chapter 2 | yes | - |
+| Another Nuaru Uplands | - | Complex Dream Chapter 2 | - | enemies |
+| Another Moonlight Forest | - | Complex Dream Chapter 2 | yes | food, enemies, rest |
+| Another Serena Coast | - | Complex Dream Chapter 2 | - | enemies |
+| Another Rinde | - | Complex Dream Chapter 2 | yes | food |
+| Underground Fortress | - | Complex Dream Chapter 2 | yes | food, enemies, rest |
+| Dreamslip Tower of Time | - | Complex Dream Chapter 3 | yes | enemies |
+
 ### Migleina Continent - Parallel Time Layer Locations
 
 | Place | Group | Unlocked by | Fast travel | Other marks |
