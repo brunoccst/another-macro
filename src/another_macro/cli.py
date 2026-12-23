@@ -27,6 +27,12 @@ def cmd_dungeon_from_recording(args) -> int:
     return recording_convert.main(args)
 
 
+def cmd_progress(args) -> int:
+    from . import progress
+
+    return progress.main(write=args.write)
+
+
 def cmd_fix_from_trail(args) -> int:
     from . import trail_fix
 
@@ -55,6 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("trails", nargs="+", help="trail files saved from read_trail (keep them outside the repository)")
     s.add_argument("--macro", help="name the macro when the trail has no start line")
     s.set_defaults(fn=cmd_fix_from_trail)
+
+    s = sub.add_parser("progress", help="check the generated tables of docs/progress.md")
+    s.add_argument("--write", action="store_true", help="fill them in again")
+    s.set_defaults(fn=cmd_progress)
 
     s = sub.add_parser("cat-routes", help="plan the fixed walking routes to the Cat Scratchbook cats from cat_spots.yaml")
     s.add_argument("--write", action="store_true", help="write them into cat_spots.yaml as each spot's path")
