@@ -82,22 +82,6 @@ ICON_TABLES = [["Icon", "Meaning", "Phone x, y", "Stored in the yaml?"], ["Stree
                ["Between rows (y)", "Stairs (x)"]]
 MAP_HEADING = re.compile(r"^(Map \d|World)")
 FAMILY_PAGES = ["otherlands", "mysterious-vortex", "temporal-surveillance-ship-kairos"]
-# pages still in the old layout: take a page off once converted; the list goes with the last one
-NOT_CONVERTED = """
-jasmond man-eating-marsh mayus-dream-world meigoku mementos miglance-castle miglance-labyrinth
-mysterious-vortex mysterious-vortex-dust-city mysterious-vortex-isle-of-gospel mysterious-vortex-land-of-ro
-mysterious-vortex-the-tower-argentauri mysterious-vortex-thundering-fortress
-mysterious-vortex-tower-of-selection mysterious-vortex-warped-cochlea nadara-volcano omegapolis otherlands
-otherlands-baruoki-area-1 otherlands-baruoki-area-2 otherlands-baruoki-area-3 otherlands-baruoki-area-4
-otherlands-elzion-area-1 otherlands-elzion-area-2 otherlands-elzion-area-3 otherlands-elzion-area-4
-otherlands-ratle-area-1 otherlands-ratle-area-2 otherlands-ratle-area-3 otherlands-ratle-area-4
-path-of-avarice present-garulea-continent proto-eden riftbreaker-ark ruins-of-rucyana sakis-dream-world
-sapient-complex-midnight snake-liver-damaku temporal-surveillance-ship-kairos
-temporal-surveillance-ship-kairos-blood-ritual-site temporal-surveillance-ship-kairos-holy-meadow
-temporal-surveillance-ship-kairos-institute-of-despair temporal-surveillance-ship-kairos-ruins-of-glory
-the-riftbreaker toto-dreamland tower-of-stars tower-of-time transitory-time-space what-the-planet-dreamt
-wyrmrest-isle-dragons-depths wyrmrest-isle-quadra-wastes xeno-domain
-""".split()
 
 
 def tables(lines):
@@ -195,19 +179,10 @@ def template_pages():
 def test_dungeon_pages_follow_the_template():
     bad = {}
     for stem in template_pages():
-        if stem in NOT_CONVERTED:
-            continue
         found = template_problems((DUNGEONS / f"{stem}.md").read_text(encoding="utf-8"))
         if found:
             bad[stem] = found
     assert not bad, "\n".join(f"{k}: {x}" for k, v in bad.items() for x in v)
-
-
-def test_the_not_converted_list_only_holds_old_pages():
-    for stem in NOT_CONVERTED:
-        assert (DUNGEONS / f"{stem}.md").is_file(), f"{stem}: no such page"
-        assert template_problems((DUNGEONS / f"{stem}.md").read_text(encoding="utf-8")), (
-            f"{stem} follows the template: take it off NOT_CONVERTED")
 
 
 def anchors(path):

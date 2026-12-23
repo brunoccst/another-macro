@@ -9,14 +9,14 @@ Source: anothereden.wiki, page "Jasmond (Another Dungeon)", revision 319659, rea
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | none (Hollow Era) |
 | Recommended level | Hard 80 (no other difficulty listed) |
-| Story character (Light/Shadow points) | Feinne (Shadow) |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | Feinne (Shadow) |
 | Entry cost | 2 keys (the page's key icon 564000001, read as the green key) |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+, 4th 240+, 5th 360+ points |
 
 The wiki says it works much like Entrana and Omegapolis. You start in Jasmond (Sulata District, a safe
@@ -26,41 +26,47 @@ Horrors and Phase Shifts.
 
 ### Maps
 
-| Group | Maps |
-|---|---|
-| Safe | Jasmond Sulata District, Jasmond Alba District |
-| Sparkle map | Parmonia Meadows |
-| Chest maps | The Glass Mausoleum, Illusialand, The Sword Hall, Shoal Runner |
-| Phase Shift | Mausoleum, Illusialand, Sword Hall |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Jasmond Sulata District | - | - | Safe |
+| - | Jasmond Alba District | - | - | Safe |
+| - | Parmonia Meadows | - | - | Sparkle map |
+| - | The Glass Mausoleum | - | 5 | Chest maps |
+| - | Illusialand | - | 5 | Chest maps |
+| - | The Sword Hall | - | 5 | Chest maps |
+| - | Shoal Runner | - | 6 | Chest maps |
+| - | Mausoleum, Illusialand, Sword Hall | - | 1 | Phase Shift |
 
 The first three dungeon maps each have a Phase Shift device near the entrance, 4 chests plus a one-time chest
 behind a shortcut tool, 1 Horror, 3 aggressive and 2 standing enemies. Each ends in a boss room with a chest,
 except Illusialand. Shoal Runner has a Horror and 6 chests, no normal enemies and no Phase Shift.
 
-| Dungeon map | Environmental effect | Aura mob | One-time chest |
-|---|---|---|---|
-| Glass Mausoleum | Crystallization: crystal hits stack on the party | Unit Golem | first row right |
-| Illusialand | Illusion: non-type attacks -80%, type x1.5 | Ice Gleam | top right |
-| Sword Hall | Time Distortion: battles start at 75% AF | Dualsaber | 4th row left |
-| Shoal Runner | Gusting: water and thunder x1.5 | - | - |
-
-### Opening the maps (story steps, once per account)
-
-Buy the Lazuline Plate (13 Broomseed). At the Mausoleum's top right path, next to the boss room, use it for
-High-Purity Glass; next run give it to the man at the elevator; the run after, floor 2 opens. Illusialand is
-the second path: buy the Sekka Doll (1) at its souvenir shop and hand it to the scholar next run. Go to floor
-1's middle left door for the children, buy the Dragon Flag (13) at the floor 1 inn and hand it over: the
-Sword Hall path opens next run. Talk to the person in the Sword Hall jail, use the sword on the floor to
-open the cell, and next run go to Alba District to finish (Eternal Tree Badge).
+Groups, effects and one-time chests: [Extra: Map groups and effects](#extra-map-groups-and-effects). The chest table below lists five chests for Shoal Runner.
 
 ### Every item spot
 
-| Map | Chest 1 | Chest 2 | Chest 3 | Chest 4 | Chest 5 (one time) |
-|---|---|---|---|---|---|
-| Glass Mausoleum | middle right: Fine Crystal Mass x1, Crystal Mass x2 | top centre: High Class Scroll x2-10 | middle left: Attack frag. x24-39 or crystal x6 | bottom left: Life | bottom right: Vitality Stone |
-| Illusialand | centre left: Attack | top centre: Crystal Pearl x2, Fine x1 | centre right: High Class Scroll | left: Support | top right: Propulsion Stone |
-| Sword Hall | bottom right: Support | left: High Class Scroll | right: Life | centre left: Crystal Chain x2, Fine x1 | top left: Wisdom Stone |
-| Shoal Runner | middle right: 28 crystals of each kind | top right: Life | middle left: Support | bottom left: Attack | bottom right: Ferry Petals x1-2 |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Glass Mausoleum | Chest 1 | middle right | Fine Crystal Mass x1, Crystal Mass x2 | - |
+| Glass Mausoleum | Chest 2 | top centre | High Class Scroll x2-10 | - |
+| Glass Mausoleum | Chest 3 | middle left | Attack frag. x24-39 or crystal x6 | - |
+| Glass Mausoleum | Chest 4 | bottom left | Life | - |
+| Glass Mausoleum | Chest 5 (one time) | bottom right | Vitality Stone | - |
+| Illusialand | Chest 1 | centre left | Attack | - |
+| Illusialand | Chest 2 | top centre | Crystal Pearl x2, Fine x1 | - |
+| Illusialand | Chest 3 | centre right | High Class Scroll | - |
+| Illusialand | Chest 4 | left | Support | - |
+| Illusialand | Chest 5 (one time) | top right | Propulsion Stone | - |
+| Sword Hall | Chest 1 | bottom right | Support | - |
+| Sword Hall | Chest 2 | left | High Class Scroll | - |
+| Sword Hall | Chest 3 | right | Life | - |
+| Sword Hall | Chest 4 | centre left | Crystal Chain x2, Fine x1 | - |
+| Sword Hall | Chest 5 (one time) | top left | Wisdom Stone | - |
+| Shoal Runner | Chest 1 | middle right | 28 crystals of each kind | - |
+| Shoal Runner | Chest 2 | top right | Life | - |
+| Shoal Runner | Chest 3 | middle left | Support | - |
+| Shoal Runner | Chest 4 | bottom left | Attack | - |
+| Shoal Runner | Chest 5 (one time) | bottom right | Ferry Petals x1-2 | - |
 
 A Phase Shift map has one extra chest (100 fragments of one kind). Boss chests: Crystal Dragon (Life),
 Jasmond Butcher (Attack), Bladelord Galdmagid (Support), Ancient Fish (near the boss room: High Class Scroll
@@ -70,19 +76,32 @@ top of the Meadows opens and its plant gives Witch's Tears.
 
 ### Fights
 
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Rock Wraith | Mob | Parmonia Meadows | 110 | - | fire | - | - | - | - | - |
+| Orichalcum | Mob | Parmonia Meadows | 110 | - | slash, fire | - | - | - | - | - |
+| Bismuth Eye | Mob | Parmonia Meadows | 110 | - | - | - | - | - | - | - |
+| Goldore Horns | Horror | Parmonia Meadows | 120 | - | slash, fire | - | - | - | - | - |
+| Unit Golem | Mob | Glass Mausoleum | 110 | - | wind, blunt | - | - | - | - | - |
+| Destroyer Golem | Mob | Glass Mausoleum | 110 | - | wind, blunt | - | - | - | - | - |
+| Sting Golem | Mob | Glass Mausoleum | 110 | - | wind, blunt | - | - | - | - | - |
+| Mausoleum Protector | Horror | Glass Mausoleum | 120 | - | wind, blunt | - | - | - | - | - |
+| Fancy Matthieu | Mob | Illusialand | 110 | - | pierce, blunt | - | - | - | - | - |
+| Ice Gleam | Mob | Illusialand | 110 | - | fire | - | crystal | - | - | - |
+| Paradise Hog | Mob | Illusialand | 110 | - | magic | - | - | - | - | - |
+| Icicle Swarm | Horror | Illusialand | 120 | - | fire | - | - | - | - | - |
+| Blade Hound | Mob | Sword Hall | 110 | - | - | - | - | - | - | - |
+| Dualsaber | Mob | Sword Hall | 110 | - | slash | - | - | - | - | - |
+| Magia Edge | Mob | Sword Hall | 110 | - | water | - | - | - | - | - |
+| Godslayer Bladefiend | Horror | Sword Hall | 120 | - | slash | - | - | - | - | - |
+| Deep-sea Ancient Ax | Horror | Shoal Runner | 120 | - | magic, thunder | - | - | - | - | - |
+| Crystal Dragon | Boss | The Glass Mausoleum | - | - | - | - | - | 26.7M | - | - |
+| Commonsarg the Killer | Boss | Illusialand | - | - | - | - | - | 26.9M | - | - |
+| Bladelord Galdmagid | Boss | The Sword Hall | - | - | - | - | - | 35.9M | - | - |
+| Ancient Fish | Boss | Shoal Runner (freight car) | - | - | - | - | - | 27.2M | - | - |
+
 Mobs are level 110 (120 in a Phase Shift), Horrors 120 (130). Mob HP 1.3M to 3.3M, Horrors 8.7M to 18.4M.
 Drops include Radiant Crystal.
-
-| Map | Mobs: weak to | Horror |
-|---|---|---|
-| Parmonia Meadows | Rock Wraith (fire), Orichalcum (slash, fire), Bismuth Eye | Goldore Horns (weak slash, fire) |
-| Glass Mausoleum | Unit, Destroyer and Sting Golem (wind, blunt) | Mausoleum Protector (weak wind, blunt) |
-| Illusialand | Fancy Matthieu (pierce, blunt), Ice Gleam (fire, absorbs crystal), Paradise Hog (magic) | Icicle Swarm (weak fire) |
-| Sword Hall | Blade Hound, Dualsaber (slash), Magia Edge (water) | Godslayer Bladefiend (weak slash) |
-| Shoal Runner | none | Deep-sea Ancient Ax (weak magic, thunder) |
-
-Bosses: Crystal Dragon (Mausoleum, HP 26.7M), Commonsarg the Killer (Illusialand, 26.9M), Bladelord
-Galdmagid (Sword Hall, 35.9M), Ancient Fish (Shoal Runner freight car, 27.2M).
 
 ### Special rules
 
@@ -107,10 +126,43 @@ Galdmagid (Sword Hall, 35.9M), Ancient Fish (Shoal Runner freight car, 27.2M).
 - Whether each yellow square is the material chest, as read here.
 - What the faded "!" spots above the maps do.
 
+### Extra: Map groups and effects
+
+| Group | Maps |
+|---|---|
+| Safe | Jasmond Sulata District, Jasmond Alba District |
+| Sparkle map | Parmonia Meadows |
+| Chest maps | The Glass Mausoleum, Illusialand, The Sword Hall, Shoal Runner |
+| Phase Shift | Mausoleum, Illusialand, Sword Hall |
+
+| Dungeon map | Environmental effect | Aura mob | One-time chest |
+|---|---|---|---|
+| Glass Mausoleum | Crystallization: crystal hits stack on the party | Unit Golem | first row right |
+| Illusialand | Illusion: non-type attacks -80%, type x1.5 | Ice Gleam | top right |
+| Sword Hall | Time Distortion: battles start at 75% AF | Dualsaber | 4th row left |
+| Shoal Runner | Gusting: water and thunder x1.5 | - | - |
+
+### Extra: Opening the maps (story steps, once per account)
+
+Buy the Lazuline Plate (13 Broomseed). At the Mausoleum's top right path, next to the boss room, use it for
+High-Purity Glass; next run give it to the man at the elevator; the run after, floor 2 opens. Illusialand is
+the second path: buy the Sekka Doll (1) at its souvenir shop and hand it to the scholar next run. Go to floor
+1's middle left door for the children, buy the Dragon Flag (13) at the floor 1 inn and hand it over: the
+Sword Hall path opens next run. Talk to the person in the Sword Hall jail, use the sword on the floor to
+open the cell, and next run go to Alba District to finish (Eternal Tree Badge).
+
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the minimaps on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is
-saved. Nothing here is checked on the phone yet. Coordinates are phone fractions (x, y) from the picture
+saved. Nothing here is checked on the phone yet.
+
+### Conversion
+
+Coordinates are phone fractions (x, y) from the picture
 scaled to the phone's height and centred, as on [Moonlight Forest](moonlight-forest.md#conversion). Reading
 error about +-0.01, more for street ends.
 
@@ -124,84 +176,177 @@ Icon kinds:
 - **Blue swirl**: the Phase Shift gate. **"!"**: something to press. **Sack "!"**: a sparkle point.
 - **White double arrow** or door or stairs: a way out or through.
 
-### Parmonia Meadows
+### Map 1, Parmonia Meadows
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way in and out | double arrows | (0.338, 0.473) | no macro yet |
+| Way in and out | double arrows | (0.705, 0.617) | no macro yet |
+| Faded "!" at the top | the plant area | (0.499, 0.264) | no macro yet |
+| "!" | something to press | (0.370, 0.466) | no macro yet |
+| Sparkle point | sacks | (0.386, 0.587) | no macro yet |
+| Sparkle point | sacks | (0.546, 0.588) | no macro yet |
+| Sparkle point | sacks | (0.639, 0.588) | no macro yet |
+| Sparkle point | sacks | (0.482, 0.704) | no macro yet |
+| Gear | entrance sparkle | (0.668, 0.585) | no macro yet |
+| Enemy | enemy | (0.462, 0.381) | no macro yet |
+| Enemy | enemy | (0.453, 0.618) | no macro yet |
+| Enemy | enemy | (0.565, 0.735) | no macro yet |
+| Horror | horror | (0.558, 0.500) | no macro yet |
+| Party marker | party marker | (0.665, 0.616) | not a stop |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Way in and out (double arrows) | (0.338, 0.473), (0.705, 0.617) |
-| Faded "!" at the top (the plant area) | (0.499, 0.264) |
-| "!" | (0.370, 0.466) |
-| Sparkle points (sacks) | (0.386, 0.587), (0.546, 0.588), (0.639, 0.588), (0.482, 0.704) |
-| Gear (entrance sparkle) | (0.668, 0.585) |
-| Enemies | (0.462, 0.381), (0.453, 0.618), (0.565, 0.735) |
-| Horror | (0.558, 0.500) |
-| Party marker | (0.665, 0.616) |
+| 0.381 | 0.427-0.569 |
+| 0.500 | 0.315-0.473, 0.523-0.633 |
+| 0.618 | 0.379-0.473, 0.539-0.684 |
+| 0.735 | 0.427-0.601 |
 
-### The Glass Mausoleum
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Faded door "!" (boss room) | (0.499, 0.268) |
-| Door icon (way through) | (0.587, 0.348) |
-| Yellow chest | (0.631, 0.502) |
-| Blue chests | (0.463, 0.370), (0.366, 0.630), (0.431, 0.752) |
-| Orange one-time chest | (0.635, 0.621) |
-| Enemies | (0.441, 0.374), (0.551, 0.374), (0.650, 0.500), (0.569, 0.626), (0.469, 0.752) |
-| Horror | (0.375, 0.500) |
-| Phase Shift gate | (0.588, 0.706) |
-| Party marker | (0.586, 0.371) |
+| 0.381 and 0.500 | 0.450, 0.546 |
+| 0.500 and 0.618 | 0.402, 0.609 |
+| 0.618 and 0.735 | 0.450, 0.562 |
 
-### Illusialand
+### Map 2, The Glass Mausoleum
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Faded door "!" | boss room | (0.499, 0.268) | no macro yet |
+| Door icon | way through | (0.587, 0.348) | no macro yet |
+| Yellow chest | yellow chest | (0.631, 0.502) | no macro yet |
+| Blue chest | blue chest | (0.463, 0.370) | no macro yet |
+| Blue chest | blue chest | (0.366, 0.630) | no macro yet |
+| Blue chest | blue chest | (0.431, 0.752) | no macro yet |
+| Orange one-time chest | orange one-time chest | (0.635, 0.621) | no macro yet |
+| Enemy | enemy | (0.441, 0.374) | no macro yet |
+| Enemy | enemy | (0.551, 0.374) | no macro yet |
+| Enemy | enemy | (0.650, 0.500) | no macro yet |
+| Enemy | enemy | (0.569, 0.626) | no macro yet |
+| Enemy | enemy | (0.469, 0.752) | no macro yet |
+| Horror | horror | (0.375, 0.500) | no macro yet |
+| Phase Shift gate | phase Shift gate | (0.588, 0.706) | no macro yet |
+| Party marker | party marker | (0.586, 0.371) | not a stop |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Way out | (0.443, 0.297) |
-| Faded "!" spots above the top row | (0.521, 0.319), (0.638, 0.319) |
-| Green square (meaning not clear) | (0.423, 0.323) |
-| Yellow chest | (0.509, 0.323) |
-| Orange one-time chest | (0.557, 0.321) |
-| Blue chests | (0.408, 0.440), (0.490, 0.560), (0.539, 0.560) |
-| Enemies | (0.398, 0.322), (0.661, 0.440), (0.378, 0.559), (0.574, 0.559), (0.629, 0.677) |
-| Horror | (0.434, 0.442) |
-| Phase Shift gate | (0.540, 0.632) |
-| Party marker: the arrival | (0.440, 0.321) |
+| 0.246 | 0.633-0.670 |
+| 0.374 | 0.345-0.469, 0.505-0.670 |
+| 0.500 | 0.329-0.656 |
+| 0.626 | 0.359-0.483, 0.617-0.670 |
+| 0.752 | 0.437-0.654 |
 
-### The Sword Hall
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Stairs icon (way out) | (0.539, 0.247) |
-| Orange one-time chest | (0.364, 0.263) |
-| Yellow chest | (0.458, 0.261) |
-| Blue chests | (0.412, 0.498), (0.617, 0.500), (0.589, 0.735) |
-| "!" | (0.523, 0.712) |
-| Enemies | (0.496, 0.263), (0.390, 0.500), (0.634, 0.500), (0.486, 0.619), (0.587, 0.619) |
-| Horror | (0.544, 0.380) |
-| Party marker (not a stop) | (0.524, 0.734) |
+| 0.246 and 0.374 | 0.651 |
+| 0.374 and 0.500 | 0.363, 0.444, 0.539, 0.619 |
+| 0.500 and 0.626 | 0.396, 0.475 |
+| 0.626 and 0.752 | 0.444, 0.635 |
 
-### Shoal Runner
+### Map 3, Illusialand
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way out | way out | (0.443, 0.297) | no macro yet |
+| Faded "!" spot above the top row | faded "!" spot above the top row | (0.521, 0.319) | no macro yet |
+| Faded "!" spot above the top row | faded "!" spot above the top row | (0.638, 0.319) | no macro yet |
+| Green square | meaning not clear | (0.423, 0.323) | no macro yet |
+| Yellow chest | yellow chest | (0.509, 0.323) | no macro yet |
+| Orange one-time chest | orange one-time chest | (0.557, 0.321) | no macro yet |
+| Blue chest | blue chest | (0.408, 0.440) | no macro yet |
+| Blue chest | blue chest | (0.490, 0.560) | no macro yet |
+| Blue chest | blue chest | (0.539, 0.560) | no macro yet |
+| Enemy | enemy | (0.398, 0.322) | no macro yet |
+| Enemy | enemy | (0.661, 0.440) | no macro yet |
+| Enemy | enemy | (0.378, 0.559) | no macro yet |
+| Enemy | enemy | (0.574, 0.559) | no macro yet |
+| Enemy | enemy | (0.629, 0.677) | no macro yet |
+| Horror | horror | (0.434, 0.442) | no macro yet |
+| Phase Shift gate | phase Shift gate | (0.540, 0.632) | no macro yet |
+| Party marker | the arrival | (0.440, 0.321) | not a stop |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Way out | (0.365, 0.387) |
-| Green square (meaning not clear) | (0.390, 0.385) |
-| Blue chests | (0.474, 0.387), (0.423, 0.501), (0.606, 0.492), (0.452, 0.610) |
-| Orange one-time chest | (0.623, 0.607) |
-| Faded "!" above the map | (0.496, 0.247) |
-| Horror | (0.466, 0.499) |
-| Party marker | (0.583, 0.499) |
+| 0.322 | 0.356-0.611 |
+| 0.440 | 0.324-0.674 |
+| 0.559 | 0.324-0.659 |
+| 0.677 | 0.372-0.624 |
 
-### Phase Shift maps
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.322 and 0.440 | 0.368, 0.491, 0.587 |
+| 0.440 and 0.559 | 0.348, 0.444, 0.555, 0.635 |
+| 0.559 and 0.677 | 0.395, 0.475 |
+
+### Map 4, The Sword Hall
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Stairs icon | way out | (0.539, 0.247) | no macro yet |
+| Orange one-time chest | orange one-time chest | (0.364, 0.263) | no macro yet |
+| Yellow chest | yellow chest | (0.458, 0.261) | no macro yet |
+| Blue chest | blue chest | (0.412, 0.498) | no macro yet |
+| Blue chest | blue chest | (0.617, 0.500) | no macro yet |
+| Blue chest | blue chest | (0.589, 0.735) | no macro yet |
+| "!" | something to press | (0.523, 0.712) | no macro yet |
+| Enemy | enemy | (0.496, 0.263) | no macro yet |
+| Enemy | enemy | (0.390, 0.500) | no macro yet |
+| Enemy | enemy | (0.634, 0.500) | no macro yet |
+| Enemy | enemy | (0.486, 0.619) | no macro yet |
+| Enemy | enemy | (0.587, 0.619) | no macro yet |
+| Horror | horror | (0.544, 0.380) | no macro yet |
+| Party marker | party marker | (0.524, 0.734) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.263 | 0.353-0.422, 0.449-0.614 |
+| 0.381 | 0.369-0.614 |
+| 0.500 | 0.420-0.611 |
+| 0.618 | 0.401-0.630 |
+| 0.735 | 0.417-0.597 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.263 and 0.381 | 0.396, 0.491, 0.571 |
+| 0.381 and 0.500 | 0.460, 0.539 |
+| 0.500 and 0.618 | 0.428, 0.604 |
+| 0.618 and 0.735 | 0.460, 0.555 |
+
+### Map 5, Shoal Runner
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Way out | way out | (0.365, 0.387) | no macro yet |
+| Green square | meaning not clear | (0.390, 0.385) | no macro yet |
+| Blue chest | blue chest | (0.474, 0.387) | no macro yet |
+| Blue chest | blue chest | (0.423, 0.501) | no macro yet |
+| Blue chest | blue chest | (0.606, 0.492) | no macro yet |
+| Blue chest | blue chest | (0.452, 0.610) | no macro yet |
+| Orange one-time chest | orange one-time chest | (0.623, 0.607) | no macro yet |
+| Faded "!" above the map | faded "!" above the map | (0.496, 0.247) | no macro yet |
+| Horror | horror | (0.466, 0.499) | no macro yet |
+| Party marker | party marker | (0.583, 0.499) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.387 | 0.382-0.483 |
+| 0.499 | 0.422-0.615 |
+| 0.609 | 0.446-0.633 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.387 and 0.499 | 0.439 |
+| 0.499 and 0.609 | 0.487, 0.568 |
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: Phase Shift maps
 
 They show more street than the normal maps (shortcuts open), one yellow chest square each, enemies, green
 circles and the Horror. Not read in detail.
-
-### Streets and stairs
-
-| Map | Streets (y: x from-to) | Stairs x, top row pair first |
-|---|---|---|
-| Parmonia Meadows | 0.381: 0.427-0.569; 0.500: 0.315-0.473, 0.523-0.633; 0.618: 0.379-0.473, 0.539-0.684; 0.735: 0.427-0.601 | 0.450, 0.546 / 0.402, 0.609 / 0.450, 0.562 |
-| Glass Mausoleum | 0.246: 0.633-0.670; 0.374: 0.345-0.469, 0.505-0.670; 0.500: 0.329-0.656; 0.626: 0.359-0.483, 0.617-0.670; 0.752: 0.437-0.654 | 0.651 / 0.363, 0.444, 0.539, 0.619 / 0.396, 0.475 / 0.444, 0.635 |
-| Illusialand | 0.322: 0.356-0.611; 0.440: 0.324-0.674; 0.559: 0.324-0.659; 0.677: 0.372-0.624 | 0.368, 0.491, 0.587 / 0.348, 0.444, 0.555, 0.635 / 0.395, 0.475 |
-| Sword Hall | 0.263: 0.353-0.422, 0.449-0.614; 0.381: 0.369-0.614; 0.500: 0.420-0.611; 0.618: 0.401-0.630; 0.735: 0.417-0.597 | 0.396, 0.491, 0.571 / 0.460, 0.539 / 0.428, 0.604 / 0.460, 0.555 |
-| Shoal Runner | 0.387: 0.382-0.483; 0.499: 0.422-0.615; 0.609: 0.446-0.633 | 0.439 / 0.487, 0.568 |

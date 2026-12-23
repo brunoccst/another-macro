@@ -10,53 +10,54 @@ Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Future |
 | Recommended level | Hard 60, Very Hard 80 |
+| Required character | - |
+| Story character | - |
+| Entry cost | 2 green keys ([shared page](otherlands.md#extra-running-one)) |
+| Cat Express Ticket | yes (Skip) |
+| Completion reward slots | - |
 | Place | Industrial Ruins |
-| Cat Express Ticket (Skip) | yes |
 
 ### Maps
 
-| # | Name | Chests |
-|---|---|---|
-| 1 | Industrial Ruins (map 1) | 2 |
-| 2 | Industrial Ruins (map 2) | 1 |
-| 3 | Industrial Ruins (map 3) | 2 |
-| 4 | Industrial Ruins (map 4) | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Industrial Ruins (map 1) | - | 2 | - |
+| 2 | Industrial Ruins (map 2) | - | 1 | - |
+| 3 | Industrial Ruins (map 3) | - | 2 | - |
+| 4 | Industrial Ruins (map 4) | - | 1 | - |
 
 The wiki cuts all four map names off after "Industrial Ruins -".
 
 ### Every item spot
 
-| Map | Chest | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 | ??? x2 (60%, the page shows no name), High Class Scroll x1 (40%) | Crush Arm x1 (60%), High Class Scroll x1 (40%) |
-| 1 | 2 | High Class Scroll x1 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) | High Class Scroll x1 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) |
-| 2 | 3 | ??? x2 (59%), High Class Scroll x1 (31%) or x2 (10%) | Full Metal Bone x2 (59%), High Class Scroll x1 (31%) or x2 (10%) |
-| 3 | 4 | High Class Scroll x3 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) | Murmur Script x2 (72.5%), Prayer Script x1 (26.7%), Chant Script x1 (0.8%) |
-| 3 | 5 | ??? x2 (59%), High Class Scroll x1 (31%) or x2 (10%) | Ceramic Plate x2 (59%), High Class Scroll x1 (31%) or x2 (10%) |
-| 4 | 6 | Murmur Script x2 (60%), Prayer Script x1 (40%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | ??? x2 (60%, the page shows no name), High Class Scroll x1 (40%) | Crush Arm x1 (60%), High Class Scroll x1 (40%) |
+| 1 | Chest 2 | - | High Class Scroll x1 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) | High Class Scroll x1 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) |
+| 2 | Chest 3 | - | ??? x2 (59%), High Class Scroll x1 (31%) or x2 (10%) | Full Metal Bone x2 (59%), High Class Scroll x1 (31%) or x2 (10%) |
+| 3 | Chest 4 | - | High Class Scroll x3 (59%), Murmur Script x1 (31%), Prayer Script x1 (10%) | Murmur Script x2 (72.5%), Prayer Script x1 (26.7%), Chant Script x1 (0.8%) |
+| 3 | Chest 5 | - | ??? x2 (59%), High Class Scroll x1 (31%) or x2 (10%) | Ceramic Plate x2 (59%), High Class Scroll x1 (31%) or x2 (10%) |
+| 4 | Chest 6 | - | Murmur Script x2 (60%), Prayer Script x1 (40%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
 
 No sparkles, fishing spots or one-time items are listed.
 
 ### Fights
 
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Synth Soldier | Mob | - | 60 | 80 | - | - | - | - | - | Hard: Metal Bone, Hard Plate. Very Hard: Full Metal Bone, Ceramic Plate |
+| Impact Armored Bit | Boss | - | ?? | ?? | magic | slash, pierce, blunt | - | - | - | Hard: Data Core. Very Hard: Connect Chip |
+| Iron Arm Cherelba | Boss | - | ?? | ?? | blunt | magic | - | - | - | Hard: Strong Arm. Very Hard: Powered Arm |
+| Synth Berserker | Boss | - | ?? | ?? | fire | - | - | - | - | Hard: Full Metal Shaft. Very Hard: Full Metal Plate |
+| Twin Bits | Boss | - | ?? | ?? | pierce | fire, earth, wind, water | - | - | - | Hard: Laser Emitter. Very Hard: Crimson Circuit |
+
 The Horror and most mobs are the region's: see [the shared page](otherlands.md#elzion-enemies). Also listed for this area:
 
-| Mob | Level (Hard / Very Hard) | Weak | Resist | Drops (Hard / Very Hard) |
-|---|---|---|---|---|
-| Synth Soldier | 60 / 80 | - | - | Metal Bone, Hard Plate / Full Metal Bone, Ceramic Plate |
-
 Bosses (HP and speed are Very Hard only; "-" is not given):
-
-| Boss | Hard lv | Very Hard lv | Weak | Resist | HP | Speed | Drop, Hard / Very Hard |
-|---|---|---|---|---|---|---|---|
-| Impact Armored Bit | ?? | ?? | magic | slash, pierce, blunt | - | - | Data Core / Connect Chip |
-| Iron Arm Cherelba | ?? | ?? | blunt | magic | - | - | Strong Arm / Powered Arm |
-| Synth Berserker | ?? | ?? | fire | - | - | - | Full Metal Shaft / Full Metal Plate |
-| Twin Bits | ?? | ?? | pierce | fire, earth, wind, water | - | - | Laser Emitter / Crimson Circuit |
 
 ### Special rules
 
@@ -72,11 +73,15 @@ The page lists none ([shared page](otherlands.md#completion-rewards)).
 - Which boss spot starts which fight, and whether the leaving portal needs every boss or one.
 - Which exit leads where.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the four minimaps (about 1580 x 888) on the wiki page above, read 2026-12-23 with a grid in phone coordinates
 laid over them. No image is saved. Nothing here is checked on the phone yet. What each icon means:
-[shared page](otherlands.md#area-map-icons).
+[shared page](otherlands.md#extra-area-map-icons).
 
 ### Conversion
 
@@ -92,13 +97,13 @@ laid over them. No image is saved. Nothing here is checked on the phone yet. Wha
 | Chest | chest | (0.588, 0.379) | no macro yet |
 | Chest | chest | (0.374, 0.603) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.387 | 0.330 to 0.445; 0.508 to 0.598 |
 | 0.499 | 0.331 to 0.607 |
 | 0.610 | 0.372 to 0.494; 0.557 to 0.672 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.387 and 0.499 | 0.356, 0.533 |
 | 0.499 and 0.610 | 0.405, 0.469, 0.582 |
@@ -117,13 +122,13 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 | White "!" in a grey circle | something to press; the page does not say what | (0.396, 0.472) | no macro yet |
 | Blue star with a triangle | a Horror (the triangle shows the way it faces) | (0.545, 0.502) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.390 | 0.411 to 0.513; 0.589 to 0.664 |
 | 0.501 | 0.394 to 0.664 |
 | 0.612 | 0.408 to 0.615 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.390 and 0.501 | 0.481, 0.643 |
 | 0.501 and 0.612 | 0.433, 0.594 |
@@ -142,13 +147,13 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 | Chest | chest | (0.387, 0.602) | no macro yet |
 | Chest | chest | (0.571, 0.602) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.387 | 0.435 to 0.659 |
 | 0.499 | 0.341 to 0.626 |
 | 0.610 | 0.377 to 0.578 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.387 and 0.499 | 0.571 |
 | 0.499 and 0.610 | 0.408, 0.490 |
@@ -163,15 +168,19 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.601, 0.450) | not a stop |
 | Enemy picture over a "!" | boss spot (our reading) | (0.376, 0.555) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.447 | 0.483 to 0.624 |
 | 0.561 | 0.391 to 0.559 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.447 and 0.561 | 0.535 |
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

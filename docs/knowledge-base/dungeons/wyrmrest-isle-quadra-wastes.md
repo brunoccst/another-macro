@@ -9,53 +9,57 @@ Source: anothereden.wiki, page "Wyrmrest Isle - Quadra Wastes (Another Dungeon)"
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
 | Recommended level | Hard 50, Very Hard 70 |
 | Required character | Wryz |
-| Story character (Light/Shadow points) | Wryz (Light) |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light and shadow icons |
+| Story character | Wryz (Light) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+| 3rd reward | light and shadow icons |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Burning Valley | - | 2 |
-| 2 | Misted Wilds | Drowned Wilds | 2 |
-| 3 | Blustered Plains | Scoured Plains | 2 |
-| 4 | Dragon's Presence (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Burning Valley | - | 2 | - |
+| 2 | Misted Wilds | Drowned Wilds | 2 | - |
+| 3 | Blustered Plains | Scoured Plains | 2 | - |
+| 4 | Dragon's Presence (boss) | - | 1 | - |
 
 ### Every item spot
 
-The page does not give the drop rates ("??%"). Each chest holds one of the listed items.
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | left | Fire Scale, Fire Thickscale or Blazing Jewel x1 | Fire Scale or Fire Thickscale x2, Blazing Jewel x1 |
+| 1 | Chest 2 | top | Fire Scale, Fire Thickscale or Blazing Jewel x1 | Fire Scale or Fire Thickscale x2, Blazing Jewel x1 |
+| 2 and 2 rare | Chest 3 | bottom left | Water Scale, Water Thickscale or Rushing Jewel x1 (rare: the scales x2) | scales x2, Rushing Jewel x1; rare adds Chant Script |
+| 2 and 2 rare | Chest 4 | bottom right | Water Scale, Water Thickscale or Rushing Jewel x1 (rare: the scales x2) | scales x2, Rushing Jewel x1; rare adds Chant Script |
+| 3 and 3 rare | Chest 5 | top | Wind Scale, Wind Thickscale or Howling Jewel x1 (rare: the scales x2) | scales x2, Howling Jewel x1; rare adds Chant Script |
+| 3 and 3 rare | Chest 6 | bottom right | Wind Scale, Wind Thickscale or Howling Jewel x1 (rare: the scales x2) | scales x2, Howling Jewel x1; rare adds Chant Script |
+| 4 | Chest 7 | - | Murmur Script x2 or x4, or Prayer Script x2 | the same, or Chant Script (0.5%) |
 
-| Map | Chests | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 (left), 2 (top) | Fire Scale, Fire Thickscale or Blazing Jewel x1 | Fire Scale or Fire Thickscale x2, Blazing Jewel x1 |
-| 2 and 2 rare | 3 (bottom left), 4 (bottom right) | Water Scale, Water Thickscale or Rushing Jewel x1 (rare: the scales x2) | scales x2, Rushing Jewel x1; rare adds Chant Script |
-| 3 and 3 rare | 5 (top), 6 (bottom right) | Wind Scale, Wind Thickscale or Howling Jewel x1 (rare: the scales x2) | scales x2, Howling Jewel x1; rare adds Chant Script |
-| 4 | 7 | Murmur Script x2 or x4, or Prayer Script x2 | the same, or Chant Script (0.5%) |
+The page does not give the drop rates ("??%"). Each chest holds one of the listed items.
 
 **Sparkle points**: a random number on each map; all 5 on a rare map. Each gives 200 Flamedrake Scales. No
 fishing spots are listed.
 
 ### Fights
 
-| Enemy | Map | Type | Weak | Resist | HP (Hard / VH) | Speed (Hard / VH) |
-|---|---|---|---|---|---|---|
-| Flare Zweikopf | 1 | Mob | water | fire, wind | 28,386 / 65,391 | 100 / 138 |
-| Flare Heldrago | 1 | Mob | water | fire, wind | 28,386 / 65,391 | 120 / 166 |
-| Aqua Cuélebre | 2 | Mob | earth | fire, water | 23,655 / 54,493 | 100 / 138 |
-| Aqua Heldrago | 2 | Mob | earth | fire, water | 23,655 / 54,493 | 120 / 166 |
-| Gust Cuélebre | 3 | Mob | fire | wind, earth | 28,386 / 65,391 | 100 / 138 |
-| Gust Zweikopf | 3 | Mob | fire | wind, earth | 28,386 / 65,391 | 120 / 166 |
-| Firewreathed Twotail | 1 | Horror | water | fire, wind, slash | 1.007M / 2.059M | 98 / 128 |
-| Waterwreathed White | 2 | Horror | earth | fire, water, blunt | 503,348 / 1.029M | 98 / 128 |
-| Windwreathed Violet | 3 | Horror | fire | wind, earth, magic | 838,913 / 1.716M | 159 / 208 |
-| Malice Dragon Veilis | 4 | Boss | - | absorbs shade, crystal, thunder | 1.282M / 2.953M | 103 / 141 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Flare Zweikopf | Mob | 1 | - | - | water | fire, wind | - | 28,386 / 65,391 | 100 / 138 | - |
+| Flare Heldrago | Mob | 1 | - | - | water | fire, wind | - | 28,386 / 65,391 | 120 / 166 | - |
+| Aqua Cuélebre | Mob | 2 | - | - | earth | fire, water | - | 23,655 / 54,493 | 100 / 138 | - |
+| Aqua Heldrago | Mob | 2 | - | - | earth | fire, water | - | 23,655 / 54,493 | 120 / 166 | - |
+| Gust Cuélebre | Mob | 3 | - | - | fire | wind, earth | - | 28,386 / 65,391 | 100 / 138 | - |
+| Gust Zweikopf | Mob | 3 | - | - | fire | wind, earth | - | 28,386 / 65,391 | 120 / 166 | - |
+| Firewreathed Twotail | Horror | 1 | - | - | water | fire, wind, slash | - | 1.007M / 2.059M | 98 / 128 | - |
+| Waterwreathed White | Horror | 2 | - | - | earth | fire, water, blunt | - | 503,348 / 1.029M | 98 / 128 | - |
+| Windwreathed Violet | Horror | 3 | - | - | fire | wind, earth, magic | - | 838,913 / 1.716M | 159 / 208 | - |
+| Malice Dragon Veilis | Boss | 4 | - | - | - | - | shade, crystal, thunder | 1.282M / 2.953M | 103 / 141 | - |
 
 Mobs are level 50 on Hard and 70 on Very Hard, Horrors 60 and 80; the boss's level is "??". No Rare
 Horror is listed.
@@ -81,6 +85,10 @@ Horror is listed.
 - Whether map 1's two sacks are sparkle points or chests.
 - Whether Misted Wilds and Blustered Plains are laid out like their rare maps.
 - Map 4: no picture.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -114,11 +122,16 @@ Icon kinds:
 | Sack with "!" | pickup spot, middle row, east | (0.539, 0.472) | no macro yet |
 | Sack with "!" | pickup spot, bottom row, west | (0.420, 0.586) | no macro yet |
 
-| Street row (y) | Street parts (x, from to) | Stairs down to the next row (x) |
-|---|---|---|
-| 0.382 | 0.397 to 0.540 | 0.421, 0.517 |
-| 0.499 | 0.350 to 0.667 | 0.373, 0.469, 0.565, 0.629 |
-| 0.617 | 0.334 to 0.492; 0.542 to 0.652 | - |
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.382 | 0.397 to 0.540 |
+| 0.499 | 0.350 to 0.667 |
+| 0.617 | 0.334 to 0.492; 0.542 to 0.652 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.382 and 0.499 | 0.421, 0.517 |
+| 0.499 and 0.617 | 0.373, 0.469, 0.565, 0.629 |
 
 ### Map 2, Drowned Wilds (the rare map)
 
@@ -134,11 +147,16 @@ Icon kinds:
 | Sack with "!" | sparkle point, middle row, east end | (0.661, 0.469) | no macro yet |
 | Sack with "!" | sparkle point, bottom row | (0.581, 0.586) | no macro yet |
 
-| Street row (y) | Street parts (x, from to) | Stairs down to the next row (x) |
-|---|---|---|
-| 0.380 | 0.351 to 0.493; 0.575 to 0.669 | 0.374, 0.470, 0.598 |
-| 0.499 | 0.351 to 0.669 | 0.422, 0.534, 0.645 |
-| 0.617 | 0.333 to 0.461; 0.511 to 0.669 | - |
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.380 | 0.351 to 0.493; 0.575 to 0.669 |
+| 0.499 | 0.351 to 0.669 |
+| 0.617 | 0.333 to 0.461; 0.511 to 0.669 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.380 and 0.499 | 0.374, 0.470, 0.598 |
+| 0.499 and 0.617 | 0.422, 0.534, 0.645 |
 
 ### Map 3, Scoured Plains (the rare map)
 
@@ -154,17 +172,26 @@ Icon kinds:
 | Sack with "!" | sparkle point, bottom row, west | (0.461, 0.586) | no macro yet |
 | Sack with "!" | sparkle point, bottom row, east end | (0.653, 0.586) | no macro yet |
 
-| Street row (y) | Street parts (x, from to) | Stairs down to the next row (x) |
-|---|---|---|
-| 0.382 | 0.438 to 0.644 | 0.461, 0.589 |
-| 0.500 | 0.349 to 0.485; 0.518 to 0.661 | 0.414, 0.541, 0.638 |
-| 0.619 | 0.391 to 0.661 | - |
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.382 | 0.438 to 0.644 |
+| 0.500 | 0.349 to 0.485; 0.518 to 0.661 |
+| 0.619 | 0.391 to 0.661 |
 
-### What this means for a path
-
-- Maps 2 and 3 are pictured as the rare maps; the regular maps' layouts are not shown.
-- The chest places are known only as words (the table above): they have to be found on the phone.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.382 and 0.500 | 0.461, 0.589 |
+| 0.500 and 0.619 | 0.414, 0.541, 0.638 |
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: What this means for a path
+
+- Maps 2 and 3 are pictured as the rare maps; the regular maps' layouts are not shown.
+- The chest places are known only as words (the table above): they have to be found on the phone.

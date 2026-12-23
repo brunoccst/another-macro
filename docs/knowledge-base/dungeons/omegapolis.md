@@ -9,47 +9,60 @@ Source: anothereden.wiki, page "Omegapolis (Another Dungeon)", revision 320203, 
 
 ### Overview
 
-|  |  |
+| Fact | Value |
 |---|---|
-| Era | Hollow (no era tab) |
+| Era tab | Hollow (no era tab) |
 | Recommended level | Hard 80 (no other difficulty listed); the mobs are level 110 and more |
-| Story character (Light/Shadow points) | Ashtear (Light) |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | Ashtear (Light) |
+| Entry cost | 2 green keys |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+, 4th 240+, 5th 360+ points |
 
 A run costs 2 green keys. No random fights.
 
 ### Maps
 
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Omegapolis Underbelly | - | - | Hub |
+| - | Omegapolis Midlayer | - | - | Hub |
+| - | Moonsteel Forest | - | - | Parts map |
+| - | Lightspark Hollow | - | 4 | Dungeon maps |
+| - | Spark Forge | - | 4 | Dungeon maps |
+| - | Tree of Time | - | 4 | Dungeon maps |
+| - | Shore Runner | - | 5 | Bonus map |
+
 The run starts in Omegapolis, a hub with no fights (Underbelly, then the Midlayer once unlocked). Moonsteel
 Forest can be walked to and from before committing to a dungeon map. A dungeon map can't be left until its boss
 is beaten (or the dungeon is fled); a boss map with one chest follows it.
 
-| Group | Maps | What is there |
-|---|---|---|
-| Hub | Omegapolis Underbelly, Omegapolis Midlayer | merchants |
-| Parts map | Moonsteel Forest | sparkle points, a Horror |
-| Dungeon maps | Lightspark Hollow (smog), Spark Forge (oil), Tree of Time (mist) | a Phase Shift switch near the entrance, 4 chests, 1 Horror, 3 roaming and 2 standing enemies |
-| Bonus map | Shore Runner (30 Rusted Parts per ticket, not on the first visit to the Midlayer) | 5 chests, 1 Horror, no other enemies, no boss map |
-
-### Unlocking the areas (bought with Rusted Parts)
-
-1. Only Lightspark Hollow at first. A Craftsman's Hammer (13, Young Man at the Rest House) opens Spark Forge
-   from the next visit.
-2. In Spark Forge pick up the key before the boss; it opens the house in the lower right of the Underbelly. A
-   Hunter's License (13, Mystery Merchant) opens the Midlayer and Tree of Time from the next visit.
-3. An Old Key (2 Golden Screws) opens a glowing point on a wall of each dungeon map, with a chest holding an
-   amulet. The key is reusable.
+What each group holds: [Extra: Map groups](#extra-map-groups).
 
 ### Every item spot
 
-| Map | Chests (wiki position: content) | Old Key sparkle |
-|---|---|---|
-| Lightspark Hollow | bottom right: gold/silver ingots; mid right: High Class Scroll x2-10; mid: Attack fragments/crystals; mid left: Life | Storm Amulet |
-| Spark Forge | bottom left: Support; mid: Scroll; left: Life; top right: silver/gold chains | Crag Amulet |
-| Tree of Time | bottom left: Attack; bottom right: silver/gold crystals; mid: Scroll; top: Support | Sky Amulet |
-| Shore Runner | bottom left: fragments x150 of any kind; top left: ingots; top right: chains; bottom middle: crystals; near the boss room entrance: Scroll x10, jadeite (15% each), Chant Script (5%) | - |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| Lightspark Hollow | Chest 1 | bottom right | gold/silver ingots | - |
+| Lightspark Hollow | Chest 2 | mid right | High Class Scroll x2-10 | - |
+| Lightspark Hollow | Chest 3 | mid | Attack fragments/crystals | - |
+| Lightspark Hollow | Chest 4 | mid left | Life | - |
+| Lightspark Hollow | Old Key sparkle | - | Storm Amulet | - |
+| Spark Forge | Chest 1 | bottom left | Support | - |
+| Spark Forge | Chest 2 | mid | Scroll | - |
+| Spark Forge | Chest 3 | left | Life | - |
+| Spark Forge | Chest 4 | top right | silver/gold chains | - |
+| Spark Forge | Old Key sparkle | - | Crag Amulet | - |
+| Tree of Time | Chest 1 | bottom left | Attack | - |
+| Tree of Time | Chest 2 | bottom right | silver/gold crystals | - |
+| Tree of Time | Chest 3 | mid | Scroll | - |
+| Tree of Time | Chest 4 | top | Support | - |
+| Tree of Time | Old Key sparkle | - | Sky Amulet | - |
+| Shore Runner | Chest 1 | bottom left | fragments x150 of any kind | - |
+| Shore Runner | Chest 2 | top left | ingots | - |
+| Shore Runner | Chest 3 | top right | chains | - |
+| Shore Runner | Chest 4 | bottom middle | crystals | - |
+| Shore Runner | Chest 5 | near the boss room entrance | Scroll x10, jadeite (15% each), Chant Script (5%) | - |
 
 - Sparkle points give 1 or 2 Rusted Parts. The sparkle at the Moonsteel Forest entrance gives 1 or 2 Unstable
   Fragments.
@@ -60,23 +73,32 @@ is beaten (or the dungeon is fled); a boss map with one chest follows it.
 
 ### Fights
 
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Hawk Drone | Mob | Moonsteel Forest | 110 | - | fire | - | - | - | - | - |
+| Recon Star | Mob | Moonsteel Forest | 110 | - | earth | - | - | - | - | - |
+| Soltido | Mob | Moonsteel Forest | 110 | - | thunder, blunt | - | - | - | - | - |
+| Comansteed | Horror | Moonsteel Forest | 120 | - | thunder, blunt | - | - | 5.66 M | - | - |
+| Forest Worm | Mob | Lightspark Hollow | 110 | - | fire | - | - | - | - | - |
+| Agri Matango | Mob | Lightspark Hollow | 110 | - | fire | - | - | - | - | - |
+| Recon Star | Mob | Lightspark Hollow | 110 | - | earth | - | - | - | - | - |
+| Bizarre Matango | Horror | Lightspark Hollow | 120 | - | fire | - | - | 5.66 M | - | - |
+| Paladi Machina | Mob | Spark Forge | 110 | - | water | - | - | - | - | - |
+| Scissorcrab | Mob | Spark Forge | 110 | - | water, magic | - | - | - | - | - |
+| Metal Thief | Mob | Spark Forge | 110 | - | water | - | - | - | - | - |
+| Sturdy Knight | Horror | Spark Forge | - | - | water | - | - | 5.66 M | - | - |
+| Phoenix Machina | Mob | Tree of Time | 110 | - | water, pierce | - | fire | - | - | - |
+| Smogust | Mob | Tree of Time | 110 | - | fire, blunt | - | water | - | - | - |
+| Repairman | Mob | Tree of Time | 110 | - | slash | - | - | - | - | - |
+| Hresvelg Machina | Horror | Tree of Time | - | - | water, pierce | - | fire and magic | 5.66 M | - | - |
+| Scride | Horror | Shore Runner | 120 | - | fire, crystal | - | - | 5.66 M | - | - |
+| Gardos | Boss | Lightspark Hollow | - | - | none listed | - | thunder | 12.145 M | 215 | - |
+| Mek Horse | Boss | Lightspark Hollow | - | - | none listed | - | thunder | 12.99 M | 221 | - |
+| Gidrun | Boss | Spark Forge | - | - | thunder | - | - | 13.664 M | 215 | - |
+| Nidhogg | Boss | Tree of Time | - | - | thunder | - | - | 21.256 M | 215 | - |
+| Zomas 86 | Boss | Shore Runner | - | - | none listed | - | - | 15.183 M | 215 | - |
+
 Mobs level 110 in the normal maps and 120 in Phase Shifts.
-
-| Map | Mobs: weak to | Horror: weak to |
-|---|---|---|
-| Moonsteel Forest | Hawk Drone (fire), Recon Star (earth), Soltido (thunder, blunt) | Comansteed, lv 120 (thunder, blunt), 5.66 M |
-| Lightspark Hollow | Forest Worm (fire), Agri Matango (fire), Recon Star (earth) | Bizarre Matango, lv 120 (fire), 5.66 M |
-| Spark Forge | Paladi Machina (water), Scissorcrab (water, magic), Metal Thief (water) | Sturdy Knight (water), 5.66 M |
-| Tree of Time | Phoenix Machina (water, pierce; absorbs fire), Smogust (fire, blunt; absorbs water), Repairman (slash) | Hresvelg Machina (water, pierce; absorbs fire and magic), 5.66 M |
-| Shore Runner | none | Scride, lv 120 (fire, crystal), 5.66 M |
-
-| Boss | Map | HP | Speed | Weak | Absorbs |
-|---|---|---|---|---|---|
-| Gardos | Lightspark Hollow | 12.145 M | 215 | none listed | thunder |
-| Mek Horse | Lightspark Hollow | 12.99 M | 221 | none listed | thunder |
-| Gidrun | Spark Forge | 13.664 M | 215 | thunder | - |
-| Nidhogg | Tree of Time | 21.256 M | 215 | thunder | - |
-| Zomas 86 | Shore Runner | 15.183 M | 215 | none listed | - |
 
 ### Special rules
 
@@ -104,6 +126,28 @@ Mobs level 110 in the normal maps and 120 in Phase Shifts.
 - The boss maps' layouts: no pictures.
 - Whether the sparkles on Moonsteel Forest all spawn each run (four are drawn).
 
+### Extra: Map groups
+
+| Group | Maps | What is there |
+|---|---|---|
+| Hub | Omegapolis Underbelly, Omegapolis Midlayer | merchants |
+| Parts map | Moonsteel Forest | sparkle points, a Horror |
+| Dungeon maps | Lightspark Hollow (smog), Spark Forge (oil), Tree of Time (mist) | a Phase Shift switch near the entrance, 4 chests, 1 Horror, 3 roaming and 2 standing enemies |
+| Bonus map | Shore Runner (30 Rusted Parts per ticket, not on the first visit to the Midlayer) | 5 chests, 1 Horror, no other enemies, no boss map |
+
+### Extra: Unlocking the areas (bought with Rusted Parts)
+
+1. Only Lightspark Hollow at first. A Craftsman's Hammer (13, Young Man at the Rest House) opens Spark Forge
+   from the next visit.
+2. In Spark Forge pick up the key before the boss; it opens the house in the lower right of the Underbelly. A
+   Hunter's License (13, Mystery Merchant) opens the Midlayer and Tree of Time from the next visit.
+3. An Old Key (2 Golden Screws) opens a glowing point on a wall of each dungeon map, with a chest holding an
+   amulet. The key is reusable.
+
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the minimaps and the Phase Shift chest picture on the wiki page above, read 2026-12-23 with a grid laid
@@ -119,75 +163,200 @@ Icon kinds, our reading where the page is silent: gold box = chest; sack = spark
 four-point star = likely the Old Key wall; "!" = likely a shortcut or switch; pink disc = likely a roaming enemy;
 gear = unknown (on another dungeon's maps the user called a gear an active teleport).
 
-### Moonsteel Forest
+### Map 1, Moonsteel Forest
 
-| Icon | Phone x, y |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Sparkle point | sparkle point | (0.453, 0.411) | no macro yet |
+| Sparkle point | sparkle point | (0.549, 0.529) | no macro yet |
+| Sparkle point | sparkle point | (0.386, 0.645) | no macro yet |
+| Sparkle point | sparkle point | (0.450, 0.764) | no macro yet |
+| Pink disc | pink disc | (0.607, 0.441) | no macro yet |
+| Pink disc | pink disc | (0.448, 0.560) | no macro yet |
+| Pink disc | pink disc | (0.510, 0.796) | no macro yet |
+| Horror | facing left | (0.594, 0.677) | no macro yet |
+| Gear | likely the entrance sparkle | (0.653, 0.772) | no macro yet |
+| Exit | double arrow | (0.684, 0.796) | no macro yet |
+| "!" | something to press | (0.640, 0.528) | no macro yet |
+| Party marker | party marker | (0.605, 0.558) | not a stop |
+
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Sparkle points | (0.453, 0.411), (0.549, 0.529), (0.386, 0.645), (0.450, 0.764) |
-| Pink discs | (0.607, 0.441), (0.448, 0.560), (0.510, 0.796) |
-| Horror (facing left) | (0.594, 0.677) |
-| Gear (likely the entrance sparkle) | (0.653, 0.772) |
-| Exit (double arrow) | (0.684, 0.796) |
-| "!" | (0.640, 0.528) |
-| Party marker | (0.605, 0.558) |
+| 0.322 | 0.512-0.597 |
+| 0.441 | 0.352-0.384, 0.448-0.640 |
+| 0.560 | 0.345-0.499, 0.544-0.712 |
+| 0.678 | 0.384-0.628 |
+| 0.797 | 0.448-0.668 |
 
-Streets (row y: x from-to): 0.322: 0.512-0.597; 0.441: 0.352-0.384, 0.448-0.640; 0.560: 0.345-0.499,
-0.544-0.712; 0.678: 0.384-0.628; 0.797: 0.448-0.668. Stairs, top to bottom: x 0.544 / 0.368, 0.480, 0.608 /
-0.416, 0.576 / 0.480, 0.608.
-
-### Lightspark Hollow
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Chests | (0.521, 0.471), (0.445, 0.582), (0.503, 0.583), (0.619, 0.736) |
-| "!" | (0.477, 0.475), (0.556, 0.477), (0.413, 0.595), (0.477, 0.713), (0.525, 0.715) |
-| Purple star | (0.647, 0.353) |
-| Exit (double arrow) | (0.509, 0.335) |
-| Party marker | (0.378, 0.734) |
+| 0.322 and 0.441 | 0.544 |
+| 0.441 and 0.560 | 0.368, 0.480, 0.608 |
+| 0.560 and 0.678 | 0.416, 0.576 |
+| 0.678 and 0.797 | 0.480, 0.608 |
 
-Streets: 0.382: 0.349-0.669; 0.501: 0.317-0.685; 0.619: 0.300-0.445, 0.493-0.700; 0.737: 0.403-0.637.
-Stairs: x 0.380, 0.605 / 0.332, 0.669 / 0.397, 0.589.
+### Map 2, Lightspark Hollow
 
-### Spark Forge
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chest | chest | (0.521, 0.471) | no macro yet |
+| Chest | chest | (0.445, 0.582) | no macro yet |
+| Chest | chest | (0.503, 0.583) | no macro yet |
+| Chest | chest | (0.619, 0.736) | no macro yet |
+| "!" | something to press | (0.477, 0.475) | no macro yet |
+| "!" | something to press | (0.556, 0.477) | no macro yet |
+| "!" | something to press | (0.413, 0.595) | no macro yet |
+| "!" | something to press | (0.477, 0.713) | no macro yet |
+| "!" | something to press | (0.525, 0.715) | no macro yet |
+| Purple star | purple star | (0.647, 0.353) | no macro yet |
+| Exit | double arrow | (0.509, 0.335) | no macro yet |
+| Party marker | party marker | (0.378, 0.734) | not a stop |
 
-| Icon | Phone x, y |
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Chests | (0.657, 0.174), (0.324, 0.404), (0.491, 0.400), (0.373, 0.641) |
-| "!" | (0.558, 0.299), (0.458, 0.412), (0.615, 0.415), (0.375, 0.535), (0.459, 0.654) |
-| Purple star | (0.605, 0.566) |
-| Exit (double arrow) | (0.537, 0.172) |
-| Party marker | (0.467, 0.440) |
+| 0.382 | 0.349-0.669 |
+| 0.501 | 0.317-0.685 |
+| 0.619 | 0.300-0.445, 0.493-0.700 |
+| 0.737 | 0.403-0.637 |
 
-Streets: 0.205: 0.443-0.651; 0.323: 0.347-0.667; 0.441: 0.327-0.640; 0.560: 0.345-0.607; 0.678: 0.379-0.542.
-Stairs: x 0.475, 0.635 / 0.394, 0.507 / 0.442, 0.571 / 0.410, 0.521, and one below the last row at 0.459 down to
-0.81.
-
-### Tree of Time
-
-| Icon | Phone x, y |
+| Between rows (y) | Stairs (x) |
 |---|---|
-| Chests | (0.591, 0.226), (0.557, 0.461), (0.408, 0.703), (0.605, 0.700) |
-| "!" | (0.501, 0.359), (0.597, 0.475), (0.482, 0.595), (0.493, 0.713), (0.569, 0.713) |
-| Purple star | (0.335, 0.468) |
-| Exit (double arrow) | (0.461, 0.231) |
-| Party marker | (0.540, 0.619) |
+| 0.382 and 0.501 | 0.380, 0.605 |
+| 0.501 and 0.619 | 0.332, 0.669 |
+| 0.619 and 0.737 | 0.397, 0.589 |
 
-Streets: 0.262: 0.390-0.583; 0.382: 0.390-0.691; 0.501: 0.309-0.515, 0.557-0.691; 0.619: 0.357-0.675; 0.737:
-0.417-0.675. Stairs: x 0.412, 0.557 / 0.461, 0.669 / 0.381, 0.621 / 0.445, 0.541, 0.653.
+### Map 3, Spark Forge
 
-### Shore Runner
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chest | chest | (0.657, 0.174) | no macro yet |
+| Chest | chest | (0.324, 0.404) | no macro yet |
+| Chest | chest | (0.491, 0.400) | no macro yet |
+| Chest | chest | (0.373, 0.641) | no macro yet |
+| "!" | something to press | (0.558, 0.299) | no macro yet |
+| "!" | something to press | (0.458, 0.412) | no macro yet |
+| "!" | something to press | (0.615, 0.415) | no macro yet |
+| "!" | something to press | (0.375, 0.535) | no macro yet |
+| "!" | something to press | (0.459, 0.654) | no macro yet |
+| Purple star | purple star | (0.605, 0.566) | no macro yet |
+| Exit | double arrow | (0.537, 0.172) | no macro yet |
+| Party marker | party marker | (0.467, 0.440) | not a stop |
 
-| Icon | Phone x, y |
+| Street row (y) | Parts (x from to) |
 |---|---|
-| Chests | (0.432, 0.359), (0.585, 0.351), (0.474, 0.580), (0.545, 0.567), (0.615, 0.567) |
-| Horror (facing right) | (0.483, 0.501) |
-| Exit (double arrow) | (0.619, 0.614) |
-| Party marker (arrival, west end) | (0.390, 0.501) |
+| 0.205 | 0.443-0.651 |
+| 0.323 | 0.347-0.667 |
+| 0.441 | 0.327-0.640 |
+| 0.560 | 0.345-0.607 |
+| 0.678 | 0.379-0.542 |
 
-Streets: 0.387: 0.437-0.580; 0.501: 0.380-0.612; 0.612: 0.405-0.493, 0.549-0.633. Stairs: x 0.468, 0.549 /
-0.437, 0.580.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.205 and 0.323 | 0.475, 0.635 |
+| 0.323 and 0.441 | 0.394, 0.507 |
+| 0.441 and 0.560 | 0.442, 0.571 |
+| 0.560 and 0.678 | 0.410, 0.521 |
+| 0.678 and 0.81 | 0.459 |
 
-### Phase Shift maps (picture pixels)
+### Map 4, Tree of Time
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chest | chest | (0.591, 0.226) | no macro yet |
+| Chest | chest | (0.557, 0.461) | no macro yet |
+| Chest | chest | (0.408, 0.703) | no macro yet |
+| Chest | chest | (0.605, 0.700) | no macro yet |
+| "!" | something to press | (0.501, 0.359) | no macro yet |
+| "!" | something to press | (0.597, 0.475) | no macro yet |
+| "!" | something to press | (0.482, 0.595) | no macro yet |
+| "!" | something to press | (0.493, 0.713) | no macro yet |
+| "!" | something to press | (0.569, 0.713) | no macro yet |
+| Purple star | purple star | (0.335, 0.468) | no macro yet |
+| Exit | double arrow | (0.461, 0.231) | no macro yet |
+| Party marker | party marker | (0.540, 0.619) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.262 | 0.390-0.583 |
+| 0.382 | 0.390-0.691 |
+| 0.501 | 0.309-0.515, 0.557-0.691 |
+| 0.619 | 0.357-0.675 |
+| 0.737 | 0.417-0.675 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.262 and 0.382 | 0.412, 0.557 |
+| 0.382 and 0.501 | 0.461, 0.669 |
+| 0.501 and 0.619 | 0.381, 0.621 |
+| 0.619 and 0.737 | 0.445, 0.541, 0.653 |
+
+### Map 5, Shore Runner
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chest | chest | (0.432, 0.359) | no macro yet |
+| Chest | chest | (0.585, 0.351) | no macro yet |
+| Chest | chest | (0.474, 0.580) | no macro yet |
+| Chest | chest | (0.545, 0.567) | no macro yet |
+| Chest | chest | (0.615, 0.567) | no macro yet |
+| Horror | facing right | (0.483, 0.501) | no macro yet |
+| Exit | double arrow | (0.619, 0.614) | no macro yet |
+| Party marker | arrival, west end | (0.390, 0.501) | not a stop |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.387 | 0.437-0.580 |
+| 0.501 | 0.380-0.612 |
+| 0.612 | 0.405-0.493, 0.549-0.633 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.387 and 0.501 | 0.468, 0.549 |
+| 0.501 and 0.612 | 0.437, 0.580 |
+
+### Map 6, Omegapolis Underbelly
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit | double arrow | (0.425, 0.390) | no macro yet |
+| Exit | double arrow | (0.593, 0.356) | no macro yet |
+| Gear | gear | (0.513, 0.367) | no macro yet |
+| Heart | rest | (0.513, 0.477) | no macro yet |
+| "!" | something to press | (0.603, 0.478) | no macro yet |
+| Door | door | (0.481, 0.579) | no macro yet |
+| Door | door | (0.561, 0.579) | no macro yet |
+| Party marker | party marker | (0.433, 0.502) | not a stop |
+
+Streets: not read from the picture.
+Stairs: not read from the picture.
+
+### Map 7, Omegapolis Midlayer
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Door | door | (0.532, 0.345) | no macro yet |
+| Door | door | (0.485, 0.464) | no macro yet |
+| Door | door | (0.565, 0.581) | no macro yet |
+| Exit | double arrow | (0.596, 0.350) | no macro yet |
+| Exit | double arrow | (0.645, 0.588) | no macro yet |
+| Gear | gear | (0.533, 0.478) | no macro yet |
+| "!" | something to press | (0.633, 0.478) | no macro yet |
+| "!" | something to press, two overlapping | (0.370, 0.585) | no macro yet |
+| "!" | something to press, two overlapping | (0.385, 0.585) | no macro yet |
+| Party marker | party marker | (0.561, 0.501) | not a stop |
+
+Streets: not read from the picture.
+Stairs: not read from the picture.
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: Phase Shift maps (picture pixels)
 
 The red box in the wiki's "treasure chest locations" picture marks the chest; the party marker sits in it.
 
@@ -196,28 +365,3 @@ The red box in the wiki's "treasure chest locations" picture marks the chest; th
 | Lightspark Hollow | (339, 199) | (225, 285) | (290, 268) |
 | Spark Forge | (214, 136) | (224, 262) | (299, 245) |
 | Tree of Time | (235, 156) | (367, 285) | (297, 265) |
-
-### Omegapolis Underbelly
-
-| Icon | Phone x, y |
-|---|---|
-| Exits (double arrow) | (0.425, 0.390), (0.593, 0.356) |
-| Gear | (0.513, 0.367) |
-| Heart (rest) | (0.513, 0.477) |
-| "!" | (0.603, 0.478) |
-| Doors | (0.481, 0.579), (0.561, 0.579) |
-| Party marker | (0.433, 0.502) |
-
-### Omegapolis Midlayer
-
-| Icon | Phone x, y |
-|---|---|
-| Doors | (0.532, 0.345), (0.485, 0.464), (0.565, 0.581) |
-| Exits (double arrow) | (0.596, 0.350), (0.645, 0.588) |
-| Gear | (0.533, 0.478) |
-| "!" | (0.633, 0.478), two overlapping at (0.370, 0.585) and (0.385, 0.585) |
-| Party marker | (0.561, 0.501) |
-
-### Against the stored data
-
-There is no macro and no stored data to compare with.

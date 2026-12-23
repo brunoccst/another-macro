@@ -10,43 +10,47 @@ Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
 | Recommended level | Hard 55, Very Hard 75 |
+| Required character | - |
+| Story character | - |
+| Entry cost | 2 green keys ([shared page](otherlands.md#extra-running-one)) |
+| Cat Express Ticket | yes (Skip) |
+| Completion reward slots | - |
 | Place | Vasu Mountains - Rugged Mountain Path |
-| Cat Express Ticket (Skip) | yes |
 
 ### Maps
 
-| # | Name | Chests |
-|---|---|---|
-| 1 | Vasu Mountains - The Rocky Trail | 2 |
-| 2 | Vasu Mountains - A Rigid Path | 1 |
-| 3 | Vasu Mountains - Scarlet Trail | 3 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Vasu Mountains - The Rocky Trail | - | 2 | - |
+| 2 | Vasu Mountains - A Rigid Path | - | 1 | - |
+| 3 | Vasu Mountains - Scarlet Trail | - | 3 | - |
 
 ### Every item spot
 
-| Map | Chest | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 | Yukari x2 (79%), High Class Scroll x1 (21%) | Sage x2 (79%), High Class Scroll x1 (21%) |
-| 1 | 2 | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) |
-| 2 | 3 | Large Dinosaur Rib x2 (75%), High Class Scroll x1 (20%) or x2 (5%) | Large Dinosaur Bone x2 (75%), High Class Scroll x1 (20%) or x2 (5%) |
-| 3 | 4 | High Class Scroll x1 (48.5%), Murmur Script x2 (48%), Prayer Script x2 (3.5%) | High Class Scroll x1 (48.5%), Murmur Script x2 (47.25%), Prayer Script x2 (3.5%), Chant Script x1 (0.75%) |
-| 3 | 5 | Pointy Dinosaur Horn x2 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) | Firm Dinosaur Horn x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) |
-| 3 | 6 | Murmur Script x2 (72.5%), Prayer Script x2 (27.5%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | Yukari x2 (79%), High Class Scroll x1 (21%) | Sage x2 (79%), High Class Scroll x1 (21%) |
+| 1 | Chest 2 | - | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) |
+| 2 | Chest 3 | - | Large Dinosaur Rib x2 (75%), High Class Scroll x1 (20%) or x2 (5%) | Large Dinosaur Bone x2 (75%), High Class Scroll x1 (20%) or x2 (5%) |
+| 3 | Chest 4 | - | High Class Scroll x1 (48.5%), Murmur Script x2 (48%), Prayer Script x2 (3.5%) | High Class Scroll x1 (48.5%), Murmur Script x2 (47.25%), Prayer Script x2 (3.5%), Chant Script x1 (0.75%) |
+| 3 | Chest 5 | - | Pointy Dinosaur Horn x2 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) | Firm Dinosaur Horn x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) |
+| 3 | Chest 6 | - | Murmur Script x2 (72.5%), Prayer Script x2 (27.5%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
 
 No sparkles, fishing spots or one-time items are listed.
 
 ### Fights
 
-Mobs and the Horror are the region's: see [the shared page](otherlands.md#ratle-enemies). Bosses the page lists for this area (HP and speed are Very Hard only):
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Engorging T-Rex | Boss | - | 55 | 75 | - | fire | - | - | - | Hard: Dinosaur Belly. Very Hard: Large Dinosaur Belly |
+| Lord Ukulele | Boss | - | 55 | 75 | - | fire | - | - | - | Hard: Mirth Punch. Very Hard: Ulcaronshi |
+| Pack Raptors | Boss | - | 55 | 75 | earth | water | - | - | - | Hard: Pointy Dinosaur Claw. Very Hard: Sharp Dinosaur Claw |
 
-| Boss | Hard lv | Very Hard lv | Weak | Resist | HP | Speed | Drop, Hard / Very Hard |
-|---|---|---|---|---|---|---|---|
-| Engorging T-Rex | 55 | 75 | - | fire | - | - | Dinosaur Belly / Large Dinosaur Belly |
-| Lord Ukulele | 55 | 75 | - | fire | - | - | Mirth Punch / Ulcaronshi |
-| Pack Raptors | 55 | 75 | earth | water | - | - | Pointy Dinosaur Claw / Sharp Dinosaur Claw |
+Mobs and the Horror are the region's: see [the shared page](otherlands.md#ratle-enemies). Bosses the page lists for this area (HP and speed are Very Hard only):
 
 ### Special rules
 
@@ -62,11 +66,15 @@ The page lists none ([shared page](otherlands.md#completion-rewards)).
 - Which boss spot starts which fight, where no enemy picture is drawn, and whether the leaving portal needs every boss or one.
 - Which arrow leads where.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the three minimaps (700 x 394) on the wiki page above, read 2026-12-23 with a grid in phone coordinates
 laid over them. No image is saved. Nothing here is checked on the phone yet. What each icon means:
-[shared page](otherlands.md#area-map-icons).
+[shared page](otherlands.md#extra-area-map-icons).
 
 ### Conversion
 
@@ -83,7 +91,7 @@ Streets slope in places. The party stands at the south-east, the arrow is at the
 | Chest | chest | (0.364, 0.486) | no macro yet |
 | Gold teardrop | the party's own marker when the picture was taken | (0.645, 0.657) | not a stop |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.335 | 0.333 to 0.379 |
 | 0.379 | 0.412 to 0.493; 0.532 to 0.602 |
@@ -91,7 +99,7 @@ Streets slope in places. The party stands at the south-east, the arrow is at the
 | 0.616 | 0.477 to 0.570 |
 | 0.659 | 0.604 to 0.668 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.379 and 0.497 | 0.452, 0.548 |
 | 0.497 and 0.616 | 0.500 |
@@ -111,7 +119,7 @@ Streets slope in places. The party stands beside the bottom arrow (probably the 
 | Gold teardrop | the party's own marker when the picture was taken | (0.384, 0.696) | not a stop |
 | Double arrow in a box | walk-through exit (or the door the party came in by) | (0.373, 0.729) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.299 | 0.481 to 0.509 |
 | 0.340 | 0.380 to 0.444; 0.547? to 0.637 |
@@ -120,7 +128,7 @@ Streets slope in places. The party stands beside the bottom arrow (probably the 
 | 0.617 | 0.575 to 0.653 |
 | 0.695 | 0.349 to 0.484 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.340 and 0.458 | 0.420, 0.612 |
 | 0.458 and 0.578 | 0.516 |
@@ -141,7 +149,7 @@ Streets slope in places. The party stands beside the south-west arrow (probably 
 | Gold teardrop | the party's own marker when the picture was taken | (0.392, 0.696) | not a stop |
 | Double arrow in a box | walk-through exit (or the door the party came in by) | (0.389, 0.724) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.296 | 0.465 to 0.559 |
 | 0.416 | 0.495 to 0.638 |
@@ -151,7 +159,7 @@ Streets slope in places. The party stands beside the south-west arrow (probably 
 | 0.652 | 0.494 to 0.636 |
 | 0.692 | 0.348 to 0.430 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.296 and 0.416 | 0.534 |
 | 0.454 and 0.574 | 0.422 |
@@ -162,3 +170,7 @@ Streets slope in places. The party stands beside the south-west arrow (probably 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
