@@ -80,7 +80,8 @@ def test_unchecked_maps_only_in_untested_dungeons():
 
 def test_known_dungeons_load_as_before():
     """The routes each macro runs (spot checks of the data moved out of the old shared file)."""
-    loaded = {did: d for f in dr.dungeon_files() for did, d in dr.dungeons(f)}
+    # (drafted dungeons no run has confirmed are checked against their pages: test_dungeon_draft.py)
+    loaded = {did: d for f in dr.dungeon_files() for did, d in dr.dungeons(f) if d.get("tested", True)}
     assert set(loaded) == {"dogma-tower", "burning-beast-kings-castle", "sea-of-ice", "moonlight-forest", "underworld",
                            "underworld/cathedral", "underworld/tomb", "underworld/ark", "toto-theater-world"}
     assert {did: len(d["maps"]) for did, d in loaded.items()} == {

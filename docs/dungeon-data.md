@@ -98,6 +98,31 @@ The trail keeps `fit` (stored and live streets, the line-up, the raw title), `st
 whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. When
 a run confirmed a map, its `unchecked` and then the dungeon's `tested: false` are removed.
 
+## Drafting a macro from its dungeon page
+
+`another-macro dungeon-draft <id>` reads `docs/knowledge-base/dungeons/<id>.md` (the standard tables of
+[docs/templates.md](templates.md)) and writes `macros/dungeon/<id>.yaml` from
+`src/another_macro/dungeon_draft_template.yaml.in`, with its paths, its rows in [macros.md](macros.md) and
+the progress tables. It never overwrites a macro.
+
+- Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key
+  switches), Cat Express Ticket (`cat_ticket`), required characters, streets, stairs, chests, Horrors,
+  arrival and exit (or two `ways`). The era tab, area and label come from the stored door list.
+- An icon sits on the street row its words name ("... of the top row"), else the nearest row; a chest with
+  `the "!" is at (x, y)` is stored there.
+- A boss map with no picture is `boss: true, chests_count: 1`: the run sweeps it and says so.
+- A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
+  `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
+
+A drafted macro is **not tested**: `tested: false`, every map `unchecked: true`, a description starting
+"Not tested yet.", "not tested" in [macros.md](macros.md), "built, not tested" in
+[progress.md](progress.md), and it is not offered in the daily routine. While a map is unchecked its values
+must equal the page's (a test): a correction goes into both. `another-macro fix-from-trail <trail>` prints
+what a first run saw (the line-up applied to the stored values, each stop, where the exit was taken). Once a
+fresh run from the door got every chest and beat the boss with no fallback,
+`another-macro dungeon-tested <id>` removes every mark and offers the macro in the daily routine; the
+page's "Route per map" gets the values then.
+
 ## Routes
 
 `another-macro dungeon-routes` prints every map's planned route; `--write` writes each map's

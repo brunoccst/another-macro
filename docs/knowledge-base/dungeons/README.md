@@ -38,7 +38,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
-| Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
+| Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
 | Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
@@ -56,7 +56,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Mysterious Vortex - Thundering Fortress | [mysterious-vortex-thundering-fortress.md](mysterious-vortex-thundering-fortress.md) | wiki facts only: no macro or phone notes yet |
 | Mysterious Vortex - Tower of Selection | [mysterious-vortex-tower-of-selection.md](mysterious-vortex-tower-of-selection.md) | wiki facts only: no macro or phone notes yet |
 | Mysterious Vortex - Warped Cochlea | [mysterious-vortex-warped-cochlea.md](mysterious-vortex-warped-cochlea.md) | wiki facts only: no macro or phone notes yet |
-| Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
+| Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | no phone notes yet (macro not tested) |
 | Omegapolis | [omegapolis.md](omegapolis.md) | wiki facts only: no macro or phone notes yet |
 | Otherlands (shared rules) | [otherlands.md](otherlands.md) | wiki facts only: what the areas share |
 | Otherlands: Baruoki Region. Area 1 | [otherlands-baruoki-area-1.md](otherlands-baruoki-area-1.md) | wiki facts only: no macro or phone notes yet |

@@ -23,6 +23,8 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) | Moonlight Forest runs. |
 | Another Dungeon | [underworld](../macros/dungeon/underworld.yaml) | Underworld runs (2 green keys a run). |
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
+| Another Dungeon | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml) | Industrial Ruins runs. Not tested yet. |
+| Another Dungeon | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml) | Nadara Volcano runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -112,6 +114,10 @@ only needed for a family with its own rules (below).
    `docs/knowledge-base/dungeons/<dungeon>.md` with the mapping notes.
    Open a PR; merge once phone-tested.
 
+For a standard dungeon whose page has its area maps, `another-macro dungeon-draft <id>` does step 4 from the
+page and marks the macro **not tested** ([how](dungeon-data.md#drafting-a-macro-from-its-dungeon-page));
+such a macro is merged before its phone test.
+
 ### Order
 
 1. **Standard dungeons with an era tab** (48 left): same entry as the castle, so only
@@ -153,9 +159,9 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | Id | Dungeon | Kind | Macro |
 |---|---|---|---|
 | `moonlight_forest` | Moonlight Forest | standard | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) |
-| `industrial_ruins` | Industrial Ruins | standard | todo |
+| `industrial_ruins` | Industrial Ruins | standard | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml), not tested |
 | `transitory_time_space` | Transitory Time Space | sealed_realm | todo |
-| `nadara_volcano` | Nadara Volcano | standard | todo |
+| `nadara_volcano` | Nadara Volcano | standard | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml), not tested |
 | `man_eating_marsh` | Man-eating Marsh | standard | todo |
 | `miglance_labyrinth` | Miglance Labyrinth | standard | todo |
 | `sakis_dream_world` | Saki's Dream World | standard | todo |
