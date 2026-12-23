@@ -13,14 +13,14 @@ icon: crystal
 templates: [another_dungeon]
 description: "Basic: go to an Another Dungeon's door and open its panel (Hard / Very Hard in view). Every dungeon macro runs it."
 params:
-  mode: {default: travel, choices: [travel, map_doors], help: "travel = open the panel of the dungeon below; map_doors = open the door map for every known dungeon (no key spent), check each label is found and remember the pans"}
-  dungeon: {default: "", help: "the dungeon's name as its label reads (e.g. Sea of Ice); must be in the stored door list, else the era/area/label below are used"}
-  go_to_door: {default: true, type: bool, help: "start anywhere on the field: travel to the Spacetime Rift and walk to the door; off = start next to the door"}
-  white_key_check: {default: true, type: bool, help: "stop with `white key held` when the \"???\" tab glows (a held White Key opens the Phantom Crystal Dimension)"}
-  era: {default: "", help: "only when the dungeon isn't in the stored list: the door map's era tab"}
-  continent: {default: "", help: "only when the dungeon isn't in the stored list: the Expand entry"}
-  area: {default: "", help: "only when the dungeon isn't in the stored list: the label whose map holds the dungeon"}
-  label: {default: "", help: "only when the dungeon isn't in the stored list: the dungeon's label when it isn't its name"}
+  mode: {default: travel, choices: [travel, map_doors], help: "Travel = open the dungeon's panel. Map doors = check every known door, no key spent."}
+  dungeon: {default: "", help: "Dungeon name as its label reads, e.g. Sea of Ice."}
+  go_to_door: {default: true, type: bool, help: "Start anywhere on the field. Off = start next to the door."}
+  white_key_check: {default: true, type: bool, help: "Stop when a White Key is held (the \"???\" tab glows)."}
+  era: {default: "", help: "Only for a dungeon not in the stored list: its era tab."}
+  continent: {default: "", help: "Only for a dungeon not in the stored list: its Expand entry."}
+  area: {default: "", help: "Only for a dungeon not in the stored list: the label whose map holds it."}
+  label: {default: "", help: "Only when the label differs from the dungeon's name."}
 how:
   - {dungeon_door: true}
   - if: mode == 'map_doors'

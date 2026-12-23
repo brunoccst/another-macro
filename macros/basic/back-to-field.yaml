@@ -6,7 +6,7 @@ icon: power
 description: "Basic: press Back until the field shows (closes menus and dialogs). Other macros run it to start from the field."
 params:
   max_backs: {default: 12, help: "give up after this many Backs"}
-  centre_tap: {default: true, help: "tap the middle once on a screen it doesn't know (clears a leftover chest animation); off for macros that leave a page whose middle is tappable (e.g. the Party page)"}
+  centre_tap: {default: true, help: "Tap the middle once on an unknown screen. Off for pages you can leave that way."}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
   - "If the field's bar (Quests, Tomes, Diary) can be read, it is the field: stop there (a dark map can hide the Menu button)"

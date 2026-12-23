@@ -13,9 +13,9 @@ description: "Watch the Shop's daily commercial (Menu → Shop → play button) 
 templates: [start_game, daily_ads, shop_ad]
 params:
   # how long a commercial plays etc.: the Watch Ad options (watch-ad.*), taken over from the basic macro
-  max_ads: {default: 3, help: "stop after this many commercial rewards were received (the play button stays while there are more today)"}
-  max_tries: {default: 6, help: "loop guard: give up (as a failure, if the play button is still there) after this many play-button taps"}
-  connecting_wait_s: {default: 30, help: "how long to wait out the shop's \"Connecting\" overlay before deciding there is no commercial button"}
+  max_ads: {default: 3, help: "Stop after this many rewards were received."}
+  max_tries: {default: 6, help: "Give up after this many play button taps."}
+  connecting_wait_s: {default: 30, help: "Longest wait for the shop's \"Connecting\" overlay."}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
   - {run: open-menu-page, params: {page: "'shop'"}, text: "Open Menu → Shop (the game must be open)"}

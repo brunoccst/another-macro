@@ -9,8 +9,8 @@ description: "Basic: walk back and forth on this map and fight every encounter (
 templates: [grind_battles]
 params:
   battles: {default: 10, help: "stop after this many battles (0 = no limit); with until_cleared it is the safety cap"}
-  until_cleared: {default: false, type: bool, help: "stop when the game says \"The enemies have disappeared\" (a map that runs out of enemies, like an Another Dungeon map)"}
-  quiet_walks: {default: 20, show_if: until_cleared, help: "with until_cleared: also stop after this many walks in a row without a battle (the banner was missed; 0 = never)"}
+  until_cleared: {default: false, type: bool, help: "Stop when the game says \"The enemies have disappeared\"."}
+  quiet_walks: {default: 20, show_if: until_cleared, help: "Also stop after this many walks without a battle (0 = never)."}
   walk_ms: {default: 1500, help: "how long each walk in one direction lasts"}
   first_walk: {default: -1, choices: [-1, 1], help: "direction of the first walk: -1 = left, 1 = right"}
   stuck_walks: {default: 8, help: "stop if this many walks in a row leave the view unchanged (0 = never)"}
