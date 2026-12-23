@@ -1,0 +1,87 @@
+package anothermacro.logic
+
+import kotlin.math.roundToInt
+
+/**
+ * The little stars of a ground sparkle, found by their shape: four thin rays on the diagonals round a bright core,
+ * whatever their colour (data: docs/knowledge-base/learned/dungeons/underworld.md). Plain pixels in and out, so it
+ * runs without a phone.
+ */
+object Twinkle {
+    /** The picture's width the sizes below are meant for: the caller scales the screen to it. */
+    const val WIDTH = 1024
+
+    private const val CORE_MIN = 190
+    private const val RAY_MIN = 22.0
+    private const val PERP = 3
+    private val RADII = intArrayOf(3, 5, 7)
+    private val MARGIN = 10
+
+    /** A star's middle, in pixels of the picture given. */
+    data class Star(val x: Double, val y: Double)
+
+    /**
+     * Every star in the picture ([bgr]: 3 bytes a pixel, row by row), except within 10 px of its edges. A core
+     * warmer than it is green is skin or hair, not a star.
+     */
+    fun find(bgr: ByteArray, width: Int, height: Int): List<Star> {
+        require(bgr.size >= width * height * 3) { "picture too short" }
+        if (width <= 2 * MARGIN || height <= 2 * MARGIN) return emptyList()
+        fun channel(i: Int, c: Int) = bgr[i * 3 + c].toInt() and 255
+        val v = IntArray(width * height) { maxOf(channel(it, 0), channel(it, 1), channel(it, 2)) }
+        fun at(x: Int, y: Int) = v[y * width + x]
+        val star = BooleanArray(width * height)
+        for (y in MARGIN until height - MARGIN) for (x in MARGIN until width - MARGIN) {
+            val i = y * width + x
+            if (v[i] < CORE_MIN || channel(i, 2) > channel(i, 1)) continue
+            var all = true
+            for (d in 0 until 4) {
+                val sx = if (d < 2) 1 else -1
+                val sy = if (d % 2 == 0) 1 else -1
+                val ox = (sx * PERP * 0.7071).roundToInt()
+                val oy = (-sy * PERP * 0.7071).roundToInt()
+                var sum = 0.0
+                for (r in RADII) {
+                    val cx = x + (sx * r * 0.7071).roundToInt()
+                    val cy = y + (sy * r * 0.7071).roundToInt()
+                    sum += at(cx, cy) - (at(cx + ox, cy + oy) + at(cx - ox, cy - oy)) / 2.0
+                }
+                if (sum / RADII.size < RAY_MIN) { all = false; break }
+            }
+            star[i] = all
+        }
+        // touching pixels are one star: its middle
+        val out = mutableListOf<Star>()
+        val todo = ArrayDeque<Int>()
+        for (start in star.indices) {
+            if (!star[start]) continue
+            star[start] = false
+            todo.add(start)
+            var n = 0; var sx = 0.0; var sy = 0.0
+            while (todo.isNotEmpty()) {
+                val i = todo.removeLast()
+                val x = i % width; val y = i / width
+                n++; sx += x; sy += y
+                for (dy in -1..1) for (dx in -1..1) {
+                    val j = (y + dy) * width + (x + dx)
+                    if (j in star.indices && star[j]) { star[j] = false; todo.add(j) }
+                }
+            }
+            out += Star(sx / n, sy / n)
+        }
+        return out
+    }
+
+    /**
+     * The x positions to tap for the sparkle whose stars were seen at [seen] (fractions of the screen), best first:
+     * the middle of the stars, a little to each side of it, then each star's own x not tapped yet. The stars
+     * scatter round the spot that takes the tap, and that spot is small.
+     */
+    fun tapXs(seen: List<Double>, side: Double = 0.009, most: Int = 7): List<Double> {
+        if (seen.isEmpty()) return emptyList()
+        val middle = (seen.min() + seen.max()) / 2
+        val out = mutableListOf(middle, middle - side, middle + side)
+        for (x in seen.sortedBy { kotlin.math.abs(it - middle) }) if (out.none { kotlin.math.abs(it - x) < side * 0.8 }) out += x
+        return out.take(most)
+    }
+}

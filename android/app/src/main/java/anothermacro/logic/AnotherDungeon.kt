@@ -2378,18 +2378,42 @@ object AnotherDungeon {
         return got
     }
 
-    /** A sparkle's light where the one under a party standing on its spot shows (data: docs/knowledge-base/learned/dungeons/underworld.md). */
-    private fun twinkle(ctx: Context, waitMs: Long): Point? {
-        val end = System.currentTimeMillis() + waitMs
-        while (true) {
-            sparkleStarsSettled(ctx).firstOrNull { it.x in SPARKLE_X && it.y in SPARKLE_Y }?.let { return it }
-            if (System.currentTimeMillis() >= end) return null
+    /**
+     * The stars of a sparkle where the one under a party standing on its spot shows: the screen is watched for a few
+     * frames (the stars come and go) and every one seen there is kept. Empty when none showed.
+     */
+    private fun twinkles(ctx: Context): List<Point> {
+        val seen = mutableListOf<Point>()
+        for (frame in 0 until TWINKLE_FRAMES) {
+            seen += twinkleStars(ctx)
+            // nothing after half the frames: there is no sparkle here
+            if (seen.isEmpty() && frame >= TWINKLE_FRAMES / 2) break
             ctx.wait(0.2)
         }
+        return seen
+    }
+
+    /** The stars in the sparkle's part of the screen right now (a fresh capture), as fractions of the screen. */
+    private fun twinkleStars(ctx: Context): List<Point> {
+        val bgr = ctx.colorMat() ?: return emptyList()
+        val w = bgr.cols(); val h = bgr.rows()
+        val x0 = (TWINKLE_X.start * w).toInt(); val x1 = (TWINKLE_X.endInclusive * w).toInt()
+        val y0 = (TWINKLE_Y.start * h).toInt(); val y1 = (TWINKLE_Y.endInclusive * h).toInt()
+        val part = bgr.submat(y0, y1, x0, x1)
+        val small = org.opencv.core.Mat()
+        val scale = Twinkle.WIDTH.toDouble() / w
+        org.opencv.imgproc.Imgproc.resize(part, small, org.opencv.core.Size((x1 - x0) * scale, (y1 - y0) * scale), 0.0, 0.0, org.opencv.imgproc.Imgproc.INTER_AREA)
+        val pixels = ByteArray(small.cols() * small.rows() * 3)
+        small.get(0, 0, pixels)
+        val found = Twinkle.find(pixels, small.cols(), small.rows())
+            .map { Point((x0 + it.x / scale) / w, (y0 + it.y / scale) / h) }
+            .filter { it.x in STAR_X && it.y in STAR_Y }
+        listOf(bgr, part, small).forEach { it.release() }
+        return found
     }
 
     /**
-     * Look for the light at the spot and tap it until the banner; with none, short steps to both sides of the
+     * Look for the stars at the spot and tap among them until the banner; with none, short steps to both sides of the
      * spot, ending back on it. Lights elsewhere on the screen are left alone. [lights] counts the looks that saw one.
      */
     private fun sweepSparkle(r: Run, ms: MapSpec, at: Point, lights: IntArray): Boolean {
@@ -2400,16 +2424,17 @@ object AnotherDungeon {
                 Stick.walk(ctx, if (move < 0) -1.0 else 1.0, abs(move)); ctx.wait(0.4)
                 fight(r)
             }
-            var p = twinkle(ctx, 900) ?: continue
+            val seen = twinkles(ctx)
+            if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
             lights[0]++
-            for (dx in SPARKLE_TAP_DX) {
-                MacroLog.i("sparkle light at (${"%.2f".format(p.x)}, ${"%.2f".format(p.y)}): tap")
-                ctx.tapExact(Point(p.x + dx, SPARKLE_TAP_Y)); ctx.wait(0.3)
+            MacroLog.i("sparkle lights seen at ${seen.map { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }.distinct().take(8).joinToString()}")
+            for (x in Twinkle.tapXs(seen.map { it.x })) {
+                MacroLog.i("sparkle light: tap at (${"%.3f".format(x)}, $SPARKLE_TAP_Y)")
+                ctx.tapExact(Point(x, SPARKLE_TAP_Y)); ctx.wait(0.3)
                 r.unsure = true
-                if (sparkleBanner(r, ms, at, 1500)) return true
-                p = twinkle(ctx, 300) ?: p
+                if (sparkleBanner(r, ms, at, 1200)) return true
             }
-            MacroLog.i("tapped the light at the spot, no \"Obtained\" banner")
+            MacroLog.i("tapped among the lights at the spot, no \"Obtained\" banner")
         }
         return false
     }
@@ -4452,11 +4477,14 @@ object AnotherDungeon {
     /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/learned/dungeons/toto-theater-world.md). */
     private const val SPARKLE_REACH = 0.06
     private const val SPARKLE_REACH_X = 0.55
-    /** Where a ground sparkle's light shows with the party on its spot, and the height that is tapped (data: docs/knowledge-base/learned/dungeons/underworld.md). */
-    private val SPARKLE_X = 0.42..0.62
-    private val SPARKLE_Y = 0.50..0.55
+    /** Where a ground sparkle's stars show with the party on its spot, and the height that is tapped (data: docs/knowledge-base/learned/dungeons/underworld.md). */
+    private val STAR_X = 0.39..0.63
+    private val STAR_Y = 0.48..0.565
+    /** The part of the screen read for them: wider than [STAR_X] and [STAR_Y], as the finder skips its own edges. */
+    private val TWINKLE_X = 0.37..0.65
+    private val TWINKLE_Y = 0.45..0.60
+    private const val TWINKLE_FRAMES = 8
     private const val SPARKLE_TAP_Y = 0.527
-    private val SPARKLE_TAP_DX = doubleArrayOf(0.0, -0.006, 0.006)
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
     /** The holds of the look around a sparkle's spot, left negative; they add up to the spot again. */
