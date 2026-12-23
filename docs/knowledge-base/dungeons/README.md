@@ -35,6 +35,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | wiki facts only: no macro or phone notes yet |
+| Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
@@ -48,8 +49,10 @@ needs, and the page layouts: [templates](../../templates.md).
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | wiki facts only: no macro or phone notes yet |
+| Omegapolis | [omegapolis.md](omegapolis.md) | wiki facts only: no macro or phone notes yet |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
+| Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Proto Eden | [proto-eden.md](proto-eden.md) | wiki facts only: no macro or phone notes yet |
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | wiki facts only: no macro or phone notes yet |
 | Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | wiki facts only: no macro or phone notes yet |
