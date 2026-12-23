@@ -6,7 +6,8 @@ Everything known about Sea of Ice: what the wiki says, what the project saw on t
 
 Source: anothereden.wiki, page "Sea of Ice (Another Dungeon)" (saved 2026-11-20, revision
 325485). Facts only; no game art. Several values on this page are still placeholders on the
-wiki ("x%", "add"); they are left out here.
+wiki ("x%", "add"); they are left out here. Checked again on 2026-12-23: the same revision, the
+chest rates are still "x%".
 
 ### Overview
 
@@ -63,7 +64,7 @@ Every enemy drops Celestial Soul (the boss drops nothing listed).
 
 ### Every item spot
 
-All Celestial Soul (rates not on the wiki yet).
+All Celestial Soul. The wiki gives no drop rate for any amount (every one reads "x%", 2026-12-23).
 
 | Chests | Contents |
 |---|---|
@@ -117,7 +118,8 @@ All Celestial Soul (rates not on the wiki yet).
 
 ### Open questions
 
-What the page leaves open is named in [the learned page](sea-of-ice.md).
+Chest drop rates are unknown: the wiki does not give them. What else is left open is named in
+[the learned page](sea-of-ice.md).
 
 ## Found on the phone
 

@@ -133,7 +133,7 @@ is confirmed on the phone yet.
 
 | Task | State |
 |---|---|
-| "Find Toto Medals" mission | Done, phone-tested |
+| "Find Toto Medals" mission | Done, phone-tested; the wiki shows a 6th medal spot the route does not have |
 | Souvenir Sams and exit | Done, phone-tested |
 | "Open 2 chests" mission | Route stored, not tested on the phone |
 | Hologram search | Route stored, not tested on the phone |
