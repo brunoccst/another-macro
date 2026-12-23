@@ -1,7 +1,7 @@
 # Miglance Labyrinth
 
-What the wiki says about Miglance Labyrinth and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Miglance Labyrinth and where everything sits on its area maps. The macro `miglance-labyrinth` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -89,6 +89,9 @@ Not checked on the phone yet.
 Source: the three minimaps (692 x 399) on the wiki page above, read 2026-12-23 with a pixel grid laid over
 them. No image is saved. Nothing here is checked on the phone yet.
 
+The street rows' y are the y of the chest and Horror icons drawn on each row: the distances between rows
+hold, the absolute height may be off by the icons' own offset (the first phone look places the drawing).
+
 ### Conversion
 
 None. These pictures are drawn street plans on a flat grey background, not pictures of the phone's screen,
@@ -107,68 +110,68 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stone arch | door, above the top row's east part; likely the arrival | (532, 102) | no macro yet |
-| Double arrow | door, above the east end of the top row's west part; likely the exit | (338, 105) | no macro yet |
-| Chest | west end of the bottom row | (160, 282) | no macro yet |
-| Chest | east end of the bottom row | (555, 282) | no macro yet |
+| Stone arch | door, above the top row's east part; likely the arrival | (532, 102) | yes, unchecked |
+| Double arrow | door, above the east end of the top row's west part; likely the exit | (338, 105) | yes, unchecked |
+| Chest | west end of the bottom row | (160, 282) | yes, unchecked |
+| Chest | east end of the bottom row | (555, 282) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 182 to 367; 410 to 574 |
-| middle | 203 to 513 |
-| bottom | 145 to 284; 329 to 570 |
+| 125 | 182 to 367; 410 to 574 |
+| 203 | 203 to 513 |
+| 282 | 145 to 284; 329 to 570 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 254, 440 |
-| middle and bottom | 211, 357, 502 |
+| 125 and 203 | 254, 440 |
+| 203 and 282 | 211, 357, 502 |
 
 ### Map 2, Miglance Labyrinth Underground Path
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, below the east end of the top row | (553, 142) | no macro yet |
-| Double arrow | door, below the middle of the bottom row | (346, 298) | no macro yet |
-| Chest | east end of the top row's west part | (192, 125) | no macro yet |
-| Horror, facing right | west end of the middle row's east part, dots to x 513 | (370, 203) | not a stop |
+| Double arrow | door, below the east end of the top row | (553, 142) | yes, unchecked |
+| Double arrow | door, below the middle of the bottom row | (346, 298) | yes, unchecked |
+| Chest | east end of the top row's west part | (192, 125) | yes, unchecked |
+| Horror, facing right | west end of the middle row's east part, dots to x 513 | (370, 203) | yes, unchecked (Horror hunt) |
 
 The Horror here matches the Rare Horror of the Tunnel.
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 131 to 207; 256 to 418; 462 to 563 |
-| middle | 132 to 314; 382 to 521 |
-| bottom | 194 to 563 |
+| 125 | 131 to 207; 256 to 418; 462 to 563 |
+| 203 | 132 to 314; 382 to 521 |
+| 282 | 194 to 563 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 161, 285, 387, 492 |
-| middle and bottom | 222, 450 |
+| 125 and 203 | 161, 285, 387, 492 |
+| 203 and 282 | 222, 450 |
 
 ### Map 3, Miglance Labyrinth Confined Path
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the west end of the bottom row | (144, 261) | no macro yet |
-| Double arrow | door, above the bottom row's east part | (482, 261) | no macro yet |
-| Chest | west end of the top row | (192, 125) | no macro yet |
-| Chest | east end of the top row | (510, 125) | no macro yet |
-| Chest | west end of the middle row's east part | (494, 203) | no macro yet |
+| Double arrow | door, above the west end of the bottom row | (144, 261) | yes, unchecked |
+| Double arrow | door, above the bottom row's east part | (482, 261) | yes, unchecked |
+| Chest | west end of the top row | (192, 125) | yes, unchecked |
+| Chest | east end of the top row | (510, 125) | yes, unchecked |
+| Chest | west end of the middle row's east part | (494, 203) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 177 to 528 |
-| middle | 213 to 430; 478 to 572 |
-| bottom | 131 to 311; 353 to 571 |
+| 125 | 177 to 528 |
+| 203 | 213 to 430; 478 to 572 |
+| 282 | 131 to 311; 353 to 571 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 222, 342 |
-| middle and bottom | 282, 402, 542 |
+| 125 and 203 | 222, 342 |
+| 203 and 282 | 282, 402, 542 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

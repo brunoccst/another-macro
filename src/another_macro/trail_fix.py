@@ -88,10 +88,13 @@ def render(entries: list[dict]) -> str:
 
 # --- the first runs of unchecked maps -------------------------------------------------------
 def fitted(m: dict, fit: list) -> dict:
-    """A stored map's positions drawn where the phone drew them: fit = [zoom (about the middle), dx, dy]."""
-    scale, dx, dy = fit
-    x = lambda v: round(0.5 + scale * (v - 0.5) + dx, 3)
-    y = lambda v: round(0.5 + scale * (v - 0.5) + dy, 3)
+    """A stored map's positions drawn where the phone drew them: fit = [zoom (about the middle), dx, dy], or
+    [scale, dx, dy, y ratio] from the corner for a map in picture pixels (the values printed are screen fractions:
+    store them without `units: picture`)."""
+    scale, dx, dy, *ratio = fit
+    center, ratio = (0.0, ratio[0]) if ratio else (0.5, 1.0)
+    x = lambda v: round(center + scale * (v - center) + dx, 3)
+    y = lambda v: round(center + scale * ratio * (v - center) + dy, 3)
     out = {}
     if "segs" in m:
         out["segs"] = [[y(a), x(b), x(c)] for a, b, c in m["segs"]]
@@ -103,7 +106,12 @@ def fitted(m: dict, fit: list) -> dict:
     for k in ("arrival", "exit"):
         if k in m:
             out[k] = [x(m[k][0]), y(m[k][1])]
-    if abs(scale - 1) >= 0.01:
+    if m.get("units") == "picture":
+        rows = sorted({s[0] for s in out["segs"]})
+        gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
+        if gaps:
+            out["walk_scale"] = round(gaps[len(gaps) // 2] / 0.109, 2)
+    elif abs(scale - 1) >= 0.01:
         out["walk_scale"] = round((m.get("walk_scale") or 1) * scale, 2)
     return out
 

@@ -1,7 +1,7 @@
 # Man-eating Marsh
 
-What the wiki says about Man-eating Marsh and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Man-eating Marsh and where everything sits on its area maps. The macro `man-eating-marsh` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -96,6 +96,9 @@ Not checked on the phone yet.
 Source: the four minimaps (692 x 399) on the wiki page above, read 2026-12-23 with a pixel grid laid over
 them. No image is saved. Nothing here is checked on the phone yet.
 
+The street rows' y are the y of the chest and Horror icons drawn on each row: the distances between rows
+hold, the absolute height may be off by the icons' own offset (the first phone look places the drawing).
+
 ### Conversion
 
 None. These pictures are drawn street plans on a flat grey background, not pictures of the phone's screen,
@@ -115,81 +118,81 @@ Icon kinds:
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stone arch | door, below the east end of the bottom row; likely the arrival | (524, 301) | no macro yet |
-| Double arrow | door, above the west end of the top row; likely the exit | (218, 94) | no macro yet |
-| Chest | east end of the top row | (361, 115) | no macro yet |
-| Chest | east end of the bottom row's west part | (309, 284) | no macro yet |
-| Horror, facing right | west end of the middle row | (158, 200) | not a stop |
+| Stone arch | door, below the east end of the bottom row; likely the arrival | (524, 301) | yes, unchecked |
+| Double arrow | door, above the west end of the top row; likely the exit | (218, 94) | yes, unchecked |
+| Chest | east end of the top row | (361, 115) | yes, unchecked |
+| Chest | east end of the bottom row's west part | (309, 284) | yes, unchecked |
+| Horror, facing right | west end of the middle row | (158, 200) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 179 to 375 |
-| middle | 128 to 486 |
-| bottom | 154 to 325; 359 to 566 |
+| 115 | 179 to 375 |
+| 200 | 128 to 486 |
+| 284 | 154 to 325; 359 to 566 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 320 |
-| middle and bottom | 192, 269, 372, 449 |
+| 115 and 200 | 320 |
+| 200 and 284 | 192, 269, 372, 449 |
 
 ### Map 2, Man-eating Marsh Hero's Path
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the west end of the lower left street | (179, 264) | no macro yet |
-| Double arrow | door, below the bottom row's east part | (493, 298) | no macro yet |
-| Chest | west end of the middle row's east part | (458, 200) | no macro yet |
-| Horror, facing right | west end of the top row, dots to x 494 | (327, 113) | not a stop |
+| Double arrow | door, above the west end of the lower left street | (179, 264) | yes, unchecked |
+| Double arrow | door, below the bottom row's east part | (493, 298) | yes, unchecked |
+| Chest | west end of the middle row's east part | (458, 200) | yes, unchecked |
+| Horror, facing right | west end of the top row, dots to x 494 | (327, 113) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 304 to 513 |
-| middle | 279 to 409; 443 to 590 |
-| bottom | 149 to 331; 383 to 538 |
+| 115 | 304 to 513 |
+| 200 | 279 to 409; 443 to 590 |
+| 284 | 149 to 331; 383 to 538 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 343, 472 |
-| middle and bottom | 292, 396, 525 |
+| 115 and 200 | 343, 472 |
+| 200 and 284 | 292, 396, 525 |
 
 ### Map 3, Man-eating Marsh Chaotic Site
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the top row's west part | (228, 100) | no macro yet |
-| Double arrow | door, below the east end of the middle row | (551, 213) | no macro yet |
-| Chest | west end of the top row's east part | (406, 113) | no macro yet |
-| Chest | west end of the middle row's west part | (173, 198) | no macro yet |
-| Chest | east end of the bottom row | (406, 284) | no macro yet |
+| Double arrow | door, above the top row's west part | (228, 100) | yes, unchecked |
+| Double arrow | door, below the east end of the middle row | (551, 213) | yes, unchecked |
+| Chest | west end of the top row's east part | (406, 113) | yes, unchecked |
+| Chest | west end of the middle row's west part | (173, 198) | yes, unchecked |
+| Chest | east end of the bottom row | (406, 284) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 149 to 356; 391 to 486 |
-| middle | 158 to 279; 331 to 589 |
-| bottom | 201 to 425 |
+| 115 | 149 to 356; 391 to 486 |
+| 200 | 158 to 279; 331 to 589 |
+| 284 | 201 to 425 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 188, 344, 447 |
-| middle and bottom | 240, 369 |
+| 115 and 200 | 188, 344, 447 |
+| 200 and 284 | 240, 369 |
 
 ### Map 4, Man-eating Marsh Hermitage (boss)
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red shield | west end of the one street | (216, 182) | no macro yet |
-| Double arrow | door, below the street; likely the arrival | (419, 213) | no macro yet |
-| Chest | east end of the street | (480, 199) | no macro yet |
+| Red shield | west end of the one street | (216, 182) | yes, unchecked |
+| Double arrow | door, below the street; likely the arrival | (419, 213) | yes, unchecked |
+| Chest | east end of the street | (480, 199) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| middle | 205 to 495 |
+| 200 | 205 to 495 |
 
 Stairs: the picture has one street row, so none.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

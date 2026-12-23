@@ -15,10 +15,13 @@ object CarefulRun {
     const val MIN_SCALE = 0.9
     const val MAX_SCALE = 1.15
 
-    /** A stored position drawn where the phone draws it. */
-    data class Fit(val scale: Double, val dx: Double, val dy: Double) {
-        fun x(v: Double) = 0.5 + scale * (v - 0.5) + dx
-        fun y(v: Double) = 0.5 + scale * (v - 0.5) + dy
+    /**
+     * A stored position drawn where the phone draws it: scaled about [center], then moved. [yRatio] is for a map
+     * stored in picture pixels (`units: picture`), one scale in pixels being another in each axis' fractions.
+     */
+    data class Fit(val scale: Double, val dx: Double, val dy: Double, val yRatio: Double = 1.0, val center: Double = 0.5) {
+        fun x(v: Double) = center + scale * (v - center) + dx
+        fun y(v: Double) = center + scale * yRatio * (v - center) + dy
         fun at(p: Point) = Point(x(p.x), y(p.y))
         fun layout(l: AreaNav.Layout) = AreaNav.Layout(
             l.segs.map { AreaNav.Seg(y(it.y), x(it.x1), x(it.x2)) }, l.links.map { AreaNav.Link(x(it.x), y(it.y1), y(it.y2)) })
@@ -59,6 +62,16 @@ object CarefulRun {
             score(f, stored, live, total, parties, ways)?.let { scores += it }
         }
         val same = score(SAME, stored, live, total, parties, ways)
+        val best = pick(scores, stored) ?: return null
+        // the stored values as they are, when they are as good as any
+        if (same != null && same.anchors == best.anchors && same.explained >= best.covered - 0.02 && same.error <= best.error + EVEN) return Found(SAME, same.party)
+        return Found(best.fit, best.party)
+    }
+
+    private class Best(val fit: Fit, val party: Point, val anchors: Int, val covered: Double, val error: Double)
+
+    /** The best of [scores]; null when there is none, or fits just as good disagree about where things are. */
+    private fun pick(scores: List<Score>, stored: AreaNav.Layout): Best? {
         val most = scores.maxOfOrNull { it.anchors } ?: return null
         val full = scores.filter { it.anchors == most }
         val covered = full.maxOf { it.explained }
@@ -70,10 +83,42 @@ object CarefulRun {
         val ys = stored.segs.map { it.y }
         if (xs.any { x -> even.maxOf { it.fit.x(x) } - even.minOf { it.fit.x(x) } > AGREE }) return null
         if (ys.any { y -> even.maxOf { it.fit.y(y) } - even.minOf { it.fit.y(y) } > ROW }) return null
-        // the stored values as they are, when they are as good as any
-        if (same != null && same.anchors == most && same.explained >= covered - 0.02 && same.error <= best.error + EVEN) return Found(SAME, same.party)
+        return Best(best.fit, best.party, most, covered, best.error)
+    }
+
+    /**
+     * [fit] for a map stored in picture pixels: nothing says where the picture sits, so one scale and shift for both
+     * axes are found from the street rows (their distance on the phone), and each live stair and street end tried
+     * against each stored one. [aspect] is the screen's width over its height. Null when unsure, or too little matches.
+     */
+    fun fitPicture(stored: AreaNav.Layout, live: AreaNav.Layout, parties: List<Point>, ways: List<Point>, aspect: Double): Found? {
+        val total = live.segs.sumOf { it.x2 - it.x1 }
+        val rows = stored.segs.map { it.y }.distinct().sorted()
+        if (total <= 0 || parties.isEmpty() || rows.size < 2 || aspect <= 0) return null
+        val gap = rows.zipWithNext { a, b -> b - a }.minOrNull() ?: return null
+        var k = MIN_ROW_GAP / (gap * aspect)
+        val scores = ArrayList<Score>()
+        while (k <= MAX_ROW_GAP / (gap * aspect)) {
+            val tried = HashSet<Pair<Long, Long>>()
+            fun at(liveX: Double, liveY: Double, x: Double, y: Double) {
+                val dx = liveX - k * x
+                val dy = liveY - k * aspect * y
+                if (!tried.add(Math.round(dx / 0.002) to Math.round(dy / 0.004))) return
+                score(Fit(k, dx, dy, aspect, 0.0), stored, live, total, parties, ways)?.let { if (it.anchors >= PICTURE_ANCHORS) scores += it }
+            }
+            for (l in live.links) for (s in stored.links) at(l.x, l.y1, s.x, s.y1)
+            for (l in live.segs) for (s in stored.segs) { at(l.x1, l.y, s.x1, s.y); at(l.x2, l.y, s.x2, s.y) }
+            k *= 1.005
+        }
+        val best = pick(scores, stored) ?: return null
         return Found(best.fit, best.party)
     }
+
+    /** The distance of two street rows of a drawing, on the phone (fraction of the screen's height). */
+    private const val MIN_ROW_GAP = 0.095
+    private const val MAX_ROW_GAP = 0.14
+    /** A drawing has nothing to start from: one more stair or street end must meet than on a stored layout. */
+    private const val PICTURE_ANCHORS = 3
 
     private fun score(f: Fit, stored: AreaNav.Layout, live: AreaNav.Layout, total: Double, parties: List<Point>, ways: List<Point>): Score? {
         val segs = f.layout(stored)

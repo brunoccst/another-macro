@@ -68,44 +68,55 @@ def _table(lines: list[str], column: str, where: str) -> list[dict]:
     raise DraftError(f"{where}: no table with the column '{column}'")
 
 
-XY = re.compile(r"\((0\.\d+), (0\.\d+)\)")
+XY = re.compile(r"\((0\.\d+|\d+), (0\.\d+|\d+)\)")
+NUM = r"(0\.\d+|[1-9]\d+)"  # a share of the screen, or a picture pixel
+# how many picture pixels one share of the phone's screen is, roughly: scales the reading tolerances
+PICTURE = 1800.0
 
 
-def _point(cell: str, where: str) -> tuple[float, float]:
+def _point(cell: str, where: str) -> tuple:
     m = XY.fullmatch(cell)
     if not m:
         raise DraftError(f"{where}: '{cell}' is not one (x, y) spot")
-    return float(m.group(1)), float(m.group(2))
+    return _num(m.group(1)), _num(m.group(2))
 
 
-def _streets(part: list[str], where: str) -> tuple[list[list[float]], list[list[float]]]:
+def _num(v: str):
+    return float(v) if "." in v else int(v)
+
+
+def _in_pixels(segs: list) -> bool:
+    return bool(segs) and segs[0][0] > 1
+
+
+def _streets(part: list[str], where: str) -> tuple[list, list]:
     segs, links = [], []
     for row in _table(part, "Street row (y)", where):
         line = f"{where}, street row '{row['Street row (y)']}'"
-        try:
-            y = float(row["Street row (y)"])
-        except ValueError:
-            raise DraftError(f"{line}: the row is not a y value") from None
-        for piece in row["Parts (x from to)"].split(";"):
-            m = re.fullmatch(r"(0\.\d+)\?? to (0\.\d+)\??", piece.strip())
+        if not re.fullmatch(NUM, row["Street row (y)"]):
+            raise DraftError(f"{line}: the row is not a y value")
+        y = _num(row["Street row (y)"])
+        for piece in re.split(r";| and ", row["Parts (x from to)"]):
+            m = re.fullmatch(NUM + r"\?? to " + NUM + r"\??", piece.strip())
             if not m:
                 raise DraftError(f"{line}: can't read the part '{piece.strip()}'")
-            segs.append([y, float(m.group(1)), float(m.group(2))])
+            segs.append([y, _num(m.group(1)), _num(m.group(2))])
     # a map with one street row has no stairs, and no table for them
     one_row = len({s[0] for s in segs}) == 1 and not any("Between rows (y)" in t[0] for t in _tables(part) if t)
     for row in [] if one_row else _table(part, "Between rows (y)", where):
         line = f"{where}, stairs between '{row['Between rows (y)']}'"
-        m = re.fullmatch(r"(0\.\d+) and (0\.\d+)", row["Between rows (y)"])
+        m = re.fullmatch(NUM + " and " + NUM, row["Between rows (y)"])
         if not m:
             raise DraftError(f"{line}: the rows are not two y values")
-        y1, y2 = sorted((float(m.group(1)), float(m.group(2))))
+        y1, y2 = sorted((_num(m.group(1)), _num(m.group(2))))
+        unit = PICTURE if _in_pixels(segs) else 1
+        tol = dungeon_routes.LINK_TOL * unit
         for x in row["Stairs (x)"].split(","):
-            if not re.fullmatch(r"0\.\d+", x.strip()):
+            if not re.fullmatch(NUM, x.strip()):
                 raise DraftError(f"{line}: can't read the stairs '{x.strip()}'")
-            link = [float(x), y1, y2]
+            link = [_num(x.strip()), y1, y2]
             for y in (y1, y2):
-                if not any(abs(s[0] - y) < dungeon_routes.LINK_TOL and s[1] - dungeon_routes.LINK_TOL <= link[0] <= s[2] + dungeon_routes.LINK_TOL
-                           for s in segs):
+                if not any(abs(s[0] - y) < tol and s[1] - tol <= link[0] <= s[2] + tol for s in segs):
                     raise DraftError(f"{line}: the stairs at {x.strip()} meet no street on row {y}")
             links.append(link)
     return segs, links
@@ -122,20 +133,21 @@ def _snap(at: tuple[float, float], meaning: str, segs: list, where: str) -> list
         y = rows[0] if word == "top" else rows[-1] if word == "bottom" else rows[1]
     else:
         y = min(rows, key=lambda r: abs(r - at[1]))
-    if abs(y - at[1]) > 0.08:
+    unit = PICTURE if _in_pixels(segs) else 1
+    if abs(y - at[1]) > (0.08 if unit == 1 else 0.025 * unit):
         raise DraftError(f"{where}: ({at[0]}, {at[1]}) is too far from the row at {y}")
     off = lambda s: max(0.0, s[1] - at[0], at[0] - s[2])
     seg = min((s for s in segs if s[0] == y), key=off)
-    if off(seg) > 0.04:
+    if off(seg) > 0.04 * unit:
         raise DraftError(f"{where}: ({at[0]}, {at[1]}) is beside no street part of row {y}")
     return [min(max(at[0], seg[1]), seg[2]), y]
 
 
-WAY_ICON = re.compile(r"double arrow|stairs icon", re.I)
+WAY_ICON = re.compile(r"double arrow|stairs icon|^(stone )?arch$", re.I)
 SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
-def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False) -> dict:
+def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False, skip: tuple = ()) -> dict:
     """arrival/exit/ways/chests/horrors from the icon table; kinds in [given] come from the choices file."""
     out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": []}
     rows = _table(part, "Icon", where)
@@ -146,7 +158,7 @@ def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: b
         line = f"{where}, icon row '{icon} | {meaning}'"
         first = meaning.split(",")[0].strip().lower()
         if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop")
-                or icon.startswith('Faint "!"') or icon.startswith("Blue double arrow") and plain >= 2):
+                or icon.startswith('Faint "!"') or icon == "Pot" or icon in skip or icon.startswith("Blue double arrow") and plain >= 2):
             continue
         # sparkles move every run: their drawn places are not stored, the run reads them on arrival
         if sparkles and SPARKLE_ICON.match(icon):
@@ -170,7 +182,7 @@ def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: b
         if kind in given:
             continue
         press = re.search(r'the "!" is at \((0\.\d+), (0\.\d+)\)', meaning)
-        at = (float(press.group(1)), float(press.group(2))) if press else _point(row["Phone x, y"], line)
+        at = (float(press.group(1)), float(press.group(2))) if press else _point(row.get("Phone x, y") or row.get("Picture x, y", ""), line)
         out[kind].append(_snap(at, meaning, segs, line))
     return out
 
@@ -186,6 +198,8 @@ def _row_scale(segs: list) -> float | None:
 
 def _walk_scales(maps: list[dict]) -> None:
     """Each map's `walk_scale`: from its own rows, else the middle one of the dungeon's other maps."""
+    # a map in picture pixels gets its zoom from the run, once placed
+    maps = [m for m in maps if m.get("units") != "picture"]
     own = [_row_scale(m.get("segs", [])) for m in maps]
     known = sorted(s for s in own if s)
     for m, scale in zip(maps, own):
@@ -205,11 +219,12 @@ def _placed(part: list[str]) -> bool:
     tables = [t for t in _tables(part) if t]
     streets = [r["Street row (y)"] for t in tables if "Street row (y)" in t[0] for r in t]
     stairs = [r["Between rows (y)"] for t in tables if "Between rows (y)" in t[0] for r in t]
-    return bool(streets) and all(re.fullmatch(r"0\.\d+", y) for y in streets) and all(
-        re.fullmatch(r"0\.\d+ and 0\.\d+", y) for y in stairs)
+    return bool(streets) and all(re.fullmatch(NUM, y) for y in streets) and all(
+        re.fullmatch(NUM + " and " + NUM, y) for y in stairs)
 
 
-def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False, sparkles: bool = False) -> dict:
+def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False, sparkles: bool = False,
+         skip: tuple = ()) -> dict:
     """One map's data from its "Maps" row and its icon section [part] (None: no section)."""
     regular = row["Regular name"].replace("(boss)", "").strip()
     boss = "(boss)" in row["Regular name"]
@@ -225,6 +240,11 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     # swept like one with no picture
     if picture and boss and not _placed(part):
         picture = False
+    # a drawn boss map with one street row gives nothing to place it by: swept
+    if picture and boss:
+        rows = {r["Street row (y)"] for t in _tables(part) if t and "Street row (y)" in t[0] for r in t}
+        if len(rows) == 1 and not all(r.startswith("0.") for r in rows):
+            picture = False
     out: dict = {"names": names}
     if boss:
         out["boss"] = True
@@ -237,7 +257,9 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     if part is None:
         raise DraftError(f"{where}: no '### Map' section under the icons")
     segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
-    icons = _icons(part, segs, where, set(over), sparkles)
+    icons = _icons(part, segs, where, set(over), sparkles, skip)
+    if _in_pixels(segs):
+        out["units"] = "picture"
     out.update(segs=segs, links=links)
     if "chests" not in over:
         out["chests"] = icons["chests"]
@@ -331,9 +353,10 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     rows = _table(wiki.get("Maps", []), "Regular name", f"{where}, Maps")
     maps = []
     for n, row in enumerate(rows, 1):
-        part = next((body for head, body in icons.items() if head.startswith(f"Map {n},")), None)
+        part = next((body for head, body in icons.items() if head.startswith((f"Map {n},", f"Map {n} picture"))), None)
         over = (choices.get("maps") or {}).get(n) or {}
-        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1, sparkles=bool(choices.get("random_sparkles"))))
+        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1, sparkles=bool(choices.get("random_sparkles")),
+                         skip=tuple(choices.get("skip_icons") or ())))
     _walk_scales(maps)
     if not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
         raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")
@@ -469,6 +492,8 @@ def mark_tested(dungeon_id: str) -> None:
     text = path.read_text(encoding="utf-8")
     if "\n  tested: false\n" not in text:
         raise DraftError(f"{dungeon_id}: already marked tested")
+    if "units: picture" in text:
+        raise DraftError(f"{dungeon_id}: a map is still in picture pixels: store what fix-from-trail prints first")
     text = text.replace("\n  tested: false\n", "\n")
     text = re.sub(r"\n +unchecked: true(?=\n)", "", text)
     text = text.replace(NOT_TESTED, "")

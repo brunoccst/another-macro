@@ -153,4 +153,25 @@ class CarefulRunTest {
         assertTrue(old.tested)
         assertFalse(old.maps[0].unchecked)
     }
+
+    /** [stored] as a drawing would hold it: pixels, on a screen [aspect] times as wide as high. */
+    private val aspect = 2.2
+    private val drawn = CarefulRun.Fit(1.0 / 0.0006, 0.0, 0.0, 1.0 / aspect, 0.0).let { f ->
+        AreaNav.Layout(stored.segs.map { AreaNav.Seg(f.y(it.y), f.x(it.x1), f.x(it.x2)) }, stored.links.map { AreaNav.Link(f.x(it.x), f.y(it.y1), f.y(it.y2)) })
+    }
+
+    @Test fun placesADrawingOnTheStreets() {
+        val way = Point(arrival.x / 0.0006, drawn.segs[2].y)
+        val got = CarefulRun.fitPicture(drawn, stored, listOf(arrival), listOf(way), aspect)
+        assertNotNull(got)
+        for (i in stored.segs.indices) {
+            assertEquals(stored.segs[i].y, got!!.fit.y(drawn.segs[i].y), 0.012)
+            assertEquals(stored.segs[i].x1, got.fit.x(drawn.segs[i].x1), 0.008)
+        }
+    }
+
+    @Test fun noPlaceForADrawingOnOtherStreets() {
+        val other = AreaNav.Layout(listOf(AreaNav.Seg(0.30, 0.10, 0.20), AreaNav.Seg(0.75, 0.70, 0.90)), emptyList())
+        assertNull(CarefulRun.fitPicture(drawn, other, listOf(Point(0.15, 0.30)), emptyList(), aspect))
+    }
 }

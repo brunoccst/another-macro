@@ -25,7 +25,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
 | Dragon Palace | [dragon-palace.md](dragon-palace.md) | no phone notes yet (macro not tested) |
-| Dream Flower | [dream-flower.md](dream-flower.md) | wiki facts only: no macro or phone notes yet |
+| Dream Flower | [dream-flower.md](dream-flower.md) | no phone notes yet (macro not tested) |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
 | Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | no phone notes yet (macro not tested) |
@@ -41,12 +41,12 @@ needs, and the page layouts: [templates](../../templates.md).
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
 | Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
-| Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
+| Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | no phone notes yet (macro not tested) |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
 | Meigoku | [meigoku.md](meigoku.md) | no phone notes yet (macro not tested) |
 | Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | no phone notes yet (macro not tested) |
-| Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | wiki facts only: no macro or phone notes yet |
+| Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | no phone notes yet (macro not tested) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Mysterious Vortex (shared rules) | [mysterious-vortex.md](mysterious-vortex.md) | wiki facts only: what the seven share |
 | Mysterious Vortex - Dust City | [mysterious-vortex-dust-city.md](mysterious-vortex-dust-city.md) | wiki facts only: no macro or phone notes yet |
@@ -89,7 +89,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | no phone notes yet (macro not tested) |
 | Toto Dreamland | [toto-dreamland.md](toto-dreamland.md) | no phone notes yet (macro not tested) |
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
-| Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | wiki facts only: no macro or phone notes yet |
+| Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | no phone notes yet (macro not tested) |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | no phone notes yet (macro not tested) |
 | Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Underworld | [underworld.md](underworld.md) | - |
