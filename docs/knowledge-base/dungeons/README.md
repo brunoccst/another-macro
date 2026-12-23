@@ -12,6 +12,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Garulea Continent | [antiquity-garulea-continent.md](antiquity-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | wiki facts only: no macro or phone notes yet |
 | Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | wiki facts only: no macro or phone notes yet |
 | Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | wiki facts only: no macro or phone notes yet |
@@ -19,6 +20,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | wiki facts only: no macro or phone notes yet |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | wiki facts only: no macro or phone notes yet |
+| City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | wiki facts only: no macro or phone notes yet |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | wiki facts only: no macro or phone notes yet |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
@@ -34,6 +36,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | wiki facts only: no macro or phone notes yet |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
+| Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
@@ -48,6 +51,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | wiki facts only: no macro or phone notes yet |
 | Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | wiki facts only: no macro or phone notes yet |
 | Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | wiki facts only: no macro or phone notes yet |
+| Sapient Complex: Midnight | [sapient-complex-midnight.md](sapient-complex-midnight.md) | wiki facts only: no macro or phone notes yet |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |
 | Snake Liver Damaku | [snake-liver-damaku.md](snake-liver-damaku.md) | wiki facts only: no macro or phone notes yet |
 | The Riftbreaker | [the-riftbreaker.md](the-riftbreaker.md) | wiki facts only: no macro or phone notes yet |
