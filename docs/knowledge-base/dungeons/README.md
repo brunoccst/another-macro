@@ -27,7 +27,9 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dragon Palace | [dragon-palace.md](dragon-palace.md) | wiki facts only: no macro or phone notes yet |
 | Dream Flower | [dream-flower.md](dream-flower.md) | wiki facts only: no macro or phone notes yet |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
+| Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | wiki facts only: no macro or phone notes yet |
+| Entrana | [entrana.md](entrana.md) | wiki facts only: no macro or phone notes yet |
 | Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | wiki facts only: no macro or phone notes yet |
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | wiki facts only: no macro or phone notes yet |
@@ -37,6 +39,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | wiki facts only: no macro or phone notes yet |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
+| Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | wiki facts only: no macro or phone notes yet |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | wiki facts only: no macro or phone notes yet |
 | Meigoku | [meigoku.md](meigoku.md) | wiki facts only: no macro or phone notes yet |
