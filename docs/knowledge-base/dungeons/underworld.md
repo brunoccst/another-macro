@@ -386,11 +386,21 @@ sparkles are read off its bag icons); the Tomb route was not yet run by the macr
 
 Newest first.
 
+#### Sparkle stars (2026-12-23, evening run: 0 of 4, then the finder changed; not yet run on the phone)
+
+The run's four miss screenshots showed why: the finder looked for a teal glow (made for another
+dungeon's medals). Here the sparkle is several small four-pointed stars with rays on the diagonals,
+green-white or blue-white, coming and going round the spot: seen at screen x 0.436 to 0.500, y 0.516
+to 0.561, next to the party. The taps had gone to bits of the party's sprites instead, and the fourth
+spot got none. The finder now looks for that shape over a few frames, at y 0.48 to 0.565, and taps at
+y 0.527 in the middle of the stars seen, then beside it. On the same four screenshots it finds the
+stars in the three that show them and nothing in the fourth, which shows none.
+
 #### Sparkle pickups (2026-12-23, the new tapping not yet run on the phone)
 
 5 of 18 sparkle spots gave a banner in five earlier runs: the macro tapped scenery lights and
-walked after them. It now taps only a light where the one at the spot shows (screen x 0.42-0.62,
-y 0.50-0.55), steps to both sides of the spot, and checks the bag icon after a miss.
+walked after them. It now taps only by the party, steps to both sides of the spot, and checks the
+bag icon after a miss (where and what it taps: the newer note above).
 
 #### Fewer area-map looks (2026-12-22, not yet run on the phone)
 
