@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 52 / 82 |
+| Dungeons with wiki facts stored | 55 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 52 / 82 |
+| Dungeons with icon maps | 55 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -66,6 +66,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Proto Eden | - | ✅ | - | ✅ |
 | Toto Dreamland | - | ✅ | - | ✅ |
 | Antiquity Garulea Continent | - | ✅ | - | ✅ |
+| Edax Unigan | - | ✅ | - | ✅ |
+| Entrana | - | ✅ | - | ✅ |
+| Jasmond | - | ✅ | - | ✅ |
 | Forest of Forgetfulness | - | ✅ | - | ✅ |
 | Hanging Garden | - | ✅ | - | ✅ |
 | Astral Ruins | - | ✅ | - | ✅ |
@@ -93,10 +96,7 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Otherlands: Elzion Region. Area 4 | - | - | - | - |
 | Otherlands: Ratle Region. Area 3 | - | - | - | - |
 | Otherlands: Ratle Region. Area 4 | - | - | - | - |
-| Edax Unigan | - | - | - | - |
-| Entrana | - | - | - | - |
 | Future Garulea Continent | - | - | - | - |
-| Jasmond | - | - | - | - |
 | Omegapolis | - | - | - | - |
 | Present Garulea Continent | - | - | - | - |
 | Mysterious Vortex - Warped Cochlea | - | - | - | - |
