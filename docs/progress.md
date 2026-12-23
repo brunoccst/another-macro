@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 76 / 82 |
+| Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 76 / 82 |
+| Dungeons with icon maps | 79 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -66,6 +66,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Otherlands: Baruoki Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 3 | - | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Beast King's Castle | - | ✅ | - | ✅ |
 | Former KMS HQ | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
@@ -104,12 +107,9 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 3 | - | - | - | - |
-| Otherlands: Baruoki Region. Area 4 | - | - | - | - |
-| Otherlands: Elzion Region. Area 3 | - | - | - | - |
-| Otherlands: Elzion Region. Area 4 | - | - | - | - |
-| Otherlands: Ratle Region. Area 3 | - | - | - | - |
-| Otherlands: Ratle Region. Area 4 | - | - | - | - |
+| Otherlands: Baruoki Region. Area 4 | - | ✅ | - | - |
+| Otherlands: Elzion Region. Area 4 | - | ✅ | - | - |
+| Otherlands: Ratle Region. Area 4 | - | ✅ | - | - |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean

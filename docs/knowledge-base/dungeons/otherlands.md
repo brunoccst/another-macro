@@ -1,28 +1,32 @@
 # Otherlands
 
-What the Otherlands dungeons share. Read it with the dungeon's own page: [Baruoki Region. Area 1](otherlands-baruoki-area-1.md), [Elzion Region. Area 1](otherlands-elzion-area-1.md), [Ratle Region. Area 1](otherlands-ratle-area-1.md), [Baruoki Region. Area 2](otherlands-baruoki-area-2.md), [Elzion Region. Area 2](otherlands-elzion-area-2.md), [Ratle Region. Area 2](otherlands-ratle-area-2.md).
-Areas 3 and 4 of each region have no page yet.
+What the Otherlands dungeons share. Read it with the dungeon's own page: [Baruoki Region. Area 1](otherlands-baruoki-area-1.md), [Elzion Region. Area 1](otherlands-elzion-area-1.md), [Ratle Region. Area 1](otherlands-ratle-area-1.md), [Baruoki Region. Area 2](otherlands-baruoki-area-2.md), [Elzion Region. Area 2](otherlands-elzion-area-2.md), [Ratle Region. Area 2](otherlands-ratle-area-2.md),
+[Baruoki Region. Area 3](otherlands-baruoki-area-3.md), [Elzion Region. Area 3](otherlands-elzion-area-3.md), [Ratle Region. Area 3](otherlands-ratle-area-3.md), [Baruoki Region. Area 4](otherlands-baruoki-area-4.md), [Elzion Region. Area 4](otherlands-elzion-area-4.md), [Ratle Region. Area 4](otherlands-ratle-area-4.md).
 
 ## From the wiki
 
-Source: anothereden.wiki, the six area pages ("Otherlands: <Region> Region/Area <1 or 2>", revisions on each
+Source: anothereden.wiki, the twelve area pages ("Otherlands: <Region> Region/Area <1 to 4>", revisions on each
 dungeon's page), read 2026-12-23. The wiki has no parent page for Otherlands. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Shape of a dungeon
 
 - Three regions: Baruoki (Present), Elzion (Future), Ratle (Antiquity).
-- Each area has three maps and six chests (two, one and three).
+- Areas 1 and 2 have three maps and six chests (two, one and three).
+- Area 3 has four maps and six chests (two, one, two and one) and more bosses.
+- Area 4 is one map with one chest and one boss; the wiki has no minimap for it.
 - The area pages list Hard and Very Hard, with their own chest contents. Whether the phone offers both is not checked.
-- Every area page marks the Cat Express Ticket as usable.
+- The pages mark the Cat Express Ticket as usable for Areas 1 to 3, not for Area 4.
 
 ### Completion rewards
 
-The area pages list none. [The dungeon list](../another-dungeon-list.md) says Otherlands Areas 1-3 give no completion
-rewards and take 2 tickets.
+Areas 1 to 3 list none ([the dungeon list](../another-dungeon-list.md) says the same, and that they take 2
+tickets). Area 4 has three reward slots and badges: see each Area 4 page.
 
 ### Mobs and Horrors
 
 Levels are Hard / Very Hard. "-" is no icon on the page. Drops are Hard / Very Hard. A Shiny is the rare mob.
+
+The tables below cover Areas 1 and 2 and what Area 3 shares with them. Area 3's own mobs are on its pages.
 
 #### Baruoki enemies
 
@@ -66,7 +70,7 @@ Very Hard: the first three mobs have HP 37,908 and speed 137; King of Extinction
   matches its chest table.
 - **Double arrow in a box**: a walk-through exit.
 - **Banner with "!"** (orange, or pale under an enemy picture): a boss spot. Our reading: the pictures put enemy
-  pictures that match the area's bosses on the pale ones, and in all six areas the number of spots equals the
+  pictures that match the area's bosses on the pale ones, and in Areas 1 to 3 the number of spots equals the
   number of bosses listed.
 - **White "!" in a grey circle**: something to press, often just beyond a boss spot. The pages don't say what.
 - **Star with a triangle** (red, orange or blue): a Horror, facing the way the triangle points. Orange is read as a

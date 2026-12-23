@@ -8,6 +8,8 @@ General rules (keys, fight limit, rare maps, rewards, Cat Express Tickets): see
 [another-dungeon.md](another-dungeon.md). Which of these the macros run: see
 [the macro list](../macros.md#all-dungeons).
 
+Levels of Otherlands Areas 3 and 4 are from their own wiki pages (read 2026-12-23).
+
 82 dungeons; one with both difficulties is listed once. Two were added on 2026-12-23: Another Grave (now in
 the same grids; it needs Asellus, Gustave and Polka in the party) and Antiquity Zerberiya Continent: Shade
 (not in the grids; from its own page, revision 319649, its enemies column is the boss's). Columns:
@@ -69,12 +71,12 @@ the same grids; it needs Asellus, Gustave and Polka in the party) and Antiquity 
 | Otherlands: Elzion Region. Area 2 | Future | 55 | 75 | light + shadow | weak blunt, fire, wind; resist earth | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 2 |
 | Otherlands: Ratle Region. Area 2 | Antiquity | 55 | 75 | light + shadow | weak earth, fire, slash, water; resist fire, water, wind | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 2 |
 | Dogma Tower | Present | 60 | 65 | light + shadow | weak fire; resist blunt | weak fire; resist blunt | Hard and Very Hard | Nopaew (Light) | Dogma Tower (Another Dungeon) |
-| Otherlands: Baruoki Region. Area 3 | Present | 60-80 | - | light + shadow | weak fire, slash, wind; resist earth, water, wind; absorb wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 3 |
-| Otherlands: Baruoki Region. Area 4 | Present | 60-80 | - | shadow | weak magic, wind | - | neither | - | Otherlands: Baruoki Region/Area 4 |
-| Otherlands: Elzion Region. Area 3 | Future | 60-80 | - | light + shadow | weak blunt, fire, wind; resist earth | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 3 |
-| Otherlands: Elzion Region. Area 4 | Future | 60-80 | - | light | weak wind; resist earth, water | - | neither | - | Otherlands: Elzion Region/Area 4 |
-| Otherlands: Ratle Region. Area 3 | Antiquity | 60-80 | - | light + shadow | weak water; resist earth, fire, pierce, wind; absorb fire | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 3 |
-| Otherlands: Ratle Region. Area 4 | Antiquity | 60-80 | - | light | weak water; resist wind; absorb fire | - | neither | - | Otherlands: Ratle Region/Area 4 |
+| Otherlands: Baruoki Region. Area 3 | Present | 60 | 80 | light + shadow | weak fire, slash, wind; resist earth, water, wind; absorb wind | - | Hard (2 tickets) | - | Otherlands: Baruoki Region/Area 3 |
+| Otherlands: Baruoki Region. Area 4 | Present | 60 | 80 | shadow | weak magic, wind | - | neither | - | Otherlands: Baruoki Region/Area 4 |
+| Otherlands: Elzion Region. Area 3 | Future | 60 | 80 | light + shadow | weak blunt, fire, wind; resist earth | - | Hard (2 tickets) | - | Otherlands: Elzion Region/Area 3 |
+| Otherlands: Elzion Region. Area 4 | Future | 60 | 80 | light | weak wind; resist earth, water | - | neither | - | Otherlands: Elzion Region/Area 4 |
+| Otherlands: Ratle Region. Area 3 | Antiquity | 60 | 80 | light + shadow | weak water; resist earth, fire, pierce, wind; absorb fire | - | Hard (2 tickets) | - | Otherlands: Ratle Region/Area 3 |
+| Otherlands: Ratle Region. Area 4 | Antiquity | 60 | 80 | light | weak water; resist wind; absorb fire | - | neither | - | Otherlands: Ratle Region/Area 4 |
 | Beast King's Castle | Present | 64 | 72 | shadow | - | - | Hard and Very Hard | Feinne (Shadow) | Beast King's Castle (Another Dungeon) |
 | Burning Beast King's Castle | Present | 65 | 70 | light + shadow | - | - | Hard and Very Hard | Deirdre (Shadow) | Burning Beast King's Castle (Another Dungeon) |
 | Former KMS HQ | Future | 65 | 70 | light + shadow | - | - | Hard and Very Hard | Galliard (Shadow) | Former KMS HQ (Another Dungeon) |
