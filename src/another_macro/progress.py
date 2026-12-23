@@ -18,6 +18,21 @@ KNOWLEDGE = ROOT / "docs/knowledge-base"
 CATS = ROOT / "src/another_macro/scenarios/cat_scratchbook/templates/cat_spots.yaml"
 
 
+WIKI, PHONE, ICONS = "## From the wiki", "## Found on the phone", "## Icons on the area maps"
+# the one line a section holds when there is nothing in it yet (docs/templates.md)
+EMPTY = {PHONE: "Not checked on the phone yet.", ICONS: "No picture of the area maps yet."}
+
+
+def has_section(lines: list[str], heading: str) -> bool:
+    """True when the page has the section and it holds more than its "nothing yet" line."""
+    if heading not in lines:
+        return False
+    start = lines.index(heading) + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+    body = [x.strip() for x in lines[start:end] if x.strip()]
+    return body != [EMPTY.get(heading)]
+
+
 def dungeons() -> list[dict]:
     """One dict per row of the "All dungeons" table: what exists for that dungeon."""
     out = []
@@ -31,9 +46,9 @@ def dungeons() -> list[dict]:
         out.append({
             "name": m.group(2),
             "macro": m.group(3) != "todo",
-            "wiki": "## From the wiki" in sections,
-            "notes": "## Found on the phone" in sections,
-            "icons": "## Icons on the area maps" in sections,
+            "wiki": has_section(sections, WIKI),
+            "notes": has_section(sections, PHONE),
+            "icons": has_section(sections, ICONS),
         })
     return out
 
