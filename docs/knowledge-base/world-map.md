@@ -172,7 +172,7 @@ and [dungeons/README.md](dungeons/README.md).
 Source: anothereden.wiki, page "Map", revision 340562 (last edited 2026-08-12), saved by the user on
 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art. The page has no map positions.
 
-Listed so far: the Migleina, "???" and Garulea tabs (saved as three files). The Zerberiya, Hollow
+Listed so far: the Migleina, "???", Garulea and Zerberiya tabs (saved as four files). The Hollow
 (Time Layer) and Edax tabs are not listed yet. "Fast travel: yes" means the page marks the
 place as reachable from the World Map. A group is a set the page lists together (an island, a town).
 Whether a place is unlocked on this account is not on the page.
@@ -633,6 +633,26 @@ Whether a place is unlocked on this account is not on the page.
 | Satellite Stadium | - | Chapter 74 | yes | food, enemies, rift records |
 | Satellite Stadium Staff Hallway | - | The Apex of Logic and Cardinal Scales Chapter 6 | - | enemies, rift records |
 | Wasteland Channel | - | The Apex of Logic and Cardinal Scales Chapter 6 | - | enemies |
+
+### Zerberiya Continent - Antiquity Locations
+
+| Place | Group | Unlocked by | Fast travel | Other marks |
+|---|---|---|---|---|
+| Lightning Haven | - | Song of Sword and Wings of Lost Paradise Chapter 2 | yes | food |
+| Barbera Untrodden Region | - | Song of Sword and Wings of Lost Paradise Chapter 2 | - | enemies |
+| Davola Underground Caverns | - | Song of Sword and Wings of Lost Paradise Chapter 3 | yes | enemies |
+| Winged People's Village | - | Song of Sword and Wings of Lost Paradise Chapter 3 | yes | food |
+| Chasselas Crystal Region | - | Song of Sword and Wings of Lost Paradise Chapter 4 | - | food, enemies |
+| Merlot Ward | - | Song of Sword and Wings of Lost Paradise Chapter 5 | yes | food |
+| Future Merlot Ward | - | Sword In Heart | - | - |
+| Gewuerz Church HQ | - | Song of Sword and Wings of Lost Paradise Chapter 6 | yes | food |
+| Crystalline Tower | - | Song of Sword and Wings of Lost Paradise Chapter 6 | yes | enemies |
+| Uncharted Region Verdot | - | Song of Sword and Wings of Lost Paradise Chapter 7 | - | enemies, rift records |
+| Atlantica | - | Song of Sword and Wings of Lost Paradise Chapter 7 | yes | food |
+| Spirit Sanctuary | - | Song of Sword and Wings of Lost Paradise Chapter 8 | yes | enemies |
+| Lunar Ghost City | - | Song of Sword and Wings of Lost Paradise Chapter 9 | yes | food, enemies |
+| Schnaud Castle | - | Song of Sword and Wings of Lost Paradise Chapter 10 | yes | enemies |
+| Port Arinto | - | Song of Sword and Wings of Lost Paradise Chapter 10 | yes | - |
 
 ## From the wiki: Keruri Highroad
 
