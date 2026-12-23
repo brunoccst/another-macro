@@ -102,6 +102,13 @@ class DoorSurveyTest {
         assertEquals(emptyList<String>(), DoorSurvey.matches("Toto", n))
     }
 
+    @Test fun aLabelOnTwoLinesIsOne() {
+        val got = DoorSurvey.labels(listOf(line("Corridor of Time", 0.23, 0.69), line("Layers", 0.23, 0.73),
+            line("Home's Lost Atelier", 0.17, 0.86), line("Sealed", 0.76, 0.21), line("Realm", 0.76, 0.24),
+            line("Otherlands", 0.85, 0.23), line("Expand", 0.84, 0.91)))
+        assertEquals(listOf("Corridor of Time Layers", "Home's Lost Atelier"), got.map { it.text })
+    }
+
     @Test fun namesIncludeEntriesWithNoEra() {
         val n = KnownDoors.parseNames("Edax Unigan: {unchecked: true}\nVortex: {era: Present, label: Mysterious Vortex}\n")
         assertEquals(mapOf("Edax Unigan" to "Edax Unigan", "Vortex" to "Mysterious Vortex"), n)

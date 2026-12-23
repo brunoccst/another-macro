@@ -46,7 +46,7 @@ object DungeonDoor {
      */
     data class Door(val dungeon: String, val era: String, val continent: String? = null, val area: String? = null,
                     val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null,
-                    val unchecked: Boolean = false) {
+                    val unchecked: Boolean = false, val icon: String? = null, val locked: Boolean = false) {
         /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
         fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
             "mode" to "travel", "dungeon" to dungeon, OPTION to "$goToDoor", "white_key_check" to "$whiteKeyCheck",
@@ -112,7 +112,12 @@ object DungeonDoor {
             ctx.tap(AnotherDungeon.AD_CLOSE); ctx.wait(1.5)
             return HELD
         }
+        if (door.icon != null) return openIcon(ctx, door)
         val blocked = !switchEra(ctx, door.era)
+        // not unlocked yet: one look at the tab, no search (the label shows once the quest is done)
+        if (door.locked && !inView(ctx, listOfNotNull(door.dungeon, door.label).toTypedArray())) {
+            return "failed: ${door.dungeon} is not unlocked yet (not on the ${door.era} map when surveyed)"
+        }
         val notes = ArrayList<String>()
         val wants = listOfNotNull(door.dungeon, door.label).toTypedArray()
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
@@ -146,6 +151,27 @@ object DungeonDoor {
         }
         ctx.wait(2.0)
         return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
+    }
+
+    /**
+     * A dungeon behind one of the door map's icons (Sealed Realm, Otherlands; shown on every era tab): the
+     * icon, then the region tile when [Door.area] names one. It ends with the dungeon's tile in view
+     * (not tapped: the tile is what asks for the key).
+     */
+    private fun openIcon(ctx: Context, door: Door): String {
+        val icon = door.icon!!
+        MacroLog.status("Door map: $icon")
+        // "Sealed Realm" is written on two lines: the lower word is the one to tap
+        AnotherDungeon.tapText(ctx, icon.substringAfterLast(' '), exact = true, minY = 0.15)
+            ?: return "failed: no $icon icon on the door map: ${seen(ctx)}"
+        ctx.wait(2.0)
+        door.area?.let {
+            MacroLog.status("Door map: $it")
+            AnotherDungeon.tapText(ctx, it, minY = 0.15) ?: return "failed: $it not under $icon: ${seen(ctx)}"
+            ctx.wait(2.0)
+        }
+        if (!inView(ctx, arrayOf(door.label ?: door.dungeon))) return "failed: ${door.dungeon} not under $icon: ${seen(ctx)}"
+        return "$ARRIVED${door.dungeon}$PANEL"
     }
 
     /** The era's tab on the door map, another continent or era first when it ignores the tap; true when it is open. */
@@ -304,7 +330,9 @@ object DungeonDoor {
             }
             override fun onField() = ctx.refresh().let { ctx.find("field_menu_button") != null }
             override fun openEra(era: String): Boolean {
-                if (onField() && openDoor(ctx) != null) return false
+                // from a fresh map every time: a place's own view has no era tabs
+                if (!onField()) { AnotherDungeon.closePanel(ctx); AnotherDungeon.waitForField(ctx, 8) }
+                if (openDoor(ctx) != null) return false
                 return switchEra(ctx, era)
             }
             override fun continents(): List<String> {
@@ -420,7 +448,8 @@ object KnownDoors {
             fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             val era = s("era") ?: return@forEach
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
-                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true)
+                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true,
+                s("icon"), e["locked"] == true)
         }
         return out
     }

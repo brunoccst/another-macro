@@ -1,6 +1,7 @@
 # Where each Another Dungeon sits on the door map, for the basic macro dungeon-door (logic/DungeonDoor.kt):
 # <dungeon>: {era: the door map's era tab, continent: the Expand entry (only where the tab doesn't open on it),
-# area: the label whose map holds the dungeon, label: the dungeon's label when it isn't its name,
+# area: the label whose map holds the dungeon (with `icon`: the region tile under that icon),
+# icon: the door map icon the dungeon is behind (Sealed Realm, Otherlands), locked: not unlocked when surveyed, label: the dungeon's label when it isn't its name,
 # max_x: how far right the label may sit (the app's own buttons cover the right edge)}.
 # The pan that brings a label into the clear is learned on the phone (files/known_doors.json) and wins over
 # this seed. This list wins over the `dungeon:` block's era/area/label, which are the fallback for a dungeon not listed here (docs/dungeon-data.md).
@@ -14,7 +15,7 @@ Phantom Crystal Dimension: {era: "???", continent: Illusion World, label: Phanto
 # `unchecked: true`: from the wiki only, nothing seen on the phone. dungeon-door's `mode: survey` reads the
 # names here and reports where each one is; an entry without an `era` has no known tab yet.
 Industrial Ruins: {era: Future, unchecked: true}
-Transitory Time Space: {unchecked: true}
+Transitory Time Space: {era: Antiquity, icon: Sealed Realm, label: Transitory}
 Nadara Volcano: {era: Antiquity, unchecked: true}
 Man-eating Marsh: {era: Antiquity, unchecked: true}
 Miglance Labyrinth: {era: Present, unchecked: true}
@@ -36,21 +37,21 @@ Path of Avarice: {era: Antiquity, unchecked: true}
 Riftbreaker Ark: {era: Future, unchecked: true}
 Wyrmrest Isle - Dragon's Depths: {era: Antiquity, unchecked: true}
 Wyrmrest Isle - Quadra Wastes: {era: Antiquity, unchecked: true}
-"Otherlands: Baruoki Region. Area 1": {era: Present, unchecked: true}
-"Otherlands: Elzion Region. Area 1": {era: Future, unchecked: true}
-"Otherlands: Ratle Region. Area 1": {era: Antiquity, unchecked: true}
+"Otherlands: Baruoki Region. Area 1": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 1}
+"Otherlands: Elzion Region. Area 1": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 1}
+"Otherlands: Ratle Region. Area 1": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 1}
 Mayu's Dream World: {era: Future, unchecked: true}
 The Riftbreaker: {era: Future, unchecked: true}
 Tower of Stars: {era: Antiquity, unchecked: true}
-"Otherlands: Baruoki Region. Area 2": {era: Present, unchecked: true}
-"Otherlands: Elzion Region. Area 2": {era: Future, unchecked: true}
-"Otherlands: Ratle Region. Area 2": {era: Antiquity, unchecked: true}
-"Otherlands: Baruoki Region. Area 3": {era: Present, unchecked: true}
-"Otherlands: Baruoki Region. Area 4": {era: Present, unchecked: true}
-"Otherlands: Elzion Region. Area 3": {era: Future, unchecked: true}
-"Otherlands: Elzion Region. Area 4": {era: Future, unchecked: true}
-"Otherlands: Ratle Region. Area 3": {era: Antiquity, unchecked: true}
-"Otherlands: Ratle Region. Area 4": {era: Antiquity, unchecked: true}
+"Otherlands: Baruoki Region. Area 2": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 2}
+"Otherlands: Elzion Region. Area 2": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 2}
+"Otherlands: Ratle Region. Area 2": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 2}
+"Otherlands: Baruoki Region. Area 3": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 3}
+"Otherlands: Baruoki Region. Area 4": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 4}
+"Otherlands: Elzion Region. Area 3": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 3}
+"Otherlands: Elzion Region. Area 4": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 4}
+"Otherlands: Ratle Region. Area 3": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 3}
+"Otherlands: Ratle Region. Area 4": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 4}
 Beast King's Castle: {era: Present, unchecked: true}
 Former KMS HQ: {era: Future, unchecked: true}
 Ruins of Rucyana: {era: Present, unchecked: true}
@@ -78,7 +79,7 @@ Burning Kurosagi Castle: {era: Present, unchecked: true}
 Meigoku: {era: Present, unchecked: true}
 What the Planet Dreamt: {era: Present, unchecked: true}
 Home's Lost Atelier: {era: Present, unchecked: true}
-Ephemeral Time Space: {unchecked: true}
+Ephemeral Time Space: {era: Antiquity, icon: Sealed Realm, label: Ephemeral}
 "Antiquity Zerberiya Continent: Crystal": {era: Antiquity, unchecked: true}
 "Antiquity Zerberiya Continent: Shade": {era: Antiquity, unchecked: true}
 "Antiquity Zerberiya Continent: Thunder": {era: Antiquity, unchecked: true}
