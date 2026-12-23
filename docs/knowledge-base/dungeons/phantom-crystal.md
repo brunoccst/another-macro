@@ -9,9 +9,15 @@ only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
-| Entry | only with a White Key (10% drop at the end of any Another Dungeon run, any difficulty) |
+| Era tab | "???" (glows light blue while a White Key is held) |
+| Recommended level | - |
+| Required character | - |
+| Story character | - |
+| Entry cost | only with a White Key (10% drop at the end of any Another Dungeon run, any difficulty) |
+| Cat Express Ticket | - |
+| Completion reward slots | - |
 | Keys held | one White Key at a time; while one is held the door glows and the "???" era tab glows light blue |
 | Enemies | none |
 | Outcome | since v2.1.2 the run's end is fixed when the key drops: which portal is taken plays no role |
@@ -22,18 +28,18 @@ final world as about 2.2% and assumes today's are similar.
 
 ### Maps
 
-| World | Place it shows | Chests | Portals (wiki names) |
-|---|---|---|---|
-| I | Aldo's Room | 0 | Drawer, Window, Bed |
-| II | Zol Plains | 3 | Lake, Plant |
-| III | Industrial Ruins | 3 | Ladder A, Ladder B, Ladder C |
-| IV | Acteul | 3 | Boat, Lake |
-| V | Baruoki | 3 | Well, Balloon, Statue, Varuo (see Special rules) |
-| Final | Elzion | 4 | none (stairs out) |
-| Cape | Palsifal Dungeon | 4 | none (stairs out) |
-| Bonus | Ratle shop (three straw dummies) | 3 rewards | none: moves on by itself once emptied |
-| Bonus | Nuaru Uplands (many cats) | 3 rewards | none: moves on by itself once emptied |
-| Bonus | Izana building | 3 rewards | none: moves on by itself once emptied |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| I | Aldo's Room | - | 0 | portals: Drawer, Window, Bed |
+| II | Zol Plains | - | 3 | portals: Lake, Plant |
+| III | Industrial Ruins | - | 3 | portals: Ladder A, Ladder B, Ladder C |
+| IV | Acteul | - | 3 | portals: Boat, Lake |
+| V | Baruoki | - | 3 | portals: Well, Balloon, Statue, Varuo (see Special rules) |
+| Final | Elzion | - | 4 | no portal (stairs out) |
+| Cape | Palsifal Dungeon | - | 4 | no portal (stairs out) |
+| Bonus | Ratle shop (three straw dummies) | - | 3 rewards | no portal: moves on by itself once emptied |
+| Bonus | Nuaru Uplands (many cats) | - | 3 rewards | no portal: moves on by itself once emptied |
+| Bonus | Izana building | - | 3 rewards | no portal: moves on by itself once emptied |
 
 - Bonus worlds: 1% chance between any two worlds (from v1.7.5; Izana from v2.2.4). Two of the three
   can show in one run. Never after a portal that leads to the Cape.
@@ -41,22 +47,39 @@ final world as about 2.2% and assumes today's are similar.
 
 ### Every item spot
 
-The wiki lists prizes, not spots. Spots on the phone: [icons page](phantom-crystal.md).
+The wiki lists prizes, not spots. Spots on the phone: [Icons on the area maps](#icons-on-the-area-maps).
 
-| World | Chest 1 | Chest 2 | Chest 3 | Chest 4 |
+| Map | Spot | Where | Hard | Very Hard |
 |---|---|---|---|---|
-| II | 30,000 / 40,000 / 50,000 Git (70/20/10%) | High Class Scroll x1 | Murmur Script x5 | - |
-| III | 50,000 / 75,000 / 100,000 Git | High Class Scroll x1-2 | Prayer Script x5 | - |
-| IV | 100,000 / 200,000 / 300,000 Git | High Class Scroll x5 | Murmur Script x10 or Prayer Script x10 | - |
-| V | 1,000,000 Git | High Class Scroll x10 | Chant Script x1 | - |
-| Final | 3,000,000 Git | High Class Scroll x25 | Chant Script x3 | Cat Express Ticket x5 |
-| Cape | 10,000 Git | Medium Class Scroll x5 | Broken Club x1 | Cat Express Ticket x1-5 (random since v3.14.5) |
-| Ratle shop | High Class Weaponry Scroll x15 or High Class Scroll x50 (each of 3) | | | |
-| Nuaru Uplands | a random light or shadow weapon x1 (each of 3) | | | |
-| Izana | Frag. of Attack / Frag. of Life x150 or x300, Special Frag. x160, Special Crystal x20 | | | |
-
-Paw stamps: one cat in each of World II, III, IV and the Cape gives one stamp. Nuaru Uplands gives
-20 stamps at once on arrival. Varuo gives none.
+| II | Chest 1 | - | 30,000 / 40,000 / 50,000 Git (70/20/10%) | - |
+| II | Chest 2 | - | High Class Scroll x1 | - |
+| II | Chest 3 | - | Murmur Script x5 | - |
+| III | Chest 1 | - | 50,000 / 75,000 / 100,000 Git | - |
+| III | Chest 2 | - | High Class Scroll x1-2 | - |
+| III | Chest 3 | - | Prayer Script x5 | - |
+| IV | Chest 1 | - | 100,000 / 200,000 / 300,000 Git | - |
+| IV | Chest 2 | - | High Class Scroll x5 | - |
+| IV | Chest 3 | - | Murmur Script x10 or Prayer Script x10 | - |
+| V | Chest 1 | - | 1,000,000 Git | - |
+| V | Chest 2 | - | High Class Scroll x10 | - |
+| V | Chest 3 | - | Chant Script x1 | - |
+| Final | Chest 1 | - | 3,000,000 Git | - |
+| Final | Chest 2 | - | High Class Scroll x25 | - |
+| Final | Chest 3 | - | Chant Script x3 | - |
+| Final | Chest 4 | - | Cat Express Ticket x5 | - |
+| Cape | Chest 1 | - | 10,000 Git | - |
+| Cape | Chest 2 | - | Medium Class Scroll x5 | - |
+| Cape | Chest 3 | - | Broken Club x1 | - |
+| Cape | Chest 4 | - | Cat Express Ticket x1-5 (random since v3.14.5) | - |
+| Ratle shop | Reward 1 | - | High Class Weaponry Scroll x15 or High Class Scroll x50 | - |
+| Ratle shop | Reward 2 | - | High Class Weaponry Scroll x15 or High Class Scroll x50 | - |
+| Ratle shop | Reward 3 | - | High Class Weaponry Scroll x15 or High Class Scroll x50 | - |
+| Nuaru Uplands | Reward 1 | - | a random light or shadow weapon x1 | - |
+| Nuaru Uplands | Reward 2 | - | a random light or shadow weapon x1 | - |
+| Nuaru Uplands | Reward 3 | - | a random light or shadow weapon x1 | - |
+| Izana | Reward 1 | - | Frag. of Attack / Frag. of Life x150 or x300, Special Frag. x160, Special Crystal x20 | - |
+| Izana | Reward 2 | - | Frag. of Attack / Frag. of Life x150 or x300, Special Frag. x160, Special Crystal x20 | - |
+| Izana | Reward 3 | - | Frag. of Attack / Frag. of Life x150 or x300, Special Frag. x160, Special Crystal x20 | - |
 
 ### Fights
 
@@ -90,7 +113,7 @@ World.
 
 Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
 wiki facts: [above](#from-the-wiki); spots on the
-phone: [phantom-crystal-icons.md](phantom-crystal.md). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
+phone: [Icons on the area maps](#icons-on-the-area-maps). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
 before you change this macro.
 
 ### How it is entered
@@ -301,6 +324,10 @@ starting where the party arrives. Holds drift, so each "!" found re-sets the par
 | "!" on the drawer / window / bed | portal (any one: the outcome is fixed) | (0.64, 0.56) after R 1450 | yes |
 | "!" on the kingly-looking cat, notice board | paw stamp album menu (cancel) | not stored | no (skipped) |
 
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
+
 ### World II (Zol Plains)
 
 Left to right (the user, 2026-12-22): portal, portal, chest 1, chest 2, chest 3, cat. Arrival between
@@ -312,6 +339,10 @@ chest 3 and the cat.
 | cat "!" | paw stamp (walks about) | (0.67, 0.37) | yes |
 | portal "!" (lake, plant) | way on | (0.44, 0.37) | yes |
 
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
+
 ### World III (Industrial Ruins)
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
@@ -320,11 +351,24 @@ chest 3 and the cat.
 | cat "!" | paw stamp (walks about) | (0.33, 0.32) | yes |
 | ladder "!" | way on | (0.48, 0.33) | yes (last hold a guess) |
 
-### World IV (Acteul), World V (Baruoki), Final World (Elzion)
+Streets: none, the dimension has no area map.
 
-Not walked as fixed routes yet (seen 2026-11-11 and 2026-11-26 only): IV = water palace (3 chests on
-the right, cat, door "!" shows only close); V = village (3 chests, way on at the crystal pedestal);
-Final = 4 blue-grey chests, Sensationalist at the far right, stairs "!" at x 0.58.
+Stairs: none, the dimension has no area map.
+
+### World IV (Acteul)
+
+Not walked as a fixed route yet (seen 2026-11-11 and 2026-11-26 only): IV = water palace (3 chests on
+the right, cat, door "!" shows only close).
+
+### World V (Baruoki)
+
+Not walked as a fixed route yet (seen 2026-11-11 and 2026-11-26 only): V = village (3 chests, way on at
+the crystal pedestal).
+
+### World Final (Elzion)
+
+Not walked as a fixed route yet (seen 2026-11-11 and 2026-11-26 only): Final = 4 blue-grey chests,
+Sensationalist at the far right, stairs "!" at x 0.58.
 
 ### World's Cape (Palsifal Dungeon)
 
@@ -334,7 +378,11 @@ Final = 4 blue-grey chests, Sensationalist at the far right, stairs "!" at x 0.5
 | cat "!" | paw stamp (sits still) | x 0.17-0.34 (drifts), y 0.29-0.30 | yes (0.17) |
 | stairs "!" | way out (y about 0.234) | (0.46-0.48, 0.24) | yes |
 
-### Nuaru Uplands (bonus world, many cats)
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
+
+### World Nuaru Uplands (bonus world, many cats)
 
 Arrival: cats gather, black screen, "You got 20 stamps" banner. No portal: it moves on by itself after
 the third cat.
@@ -345,7 +393,11 @@ the third cat.
 | cat "!" | item | (0.38, 0.44) after a further L 500 | no |
 | hill cat "!" (shows only close) | item | (0.27, 0.13) after about R 1200 from the left wall | no |
 
-### Ratle shop and Izana building (bonus worlds)
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
+
+### World Ratle shop and Izana building (bonus worlds)
 
 Three straw dummies (Ratle) or, likely, three Cat Daruma (Izana: see the open questions), each with a
 "!". No spots stored.

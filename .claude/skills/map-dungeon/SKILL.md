@@ -25,9 +25,10 @@ Start from the dungeon's rows there.
 the "From the wiki" section of `docs/knowledge-base/dungeons/<dungeon>.md` (information only, no
 images, with the page and revision); what you learn on the phone goes to its "Found on the phone"
 section (dated).
-Write the page from the template in `docs/templates.md` (AGENTS.md 6.13): wiki facts, phone notes and
-map icons are its three sections; add the dungeon's row to `docs/knowledge-base/dungeons/README.md`.
-A section you can't write yet gets "not shared yet" in that row.
+Write the page from the template in `docs/templates.md` (AGENTS.md 6.13): keep every heading, in order, with
+its table columns (coordinates in tables, one spot per row, special cases under `### Extra: ...`); add the
+dungeon's row to `docs/knowledge-base/dungeons/README.md`. A section you can't write yet says so in its one
+line from the template, and the row says "not shared yet" with what is missing.
 The macro YAML (with its `dungeon:` block) and Kotlin carry only the data the run needs, and their comments
 only say what the code or data does.
 
@@ -106,9 +107,8 @@ boundary and read the first text/html part, in pieces, since pages run to ~12 MB
 Keep the downloads in the scratchpad: never commit wiki images or screenshots of
 the user's account (the repo is public).
 
-Write the page's facts into the "From the wiki" section of `docs/knowledge-base/dungeons/<dungeon>.md` (the format of the pages
-already there: source page and revision, overview, maps, enemies, chests, completion rewards; text
-and tables only).
+Write the page's facts into the "From the wiki" section of `docs/knowledge-base/dungeons/<dungeon>.md`, in the
+template's sections and table columns (`docs/templates.md`), with the source page and revision; text and tables only.
 
 ## 2. Extract each map's layout from its minimap
 

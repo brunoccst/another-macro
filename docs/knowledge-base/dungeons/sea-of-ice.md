@@ -11,28 +11,29 @@ chest rates are still "x%".
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
-| Difficulty | Very Hard only |
-| Required character | Sheila |
-| Story character (Light/Shadow points) | Sheila |
 | Recommended level | Very Hard 80 |
-| Cat Express Ticket (Skip) | yes |
-| 3rd reward | light + shadow icons (see [the list](../another-dungeon-list.md)) |
+| Required character | Sheila |
+| Story character | Sheila (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | Very Hard: 1st 24+, 2nd 60+, 3rd 120+ |
+| Difficulty | Very Hard only |
+| 3rd reward | light + shadow icons (see [the list](../another-dungeon-list.md)) |
 
 Bonus characters (also their Another Style / Extra Style): Pizzica 1.5x; Sheila, Nagi, Chiyo,
 Milsha, Clarte 1.1x.
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Sea of Rigor | - | 2 (chest 1 left, chest 2 right) |
-| 2 | Sea of Heat | Sea of Sear | 2 (chest 3 right, chest 4 left) |
-| 3 | Sea of Color | Sea of Splendor | 2 (chest 5 left, chest 6 right) |
-| 4 | The Abyss (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Sea of Rigor | - | 2 | chest 1 left, chest 2 right |
+| 2 | Sea of Heat | Sea of Sear | 2 | chest 3 right, chest 4 left |
+| 3 | Sea of Color | Sea of Splendor | 2 | chest 5 left, chest 6 right |
+| 4 | The Abyss (boss) | - | 1 | - |
 
 The wiki has minimaps for maps 1 to 3 (read icon by icon in
 [the icons below](#icons-on-the-area-maps)). On them: map 1 has
@@ -45,32 +46,44 @@ map 3's bottom exit is labelled BOSS. Bag icons with "!" are drawn at 3, 3 and 5
   (Source: altema.jp/anaden/koorinoumi, read 2026-12-22).
 - **Harpoon fishing** works here. A trap set here takes as long as one set elsewhere.
 
-### Fights
-
-Every enemy drops Celestial Soul (the boss drops nothing listed).
-
-| Enemy | Type | Level | Weak | Resist | Absorb |
-|---|---|---|---|---|---|
-| Evilocto | Mob | 80 | thunder | | shade |
-| Lithoceras | Mob | 80 | magic, wind, thunder | slash | |
-| Megados | Mob | 80 | magic, earth | water | |
-| Neo Clionen | Mob | 80 | thunder | wind | |
-| Red Jaggy | Mob | 80 | blunt, water | fire | |
-| Marine Mymyne | Horror | 85 | earth, magic | slash, pierce, blunt | |
-| Mysterisaurus | Horror | 85 | earth | water | |
-| Jawes | Horror | 85 | pierce, thunder | slash, magic, earth | |
-| Coral Bloom | Horror | 85 | water, blunt | fire, magic | |
-| Abyssal Queen | Boss | ?? | crystal | | |
-
 ### Every item spot
 
 All Celestial Soul. The wiki gives no drop rate for any amount (every one reads "x%", 2026-12-23).
 
-| Chests | Contents |
-|---|---|
-| 1-6, regular maps | x300, x400 or x500 |
-| 3-6, rare maps | x800 or x1000 |
-| 7 (The Abyss) | x800 or x1000 |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | left | - | Celestial Soul x300, x400 or x500 |
+| 1 | Chest 2 | right | - | Celestial Soul x300, x400 or x500 |
+| 2 | Chest 3 | right | - | Celestial Soul x300, x400 or x500 |
+| 2 rare | Chest 3 | right | - | Celestial Soul x800 or x1000 |
+| 2 | Chest 4 | left | - | Celestial Soul x300, x400 or x500 |
+| 2 rare | Chest 4 | left | - | Celestial Soul x800 or x1000 |
+| 3 | Chest 5 | left | - | Celestial Soul x300, x400 or x500 |
+| 3 rare | Chest 5 | left | - | Celestial Soul x800 or x1000 |
+| 3 | Chest 6 | right | - | Celestial Soul x300, x400 or x500 |
+| 3 rare | Chest 6 | right | - | Celestial Soul x800 or x1000 |
+| 4 | Chest 7 | The Abyss | - | Celestial Soul x800 or x1000 |
+
+### Fights
+
+Every enemy drops Celestial Soul (the boss drops nothing listed).
+
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Evilocto | Mob | - | - | 80 | thunder | - | shade | - | - | Celestial Soul |
+| Lithoceras | Mob | - | - | 80 | magic, wind, thunder | slash | - | - | - | Celestial Soul |
+| Megados | Mob | - | - | 80 | magic, earth | water | - | - | - | Celestial Soul |
+| Neo Clionen | Mob | - | - | 80 | thunder | wind | - | - | - | Celestial Soul |
+| Red Jaggy | Mob | - | - | 80 | blunt, water | fire | - | - | - | Celestial Soul |
+| Marine Mymyne | Horror | - | - | 85 | earth, magic | slash, pierce, blunt | - | - | - | Celestial Soul |
+| Mysterisaurus | Horror | - | - | 85 | earth | water | - | - | - | Celestial Soul |
+| Jawes | Horror | - | - | 85 | pierce, thunder | slash, magic, earth | - | - | - | Celestial Soul |
+| Coral Bloom | Horror | - | - | 85 | water, blunt | fire, magic | - | - | - | Celestial Soul |
+| Abyssal Queen | Boss | - | - | ?? | crystal | - | - | - | - | nothing listed |
+
+### Special rules
+
+The fishing pond has its own rules: [Extra: Fishing pond](#extra-fishing-pond).
 
 ### Completion rewards
 
@@ -81,7 +94,11 @@ All Celestial Soul. The wiki gives no drop rate for any amount (every one reads 
 - EXP scrolls: High Class Scroll (500,000 EXP), Medium Class Scroll (50,000 EXP).
 - One-time award "Searching the Sea of Ice": clear Sea of Ice (Very Hard).
 
-### Special rules: fishing pond
+### Open questions
+
+- Chest drop rates are unknown: the wiki does not give them.
+
+### Extra: Fishing pond
 
 - Registered inside the Sea of Ice (Very Hard), with its own completion achievement for every
   fish caught there.
@@ -115,12 +132,6 @@ All Celestial Soul. The wiki gives no drop rate for any amount (every one reads 
 | Jawes | Horror | don't work | 1 hour | 16 |
 | Mysterisaurus | Horror | don't work | 1 hour | 16 |
 
-
-### Open questions
-
-Chest drop rates are unknown: the wiki does not give them. What else is left open is named in
-[the learned page](sea-of-ice.md).
-
 ## Found on the phone
 
 Macro: `macros/dungeon/sea-of-ice.yaml` (its `dungeon:` block).
@@ -130,9 +141,27 @@ Last phone check: 2026-11-28. What the project found on the phone; read it befor
 
 - **Reach**: top left of the Migleina continent on the Antiquity map: "Glacial Place" opens a
   box with "Sea of Ice". Very Hard only (red key). The game asks for Sheila in the party.
+
 ### Route per map
 
 The data lives in the macro's `dungeon:` block; these are the facts behind it.
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | stairs | (0.383, -) | 2026-11-25 | took 2 tries |
+| 1 | stairs | (0.428, -) | 2026-11-27 | taken 0.005 off the data spot 0.432 |
+| 1 | stairs | (0.388, -) | 2026-11-27 | taken 0.005 off the data spot 0.383 |
+| 2 | stairs, left part of the bottom street | (0.411, -) | 2026-11-17 | from the middle street; taken at 0.416 on 2026-11-27 |
+| 2 | stairs down, first street | (0.550, -) | 2026-11-27 | data was 0.556, now 0.550 |
+| 2 | stairs, third street | (0.556, -) | 2026-12-22 | both took on the first try from 0.556-0.557 |
+| 2 | stairs down, second street | (0.443, -) | 2026-11-28 | data said 0.445 |
+| 2 | chest 2 | (0.428, 0.697) | 2026-11-27 | the last short walk moved the party only to 0.413 |
+| 2 | fish | (0.524, 0.586) | 2026-11-24 | on screen (the user saw it) but turned down by the finder |
+| 2 | fish | (0.430, 0.474) | 2026-11-24 | on screen (the user saw it) while the macro reported none |
+| 3 | stairs up to chest 1's street | (0.415, -) | 2026-11-18 | taken at 0.414 and 0.415; 0.420 was wrong; 0.414 again on 2026-11-27 |
+| 3 | stairs to the right part of the third street | (0.580, -) | 2026-11-17 | reached only from below |
+| 3 | stairs | (0.442, -) | 2026-11-28 | data said 0.436 |
+| 3 | fish icon | (0.483, 0.642) | 2026-11-17 | never had a fish in two runs |
 
 - **Area map**: a see-through overlay that scrolls up and down with the party (it draws ~0.035
   higher with the party two streets down), so each look lines the layout up with the streets
@@ -259,8 +288,7 @@ Dated run notes, newest first (the facts above hold the lasting findings; supers
 
 #### No sparkles since 2026-11-17 (explained 2026-12-23)
 
-The game stops showing T. Black Pearls once 50 have been collected (see the
-[wiki facts page](sea-of-ice.md)). A run that sees no light at any of 5 or
+The game stops showing T. Black Pearls once 50 have been collected (see [Maps](#maps)). A run that sees no light at any of 5 or
 more stored stops now makes later runs walk the route without them (`sparkles_recheck` looks again).
 
 #### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
@@ -304,38 +332,77 @@ eye, +-0.015. Not checked on the phone.
 
 ### Map 1, Sea of Rigor
 
-- START label and a lone "!" at (0.400, 0.283); arrival eye at (0.430, 0.334) on the top street's right end.
-- chests (2): (0.360, 0.590), (0.674, 0.728)
-- bags with "!" (3): (0.418, 0.475), (0.449, 0.586), (0.658, 0.618)
-- jar (shrimp icon) (1): (0.514, 0.475)
-- fish (1): (0.612, 0.618)
-- exit (double arrow, red arrow in): under the last street's left end, (0.610, 0.790); the street end is (0.590-0.615, 0.727)
-- no FEAR mark, no door sign
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| START label and lone "!" | not a stop (see Against the stored data) | (0.400, 0.283) | no |
+| Arrival eye | top street's right end | (0.430, 0.334) | yes (data 0.366) |
+| Chest | chest | (0.360, 0.590) | yes |
+| Chest | chest | (0.674, 0.728) | yes |
+| Bag with "!" | sparkle spot | (0.418, 0.475) | yes |
+| Bag with "!" | sparkle spot | (0.449, 0.586) | yes |
+| Bag with "!" | sparkle spot | (0.658, 0.618) | yes |
+| Jar (shrimp icon) | jar | (0.514, 0.475) | yes |
+| Fish | fish | (0.612, 0.618) | yes |
+| Double arrow, red arrow in | exit, under the last street's left end; the street end is (0.590-0.615, 0.727) | (0.610, 0.790) | yes |
+
+No FEAR mark, no door sign.
+
+Streets: not listed for this picture; the stored layout in the yaml matches it.
+
+Stairs: not listed for this picture; see Route per map.
 
 ### Map 2, Sea of Heat
 
-- arrival: double arrow (0.585, 0.284) with the eye on (0.584, 0.333) (top right, red arrow in)
-- chests (2): (0.581, 0.474), (0.426, 0.686)
-- bags with "!" (3): (0.605, 0.333), (0.503, 0.474), (0.503, 0.672)
-- fish (2): (0.424, 0.474), (0.521, 0.586)
-- FEAR fish icon on the short stub above the second street: (0.473, 0.333)
-- door sign at the top (0.499, 0.333), a down arrow just below it at (0.499, 0.405)
-- exit: double arrow at the bottom (0.473, 0.735), red arrow in
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow, red arrow in | arrival, top right | (0.585, 0.284) | yes |
+| Eye | on the arrival | (0.584, 0.333) | yes |
+| Chest | chest | (0.581, 0.474) | yes |
+| Chest | chest | (0.426, 0.686) | yes |
+| Bag with "!" | sparkle spot | (0.605, 0.333) | yes |
+| Bag with "!" | sparkle spot | (0.503, 0.474) | yes |
+| Bag with "!" | sparkle spot | (0.503, 0.672) | yes |
+| Fish | fish | (0.424, 0.474) | yes |
+| Fish | fish | (0.521, 0.586) | yes |
+| FEAR fish icon | Horror, on the short stub above the second street | (0.473, 0.333) | as a `horrors:` spot |
+| Door sign at the top | not a map icon | (0.499, 0.333) | no |
+| Down arrow below the door sign | not a map icon | (0.499, 0.405) | no |
+| Double arrow, red arrow in | exit, at the bottom | (0.473, 0.735) | yes |
+
+Streets: not listed for this picture; the stored layout in the yaml matches it.
+
+Stairs: not listed for this picture; see Route per map.
 
 ### Map 3, Sea of Splendor (Color)
 
-- arrival: double arrow (0.610, 0.239) with the eye on (0.610, 0.289) (top right, red arrow in)
-- chests (2): (0.389, 0.310), (0.548, 0.530)
-- bags with "!" (5): (0.577, 0.405), (0.450, 0.405), (0.517, 0.530), (0.404, 0.642), (0.577, 0.783)
-- fish (2): (0.514, 0.279), (0.610, 0.642)
-- FEAR mark on a white sprite on the third street: (0.478, 0.642)
-- door sign at the top (0.498, 0.346), a down arrow below it at (0.498, 0.405)
-- exit: double arrow at the bottom (0.476, 0.790), labelled BOSS (leads to The Abyss)
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow, red arrow in | arrival, top right | (0.610, 0.239) | yes |
+| Eye | on the arrival | (0.610, 0.289) | yes |
+| Chest | chest | (0.389, 0.310) | yes |
+| Chest | chest | (0.548, 0.530) | yes |
+| Bag with "!" | sparkle spot | (0.577, 0.405) | yes |
+| Bag with "!" | sparkle spot | (0.450, 0.405) | yes |
+| Bag with "!" | sparkle spot | (0.517, 0.530) | yes |
+| Bag with "!" | sparkle spot | (0.404, 0.642) | yes |
+| Bag with "!" | sparkle spot | (0.577, 0.783) | yes |
+| Fish | fish | (0.514, 0.279) | yes |
+| Fish | fish | (0.610, 0.642) | yes |
+| FEAR mark on a white sprite | Horror, third street | (0.478, 0.642) | as a `horrors:` spot |
+| Door sign at the top | not a map icon | (0.498, 0.346) | no |
+| Down arrow below the door sign | not a map icon | (0.498, 0.405) | no |
+| Double arrow, red arrow in, labelled BOSS | exit to The Abyss, at the bottom | (0.476, 0.790) | yes |
 
-### Against the stored data (2026-12-14)
+Streets: not listed for this picture; the stored layout in the yaml matches it.
+
+Stairs: not listed for this picture; see Route per map.
+
+### Against the stored data
+
+Compared on 2026-12-14.
 
 - **Matches**: all 6 chests, all fish icons except the FEAR ones below, map 1's jar, both sparkle spots on maps 1 and 3 that the data keeps, map 2's two bag spots, every exit, every street end.
-- **FEAR = the "fish" icons the macro left out**: map 2's stub icon (0.476) and map 3's (0.483, 0.642) are the Horror marked FEAR, not a catchable common fish (notes: [sea-of-ice.md](sea-of-ice.md)). Keep them out of the fish list; a Horror is a battle, not a harpoon stop.
+- **FEAR = the "fish" icons the macro left out**: map 2's stub icon (0.476) and map 3's (0.483, 0.642) are the Horror marked FEAR, not a catchable common fish. Keep them out of the fish list; a Horror is a battle, not a harpoon stop.
 - **Bags = sparkle spots (user, 2026-12-14)**: the wiki's 3, 3 and 5 bag spots per map are all sparkle spots.
   The data now stores them all (2026-12-14): map 1 added (0.449, 0.586); map 2 added (0.508, 0.474);
   map 3 added (0.450, 0.405), (0.404, 0.642), (0.577, 0.783). Only as many show per run as the Pip count, so
@@ -347,4 +414,5 @@ eye, +-0.015. Not checked on the phone.
 
 ### Open questions
 
-What is left open is named in the sections above and in the [mapping notes](sea-of-ice.md).
+- Map 1: whether the START "!" is the data's fish 1 icon covered by the label.
+- Map 2: whether the Horror starts its battle from the spot under its stub.

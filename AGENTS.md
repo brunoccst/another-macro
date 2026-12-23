@@ -223,10 +223,12 @@ These hold for macros you write and for any phone work you do.
 
 13. **Docs set and templates.** Every dungeon macro has one page, `docs/knowledge-base/dungeons/<d>.md`,
     with the sections "From the wiki", "Found on the phone" and "Icons on the area maps", plus a
-    row in `docs/knowledge-base/dungeons/README.md`. Write it from the template in
-    `docs/templates.md`. Dated run notes go in the page's History section, newest first; trim a
-    note a later one supersedes. A section may be missing only when the table row says "not shared
-    yet" (what the user must share). `tests/test_docs_set.py` checks this.
+    row in `docs/knowledge-base/dungeons/README.md`. Every page follows the one template in
+    `docs/templates.md`: the same headings in the same order and the same table columns, coordinates in
+    tables, one spot per row. Special cases are `### Extra: ...` sections at the end of their `##`
+    section. No section is left out: an empty one says so in one line. Dated run notes go in the page's
+    History section, newest first; trim a note a later one supersedes. The dungeon's row says "not shared
+    yet" with what the user must share. `tests/test_docs_set.py` checks this.
 
 13b. **Few documents, kept true (user, 2026-12-23).** Add a section to the page of its dungeon or
     topic, never a new file for one more subject. A change that changes behaviour or disproves a
