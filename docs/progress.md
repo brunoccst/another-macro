@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 12 / 82 |
+| Dungeons with wiki facts stored | 17 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 12 / 82 |
+| Dungeons with icon maps | 17 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -40,12 +40,12 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Miglance Labyrinth | - | ✅ | - | ✅ |
 | Saki's Dream World | - | ✅ | - | ✅ |
 | Tower of Time | - | ✅ | - | ✅ |
+| Dragon Palace | - | ✅ | - | ✅ |
+| Miglance Castle | - | ✅ | - | ✅ |
+| Xeno-Domain | - | ✅ | - | ✅ |
+| Mementos | - | ✅ | - | ✅ |
+| Corridor of Time Layers | - | ✅ | - | ✅ |
 | Transitory Time Space | - | - | - | - |
-| Dragon Palace | - | - | - | - |
-| Miglance Castle | - | - | - | - |
-| Xeno-Domain | - | - | - | - |
-| Mementos | - | - | - | - |
-| Corridor of Time Layers | - | - | - | - |
 | Another Grave | - | - | - | - |
 | Darkrealm - Wyrmking's Domain | - | - | - | - |
 | Dream Flower | - | - | - | - |

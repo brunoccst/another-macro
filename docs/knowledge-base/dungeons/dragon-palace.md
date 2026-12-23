@@ -1,0 +1,170 @@
+# Dragon Palace
+
+What the wiki says about Dragon Palace and where everything sits on its area maps. No macro runs it
+yet: read this page before you plan one.
+
+## From the wiki
+
+Source: anothereden.wiki, page "Dragon Palace (Another Dungeon)", revision 324233 (last edited
+2025-09-02), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+### Overview
+
+| | |
+|---|---|
+| Era tab | Antiquity |
+| Recommended level | Hard 40, Very Hard 50 |
+| Required character | Sheila |
+| Story character (Light/Shadow points) | Sheila (Light) |
+| Cat Express Ticket (Skip) | yes, but a Skip gives no Black Pearls |
+| 3rd reward | light and shadow icons |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+ |
+
+### Maps
+
+| # | Regular name | Rare name | Chests |
+|---|---|---|---|
+| 1 | Dragon Palace Grand Entrance | - | 2 |
+| 2 | Dragon Palace Tidal Corridor | Dragon Palace Whirlpool Corridor | 1 |
+| 3 | Dragon Palace Coral Corridor | Dragon Palace Bubble Corridor | 3 |
+| 4 | Dragon Palace Dragon Corridor (boss) | - | 1 |
+
+The wiki has minimaps for all four maps, read icon by icon in [the icons below](#icons-on-the-area-maps).
+
+### Every item spot
+
+| Map | Chest | Hard | Very Hard |
+|---|---|---|---|
+| 1 | 1 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 1 | 2 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 2 | 3 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 2 rare | 3 | Atlantis Pearls x400 (50%) or x450 (50%) | Atlantis Pearls x800 (50%) or x900 (50%) |
+| 3 | 4 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 3 | 5 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 3 | 6 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+| 3 rare | 4, 5 and 6 | Atlantis Pearls x400 (50%) or x450 (50%) | Atlantis Pearls x800 (50%) or x900 (50%) |
+| 4 | 7 | Atlantis Pearls x180 (25%), x230 (50%) or x280 (25%) | Atlantis Pearls x360 (25%), x460 (50%) or x560 (25%) |
+
+**Black Pearls** (Very Hard only): from sparkling spots, at most 3 per run and at most 1 per room. The run has
+as many pearls as the turtles seen at the start of the dungeon. The page draws no spot. It says this is the
+only place to get them.
+
+### Fights
+
+| Enemy | Type | Hard lv | Very Hard lv | Weak | Resist | HP (Hard / Very Hard) | Speed (Hard / Very Hard) |
+|---|---|---|---|---|---|---|---|
+| Ammonite | Mob | 40 | 50 | fire | wind, blunt | 6,283 / 10,882 | 82 / 101 |
+| Dragon Walrus | Mob | 40 | 50 | | slash | 7,225 / 12,514 | 83 / 102 |
+| Otohime's Retainer | Mob | 40 | 50 | | water | 5,463 / 9,462 | 81 / 100 |
+| Thurmelt | Mob | 40 | 50 | earth | water | 5,463 / 9,462 | 81 / 100 |
+| Atroseel (Whirlpool Corridor) | Rare Horror | 50 | 60 | | | - | - |
+| Sea Turtle | Boss | ?? | ?? | earth | water | 123,351 / 213,647 | 84 / 103 |
+
+Every enemy drops Atlantis Pearls. No Horror outside the rare map is listed.
+
+### Special rules
+
+Bonus Atlantis Pearls for party members, any Style: Nagi 2.0x, Chiyo 1.3x, Lele, Prai and Sheila 1.1x. Extra
+pearls per enemy beaten: Fishfolk +8 / +23 / +45 (World / Hard / Very Hard), Horror +450 / +900 and boss
++225 / +450 (Hard / Very Hard).
+
+### Completion rewards
+
+- **Badges**: 1st slot SPR / LCK, 2nd INT / END, 3rd PWR / SPD. Main stat on Hard 3-5, 6-10, 8-15; on Very
+  Hard 6-10, 8-15, 11-20. Any sub stat on Hard up to 2, 5, 7; on Very Hard up to 5, 7, 10.
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+- The page lists no tomes, no materials and no awards.
+
+### Open questions
+
+- Where the sparkling spots for Black Pearls are.
+- Which drawn chest is which chest number: the pictures don't number them.
+
+## Icons on the area maps
+
+Source: the four minimaps (1920 x 1080) on the wiki page above, read 2026-12-23 with a grid laid over them. No image is saved. Nothing here is
+checked on the phone yet.
+
+### Conversion
+
+Phone x = (px + 240) / 2400, phone y = py / 1080: the same rule as for the 1200 x 675 pictures, for pictures
+1.6 times larger. Reading error: +-0.005.
+
+Icon kinds:
+
+- **Blue box**: where the party arrives. **Red box**: the way on to the next map. The icon inside is the game's
+  own (a double arrow: walk through; stairs: go up or down).
+- **Gold chest**.
+- **Gold teardrop**: the party's own marker when the picture was taken. Not a stop.
+
+### Map 1, Dragon Palace Grand Entrance
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Blue box, empty | arrival, east end of the bottom row | (0.672, 0.603) | no macro yet |
+| Red box, double arrow | exit, above the west end of the middle row | (0.341, 0.463) | no macro yet |
+| Chest | west end of the top row | (0.401, 0.369) | no macro yet |
+| Chest | east end of the bottom row's west part | (0.522, 0.606) | no macro yet |
+| Party marker | by the exit | (0.317, 0.487) | not a stop |
+
+### Map 2, Dragon Palace Tidal Corridor
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Blue box, double arrow | arrival, below the east end of the middle row | (0.662, 0.518) | no macro yet |
+| Red box, double arrow | exit, above the west end of the bottom row | (0.343, 0.578) | no macro yet |
+| Chest | east end of the bottom row | (0.590, 0.606) | no macro yet |
+| Party marker | west end of the bottom row | (0.326, 0.606) | not a stop |
+
+### Map 3, Dragon Palace Coral Corridor
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Blue box, double arrow | arrival, below the bottom row | (0.563, 0.638) | no macro yet |
+| Red box, double arrow | exit, above the middle of the top row | (0.483, 0.330) | no macro yet |
+| Chest | west end of the middle row | (0.351, 0.487) | no macro yet |
+| Chest | east end of the middle row | (0.648, 0.487) | no macro yet |
+| Chest | bottom row, west part | (0.410, 0.606) | no macro yet |
+| Party marker | top row, under the exit | (0.470, 0.370) | not a stop |
+
+### Map 4, Dragon Palace Dragon Corridor
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Chest | west end of the one short street | (0.508, 0.486) | no macro yet |
+| Red box, double arrow | just below the street | (0.524, 0.522) | no macro yet |
+| Party marker | west of the chest | (0.483, 0.486) | not a stop |
+
+Map 4's box has no clear colour on the small drawing: taking it for the way on is a guess.
+
+### Streets and stairs
+
+Each street part is given as the x it is drawn from and to. Rows: top 0.369, middle 0.487, bottom 0.606.
+"?" is an end hidden under a box or a character, estimated.
+
+| Map | Top row | Middle row | Bottom row |
+|---|---|---|---|
+| 1 | 0.401 to 0.554 | 0.355? to 0.442; 0.480 to 0.635 | 0.367 to 0.531; 0.575 to 0.680 |
+| 2 | 0.370 to 0.636 | 0.386 to 0.524; 0.562 to 0.679 | 0.336? to 0.599 |
+| 3 | 0.414 to 0.569 | 0.351 to 0.658 | 0.366 to 0.421?; 0.493? to 0.646 |
+
+| Map | Stairs, top to middle (x) | Stairs, middle to bottom (x) |
+|---|---|---|
+| 1 | 0.420, 0.533 | 0.389, 0.501, 0.596 |
+| 2 | 0.407, 0.502, 0.615 | 0.439, 0.582 |
+| 3 | 0.435, 0.547 | 0.388, 0.516, 0.611 |
+
+What this means for a path:
+
+- Map 1: the middle and bottom rows are each split in two. The arrival's part of the bottom row joins the
+  middle row at 0.596, and the top row links the two halves (stairs 0.420 and 0.533).
+- Map 3: the chest at 0.410 is on the bottom row's west part, reached by the stairs at 0.388.
+
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+- Whether map 3's bottom row is split, as the drawing seems to show under the party.
+- Which way the party leaves map 4.
