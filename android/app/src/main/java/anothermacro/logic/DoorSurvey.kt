@@ -35,6 +35,7 @@ object DoorSurvey {
 
     val ERAS = listOf("Antiquity", "Present", "Future", "???", "Hollow")
     private val SAFE = Teleport.MAP_SAFE
+    private const val TOP_ROW = 0.29
     private val DIFFICULTIES = listOf("Very Hard", "Hard")
     private val FORBIDDEN = setOf("move", "skip", "ok", "yes", "buy", "purchase")
     private val CLOSERS = listOf("back", "cancel", "no", "close")
@@ -50,8 +51,10 @@ object DoorSurvey {
         val t = Ocr.norm(l.text)
         if (c.y !in 0.2..0.92 || c.x !in 0.02..0.9 || (c.x > 0.7 && c.y > 0.85)) return false
         if (l.text.trim() == "???") return true
-        // the icons at the top right are no places (their dungeons are stored in known_doors.yaml)
-        if (c.x > 0.7 && c.y < 0.28) return false
+        // the row of era tabs and icons is no place, and a label under it can't be tapped: a pan brings it down
+        if (c.y < TOP_ROW) return false
+        // cut off by the screen's edge: read in full after a pan
+        if (l.box.x <= 0.004 || l.box.x + l.box.w >= 0.996) return false
         if (t.count { it.isLetter() } < 4 || t in NOT_LABELS || !mayTap(l.text)) return false
         return "continent" !in t && "phantom" !in t && " key" !in " $t"
     }
@@ -92,8 +95,10 @@ object DoorSurvey {
     fun parseBox(lines: List<Ocr.Line>): Box {
         val all = lines.joinToString(" ") { it.text }
         val key = Regex("""(green|red|white)\s*key\s*[x×*]?\s*(\d+)?""", RegexOption.IGNORE_CASE).find(all)
-        val needs = lines.firstOrNull { "please include" in Ocr.norm(it.text) }?.text?.substringAfter(':', "")?.trim()
-            ?.takeIf { it.isNotEmpty() }
+        val at = lines.indexOfFirst { "please include" in Ocr.norm(it.text) }
+        // the names follow the colon, on the same line or the next one
+        val needs = if (at < 0) null else lines[at].text.substringAfter(':', "").trim().ifEmpty { lines.getOrNull(at + 1)?.text?.trim().orEmpty() }
+            .takeIf { it.isNotEmpty() && Ocr.norm(it) !in CLOSERS }
         return Box(key?.groupValues?.get(1)?.lowercase(), key?.groupValues?.get(2)?.toIntOrNull(), needs)
     }
 
@@ -166,6 +171,8 @@ object DoorSurvey {
         private fun open(text: String, era: String, continent: String?, pan: List<MapSweep.Drag>) {
             val id = Ocr.norm(text).ifEmpty { text }
             if (id in done || !tried.add(id)) return
+            // a part of a name whose panel was read already
+            if (matches(text, names).isEmpty() && found.any { " $id " in " ${Ocr.norm(it)} " }) return
             val label = inView(text) ?: return
             val before = labels(screen.read()).map { Ocr.norm(it.text) }.toSet()
             val shown = tap(label) ?: return

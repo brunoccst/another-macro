@@ -332,6 +332,8 @@ object DungeonDoor {
             override fun openEra(era: String): Boolean {
                 // from a fresh map every time: a place's own view has no era tabs
                 if (!onField()) { AnotherDungeon.closePanel(ctx); AnotherDungeon.waitForField(ctx, 8) }
+                // the field fades back in after the map closes: wait for the door's "!" before travelling to it
+                ctx.wait(2.0)
                 if (openDoor(ctx) != null) return false
                 return switchEra(ctx, era)
             }
