@@ -18,7 +18,11 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Key Item, Materials and Enhancement Items: name and "Held: n", 7 whole rows a screen.
 - No amounts: Badge (name and effect), Fish Cooling Box (name and size), Weapons and Grasta (side
   tabs of icons). Armor is likely like Weapons. These four and Weapons' kind are not read yet.
-- The other categories have not been opened; the macro reports the ones that show no amounts.
+- Also no amounts: Alchemy Item (formulas), Element (ability cards), Cat Equipment, Spt Abl Gear,
+  Cooling Box (Harpoon Fishing).
+- An empty category (Cat Materials, Charm) shows "Not held." and no rows.
+- In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
+  the button's own area.
 
 ## Scrolling and reading
 
@@ -30,4 +34,5 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 ## History
 
+- 2026-12-23: first macro run: the reading took 16 minutes for 17 lists and 608 entries.
 - 2026-12-23: first read on the phone.
