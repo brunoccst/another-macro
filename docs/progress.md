@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 28 / 82 |
+| Dungeons with wiki facts stored | 33 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 28 / 82 |
+| Dungeons with icon maps | 33 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -56,13 +56,15 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Riftbreaker Ark | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
+| Mayu's Dream World | - | ✅ | - | ✅ |
+| The Riftbreaker | - | ✅ | - | ✅ |
+| Tower of Stars | - | ✅ | - | ✅ |
+| Beast King's Castle | - | ✅ | - | ✅ |
+| Former KMS HQ | - | ✅ | - | ✅ |
 | Transitory Time Space | - | - | - | - |
 | Otherlands: Baruoki Region. Area 1 | - | - | - | - |
 | Otherlands: Elzion Region. Area 1 | - | - | - | - |
 | Otherlands: Ratle Region. Area 1 | - | - | - | - |
-| Mayu's Dream World | - | - | - | - |
-| The Riftbreaker | - | - | - | - |
-| Tower of Stars | - | - | - | - |
 | Otherlands: Baruoki Region. Area 2 | - | - | - | - |
 | Otherlands: Elzion Region. Area 2 | - | - | - | - |
 | Otherlands: Ratle Region. Area 2 | - | - | - | - |
@@ -72,8 +74,6 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Otherlands: Elzion Region. Area 4 | - | - | - | - |
 | Otherlands: Ratle Region. Area 3 | - | - | - | - |
 | Otherlands: Ratle Region. Area 4 | - | - | - | - |
-| Beast King's Castle | - | - | - | - |
-| Former KMS HQ | - | - | - | - |
 | Ruins of Rucyana | - | - | - | - |
 | Snake Liver Damaku | - | - | - | - |
 | Proto Eden | - | - | - | - |
