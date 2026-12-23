@@ -12,9 +12,9 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 | Process | Done |
 |---|---|
 | Dungeons with a macro | 6 / 82 |
-| Dungeons with wiki facts stored | 22 / 82 |
+| Dungeons with wiki facts stored | 28 / 82 |
 | Dungeons with phone notes | 6 / 82 |
-| Dungeons with icon maps | 22 / 82 |
+| Dungeons with icon maps | 28 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -50,13 +50,13 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 | Dream Flower | - | ✅ | - | ✅ |
 | Dreamslip Tower of Time | - | ✅ | - | ✅ |
 | Edge of Contradiction | - | ✅ | - | ✅ |
+| Evil's Nest Arena | - | ✅ | - | ✅ |
+| Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
+| Path of Avarice | - | ✅ | - | ✅ |
+| Riftbreaker Ark | - | ✅ | - | ✅ |
+| Wyrmrest Isle - Dragon's Depths | - | ✅ | - | ✅ |
+| Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
 | Transitory Time Space | - | - | - | - |
-| Evil's Nest Arena | - | - | - | - |
-| Forgotten Tale: Unborn Visions | - | - | - | - |
-| Path of Avarice | - | - | - | - |
-| Riftbreaker Ark | - | - | - | - |
-| Wyrmrest Isle - Dragon's Depths | - | - | - | - |
-| Wyrmrest Isle - Quadra Wastes | - | - | - | - |
 | Otherlands: Baruoki Region. Area 1 | - | - | - | - |
 | Otherlands: Elzion Region. Area 1 | - | - | - | - |
 | Otherlands: Ratle Region. Area 1 | - | - | - | - |
