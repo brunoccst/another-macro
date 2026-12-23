@@ -199,6 +199,8 @@ unknown:
                           - wait: 1.5
                         else:
                           - status: "loading (tapping through the login bonus)"
-                          - tap: [0.5, 0.3]
+                          # at the left edge: should the field come up between the look and the tap, nothing
+                          # stands there (the middle of the screen is where a door or a person can be)
+                          - tap: [0.03, 0.45]
                           - wait: 1.5
 
