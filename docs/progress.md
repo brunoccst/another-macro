@@ -119,9 +119,9 @@ possible. Kept by hand, last checked 2026-12-23.
 |---|---|---|
 | Burning Beast King's Castle | Clean run with no area map looks (2026-12-22) | Nothing known |
 | Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
-| Sea of Ice | All chests; finished sparkles skipped (2026-12-23) | Map 2 fallback on the no-sparkle route; fewer area map looks |
+| Sea of Ice | All chests; finished sparkles skipped (2026-12-23) | Fewer area map looks |
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
-| Underworld | Demon's Den, Cathedral and Ark have fixed paths | Phone check of the Zero Point sparkle fix; first macro run of Mark of God's Tomb |
+| Underworld | All chests (2026-12-23); sparkles 0/4 | Fix Zero Point sparkle taps |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
