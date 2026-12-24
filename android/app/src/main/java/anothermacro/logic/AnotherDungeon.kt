@@ -262,6 +262,8 @@ object AnotherDungeon {
     private const val PLACE_STEPS = 10
     private const val PLACE_STAIRS = 6
     private const val PLACE_LOOKS = 3
+    private const val DRAFTED_END = 0.016
+    private const val BOSS_STEPS = 48
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -2601,10 +2603,12 @@ object AnotherDungeon {
         // a chest at a street's end: the walk can stop a little short of the wall. In a drafted dungeon, whose
         // drawn streets end a little early, the walk goes on into the wall before the first look
         val endSeg = ms.layout?.let { Route.segOf(it, chest) }
+        // a drawn map puts a chest's icon a little inside the end it stands at
+        val near = if (r.spec.drafted) DRAFTED_END else 0.012
         val toWall = when {
             endSeg == null || r.pos == null -> 0.0
-            abs(chest.x - endSeg.x2) < 0.012 -> 1.0
-            abs(chest.x - endSeg.x1) < 0.012 -> -1.0
+            abs(chest.x - endSeg.x2) < near -> 1.0
+            abs(chest.x - endSeg.x1) < near -> -1.0
             else -> 0.0
         }
         val pushFirst = r.spec.drafted && toWall != 0.0
@@ -5809,6 +5813,20 @@ object AnotherDungeon {
         }
         // the arrow shows on the ground once the party is near; walk on toward the exit until it does
         val toward = if (exit.x > 0.5) 1.0 else -1.0
+        // a drafted map's streets end a little early (as for the chests): on into the wall before the first look
+        val exitSeg = ms.layout?.let { Route.segOf(it, exit) }
+        if (r.spec.drafted && exitSeg != null && r.pos != null) {
+            val wall = when {
+                abs(exit.x - exitSeg.x2) < DRAFTED_END -> 1.0
+                abs(exit.x - exitSeg.x1) < DRAFTED_END -> -1.0
+                else -> 0.0
+            }
+            if (wall != 0.0) {
+                Stick.walk(ctx, wall, table(ctx, ms).holdMs(WALL_PUSH).toLong())
+                ctx.wait(0.4)
+                fight(r)
+            }
+        }
         var noted = false
         for (attempt in 0..7) {
             // the sign can show only a moment after the party stops: watch for it a little first
@@ -6188,13 +6206,19 @@ object AnotherDungeon {
                     while (System.currentTimeMillis() < until) { if (openBubble(r)) { tapped = true; break }; ctx.wait(0.4) }
                     if (!tapped) MacroLog.i("step bubble: no \"!\" here")
                 }
-                // "boss L": walk that way in plain holds until the boss's question shows, then fight it
+                // "boss L": walk that way in short holds until the boss's question shows, or a "!" that asks it
+                // (pressed), then fight. Past the far end without it: back the other way once
                 "BOSS" -> {
-                    val dir = if (parts.getOrNull(1)?.uppercase() == "R") 1.0 else -1.0
-                    for (i in 0 until 20) {
+                    var dir = if (parts.getOrNull(1)?.uppercase() == "R") 1.0 else -1.0
+                    for (i in 0 until BOSS_STEPS) {
                         if (bossGate(r)) { fight(r); break }
                         if (fight(r) && r.bossBeaten) break
-                        Stick.walk(ctx, dir, 1500)
+                        if (openBubble(r) && r.bossBeaten) break
+                        if (i == BOSS_STEPS / 2) {
+                            dir = -dir
+                            r.searched += "map ${r.map + 1}: step '$step' found no boss that way: looked for it on the way back"
+                        }
+                        Stick.walk(ctx, dir, 800)
                         ctx.wait(0.5)
                     }
                 }
