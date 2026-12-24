@@ -147,9 +147,15 @@ WAY_ICON = re.compile(r"double arrow|stairs icon|^(stone )?arch$", re.I)
 SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
-def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False, skip: tuple = ()) -> dict:
-    """arrival/exit/ways/chests/horrors from the icon table; kinds in [given] come from the choices file."""
-    out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": []}
+# icon meanings that are no stop of a dungeon with several bosses
+NOT_STOPS = ("something to press", "the page does not say what it means", "left over", "a label")
+
+
+def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False, skip: tuple = (),
+           several: bool = False) -> dict:
+    """arrival/exit/ways/chests/horrors (and boss spots, with [several] bosses) from the icon table; kinds in [given]
+    come from the choices file."""
+    out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": [], "bosses": []}
     rows = _table(part, "Icon", where)
     # a blue arrow "most likely to the rare map" is a way only when the map draws no two others
     plain = sum(1 for r in rows if WAY_ICON.search(r["Icon"]) and not r["Icon"].startswith(("Blue", "Red")))
@@ -157,15 +163,19 @@ def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: b
         icon, meaning = row["Icon"], row["Meaning"]
         line = f"{where}, icon row '{icon} | {meaning}'"
         first = meaning.split(",")[0].strip().lower()
-        if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop")
+        if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop", "Gold teardrop or ring", "Gold ring")
                 or icon.startswith('Faint "!"') or icon == "Pot" or icon in skip or icon.startswith("Blue double arrow") and plain >= 2):
+            continue
+        if several and first.startswith(NOT_STOPS):
             continue
         # sparkles move every run: their drawn places are not stored, the run reads them on arrival
         if sparkles and SPARKLE_ICON.match(icon):
             continue
         way = first.startswith(("arrival", "exit", "way on", "way out"))
         # a page that only reads which way is which (no drawing says it) leaves it to the run
-        if first.startswith(("arrival or exit", "way")) and not first.startswith(("way on", "way out")) or way and "our reading" in first:
+        if several and first.startswith("boss spot"):
+            kind = "bosses"
+        elif first.startswith(("arrival or exit", "way")) and not first.startswith(("way on", "way out")) or way and "our reading" in first:
             kind = "ways"
         elif way:
             kind = "arrival" if first.startswith("arrival") else "exit"
@@ -224,10 +234,10 @@ def _placed(part: list[str]) -> bool:
 
 
 def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False, sparkles: bool = False,
-         skip: tuple = ()) -> dict:
+         skip: tuple = (), several: bool = False, last: bool = False) -> dict:
     """One map's data from its "Maps" row and its icon section [part] (None: no section)."""
     regular = row["Regular name"].replace("(boss)", "").strip()
-    boss = "(boss)" in row["Regular name"]
+    boss = "(boss)" in row["Regular name"] or bool(over.get("boss"))
     names = [regular] + ([row["Rare name"]] if row["Rare name"] not in ("-", "", "(not named)") else [])
     if re.fullmatch(r"\d+", row["Chests"]):
         count = int(row["Chests"])
@@ -257,7 +267,7 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     if part is None:
         raise DraftError(f"{where}: no '### Map' section under the icons")
     segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
-    icons = _icons(part, segs, where, set(over), sparkles, skip)
+    icons = _icons(part, segs, where, set(over), sparkles, skip, several)
     if _in_pixels(segs):
         out["units"] = "picture"
     out.update(segs=segs, links=links)
@@ -265,12 +275,14 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
         out["chests"] = icons["chests"]
     if icons["horrors"]:
         out["horrors"] = icons["horrors"]
+    if icons["bosses"]:
+        out["bosses"] = icons["bosses"]
     if sparkles and not boss:
         out["sparkle_icons"] = True
     ways = icons["ways"]
     if len(ways) == 2:
         out["ways"] = ways
-    elif len(ways) == 1 and boss:
+    elif len(ways) == 1 and (boss or last and several and not first):
         # the last map has no way on: its one door is where the party comes in
         out["arrival"] = ways[0]
     elif len(ways) == 1 and first and not icons["exit"] and not icons["arrival"]:
@@ -285,7 +297,7 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
             if len(icons[kind]) == 1:
                 out[kind] = icons[kind][0]
             # no arrival drawn: it stays unknown (the first run takes the party's spot and says so)
-            elif icons[kind] or (kind == "exit" and not boss):
+            elif icons[kind] or (kind == "exit" and not boss and not (last and several)):
                 raise DraftError(f"{where}: {len(icons[kind])} '{kind}' icons, need one")
     out["unchecked"] = True
     out.update(over)
@@ -343,30 +355,48 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
             raise DraftError(f"{where}, Overview 'Required character': can't read '{required}'")
         requires = re.split(r", | and ", plain)
 
+    rows = _table(wiki.get("Maps", []), "Regular name", f"{where}, Maps")
     boss = choices.get("boss")
+    found = []
     if boss is None:
         found = [r["Enemy"] for r in _table(wiki.get("Fights", []), "Enemy", f"{where}, Fights") if r["Type"] == "Boss"]
+    # several bosses and no map marked (boss): each is fought at its spot on the way, then a portal leads out
+    several = len(found) > 1 and not any("(boss)" in r["Regular name"] for r in rows)
+    if boss is None and not several:
         if len(found) != 1:
             raise DraftError(f"{where}, Fights: {len(found)} rows of type Boss, need one")
         boss = found[0]
 
-    rows = _table(wiki.get("Maps", []), "Regular name", f"{where}, Maps")
     maps = []
     for n, row in enumerate(rows, 1):
         part = next((body for head, body in icons.items() if head.startswith((f"Map {n},", f"Map {n} picture"))), None)
         over = (choices.get("maps") or {}).get(n) or {}
+        # a dungeon of one map with its one boss: that map is the boss map
+        if len(rows) == 1 and boss and "(boss)" not in row["Regular name"]:
+            over = {"boss": True, **over}
         maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1, sparkles=bool(choices.get("random_sparkles")),
-                         skip=tuple(choices.get("skip_icons") or ())))
+                         skip=tuple(choices.get("skip_icons") or ()), several=several, last=n == len(rows)))
     _walk_scales(maps)
-    if not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
+    if several:
+        drawn = sum(len(m.get("bosses", [])) for m in maps)
+        if drawn != len(found):
+            raise DraftError(f"{where}: {drawn} boss spots drawn, the Fights table lists {len(found)} bosses")
+    elif not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
         raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")
 
     block = {"name": name, "era": door["era"], "tested": False}
     block.update({k: door[k] for k in ("area", "label") if door.get(k)})
     if requires:
         block["requires"] = requires
-    block["boss"] = boss
-    block.update({k: choices[k] for k in ("key_cost",) if k in choices})
+    if boss is not None:
+        block["boss"] = boss
+    # "2 green keys": the run takes that many, on Very Hard too
+    cost = re.match(r"(\d+) green keys\b", _value(overview, "Entry cost"))
+    if cost:
+        block["key_cost"] = int(cost.group(1))
+        if "very_hard" in difficulties:
+            block["very_hard_key"] = "green"
+    block.update({k: choices[k] for k in ("key_cost", "ticket_cost") if k in choices})
     block["maps"] = maps
     return {"dungeon": block, "difficulties": difficulties, "ticket": eligible}
 
@@ -392,7 +422,10 @@ def macro_text(dungeon_id: str, data: dict) -> str:
     keys = []
     if "hard" in data["difficulties"]:
         keys.append('  green_key: {default: true, type: bool, help: "use green keys (Hard)"}')
-    if "very_hard" in data["difficulties"]:
+    if d.get("very_hard_key") == "green":
+        if "very_hard" in data["difficulties"]:
+            keys.append('  very_hard: {default: false, type: bool, help: "run Very Hard (it takes green keys too)"}')
+    elif "very_hard" in data["difficulties"]:
         default = "false" if keys else "true"
         keys.append(f'  red_key: {{default: {default}, type: bool, help: "use red keys (Very Hard)"}}')
     optional = {
@@ -458,6 +491,7 @@ def _update_page(dungeon_id: str, sparkles: bool = False) -> None:
     if sparkles:
         text = re.sub(r'(?mi)^(\| (?:sack|bag) with (?:a )?"!".*\| )no macro yet \|$', r"\g<1>no: read off the area map each run |", text)
     text = text.replace("| no macro yet |", "| yes, unchecked |")
+    text = re.sub(r'(?m)^(\| (?:White "!"|Green stretch).*\| )yes, unchecked \|$', r"\g<1>not a stop |", text)
     text = re.sub(r"(?m)^(\| Horror.*\| )not a stop \|$", r"\g<1>yes, unchecked (Horror hunt) |", text)
     text = text.replace("There is no macro and no stored data to compare with.",
                         "The macro's data was generated from this section; no run has checked it.")

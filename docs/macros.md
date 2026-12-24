@@ -57,6 +57,14 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml) | Miglance Labyrinth runs. Not tested yet. |
 | Another Dungeon | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml) | Tower of Stars runs. Not tested yet. |
 | Another Dungeon | [dream-flower](../macros/dungeon/dream-flower.yaml) | Dream Flower runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml) | Otherlands: Baruoki Region. Area 1 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-2](../macros/dungeon/otherlands-baruoki-area-2.yaml) | Otherlands: Baruoki Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-4](../macros/dungeon/otherlands-baruoki-area-4.yaml) | Otherlands: Baruoki Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-4](../macros/dungeon/otherlands-elzion-area-4.yaml) | Otherlands: Elzion Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml) | Otherlands: Ratle Region. Area 1 runs. Not tested yet. |
+| Another Dungeon | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml) | Otherlands: Ratle Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml) | Otherlands: Baruoki Region. Area 3 runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-2](../macros/dungeon/otherlands-elzion-area-2.yaml) | Otherlands: Elzion Region. Area 2 runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -214,22 +222,22 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `riftbreaker_ark` | Riftbreaker Ark | standard | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml), not tested |
 | `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
 | `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |
-| `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | todo |
+| `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml), not tested |
 | `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | todo |
-| `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | todo |
+| `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml), not tested |
 | `mayus_dream_world` | Mayu's Dream World | standard | [mayus-dream-world](../macros/dungeon/mayus-dream-world.yaml), not tested |
 | `the_riftbreaker` | The Riftbreaker | standard | [the-riftbreaker](../macros/dungeon/the-riftbreaker.yaml), not tested |
 | `tower_of_stars` | Tower of Stars | standard | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml), not tested |
-| `otherlands_baruoki_area_2` | Otherlands: Baruoki Region. Area 2 | otherlands | todo |
-| `otherlands_elzion_area_2` | Otherlands: Elzion Region. Area 2 | otherlands | todo |
+| `otherlands_baruoki_area_2` | Otherlands: Baruoki Region. Area 2 | otherlands | [otherlands-baruoki-area-2](../macros/dungeon/otherlands-baruoki-area-2.yaml), not tested |
+| `otherlands_elzion_area_2` | Otherlands: Elzion Region. Area 2 | otherlands | [otherlands-elzion-area-2](../macros/dungeon/otherlands-elzion-area-2.yaml), not tested |
 | `otherlands_ratle_area_2` | Otherlands: Ratle Region. Area 2 | otherlands | todo |
 | `dogma_tower` | Dogma Tower | standard | [dogma-tower](../macros/dungeon/dogma-tower.yaml) |
-| `otherlands_baruoki_area_3` | Otherlands: Baruoki Region. Area 3 | otherlands | todo |
-| `otherlands_baruoki_area_4` | Otherlands: Baruoki Region. Area 4 | otherlands | todo |
+| `otherlands_baruoki_area_3` | Otherlands: Baruoki Region. Area 3 | otherlands | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml), not tested |
+| `otherlands_baruoki_area_4` | Otherlands: Baruoki Region. Area 4 | otherlands | [otherlands-baruoki-area-4](../macros/dungeon/otherlands-baruoki-area-4.yaml), not tested |
 | `otherlands_elzion_area_3` | Otherlands: Elzion Region. Area 3 | otherlands | todo |
-| `otherlands_elzion_area_4` | Otherlands: Elzion Region. Area 4 | otherlands | todo |
+| `otherlands_elzion_area_4` | Otherlands: Elzion Region. Area 4 | otherlands | [otherlands-elzion-area-4](../macros/dungeon/otherlands-elzion-area-4.yaml), not tested |
 | `otherlands_ratle_area_3` | Otherlands: Ratle Region. Area 3 | otherlands | todo |
-| `otherlands_ratle_area_4` | Otherlands: Ratle Region. Area 4 | otherlands | todo |
+| `otherlands_ratle_area_4` | Otherlands: Ratle Region. Area 4 | otherlands | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml), not tested |
 | `beast_kings_castle` | Beast King's Castle | standard | [beast-kings-castle](../macros/dungeon/beast-kings-castle.yaml), not tested |
 | `burning_beast_kings_castle` | Burning Beast King's Castle | standard | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) |
 | `former_kms_hq` | Former KMS HQ | standard | [former-kms-hq](../macros/dungeon/former-kms-hq.yaml), not tested |

@@ -1,7 +1,7 @@
 # Otherlands: Baruoki Region. Area 3
 
-What the wiki says about Otherlands: Baruoki Region. Area 3 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Baruoki Region. Area 3 and where everything sits on its area maps. The macro `otherlands-baruoki-area-3` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md).
 
 ## From the wiki
 
@@ -89,10 +89,10 @@ laid over them. No image is saved. Nothing here is checked on the phone yet. Wha
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.365, 0.358) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.365, 0.358) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.373, 0.388) | not a stop |
-| Chest | chest | (0.626, 0.373) | no macro yet |
-| Chest | chest | (0.365, 0.596) | no macro yet |
+| Chest | chest | (0.626, 0.373) | yes, unchecked |
+| Chest | chest | (0.365, 0.596) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -109,13 +109,13 @@ laid over them. No image is saved. Nothing here is checked on the phone yet. Wha
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Orange star with a triangle | a Horror (the triangle shows the way it faces) | (0.566, 0.389) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.357, 0.468) | no macro yet |
-| Green stretch of street | the page does not say what it means | (0.444, 0.500) | no macro yet |
-| Chest | chest | (0.664, 0.485) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.561, 0.606) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.608, 0.609) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.453, 0.641) | no macro yet |
+| Orange star with a triangle | a Horror (the triangle shows the way it faces) | (0.566, 0.389) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.357, 0.468) | yes, unchecked |
+| Green stretch of street | the page does not say what it means | (0.444, 0.500) | not a stop |
+| Chest | chest | (0.664, 0.485) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.561, 0.606) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.608, 0.609) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.453, 0.641) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -134,15 +134,15 @@ The green stretch joins rows 1 and 2 at their right ends.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.352, 0.381) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.405, 0.381) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.565, 0.359) | no macro yet |
-| Green stretch of street | the page does not say what it means | (0.691, 0.447) | no macro yet |
-| Chest | chest | (0.383, 0.485) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.581, 0.530) | no macro yet |
-| Chest | chest | (0.538, 0.595) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.304, 0.602) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.341, 0.600) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.352, 0.381) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.405, 0.381) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.565, 0.359) | yes, unchecked |
+| Green stretch of street | the page does not say what it means | (0.691, 0.447) | not a stop |
+| Chest | chest | (0.383, 0.485) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.581, 0.530) | yes, unchecked |
+| Chest | chest | (0.538, 0.595) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.304, 0.602) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.341, 0.600) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -159,10 +159,10 @@ The green stretch joins rows 1 and 2 at their right ends.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.379, 0.437) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.419, 0.435) | no macro yet |
-| Chest | chest | (0.474, 0.542) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.575, 0.586) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.379, 0.437) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.419, 0.435) | yes, unchecked |
+| Chest | chest | (0.474, 0.542) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.575, 0.586) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -175,7 +175,7 @@ The green stretch joins rows 1 and 2 at their right ends.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

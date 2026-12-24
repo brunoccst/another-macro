@@ -1,7 +1,7 @@
 # Otherlands: Ratle Region. Area 4
 
-What the wiki says about Otherlands: Ratle Region. Area 4. No macro runs it yet: read this page and
-[the shared Otherlands page](otherlands.md) before you plan one. The wiki page has no minimap.
+What the wiki says about Otherlands: Ratle Region. Area 4. The macro `otherlands-ratle-area-4` was drafted from
+it and is not tested yet; read it with [the shared Otherlands page](otherlands.md). The wiki page has no minimap.
 
 ## From the wiki
 

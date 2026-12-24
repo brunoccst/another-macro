@@ -59,18 +59,18 @@ needs, and the page layouts: [templates](../../templates.md).
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | no phone notes yet (macro not tested) |
 | Omegapolis | [omegapolis.md](omegapolis.md) | wiki facts only: no macro or phone notes yet |
 | Otherlands (shared rules) | [otherlands.md](otherlands.md) | wiki facts only: what the areas share |
-| Otherlands: Baruoki Region. Area 1 | [otherlands-baruoki-area-1.md](otherlands-baruoki-area-1.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Baruoki Region. Area 2 | [otherlands-baruoki-area-2.md](otherlands-baruoki-area-2.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Baruoki Region. Area 3 | [otherlands-baruoki-area-3.md](otherlands-baruoki-area-3.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Baruoki Region. Area 4 | [otherlands-baruoki-area-4.md](otherlands-baruoki-area-4.md) | wiki facts only: no minimap, no macro or phone notes yet |
+| Otherlands: Baruoki Region. Area 1 | [otherlands-baruoki-area-1.md](otherlands-baruoki-area-1.md) | no phone notes yet (macro not tested) |
+| Otherlands: Baruoki Region. Area 2 | [otherlands-baruoki-area-2.md](otherlands-baruoki-area-2.md) | no phone notes yet (macro not tested) |
+| Otherlands: Baruoki Region. Area 3 | [otherlands-baruoki-area-3.md](otherlands-baruoki-area-3.md) | no phone notes yet (macro not tested) |
+| Otherlands: Baruoki Region. Area 4 | [otherlands-baruoki-area-4.md](otherlands-baruoki-area-4.md) | no phone notes yet (macro not tested) |
 | Otherlands: Elzion Region. Area 1 | [otherlands-elzion-area-1.md](otherlands-elzion-area-1.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Elzion Region. Area 2 | [otherlands-elzion-area-2.md](otherlands-elzion-area-2.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 2 | [otherlands-elzion-area-2.md](otherlands-elzion-area-2.md) | no phone notes yet (macro not tested) |
 | Otherlands: Elzion Region. Area 3 | [otherlands-elzion-area-3.md](otherlands-elzion-area-3.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Elzion Region. Area 4 | [otherlands-elzion-area-4.md](otherlands-elzion-area-4.md) | wiki facts only: no minimap, no macro or phone notes yet |
-| Otherlands: Ratle Region. Area 1 | [otherlands-ratle-area-1.md](otherlands-ratle-area-1.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 4 | [otherlands-elzion-area-4.md](otherlands-elzion-area-4.md) | no phone notes yet (macro not tested) |
+| Otherlands: Ratle Region. Area 1 | [otherlands-ratle-area-1.md](otherlands-ratle-area-1.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | wiki facts only: no macro or phone notes yet |
 | Otherlands: Ratle Region. Area 3 | [otherlands-ratle-area-3.md](otherlands-ratle-area-3.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | wiki facts only: no minimap, no macro or phone notes yet |
+| Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | no phone notes yet (macro not tested) |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 | Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |

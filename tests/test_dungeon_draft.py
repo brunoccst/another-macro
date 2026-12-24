@@ -154,6 +154,44 @@ def test_a_blue_arrow_is_not_a_way_beside_two_others(tmp_path):
     assert len(draft(tmp_path, page)["dungeon"]["maps"][0]["ways"]) == 2
 
 
+def test_several_bosses_are_stops_and_very_hard_takes_green_keys(tmp_path):
+    page = (PAGE.replace("Very Hard 60", "Hard 40, Very Hard 60")
+            .replace("| Cat Express Ticket | yes (Skip) |", "| Cat Express Ticket | yes (Skip) |\n| Entry cost | 2 green keys |")
+            .replace("Cave End (boss)", "Cave End").replace("| Big Bat | Boss |", "| Big Bat | Boss |\n| Old Bat | Boss |")
+            .replace("| Party marker | bottom row | (0.500, 0.610) | not a stop |",
+                     '| Banner with "!" | boss spot | (0.550, 0.391) | no macro yet |\n'
+                     '| White "!" in a grey circle | something to press | (0.360, 0.391) | no macro yet |'))
+    page += """
+### Map 2, Cave End
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Double arrow in a box | walk-through exit (or the door) | (0.340, 0.391) | no macro yet |
+| Chest | chest | (0.600, 0.391) | no macro yet |
+| Banner with "!" | boss spot | (0.400, 0.610) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.391 | 0.335 to 0.600 |
+| 0.610 | 0.380 to 0.660 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.391 and 0.610 | 0.450 |
+"""
+    data = draft(tmp_path, page)
+    d = data["dungeon"]
+    assert "boss" not in d and (d["key_cost"], d["very_hard_key"]) == (2, "green")
+    first, last = d["maps"]
+    assert first["bosses"] == [[0.55, 0.391]] and last["bosses"] == [[0.4, 0.61]]
+    # the last map's one door is where the party comes in: the way out has no stored spot
+    assert last["arrival"] == [0.34, 0.391] and "exit" not in last
+    params = yaml.safe_load(dd.macro_text("made-up-cave", data))["params"]
+    assert "very_hard" in params and "red_key" not in params and params["green_key"]["default"] is True
+    with pytest.raises(dd.DraftError, match="boss spots"):
+        draft(tmp_path, page.replace("| Old Bat | Boss |", "| Old Bat | Boss |\n| Third Bat | Boss |"))
+
+
 def test_one_difficulty_told_by_its_own_row(tmp_path):
     page = PAGE.replace("| Very Hard 60 |", "| 60 |\n| Difficulties | Hard only |")
     assert draft(tmp_path, page)["difficulties"] == ["hard"]
