@@ -54,6 +54,9 @@ class DungeonDoorTest {
         assertEquals("Hard", DungeonDoor.difficultySwitch(listOf(title, line("Hard", 0.77, 0.15)))?.text)
         assertEquals("Very Hard", DungeonDoor.difficultySwitch(listOf(line("Very Hard", 0.77, 0.18)))?.text)
         assertEquals(null, DungeonDoor.difficultySwitch(listOf(title)))
+        // the arrows icon read as a letter in front (seen on the phone)
+        assertEquals("Very Hard", DungeonDoor.switchLevel("o Very Hard"))
+        assertEquals("Hard", DungeonDoor.switchLevel("o Hard"))
     }
 
     @Test fun macroOptionsCarryTheDoor() {

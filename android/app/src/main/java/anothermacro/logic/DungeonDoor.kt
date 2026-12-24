@@ -184,14 +184,24 @@ object DungeonDoor {
 
     /** The switch at the top right of an icon's screen, which names the difficulty it shows. */
     internal fun difficultySwitch(lines: List<Ocr.Line>): Ocr.Line? = lines.firstOrNull { l ->
-        l.center.y < 0.25 && l.center.x in 0.65..0.88 && Ocr.norm(l.text).replace(" ", "") in setOf("hard", "veryhard")
+        l.center.y < 0.25 && l.center.x in 0.65..0.88 && switchLevel(l.text) != null
+    }
+
+    /** "Hard" or "Very Hard" as the switch names it (its arrows icon can read as a letter in front: "o Very Hard"). */
+    internal fun switchLevel(text: String): String? {
+        val words = Ocr.norm(text).split(' ')
+        return when {
+            words.joinToString("").endsWith("veryhard") -> "Very Hard"
+            words.last() == "hard" -> "Hard"
+            else -> null
+        }
     }
 
     /** Tap the icon's switch until it names [want]; the failure reason, or null. */
     private fun setDifficulty(ctx: Context, want: String): String? {
         repeat(3) {
             val shown = difficultySwitch(ctx.readText()) ?: return "failed: no Hard / Very Hard switch: ${seen(ctx)}"
-            if (Ocr.norm(shown.text).replace(" ", "") == Ocr.norm(want).replace(" ", "")) return null
+            if (switchLevel(shown.text) == switchLevel(want)) return null
             MacroLog.status("Door map: switching to $want")
             ctx.tapExact(shown.center); ctx.wait(2.0)
         }
