@@ -165,12 +165,35 @@ def render_learned(rows: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --- ways found through the doors of free maps -----------------------------------------------
+def ways(events: list[dict], macro: str = "") -> list[dict]:
+    """The `way_found` events of one trail: which door of which free map leads where."""
+    name = macro or next((e.get("macro", "") for e in events if e.get("k") == "start"), "")
+    return [{"macro": name, "dungeon": e.get("dungeon"), "map": e.get("map"), "at": e.get("door"), "to": e.get("to")}
+            for e in events if e.get("k") == "way_found"]
+
+
+def render_ways(rows: list[dict]) -> str:
+    """The `doors:` values to store, one line per door (the last run wins)."""
+    if not rows:
+        return ""
+    last = {(r["macro"], r["map"], json.dumps(r["at"])): r for r in rows}
+    lines = ["# Draft: ways found through free maps' doors (store each as the door's `to:` in the map's `doors:`)"]
+    for r in last.values():
+        lines.append(f"- macro: {r['macro']}")
+        lines.append(f"  map: {json.dumps(r['map'])}")
+        lines.append(f"  door: {{at: {json.dumps(r['at'])}, to: {json.dumps(r['to'])}}}")
+    return "\n".join(lines) + "\n"
+
+
 def main(args) -> int:
-    rows, maps = [], []
+    rows, maps, found = [], [], []
     for t in args.trails:
         events = load(t)
         rows += draft(events, args.macro or "")
         maps += learned(events, args.macro or "")
+        found += ways(events, args.macro or "")
     print(render(merge(rows)), end="")
     print(render_learned(maps), end="")
+    print(render_ways(found), end="")
     return 0

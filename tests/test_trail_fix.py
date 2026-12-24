@@ -54,3 +54,12 @@ def test_first_run_of_an_unchecked_map_gives_the_values_to_store():
     assert row["stops"][0]["opened"] and row["exit_taken"] == [0.35, 0.5]
     assert "walk_scale" not in row["values"]
     assert "unchecked" in trail_fix.render_learned([row])
+
+
+def test_ways_found_through_doors_are_printed_as_to_values():
+    events = [{"k": "start", "macro": "made-up"},
+              {"k": "way_found", "dungeon": "Made Up", "map": "Gate Town", "door": [0.4, 0.5], "to": "Old Yard"},
+              {"k": "way_found", "dungeon": "Made Up", "map": "Gate Town", "door": [0.4, 0.5], "to": "Stone Hall"}]
+    out = trail_fix.render_ways(trail_fix.ways(events))
+    assert 'door: {at: [0.4, 0.5], to: "Stone Hall"}' in out and "Old Yard" not in out
+    assert trail_fix.render_ways([]) == ""
