@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 71 / 82 |
+| Dungeons with a macro | 72 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 16 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 65 / 71 |
+| Dungeon macros not tested yet | 66 / 72 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -73,6 +73,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Baruoki Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
 | Former KMS HQ | built, not tested | ✅ | - | ✅ |
+| Ruins of Rucyana | built, not tested | ✅ | - | ✅ |
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
 | Proto Eden | built, not tested | ✅ | - | ✅ |
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
@@ -110,7 +111,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
-| Ruins of Rucyana | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
@@ -171,6 +171,9 @@ With a hub, where the way between the maps is searched on the first runs:
 Sealed Realm, where the enemies are the stops and the boss floor follows:
 [Transitory Time Space](knowledge-base/dungeons/transitory-time-space.md) and
 [Ephemeral Time Space](knowledge-base/dungeons/ephemeral-time-space.md).
+Built by hand and not run on the phone: [Ruins of Rucyana](knowledge-base/dungeons/ruins-of-rucyana.md) takes the outer
+chests of whichever layout comes up, reads the exit's inscription and stops (2 green keys a run); the Treasure Room, the
+exit's condition and the exit are the next step, after that first run.
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),

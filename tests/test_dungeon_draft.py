@@ -296,9 +296,12 @@ def specs():
 
 
 UNTESTED = [n for n, s in specs().items() if s.get("dungeon", {}).get("tested") is False]
+# a dungeon with `layouts:` is one map in several variations, which the draft tool can't build: its page is
+# held against its data by tests/test_rucyana_tours.py
+DRAFTED = [n for n in UNTESTED if "layouts" not in specs()[n]["dungeon"]]
 
 
-@pytest.mark.parametrize("name", UNTESTED)
+@pytest.mark.parametrize("name", DRAFTED)
 def test_unchecked_maps_still_equal_their_page(name):
     """Until a run confirms a map, the page is the truth: a change to one goes with the other."""
     stored = specs()[name]["dungeon"]

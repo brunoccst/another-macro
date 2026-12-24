@@ -42,6 +42,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [snake-liver-damaku](../macros/dungeon/snake-liver-damaku.yaml) | Snake Liver Damaku runs. Not tested yet. |
 | Another Dungeon | [proto-eden](../macros/dungeon/proto-eden.yaml) | Proto Eden runs. Not tested yet. |
 | Another Dungeon | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml) | Toto Dreamland runs. Not tested yet. |
+| Another Dungeon | [ruins-of-rucyana](../macros/dungeon/ruins-of-rucyana.yaml) | Ruins of Rucyana: the outer chests, then the exit's inscription is read and the run stops. Not tested yet. |
 | Another Dungeon | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml) | Forest of Forgetfulness runs. Not tested yet. |
 | Another Dungeon | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml) | Sapient Complex: Midnight runs. Not tested yet. |
 | Another Dungeon | [another-grave](../macros/dungeon/another-grave.yaml) | Another Grave runs. Not tested yet. |
@@ -237,7 +238,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `beast_kings_castle` | Beast King's Castle | standard | [beast-kings-castle](../macros/dungeon/beast-kings-castle.yaml), not tested |
 | `burning_beast_kings_castle` | Burning Beast King's Castle | standard | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) |
 | `former_kms_hq` | Former KMS HQ | standard | [former-kms-hq](../macros/dungeon/former-kms-hq.yaml), not tested |
-| `ruins_of_rucyana` | Ruins of Rucyana | standard | todo |
+| `ruins_of_rucyana` | Ruins of Rucyana | standard | [ruins-of-rucyana](../macros/dungeon/ruins-of-rucyana.yaml), not tested |
 | `snake_liver_damaku` | Snake Liver Damaku | standard | [snake-liver-damaku](../macros/dungeon/snake-liver-damaku.yaml), not tested |
 | `proto_eden` | Proto Eden | standard | [proto-eden](../macros/dungeon/proto-eden.yaml), not tested |
 | `toto_dreamland` | Toto Dreamland | standard | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml), not tested |

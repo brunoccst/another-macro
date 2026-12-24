@@ -91,14 +91,15 @@ object CarefulRun {
      * axes are found from the street rows (their distance on the phone), and each live stair and street end tried
      * against each stored one. [aspect] is the screen's width over its height. Null when unsure, or too little matches.
      */
-    fun fitPicture(stored: AreaNav.Layout, live: AreaNav.Layout, parties: List<Point>, ways: List<Point>, aspect: Double): Found? {
+    fun fitPicture(stored: AreaNav.Layout, live: AreaNav.Layout, parties: List<Point>, ways: List<Point>, aspect: Double,
+                   minGap: Double = MIN_ROW_GAP, maxGap: Double = MAX_ROW_GAP): Found? {
         val total = live.segs.sumOf { it.x2 - it.x1 }
         val rows = stored.segs.map { it.y }.distinct().sorted()
         if (total <= 0 || parties.isEmpty() || rows.size < 2 || aspect <= 0) return null
         val gap = rows.zipWithNext { a, b -> b - a }.minOrNull() ?: return null
-        var k = MIN_ROW_GAP / (gap * aspect)
+        var k = minGap / (gap * aspect)
         val scores = ArrayList<Score>()
-        while (k <= MAX_ROW_GAP / (gap * aspect)) {
+        while (k <= maxGap / (gap * aspect)) {
             val tried = HashSet<Pair<Long, Long>>()
             fun at(liveX: Double, liveY: Double, x: Double, y: Double) {
                 val dx = liveX - k * x
@@ -174,13 +175,14 @@ object CarefulRun {
      * of [ways] there are the only ones kept, when there are any. These only say where to look for a stair; a map is
      * placed by [fitPicture], once a second street shows.
      */
-    fun streetFits(stored: AreaNav.Layout, street: AreaNav.Seg, spot: Point, ways: List<Point>, aspect: Double): List<Fit> {
+    fun streetFits(stored: AreaNav.Layout, street: AreaNav.Seg, spot: Point, ways: List<Point>, aspect: Double,
+                   minGap: Double = MIN_ROW_GAP, maxGap: Double = MAX_ROW_GAP): List<Fit> {
         val rows = stored.segs.map { it.y }.distinct().sorted()
         val gap = rows.zipWithNext { a, b -> b - a }.minOrNull() ?: return emptyList()
         if (aspect <= 0) return emptyList()
         val all = stored.segs.mapNotNull { s ->
             val k = (street.x2 - street.x1) / (s.x2 - s.x1)
-            if (k * aspect * gap < MIN_ROW_GAP || k * aspect * gap > MAX_ROW_GAP) null
+            if (k * aspect * gap < minGap || k * aspect * gap > maxGap) null
             else Fit(k, street.x1 - k * s.x1, street.y - k * aspect * s.y, aspect, 0.0)
         }
         val at = all.filter { f -> ways.any { w -> abs(f.x(w.x) - spot.x) < NEAR_WAY && abs(f.y(w.y) - spot.y) < AreaNav.ROW_TOL } }
