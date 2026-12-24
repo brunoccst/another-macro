@@ -162,6 +162,20 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
 - `python -m pytest -q tests/test_macro_pack.py` checks the set: YAML, names, groups, template
   folders, and that every `run:` / routine step names a macro that exists.
 
+## Calibrating walks
+
+The macro `calibrate-walk` measures how far each swipe and hold moves the party. Start it on the field,
+in the middle of a long street of a town (no battles, no keys). The street must be clear for `span`
+(default 0.1 of the map's width) on both sides, and `walk_scale` should be the town's value in the cat
+spot list. A full run is about 230 walks (30 to 40 minutes). Use `from` and `to` to run one part
+(holds, swipes, stroke, goals), and `reps` and `goals` for a short test.
+
+Each walk is logged and saved in the trail as `calib_walk`: asked and held time, the view's scroll in
+screen widths, the party's spot before and after, the predicted stop and whether it was on target (within
+1% of the distance walked, or 0.002 of the map). The outcome gives the random goals on target (at least
+95 of 100 are needed before dungeons walk by distance), the screen widths per map width and how much
+longer than asked the finger stayed down.
+
 ## Run trails: what this game adds
 
 macro-forge keeps a trail of every run (`core/docs/recording.md`: taps, holds, screens, log, fallbacks;
