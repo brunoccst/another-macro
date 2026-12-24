@@ -326,6 +326,7 @@ object AreaNav {
             model.setTo(Scalar(0.0))
             for (s in l.segs) Imgproc.rectangle(model, pt(s.x1 * w, (s.y + dy) * h - th / 2), pt(s.x2 * w, (s.y + dy) * h + th / 2), Scalar(255.0), -1)
             for (k in l.links) Imgproc.rectangle(model, pt(k.x * w - th / 2, (k.y1 + dy) * h), pt(k.x * w + th / 2, (k.y2 + dy) * h), Scalar(255.0), -1)
+            for (k in l.slopes) Imgproc.line(model, pt(k.x1 * w, (k.y1 + dy) * h), pt(k.x2 * w, (k.y2 + dy) * h), Scalar(255.0), Math.round(th).toInt())
             val total = Core.countNonZero(model)
             if (total == 0) continue
             Core.bitwise_and(model, streets, both)
@@ -574,7 +575,52 @@ object AreaNav {
     data class Seg(val y: Double, val x1: Double, val x2: Double)
     /** Stairs/arrow between two streets at [x]: from height [y1] up/down to [y2]. */
     data class Link(val x: Double, val y1: Double, val y2: Double)
-    class Layout(val segs: List<Seg>, val links: List<Link>)
+    /** A sloped street from (x1, y1), the end of one street, to (x2, y2), the start of another: walked by one sideways hold. */
+    data class Slope(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
+    class Layout(val segs: List<Seg>, val links: List<Link>, val slopes: List<Slope> = emptyList()) {
+        /** [s] and every street joined to it by slopes, west to east (dungeon_routes.road). */
+        fun road(s: Seg): List<Seg> {
+            if (slopes.isEmpty()) return listOf(s)
+            val out = mutableListOf(s)
+            var i = 0
+            while (i < out.size) {
+                val a = out[i++]
+                for (k in slopes) {
+                    val next = when {
+                        abs(a.y - k.y1) < SLOPE_TOL && abs(a.x2 - k.x1) < SLOPE_TOL -> segs.filter { abs(it.y - k.y2) < SLOPE_TOL && abs(it.x1 - k.x2) < SLOPE_TOL }
+                        abs(a.y - k.y2) < SLOPE_TOL && abs(a.x1 - k.x2) < SLOPE_TOL -> segs.filter { abs(it.y - k.y1) < SLOPE_TOL && abs(it.x2 - k.x1) < SLOPE_TOL }
+                        else -> continue
+                    }
+                    for (b in next) if (b !in out) out += b
+                }
+            }
+            return out.sortedBy { it.x1 }
+        }
+
+        /** How far west and east a hold on [s] can walk. */
+        fun lo(s: Seg): Double = if (slopes.isEmpty()) s.x1 else road(s).minOf { it.x1 }
+        fun hi(s: Seg): Double = if (slopes.isEmpty()) s.x2 else road(s).maxOf { it.x2 }
+
+        /** Whether one hold leads from [a] to [b]. */
+        fun sameRoad(a: Seg?, b: Seg?): Boolean = if (a == null || b == null) a == b else b in road(a)
+
+        /** The height of [s]'s road at [x]: a street's row, or along a slope between two. */
+        fun yAt(s: Seg, x: Double): Double {
+            if (slopes.isEmpty()) return s.y
+            val r = road(s)
+            r.firstOrNull { x >= it.x1 && x <= it.x2 }?.let { return it.y }
+            for ((a, b) in r.zipWithNext()) if (x > a.x2 && x < b.x1) return a.y + (b.y - a.y) * (x - a.x2) / (b.x1 - a.x2)
+            return s.y
+        }
+
+        /** The spot on [s]'s road at [x], held to the road's ends. */
+        fun snap(s: Seg, x: Double): Point {
+            val at = x.coerceIn(lo(s), hi(s))
+            return Point(at, yAt(s, at))
+        }
+    }
+    /** A slope's end is on a street's end within this much (dungeon_routes.LINK_TOL). */
+    private const val SLOPE_TOL = 0.02
 
     /** Map units walked per second of holding; re-measured after every undisturbed walk. */
     var speed = WALK_PER_S
@@ -593,7 +639,7 @@ object AreaNav {
         val b = segOf(l, to) ?: return null
         data class Node(val seg: Seg, val x: Double)
         val nodes = ArrayList<Node>()
-        nodes += Node(a, from.x.coerceIn(a.x1, a.x2)); nodes += Node(b, to.x.coerceIn(b.x1, b.x2))
+        nodes += Node(a, from.x.coerceIn(l.lo(a), l.hi(a))); nodes += Node(b, to.x.coerceIn(l.lo(b), l.hi(b)))
         val linkEnds = HashMap<Int, Pair<Int, Int>>()
         for ((k, ln) in l.links.withIndex()) {
             // a stair lands on the street piece nearest to it (pieces can end just short of a stair)
@@ -619,7 +665,7 @@ object AreaNav {
                 if (done[v]) continue
                 val w = when {
                     (u to v) in climbs -> 0.06
-                    nodes[u].seg == nodes[v].seg -> abs(nodes[u].x - nodes[v].x)
+                    l.sameRoad(nodes[u].seg, nodes[v].seg) -> abs(nodes[u].x - nodes[v].x)
                     else -> continue
                 }
                 if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u }
@@ -718,18 +764,19 @@ object AreaNav {
                     val ms = (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
                     Stick.walk(ctx, if (d > 0) 1.0 else -1.0, ms)
                     ctx.wait(0.5)
-                    expect = Point(first.x, party.y)
+                    val toY = segOf(layout, party)?.takeIf { layout.slopes.isNotEmpty() }?.let { layout.yAt(it, first.x) } ?: party.y
+                    expect = Point(first.x, toY)
                     val battle = onStep()
                     if (!battle && gain == 1.0) pendingSpeed = Triple(party.x, ms, d)
                     // an undisturbed walk to a street's end stops at the wall: trust it without a look
                     // (stairs need the real position, so a walk before them is checked on the map)
                     val idx = moves.indexOf(first)
                     val seg = segOf(layout, party)
-                    val toEnd = seg != null && (abs(first.x - seg.x1) < 0.006 || abs(first.x - seg.x2) < 0.006)
+                    val toEnd = seg != null && (abs(first.x - layout.lo(seg)) < 0.006 || abs(first.x - layout.hi(seg)) < 0.006)
                     if (!battle && toEnd && moves.getOrNull(idx + 1) !is Move.Climb) {
                         // (a final walk that must really arrive, [verifyEnd], is checked on the map: a wall the layout does not know stops the party early)
                         if (!(verifyEnd && idx == moves.size - 1)) {
-                            known = Point(first.x, party.y)
+                            known = Point(first.x, toY)
                             if (idx == moves.size - 1) return true
                         }
                     }
@@ -887,6 +934,8 @@ object AreaNav {
                     }
                 }
                 x = at
+                // (a walk over a slope ends on another row)
+                if (layout != null && layout.slopes.isNotEmpty()) Route.segOf(layout, Point(x, y))?.let { y = layout.yAt(it, x) }
                 // looks correct the hold's drift onto x (a hold stops short of its target by ~0.02), as before a climb: a "!" is then in reach.
                 // A walk that does not move the party has a "!" in front of it: it is pressed (up to 3 presses, as at a climb); a spot still
                 // short of x after that is a wall
@@ -976,7 +1025,7 @@ object AreaNav {
                     var wall: Double? = null
                     val seg = Route.segOf(layout, here0)
                     if (seg != null) {
-                        val toEnd = if (at - seg.x1 <= seg.x2 - at) seg.x1 else seg.x2
+                        val toEnd = if (at - layout.lo(seg) <= layout.hi(seg) - at) layout.lo(seg) else layout.hi(seg)
                         // the wall is used when the stair is within 0.03 of it, or within 0.05 and nearer to it than the party's followed x is
                         val wallD = abs(at - toEnd)
                         if (wallD <= 0.03 || (wallD <= 0.05 && wallD < abs(at - x))) {

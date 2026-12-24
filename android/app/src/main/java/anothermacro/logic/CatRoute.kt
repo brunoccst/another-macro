@@ -202,7 +202,7 @@ object CatRoute {
             party = view!!.candidates.minByOrNull { abs(it.x - arrival.x) + 3 * abs(it.y - arrival.y) }
             shift = if (party != null && abs(party.y - arrival.y) < AreaNav.ROW_TOL && abs(party.x - arrival.x) < 0.025) party.x - arrival.x else 0.0
         }
-        val l = AreaNav.Layout(s.layout!!.segs.map { it.copy(x1 = it.x1 + shift, x2 = it.x2 + shift) }, s.layout.links.map { it.copy(x = it.x + shift) })
+        val l = AreaNav.Layout(s.layout!!.segs.map { it.copy(x1 = it.x1 + shift, x2 = it.x2 + shift) }, s.layout.links.map { it.copy(x = it.x + shift) }, s.layout.slopes.map { it.copy(x1 = it.x1 + shift, x2 = it.x2 + shift) })
         val cat = Point(s.cat!!.x + shift, s.cat.y)
         if (!blind) {
             val feather = view!!.targets.minByOrNull { abs(it.x - cat.x) + 2 * abs(it.y - cat.y) }

@@ -108,7 +108,7 @@ object Route {
             val s = segOf(l, pos)
             var d = x - pos.x
             if (k == moves.size - 1 && s != null) {
-                val end = if (d > 0) s.x2 else s.x1
+                val end = if (d > 0) l.hi(s) else l.lo(s)
                 if (abs(end - x) <= WALL_SNAP && abs(end - pos.x) > t.minWalk) d = end - pos.x + (if (d > 0) t.wallMargin else -t.wallMargin)
             }
             if (abs(d) < t.minWalk) continue
@@ -123,7 +123,7 @@ object Route {
     /** Where a walk of [d] right/left from [p] ends: stopped by the street's end. */
     fun walked(l: AreaNav.Layout, p: Point, right: Boolean, d: Double): Point {
         val s = segOf(l, p) ?: return Point(p.x + (if (right) d else -d), p.y)
-        return Point((p.x + (if (right) d else -d)).coerceIn(s.x1, s.x2), s.y)
+        return l.snap(s, p.x + (if (right) d else -d))
     }
 
     private fun linkSeg(l: AreaNav.Layout, x: Double, y: Double) =
@@ -282,7 +282,7 @@ object Route {
         // where the whole hold would end, unclamped: mid-street (not into a wall) when it's inside the street
         val goalRaw = from.x + (if (right) 1 else -1) * t.distance(ms.toDouble())
         val goalSeg = segOf(l, from)
-        val goalMidStreet = goalSeg != null && goalRaw > goalSeg.x1 + MID_STREET_MARGIN && goalRaw < goalSeg.x2 - MID_STREET_MARGIN
+        val goalMidStreet = goalSeg != null && goalRaw > l.lo(goalSeg) + MID_STREET_MARGIN && goalRaw < l.hi(goalSeg) - MID_STREET_MARGIN
         var press = PRESS
         var noEffect = 0
         repeat(10) {
@@ -361,7 +361,7 @@ object Route {
                 if (seen != null) {
                     val s = segOf(l, seen)!!
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view barely moved but the map shows x ${"%.3f".format(seen.x)}")
-                    return Point(seen.x.coerceIn(s.x1, s.x2), s.y)
+                    return l.snap(s, seen.x)
                 }
             }
             val interrupted = interrupted0
@@ -506,10 +506,10 @@ object Route {
                 MacroLog.i("walk ${if (right) "right" else "left"} stood still after ${walkedMs}ms of $holdMs with no battle; the map shows ${seen?.let { "x ${"%.3f".format(it.x)}" } ?: "no marker"}")
                 if (seen == null) return p
                 val s = segOf(l, seen)!!
-                p = Point(seen.x.coerceIn(s.x1, s.x2), s.y)
+                p = l.snap(s, seen.x)
                 // the "!" the walk opened was the chest it was going to: no rest of the hold
                 if (reached()) { readAtEnd = true; return p }
-                val atEnd = !cleared && (if (right) p.x >= s.x2 - t.minWalk else p.x <= s.x1 + t.minWalk)
+                val atEnd = !cleared && (if (right) p.x >= l.hi(s) - t.minWalk else p.x <= l.lo(s) + t.minWalk)
                 if (atEnd) { readAtEnd = true; return p }
                 // not at the street's end: the camera stopped, the party didn't; hold the rest, watching for a battle
                 // like any other hold (a battle in this part is fought, and the spot after it is read, never assumed)
@@ -543,7 +543,7 @@ object Route {
                         .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                     val s = seen?.let { segOf(l, it) }
                     if (seen != null && s != null && s == goalSeg) {
-                        p = Point(seen.x.coerceIn(s.x1, s.x2), s.y)
+                        p = l.snap(s, seen.x)
                         left = (goalRaw - p.x) * (if (right) 1 else -1)
                         MacroLog.i("the map shows x ${"%.3f".format(p.x)}, ${"%.3f".format(left.coerceAtLeast(0.0))} left")
                     }
@@ -600,8 +600,8 @@ object Route {
      */
     fun stairsMiss(l: AreaNav.Layout, foot: Point, at: Double, read: Point, offTarget: Double): Point? {
         val s = segOf(l, foot) ?: return null
-        if (segOf(l, read) != s || abs(read.x - at) <= offTarget || abs(read.x - at) > READ_JUMP) return null
-        return Point(read.x.coerceIn(s.x1, s.x2), s.y)
+        if (!l.sameRoad(segOf(l, read), s) || abs(read.x - at) <= offTarget || abs(read.x - at) > READ_JUMP) return null
+        return l.snap(s, read.x)
     }
 
     /**
@@ -611,10 +611,10 @@ object Route {
      */
     fun markerStart(l: AreaNav.Layout, arrival: Point, seen: List<Point>, chests: List<Point>): Point? {
         val s = segOf(l, arrival) ?: return null
-        val at = seen.filter { p -> segOf(l, p) == s && chests.none { abs(it.x - p.x) < 0.008 && abs(it.y - p.y) < AreaNav.ROW_TOL } }
+        val at = seen.filter { p -> l.sameRoad(segOf(l, p), s) && chests.none { abs(it.x - p.x) < 0.008 && abs(it.y - p.y) < AreaNav.ROW_TOL } }
             .minByOrNull { abs(it.x - arrival.x) } ?: return null
         val off = abs(at.x - arrival.x)
-        return if (off < 0.004 || off > READ_JUMP) null else Point(at.x.coerceIn(s.x1, s.x2), s.y)
+        return if (off < 0.004 || off > READ_JUMP) null else l.snap(s, at.x)
     }
     /** A read farther than this (map x) from where the party should be is not believed. */
     private const val READ_JUMP = 0.04
@@ -627,11 +627,11 @@ object Route {
         val tol = if (AreaNav.align != null) 0.08 else 0.03
         val m = try { MiniMap.locate(ctx, l, listOf(goal), tol) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null } ?: return null
         val seg = segOf(l, goal) ?: return null
-        if (segOf(l, m.at) != seg || abs(m.at.x - goal.x) >= 0.008) {
+        if (!l.sameRoad(segOf(l, m.at), seg) || abs(m.at.x - goal.x) >= 0.008) {
             MacroLog.i("not at the hold's goal: the minimap shows x ${"%.3f".format(m.at.x)}, goal ${"%.3f".format(goal.x)} (${System.currentTimeMillis() - t0}ms)")
             return null
         }
-        return Point(m.at.x.coerceIn(seg.x1, seg.x2), seg.y)
+        return l.snap(seg, m.at.x)
     }
 
     /**

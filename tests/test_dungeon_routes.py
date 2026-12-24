@@ -125,3 +125,32 @@ def test_the_path_without_sparkles_keeps_every_other_stop(did, idx, m, raw):
         full = [leg[0] for leg in raw[key] if not leg[0].startswith("sparkle")]
         stops = [leg[0] for leg in raw[bare]]
         assert sorted(stops) == sorted(full) and stops[-1] == "exit"
+
+
+def sloped():
+    """Two streets joined by a slope, and a stair on the far one."""
+    return dr.MapData("sloped", [dr.Seg(0.30, 0.30, 0.40), dr.Seg(0.34, 0.44, 0.60), dr.Seg(0.50, 0.44, 0.60)],
+                      [dr.Link(0.55, 0.34, 0.50)], [(0.32, 0.30)], (0.58, 0.50), (0.32, 0.30), slopes=[dr.Slope(0.40, 0.30, 0.44, 0.34)])
+
+
+def test_one_hold_walks_across_a_slope(table):
+    m = sloped()
+    assert dr.road(m, m.segs[0]) == dr.road(m, m.segs[1]) == [m.segs[0], m.segs[1]]
+    assert dr.road(m, m.segs[2]) == [m.segs[2]]
+    end = dr.walk(m, table, (0.55, 0.34), right=False, ms=20000)
+    assert end == (0.30, 0.30)
+    assert dr.y_at(m, m.segs[1], 0.42) == pytest.approx(0.32)
+    legs = dr.plan(m, table)
+    # up the stairs, then one hold from the stairs over the slope to the chest
+    assert [s.split()[0] for s in legs[0][1:]] == ["L", "U", "L"]
+    pos = m.arrival
+    for leg in legs:
+        pos = dr.run_steps(m, table, pos, leg[1:])
+    assert pos == pytest.approx((0.32, 0.30), abs=table.wall_snap)
+
+
+def test_without_the_slope_the_streets_do_not_meet(table):
+    m = sloped()
+    m.slopes = []
+    with pytest.raises(ValueError):
+        dr.plan(m, table)

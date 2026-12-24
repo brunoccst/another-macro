@@ -100,6 +100,8 @@ def fitted(m: dict, fit: list) -> dict:
         out["segs"] = [[y(a), x(b), x(c)] for a, b, c in m["segs"]]
     if "links" in m:
         out["links"] = [[x(a), y(b), y(c)] for a, b, c in m["links"]]
+    if "slopes" in m:
+        out["slopes"] = [[x(a), y(b), x(c), y(d)] for a, b, c, d in m["slopes"]]
     for k in ("chests", "horrors", "ways", "choice"):
         if k in m:
             out[k] = [[x(a), y(b)] for a, b in m[k]]

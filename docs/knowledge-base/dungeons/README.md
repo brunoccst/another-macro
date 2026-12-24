@@ -68,7 +68,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Otherlands: Elzion Region. Area 3 | [otherlands-elzion-area-3.md](otherlands-elzion-area-3.md) | no phone notes yet (macro not tested) |
 | Otherlands: Elzion Region. Area 4 | [otherlands-elzion-area-4.md](otherlands-elzion-area-4.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 1 | [otherlands-ratle-area-1.md](otherlands-ratle-area-1.md) | no phone notes yet (macro not tested) |
-| Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 3 | [otherlands-ratle-area-3.md](otherlands-ratle-area-3.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | no phone notes yet (macro not tested) |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | no phone notes yet (macro not tested) |

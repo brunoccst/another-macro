@@ -45,6 +45,18 @@ otherlands-baruoki-area-2: {ticket_cost: 2}
 otherlands-baruoki-area-3: {ticket_cost: 2}
 otherlands-elzion-area-2: {ticket_cost: 2}
 otherlands-ratle-area-1: {ticket_cost: 2}
+# Sloped streets (`slopes:`, read from the gaps between a map's street parts).
+antiquity-zerberiya-continent-crystal:
+  maps:
+    1: {slopes: [[0.579, 0.440, 0.627, 0.496]]}
+# Ratle 2: ways and boss spots drawn off their streets are snapped to their street ends by hand.
+otherlands-ratle-area-2:
+  ticket_cost: 2
+  maps:
+    1: {slopes: [[0.379, 0.335, 0.412, 0.379], [0.570, 0.616, 0.604, 0.659]]}
+    2: {slopes: [[0.444, 0.340, 0.481, 0.299], [0.509, 0.299, 0.547, 0.340], [0.540, 0.578, 0.575, 0.617]], ways: [[0.389, 0.340], [0.500, 0.299], [0.373, 0.695]]}
+    # (the boss banners are drawn above and beside their streets: snapped by hand)
+    3: {slopes: [[0.461, 0.454, 0.495, 0.416]], bosses: [[0.374, 0.454], [0.547, 0.533]], ways: [[0.389, 0.692], [0.501, 0.652]]}
 # Three or more `ways` in a map: the run tries them and learns the one that leads on. `search_ways: true` = the same for two
 # ways, one of them a "!" that asks. Elzion 1 map 1: the arch is not used as a way (unknown what it is).
 otherlands-elzion-area-1: {ticket_cost: 2, skip_icons: [Arch icon in a box]}
