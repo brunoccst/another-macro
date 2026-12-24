@@ -96,7 +96,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | no phone notes yet (macro not tested) |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | no phone notes yet (macro not tested) |
 | Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
-| Xeno-Domain | [xeno-domain.md](xeno-domain.md) | no phone notes yet (macro not tested) |
+| Xeno-Domain | [xeno-domain.md](xeno-domain.md) | run once on the phone, macro not marked tested |
 
 ## Every dungeon (seen on the phone)
 
