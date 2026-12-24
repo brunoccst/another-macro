@@ -835,6 +835,7 @@ object PhantomCrystal {
 
     /** The world is looked around instead of walked by a fixed route: logged, shown and told at the run's end. */
     private fun sweptNote(r: Run, why: String) {
+        FieldCheck.clear(r.ctx, "before looking around a world", deep = true)
         val name = worldName(r.title).ifEmpty { "title not read" }
         r.fell = true
         val entry = "world ${r.world} '$name' ($why)"
@@ -1368,7 +1369,7 @@ object PhantomCrystal {
      * Closed treasure chests in view: the dark red, the brightly lit red and gold, and the blue-grey
      * metal kind (one template doesn't match another kind).
      */
-    private fun closedChests(ctx: Context): List<Point> {
+    internal fun closedChests(ctx: Context): List<Point> {
         val g = ctx.frame?.gray ?: ctx.refresh().gray
         val all = findAll(g, icon(ctx, "closed_chest"), listOf(0.7, 0.8, 0.9, 1.0), 0.68) +
             findAll(g, icon(ctx, "closed_chest_gold"), listOf(0.8, 0.9, 1.0, 1.1), 0.75) +

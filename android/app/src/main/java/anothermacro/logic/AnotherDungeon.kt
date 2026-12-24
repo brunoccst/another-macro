@@ -634,6 +634,8 @@ object AnotherDungeon {
         val retryLater = ArrayList<Point>()
         /** Where the walk's own hook opened a chest on this map, not yet counted at its stop. */
         val walkOpened = ArrayList<Point>()
+        /** The chest the party is walking to: a walk whose "!" opens it ends there. */
+        var aimChest: Point? = null
         /** This map's chests already tried a second time (each gets one retry only). */
         val retried = HashSet<Point>()
         var onBossMap = false
@@ -934,7 +936,7 @@ object AnotherDungeon {
                 // the hook answers Yes by itself: not used where a shortcut can cost the dungeon's own currency
                 Route.stallHook = if (spec.currency.isEmpty()) ({ at -> blockedWalk(r, at) }) else null
                 AreaNav.currency = spec.currency
-                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; MiniMap.jump = null; AreaNav.currency = emptyList() }
+                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; Route.stopHere = false; MiniMap.jump = null; AreaNav.currency = emptyList() }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
                     OutOfKeys.mark(spec.colour(key))
@@ -2626,6 +2628,7 @@ object AnotherDungeon {
 
     /** A walk by the area map (a look after every move) instead of fixed steps: noted for the run's report. */
     private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String): Boolean {
+        FieldCheck.clear(r.ctx, "before a walk by the area map", deep = true)
         r.searched += "map ${r.map + 1}: $what"
         r.ctx.count("area_map_walks")
         return r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, l, goal, onStep(r)) }
@@ -2645,6 +2648,39 @@ object AnotherDungeon {
     }
 
     private fun takeChest(r: Run, ms: MapSpec, chest: Point) {
+        r.aimChest = chest
+        try { takeChestAt(r, ms, chest) } finally { r.aimChest = null; Route.stopHere = false }
+    }
+
+    /**
+     * A chest that shows no "!" but is in view: short holds toward it until its "!" shows. False when no closed chest is on screen
+     * or it did not open (the caller goes on looking).
+     */
+    private fun walkToSeenChest(r: Run, ms: MapSpec, chest: Point): Boolean {
+        val l = ms.layout ?: return false
+        val ctx = r.ctx
+        FieldCheck.clear(ctx, "before looking for a chest", deep = true)
+        fun see(): Point? { ctx.refresh(); return PhantomCrystal.closedChests(ctx).minByOrNull { abs(it.x - 0.5) } }
+        var seen = see() ?: return false
+        MacroLog.i("no \"!\" but a closed chest is in view at x ${"%.2f".format(seen.x)}: walking to it")
+        val t = table(ctx, ms)
+        for (step in 0 until SEEN_CHEST_STEPS) {
+            val p = r.pos ?: return false
+            r.pos = Route.hold(ctx, l, t, p, seen.x > 0.5, t.holdMs(SEEN_CHEST_STEP).toLong()) { fight(r) }
+            r.unsure = true
+            if (chestOpened(r, chest, 1.5)) {
+                r.searched += "map ${r.map + 1}: walked to the chest seen on screen at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (no \"!\" at its spot)"
+                return true
+            }
+            // the party walked past it or it left the view: it is not this way
+            val next = see() ?: break
+            if ((next.x > 0.5) != (seen.x > 0.5) && abs(next.x - 0.5) > SEEN_CHEST_PAST) break
+            seen = next
+        }
+        return false
+    }
+
+    private fun takeChestAt(r: Run, ms: MapSpec, chest: Point) {
         val ctx = r.ctx
         task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}")
         MacroLog.i("chest ${r.chestsDone + 1}/${ms.chests.size} at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})")
@@ -2705,6 +2741,8 @@ object AnotherDungeon {
                 if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
             }
         }
+        // the chest itself may be on screen: walk to it before any look at the area map
+        if (walkToSeenChest(r, ms, chest)) { r.chestsDone++; ctx.count("chests"); return }
         // from here on the chest is looked for around its spot (a fallback): the run's report says so
         r.searched += "map ${r.map + 1}: looked for the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) around its spot (no \"!\" there)"
         ctx.count("chest_lookarounds")
@@ -4413,6 +4451,7 @@ object AnotherDungeon {
         val from = r.pos
         val before = r.searched.size + r.discovered.size
         Trail.event(r.ctx, "leg", "map" to r.map + 1, "target" to leg.target.toString(), "from" to from?.let { listOf(it.x, it.y) }, "goal" to listOf(goal.x, goal.y), "steps" to leg.steps.joinToString(", "))
+        FieldCheck.clear(r.ctx, "before a walk")
         r.ctx.timed("walk") { walkLegInner(r, ms, leg, goal) }
         Trail.event(r.ctx, "leg_end", "map" to r.map + 1, "target" to leg.target.toString(), "pos" to r.pos?.let { listOf(it.x, it.y) })
         // the recorded steps got there without a search: the fixed path for this leg worked
@@ -4554,8 +4593,9 @@ object AnotherDungeon {
                                 if (abs(p.x - at) >= t.minWalk) walkTo(at)
                                 offTarget = abs(p.x - at) > STAIRS_OFF_TARGET
                             }
+                            val usedIdx = offsetIdx
                             if (offTarget) MacroLog.i("stairs ${st} (try $attempt): the party stopped at x≈${"%.3f".format(p.x)}, off the aimed ${"%.3f".format(at)}: the offset ${offsets[offsetIdx]} counts as not used")
-                            else if (offsetIdx < offsets.size - 1) offsetIdx++
+                            offsetIdx = nextOffset(offsetIdx, offsets.size, used = !offTarget)
                             val fromRead = measured(r, p)
                             val flickAt = System.currentTimeMillis()
                             val before = ctx.refresh().gray.clone()
@@ -4565,6 +4605,8 @@ object AnotherDungeon {
                             val change = Route.change(before, after)
                             before.release(); after.release()
                             val battle = fight(r)
+                            // a battle that came at the flick says nothing about the spot: the next flick is from the same one
+                            if (battle) offsetIdx = usedIdx
                             MacroLog.i("flick ${st} (try $attempt) at ${Battle.clock(flickAt)}: settled in ${settledMs}ms, screen change ${"%.1f".format(change)}${if (battle) " (a battle came)" else ""}")
                             if (!battle && change >= t.flickChange) {
                                 took = true
@@ -4603,7 +4645,7 @@ object AnotherDungeon {
                             }
                             if (seen != null && Route.segOf(l, seen) == Route.segOf(l, plan)) {
                                 // still at the stairs (a battle came first, or the flick missed them): flick again from here
-                                MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, a little to the side")
+                                MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, ${if (battle) "at the same spot" else "a little to the side"}")
                                 p = Point(seen.x, plan.y)
                                 r.readAt = p
                                 Route.unseen = false
@@ -4696,6 +4738,7 @@ object AnotherDungeon {
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6)
         // (a map without a layout has no chest stops to count it at)
         if (r.spec.maps.getOrNull(r.map)?.layout == null) ctx.count("chests") else r.walkOpened += at
+        if (r.aimChest?.let { abs(it.x - at.x) <= WALK_CHEST_X && abs(it.y - at.y) < AreaNav.ROW_TOL } == true) Route.stopHere = true
         return true
     }
 
@@ -4869,15 +4912,15 @@ object AnotherDungeon {
 
 
     /**
-     * Presses the "!" [b] and returns its words once they stop typing. A notice box with its own OK (no item obtained) can come first
-     * (docs/knowledge-base/dungeons/toto-theater-world.md): it is closed with OK and the same "!" is pressed once more.
+     * Presses the "!" [b] and returns its words once they stop typing. A notice box with its own button (no item obtained) can come first
+     * (docs/knowledge-base/dungeons/toto-theater-world.md): it is closed ([FieldCheck]) and the same "!" is pressed once more.
      */
     private fun pressBubble(r: Run, b: Match, maxMs: Long = 3000, gapS: Double = 0.4): String {
         val ctx = r.ctx
         ctx.tap(b); ctx.wait(0.8)
         val text = stableText(ctx, maxMs = maxMs, gapS = gapS)
-        if ("obtained" in Ocr.norm(text) || tapText(r, "OK", exact = true, tries = 1) == null) return text
-        MacroLog.i("\"!\": a box with OK came first (${text.take(80)}): closed, pressing the \"!\" again")
+        if ("obtained" in Ocr.norm(text) || !FieldCheck.clear(ctx, "\"!\"", deep = true)) return text
+        MacroLog.i("\"!\": a box came first (${text.take(80)}): closed, pressing the \"!\" again")
         ctx.wait(1.5)
         ctx.tap(b); ctx.wait(0.8)
         return stableText(ctx, maxMs = maxMs, gapS = gapS)
@@ -5090,7 +5133,11 @@ object AnotherDungeon {
      * Hook for "something the macro expected is not there": every place that reports a missing thing calls it, so one change here can
      * take a screenshot of the screen (user rule 2026-12-21).
      */
-    private fun noteMissing(r: Run, what: String) = Trail.missing(r.ctx, what, r.trailFields())
+    private fun noteMissing(r: Run, what: String) {
+        Trail.missing(r.ctx, what, r.trailFields())
+        // (after the screenshot: the picture keeps what covered the field)
+        FieldCheck.clear(r.ctx, "after a missing report", deep = true)
+    }
 
     /**
      * The Lab's Sams on a fixed path (2026-12-22): the party walks east until the stair wall at the east end of the Sam street stops it (the start
@@ -6209,6 +6256,7 @@ object AnotherDungeon {
             if (ctx.find("field_menu_button") != null) return tapped > 0
             if (Battle.inBattle(ctx)) return tapped > 0
             val lines = ctx.readText()
+            if (FieldCheck.isLoginAd(lines.map { it.text })) { FieldCheck.clear(ctx, "talk"); tapped++; continue }
             if (lines.isEmpty() || lines.any { val t = Ocr.norm(it.text); t == "yes" || t == "no" }) return tapped > 0
             if (buyWords(r.ctx).any { w -> lines.any { w in Ocr.norm(it.text) } }) return tapped > 0
             // the mission swap box (spends medals): never confirmed, closed with Cancel (docs/knowledge-base/dungeons/toto-theater-world.md)
@@ -6225,6 +6273,14 @@ object AnotherDungeon {
         }
         return true
     }
+
+    /** The next stair offset to try: the same one when the last flick did not use it (party off target, or a battle). */
+    internal fun nextOffset(idx: Int, size: Int, used: Boolean): Int = if (used && idx < size - 1) idx + 1 else idx
+
+    /** The short holds toward a chest seen on screen: their length (map x), how many, and how far past the middle counts as passed. */
+    private const val SEEN_CHEST_STEP = 0.006
+    private const val SEEN_CHEST_STEPS = 6
+    private const val SEEN_CHEST_PAST = 0.1
 
     /** Fights on one map before it is taken as cleared even without the banner (a safety cap). */
     internal const val CLEAR_MAX_BATTLES = 15
@@ -6447,6 +6503,7 @@ object AnotherDungeon {
                 "BOSS" -> {
                     var dir = if (parts.getOrNull(1)?.uppercase() == "R") 1.0 else -1.0
                     for (i in 0 until BOSS_STEPS) {
+                        FieldCheck.clear(ctx, "walking to the boss")
                         if (bossGate(r)) { fight(r); break }
                         if (fight(r) && r.bossBeaten) break
                         if (openBubble(r) && r.bossBeaten) break
@@ -6469,6 +6526,7 @@ object AnotherDungeon {
                         Stick.walk(ctx, dir, ms0); ctx.wait(0.6)
                     }
                     for (i in 0 until 24) {
+                        FieldCheck.clear(ctx, "walking to a chest")
                         if (openBubble(r, small = true)) break
                         val lines = ctx.readText()
                         if (lines.any { val t = Ocr.norm(it.text); "major trial" in t || "proceed" in t }) {
@@ -6531,6 +6589,15 @@ object AnotherDungeon {
                             nudged++
                         }
                         ctx.wait(0.4)
+                    }
+                    // one last look after the last push: the "!" can show only now
+                    if (!tapped) {
+                        ctx.wait(0.8)
+                        FieldCheck.clear(ctx, "step ask", deep = true)
+                        ctx.refresh()
+                        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                        if (b != null) { ctx.tap(b); tapped = true }
+                        else if (destinationListOpen(ctx)) { tapped = true; listAlready = true }
                     }
                     if (listAlready) MacroLog.i("step ask: the destination list is already open")
                     if (nudged > 0) MacroLog.i("step ask: pushed toward the exit $nudged times to reach the \"!\"")
@@ -6745,7 +6812,10 @@ object AnotherDungeon {
                         // the nearest "!" is pressed and told by its words (read until they stop typing), never by where it sits
                         // (docs/knowledge-base/dungeons/toto-theater-world.md)
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
-                        if (b == null) { Stick.walk(ctx, dir, 250); dir = -dir; continue }
+                        if (b == null) {
+                            FieldCheck.clear(ctx, "leave", deep = true)
+                            Stick.walk(ctx, dir, 250); dir = -dir; continue
+                        }
                         val text = pressBubble(r, b, maxMs = 4500, gapS = 0.5)
                         val norm = Ocr.norm(text)
                         MacroLog.i("leave: \"!\" says: ${text.take(140)}")

@@ -218,6 +218,12 @@ object Route {
      */
     @Volatile var stallHook: ((Point) -> Boolean)? = null
 
+    /** Set by [stallHook] when what it opened is where the walk was going (the leg's chest): the walk ends there. */
+    @Volatile var stopHere = false
+
+    /** True once if [stallHook] said the walk's goal is reached. */
+    private fun reached(): Boolean = stopHere.also { stopHere = false }
+
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
     @Volatile var disturbed = false
     /**
@@ -235,8 +241,10 @@ object Route {
      * the hold is fought with [fight] and the rest of the distance is held again from rest.
      * Returns where the party is now, by the table.
      */
-    fun hold(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean): Point =
-        holdAt(ctx, l, t, from, right, ms, fight, 0)
+    fun hold(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean): Point {
+        stopHere = false
+        return holdAt(ctx, l, t, from, right, ms, fight, 0)
+    }
 
     /** [hold], [depth] 1 for the rest of a hold that the camera's stop cut off (it isn't cut off again). */
     private fun holdAt(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean, depth: Int): Point {
@@ -314,7 +322,7 @@ object Route {
                     .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
                 if (seen != null && abs(seen.x - p.x) < 0.006 && abs(seen.y - p.y) < AreaNav.ROW_TOL) {
                     // it didn't: something may block the street (weeds), else wait, press a little higher, hold again
-                    if (stallHook?.invoke(seen) == true) return@repeat
+                    if (stallHook?.invoke(seen) == true) { if (reached()) return seen; return@repeat }
                     noEffect++
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs walked nothing (view change ${"%.1f".format(moved)}, map x ${"%.3f".format(seen.x)}): again from (0.5, 0.55)")
                     press = Point(0.5, 0.55)
@@ -392,6 +400,7 @@ object Route {
                     val dw = t.distance(w.toDouble())
                     val stoodAt = walked(l, pBefore, right, dw)
                     if (stallHook?.invoke(stoodAt) == true) {
+                        if (reached()) return stoodAt
                         // the way is clear: hold the rest from where the view stopped
                         p = stoodAt
                         left = leftBefore - dw
@@ -441,7 +450,7 @@ object Route {
             }
             if (!battle && why == "view stood still" && cameraEdge && !goalMidStreet && ctx.find("field_menu_button") != null) {
                 stallHook?.invoke(p)
-                if (left < t.minWalk) return p
+                if (reached() || left < t.minWalk) return p
                 // the goal is the street's end, so holding past it does no harm: the late start's time on top
                 MacroLog.i("walk ${if (right) "right" else "left"}: the view stopped at the map's edge; walking on to the street's end (${"%.3f".format(left)} left), no look")
                 Stick.walk(ctx, if (right) 1.0 else -1.0, t.holdMs(left).toLong() + NORMAL_START_MS)
@@ -466,6 +475,8 @@ object Route {
                 if (seen == null) return p
                 val s = segOf(l, seen)!!
                 p = Point(seen.x.coerceIn(s.x1, s.x2), s.y)
+                // the "!" the walk opened was the chest it was going to: no rest of the hold
+                if (reached()) { readAtEnd = true; return p }
                 val atEnd = !cleared && (if (right) p.x >= s.x2 - t.minWalk else p.x <= s.x1 + t.minWalk)
                 if (atEnd) { readAtEnd = true; return p }
                 // not at the street's end: the camera stopped, the party didn't; hold the rest, watching for a battle

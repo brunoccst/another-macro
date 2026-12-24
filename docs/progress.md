@@ -233,6 +233,13 @@ is confirmed on the phone yet.
 | Magical Forest | Enemy mission walked on the phone (2026-12-24), Sams and exit found; the fix for a box in front of the exit door and the other 5 mission types are not tested |
 | Choose which missions to swap | Not built |
 
+## Screen checks shared by all macros
+
+Built 2026-12-24, not tested on the phone: a box over the field is closed with its own button before a walk, a search or a missing
+report (the login-bonus ad is watched); a chest in view with no "!" is walked to before the area map is opened; a battle at a stair
+flick keeps the same spot; a chest opened by the walk ends the walk; the step "ask" takes one last look. The position fixes (hold
+times, read after a battle) are not built.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone

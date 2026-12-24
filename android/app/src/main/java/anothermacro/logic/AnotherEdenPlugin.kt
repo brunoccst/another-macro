@@ -26,6 +26,7 @@ object AnotherEdenPlugin : GamePlugin {
         "cat_trips" to listOf("battle"),         // encounters on the way to a cat
         // the trips (basic macro teleport, Teleport.via) are left out: the caller always gives all
         // of teleport's options (era, place, continent, destination), so none would show
+        // (login-ad, run by FieldCheck when the ad offer covers the field, is left out too: nothing to choose there)
     )
 
     override fun explain(action: String, arg: Any?, env: MacroSteps.Env) = HowItWorks.explain(action, arg, env)

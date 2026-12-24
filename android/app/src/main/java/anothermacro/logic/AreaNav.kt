@@ -180,35 +180,15 @@ object AreaNav {
         return currency.any { macroforge.Ocr.norm(it) in all }
     }
 
-    private val FIELD_BOX_WORDS = listOf("mission", "total", "obtained", "accomplish", "unlocked", "autosav", "completed")
-
-    /**
-     * The game's own boxes over the field (mission progress, obtained items, autosave) hide the menu button. Reads the screen,
-     * taps a known box away (up to 2 times) and returns true when the menu button is back. False: still hidden (or a battle is on).
-     */
-    private fun clearFieldBox(ctx: Context): Boolean {
-        repeat(2) {
-            if (Battle.inBattle(ctx)) return false
-            val lines = ctx.readText()
-            val text = lines.joinToString(" | ") { it.text }
-            if (answerCutPrompt(ctx, lines)) { ctx.refresh(); if (ctx.find("field_menu_button") != null) return true; return@repeat }
-            val low = text.lowercase()
-            if (FIELD_BOX_WORDS.none { low.contains(it) }) return false
-            MacroLog.i("area map: a box over the field (${text.take(100)}) tapped away")
-            ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
-            ctx.refresh()
-            if (ctx.find("field_menu_button") != null) return true
-        }
-        return false
-    }
-
     private fun lookInner(ctx: Context, readText: Boolean, partyOverTargets: Boolean, targets: (Frame) -> List<Point>): View {
         last?.release(); last = null
         // only from the field: a battle that just started would take these taps (the close tap at
         // the bottom middle lands on the 4th character's portrait)
         ctx.refresh()
         if (ctx.find("field_menu_button") == null) {
-            if (!clearFieldBox(ctx)) return View(emptyList(), null, emptyList(), null, 0, 0, blocked = true)
+            FieldCheck.clear(ctx, "area map")
+            ctx.refresh()
+            if (ctx.find("field_menu_button") == null) return View(emptyList(), null, emptyList(), null, 0, 0, blocked = true)
         }
         ctx.tap(minimap(ctx)); ctx.wait(1.3)
         val frame = ctx.refresh()

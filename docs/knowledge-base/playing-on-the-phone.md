@@ -31,7 +31,8 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
 - **The daily reset with the game open** (seen 2026-12-24): the login-bonus ad offer comes up
   in the running game, with no restart, some seconds after a screen change (here after a daily
   chest, on a field with no buttons yet). `daily-ads`, which did not know the screen then, had
-  tapped the middle three times while it was coming up. The menu macros now watch it (`login-ad`).
+  tapped the middle three times while it was coming up. The menu macros now watch it (`login-ad`), and so do
+  the dungeon and cat steps, which check for a box over the field before a walk or a search.
 - **A tap on an ad button is not a watched ad** (2026-11-30): on that day one of the 5 daily
   groups hit a commercial that wouldn't close; the game was force-closed and no chest came, so
   the game's counter still showed 1/5 left, while a macro that counted taps said "done". Every

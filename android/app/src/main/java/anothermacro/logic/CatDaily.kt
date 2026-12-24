@@ -462,6 +462,7 @@ object CatDaily {
             var f1 = ctx.refresh()
             if (ctx.find("scratchbook_header") != null) return collect(ctx)
             if (ctx.find("field_menu_button") == null) {
+                FieldCheck.clear(ctx, "cat hunt")
                 leaveTalk(ctx); f1 = ctx.refresh()
                 if (bookShows(ctx)) return collect(ctx)
             }
@@ -540,7 +541,10 @@ object CatDaily {
     /** One step through an open conversation: decline an offer, else the next line. */
     private fun talkStep(ctx: Context) {
         val decline = listOf("do not", "don t", "no", "cancel", "leave", "not now", "never mind")
-        val no = ctx.readText().firstOrNull { l -> val n = Ocr.norm(l.text); decline.any { n == it || n.startsWith("$it ") } }
+        val lines = ctx.readText()
+        // the login-bonus ad's "Don't Watch" is no conversation: it is watched
+        if (FieldCheck.isLoginAd(lines.map { it.text })) { FieldCheck.clear(ctx, "cat talk"); return }
+        val no = lines.firstOrNull { l -> val n = Ocr.norm(l.text); decline.any { n == it || n.startsWith("$it ") } }
         if (no != null) {
             MacroLog.i("a conversation is open: choosing '${no.text}'")
             ctx.tapExact(no.center)
