@@ -164,17 +164,23 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
 
 ## Calibrating walks
 
-The macro `calibrate-walk` measures how far each swipe and hold moves the party. Start it on the field,
-in the middle of a long street of a town (no battles, no keys). The street must be clear for `span`
-(default 0.1 of the map's width) on both sides, and `walk_scale` should be the town's value in the cat
-spot list. A full run is about 230 walks (30 to 40 minutes). Use `from` and `to` to run one part
-(holds, swipes, stroke, goals), and `reps` and `goals` for a short test.
+The macro `calibrate-walk` checks how well the time the finger was down predicts where a walk ends.
+Start it on the field, in the middle of a long street of a town (no battles, no keys). `span`
+(default 0.1 of the map's width) is how far left and right of the start the party may walk; walls
+end the range. Use `from` and `to` to run one part (holds, swipes, stroke, goals), and `reps` and `goals` to set its size.
 
-Each walk is logged and saved in the trail as `calib_walk`: asked and held time, the view's scroll in
-screen widths, the party's spot before and after, the predicted stop and whether it was on target (within
-1% of the distance walked, or 0.002 of the map). The outcome gives the random goals on target (at least
-95 of 100 are needed before dungeons walk by distance), the screen widths per map width and how much
-longer than asked the finger stayed down.
+The prediction, in seconds and map widths: `0.0292 x held - 0.0050 x planned slide x (0.1 / reach) -
+0.0023`, times a scale measured in the town as the run goes. The area map after each walk is the
+truth; the marker nearest the predicted spot is taken. A walk that ends at a street's end is left out.
+When the view scrolled clearly less than predicted (or the scroll can't be read), the minimap says
+where the party is, and it replaces the prediction only when they differ by more than 0.008. A goal
+walk that ended short is then closed with one more walk.
+
+Each walk is logged and saved in the trail as `calib_walk`: asked and held time, the scroll over
+time, the spot before and after, the prediction, the minimap read and every marker seen. The gate,
+before dungeons walk this way, counts normal walks (those that did not stop more than 0.010 short):
+80 of 100 within 0.003 and 99 of 100 within 0.005, and every short stop noticed and ended within
+0.005 without the area map. To judge it, run `goals: 50` in two towns and add the two results.
 
 ## Run trails: what this game adds
 

@@ -1,4 +1,4 @@
-# Measures how far each walk moves the party (logic/WalkCalibration.kt). Start it on the field of
+# Measures how far each walk moves the party and how well that is predicted (logic/WalkCalibration.kt). Start it on the field of
 # a town, in the middle of a long street with no battles: it walks left and right only, spends
 # nothing and taps nothing but the minimap and the area map's close.
 name: calibrate-walk
@@ -9,7 +9,6 @@ params:
   from: {default: "", help: "part run: start at this part: holds, swipes, stroke or goals (empty = the first)"}
   to: {default: "", help: "part run: stop after this part (empty = the last)"}
   span: {default: 0.1, help: "how far left and right of the start the party may walk (map widths)"}
-  walk_scale: {default: 1.0, help: "the town's walk_scale in cat_spots.yaml (only used to plan room)"}
   reps: {default: 5, help: "walks per hold time and direction, and per swipe"}
   goals: {default: 100, help: "random spots to walk to in the last part"}
 screens: [field]
