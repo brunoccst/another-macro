@@ -266,6 +266,16 @@ Faster World Map trips (2026-12-24): `teleport` and the door map find where the 
 straight to the place. Phone test the same day: every trip arrived with no search (22-32 s), Konium after a fix for an
 island label at the map's edge; the Toto door opened (stored pan); the Tower of Time door took 24 s with no replayed pans.
 
+Door labels with no position yet (not run on the phone): the door map now learns a label's spot when it finds it, and
+pans straight there on the next visit. Their positions can't be worked out from the stored door pans, which don't say
+where the label ended up, so each needs one visit: Toto Theater World, Underworld, Dogma Tower, Phantom Crystal
+Dimension (needs a White Key), Mementos, Corridor of Time Layers, Dreamslip Tower of Time, Forgotten Tale, Riftbreaker
+Ark, The Riftbreaker, Ruins of Rucyana, the three Garulea Continent doors, the Mysterious Vortex and Kairos doors,
+Forest of Forgetfulness, Home's Lost Atelier, the three Antiquity Zerberiya doors, City of Lost Paradise and Sapient
+Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a key (not Phantom Crystal). A label
+needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
+only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
