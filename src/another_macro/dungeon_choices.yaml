@@ -25,11 +25,13 @@ wyrmrest-isle-dragons-depths:
   random_sparkles: true
 # Industrial Ruins: map 2's way on is an elevator's "!" that asks first (seen 2026-12-24). `side_rooms:` = chests
 # behind a door (seen 2026-12-24 on maps 1 and 3; on the other dungeons read off a "!" drawn beside the chest).
+# Map 4's `steps:`: its walk to the chest and the boss, as the 2026-12-24 runs walked it.
 industrial-ruins:
   maps:
     1: {side_rooms: [[0.436, 0.610, 0.436]]}
     2: {exit_steps: [ask, "yes"]}
     3: {side_rooms: [[0.426, 0.610, 0.426], [0.498, 0.499, 0.498, 1]]}
+    4: {steps: ["chest L 2000", "boss L"]}
 # Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
 dream-flower:
   skip_icons: ['Bag with "!"']
