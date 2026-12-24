@@ -305,6 +305,7 @@ object CatRoute {
         while (System.currentTimeMillis() < end) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) break
+            FieldCheck.clear(ctx, "cat walk")
             ctx.wait(0.5)
         }
         ctx.wait(1.0)
@@ -328,8 +329,11 @@ object CatRoute {
     private fun flick(ctx: Context, w: Walk, up: Boolean, fight: () -> Boolean): Boolean {
         if (Route.disturbed && !Route.loose) resync(ctx, w, "before the stairs after a battle", fight)
         val next = Route.climbed(w.l, w.plan, up) ?: run { MacroLog.i("no stairs ${if (up) "up" else "down"} at ${fmt(w.plan)} in the layout"); return false }
-        for ((i, off) in listOf(0.0, -0.006, 0.006, -0.012, 0.012).withIndex()) {
-            walkTo(ctx, w, w.plan.x + off, fight)
+        val offsets = listOf(0.0, -0.006, 0.006, -0.012, 0.012)
+        var i = 0
+        // a battle at the flick keeps the offset: up to 3 more tries than there are offsets
+        for (attempt in 1..offsets.size + 3) {
+            walkTo(ctx, w, w.plan.x + offsets[i], fight)
             ctx.wait(0.4)
             val before = ctx.refresh().gray.clone()
             AreaNav.flick(ctx, up)
@@ -337,7 +341,7 @@ object CatRoute {
             val change = Route.change(before, after)
             before.release(); after.release()
             val battle = fight()
-            MacroLog.i("flick ${if (up) "U" else "D"} (try ${i + 1}): screen change ${"%.1f".format(change)}${if (battle) " (a battle came)" else ""}")
+            MacroLog.i("flick ${if (up) "U" else "D"} (try $attempt): screen change ${"%.1f".format(change)}${if (battle) " (a battle came)" else ""}")
             // blind: only the screen change tells; a flick that changed little is made again at a small offset
             val took = (!battle && change >= w.t.flickChange) || (!Route.loose && AreaNav.look(ctx) { emptyList() }.candidates
                 .any { abs(it.y - next.y) < AreaNav.ROW_TOL && abs(it.x - next.x) < 0.03 })
@@ -347,6 +351,8 @@ object CatRoute {
                 Route.disturbed = false; Route.unseen = false
                 return true
             }
+            if (!battle && i == offsets.size - 1) break
+            i = AnotherDungeon.nextOffset(i, offsets.size, used = !battle)
         }
         MacroLog.i("the stairs at ${fmt(w.plan)} didn't take: looking at the map (fallback)")
         return false
