@@ -10,63 +10,59 @@ Source: anothereden.wiki, page "Ruins of Rucyana (Another Dungeon)", revision 34
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
 | Recommended level | Hard 66 (no Very Hard) |
 | Required character | none listed |
-| Story character (Light/Shadow points) | none listed |
-| Cat Express Ticket (Skip) | the page ticks it; [the dungeon list](../another-dungeon-list.md) says neither |
-| 3rd reward | light and shadow icons |
-| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+ |
+| Story character | none listed |
 | Entry cost | 2 Green Keys |
+| Cat Express Ticket | the page ticks it; [the dungeon list](../another-dungeon-list.md) says neither |
+| Completion reward slots | Hard: 1st 0+, 2nd 24+, 3rd 96+ |
+| 3rd reward | light and shadow icons |
 | Completion reward | Tsubura's Gems |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Ruins of Rucyana 1 | - | - |
-| 2 | Ruins of Rucyana 2 | - | - |
-| 3 | Ruins of Rucyana 3 | - | - |
-| 4 | (no name on the page) | - | - |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Ruins of Rucyana 1 | - | - | - |
+| 2 | Ruins of Rucyana 2 | - | - | - |
+| 3 | Ruins of Rucyana 3 | - | - | - |
+| 4 | (no name on the page) | - | - | - |
 
 Not four maps in a row: the page says the dungeon is **one large map, picked at random from three variations** (the three minimaps). The table above is the page's own, and it gives no chest count per map.
 
 ### Every item spot
 
-Dungeon chests (the page numbers 5 kinds; it warns this table looks outdated: chest 5 seems removed and two new ones added):
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | dungeon | Murmur Script x1 (60%), Prayer Script x1 (25%), Murmur Script x2 (15%) | - |
+| 1 | Chest 2 | dungeon | 30,000 (70%), 50,000 (20%) or 100,000 Git (10%) | - |
+| 1 | Chest 3 | dungeon | 50,000 (70%), 100,000 (20%) or 150,000 Git (10%) | - |
+| 1 | Chest 4 | dungeon | High Class Scroll x1 (60%), x2 (30%), x3 (10%) | - |
+| 1 | Chest 5 | dungeon | Broken Club x10 (90%), High Class Scroll x5 (10%) | - |
+| 1 | White chest (rare) | Treasure Room | Chant Script | - |
+| 1 | Green chest | Treasure Room | Gold Lump x1 (50%), x2 (30%), x3 (20%) | - |
+| 1 | Purple chest | Treasure Room | High Class Scroll x3 (70%), x5 (20%), x10 (10%) | - |
+| 1 | Black chest | Treasure Room | Murmur Script x3 (65%), Prayer Script x2 (35%) | - |
 
-| Chest | Contents |
-|---|---|
-| 1 | Murmur Script x1 (60%), Prayer Script x1 (25%), Murmur Script x2 (15%) |
-| 2 | 30,000 (70%), 50,000 (20%) or 100,000 Git (10%) |
-| 3 | 50,000 (70%), 100,000 (20%) or 150,000 Git (10%) |
-| 4 | High Class Scroll x1 (60%), x2 (30%), x3 (10%) |
-| 5 | Broken Club x10 (90%), High Class Scroll x5 (10%) |
-
-Treasure Room chests (the text also names brown chests with Medium Class Scrolls):
-
-| Chest colour | Contents |
-|---|---|
-| White (rare) | Chant Script |
-| Green | Gold Lump x1 (50%), x2 (30%), x3 (20%) |
-| Purple | High Class Scroll x3 (70%), x5 (20%), x10 (10%) |
-| Black | Murmur Script x3 (65%), Prayer Script x2 (35%) |
+Map 1 stands for the one large map, whichever variation comes up. Dungeon chests (the page numbers 5 kinds; it warns this table looks outdated: chest 5 seems removed and two new ones added). The Treasure Room chests are
+listed by colour (the text also names brown chests with Medium Class Scrolls).
 
 Rucyanan Ingots: 4 in the central room (two in pots by the exit, one each in the Treasure and Picture Rooms), and more in pots in the outer area. The orb-holding statues at the start show how many outer ones there are (one orb each). The pots are not drawn on the maps.
 
 ### Fights
 
-| Enemy | Type | Level | Weak |
-|---|---|---|---|
-| Ruins Gator | Mob | 60 | earth |
-| Mimic | Mob | 60 | fire |
-| Ruins Wisp | Mob | 60 | water |
-| Ruins Beast | Mob | 60 | wind |
-| Ruins Feather | Mob | 60 | fire |
-| Armored Roller | Horror | 55-70 | - |
-| Darkness of Treasure | Boss | ?? | - |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ruins Gator | Mob | - | 60 | - | earth | - | - | - | - | - |
+| Mimic | Mob | - | 60 | - | fire | - | - | - | - | - |
+| Ruins Wisp | Mob | - | 60 | - | water | - | - | - | - | - |
+| Ruins Beast | Mob | - | 60 | - | wind | - | - | - | - | - |
+| Ruins Feather | Mob | - | 60 | - | fire | - | - | - | - | - |
+| Armored Roller | Horror | - | 55-70 | - | - | - | - | - | - | - |
+| Darkness of Treasure | Boss | - | ?? | - | - | - | - | - | - | - |
 
 No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 waves of mobs (other dungeons cap at 5); a mob with a level gives 1,200 Git.
 
@@ -90,6 +86,10 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 - Where the outer pots with Ingots are.
 - Which of the three variations comes up, and how to tell them apart on the phone.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the three minimaps (1920 x 1080) on the wiki page above, read 2026-12-23. No image is saved. Nothing here is checked
@@ -99,7 +99,15 @@ on the phone yet.
 
 Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the picture's width and height (the same conversion as [Moonlight Forest](moonlight-forest.md#conversion)). The positions were read off a grid drawn over the picture: reading error about +-0.005. The pictures carry the wiki's own legend, and the maps use much tighter rows than other dungeons (about 0.065 apart).
 
-### Map variation 1
+### Against the stored data
+
+There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.
+
+### Extra: Map variation 1
 
 | Icon | Meaning | Phone x, y |
 |---|---|---|
@@ -136,7 +144,7 @@ Streets and stairs:
 
 Stair positions are estimated to +-0.01: check them on the phone.
 
-### Map variation 2
+### Extra: Map variation 2
 
 | Icon | Meaning | Phone x, y |
 |---|---|---|
@@ -168,9 +176,7 @@ Streets and stairs:
 | 0.757 | 0.311 to 0.546; 0.566 to 0.680 | 0.383, 0.494, 0.627 |
 | 0.844 | 0.331 to 0.659 | - |
 
-
-
-### Map variation 3
+### Extra: Map variation 3
 
 | Icon | Meaning | Phone x, y |
 |---|---|---|

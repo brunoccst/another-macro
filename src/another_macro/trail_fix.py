@@ -18,6 +18,8 @@ import gzip
 import json
 from pathlib import Path
 
+from . import dungeon_routes
+
 
 def load(path) -> list[dict]:
     p = Path(path)
@@ -84,9 +86,85 @@ def render(entries: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --- the first runs of unchecked maps -------------------------------------------------------
+def fitted(m: dict, fit: list) -> dict:
+    """A stored map's positions drawn where the phone drew them: fit = [zoom (about the middle), dx, dy], or
+    [scale, dx, dy, y ratio] from the corner for a map in picture pixels (the values printed are screen fractions:
+    store them without `units: picture`)."""
+    scale, dx, dy, *ratio = fit
+    center, ratio = (0.0, ratio[0]) if ratio else (0.5, 1.0)
+    x = lambda v: round(center + scale * (v - center) + dx, 3)
+    y = lambda v: round(center + scale * ratio * (v - center) + dy, 3)
+    out = {}
+    if "segs" in m:
+        out["segs"] = [[y(a), x(b), x(c)] for a, b, c in m["segs"]]
+    if "links" in m:
+        out["links"] = [[x(a), y(b), y(c)] for a, b, c in m["links"]]
+    for k in ("chests", "horrors", "ways"):
+        if k in m:
+            out[k] = [[x(a), y(b)] for a, b in m[k]]
+    for k in ("arrival", "exit"):
+        if k in m:
+            out[k] = [x(m[k][0]), y(m[k][1])]
+    if m.get("units") == "picture":
+        rows = sorted({s[0] for s in out["segs"]})
+        gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
+        if gaps:
+            out["walk_scale"] = round(gaps[len(gaps) // 2] / 0.109, 2)
+    elif abs(scale - 1) >= 0.01:
+        out["walk_scale"] = round((m.get("walk_scale") or 1) * scale, 2)
+    return out
+
+
+def learned(events: list[dict], macro: str = "") -> list[dict]:
+    """One entry per unchecked map a trail went through: the values to store, and what the run confirmed."""
+    name = macro or next((e.get("macro", "") for e in events if e.get("k") == "start"), "")
+    path = dungeon_routes.MACROS / f"{name}.yaml"
+    if not path.is_file():
+        return []
+    dungeons = {d["name"]: d for _, d in dungeon_routes.dungeons(path)}
+    maps: dict[tuple, dict] = {}
+    for e in events:
+        if e.get("k") not in ("fit", "stop", "exit_taken", "boss_spot") or e.get("dungeon") not in dungeons:
+            continue
+        n = int(e["map"])
+        row = maps.setdefault((e["dungeon"], n), {"macro": name, "map": n, "stops": [], "values": None, "lined_up": None})
+        if e["k"] == "fit":
+            row["title"] = e.get("title")
+            row["party_at_arrival"] = e.get("party")
+            row["lined_up"] = bool(e.get("fit"))
+            if e.get("fit"):
+                row["values"] = fitted(dungeons[e["dungeon"]]["maps"][n - 1], e["fit"])
+        elif e["k"] == "stop":
+            row["stops"].append({"target": e.get("target"), "opened": e.get("opened"), "party": e.get("party")})
+        else:
+            row[e["k"]] = e.get("party")
+    return [maps[k] for k in sorted(maps)]
+
+
+def render_learned(rows: list[dict]) -> str:
+    """What the first runs saw, as values to check against the macro's `dungeon:` block and the page."""
+    if not rows:
+        return ""
+    lines = ["# Draft: unchecked maps as the runs saw them (check before storing; then drop the map's `unchecked: true`)"]
+    for r in rows:
+        lines.append(f"- macro: {r['macro']}")
+        for k in ("map", "title", "lined_up", "party_at_arrival", "exit_taken", "boss_spot"):
+            if k in r:
+                lines.append(f"  {k}: {json.dumps(r[k])}")
+        for st in r["stops"]:
+            lines.append(f"  stop: {json.dumps(st)}")
+        for k, v in (r["values"] or {}).items():
+            lines.append(f"  {k}: {json.dumps(v)}")
+    return "\n".join(lines) + "\n"
+
+
 def main(args) -> int:
-    rows = []
+    rows, maps = [], []
     for t in args.trails:
-        rows += draft(load(t), args.macro or "")
+        events = load(t)
+        rows += draft(events, args.macro or "")
+        maps += learned(events, args.macro or "")
     print(render(merge(rows)), end="")
+    print(render_learned(maps), end="")
     return 0

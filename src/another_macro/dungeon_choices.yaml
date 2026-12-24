@@ -1,0 +1,34 @@
+# Answers for `another-macro dungeon-draft` where a dungeon's page can't say for sure (never a guess: ask
+# or look first). <id>: {difficulties: [hard, very_hard], cat_ticket: true, requires: [Name], boss: Name,
+# key_cost: 2,
+# random_sparkles: true (the page says a random number of sparkle points spawns on each map: the run reads
+# them off the area map on arrival, and their drawn icons are not stored), maps: {<number>: {arrival: [x, y], exit: [x, y], chests: [[x, y]], segs: [...], links: [...],
+# walk_scale: 1.1}}, skip_icons: [Icon cell, ...] (drawn icons that are not stops)}. A map's key given here replaces what the tool would read.
+# Another Grave: the page has no chest list, enemy tables or boss name. Its red dots (the wiki's own marks,
+# most likely the chests) are the stops of maps 1-3; the first run says what is there. No picture of map 4.
+another-grave:
+  boss: ""
+  maps:
+    1: {chests: [[0.502, 0.38], [0.626, 0.5], [0.354, 0.62]]}
+    2: {chests: [[0.33, 0.38], [0.523, 0.38], [0.542, 0.62]]}
+    3: {chests: [[0.517, 0.38], [0.66, 0.5], [0.338, 0.62]]}
+    4: {chests_count: 0}
+astral-ruins:
+  random_sparkles: true
+burning-kurosagi-castle:
+  random_sparkles: true
+meigoku:
+  random_sparkles: true
+what-the-planet-dreamt:
+  random_sparkles: true
+wyrmrest-isle-dragons-depths:
+  random_sparkles: true
+# Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
+dream-flower:
+  skip_icons: ['Bag with "!"']
+# Otherlands: a skip takes 2 Cat Express Tickets (docs/knowledge-base/another-dungeon-list.md). Area 4 takes none.
+otherlands-baruoki-area-1: {ticket_cost: 2}
+otherlands-baruoki-area-2: {ticket_cost: 2}
+otherlands-baruoki-area-3: {ticket_cost: 2}
+otherlands-elzion-area-2: {ticket_cost: 2}
+otherlands-ratle-area-1: {ticket_cost: 2}

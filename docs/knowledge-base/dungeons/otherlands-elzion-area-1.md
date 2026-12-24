@@ -10,42 +10,46 @@ Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Future |
 | Recommended level | Hard 50, Very Hard 70 |
+| Required character | - |
+| Story character | - |
+| Entry cost | 2 green keys ([shared page](otherlands.md#extra-running-one)) |
+| Cat Express Ticket | yes (Skip) |
+| Completion reward slots | - |
 | Place | Airport - Harbor of the Skies |
-| Cat Express Ticket (Skip) | yes |
 
 ### Maps
 
-| # | Name | Chests |
-|---|---|---|
-| 1 | Airport - Terminal A | 2 |
-| 2 | Airport - Terminal C | 1 |
-| 3 | Airport - Terminal F | 3 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Airport - Terminal A | - | 2 | - |
+| 2 | Airport - Terminal C | - | 1 | - |
+| 3 | Airport - Terminal F | - | 3 | - |
 
 ### Every item spot
 
-| Map | Chest | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1 | Cobalt Lens x2 (79%), High Class Scroll x1 (21%) | Hard Lens x2 (79%), High Class Scroll x1 (21%) |
-| 1 | 2 | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) |
-| 2 | 3 | Ceramic Arm x2 (75%), High Class Scroll x1 (20%) or x2 (5%) | Crush Arm x2 (75%), High Class Scroll x1 (20%) or x2 (5%) |
-| 3 | 4 | High Class Scroll x1 (48.5%), Murmur Script x2 (48%), Prayer Script x2 (3.5%) | High Class Scroll x1 (48.5%), Murmur Script x2 (47.25%), Prayer Script x2 (3.5%), Chant Script x1 (0.75%) |
-| 3 | 5 | Dynamo x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) | Engine Part x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) |
-| 3 | 6 | Murmur Script x2 (72.5%), Prayer Script x2 (27.5%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | Cobalt Lens x2 (79%), High Class Scroll x1 (21%) | Hard Lens x2 (79%), High Class Scroll x1 (21%) |
+| 1 | Chest 2 | - | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) | High Class Scroll x1 (40%), Murmur Script x2 (40%), Prayer Script x2 (20%) |
+| 2 | Chest 3 | - | Ceramic Arm x2 (75%), High Class Scroll x1 (20%) or x2 (5%) | Crush Arm x2 (75%), High Class Scroll x1 (20%) or x2 (5%) |
+| 3 | Chest 4 | - | High Class Scroll x1 (48.5%), Murmur Script x2 (48%), Prayer Script x2 (3.5%) | High Class Scroll x1 (48.5%), Murmur Script x2 (47.25%), Prayer Script x2 (3.5%), Chant Script x1 (0.75%) |
+| 3 | Chest 5 | - | Dynamo x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) | Engine Part x1 (72.5%), High Class Scroll x2 (22%) or x3 (5.5%) |
+| 3 | Chest 6 | - | Murmur Script x2 (72.5%), Prayer Script x2 (27.5%) | Murmur Script x2 (72.5%), Prayer Script x2 (26.75%), Chant Script x1 (0.75%) |
 
 No sparkles, fishing spots or one-time items are listed.
 
 ### Fights
 
-Mobs and the Horror are the region's: see [the shared page](otherlands.md#elzion-enemies). Bosses the page lists for this area (HP and speed are Very Hard only):
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Agateram Prototype | Boss | - | ?? | ?? | blunt | magic | - | - | - | Hard: Smashed Part. Very Hard: Power Cable |
+| Custom Search Bit | Boss | - | ?? | ?? | pierce | earth, slash, blunt | - | - | - | Hard: Improved Sensor. Very Hard: High Speed Sensor |
 
-| Boss | Hard lv | Very Hard lv | Weak | Resist | HP | Speed | Drop, Hard / Very Hard |
-|---|---|---|---|---|---|---|---|
-| Agateram Prototype | ?? | ?? | blunt | magic | - | - | Smashed Part / Power Cable |
-| Custom Search Bit | ?? | ?? | pierce | earth, slash, blunt | - | - | Improved Sensor / High Speed Sensor |
+Mobs and the Horror are the region's: see [the shared page](otherlands.md#elzion-enemies). Bosses the page lists for this area (HP and speed are Very Hard only):
 
 ### Special rules
 
@@ -61,11 +65,15 @@ The page lists none ([shared page](otherlands.md#completion-rewards)).
 - Which boss spot starts which fight, where no enemy picture is drawn, and whether the leaving portal needs every boss or one.
 - Which arrow leads where.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the three minimaps (2560 x 1440) on the wiki page above, read 2026-12-23 with a grid in phone coordinates
 laid over them. No image is saved. Nothing here is checked on the phone yet. What each icon means:
-[shared page](otherlands.md#area-map-icons).
+[shared page](otherlands.md#extra-area-map-icons).
 
 ### Conversion
 
@@ -83,13 +91,13 @@ The party stands mid-map, away from the arrow.
 | Chest | chest | (0.653, 0.496) | no macro yet |
 | Arch icon in a box | the game's own exit icon; where it leads is not said | (0.522, 0.581) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.396 | 0.338 to 0.586 |
 | 0.500 | 0.386 to 0.571; 0.614 to 0.661? |
 | 0.604 | 0.391? to 0.442; 0.503 to 0.651 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.396 and 0.500 | 0.438, 0.517 |
 | 0.500 and 0.604 | 0.406, 0.550, 0.630 |
@@ -107,13 +115,13 @@ Three arrows and no party marker: which is the arrival is not shown.
 | Orange banner with "!" | boss spot (our reading) | (0.372, 0.496) | no macro yet |
 | Chest | chest | (0.476, 0.586) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.396 | 0.349 to 0.519; 0.578 to 0.648 |
 | 0.500 | 0.341? to 0.427; 0.477 to 0.615 |
 | 0.603 | 0.465 to 0.662 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.396 and 0.500 | 0.418, 0.497, 0.593 |
 | 0.500 and 0.603 | 0.546 |
@@ -133,13 +141,13 @@ Two arrows and no party marker.
 | Orange banner with "!" | boss spot (our reading) | (0.513, 0.592) | no macro yet |
 | Chest | chest | (0.639, 0.586) | no macro yet |
 
-| Street row (phone y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.396 | 0.374? to 0.538 |
 | 0.500 | 0.378 to 0.570; 0.602 to 0.671 |
 | 0.603 | 0.329 to 0.426; 0.471? to 0.650 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.396 and 0.500 | 0.426, 0.506 |
 | 0.500 and 0.603 | 0.394, 0.556, 0.618 |
@@ -147,3 +155,7 @@ Two arrows and no party marker.
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

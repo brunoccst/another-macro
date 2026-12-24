@@ -10,58 +10,60 @@ Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
-| Door | Spacetime Rift, any of the Antiquity, Present or Future entrances, then the blue portal (chapters 1-3) |
+| Era tab | - |
 | Recommended level | Hard 50, Very Hard 70 |
-| Light/Shadow story character | Nona (Shadow) |
-| Cat Express Ticket (Skip) | yes |
+| Required character | - |
+| Story character | Nona (Shadow) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
+| Completion reward slots | see [the shared page](mysterious-vortex.md#completion-rewards) |
+| Door | Spacetime Rift, any of the Antiquity, Present or Future entrances, then the blue portal (chapters 1-3) |
 | Sparkling points pay | Platina Fragments |
 | Clear award (once) | "Reclaiming the Vortex: The Tower Argentauri", 10 Chronos Stones |
 
 ### Maps
 
-| # | Regular name | Rare name |
-|---|---|---|
-| 1 | Tower Argentauri - Sapphire | - |
-| 2 | Tower Argentauri - Emerald | Tower Argentauri - Jade |
-| 3 | Tower Argentauri - Ruby | Tower Argentauri - Bloodstone |
-| 4 | Tower Argentauri - Basement Lab | - |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Tower Argentauri - Sapphire | - | 2 | - |
+| 2 | Tower Argentauri - Emerald | Tower Argentauri - Jade | 2 | - |
+| 3 | Tower Argentauri - Ruby | Tower Argentauri - Bloodstone | 2 | - |
+| 4 | Tower Argentauri - Basement Lab | - | 1 | - |
 
 ### Every item spot
 
-The wiki gives most drop rates as "??", so only the items are listed. "Iron", "Steel" and "Magisteel" are crafting materials. The page's pictures draw no chests.
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | right | Decent Iron, Sturdy Iron, Murmur Script | Decent Iron, Sturdy Iron, Murmur Script |
+| 1 | Chest 2 | bottom left | Hardened Steel, Strong Steel, Murmur Script | Hardened Steel, Strong Steel, Murmur Script |
+| 2 | Chest 3 | top left | Hardened Steel, Sturdy Iron, Murmur Script | Sturdy Iron, Decent Iron, Murmur Script |
+| 2 | Chest 4 | bottom right | Hardened Steel, Strong Steel, Decent Iron | Sturdy Iron, Hardened Steel, Strong Steel |
+| 2 rare | Chest 3 | top left | Hardened Steel, Fine Iron, one unnamed item | Sturdy Iron, Fine Iron, Hardened Steel, Murmur Script |
+| 2 rare | Chest 4 | bottom right | Murmur Script, Prayer Script, one unnamed item | Hardened Steel, Magisteel, Prayer Script, Chant Script (0.5%) |
+| 3 | Chest 5 | bottom right | Decent Iron, Fine Iron, Strong Steel | Decent Iron, Sturdy Iron, Fine Iron |
+| 3 | Chest 6 | top left | Magisteel, Hardened Steel, Decent Iron, Sturdy Iron | Hardened Steel, Strong Steel, Magisteel |
+| 3 rare | Chest 5 | bottom right | not listed | Fine Iron, Magisteel |
+| 3 rare | Chest 6 | top left | not listed | Fine Iron, Magisteel, Prayer Script, Chant Script (0.5%) |
+| 4 | Chest 7 | - | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
 
-| Map | Chest (where the wiki says) | Hard | Very Hard |
-|---|---|---|---|
-| 1 | 1, right | Decent Iron, Sturdy Iron, Murmur Script | Decent Iron, Sturdy Iron, Murmur Script |
-| 1 | 2, bottom left | Hardened Steel, Strong Steel, Murmur Script | Hardened Steel, Strong Steel, Murmur Script |
-| 2 | 3, top left | Hardened Steel, Sturdy Iron, Murmur Script | Sturdy Iron, Decent Iron, Murmur Script |
-| 2 | 4, bottom right | Hardened Steel, Strong Steel, Decent Iron | Sturdy Iron, Hardened Steel, Strong Steel |
-| 2 rare | 3, top left | Hardened Steel, Fine Iron, one unnamed item | Sturdy Iron, Fine Iron, Hardened Steel, Murmur Script |
-| 2 rare | 4, bottom right | Murmur Script, Prayer Script, one unnamed item | Hardened Steel, Magisteel, Prayer Script, Chant Script (0.5%) |
-| 3 | 5, bottom right | Decent Iron, Fine Iron, Strong Steel | Decent Iron, Sturdy Iron, Fine Iron |
-| 3 | 6, top left | Magisteel, Hardened Steel, Decent Iron, Sturdy Iron | Hardened Steel, Strong Steel, Magisteel |
-| 3 rare | 5, bottom right | not listed | Fine Iron, Magisteel |
-| 3 rare | 6, top left | not listed | Fine Iron, Magisteel, Prayer Script, Chant Script (0.5%) |
-| 4 | 7 | Murmur Script x1 (50%) or x2 (25%), Prayer Script (25%) | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
+The wiki gives most drop rates as "??", so only the items are listed. "Iron", "Steel" and "Magisteel" are crafting materials. The page's pictures draw no chests.
 
 Each map also has a random number of sparkling points that pay Platina Fragments (rules on the shared page).
 
 ### Fights
 
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Berserk Transmuted Beast C | Mob | - | 50 | 70 | pierce, earth, crystal | fire | - | 14,193 / 32,696 | 80 / 110 | Shiny Failed Trash and Failed Cube |
+| Berserk Transmuted Beast S | Mob | - | 50 | 70 | pierce, water, thunder | wind | - | 14,193 / 32,696 | 130 / 179 | Blackened Failed Trash and Failed Cube |
+| Berserk Transmuted Beast T | Mob | - | 50 | 70 | pierce, wind, shade | water | - | 8,516 / 19,617 | 130 / 179 | Charged Failed Trash and Failed Cube |
+| Hormisdas's Beast | Horror | - | 60 | 80 | pierce, wind, shade | slash, blunt, magic, water | - | 302,009 / 617,588 | 159 / 208 | Hollow Bright Core |
+| Gushnasaph's Beast | Horror | - | 60 | 80 | pierce, water, thunder | slash, blunt, magic, wind | - | 402,678 / 823,451 | 159 / 208 | Hollow Bright Core |
+| Alma Eterna | Boss | - | ?? | ?? | all seven elements | - | - | 1.068 M / 6.862 M | 103 / 192 | - |
+
 Levels, HP and speed are Hard / Very Hard.
-
-| Enemy | Kind | Level | HP | Speed | Weak | Resist |
-|---|---|---|---|---|---|---|
-| Berserk Transmuted Beast C | Mob | 50 / 70 | 14,193 / 32,696 | 80 / 110 | pierce, earth, crystal | fire |
-| Berserk Transmuted Beast S | Mob | 50 / 70 | 14,193 / 32,696 | 130 / 179 | pierce, water, thunder | wind |
-| Berserk Transmuted Beast T | Mob | 50 / 70 | 8,516 / 19,617 | 130 / 179 | pierce, wind, shade | water |
-| Hormisdas's Beast | Horror | 60 / 80 | 302,009 / 617,588 | 159 / 208 | pierce, wind, shade | slash, blunt, magic, water |
-| Gushnasaph's Beast | Horror | 60 / 80 | 402,678 / 823,451 | 159 / 208 | pierce, water, thunder | slash, blunt, magic, wind |
-| Alma Eterna | Boss | ?? | 1.068 M / 6.862 M | 103 / 192 | all seven elements |  |
-
-Drops: the Beasts Failed Trash and Failed Cube (Shiny for C, Blackened for S, Charged for T); both Horrors Hollow Bright Core.
 
 ### Special rules
 
@@ -78,11 +80,15 @@ See [the shared Mysterious Vortex page](mysterious-vortex.md#completion-rewards)
 - Map 4's layout: no picture.
 - Whether a chest is hidden under a sparkling point's spot.
 
+## Found on the phone
+
+Not checked on the phone yet.
+
 ## Icons on the area maps
 
 Source: the three minimaps on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image
 is saved. Nothing here is checked on the phone yet. What each icon means:
-[shared page](mysterious-vortex.md#area-map-icons).
+[shared page](mysterious-vortex.md#extra-area-map-icons).
 
 ### Conversion
 
@@ -99,13 +105,13 @@ The game captured the map on Very Hard.
 | Sack with "!" | a sparkling point | (530, 501) | no macro yet |
 | Party marker | where the party stood; not a stop | (624, 683) | not a stop |
 
-| Street row (picture y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 393 | 205 to 396; 704 to 934 |
 | 538 | 244 to 780; 857 to 973 |
 | 683 | 205 to 512; 589 to 666 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 393 and 538 | 358, 741, 896 |
 | 538 and 683 | 282, 473, 627 |
@@ -120,13 +126,13 @@ The game captured the map on Very Hard.
 | Double arrow (in a box) | a walk-through exit | (902, 572) | no macro yet |
 | Blue star, facing right | a Horror | (813, 684) | no macro yet |
 
-| Street row (picture y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 393 | 289 to 557 |
 | 539 | 173 to 404; 481 to 941 |
 | 684 | 213 to 709; 780 to 941 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 393 and 539 | 364, 517 |
 | 539 and 684 | 249, 634, 823 |
@@ -143,13 +149,13 @@ The faded shape under the bottom row is a leftover of the previous door.
 | Party marker | where the party stood; not a stop | (795, 538) | not a stop |
 | Double arrow (in a box) | a walk-through exit | (212, 718) | no macro yet |
 
-| Street row (picture y) | Parts (x from to x) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 394 | 557 to 696; 824 to 940 |
 | 538 | 212 to 518; 630 to 940 |
 | 684 | 173 to 863 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 394 and 538 | 671, 902 |
 | 538 and 684 | 288, 480, 786 |
@@ -157,3 +163,7 @@ The faded shape under the bottom row is a leftover of the previous door.
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
+
+### Open questions
+
+No open questions.

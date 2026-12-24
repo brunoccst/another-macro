@@ -3,6 +3,8 @@
 # or a list of those when the label is on more than one era's map. Mapped on the phone with
 # `teleport` mode map_places on 2026-11-23 (only the places that account has unlocked), plus
 # what trips learned before. The app adds what it learns to its own copy.
+# path, spot: the checked pans from the entry's opening view to the label, and where it sits there.
+# unlocked: false = this account doesn't have the place yet: no trip, its way was never checked.
 # travel: false = not a travel point: tapping the label gives no travel dialog, so a trip goes to a
 # neighbouring place and walks in (seen on the phone; these are drawn as plain text without a label
 # box, but not every plain label lacks a dialog: docs/knowledge-base/world-map.md).

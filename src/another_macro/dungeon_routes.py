@@ -5,8 +5,8 @@ to look where the party is. This module makes those lists from the map layouts i
 dungeon macro's `dungeon:` block (`macros/dungeon/<macro>.yaml`, fields in docs/dungeon-data.md)
 and the hold-time table in `walk.yaml`, and writes them into that block as each map's `path:`.
 
-A path is a list of legs, one per stop: every chest (in the order that takes the least
-time) and then the exit. A leg is its target and its moves:
+A path is a list of legs, one per stop: every chest and boss spot (`boss 1`, a dungeon
+with several bosses), in the order that takes the least time, and then the exit. A leg is its target and its moves:
 
     - [chest 2, R 1180, U, L 2950]
     - [exit, R 4300]
@@ -72,6 +72,8 @@ class MapData:
     jars: list[tuple[float, float]] = field(default_factory=list)
     # Horrors to fight (a map can have several): stops of the separate `horror_path:`, walked only when the macro's `hunt_horrors` is on
     horrors: list[tuple[float, float]] = field(default_factory=list)
+    # boss spots of a dungeon with several bosses: stops like the chests
+    bosses: list[tuple[float, float]] = field(default_factory=list)
     # this area map's zoom against walk.yaml's: the same hold walks walk_scale times the table's distance on it
     walk_scale: float = 1.0
 
@@ -144,7 +146,8 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
             for i, m in enumerate(d["maps"]):
                 layout = None
                 # (a layout without an arrival is walked by area-map looks: no fixed path)
-                if m.get("segs") and m.get("arrival"):
+                # (nor is one in picture pixels: the run places it first and plans the walk itself)
+                if m.get("segs") and m.get("arrival") and m.get("units") != "picture":
                     layout = MapData(
                         name=m["names"][0],
                         segs=[Seg(*s) for s in m["segs"]],
@@ -156,6 +159,7 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
                         fish=[tuple(c) for c in m.get("fish", [])],
                         jars=[tuple(c) for c in m.get("jars", [])],
                         horrors=[tuple(c) for c in m.get("horrors", [])],
+                        bosses=[tuple(c) for c in m.get("bosses", [])],
                         walk_scale=float(m.get("walk_scale") or 1.0),
                     )
                 out.append((did, i, layout, m))
@@ -296,6 +300,7 @@ def plan(m: MapData, t: WalkTable, horrors: bool = False, sparkles: bool = True)
     stops += [(f"fish {i + 1}", p) for i, p in enumerate(m.fish)] + [(f"jar {i + 1}", p) for i, p in enumerate(m.jars)]
     if horrors:
         stops += [(f"horror {i + 1}", p) for i, p in enumerate(m.horrors)]
+    stops += [(f"boss {i + 1}", p) for i, p in enumerate(m.bosses)]
     # exact search over subsets of stops (cost of every hop worked out once); of all cheapest orders the one
     # that is first in stop order is taken, so a plan only changes when a cheaper order exists
     n = len(stops)

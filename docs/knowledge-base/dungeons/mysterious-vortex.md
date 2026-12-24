@@ -15,7 +15,47 @@ Source: anothereden.wiki, pages "Mysterious Vortex (Another Dungeon) Chp 1-3" (r
 "Mysterious Vortex (Another Dungeon) Chp 4-6" (revision 311624) and "Mysterious Vortex - Warped Cochlea
 (Another Dungeon)" (revision 326380), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
-### Getting in
+### Overview
+
+| Fact | Value |
+|---|---|
+| Era tab | different per dungeon |
+| Recommended level | different per dungeon |
+| Required character | different per dungeon |
+| Story character | different per dungeon |
+| Entry cost | different per dungeon |
+| Cat Express Ticket | different per dungeon |
+| Completion reward slots | different per dungeon |
+
+### Maps
+
+Different per dungeon: see its page.
+
+### Every item spot
+
+Different per dungeon: see its page.
+
+### Fights
+
+Different per dungeon: see its page.
+
+### Special rules
+
+Different per dungeon: see its page.
+
+### Completion rewards
+
+- Reward slots, Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+.
+- **Tomes** (Very Hard): each Opus, Codex and Treatise drops at 0.1% per slot.
+- **Materials**: Fated Star Fragment (Very Hard).
+- **Badges**: main stat INT, PWR or SPD; the pages give no numbers.
+- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+
+### Open questions
+
+Different per dungeon: see its page.
+
+### Extra: Getting in
 
 - An entrance in Antiquity, Present or Future leads to a selection map (Arat). It does not matter which
   entrance is used.
@@ -26,24 +66,32 @@ Source: anothereden.wiki, pages "Mysterious Vortex (Another Dungeon) Chp 1-3" (r
   (Migleina), chapter 3 Future (Migleina), chapter 4 Present (Garulea).
 - Every dungeon has four maps. Maps 2 and 3 can be rare variants. The boss is on map 4.
 
-### Fragments
+### Extra: Fragments
 
 - Each map has a random number of sparkling points that pay the dungeon's own fragments; a rare map has
   five. Hard 100 x1-3, Very Hard 200 x1-3; the boss pays 250 or 500. Mobs and Horrors pay none.
 - Fragments count only when the run is cleared. All rewards of a dungeon take 35,000 (Warped Cochlea
   uses Time Spindle and 54,100).
 
-### Completion rewards
+## Found on the phone
 
-- Reward slots, Hard: 1st 0+, 2nd 24+, 3rd 96+. Very Hard: 24+ / 60+ / 120+.
-- **Tomes** (Very Hard): each Opus, Codex and Treatise drops at 0.1% per slot.
-- **Materials**: Fated Star Fragment (Very Hard).
-- **Badges**: main stat INT, PWR or SPD; the pages give no numbers.
-- **EXP scrolls**: High Class (500,000), Medium Class (50,000).
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
-### Area-map icons
+### Conversion
+
+Different per dungeon: see its page.
+
+### Against the stored data
+
+Different per dungeon: see its page.
+
+### Open questions
+
+Different per dungeon: see its page.
+
+### Extra: Area-map icons
 
 - **Chest** (drawn on Thundering Fortress and Isle of Gospel only): a chest the wiki added to the picture.
 - **Sack with "!"**: a sparkling point, the same as in other dungeons.

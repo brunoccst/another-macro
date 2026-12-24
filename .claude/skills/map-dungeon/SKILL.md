@@ -32,6 +32,15 @@ line from the template, and the row says "not shared yet" with what is missing.
 The macro YAML (with its `dungeon:` block) and Kotlin carry only the data the run needs, and their comments
 only say what the code or data does.
 
+## Draft from the page first
+
+When the dungeon's page already has its wiki facts and icon tables, run
+`another-macro dungeon-draft <id>` instead of writing the macro by hand (`docs/dungeon-data.md`, "Drafting a
+macro from its dungeon page"). It writes a macro marked not tested; a first run lines the maps up, then
+`another-macro fix-from-trail` shows what to correct and `another-macro dungeon-tested <id>` removes the
+marks. Never guess where it stops: put the answer in `dungeon_choices.yaml`. The interview below is for
+what the page does not say.
+
 ## 0. Interview the user first
 
 Before reading or mapping anything, ask the user in one message (skip what they already said or

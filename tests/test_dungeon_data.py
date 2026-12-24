@@ -8,11 +8,11 @@ from another_macro import dungeon_routes as dr
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
-KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump"}
+KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost"}
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
-            "path_no_sparkles", "horror_path_no_sparkles"}
+            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses"}
 
 
 def specs():
@@ -67,9 +67,23 @@ def test_dungeon_block_keys(name):
         assert set(area) <= {"boss", "maps"}, (name, a)
 
 
+def test_unchecked_maps_only_in_untested_dungeons():
+    """A map no run has confirmed makes its dungeon untested; unlabelled ways come in twos and only on such maps."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            for m in data["maps"]:
+                if m.get("unchecked"):
+                    assert data.get("tested") is False, f"{did}: an unchecked map needs tested: false"
+                if "units" in m:
+                    assert m["units"] == "picture" and m.get("unchecked") and "path" not in m, did
+                if "ways" in m:
+                    assert m.get("unchecked") and len(m["ways"]) == 2 and "arrival" not in m and "exit" not in m, did
+
+
 def test_known_dungeons_load_as_before():
     """The routes each macro runs (spot checks of the data moved out of the old shared file)."""
-    loaded = {did: d for f in dr.dungeon_files() for did, d in dr.dungeons(f)}
+    # (drafted dungeons no run has confirmed are checked against their pages: test_dungeon_draft.py)
+    loaded = {did: d for f in dr.dungeon_files() for did, d in dr.dungeons(f) if d.get("tested", True)}
     assert set(loaded) == {"dogma-tower", "burning-beast-kings-castle", "sea-of-ice", "moonlight-forest", "underworld",
                            "underworld/cathedral", "underworld/tomb", "underworld/ark", "toto-theater-world"}
     assert {did: len(d["maps"]) for did, d in loaded.items()} == {

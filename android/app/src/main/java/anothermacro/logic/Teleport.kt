@@ -164,6 +164,8 @@ object Teleport {
         val sub = trip.destination
         val region = trip.area ?: KnownPlaces.area(ctx, place, trip.era) ?: regionOf(place)
         val where = place + if (sub.isNotEmpty()) " ($sub)" else ""
+        if (KnownPlaces.locked(ctx, place, trip.era))
+            return "$where: not unlocked yet, way not checked (once unlocked, run teleport in mode map_places)"
         if (!waitForField(ctx, 20)) return "not on the field"
         if (!openWorldMap(ctx, trip.era)) return "the world map didn't open"
         val known = trip.continent ?: continentFor(ctx, trip.place, trip.era)
@@ -367,7 +369,7 @@ object Teleport {
      * (Migleina first) before the tab, until the view changes. Unchanged view with the labels of
      * that era in view: the tab was open already, no continent detour.
      */
-    internal fun tapEra(ctx: Context, era: String) {
+    internal fun tapEra(ctx: Context, era: String): Boolean {
         val port = EraTabs.WorldMapPort(ctx, era, tapTab = {
             ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
             // a label under the tab took the tap: say No to the trip it offers
@@ -379,7 +381,7 @@ object Teleport {
             KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })?.takeIf { it.era.equals(era, true) }
                 ?.also { MacroLog.i("the $era tab is open already (the labels in view are on ${it.continent})") } != null
         })
-        EraTabs.switch(port, era)
+        return EraTabs.switch(port, era)
     }
 
     /** "Moving to ...?" on screen: No. Whether it was there. */
@@ -649,62 +651,177 @@ object Teleport {
         return n.count { it.isLetter() } >= 3
     }
 
+    /** The eras of mode map_places; "Hollow" is tapped by its tab's text, when the map has it. */
+    internal val MAP_ERAS = ERA.keys.toList() + "Hollow"
+
+    /** A place label read while sweeping: how often, and the pans to the first view it sat clear of the buttons in. */
+    private class Seen(val name: String) {
+        var count = 0
+        var short: List<MapSweep.Drag>? = null
+        var full: List<MapSweep.Drag>? = null
+        var spot: Point? = null
+    }
+
+    /** A place as mapped: [path] and [spot] only when replaying the path showed the label again. */
+    internal data class Mapped(val name: String, val path: List<MapSweep.Drag>?, val spot: Point?, val area: String? = null, val noShort: Boolean = false)
+
+    /** The key a label is collected under: the spelling already known, when the read only differs by a swapped letter. */
+    internal fun canonical(text: String, known: Collection<String>): String {
+        val n = Ocr.norm(text)
+        return known.firstOrNull { it == n } ?: known.firstOrNull { MapSweep.looseSimilarity(it, n) >= 0.9 } ?: n
+    }
+
+    /** [m] as a line for known_places.yaml. */
+    internal fun seedLine(m: Mapped, era: String, continent: String): String {
+        fun num(d: Double) = "%.3f".format(java.util.Locale.ROOT, d)
+        fun q(t: String) = "\"" + t.replace("\\", "").replace("\"", "'") + "\""
+        val parts = mutableListOf("era: ${q(era)}", "continent: ${q(continent)}")
+        m.area?.let { parts += "area: ${q(it)}" }
+        m.path?.let { p -> parts += "path: [" + p.joinToString(", ") { "[${num(it.from.x)}, ${num(it.from.y)}, ${num(it.to.x)}, ${num(it.to.y)}]" } + "]" }
+        m.spot?.let { parts += "spot: [${num(it.x)}, ${num(it.y)}]" }
+        return "${q(m.name)}: {${parts.joinToString(", ")}}"
+    }
+
     /**
-     * Every era tab, every entry of its Expand list, a full sweep of each map: each label read
-     * at least twice is remembered with its era and continent ([KnownPlaces]) and logged as
-     * "MAPPED <era> / <continent>: ...". Labels on the map only (an island's places are inside
-     * its panel: not opened). The stop reason sums it up.
+     * Mode map_places: for each era tab (the option `map_era` for one), each entry of its Expand list
+     * (the option `continent` for one): a full sweep, then every path is replayed from the freshly
+     * opened continent, and an island's panel is opened for the places in it. Each map is saved as it
+     * is done: into [KnownPlaces], and as known_places.yaml lines in the saved list "Map: <era> / <entry>".
+     * No label of a place is tapped (only island labels, which open a panel). The stop reason sums it up.
      */
     fun mapPlaces(ctx: Context): String {
         if (!waitForField(ctx, 20)) return "not on the field"
+        val onlyEra = ctx.params["map_era"]?.trim().orEmpty().takeIf { it.isNotEmpty() && !it.equals("all", true) }
+        val onlyEntry = ctx.params["continent"]?.trim().orEmpty()
+        val eras = MAP_ERAS.filter { onlyEra == null || it.equals(onlyEra, true) }
+        if (eras.isEmpty()) return "failed: no era tab '$onlyEra'"
         var maps = 0
         var places = 0
-        var opened = false
-        for (era in ERA.keys) {
-            if (!opened) { if (!openWorldMap(ctx, era)) return "the world map didn't open"; opened = true }
-            else tapEra(ctx, era)
-            val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
-            ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0)
-            val entries = ctx.readText().filter { l -> l.text.contains("Continent", true) || REGION_NAMES.any { Ocr.similarity(l.text, it) >= 0.8 } }.map { it.text }.distinct()
+        var fixed = 0
+        val skipped = ArrayList<String>()
+        if (!openWorldMap(ctx, eras.first().takeIf { it in ERA } ?: "Present")) return "the world map didn't open"
+        for (era in eras) {
+            step("opening the $era tab")
+            if (!openEraTab(ctx, era)) { skipped += "$era (tab didn't open)"; continue }
+            val entries = expandEntries(ctx).filter { onlyEntry.isEmpty() || Ocr.similarity(it, onlyEntry) >= 0.8 }
             MacroLog.i("map_places: $era: ${entries.joinToString().ifEmpty { "no Expand entries" }}")
-            if (entries.isEmpty()) closeExpand(ctx)
+            if (entries.isEmpty() && onlyEntry.isNotEmpty()) { skipped += "$era (no $onlyEntry)"; continue }
             for (name in entries.ifEmpty { listOf("") }) {
-                if (name.isNotEmpty()) {
-                    if (ctx.readText().none { it.text == name }) {
-                        val ex = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
-                        ctx.tap(ex?.center ?: EXPAND); ctx.wait(2.0)
-                    }
-                    val line = ctx.readText().firstOrNull { it.text == name } ?: continue
-                    ctx.tap(line.center); ctx.wait(2.0)
-                }
-                step("mapping $era / ${name.ifEmpty { "the map shown" }}")
-                val counts = LinkedHashMap<String, Pair<String, Int>>()
-                // the pans from the opened continent to the first view where a label sits clear of the buttons
-                val paths = LinkedHashMap<String, Pair<List<MapSweep.Drag>, Point>>()
-                val rec = MapSweep.Recording(MapView(ctx))
-                sweep(ctx, rec) { read ->
-                    for (l in withWrapped(read)) if (placeLike(l)) {
-                        val k = Ocr.norm(l.text)
-                        counts[k] = (counts[k]?.first ?: l.text.trim()) to ((counts[k]?.second ?: 0) + 1)
-                        if (k !in paths && !nearButtons(l.center)) paths[k] = netPath(rec) to l.center
-                    }
-                    false
-                }
-                // a wrapped label is also read as its two halves: keep the joined one
-                val found = counts.values.filter { it.second >= 2 }.map { it.first }
-                val kept = found.filterNot { a -> found.any { b -> b != a && Ocr.norm(b).length > Ocr.norm(a).length && Ocr.norm(b).contains(Ocr.norm(a)) } }
-                for (p in kept) {
-                    KnownPlaces.learn(ctx, p, era, name, quiet = true)
-                    // a map with no Expand entry has no fresh start: no fixed path
-                    if (name.isNotEmpty()) paths[Ocr.norm(p)]?.let { (path, spot) -> KnownPlaces.learnPath(ctx, p, era, name, path, spot, quiet = true) }
-                }
-                MacroLog.i("MAPPED $era / ${name.ifEmpty { "-" }}: ${kept.joinToString(" | ")}")
-                maps++; places += kept.size
+                if (name.isNotEmpty() && !openContinent(ctx, name)) { skipped += "$era / $name (not opened)"; continue }
+                val mapped = mapOneMap(ctx, era, name)
+                maps++; places += mapped.size; fixed += mapped.count { it.path != null || it.area != null }
             }
         }
         closeMap(ctx)
-        return "mapped $places place labels on $maps maps (log: MAPPED lines)"
+        return "mapped $places places on $maps maps, $fixed with a checked way" +
+            (if (skipped.isEmpty()) "" else "; skipped: ${skipped.joinToString()}") + " (saved lists \"Map: ...\")"
     }
+
+    /** [era]'s tab open and confirmed; false leaves the map on another era, which must not be swept as this one. */
+    private fun openEraTab(ctx: Context, era: String): Boolean {
+        val tab = ERA[era]
+        if (tab != null) return tapEra(ctx, era) || tabMarkerShows(ctx, tab.x)
+        val label = ctx.readText().firstOrNull { it.center.y < 0.25 && Ocr.norm(it.text) == "hollow" } ?: return false
+        ctx.tap(Point(label.center.x, ERA.getValue("Present").y)); ctx.wait(2.0)
+        sayNo(ctx)
+        return tabMarkerShows(ctx, label.center.x)
+    }
+
+    /** Every entry of the Expand list, scrolled both ways when it is longer than the screen. The list is closed again. */
+    private fun expandEntries(ctx: Context): List<String> {
+        fun entries() = ctx.readText().filter { it.center.y > 0.12 && isExpandEntry(it.text) }.map { it.text }
+        fun tapExpand() {
+            val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
+            ctx.tap(expand?.center ?: EXPAND); ctx.wait(2.0)
+        }
+        tapExpand()
+        var first = entries()
+        if (first.isEmpty()) { tapExpand(); first = entries() }
+        val all = LinkedHashSet(first)
+        if (all.isNotEmpty()) for (to in listOf(0.7, 0.3, 0.3)) {
+            ctx.drag(Point(0.5, 1.0 - to), Point(0.5, to), 500); ctx.wait(1.0)
+            all += entries()
+        }
+        closeExpand(ctx)
+        return all.toList()
+    }
+
+    /** Sweep the map shown (the freshly opened entry [name]), check the paths, open the islands, save. */
+    private fun mapOneMap(ctx: Context, era: String, name: String): List<Mapped> {
+        val label = name.ifEmpty { "the map shown" }
+        step("mapping $era / $label: sweeping")
+        val known = KnownPlaces.names(ctx, era)
+        val seen = LinkedHashMap<String, Seen>()
+        val rec = MapSweep.Recording(MapView(ctx))
+        sweep(ctx, rec) { read ->
+            for (l in withWrapped(read).filter { placeLike(it) }.distinctBy { canonical(it.text, known) }) {
+                val s = seen.getOrPut(canonical(l.text, known)) { Seen(l.text.trim()) }
+                s.count++
+                if (s.spot == null && !nearButtons(l.center)) { s.short = netPath(rec); s.full = rec.drags.toList(); s.spot = l.center }
+            }
+            false
+        }
+        // a wrapped label is also read as its two halves: keep the joined one
+        fun half(k: String) = seen.keys.any { it != k && it.length > k.length && it.contains(k) && k !in known }
+        val labels = seen.filterKeys { !half(it) }
+
+        // a path is only kept when the label shows again after it, from the freshly opened entry
+        val checked = HashMap<String, Pair<List<MapSweep.Drag>, Point>>()
+        val long = HashSet<String>()
+        if (name.isNotEmpty()) for (round in 0..1) {
+            val left = labels.filter { (k, s) -> k !in checked && s.spot != null && (round == 0 || s.full != s.short) }
+            val groups = left.entries.groupBy { if (round == 0) it.value.short!! else it.value.full!! }
+            for ((path, group) in groups) {
+                if (group.all { it.key in checked }) continue
+                step("mapping $era / $label: checking the way to ${group.first().value.name}")
+                if (!openContinent(ctx, name)) break
+                MapSweep.replay(MapView(ctx), path)
+                val view = withWrapped(ctx.readText()).filter { placeLike(it) && !nearButtons(it.center) }
+                // every label still unchecked that shows here takes this path: one replay checks several
+                for ((k, s) in labels) if (k !in checked && s.spot != null) {
+                    val line = view.firstOrNull { canonical(it.text, listOf(k)) == k } ?: continue
+                    checked[k] = path to line.center
+                    if (round == 1) long += k
+                }
+            }
+        }
+        // a label read once that the check didn't show again is a misread
+        val mapped = labels.filter { (k, s) -> s.count >= 2 || k in checked }.map { (k, s) ->
+            Mapped(s.name, checked[k]?.first, checked[k]?.second, noShort = k in long)
+        }.toMutableList()
+        val dropped = labels.filter { (k, s) -> s.count < 2 && k !in checked }.values.map { it.name }
+        if (dropped.isNotEmpty()) MacroLog.i("read once, not kept: ${dropped.joinToString(" | ")}")
+
+        for (island in mapped.toList()) {
+            val region = REGIONS.keys.firstOrNull { Ocr.similarity(it, island.name) >= 0.8 } ?: continue
+            val path = island.path ?: continue
+            step("mapping $era / $label: the places in $region")
+            if (!openContinent(ctx, name)) break
+            MapSweep.replay(MapView(ctx), path)
+            val before = withWrapped(ctx.readText())
+            val line = regionLabel(before, region) ?: continue
+            ctx.tap(line.center); ctx.wait(2.0)
+            if (sayNo(ctx)) continue
+            val old = before.map { Ocr.norm(it.text) }.toSet()
+            val inside = withWrapped(ctx.readText()).filter { placeLike(it) && Ocr.norm(it.text) !in old }
+                .map { canonical(it.text, known) to it.text.trim() }.distinctBy { it.first }
+            MacroLog.i("$region: ${inside.joinToString(" | ") { it.second }.ifEmpty { "no panel places read" }}")
+            for ((_, place) in inside.filter { (k, _) -> inside.none { (o, _) -> o != k && o.contains(k) && k !in known } })
+                mapped += Mapped(place, null, null, area = region)
+            ctx.tap(PANEL_CLOSE); ctx.wait(1.5)
+        }
+
+        for (m in mapped) {
+            KnownPlaces.learn(ctx, m.name, era, name, m.area, quiet = true)
+            if (m.path != null && m.spot != null)
+                KnownPlaces.learnPath(ctx, m.name, era, name, m.path, m.spot, quiet = true, noShort = m.noShort)
+        }
+        val title = "Map: $era / $label"
+        SavedLists.put(ctx.store, title, mapped.map { SavedLists.Item(seedLine(it, era, name), null) })
+        MacroLog.i("MAPPED $era / $label: ${mapped.joinToString(" | ") { it.name + if (it.path == null && it.area == null) " (no checked way)" else "" }}")
+        return mapped
+    }
+
     /**
      * [lines] plus each label that wraps onto a second line, joined into one line ("Nazrik, City of"
      * over "Shadows"): the second line starts right under the first and overlaps it across.
@@ -796,7 +913,9 @@ object KnownPlaces {
                      /** The longer path [path] was shortened from, tried when the short one misses. */
                      val old: List<MapSweep.Drag>? = null,
                      /** The short form of the path missed once: leave the path as it is. */
-                     val noShort: Boolean = false)
+                     val noShort: Boolean = false,
+                     /** `unlocked: false`: a place of the game this account doesn't have yet; its way was never checked. */
+                     val locked: Boolean = false)
 
     /**
      * The stored flag "its short form missed". A new name since the shift measure takes the finger's drag
@@ -815,7 +934,8 @@ object KnownPlaces {
         val era = e["era"]?.toString()?.trim().orEmpty()
         val continent = e["continent"]?.toString()?.trim().orEmpty()
         if (era.isEmpty()) return null
-        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]), pathOf(e["old_path"]), e[NO_SHORT_KEY] == true)
+        return Entry(era, continent, e["area"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }, pathOf(e["path"]), pointOf(e["spot"]), pathOf(e["old_path"]), e[NO_SHORT_KEY] == true,
+            e["unlocked"] == false)
     }
 
     /** `[x, y]` as a point, or null. */
@@ -873,10 +993,16 @@ object KnownPlaces {
 
     /** The places known on [continent] in [era] other than [except], in the order learned. */
     fun near(ctx: Context, era: String, continent: String, except: String): List<String> =
-        all(ctx).entries.filter { (k, e) -> e.era.equals(era, true) && e.continent == continent && k.substringBefore('|') != Ocr.norm(except) }
+        all(ctx).entries.filter { (k, e) -> !e.locked && e.era.equals(era, true) && e.continent == continent && k.substringBefore('|') != Ocr.norm(except) }
             .map { it.key.substringBefore('|') } // normalised (lower case): the label search compares normalised text
 
     fun area(ctx: Context, place: String, era: String): String? = all(ctx)[key(place, era)]?.area
+
+    fun locked(ctx: Context, place: String, era: String): Boolean = all(ctx)[key(place, era)]?.locked == true
+
+    /** The names (normalised) of the places known on [era]'s maps. */
+    fun names(ctx: Context, era: String): List<String> =
+        all(ctx).entries.filter { it.value.era.equals(era, true) }.map { it.key.substringBefore('|') }
 
     /** The learned pans to [place]'s label on [continent]'s map (null: none learned, or learned for another continent). */
     fun path(ctx: Context, place: String, era: String, continent: String): Entry? =
@@ -934,7 +1060,8 @@ object KnownPlaces {
 
     private fun save(ctx: Context, m: Map<String, Entry>) {
         val o = org.json.JSONObject()
-        m.forEach { (k, e) ->
+        // a locked mark stays the pack's: a later pack that unlocks the place must win
+        m.filterValues { !it.locked }.forEach { (k, e) ->
             o.put(k, org.json.JSONObject().put("era", e.era).put("continent", e.continent).also { j ->
                 e.area?.let { j.put("area", it) }
                 e.path?.let { p -> j.put("path", org.json.JSONArray(p.map { d -> org.json.JSONArray(listOf(d.from.x, d.from.y, d.to.x, d.to.y)) })) }

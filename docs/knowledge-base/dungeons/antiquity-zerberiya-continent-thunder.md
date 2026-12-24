@@ -1,31 +1,31 @@
 # Antiquity Zerberiya Continent: Thunder
 
-What the wiki says about Antiquity Zerberiya Continent: Thunder and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Antiquity Zerberiya Continent: Thunder and where everything sits on its area maps. The macro `antiquity-zerberiya-continent-thunder` was drafted
+from it and is not tested yet.
 
 ## From the wiki
-
 Source: anothereden.wiki, page "Antiquity Zerberiya Continent: Thunder (Another Dungeon)", revision 319648, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Antiquity |
 | Recommended level | Very Hard 80 (no other difficulty listed) |
-| Story character (Light/Shadow points) | Clarte (Shadow) |
 | Required character | none listed |
-| Cat Express Ticket (Skip) | yes |
+| Story character | Clarte (Shadow) (Light/Shadow points) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip) |
 | Completion reward slots | 1st 24+, 2nd 60+, 3rd 120+ points |
 
 ### Maps
 
-| # | Regular name | Rare name | Chests |
-|---|---|---|---|
-| 1 | Barbera Untrodden Region - Thundering Area | - | 2 |
-| 2 | Barbera Untrodden Region - Flash Point Area | Barbera Untrodden Region - Unexplored Area | 1 |
-| 3 | Davola Underground Caverns - Limestone | Davola Underground Caverns - Sanctuary | 3 |
-| 4 | Davola Underground Caverns - Center (boss) | - | 1 |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Barbera Untrodden Region - Thundering Area | - | 2 | - |
+| 2 | Barbera Untrodden Region - Flash Point Area | Barbera Untrodden Region - Unexplored Area | 1 | - |
+| 3 | Davola Underground Caverns - Limestone | Davola Underground Caverns - Sanctuary | 3 | - |
+| 4 | Davola Underground Caverns - Center (boss) | - | 1 | - |
 
 The wiki has minimaps for maps 1 to 3, read icon by icon in [the icons below](#icons-on-the-area-maps);
 map 4 has none.
@@ -34,35 +34,35 @@ map 4 has none.
 
 "Right", "Left", "Top" and the like are the wiki's own words for the chest's place, where it gives one.
 
-| Map | Chest | Very Hard contents |
-|---|---|---|
-| 1 | 1 | Photoelectric Stone x3 (59%), Thunderbolt Ore (31%), Murmur Script x1-3 (10%) |
-| 1 | 2 | Dark Shiny Skin x3 (59%), Lacquered Charged Shell (31%), Murmur Script x1-3 (10%) |
-| 2 | 3 | Golden Feather x3 (59%), Golden Dragon Hair (31%), Murmur Script x1-3 (10%) |
-| 2 rare | 3 | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
-| 3 | 4 | Charged Stone x3 (59%), Critical Mass Stone (31%), Murmur Script x1-3 (10%) |
-| 3 | 5 | Glistening Mucus x3 (60%), Shimmering Mucus (40%) |
-| 3 | 6 | Glowing Nail x3 (60%), Thunder Flash Nail (40%) |
-| 3 rare | 4 | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
-| 3 rare | 5 | Critical Mass Stone x2 (60%), Shimmering Mucus x2 (40%) |
-| 3 rare | 6 | Flashing Liquid x2 (60%), Thunderlight Stone x2 (40%) |
-| 4 | 7 | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
+| Map | Spot | Where | Hard | Very Hard |
+|---|---|---|---|---|
+| 1 | Chest 1 | - | - | Photoelectric Stone x3 (59%), Thunderbolt Ore (31%), Murmur Script x1-3 (10%) |
+| 1 | Chest 2 | - | - | Dark Shiny Skin x3 (59%), Lacquered Charged Shell (31%), Murmur Script x1-3 (10%) |
+| 2 | Chest 3 | - | - | Golden Feather x3 (59%), Golden Dragon Hair (31%), Murmur Script x1-3 (10%) |
+| 2 rare | Chest 3 | - | - | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 | Chest 4 | - | - | Charged Stone x3 (59%), Critical Mass Stone (31%), Murmur Script x1-3 (10%) |
+| 3 | Chest 5 | - | - | Glistening Mucus x3 (60%), Shimmering Mucus (40%) |
+| 3 | Chest 6 | - | - | Glowing Nail x3 (60%), Thunder Flash Nail (40%) |
+| 3 rare | Chest 4 | - | - | Prayer Script x1 (70%) or x2 (25%), Chant Script (5%) |
+| 3 rare | Chest 5 | - | - | Critical Mass Stone x2 (60%), Shimmering Mucus x2 (40%) |
+| 3 rare | Chest 6 | - | - | Flashing Liquid x2 (60%), Thunderlight Stone x2 (40%) |
+| 4 | Chest 7 | - | - | Murmur Script x1 (49%) or x2 (25.5%), Prayer Script (25%), Chant Script (0.5%) |
 
 No sparkles, fishing spots or one-time items are listed.
 
 ### Fights
 
-| Enemy | Type | Level | Weak | Resist / null / absorb | HP | Speed |
-|---|---|---|---|---|---|---|
-| Maxwell | Mob | 80 | fire, shade | absorbs thunder | 31,456 | 158 |
-| Goldline | Mob | 80 | shade | null thunder | 23,785 | 156 |
-| Curve Horn | Mob | 80 | shade | null thunder | 36,175 | 159 |
-| Magneva | Mob | 80 | shade | absorbs thunder | 23,785 | 156 |
-| Rapid Roller | Mob | 80 | shade | resists magic, null thunder | 31,456 | 158 |
-| Weber | Mob | 80 | blunt, shade | absorbs thunder | 36,175 | 159 |
-| Heavenly Thunder | Horror | 90 | shade | absorbs thunder | 828,279 | 178 |
-| Magnetor | Horror | 90 | blunt, shade | absorbs thunder | 828,279 | 178 |
-| Peninsula Fulminu | Boss | ?? | shade | absorbs thunder | 1.029 M | 160 |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Maxwell | Mob | - | - | 80 | fire, shade | - | thunder | 31,456 | 158 | - |
+| Goldline | Mob | - | - | 80 | shade | null thunder | - | 23,785 | 156 | - |
+| Curve Horn | Mob | - | - | 80 | shade | null thunder | - | 36,175 | 159 | - |
+| Magneva | Mob | - | - | 80 | shade | - | thunder | 23,785 | 156 | - |
+| Rapid Roller | Mob | - | - | 80 | shade | magic, null thunder | - | 31,456 | 158 | - |
+| Weber | Mob | - | - | 80 | blunt, shade | - | thunder | 36,175 | 159 | - |
+| Heavenly Thunder | Horror | - | - | 90 | shade | - | thunder | 828,279 | 178 | - |
+| Magnetor | Horror | - | - | 90 | blunt, shade | - | thunder | 828,279 | 178 | - |
+| Peninsula Fulminu | Boss | - | - | ?? | shade | - | thunder | 1.029 M | 160 | - |
 
 No Rare Horror is listed.
 
@@ -86,8 +86,11 @@ None listed on the page beyond what the other sections say.
 - Map 4's layout, and where its chest is: the page has no picture of it.
 - Which drawn chest is which chest number: neither the pictures nor the table say.
 
-## Icons on the area maps
+## Found on the phone
 
+Not checked on the phone yet.
+
+## Icons on the area maps
 Source: the three minimaps on the wiki page above (about 1710 x 962), read 2026-12-23 with a grid laid over them.
 No image is saved. Nothing here is checked on the phone yet.
 
@@ -102,20 +105,20 @@ way on** (the party's marker stands by the red one on several maps); the page do
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.366, 0.393) | no macro yet |
-| Blue box | way on (our reading), bottom east | (0.634, 0.614) | no macro yet |
-| Yellow box, chest | chest, top row | (0.569, 0.321) | no macro yet |
-| Yellow box, chest | chest, bottom west | (0.369, 0.614) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.366, 0.393) | yes, unchecked |
+| Blue box | way on (our reading), bottom east | (0.634, 0.614) | yes, unchecked |
+| Yellow box, chest | chest, top row | (0.569, 0.321) | yes, unchecked |
+| Yellow box, chest | chest, bottom west | (0.369, 0.614) | yes, unchecked |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.418, 0.395) | not a stop |
 
-| Street row (y) | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.322 | 0.507 to 0.579 |
 | 0.393 | 0.353 to 0.469 |
 | 0.438 | 0.373 to 0.630 |
 | 0.615 | 0.369 to 0.485; 0.564 to 0.644 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.322 and 0.438 | 0.532 |
 | 0.393 and 0.615 | 0.452 |
@@ -127,14 +130,14 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.366, 0.381) | no macro yet |
-| Blue box, double arrow | way on (our reading), east | (0.648, 0.453) | no macro yet |
-| Yellow box, chest | chest 3, bottom west | (0.406, 0.674) | no macro yet |
-| Red star | Horror, facing left | (0.402, 0.497) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.366, 0.381) | yes, unchecked |
+| Blue box, double arrow | way on (our reading), east | (0.648, 0.453) | yes, unchecked |
+| Yellow box, chest | chest 3, bottom west | (0.406, 0.674) | yes, unchecked |
+| Red star | Horror, facing left | (0.402, 0.497) | yes, unchecked |
 | Orange box | not a stop: the street part the Horror walks (our reading), from the first point to the second | (0.340, 0.497), (0.474, 0.497) | not a stop |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.409, 0.383) | not a stop |
 
-| Street row (y) | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.383 | 0.356 to 0.505 |
 | 0.454 | 0.593 to 0.660 |
@@ -142,7 +145,7 @@ No Horror is drawn on this map.
 | 0.565 | 0.578 to 0.660 |
 | 0.674 | 0.354 to 0.420; 0.481 to 0.609 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.383 and 0.497 | 0.402, 0.465 |
 | 0.454 and 0.565 | 0.607 |
@@ -153,26 +156,30 @@ No Horror is drawn on this map.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red box, double arrow | arrival (our reading), top west | (0.356, 0.377) | no macro yet |
-| Blue box, double arrow | way on (our reading), bottom east | (0.643, 0.615) | no macro yet |
-| Yellow box, chest | chest, top middle | (0.453, 0.379) | no macro yet |
-| Yellow box, chest | chest, top east | (0.629, 0.377) | no macro yet |
-| Yellow box, chest | chest, bottom west | (0.408, 0.615) | no macro yet |
-| Red star | Horror, facing right | (0.576, 0.497) | no macro yet |
+| Red box, double arrow | arrival (our reading), top west | (0.356, 0.377) | yes, unchecked |
+| Blue box, double arrow | way on (our reading), bottom east | (0.643, 0.615) | yes, unchecked |
+| Yellow box, chest | chest, top middle | (0.453, 0.379) | yes, unchecked |
+| Yellow box, chest | chest, top east | (0.629, 0.377) | yes, unchecked |
+| Yellow box, chest | chest, bottom west | (0.408, 0.615) | yes, unchecked |
+| Red star | Horror, facing right | (0.576, 0.497) | yes, unchecked |
 | Orange box | not a stop: the street part the Horror walks (our reading), from the first point to the second | (0.511, 0.497), (0.625, 0.497) | not a stop |
 | Gold teardrop | not a stop: the party's marker when the picture was taken | (0.389, 0.497) | not a stop |
 
-| Street row (y) | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.379 | 0.345 to 0.400; 0.456 to 0.544; 0.592 to 0.639 |
 | 0.497 | 0.345 to 0.480; 0.511 to 0.625 |
 | 0.615 | 0.404 to 0.654 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.379 and 0.497 | 0.384, 0.464, 0.528, 0.607 |
 | 0.497 and 0.615 | 0.432, 0.576 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
+
+### Open questions
+
+No open questions.

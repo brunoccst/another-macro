@@ -10,42 +10,44 @@ CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
-| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#difficulty-levels) |
-| Light/Shadow story character | Ruvi (Shadow) |
-| Cat Express Ticket (Skip) | yes, after a level 4 clear |
-| Currency | Glorious Memory (501,500 buys every limited item) |
+| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#extra-difficulty-levels) |
 | Required character | none listed |
+| Story character | Ruvi (Shadow) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip), after a level 4 clear |
+| Completion reward slots | - |
+| Currency | Glorious Memory (501,500 buys every limited item) |
 
 ### Maps
 
-| # | Regular name |
-|---|---|
-| 1 | Ruins of Glory - Trying Training Grounds |
-| 2 | Ruins of Glory - Tumultuous Stands |
-| 3 | Ruins of Glory - Unflinching Underground |
-| 4 | Ruins of Glory - Annihilation Arena |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Ruins of Glory - Trying Training Grounds | - | 3 | - |
+| 2 | Ruins of Glory - Tumultuous Stands | - | 3 | - |
+| 3 | Ruins of Glory - Unflinching Underground | - | 3 | - |
+| 4 | Ruins of Glory - Annihilation Arena | - | 1 | - |
 
 No rare map name is listed. The wiki has minimaps for maps 1 to 3.
 
 ### Every item spot
 
 Three chests on each of maps 1 to 3 and one on map 4, all holding Glorious Memory
-([amounts](temporal-surveillance-ship-kairos.md#chests)). No sparkles, fishing spots or one-time items are
+([amounts](temporal-surveillance-ship-kairos.md#every-item-spot)). No sparkles, fishing spots or one-time items are
 listed.
 
 ### Fights
 
-| Enemy | Type | Level | Weak | Resist | Drops |
-|---|---|---|---|---|---|
-| Ursus Ferus | Mob | 80-130 | earth | | Ample Meat, Bulky Bone, Broken Fang, Willpower Extract |
-| Bulky Raptor | Mob | 80-130 | | fire, water | the same |
-| Sentry Rex | Mob | 80-130 | earth | pierce, magic | the same |
-| Touch-Me-Not | Mob | 80-130 | blunt | wind, water | the same |
-| Venatorius Rex | Horror | 90-140 | earth | pierce, magic | Bloody Dragon Hide, Crystal of Remorse |
-| Severed Tiodore | Boss | ?? | earth, blunt | pierce, magic | |
+| Enemy | Type | Map | Hard lv | Very Hard lv | Weak | Resist | Absorb | HP | Speed | Drops |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ursus Ferus | Mob | - | - | 80-130 | earth | - | - | - | - | Ample Meat, Bulky Bone, Broken Fang, Willpower Extract |
+| Bulky Raptor | Mob | - | - | 80-130 | - | fire, water | - | - | - | the same |
+| Sentry Rex | Mob | - | - | 80-130 | earth | pierce, magic | - | - | - | the same |
+| Touch-Me-Not | Mob | - | - | 80-130 | blunt | wind, water | - | - | - | the same |
+| Venatorius Rex | Horror | - | - | 90-140 | earth | pierce, magic | - | - | - | Bloody Dragon Hide, Crystal of Remorse |
+| Severed Tiodore | Boss | - | - | ?? | earth, blunt | pierce, magic | - | - | - | - |
 
 No HP or speed is listed.
 
@@ -64,6 +66,10 @@ See [the shared page](temporal-surveillance-ship-kairos.md#completion-rewards).
 - Map 4's layout and where its chest is: no picture.
 - Which drawn chest is which chest number.
 - Which exit box is the arrival.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -86,13 +92,16 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 | Blue star | Horror, facing right | (0.503, 0.500) | no macro yet |
 | Party marker | where the party was | (0.603, 0.499) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.334 to 0.495?; 0.532 to 0.615? |
 | middle | 0.356 to 0.631 |
 | bottom | 0.380? to 0.519; 0.580 to 0.666 |
 
-Stairs, top to middle: x 0.381, 0.461, 0.557. Middle to bottom: x 0.413, 0.493, 0.605.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.381, 0.461, 0.557 |
+| middle and bottom | 0.413, 0.493, 0.605 |
 
 ### Map 2, Ruins of Glory - Tumultuous Stands
 
@@ -106,13 +115,16 @@ Stairs, top to middle: x 0.381, 0.461, 0.557. Middle to bottom: x 0.413, 0.493, 
 | Blue star | Horror, facing right | (0.504, 0.374) | no macro yet |
 | Party marker | where the party was | (0.587, 0.609) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.341 to 0.419; 0.461? to 0.611 |
 | middle | 0.341 to 0.650 |
 | bottom | 0.389 to 0.460?; 0.517 to 0.643 |
 
-Stairs, top to middle: x 0.364, 0.492, 0.587. Middle to bottom: x 0.413, 0.540, 0.620.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.364, 0.492, 0.587 |
+| middle and bottom | 0.413, 0.540, 0.620 |
 
 ### Map 3, Ruins of Glory - Unflinching Underground
 
@@ -127,16 +139,23 @@ Stairs, top to middle: x 0.364, 0.492, 0.587. Middle to bottom: x 0.413, 0.540, 
 | Blue star | Horror, facing left | (0.504, 0.500) | no macro yet |
 | Party marker | where the party was | (0.396, 0.611) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.372 to 0.540; 0.574 to 0.678 |
 | middle | 0.339? to 0.420; 0.455 to 0.661 |
 | bottom | 0.350 to 0.478; 0.540 to 0.665 |
 
-Stairs, top to middle: x 0.397, 0.524, 0.604. Middle to bottom: x 0.365, 0.477, 0.555, 0.636.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.397, 0.524, 0.604 |
+| middle and bottom | 0.365, 0.477, 0.555, 0.636 |
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
 - Map 3 draws four chests, but the chest table gives it three (7, 8 and 9). The fourth is not explained.
 - Faded stairs icons and a large arrow outside the streets belong to the previous door, not to the map.
+
+### Open questions
+
+No open questions.

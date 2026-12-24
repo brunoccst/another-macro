@@ -1,0 +1,565 @@
+"""Drafts a dungeon macro from its knowledge base page (`another-macro dungeon-draft <id>`).
+
+The page's standard tables (docs/templates.md) give the maps, streets, stairs, chests and ways; this
+writes `macros/dungeon/<id>.yaml` from `dungeon_draft_template.yaml.in`, marked as not tested, adds its
+rows to docs/macros.md, and plans the paths. It never overwrites a macro and never guesses: a row it
+can't read stops it with the page, map and row, and the answer goes into `dungeon_choices.yaml`.
+
+`another-macro dungeon-tested <id>` removes the not-tested marks once runs confirmed the data.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import yaml
+
+from . import dungeon_routes, progress
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGES = ROOT / "docs/knowledge-base/dungeons"
+MACROS = ROOT / "macros/dungeon"
+CHOICES = Path(__file__).resolve().parent / "dungeon_choices.yaml"
+TEMPLATE = Path(__file__).resolve().parent / "dungeon_draft_template.yaml.in"
+DOORS = dungeon_routes.DATA_DIR / "known_doors.yaml"
+LIST = ROOT / "docs/macros.md"
+ROUTINE = ROOT / "macros/daily/daily-routine.yaml"
+
+NOT_TESTED = "Not tested yet. "
+ROW_MARK = ", not tested"
+BASE_ROW_GAP = 0.109  # the street rows' distance on the maps walk.yaml was measured on
+EVEN_ROWS = 0.01  # rows whose gaps differ by no more than this are evenly spaced
+
+
+class DraftError(Exception):
+    """The page holds something the tool can't read for sure."""
+
+
+# --- reading the page ---------------------------------------------------------------------
+def _sections(lines: list[str], mark: str) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    name = None
+    for line in lines:
+        if line.startswith(mark + " "):
+            name = line[len(mark) + 1:].strip()
+            out[name] = []
+        elif name is not None:
+            out[name].append(line)
+    return out
+
+
+def _tables(lines: list[str]) -> list[list[dict]]:
+    """Every table of the lines as its rows, each a {column: cell} dict."""
+    out, table = [], []
+    for line in lines + [""]:
+        if line.strip().startswith("|"):
+            table.append([c.strip() for c in line.strip().strip("|").split("|")])
+        elif table:
+            head = table[0]
+            out.append([dict(zip(head, row)) for row in table[2:]])
+            table = []
+    return out
+
+
+def _table(lines: list[str], column: str, where: str) -> list[dict]:
+    for t in _tables(lines):
+        if t and column in t[0]:
+            return t
+    raise DraftError(f"{where}: no table with the column '{column}'")
+
+
+XY = re.compile(r"\((0\.\d+|\d+), (0\.\d+|\d+)\)")
+NUM = r"(0\.\d+|[1-9]\d+)"  # a share of the screen, or a picture pixel
+# how many picture pixels one share of the phone's screen is, roughly: scales the reading tolerances
+PICTURE = 1800.0
+
+
+def _point(cell: str, where: str) -> tuple:
+    m = XY.fullmatch(cell)
+    if not m:
+        raise DraftError(f"{where}: '{cell}' is not one (x, y) spot")
+    return _num(m.group(1)), _num(m.group(2))
+
+
+def _num(v: str):
+    return float(v) if "." in v else int(v)
+
+
+def _in_pixels(segs: list) -> bool:
+    return bool(segs) and segs[0][0] > 1
+
+
+def _streets(part: list[str], where: str) -> tuple[list, list]:
+    segs, links = [], []
+    for row in _table(part, "Street row (y)", where):
+        line = f"{where}, street row '{row['Street row (y)']}'"
+        if not re.fullmatch(NUM, row["Street row (y)"]):
+            raise DraftError(f"{line}: the row is not a y value")
+        y = _num(row["Street row (y)"])
+        for piece in re.split(r";| and ", row["Parts (x from to)"]):
+            m = re.fullmatch(NUM + r"\?? to " + NUM + r"\??", piece.strip())
+            if not m:
+                raise DraftError(f"{line}: can't read the part '{piece.strip()}'")
+            segs.append([y, _num(m.group(1)), _num(m.group(2))])
+    # a map with one street row has no stairs, and no table for them
+    one_row = len({s[0] for s in segs}) == 1 and not any("Between rows (y)" in t[0] for t in _tables(part) if t)
+    for row in [] if one_row else _table(part, "Between rows (y)", where):
+        line = f"{where}, stairs between '{row['Between rows (y)']}'"
+        m = re.fullmatch(NUM + " and " + NUM, row["Between rows (y)"])
+        if not m:
+            raise DraftError(f"{line}: the rows are not two y values")
+        y1, y2 = sorted((_num(m.group(1)), _num(m.group(2))))
+        unit = PICTURE if _in_pixels(segs) else 1
+        tol = dungeon_routes.LINK_TOL * unit
+        for x in row["Stairs (x)"].split(","):
+            if not re.fullmatch(NUM, x.strip()):
+                raise DraftError(f"{line}: can't read the stairs '{x.strip()}'")
+            link = [_num(x.strip()), y1, y2]
+            for y in (y1, y2):
+                if not any(abs(s[0] - y) < tol and s[1] - tol <= link[0] <= s[2] + tol for s in segs):
+                    raise DraftError(f"{line}: the stairs at {x.strip()} meet no street on row {y}")
+            links.append(link)
+    return segs, links
+
+
+def _snap(at: tuple[float, float], meaning: str, segs: list, where: str) -> list[float]:
+    """The icon on its street: the row its words name ("... of the top row"), else the nearest row."""
+    rows = sorted({s[0] for s in segs})
+    words = re.findall(r"\b(top|middle|bottom) row\b", meaning)
+    if words:
+        word = words[0]
+        if word == "middle" and len(rows) != 3:
+            raise DraftError(f"{where}: 'middle row' on a map with {len(rows)} rows")
+        y = rows[0] if word == "top" else rows[-1] if word == "bottom" else rows[1]
+    else:
+        y = min(rows, key=lambda r: abs(r - at[1]))
+    unit = PICTURE if _in_pixels(segs) else 1
+    if abs(y - at[1]) > (0.08 if unit == 1 else 0.025 * unit):
+        raise DraftError(f"{where}: ({at[0]}, {at[1]}) is too far from the row at {y}")
+    off = lambda s: max(0.0, s[1] - at[0], at[0] - s[2])
+    seg = min((s for s in segs if s[0] == y), key=off)
+    if off(seg) > 0.04 * unit:
+        raise DraftError(f"{where}: ({at[0]}, {at[1]}) is beside no street part of row {y}")
+    return [min(max(at[0], seg[1]), seg[2]), y]
+
+
+WAY_ICON = re.compile(r"double arrow|stairs icon|^(stone )?arch$", re.I)
+SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
+
+
+# icon meanings that are no stop of a dungeon with several bosses
+NOT_STOPS = ("something to press", "the page does not say what it means", "left over", "a label")
+
+
+def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False, skip: tuple = (),
+           several: bool = False) -> dict:
+    """arrival/exit/ways/chests/horrors (and boss spots, with [several] bosses) from the icon table; kinds in [given]
+    come from the choices file."""
+    out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": [], "bosses": []}
+    rows = _table(part, "Icon", where)
+    # a blue arrow "most likely to the rare map" is a way only when the map draws no two others
+    plain = sum(1 for r in rows if WAY_ICON.search(r["Icon"]) and not r["Icon"].startswith(("Blue", "Red")))
+    for row in rows:
+        icon, meaning = row["Icon"], row["Meaning"]
+        line = f"{where}, icon row '{icon} | {meaning}'"
+        first = meaning.split(",")[0].strip().lower()
+        if (first.startswith("not a stop") or icon in ("Red double arrow", "Party marker", "Gold teardrop", "Gold teardrop or ring", "Gold ring")
+                or icon.startswith('Faint "!"') or icon == "Pot" or icon in skip or icon.startswith("Blue double arrow") and plain >= 2):
+            continue
+        if several and first.startswith(NOT_STOPS):
+            continue
+        # sparkles move every run: their drawn places are not stored, the run reads them on arrival
+        if sparkles and SPARKLE_ICON.match(icon):
+            continue
+        way = first.startswith(("arrival", "exit", "way on", "way out"))
+        # a page that only reads which way is which (no drawing says it) leaves it to the run
+        if several and first.startswith("boss spot"):
+            kind = "bosses"
+        elif first.startswith(("arrival or exit", "way")) and not first.startswith(("way on", "way out")) or way and "our reading" in first:
+            kind = "ways"
+        elif way:
+            kind = "arrival" if first.startswith("arrival") else "exit"
+        elif re.match(r"(gold )?chest\b", icon, re.I) or re.match(r"chest\b", first):
+            kind = "chests"
+        elif icon.startswith("Horror") or first.startswith(("horror", "a horror")):
+            kind = "horrors"
+        elif icon == "Red dot" and "chests" in given:
+            kind = "chests"  # the wiki's own marks: they count only through the choices file
+        elif WAY_ICON.search(icon):
+            kind = "ways"
+        else:
+            raise DraftError(f"{line}: unknown icon")
+        if kind in given:
+            continue
+        press = re.search(r'the "!" is at \((0\.\d+), (0\.\d+)\)', meaning)
+        at = (float(press.group(1)), float(press.group(2))) if press else _point(row.get("Phone x, y") or row.get("Picture x, y", ""), line)
+        out[kind].append(_snap(at, meaning, segs, line))
+    return out
+
+
+def _row_scale(segs: list) -> float | None:
+    """The map's zoom read off its street rows; None when they are not evenly spaced (half levels)."""
+    rows = sorted({s[0] for s in segs})
+    gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
+    if not gaps or gaps[-1] - gaps[0] > EVEN_ROWS:
+        return None
+    return gaps[len(gaps) // 2] / BASE_ROW_GAP
+
+
+def _walk_scales(maps: list[dict]) -> None:
+    """Each map's `walk_scale`: from its own rows, else the middle one of the dungeon's other maps."""
+    # a map in picture pixels gets its zoom from the run, once placed
+    maps = [m for m in maps if m.get("units") != "picture"]
+    own = [_row_scale(m.get("segs", [])) for m in maps]
+    known = sorted(s for s in own if s)
+    for m, scale in zip(maps, own):
+        scale = scale or (known[len(known) // 2] if known else 1.0)
+        if m.get("segs") and "walk_scale" not in m and abs(scale - 1) >= 0.04:
+            keys = list(m)
+            tail = {k: m.pop(k) for k in keys[keys.index("unchecked"):]}
+            m.update(walk_scale=round(scale, 2), **tail)
+
+
+def _value(rows: list[dict], fact: str) -> str:
+    return next((r["Value"] for r in rows if r["Fact"] == fact), "-")
+
+
+def _placed(part: list[str]) -> bool:
+    """Whether every street row and stairs row of the map's tables is given as y values."""
+    tables = [t for t in _tables(part) if t]
+    streets = [r["Street row (y)"] for t in tables if "Street row (y)" in t[0] for r in t]
+    stairs = [r["Between rows (y)"] for t in tables if "Between rows (y)" in t[0] for r in t]
+    return bool(streets) and all(re.fullmatch(NUM, y) for y in streets) and all(
+        re.fullmatch(NUM + " and " + NUM, y) for y in stairs)
+
+
+def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool = False, sparkles: bool = False,
+         skip: tuple = (), several: bool = False, last: bool = False) -> dict:
+    """One map's data from its "Maps" row and its icon section [part] (None: no section)."""
+    regular = row["Regular name"].replace("(boss)", "").strip()
+    boss = "(boss)" in row["Regular name"] or bool(over.get("boss"))
+    names = [regular] + ([row["Rare name"]] if row["Rare name"] not in ("-", "", "(not named)") else [])
+    if re.fullmatch(r"\d+", row["Chests"]):
+        count = int(row["Chests"])
+    elif "chests" in over or "chests_count" in over:
+        count = len(over.get("chests", []))
+    else:
+        raise DraftError(f"{where}: the Maps table's Chests cell is '{row['Chests']}'")
+    picture = part is not None and any("Icon" in t[0] for t in _tables(part) if t)
+    # a boss map drawn without its streets, or with rows or stairs the picture doesn't place, is
+    # swept like one with no picture
+    if picture and boss and not _placed(part):
+        picture = False
+    # a drawn boss map with one street row gives nothing to place it by: swept
+    if picture and boss:
+        rows = {r["Street row (y)"] for t in _tables(part) if t and "Street row (y)" in t[0] for r in t}
+        if len(rows) == 1 and not all(r.startswith("0.") for r in rows):
+            picture = False
+    out: dict = {"names": names}
+    if boss:
+        out["boss"] = True
+    if not picture and "segs" not in over:
+        if not boss:
+            raise DraftError(f"{where}: no icon table, and it is not the boss map")
+        out.update(chests_count=count, unchecked=True)
+        out.update(over)
+        return out
+    if part is None:
+        raise DraftError(f"{where}: no '### Map' section under the icons")
+    segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
+    icons = _icons(part, segs, where, set(over), sparkles, skip, several)
+    if _in_pixels(segs):
+        out["units"] = "picture"
+    out.update(segs=segs, links=links)
+    if "chests" not in over:
+        out["chests"] = icons["chests"]
+    if icons["horrors"]:
+        out["horrors"] = icons["horrors"]
+    if icons["bosses"]:
+        out["bosses"] = icons["bosses"]
+    if sparkles and not boss:
+        out["sparkle_icons"] = True
+    ways = icons["ways"]
+    if len(ways) == 2:
+        out["ways"] = ways
+    elif len(ways) == 1 and (boss or last and several and not first):
+        # the last map has no way on: its one door is where the party comes in
+        out["arrival"] = ways[0]
+    elif len(ways) == 1 and first and not icons["exit"] and not icons["arrival"]:
+        # nothing comes before the first map, so its one door leads on (where the party comes in is not drawn)
+        out["exit"] = ways[0]
+    elif ways:
+        raise DraftError(f"{where}: {len(ways)} unlabelled ways, need 2")
+    else:
+        for kind in ("arrival", "exit"):
+            if kind in over:
+                continue
+            if len(icons[kind]) == 1:
+                out[kind] = icons[kind][0]
+            # no arrival drawn: it stays unknown (the first run takes the party's spot and says so)
+            elif icons[kind] or (kind == "exit" and not boss and not (last and several)):
+                raise DraftError(f"{where}: {len(icons[kind])} '{kind}' icons, need one")
+    out["unchecked"] = True
+    out.update(over)
+    if len(out["chests"]) != count:
+        raise DraftError(f"{where}: {len(out['chests'])} chest icons, the Maps table says {count}")
+    return out
+
+
+def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, doors_file: Path = DOORS) -> dict:
+    """What the page says: {"dungeon": the macro's block, "difficulties": [...], "ticket": bool}."""
+    page = pages / f"{dungeon_id}.md"
+    if not page.is_file():
+        raise DraftError(f"no page dungeons/{dungeon_id}.md")
+    choices = (yaml.safe_load(choices_file.read_text(encoding="utf-8")) if choices_file.is_file() else {}) or {}
+    choices = choices.get(dungeon_id) or {}
+    lines = page.read_text(encoding="utf-8").splitlines()
+    name = next(x[2:].strip() for x in lines if x.startswith("# "))
+    sections = _sections(lines, "##")
+    wiki = _sections(sections.get("From the wiki", []), "###")
+    icons = _sections(sections.get("Icons on the area maps", []), "###")
+    where = f"{dungeon_id}.md"
+
+    overview = _table(wiki.get("Overview", []), "Fact", f"{where}, Overview")
+    doors = yaml.safe_load(doors_file.read_text(encoding="utf-8"))
+    door = doors.get(name)
+    if not door or not door.get("era"):
+        raise DraftError(f"{where}: known_doors.yaml has no era tab for '{name}'")
+
+    levels = _value(overview, "Recommended level")
+    only = {"Hard only": ["hard"], "Very Hard only": ["very_hard"]}.get(_value(overview, "Difficulties"))
+    difficulties = choices.get("difficulties") or (
+        (["hard"] if re.search(r"(?<!Very )\bHard \d", levels) else []) + (["very_hard"] if re.search(r"\bVery Hard \d", levels) else [])) or only
+    if not difficulties:
+        raise DraftError(f"{where}, Overview 'Recommended level': can't tell the difficulties from '{levels}'")
+
+    ticket = _value(overview, "Cat Express Ticket")
+    if "cat_ticket" in choices:
+        eligible = bool(choices["cat_ticket"])
+    elif ticket.lower().startswith("yes"):
+        eligible = True
+    elif ticket.lower().startswith("no") or ticket == "-":
+        eligible = False
+    else:
+        raise DraftError(f"{where}, Overview 'Cat Express Ticket': can't read '{ticket}'")
+
+    required = _value(overview, "Required character")
+    if "requires" in choices:
+        requires = choices["requires"]
+    elif required in ("-", "none", "none listed"):
+        requires = []
+    else:
+        # "A, B (the page shows both)": the note in brackets is the page's, not a name
+        plain = re.sub(r"\s*\(.*\)$", "", required)
+        if not re.fullmatch(r"[A-Z][a-z]+((, | and )[A-Z][a-z]+)*", plain):
+            raise DraftError(f"{where}, Overview 'Required character': can't read '{required}'")
+        requires = re.split(r", | and ", plain)
+
+    rows = _table(wiki.get("Maps", []), "Regular name", f"{where}, Maps")
+    boss = choices.get("boss")
+    found = []
+    if boss is None:
+        found = [r["Enemy"] for r in _table(wiki.get("Fights", []), "Enemy", f"{where}, Fights") if r["Type"] == "Boss"]
+    # several bosses and no map marked (boss): each is fought at its spot on the way, then a portal leads out
+    several = len(found) > 1 and not any("(boss)" in r["Regular name"] for r in rows)
+    if boss is None and not several:
+        if len(found) != 1:
+            raise DraftError(f"{where}, Fights: {len(found)} rows of type Boss, need one")
+        boss = found[0]
+
+    maps = []
+    for n, row in enumerate(rows, 1):
+        part = next((body for head, body in icons.items() if head.startswith((f"Map {n},", f"Map {n} picture"))), None)
+        over = (choices.get("maps") or {}).get(n) or {}
+        # a dungeon of one map with its one boss: that map is the boss map
+        if len(rows) == 1 and boss and "(boss)" not in row["Regular name"]:
+            over = {"boss": True, **over}
+        maps.append(_map(row, part, over, f"{where}, map {n}", first=n == 1, sparkles=bool(choices.get("random_sparkles")),
+                         skip=tuple(choices.get("skip_icons") or ()), several=several, last=n == len(rows)))
+    _walk_scales(maps)
+    if several:
+        drawn = sum(len(m.get("bosses", [])) for m in maps)
+        if drawn != len(found):
+            raise DraftError(f"{where}: {drawn} boss spots drawn, the Fights table lists {len(found)} bosses")
+    elif not maps or not maps[-1].get("boss") or sum(bool(m.get("boss")) for m in maps) != 1:
+        raise DraftError(f"{where}, Maps: the last map, and only it, must be marked (boss)")
+
+    block = {"name": name, "era": door["era"], "tested": False}
+    block.update({k: door[k] for k in ("area", "label") if door.get(k)})
+    if requires:
+        block["requires"] = requires
+    if boss is not None:
+        block["boss"] = boss
+    # "2 green keys": the run takes that many, on Very Hard too
+    cost = re.match(r"(\d+) green keys\b", _value(overview, "Entry cost"))
+    if cost:
+        block["key_cost"] = int(cost.group(1))
+        if "very_hard" in difficulties:
+            block["very_hard_key"] = "green"
+    block.update({k: choices[k] for k in ("key_cost", "ticket_cost") if k in choices})
+    block["maps"] = maps
+    return {"dungeon": block, "difficulties": difficulties, "ticket": eligible}
+
+
+# --- writing the macro ----------------------------------------------------------------------
+def _scalar(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, float):
+        return f"{v:g}" if len(f"{v:g}") > 4 else f"{v:.3f}"
+    if isinstance(v, str):
+        return yaml.safe_dump(v, default_flow_style=True, width=1000).removesuffix("\n").removesuffix("\n...")
+    return str(v)
+
+
+def _flow(v) -> str:
+    return "[" + ", ".join(_flow(x) for x in v) + "]" if isinstance(v, list) else _scalar(v)
+
+
+def macro_text(dungeon_id: str, data: dict) -> str:
+    """The new macro file, without its paths."""
+    d = data["dungeon"]
+    keys = []
+    if "hard" in data["difficulties"]:
+        keys.append('  green_key: {default: true, type: bool, help: "use green keys (Hard)"}')
+    if d.get("very_hard_key") == "green":
+        if "very_hard" in data["difficulties"]:
+            keys.append('  very_hard: {default: false, type: bool, help: "run Very Hard (it takes green keys too)"}')
+    elif "very_hard" in data["difficulties"]:
+        default = "false" if keys else "true"
+        keys.append(f'  red_key: {{default: {default}, type: bool, help: "use red keys (Very Hard)"}}')
+    optional = {
+        "@SPARKLES@": '  sparkles: {default: true, type: bool, help: "Pick up the sparkles the area map shows on arrival.", section: What to collect}'
+        if any(m.get("sparkle_icons") for m in d["maps"]) else None,
+        "@HORRORS@": '  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}'
+        if any(m.get("horrors") for m in d["maps"]) else None,
+        "@TICKET@": '  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}'
+        if data["ticket"] else None,
+    }
+    text = TEMPLATE.read_text(encoding="utf-8")
+    text = text.replace("@KEYS@", "\n".join(keys))
+    for mark, line in optional.items():
+        text = text.replace(mark + "\n", line + "\n" if line else "")
+    text = text.replace("@ID@", dungeon_id).replace("@NAME@", d["name"]).replace("@ERA@", d["era"])
+
+    out = ["dungeon:"]
+    for k, v in d.items():
+        if k != "maps":
+            out.append(f"  {k}: {_flow(v)}")
+    out.append("  maps:")
+    for m in d["maps"]:
+        out.append(f"    - names: {_flow(m['names'])}")
+        out += [f"      {k}: {_flow(v)}" for k, v in m.items() if k != "names"]
+    return text + "\n".join(out) + "\n"
+
+
+def _planned(dungeon_id: str, path: Path) -> str:
+    """The macro with its paths; a map with unlabelled ways has none (the run plans it)."""
+    try:
+        return dungeon_routes.render(path)
+    except ValueError as e:
+        raise DraftError(f"{dungeon_id}: no walk can be planned: {e}") from None
+
+
+def _replace(path: Path, old: str, new: str, count: int = 1) -> None:
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise DraftError(f"{path.name}: '{old}' not found")
+    path.write_text(text.replace(old, new, count), encoding="utf-8")
+
+
+def _list_it(dungeon_id: str, name: str) -> None:
+    """The macro's two rows in docs/macros.md."""
+    link = f"[{dungeon_id}](../macros/dungeon/{dungeon_id}.yaml)"
+    text = LIST.read_text(encoding="utf-8")
+    listed = dungeon_id.replace("-", "_")
+    text, n = re.subn(rf"(?m)^(\| `{listed}` \| .+? \| \w+ \| )todo \|$", rf"\g<1>{link}{ROW_MARK} |", text)
+    if not n:
+        raise DraftError(f"docs/macros.md: no 'todo' row for `{listed}`")
+    lines = text.split("\n")
+    last = max(i for i, x in enumerate(lines) if x.startswith("| Another Dungeon |"))
+    lines.insert(last + 1, f"| Another Dungeon | {link} | {name} runs. {NOT_TESTED.strip()} |")
+    LIST.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _update_page(dungeon_id: str, sparkles: bool = False) -> None:
+    """The sentences of the page and its index row that say there is no macro."""
+    page = PAGES / f"{dungeon_id}.md"
+    text = page.read_text(encoding="utf-8")
+    text = re.sub(r"No macro runs it\s+yet: read this page before you plan one\.",
+                  f"The macro `{dungeon_id}` was drafted\nfrom it and is not tested yet.", text)
+    if sparkles:
+        text = re.sub(r'(?mi)^(\| (?:sack|bag) with (?:a )?"!".*\| )no macro yet \|$', r"\g<1>no: read off the area map each run |", text)
+    text = text.replace("| no macro yet |", "| yes, unchecked |")
+    text = re.sub(r'(?m)^(\| (?:White "!"|Green stretch).*\| )yes, unchecked \|$', r"\g<1>not a stop |", text)
+    text = re.sub(r"(?m)^(\| Horror.*\| )not a stop \|$", r"\g<1>yes, unchecked (Horror hunt) |", text)
+    text = text.replace("There is no macro and no stored data to compare with.",
+                        "The macro's data was generated from this section; no run has checked it.")
+    page.write_text(text, encoding="utf-8")
+    index = PAGES / "README.md"
+    text = re.sub(rf"(?m)^(\| .+? \| \[{dungeon_id}\.md\]\({dungeon_id}\.md\) \| )wiki facts only: no macro or phone notes yet \|$",
+                  r"\g<1>no phone notes yet (macro not tested) |", index.read_text(encoding="utf-8"))
+    index.write_text(text, encoding="utf-8")
+
+
+def write(dungeon_id: str) -> Path:
+    path = MACROS / f"{dungeon_id}.yaml"
+    if path.exists():
+        raise DraftError(f"{path.name} exists: a macro is never overwritten")
+    data = draft(dungeon_id)
+    path.write_text(macro_text(dungeon_id, data), encoding="utf-8")
+    try:
+        path.write_text(_planned(dungeon_id, path), encoding="utf-8")
+        _list_it(dungeon_id, data["dungeon"]["name"])
+    except Exception:
+        path.unlink()
+        raise
+    _update_page(dungeon_id, any(m.get("sparkle_icons") for m in data["dungeon"]["maps"]))
+    progress.main(write=True)
+    return path
+
+
+# --- after the runs -------------------------------------------------------------------------
+def mark_tested(dungeon_id: str) -> None:
+    """Every not-tested mark of one macro off, and the macro into the daily routine's lists."""
+    path = MACROS / f"{dungeon_id}.yaml"
+    text = path.read_text(encoding="utf-8")
+    if "\n  tested: false\n" not in text:
+        raise DraftError(f"{dungeon_id}: already marked tested")
+    if "units: picture" in text:
+        raise DraftError(f"{dungeon_id}: a map is still in picture pixels: store what fix-from-trail prints first")
+    text = text.replace("\n  tested: false\n", "\n")
+    text = re.sub(r"\n +unchecked: true(?=\n)", "", text)
+    text = text.replace(NOT_TESTED, "")
+    text = text.replace(" and not checked on the phone\n# (tested: false, unchecked maps)", "")
+    path.write_text(text, encoding="utf-8")
+
+    _replace(LIST, f"{dungeon_id}.yaml){ROW_MARK} |", f"{dungeon_id}.yaml) |")
+    loaded = yaml.safe_load(text)
+    row = f"{dungeon_id}.yaml) | {loaded['dungeon']['name']} runs."
+    _replace(LIST, f"{row} {NOT_TESTED.strip()} |", f"{row} |")
+
+    params = yaml.safe_load(text)["params"]
+    for colour in ("red", "green"):
+        if f"{colour}_key" not in params:
+            continue
+        routine = ROUTINE.read_text(encoding="utf-8")
+        routine, n = re.subn(rf"(?m)^(  {colour}_dungeon: \{{.*?choices: \[[^\]]*)\]", rf"\g<1>, {dungeon_id}]", routine)
+        if n != 1:
+            raise DraftError(f"daily-routine.yaml: no {colour}_dungeon choices")
+        ROUTINE.write_text(routine, encoding="utf-8")
+    progress.main(write=True)
+
+
+def main(dungeon_id: str, tested: bool = False) -> int:
+    try:
+        if tested:
+            mark_tested(dungeon_id)
+            print(f"{dungeon_id}: marked tested and offered in the daily routine")
+        else:
+            path = write(dungeon_id)
+            print(f"wrote {path.relative_to(ROOT)} (not tested); review the diff and run python -m pytest -q")
+    except DraftError as e:
+        print(f"stopped: {e}")
+        return 1
+    return 0

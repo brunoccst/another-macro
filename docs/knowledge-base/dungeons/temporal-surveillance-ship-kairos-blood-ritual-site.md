@@ -10,30 +10,32 @@ CC BY-SA 4.0. Facts only; no game art.
 
 ### Overview
 
-| | |
+| Fact | Value |
 |---|---|
 | Era tab | Present |
-| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#difficulty-levels) |
-| Light/Shadow story character | Ruvi (Shadow) |
-| Cat Express Ticket (Skip) | yes, after a level 4 clear |
-| Currency | Bloody Memory (543,000 buys every limited item) |
+| Recommended level | Very Hard 80 (no Hard); four levels, see [the shared page](temporal-surveillance-ship-kairos.md#extra-difficulty-levels) |
 | Required character | none listed |
+| Story character | Ruvi (Shadow) |
+| Entry cost | - |
+| Cat Express Ticket | yes (Skip), after a level 4 clear |
+| Completion reward slots | - |
+| Currency | Bloody Memory (543,000 buys every limited item) |
 
 ### Maps
 
-| # | Regular name |
-|---|---|
-| 1 | Blood Ritual Site - Entry Path |
-| 2 | Blood Ritual Site - Back Path |
-| 3 | Blood Ritual Site - Shrine Grounds |
-| 4 | Blood Ritual Site - Bottom of the Deep Well |
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| 1 | Blood Ritual Site - Entry Path | - | 3 | - |
+| 2 | Blood Ritual Site - Back Path | - | 3 | - |
+| 3 | Blood Ritual Site - Shrine Grounds | - | 3 | - |
+| 4 | Blood Ritual Site - Bottom of the Deep Well | - | 1 | - |
 
 No rare map name is listed. The wiki has minimaps for maps 1 to 3.
 
 ### Every item spot
 
 Three chests on each of maps 1 to 3 and one on map 4, all holding Bloody Memory
-([amounts](temporal-surveillance-ship-kairos.md#chests)). No sparkles, fishing spots or one-time items are
+([amounts](temporal-surveillance-ship-kairos.md#every-item-spot)). No sparkles, fishing spots or one-time items are
 listed.
 
 ### Fights
@@ -54,6 +56,10 @@ See [the shared page](temporal-surveillance-ship-kairos.md#completion-rewards).
 - Which drawn chest is which chest number.
 - Which exit box is the arrival.
 - Every enemy of the dungeon.
+
+## Found on the phone
+
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -76,13 +82,16 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 | Orange star | Horror, facing right | (0.427, 0.399) | no macro yet |
 | Party marker | where the party was | (0.644, 0.627) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.395? to 0.563 |
 | middle | 0.327 to 0.429; 0.467 to 0.641 |
 | bottom | 0.343? to 0.511; 0.576 to 0.672 |
 
-Stairs, top to middle: x 0.414, 0.539. Middle to bottom: x 0.383, 0.492, 0.600.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.414, 0.539 |
+| middle and bottom | 0.383, 0.492, 0.600 |
 
 ### Map 2, Blood Ritual Site - Back Path
 
@@ -96,13 +105,16 @@ Stairs, top to middle: x 0.414, 0.539. Middle to bottom: x 0.383, 0.492, 0.600.
 | Orange star | Horror, facing left | (0.463, 0.398) | no macro yet |
 | Party marker | where the party was | (0.384, 0.629) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.360? to 0.641 |
 | middle | 0.383 to 0.625 |
 | bottom | 0.358 to 0.547; 0.576 to 0.646 |
 
-Stairs, top to middle: x 0.399, 0.477, 0.569. Middle to bottom: x 0.430, 0.507, 0.600.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.399, 0.477, 0.569 |
+| middle and bottom | 0.430, 0.507, 0.600 |
 
 ### Map 3, Blood Ritual Site - Shrine Grounds
 
@@ -116,15 +128,22 @@ Stairs, top to middle: x 0.399, 0.477, 0.569. Middle to bottom: x 0.430, 0.507, 
 | Orange star | Horror, facing right | (0.500, 0.383) | no macro yet |
 | Party marker | where the party was | (0.642, 0.619) | not a stop |
 
-| Street row | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | top | 0.331 to 0.414; 0.434 to 0.605 |
 | middle | 0.331 to 0.653 |
 | bottom | 0.388 to 0.461?; 0.506 to 0.669 |
 
-Stairs, top to middle: x 0.357, 0.484, 0.580. Middle to bottom: x 0.404, 0.532, 0.612.
+| Between rows (y) | Stairs (x) |
+|---|---|
+| top and middle | 0.357, 0.484, 0.580 |
+| middle and bottom | 0.404, 0.532, 0.612 |
 
 ### Against the stored data
 
 There is no macro and no stored data to compare with.
 - A faded door and a large arrow below the streets belong to the previous door, not to the map.
+
+### Open questions
+
+No open questions.

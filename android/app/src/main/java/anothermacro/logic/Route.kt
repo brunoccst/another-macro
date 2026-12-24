@@ -30,7 +30,7 @@ object Route {
     }
 
     /** One stop of a path: a chest ([chest], 0-based), a sparkle, a fish, a bait jar, a Horror (each 0-based) or the exit, and the steps to it. */
-    data class Leg(val target: String, val chest: Int?, val steps: List<Step>, val sparkle: Int? = null, val fish: Int? = null, val jar: Int? = null, val horror: Int? = null)
+    data class Leg(val target: String, val chest: Int?, val steps: List<Step>, val sparkle: Int? = null, val fish: Int? = null, val jar: Int? = null, val horror: Int? = null, val boss: Int? = null)
 
     fun parseLeg(raw: List<*>): Leg {
         val target = raw.first().toString().trim()
@@ -39,6 +39,7 @@ object Route {
         val fish = Regex("""^fish\s+(\d+)$""").find(target)?.groupValues?.get(1)?.toInt()?.minus(1)
         val jar = Regex("""^jar\s+(\d+)$""").find(target)?.groupValues?.get(1)?.toInt()?.minus(1)
         val horror = Regex("""^horror\s+(\d+)$""").find(target)?.groupValues?.get(1)?.toInt()?.minus(1)
+        val boss = Regex("""^boss\s+(\d+)$""").find(target)?.groupValues?.get(1)?.toInt()?.minus(1)
         val steps = raw.drop(1).map { s ->
             val t = s.toString().trim().split(Regex("\\s+"))
             when (t[0]) {
@@ -47,7 +48,7 @@ object Route {
                 else -> throw IllegalArgumentException("unknown path step '$s'")
             }
         }
-        return Leg(target, chest, steps, sparkle, fish, jar, horror)
+        return Leg(target, chest, steps, sparkle, fish, jar, horror, boss)
     }
 
     /** walk.yaml: hold time from rest ↔ distance on the area map. */

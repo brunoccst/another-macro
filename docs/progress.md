@@ -11,10 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 6 / 82 |
+| Dungeons with a macro | 48 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
+| Dungeon macros not tested yet | 42 / 48 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -37,47 +38,60 @@ run on the phone 2026-12-24: 57 of 82 dungeons have a stored way, 25 are not on 
 | Underworld | ✅ | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Industrial Ruins | - | ✅ | - | ✅ |
+| Industrial Ruins | built, not tested | ✅ | - | ✅ |
+| Nadara Volcano | built, not tested | ✅ | - | ✅ |
+| Man-eating Marsh | built, not tested | ✅ | - | ✅ |
+| Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
+| Saki's Dream World | built, not tested | ✅ | - | ✅ |
+| Tower of Time | built, not tested | ✅ | - | ✅ |
+| Dragon Palace | built, not tested | ✅ | - | ✅ |
+| Miglance Castle | built, not tested | ✅ | - | ✅ |
+| Xeno-Domain | built, not tested | ✅ | - | ✅ |
+| Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
+| Another Grave | built, not tested | ✅ | - | ✅ |
+| Dream Flower | built, not tested | ✅ | - | ✅ |
+| Edge of Contradiction | built, not tested | ✅ | - | ✅ |
+| Evil's Nest Arena | built, not tested | ✅ | - | ✅ |
+| Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
+| Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 1 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 1 | built, not tested | ✅ | - | ✅ |
+| Mayu's Dream World | built, not tested | ✅ | - | ✅ |
+| The Riftbreaker | built, not tested | ✅ | - | ✅ |
+| Tower of Stars | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 2 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 2 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 3 | built, not tested | ✅ | - | ✅ |
+| Beast King's Castle | built, not tested | ✅ | - | ✅ |
+| Former KMS HQ | built, not tested | ✅ | - | ✅ |
+| Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
+| Proto Eden | built, not tested | ✅ | - | ✅ |
+| Toto Dreamland | built, not tested | ✅ | - | ✅ |
+| Forest of Forgetfulness | built, not tested | ✅ | - | ✅ |
+| Hanging Garden | built, not tested | ✅ | - | ✅ |
+| Astral Ruins | built, not tested | ✅ | - | ✅ |
+| Burning Kurosagi Castle | built, not tested | ✅ | - | ✅ |
+| Meigoku | built, not tested | ✅ | - | ✅ |
+| What the Planet Dreamt | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
+| Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
+| Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
+| Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
+| Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
+| Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
 | Transitory Time Space | - | ✅ | - | ✅ |
-| Nadara Volcano | - | ✅ | - | ✅ |
-| Man-eating Marsh | - | ✅ | - | ✅ |
-| Miglance Labyrinth | - | ✅ | - | ✅ |
-| Saki's Dream World | - | ✅ | - | ✅ |
-| Tower of Time | - | ✅ | - | ✅ |
-| Dragon Palace | - | ✅ | - | ✅ |
-| Miglance Castle | - | ✅ | - | ✅ |
-| Xeno-Domain | - | ✅ | - | ✅ |
 | Mementos | - | ✅ | - | ✅ |
-| Corridor of Time Layers | - | ✅ | - | ✅ |
-| Another Grave | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
-| Dream Flower | - | ✅ | - | ✅ |
 | Dreamslip Tower of Time | - | ✅ | - | ✅ |
-| Edge of Contradiction | - | ✅ | - | ✅ |
-| Evil's Nest Arena | - | ✅ | - | ✅ |
 | Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
 | Path of Avarice | - | ✅ | - | ✅ |
-| Riftbreaker Ark | - | ✅ | - | ✅ |
-| Wyrmrest Isle - Dragon's Depths | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
-| Otherlands: Ratle Region. Area 1 | - | ✅ | - | ✅ |
-| Mayu's Dream World | - | ✅ | - | ✅ |
-| The Riftbreaker | - | ✅ | - | ✅ |
-| Tower of Stars | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 2 | - | ✅ | - | ✅ |
-| Otherlands: Elzion Region. Area 2 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
-| Beast King's Castle | - | ✅ | - | ✅ |
-| Former KMS HQ | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
-| Snake Liver Damaku | - | ✅ | - | ✅ |
-| Proto Eden | - | ✅ | - | ✅ |
-| Toto Dreamland | - | ✅ | - | ✅ |
 | Antiquity Garulea Continent | - | ✅ | - | ✅ |
 | Edax Unigan | - | ✅ | - | ✅ |
 | Entrana | - | ✅ | - | ✅ |
@@ -92,27 +106,14 @@ run on the phone 2026-12-24: 57 of 82 dungeons have a stored way, 25 are not on 
 | Mysterious Vortex - The Tower Argentauri | - | ✅ | - | ✅ |
 | Mysterious Vortex - Thundering Fortress | - | ✅ | - | ✅ |
 | Mysterious Vortex - Tower of Selection | - | ✅ | - | ✅ |
-| Forest of Forgetfulness | - | ✅ | - | ✅ |
-| Hanging Garden | - | ✅ | - | ✅ |
-| Astral Ruins | - | ✅ | - | ✅ |
-| Burning Kurosagi Castle | - | ✅ | - | ✅ |
-| Meigoku | - | ✅ | - | ✅ |
-| What the Planet Dreamt | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | Ephemeral Time Space | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Crystal | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Shade | - | ✅ | - | ✅ |
-| Antiquity Zerberiya Continent: Thunder | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
-| Sapient Complex: Midnight | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
-| Otherlands: Baruoki Region. Area 4 | - | ✅ | - | - |
-| Otherlands: Elzion Region. Area 4 | - | ✅ | - | - |
-| Otherlands: Ratle Region. Area 4 | - | ✅ | - | - |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
@@ -128,6 +129,52 @@ possible. Kept by hand, last checked 2026-12-23.
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
+
+Drafted from their pages and not run on the phone yet (first runs line each map up):
+[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md),
+[Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md),
+[Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
+[Tower of Time](knowledge-base/dungeons/tower-of-time.md),
+[Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
+[Corridor of Time Layers](knowledge-base/dungeons/corridor-of-time-layers.md),
+[Hanging Garden](knowledge-base/dungeons/hanging-garden.md) and Antiquity Zerberiya Continent:
+[Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md),
+[Shade](knowledge-base/dungeons/antiquity-zerberiya-continent-shade.md) and
+[Thunder](knowledge-base/dungeons/antiquity-zerberiya-continent-thunder.md).
+Also drafted, from maps whose two ways the run tells apart:
+[Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
+[Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),
+[Mayu's Dream World](knowledge-base/dungeons/mayus-dream-world.md),
+[Xeno-Domain](knowledge-base/dungeons/xeno-domain.md),
+[The Riftbreaker](knowledge-base/dungeons/the-riftbreaker.md),
+[Former KMS HQ](knowledge-base/dungeons/former-kms-hq.md),
+[Snake Liver Damaku](knowledge-base/dungeons/snake-liver-damaku.md),
+[Proto Eden](knowledge-base/dungeons/proto-eden.md),
+[Toto Dreamland](knowledge-base/dungeons/toto-dreamland.md),
+[Forest of Forgetfulness](knowledge-base/dungeons/forest-of-forgetfulness.md),
+[Sapient Complex: Midnight](knowledge-base/dungeons/sapient-complex-midnight.md),
+[Another Grave](knowledge-base/dungeons/another-grave.md),
+[Edge of Contradiction](knowledge-base/dungeons/edge-of-contradiction.md),
+[Evil's Nest Arena](knowledge-base/dungeons/evils-nest-arena.md) and
+[Riftbreaker Ark](knowledge-base/dungeons/riftbreaker-ark.md).
+And with sparkles that move every run, read on arrival and walked in one order with the chests:
+[Astral Ruins](knowledge-base/dungeons/astral-ruins.md),
+[Burning Kurosagi Castle](knowledge-base/dungeons/burning-kurosagi-castle.md),
+[Meigoku](knowledge-base/dungeons/meigoku.md),
+[What the Planet Dreamt](knowledge-base/dungeons/what-the-planet-dreamt.md) and
+[Wyrmrest Isle - Dragon's Depths](knowledge-base/dungeons/wyrmrest-isle-dragons-depths.md).
+And from wiki drawings in picture pixels, placed on the area map by the first look (no sure placing: the run
+stops):
+[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md),
+[Miglance Labyrinth](knowledge-base/dungeons/miglance-labyrinth.md),
+[Tower of Stars](knowledge-base/dungeons/tower-of-stars.md) and
+[Dream Flower](knowledge-base/dungeons/dream-flower.md);
+Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
+[Elzion 2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
+
+No macro yet, their pages lack something a run needs (the first look in the game can answer it):
+Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost
+Paradise (map 2 draws three ways) and Iscariot (map 3 draws one way).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

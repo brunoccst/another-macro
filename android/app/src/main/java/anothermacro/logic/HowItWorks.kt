@@ -62,12 +62,12 @@ object HowItWorks {
 
         // 2. the runs
         val plan = AnotherDungeon.keyPlan(o)
-        val keyNote = opt(listOf("red_key", "green_key", "runs", "all_keys"))
+        val keyNote = opt(listOf("red_key", "green_key", "very_hard", "runs", "all_keys"))
         if (plan.keys.isEmpty()) {
             out += Step("Stop: no key is switched on, so no run is done (only the party is picked)", note = keyNote)
             return out
         }
-        fun keyName(k: String) = if (k == "red") "red keys (Very Hard)" else "green keys (Hard)"
+        fun keyName(k: String) = "${spec.colour(k)} keys (${if (k == "red") "Very Hard" else "Hard"})"
         val all = plan.runs == Int.MAX_VALUE
         val head = plan.keys.joinToString(", then ") { k -> if (all) "runs with ${keyName(k)} until they run out" else "${plan.runs} run(s) with ${keyName(k)}" }
             .replaceFirstChar { it.uppercase() } + (if (spec.keyCost > 1) " (${spec.keyCost} keys a run)" else "") + ". Each run:"
@@ -103,8 +103,17 @@ object HowItWorks {
 
         val clear = AnotherDungeon.defeatAll(o)
         val cap = o["clear_max_battles"]?.let { MacroSteps.shown(it) }?.takeIf { it != "0" }
+        if (!spec.tested) out += Step("Not tested yet: one run per start, whatever the Runs and All keys options say")
         for ((i, m) in spec.maps.withIndex()) {
             val sub = ArrayList<Step>()
+            if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
+                "one look at the area map lines the stored streets and stops up with the live ones, then they are walked " +
+                    (if (m.picture) "; this map is stored as the wiki drew it, so with no sure line-up the run stops there, with the live streets in the log"
+                    else " (no sure line-up: the stored values, and the run outcome says so)") +
+                    (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
+                    "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"
+                else "no stored streets to line up") +
+                ". At most 3 tries at the exit, 2 empty looks around and 10 minutes without battles; then it stops and says where the party is")
             // a map whose enemies run out: the ones the walk to the stops didn't meet, before the exit
             val enemiesLeft = if (m.enemies && !m.boss && m.layout != null && m.steps == null) {
                 if (clear) Step("Every stop done: fight the enemies still left, walking back and forth, until the game says \"The enemies have disappeared\"" +
@@ -140,18 +149,22 @@ object HowItWorks {
                     if (m.holoTour != null) sub += Step("Hologram mission: the stored order of the 4 hologram spots from whichever statue entry the party came in at; at each one its \"!\" is pressed, the answer logged and the mission book read, and the walk stops at the machine that works, then the stored way back to the nearest statue. A walk that does not get there, or no candidate working, is told in the outcome and the live area map search follows")
                     if (m.chestTour != null && (m.medalTour != null || m.mimicTour != null || m.enemyTour != null || m.holoTour != null)) sub += Step("With the option all chests on, every chest sack the one area map look shows is a stop of the same stored route as the mission's stops (a hop to another statue is stored where it saves walking), not a second loop; a chest spot with no sack on the look is skipped", note = opt(listOf("all_chests")))
                     if (m.medalTour != null || m.chestTour != null) sub += Step("A stop whose stored walk fails counts like an empty stop: a spare active spot joins, it is tried once more at the end, and the party is located toward the next stop (or the failed one when it was the last); a game box over the field (mission progress, obtained item) is tapped away before an area map look, and a look still blocked never triggers blind moves. In a dungeon walked by the hold table, a stored hold that something cuts (the menu button goes, or a battle comes) is waited out and only the rest is walked; a stair that does not take the first flick is flicked again from three spots around it; a cut walk to a warp statue is checked for the statue's \"!\", walked once more when it does not show, and only then read on the area map")
-                    if (m.sparkleIcons) sub += Step("Read where this run's sparkles are on the area map and pick each one up" +
+                    if (AnotherDungeon.mixes(m)) sub += Step("This run's sparkles move: the one area map look on arrival reads them, and one walk is planned through the chests and the sparkles together, then the exit (a party not seen there: the sparkles first, then the chests)", note = opt(listOf("sparkles")))
+                    if (m.sparkleIcons && !AnotherDungeon.mixes(m)) sub += Step("Read where this run's sparkles are on the area map and pick each one up" +
                         (if (m.missionSparkles) "" else " (only the twinkle's four-pointed stars by the party are looked for, and tapped among; a miss is checked on the area map's bag icon and tried once more from the right spot)") + " (a walk that stops at a \"!\" answers the questions game.yaml lists, like weeds to cut: Yes)" +
                         (if (on(o["discover_sparkles"], false)) " (discovery is on: no fixed street graph, the spots are found on the live area map and the run outcome says so; the exit takes its fixed path when the party's spot is known, else the live map for at most 2 minutes)" else "") +
                         (if (m.missionSparkles) " (the mission's medal spots: once the voice guide says the mission is accomplished, the rest are left out)" else "") +
                         (if (on(o["sparkles"], true)) "" else " (left out)"), skipped = !on(o["sparkles"], true), note = opt(listOf("sparkles")))
-                    if (m.chests.isNotEmpty()) sub += Step("Walk to its ${m.chests.size} chest(s), nearest first, and open each one (a chest not found gets one more try before the exit)")
+                    if (m.chests.isNotEmpty() && !AnotherDungeon.mixes(m)) sub += Step("Walk to its ${m.chests.size} chest(s), nearest first, and open each one (a chest not found gets one more try before the exit)")
                     if (m.exit != null) enemiesLeft?.let { sub += it }
                     if (m.exit != null) sub += Step(if (m.exitWalk) "Walk off the edge of the map to the next one" else "Walk to the exit and take it")
                     m.exitSteps?.forEach { sub += fixedStep(it, spec) }
                 }
             }
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
+            if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.exit != null || m.ways.isNotEmpty())
+                "Every stop done: leave by the map's way out (the portal the bosses unlock)"
+                else "Every stop done: look around for the portal out the bosses unlock, and answer Yes only to a question about leaving")
             val title = "Map ${i + 1}: ${m.names.first()}" + if (m.boss) " (${boss(spec)})" else ""
             out += Step(title, sub)
         }
@@ -178,6 +191,7 @@ object HowItWorks {
             leg.chest != null -> Step("Walk to chest ${leg.chest + 1} and open it")
             leg.sparkle != null -> collect("sparkles", "Walk to sparkle ${leg.sparkle + 1}: tap among its twinkling stars by the party until the \"Obtained\" banner, with short steps to both sides when none shows")
             leg.fish != null -> collect("fish", "Walk to fish ${leg.fish + 1} and throw the harpoon (one try)")
+            leg.boss != null -> Step("Walk to boss spot ${leg.boss + 1}, press its \"!\", say Yes and fight it (no fight there is reported)")
             leg.horror != null -> Step("Walk to Horror ${leg.horror + 1} and fight it (a Horror that is not there is reported and skipped)")
             leg.jar != null -> collect("jars", "Walk to bait jar ${leg.jar + 1} and empty it if it is full")
             leg.target == "exit" -> Step("Walk to the exit and take it to the next map")
@@ -214,8 +228,10 @@ object HowItWorks {
 
     private fun teleport(o: Map<String, String>): List<Step> {
         if (o["mode"] == "map_places") return listOf(
-            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving) and " +
-                "remember each place label with its era and continent (for later trips)", note = MacroSteps.optionsIn("mode", o)))
+            Step("Open the World Map; for every era tab, every entry of its Expand list: sweep the whole map (corner first, then row by row until it stops moving)",
+                note = MacroSteps.optionsIn("mode map_era continent", o)),
+            Step("Open the entry again and replay the pans to each label: only a way that shows the label again is stored. Open an island's panel for the places in it; no other place is tapped"),
+            Step("Save each map as known_places.yaml lines in the saved lists \"Map: <era> / <entry>\""))
         val t = Teleport.Trip.of(o)
         val place = t.place.ifEmpty { "the place" }
         return listOf(

@@ -34,6 +34,8 @@ import kotlin.math.abs
  * never tapped, and any purchase offer stops the run.
  */
 object AnotherDungeon {
+    /** The street rows' distance on the maps walk.yaml was measured on. */
+    private const val BASE_ROW_GAP = 0.109
     data class MapSpec(val names: List<String>, val layout: AreaNav.Layout?, val chests: List<Point>, val exit: Point?, val boss: Boolean, val arrival: Point? = null, val chestsCount: Int = 0,
                        /** The fixed walk: one leg per chest (in order), then the exit. */
                        val path: List<Route.Leg>? = null,
@@ -98,7 +100,15 @@ object AnotherDungeon {
                        val barePath: List<Route.Leg>? = null,
                        val bareHorrorPath: List<Route.Leg>? = null,
                        /** The Lab's Souvenir Sams as fixed stops west of the stair wall, then the exit door (the dungeon data's `sam_tour:`). */
-                       val samTour: SamTour? = null) {
+                       val samTour: SamTour? = null,
+                       /** No run has confirmed this map's stored data (`unchecked: true`): it is lined up with the area map on arrival and every repeat is capped ([CarefulRun]). */
+                       val unchecked: Boolean = false,
+                       /** Two ways off the map that the source does not tell apart (`ways:`): the one the party comes in at is the arrival, the other the exit. */
+                       val ways: List<Point> = emptyList(),
+                       /** The positions are pixels of the wiki's drawing (`units: picture`): nothing is walked until the first look has placed them. */
+                       val picture: Boolean = false,
+                       /** Boss spots on a map of a dungeon with several bosses (`bosses:`): stops of the path, each "!" pressed only there. */
+                       val bosses: List<Point> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -108,7 +118,26 @@ object AnotherDungeon {
             portal = portal?.let { it.copy(sign = Point(it.sign.x + dx, it.sign.y), at = Point(it.at.x + dx, it.at.y)) },
             fish = fish.map { Point(it.x + dx, it.y) }, jars = jars.map { Point(it.x + dx, it.y) },
             horrors = horrors.map { Point(it.x + dx, it.y) },
+            ways = ways.map { Point(it.x + dx, it.y) },
+            bosses = bosses.map { Point(it.x + dx, it.y) },
         )
+        /** The same map drawn where [f] puts it (a first run's line-up with the area map). */
+        fun fitted(f: CarefulRun.Fit) = copy(
+            layout = layout?.let { f.layout(it) },
+            gaps = gaps.map { Triple(f.y(it.first), f.x(it.second), f.x(it.third)) },
+            chests = chests.map { f.at(it) }, exit = exit?.let { f.at(it) }, arrival = arrival?.let { f.at(it) },
+            sparkles = sparkles.map { f.at(it) }, fish = fish.map { f.at(it) }, jars = jars.map { f.at(it) },
+            horrors = horrors.map { f.at(it) }, ways = ways.map { f.at(it) }, bosses = bosses.map { f.at(it) },
+            statues = statues.map { Statue(it.name, f.at(it.at)) },
+            portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
+            walkScale = if (picture) rowScale(layout, f) else walkScale * f.scale,
+            picture = false,
+        )
+        /** The zoom of a placed drawing against walk.yaml's, read off its street rows. */
+        private fun rowScale(l: AreaNav.Layout?, f: CarefulRun.Fit): Double {
+            val gaps = l?.segs?.map { f.y(it.y) }?.distinct()?.sorted()?.zipWithNext { a, b -> b - a }?.sorted().orEmpty()
+            return if (gaps.isEmpty()) walkScale else gaps[gaps.size / 2] / BASE_ROW_GAP
+        }
     }
     data class Spec(
         val id: String, val name: String, val era: String, val boss: String, val maps: List<MapSpec>,
@@ -128,7 +157,18 @@ object AnotherDungeon {
         val minimap: Boolean = true,
         /** On maps whose area map scrolls, the minimap is read only within this (x) of where the party can be; null = not read there. */
         val minimapJump: Double? = null,
-    )
+        /** False: no run has confirmed this dungeon's data (`tested: false`): one run per start, whatever the runs options say. */
+        val tested: Boolean = true,
+        /** The key colour a Very Hard run takes (the dungeon data's `very_hard_key`). */
+        val veryHardKey: String = "red",
+        /** Cat Express Tickets one skip takes (the dungeon data's `ticket_cost`). */
+        val ticketCost: Int = 1,
+    ) {
+        /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
+        val bossStops get() = maps.sumOf { it.bosses.size }
+        /** The colour of the keys a run of plan entry [key] ("green" = Hard, "red" = Very Hard) spends. */
+        fun colour(key: String) = if (key == "red") veryHardKey else "green"
+    }
 
     private const val BUBBLE = "field_interact_bubble"
     /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/dungeons/toto-theater-world.md). */
@@ -330,12 +370,17 @@ object AnotherDungeon {
                     if (l.size < 3) return@mapNotNull null
                     Statue(l[0].toString(), Point((l[1] as? Number)?.toDouble() ?: return@mapNotNull null, (l[2] as? Number)?.toDouble() ?: return@mapNotNull null))
                 } ?: emptyList(),
+                unchecked = m["unchecked"] == true,
+                ways = lists(m["ways"]).map { Point(it[0], it[1]) },
+                picture = m["units"] == "picture",
+                bosses = lists(m["bosses"]).map { Point(it[0], it[1]) },
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
             (d["requires"] as? List<*>)?.map { it.toString() } ?: emptyList(),
-            d["minimap"] != false, (d["minimap_jump"] as? Number)?.toDouble())
+            d["minimap"] != false, (d["minimap_jump"] as? Number)?.toDouble(), d["tested"] != false,
+            d["very_hard_key"]?.toString() ?: "red", (d["ticket_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1)
     }
 
     /**
@@ -445,6 +490,14 @@ object AnotherDungeon {
         /** Looks in a row that found no map of the dungeon while its boss wasn't beaten yet. */
         var notOnAMap = 0
         var bossBeaten = false
+        /** A dungeon with several bosses: the fights won against them, and this map's boss stops already done. */
+        var bossesBeaten = 0
+        var bossesDone = 0
+        /** At a boss stop (walking to it or pressing its "!"), and pressing it: a battle that follows is the boss. */
+        var atBoss = false
+        var pressingBoss = false
+        /** Every stop of the last map is done and the portal out is looked for: its question is answered. */
+        var leaving = false
         /** The exit door's question was answered Yes: no more map steps, the run goes to its end screens. */
         var leftDungeon = false
         var phantom = false
@@ -477,6 +530,17 @@ object AnotherDungeon {
         fun trailFields(): Map<String, Any?> = mapOf("dungeon" to spec.name, "map" to map + 1, "party" to pos?.let { listOf(Math.round(it.x * 1000) / 1000.0, Math.round(it.y * 1000) / 1000.0) })
         /** Known legs that failed in this run: not tried again, the live walk is used. */
         val legsFailed = HashSet<String>()
+        /** This map lined up with the area map (an unchecked map's first run); null = the stored data. */
+        var fitted: MapSpec? = null
+        /** The repeat limits of an unchecked map; null on a checked one. */
+        var caps: CarefulRun.Caps? = null
+        /** The time spent in battles so far, and when this map began: the map's time limit leaves them out. */
+        var battleMs = 0L
+        var mapBattleMs = 0L
+        /** The map title last read on the area map, and the one this map was taken by; [mapNamed]: it held the dungeon's name. */
+        var rawTitle = ""
+        var mapTitle = ""
+        var mapNamed = true
         /** The planned legs already counted in this run (a leg counts once per run). */
         val legsCounted = mutableSetOf<String>()
         /** Street ends found by discovery: (y, x, direction) where the party stalled with nothing blocking; cut out of every live map. */
@@ -606,7 +670,9 @@ object AnotherDungeon {
      */
     internal fun keyPlan(p: Map<String, String>): KeyPlan {
         fun on(v: String?) = v?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y")
-        val keys = if ("red_key" in p || "green_key" in p) listOf("red", "green").filter { on(p["${it}_key"]) }
+        // (`very_hard` in place of `red_key`: a dungeon whose Very Hard takes green keys too; "red" is the Very Hard run)
+        val keys = if ("very_hard" in p) listOfNotNull("red".takeIf { on(p["very_hard"]) }, "green".takeIf { on(p["green_key"]) })
+            else if ("red_key" in p || "green_key" in p) listOf("red", "green").filter { on(p["${it}_key"]) }
             else listOf(p["key"]?.trim()?.lowercase()?.takeIf { it == "red" || it == "green" } ?: "green")
         val t = p["runs"]?.trim()?.lowercase()?.removeSuffix(".0")
         val runs = if (on(p["all_keys"]) || t == "all") Int.MAX_VALUE else t?.toIntOrNull()?.coerceAtLeast(1) ?: 1
@@ -635,25 +701,31 @@ object AnotherDungeon {
         // a part run is one pass with the first switched-on key (it enters only from the first map, where the key is spent)
         val plan = keyPlan(ctx.params).let { k ->
             if (parts == null) k else KeyPlan(listOf(k.keys.firstOrNull() ?: "green"), 1)
+        }.let { k ->
+            // data no run has confirmed: one run a start, so a wrong value costs one key at most
+            if (spec.tested || k.keys.isEmpty() || (k.runs == 1 && k.keys.size == 1)) k else {
+                MacroLog.i("${spec.name} is not tested yet: one run with ${spec.colour(k.keys.first())} keys, whatever the runs options say")
+                KeyPlan(listOf(k.keys.first()), 1)
+            }
         }
         // a colour an earlier pass ran out of: look at the door's key count before anything else; the party is
         // picked only when a key is there (the commercials can give keys, so the pass isn't skipped outright)
-        val spent = if (parts?.neverEnters == true) emptyList() else plan.keys.filter { OutOfKeys.recently(it) }
+        val spent = if (parts?.neverEnters == true) emptyList() else plan.keys.filter { OutOfKeys.recently(spec.colour(it)) }
         if (spent.isNotEmpty() && waitForField(ctx, 5) && !PhantomCrystal.inside(ctx)) {
             val none = spent.filter { key ->
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = true }
                 val left = openPanel(r)?.keys
                 closePanel(ctx)
-                MacroLog.i("${spec.name}: an earlier pass ran out of $key keys; at the door: ${left ?: "not read"}")
+                MacroLog.i("${spec.name}: an earlier pass ran out of ${spec.colour(key)} keys; at the door: ${left ?: "not read"}")
                 left != null && left < spec.keyCost
             }
-            none.forEach { OutOfKeys.mark(it) }
+            none.forEach { OutOfKeys.mark(spec.colour(it)) }
             if (none.size == plan.keys.size) {
-                val out = "${spec.name}: out of ${none.joinToString(" and ")} keys (read at the door, no party picked)"
+                val out = "${spec.name}: out of ${none.map { spec.colour(it) }.distinct().joinToString(" and ")} keys (read at the door, no party picked)"
                 MacroLog.status(out)
                 return out
             }
-            spent.filter { it !in none }.forEach { OutOfKeys.clear(it) }
+            spent.filter { it !in none }.forEach { OutOfKeys.clear(spec.colour(it)) }
         }
         // the party first, from the field (the menu's Party page)
         // (by its number in the game's list, through the basic macro pick-party)
@@ -683,7 +755,7 @@ object AnotherDungeon {
         val both = plan.keys.size > 1
         legs@ for (key in plan.keys) {
             var legDone = 0
-            if (both) MacroLog.i("${spec.name}: ${if (total == Int.MAX_VALUE) "all" else "$total"} run(s) with $key keys")
+            if (both) MacroLog.i("${spec.name}: ${if (total == Int.MAX_VALUE) "all" else "$total"} run(s) with ${spec.colour(key)} keys")
             while (legDone < total) {
                 val count = if (total == Int.MAX_VALUE) "" else "/$total"
                 if (!single) MacroLog.status("${spec.name}: ${if (both) "$key key " else ""}run ${legDone + 1}$count")
@@ -699,7 +771,7 @@ object AnotherDungeon {
                 val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; MiniMap.jump = null }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
-                    OutOfKeys.mark(key)
+                    OutOfKeys.mark(spec.colour(key))
                     notes += outcome
                     MacroLog.i("${spec.name}: $outcome after $legDone $key run(s)")
                     continue@legs
@@ -719,7 +791,7 @@ object AnotherDungeon {
                 done++
                 legDone++
                 if (!r.partial) {
-                    OutOfKeys.clear(key)
+                    OutOfKeys.clear(spec.colour(key))
                     ctx.count("runs")
                     ctx.count("runs_$key")
                 }
@@ -812,13 +884,24 @@ object AnotherDungeon {
                 return Parts.outcome(parts, r.pass) + ": map ${parts.to + 1}'s steps include the way out, so the party now stands on map ${idx + 1}"
             }
             if (parts != null && idx > parts.to) ctx.stop("failed: part run: the party is on map ${idx + 1}, past map ${parts.to + 1}")
+            // several bosses: a way taken that leads back would walk the run's maps again
+            if (spec.bossStops > 0 && idx < r.map) ctx.stop("${spec.name}: stopped, the way taken from map ${r.map + 1} led back to map ${idx + 1} " +
+                "(${r.bossesBeaten} of ${spec.bossStops} bosses fought); party still inside")
             if (idx != r.map) {
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null
                 Route.cameraEdge = spec.maps[idx].cameraEdge
                 r.live = null; r.expect = null; r.portalAt = null
+                r.fitted = null
+                r.mapTitle = r.rawTitle
+                r.mapNamed = Ocr.norm(r.rawTitle).contains(Ocr.norm(spec.name))
+                r.mapBattleMs = r.battleMs
+                r.caps = if (spec.maps[idx].unchecked) CarefulRun.Caps(System.currentTimeMillis()) else null
+                val careful = spec.maps[idx].takeIf { it.unchecked && it.layout != null && it.steps == null }
                 val path = spec.maps[idx].path
                 val arrival = spec.maps[idx].arrival
-                if (path != null && arrival != null) {
+                if (careful != null) {
+                    firstLook(r, idx, careful)
+                } else if (path != null && arrival != null) {
                     // a fixed path: no look at the area map, the party starts where it arrives
                     r.shift = 0.0
                     r.pos = arrival; r.planPos = arrival
@@ -847,22 +930,26 @@ object AnotherDungeon {
                 }
                 // the path is walked at once and the battles on the way are fought where they come (the
                 // walk reads its spot on the area map after each one); the enemies left, if any, after it
-                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
+                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.bossesDone = 0; r.leaving = false; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
                 r.retryLater.clear(); r.retried.clear()
                 r.onBossMap = spec.maps[idx].boss
                 r.chestsTotal += spec.maps[idx].chests.size.takeIf { it > 0 } ?: spec.maps[idx].chestsCount
                 task(r, "Map ${idx + 1}/${spec.maps.size}: ${spec.maps[idx].names.first()}")
                 ctx.count("maps")
             }
-            val ms = locatedSpec(r, spec.maps[idx].shifted(r.shift))
+            val ms = locatedSpec(r, (r.fitted ?: spec.maps[idx]).shifted(r.shift))
+            r.caps?.time(System.currentTimeMillis(), r.battleMs - r.mapBattleMs)?.let { carefulStop(r, ms, it) }
             // where the time goes (the app's Statistics): each map, and each stop on it
             // (a part run is not timed as a map: it stays out of the par times)
             val mapPart = ctx.timings.begin(if (r.partial) "" else "map ${idx + 1}", ms.parSec * 1000L)
             if (r.dry && (ms.steps != null || ms.layout == null || ms.sparkleIcons))
                 ctx.stop("failed: dry run: map ${idx + 1} is walked by steps, live icons or a sweep, which would tap: no dry run there")
             try { when {
-                ms.steps != null -> ctx.timed("steps") { runSteps(r, ms) }
-                ms.layout == null -> ctx.timed("sweep") { sweep(r) }
+                ms.steps != null -> {
+                    r.caps?.stepsRound()?.let { carefulStop(r, ms, it) }
+                    ctx.timed("steps") { runSteps(r, ms) }
+                }
+                ms.layout == null -> ctx.timed("sweep") { lookAround(r, ms) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
                 // the option all_chests on a map with a stored chest tour: for a mission whose own tour mixes the chests in, they are stops of that route;
@@ -906,6 +993,7 @@ object AnotherDungeon {
                     val leg = ms.path[r.legsDone]
                     val off = (leg.sparkle != null && !collects(ctx, "sparkles")) || (leg.fish != null && !collects(ctx, "fish")) ||
                         (leg.jar != null && !collects(ctx, "jars"))
+                    val opened = ctx.stats["chests"] ?: 0
                     ctx.timed(leg.target) { when {
                         off -> { MacroLog.i("${leg.target}: left out (its option is off)"); r.offPlan = true }
                         leg.chest != null && leg.chest < ms.chests.size -> takeChest(r, ms, ms.chests[leg.chest])
@@ -913,13 +1001,19 @@ object AnotherDungeon {
                         leg.fish != null && leg.fish < ms.fish.size -> takeFish(r, ms, leg, ms.fish[leg.fish])
                         leg.jar != null && leg.jar < ms.jars.size -> takeJar(r, ms, leg, ms.jars[leg.jar])
                         leg.horror != null && leg.horror < ms.horrors.size -> takeHorror(r, ms, leg, ms.horrors[leg.horror])
+                        leg.boss != null && leg.boss < ms.bosses.size -> takeBoss(r, ms, leg, ms.bosses[leg.boss])
                         else -> MacroLog.i("path leg ${leg.target}: nothing to do")
                     } }
+                    if (ms.unchecked) Trail.event(ctx, "stop", "dungeon" to spec.name, "map" to idx + 1, "target" to leg.target,
+                        "stored" to leg.chest?.let { ms.chests.getOrNull(it) }?.let { listOf(it.x, it.y) },
+                        "party" to r.pos?.let { listOf(it.x, it.y) }, "opened" to ((ctx.stats["chests"] ?: 0) > opened))
                     r.legsDone++
                 }
                 r.chestsDone < ms.chests.size -> ctx.timed("chest ${r.chestsDone + 1}") { takeChest(r, ms, ms.chests[r.order.getOrElse(r.chestsDone) { r.chestsDone }]) }
                 // the rewards first: a chest missed on the way gets a second, slower try by the area map
                 r.retryLater.isNotEmpty() && ms.layout != null -> ctx.timed("chest second try") { retryChest(r, ms, r.retryLater.removeAt(0)) }
+                // boss stops no planned walk covered
+                r.bossesDone < ms.bosses.size && ms.layout != null -> ctx.timed("boss ${r.bossesDone + 1}") { takeBoss(r, ms, null, ms.bosses[r.bossesDone]) }
                 // every stop done: the enemies still left, when the map's can run out and the user wants them all
                 !r.cleared && !r.onBossMap && ms.exit != null && defeatAll(ctx) -> {
                     // a chest search or a battle can have moved the party: its spot first (the back and forth stays on its street)
@@ -938,13 +1032,125 @@ object AnotherDungeon {
                 parts != null && parts.stopsBeforeExit && idx == parts.to -> {
                     if (r.pass < parts.repeat) nextPass(r, ms, parts) else { r.partEnd = true; MacroLog.status("Map ${idx + 1}: part run done, stopped before the exit") }
                 }
-                ms.exit != null -> ctx.timed("exit") { leave(r, ms, idx) }
-                else -> ctx.timed("sweep") { sweep(r) }
+                ms.exit != null -> {
+                    r.caps?.exitRound()?.let { carefulStop(r, ms, it) }
+                    ctx.timed("exit") { leave(r, ms, idx) }
+                }
+                else -> {
+                    // several bosses and no way drawn on the last map: the portal out is unlocked somewhere on it
+                    if (spec.bossStops > 0 && idx == spec.maps.lastIndex && !r.leaving) {
+                        r.leaving = true
+                        r.searched += "map ${idx + 1}: ${r.bossesBeaten} of ${spec.bossStops} bosses fought; the portal out has no stored spot: looking for it"
+                    }
+                    ctx.timed("sweep") { lookAround(r, ms) }
+                }
             } } finally { ctx.timings.end(mapPart) }
             if (r.partEnd) return Parts.outcome(parts!!, r.pass)
             if (r.bossBeaten || r.leftDungeon) return finish(r)
         }
         return "${spec.name}: gave up after 300 steps"
+    }
+
+    /** [sweep], counted on an unchecked map: it stops instead of looking around for ever. */
+    private fun lookAround(r: Run, ms: MapSpec) {
+        r.caps?.sweepRound()?.let { carefulStop(r, ms, it) }
+        sweep(r)
+        // (a sweep that found a chest or the way on leaves early and marks the map as maybe changed)
+        if (!r.moved && !r.bossBeaten) r.caps?.sweepFoundNothing()
+    }
+
+    /** An unchecked map that does not get on: screenshot, say where the party is, stop. A part run goes on from here with no key. */
+    private fun carefulStop(r: Run, ms: MapSpec, why: String): Nothing {
+        val what = "map ${r.map + 1} (${ms.names.first()}): $why"
+        Trail.missing(r.ctx, what, r.trailFields())
+        r.ctx.stop("${r.spec.name}: stopped, $what; party at ${r.pos?.let { fmt(it) } ?: "a spot not read"}; " +
+            (if (r.entered) "key spent, " else "") + "party still inside. Start again with from = ${r.map + 1} (no key is spent)")
+    }
+
+    private fun wayKey(r: Run, idx: Int) = "ways.${r.spec.id}.${idx + 1}"
+
+    /**
+     * The arrival on an unchecked map with a layout: one look at the area map, the stored layout lined up with it, and the
+     * walk planned over the result. When the line-up is unsure the stored values are kept and the run outcome says so.
+     */
+    private fun firstLook(r: Run, idx: Int, stored: MapSpec) {
+        val ctx = r.ctx
+        val layout = stored.layout ?: return
+        // just come in (from the door or the map before), not a run that began here
+        val fresh = r.map >= 0 || r.entered
+        // the look is taken as drawn: the streets and the party marker must be in the same place
+        AreaNav.align = null
+        var live: AreaNav.Layout? = null
+        var parties: List<Point> = emptyList()
+        var aspect = 0.0
+        var icons: List<Point> = emptyList()
+        for (attempt in 0..1) {
+            val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { f ->
+                if (mixes(stored) && collects(ctx, "sparkles")) sparkleIconsOn(ctx, f, stored) else emptyList()
+            }
+            icons = view.targets
+            live = view.streets()
+            if (view.h > 0) aspect = view.w.toDouble() / view.h
+            parties = view.candidates
+            if (live != null && parties.isNotEmpty()) break
+            ctx.wait(1.5)
+        }
+        // the spots the party can have come in at (none to hold it to on a run that began here)
+        val ways = if (!fresh) emptyList() else stored.arrival?.let { listOf(it) } ?: stored.ways
+        val found = live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
+        var ms = found?.let { stored.fitted(it.fit) } ?: stored
+        val party = found?.party ?: parties.firstOrNull { !stored.picture && Route.segOf(ms.layout!!, it) != null }
+        Trail.event(ctx, "fit", "dungeon" to r.spec.name, "map" to idx + 1, "title" to r.rawTitle, "fresh" to fresh,
+            "party" to party?.let { listOf(it.x, it.y) },
+            "fit" to found?.fit?.let { listOfNotNull(it.scale, it.dx, it.dy, it.yRatio.takeIf { _ -> stored.picture }) },
+            "stored_segs" to layout.segs.map { listOf(it.y, it.x1, it.x2) }, "stored_links" to layout.links.map { listOf(it.x, it.y1, it.y2) },
+            "live_segs" to live?.segs?.map { listOf(it.y, it.x1, it.x2) }, "live_links" to live?.links?.map { listOf(it.x, it.y1, it.y2) })
+        MacroLog.i("first run of map ${idx + 1} (title '${r.rawTitle}'): " + (found?.fit?.let {
+            "stored layout lined up (zoom ${"%.3f".format(it.scale)}, x ${"%+.3f".format(it.dx)}, y ${"%+.3f".format(it.dy)})"
+        } ?: "no sure line-up, the stored values are kept"))
+        if (found == null && stored.picture) {
+            // positions in picture pixels mean nothing on the phone: never walked on
+            val seen = live?.segs?.joinToString { "[%.3f, %.3f, %.3f]".format(it.y, it.x1, it.x2) } ?: "none read"
+            MacroLog.i("map ${idx + 1} live streets: $seen")
+            val what = "map ${idx + 1} (${stored.names.first()}): the drawing's layout could not be placed on the area map"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${r.spec.name}: stopped, $what (live streets in the log); " + (if (r.entered) "key spent, " else "") + "party still inside")
+        }
+        if (found == null) r.searched += "map ${idx + 1}: the stored layout could not be lined up with the area map: stored values kept"
+        // two unlabelled ways: the one the party came in at is the arrival (remembered for a run that begins on this map)
+        if (stored.ways.size == 2) {
+            val known = if (fresh) null else runCatching { ctx.store.get(wayKey(r, idx))?.toIntOrNull() }.getOrNull()?.takeIf { it in 0..1 }
+            val way = known ?: CarefulRun.arrivalWay(ms.ways, party)
+            if (fresh && party != null) runCatching { ctx.store.put(wayKey(r, idx), "$way") }
+            else if (known == null) r.searched += "map ${idx + 1}: which way is the exit is a guess (no arrival seen)"
+            ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[1 - way])
+        }
+        val start = if (fresh) ms.arrival ?: party else party ?: ms.arrival
+        if (ms.arrival == null) r.searched += "map ${idx + 1}: no stored arrival: " +
+            (party?.let { "the party was seen at ${fmt(it)}" } ?: "the party was not seen on a street")
+        if (start != null && ms.exit != null && AreaNav.moves(ms.layout!!, start, ms.exit!!) == null)
+            r.searched += "map ${idx + 1}: the stored streets have no way to the exit"
+        // the stored path was planned from the stored values: kept only when nothing moved them
+        // (a map with chests and moving sparkles is planned from this look: one order through both)
+        val bags = if (mixes(ms)) sparkleSpots(ms, icons) else emptyList()
+        if (start != null && (mixes(ms) || ms.path == null || !fresh || (found != null && !found.fit.identity))) {
+            val spec = if (mixes(ms)) ms.copy(sparkles = bags) else ms
+            val path = CarefulRun.path(spec.layout!!, table(ctx, spec), start, stopsOf(ctx, spec), spec.exit)
+            if (path == null) r.searched += "map ${idx + 1}: no walk could be planned over the stored streets to every stop"
+            ms = spec.copy(path = path)
+        }
+        if (mixes(ms) && collects(ctx, "sparkles")) {
+            MacroLog.i("sparkles on the area map: ${bags.joinToString { fmt(it) }}")
+            if (bags.isEmpty()) r.noSparklesOnMap = true
+            // planned: the sparkles are stops of the path; not planned: each is taken by itself, before the chests
+            r.live = if (start != null && ms.path != null) mutableListOf() else bags.toMutableList()
+        }
+        r.fitted = ms
+        r.shift = 0.0
+        r.pos = start; r.planPos = start
+        r.order = ms.path?.mapNotNull { it.chest } ?: chestOrder(ms, start)
+        AreaNav.align = if (r.spec.areaMapScrolls || ms.scrolls) ms.layout else null
+        MacroLog.i("chest order: ${r.order.map { it + 1 }}")
     }
 
     /** A repeat pass of a dry run: walk back to the map's arrival spot and count the map's stops again. */
@@ -955,7 +1161,7 @@ object AnotherDungeon {
         val leg = plannedLeg(r, ms, arrival, "arrival") ?: ctx.stop("failed: part run: no way back to the arrival spot (the party's spot is not known)")
         walkLeg(r, ms, leg, arrival)
         r.pass++
-        r.chestsDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = false; r.unsure = false
+        r.chestsDone = 0; r.bossesDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = false; r.unsure = false
         r.retryLater.clear(); r.retried.clear(); r.walkOpened.clear(); r.cleared = !ms.enemies
         r.pos = arrival; r.planPos = arrival
         r.order = ms.path?.mapNotNull { it.chest } ?: r.order
@@ -1224,7 +1430,7 @@ object AnotherDungeon {
      */
     private fun openPanel(r: Run): Panel? {
         val ctx = r.ctx
-        val red = r.key == "red"
+        val red = r.spec.colour(r.key) == "red"
         // the basic macro dungeon-door (DungeonDoor.kt): the door's "!" (the trip to it from anywhere
         // on the field with go_to_door on), the White Key check, the era tab, the area and the dungeon's label
         val spec = r.spec
@@ -1249,8 +1455,8 @@ object AnotherDungeon {
 
     private fun enterInner(r: Run): String? {
         val ctx = r.ctx
-        val red = r.key == "red"
-        val difficulty = if (red) "Very Hard" else "Hard"
+        val difficulty = if (r.key == "red") "Very Hard" else "Hard"
+        val red = r.spec.colour(r.key) == "red"
         if (!waitForField(ctx)) ctx.stop("failed: not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
         task(r, "Entering ${r.spec.name} ($difficulty)")
         val panel = openPanel(r)
@@ -1262,7 +1468,7 @@ object AnotherDungeon {
             r.outOfKeys = true
             return "out of ${if (red) "red" else "green"} keys" + (if (r.spec.keyCost > 1) " ($keys left, a run takes ${r.spec.keyCost})" else "")
         }
-        val skip = ctx.bool("cat_ticket") && (tickets ?: 0) > 0
+        val skip = ctx.bool("cat_ticket") && (tickets ?: 0) >= r.spec.ticketCost
         if (ctx.bool("cat_ticket") && !skip) MacroLog.i("no Cat Express Ticket to use: walking the dungeon instead")
         tapText(r, difficulty, exact = true, minX = 0.6) ?: ctx.stop("failed: no '$difficulty' entry for ${r.spec.name}: ${seen(ctx)}")
         ctx.wait(2.0)
@@ -1332,13 +1538,14 @@ object AnotherDungeon {
         val text = ctx.readText()
         ctx.tap(Point(0.5, 0.93)); ctx.wait(1.0)
         val title = text.filter { it.center.y < 0.12 }.joinToString(" ") { it.text }
+        r.rawTitle = title
         // "<dungeon> - <map>": the dungeon's name, then the map's. A dungeon whose maps carry their own
         // titles: the whole title must read as one of the map names
         val named = Ocr.norm(title).contains(Ocr.norm(r.spec.name))
         val part = if (named) title.substringAfter("-").trim() else title.trim()
         fun sim(i: Int) = r.spec.maps[i].names.maxOf { Ocr.similarity(part, it) }
         val best = r.spec.maps.indices.maxByOrNull { sim(it) } ?: return null
-        if (sim(best) <= (if (named) 0.6 else 0.85)) return null
+        if (sim(best) <= (if (named) 0.6 else 0.85)) return nextByExit(r, title, named) ?: unnamed(r, title)
         // two maps with the same title: the one an exit was just taken toward, else the one the party is on
         val tied = r.spec.maps.indices.filter { sim(it) >= sim(best) - 0.02 }
         return when {
@@ -1358,6 +1565,39 @@ object AnotherDungeon {
             else -> best
         }
     }
+
+    /**
+     * A title that is none of the stored names, read after the exit of an unchecked map: the next map (its stored name
+     * may be cut off or wrong). The raw title is logged and told in the run outcome. Null in every other case.
+     */
+    private fun nextByExit(r: Run, title: String, named: Boolean): Int? {
+        val next = r.expect ?: return null
+        if (r.bossBeaten || r.map < 0 || next != r.map + 1 || next !in r.spec.maps.indices || !r.spec.maps[r.map].unchecked) return null
+        // a dungeon whose titles hold its name: so must this one; and it must not be the map just left
+        if (!unknownIsNext(title, named, r.mapNamed, r.mapTitle)) return null
+        r.searched += "map ${next + 1}: its title read '${title.trim()}', not the stored name: taken as the next map"
+        MacroLog.i("unknown map title '${title.trim()}' after the exit: taken as map ${next + 1} (${r.spec.maps[next].names.first()})")
+        return next
+    }
+
+    /**
+     * A title no stored name reads as, in a dungeon not tested whose map names are cut off ("<name> (map 1)"): the
+     * first map right after entering, and the map the party is on while its title stays the same. Null otherwise.
+     */
+    private fun unnamed(r: Run, title: String): Int? {
+        if (r.spec.tested || title.trim().length <= 4) return null
+        if (r.map >= 0) return r.map.takeIf { r.mapTitle.length > 4 && Ocr.similarity(title.trim(), r.mapTitle.trim()) >= 0.9 }
+        val stem = cutStem(r.spec.maps.first().names.first()) ?: return null
+        if (!r.entered || !Ocr.norm(title).contains(Ocr.norm(stem))) return null
+        r.searched += "map 1: its title read '${title.trim()}', not the stored name: taken as map 1"
+        return 0
+    }
+
+    /** "Route 99" of a map name stored as "Route 99 (map 2)"; null for a whole name. */
+    internal fun cutStem(name: String): String? = Regex("""^(.+) \(map \d+\)$""").find(name)?.groupValues?.get(1)
+
+    internal fun unknownIsNext(title: String, named: Boolean, leftNamed: Boolean, leftTitle: String): Boolean =
+        title.trim().length > 4 && (named || !leftNamed) && Ocr.similarity(title.trim(), leftTitle.trim()) < 0.85
 
     /** Where a map's title shows as it opens. */
     private val ARRIVAL_TITLE = Region(0.15, 0.05, 0.7, 0.2)
@@ -1583,18 +1823,12 @@ object AnotherDungeon {
         var doors: List<Point> = emptyList()
         val view = AreaNav.look(ctx, why = "reading where the sparkles are this run") { f ->
             if (ms.portal != null) doors = AreaNav.findIcons(ctx, f, DOOR_ICON)
-            if (collects(ctx, "sparkles")) AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75).filter { it.x < ICON_MAP_RIGHT } else emptyList()
+            if (collects(ctx, "sparkles")) sparkleIconsOn(ctx, f, ms) else emptyList()
         }
-        // a bag icon is drawn above its street; a custom icon sits on the street itself
-        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
         val portal = ms.portal?.takeIf { p -> doors.any { abs(it.x - p.sign.x) < 0.03 && abs(it.y - p.sign.y) < 0.04 } }
         if (ms.portal != null) MacroLog.i("${ms.portal.what} portal: ${if (portal != null) "open (its door icon is on the area map)" else "not open"}" +
             " (door icons: ${doors.joinToString { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }})")
-        val bags = view.targets.mapNotNull { p ->
-            val y = p.y + above
-            val seg = l.segs.filter { abs(it.y - y) < 0.05 && p.x >= it.x1 - 0.02 && p.x <= it.x2 + 0.02 }.minByOrNull { abs(it.y - y) }
-            seg?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
-        }
+        val bags = sparkleSpots(ms, view.targets)
         // the portal's spot is one more stop, planned with the sparkles
         val spots = bags.filter { b -> portal == null || abs(b.x - portal.at.x) > 0.01 || abs(b.y - portal.at.y) > 0.01 } + listOfNotNull(portal?.at)
         r.portalAt = portal?.at
@@ -1616,7 +1850,56 @@ object AnotherDungeon {
         r.live = order.toMutableList()
         // the party's spot from this look: the legs to the sparkles and the exit are walked as fixed steps from it
         view.party?.let { p -> Route.segOf(l, p)?.let { seg -> r.pos = Point(p.x.coerceIn(seg.x1, seg.x2), seg.y); r.planPos = r.pos; r.unsure = false } }
+        // chests on the same map: one order through the chests and this run's sparkles (not planned: the sparkles first, as read)
+        val at = r.pos
+        if (mixes(ms) && at != null && order.isNotEmpty()) {
+            val spec = ms.copy(sparkles = order)
+            CarefulRun.path(l, table(ctx, spec), at, stopsOf(ctx, spec), spec.exit)?.let { path ->
+                r.fitted = spec.copy(path = path)
+                r.shift = 0.0
+                r.order = path.mapNotNull { it.chest }
+                r.live = mutableListOf()
+            }
+        }
     }
+
+    /**
+     * A map with chests and sparkles that move every run: both go into one walk, planned from one look at the area map.
+     * (A mission's spots and a map with a side trip keep their own way.)
+     */
+    internal fun mixes(ms: MapSpec): Boolean =
+        ms.sparkleIcons && !ms.missionSparkles && ms.portal == null && ms.chests.isNotEmpty() && ms.layout != null
+
+    /** The sparkle icons of the area map frame [f] (the bag, or the map's own icon), right-hand panel left out. */
+    private fun sparkleIconsOn(ctx: Context, f: Frame, ms: MapSpec): List<Point> =
+        AreaNav.findIcons(ctx, f, ms.sparkleIcon?.let { "templates/another_dungeon/$it" } ?: BAG_ICON, min = if (ms.sparkleIcon != null) 0.86 else 0.75)
+            .filter { it.x < ICON_MAP_RIGHT }
+
+    /** The sparkle icons [icons], each put on the street it belongs to; on a map that [mixes] a chest's own icon is left out. */
+    internal fun sparkleSpots(ms: MapSpec, icons: List<Point>): List<Point> {
+        val l = ms.layout ?: return emptyList()
+        // a bag icon is drawn above its street; a custom icon sits on the street itself
+        val above = if (ms.sparkleIcon != null) 0.0 else BAG_ABOVE
+        val spots = icons.mapNotNull { p ->
+            val y = p.y + above
+            val seg = l.segs.filter { abs(it.y - y) < 0.05 && p.x >= it.x1 - 0.02 && p.x <= it.x2 + 0.02 }.minByOrNull { abs(it.y - y) }
+            seg?.let { Point(p.x.coerceIn(it.x1, it.x2), it.y) }
+        }
+        if (!mixes(ms)) return spots
+        return spots.filter { b -> ms.chests.none { abs(it.x - b.x) < CHEST_ICON_X && abs(it.y - b.y) < AreaNav.ROW_TOL } }
+    }
+
+    /** A sparkle icon this close to a stored chest is that chest's. */
+    private const val CHEST_ICON_X = 0.025
+
+    /** Every stop of the map that this run collects, by its leg name. */
+    private fun stopsOf(ctx: Context, ms: MapSpec): List<Pair<String, Point>> =
+        ms.chests.mapIndexed { i, p -> "chest ${i + 1}" to p } +
+            (if (collects(ctx, "sparkles")) ms.sparkles.mapIndexed { i, p -> "sparkle ${i + 1}" to p } else emptyList()) +
+            (if (collects(ctx, "fish")) ms.fish.mapIndexed { i, p -> "fish ${i + 1}" to p } else emptyList()) +
+            (if (collects(ctx, "jars")) ms.jars.mapIndexed { i, p -> "jar ${i + 1}" to p } else emptyList()) +
+            (if (huntsHorrors(ctx)) ms.horrors.mapIndexed { i, p -> "horror ${i + 1}" to p } else emptyList()) +
+            ms.bosses.mapIndexed { i, p -> "boss ${i + 1}" to p }
 
     /** The macro's switch for discovery: the medal spots (and the exit) of a sparkle map are found on the live area map (default off). */
     private fun discovers(ctx: Context, ms: MapSpec): Boolean = ms.sparkleIcons && ms.portal == null &&
@@ -2629,6 +2912,41 @@ object AnotherDungeon {
         return fight(r) || hit
     }
 
+    /**
+     * A boss stop of a dungeon with several bosses: walk to its stored spot, press the "!" there, say Yes to the
+     * boss's question and fight it. No "!" and no boss battle there is reported with a screenshot, never searched for.
+     */
+    private fun takeBoss(r: Run, ms: MapSpec, leg: Route.Leg?, at: Point) {
+        val ctx = r.ctx
+        task(r, "Map ${r.map + 1}: boss ${r.bossesDone + 1}/${ms.bosses.size}")
+        val before = r.bossesBeaten
+        r.atBoss = true
+        try {
+            if (leg != null && r.pos != null) walkLeg(r, ms, leg, at)
+            else searchWalk(r, ms.layout!!, at, "boss at ${fmt(at)} (no fixed path)")
+            if (r.dry) {
+                MacroLog.i(Parts.dryStop("boss", r.bossesDone + 1, ms.bosses.size, at.x, at.y, bubbleSeen(r, 3.0)))
+                return
+            }
+            if (r.bossesBeaten == before) {
+                r.pressingBoss = true
+                if (waitBubble(r, 4.0) && r.bossesBeaten == before) {
+                    // the boss can talk first
+                    talkThrough(r)
+                    bossGate(r); fight(r)
+                }
+            }
+        } finally {
+            r.atBoss = false; r.pressingBoss = false; r.bossNext = false
+            r.bossesDone++
+        }
+        if (r.bossesBeaten == before) {
+            val what = "map ${r.map + 1}: no boss fight at its spot ${fmt(at)}"
+            Trail.missing(ctx, what, r.trailFields())
+            r.searched += what
+        }
+    }
+
     /** A Horror stop on the path (option `hunt_horrors`): walk there and fight it; one that is not there is reported and skipped, no search. */
     private fun takeHorror(r: Run, ms: MapSpec, leg: Route.Leg, at: Point) {
         task(r, "Map ${r.map + 1}: ${leg.target}")
@@ -3236,6 +3554,7 @@ object AnotherDungeon {
         ctx.refresh()
         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: (if (small) ctx.find(BUBBLE_SMALL) else null) ?: return false
         val tapAt = System.currentTimeMillis()
+        if (r.pressingBoss) r.bossNext = true
         ctx.tap(b); ctx.wait(0.5)
         // the chest's banner comes ~1-2 s after the tap: read just the top of the screen (quicker) every
         // 0.2 s until it shows, for up to ~3.5 s; anything else (a question, a door) gets a full read
@@ -3270,6 +3589,7 @@ object AnotherDungeon {
             return true
         }
         if (fight(r)) return true // the boss (or a guard) behind it
+        if (r.leaving && answerPortal(r, read)) return true
         if (AreaNav.answerCutPrompt(ctx, read)) { r.unblocked += "blockage (cut)"; waitForField(ctx, 6); return true }
         // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
         val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
@@ -4445,6 +4765,8 @@ object AnotherDungeon {
             }
             if (arrow != null) {
                 MacroLog.i("taking the ground arrow at (${"%.2f".format(arrow.center.x)}, ${"%.2f".format(arrow.center.y)})")
+                if (ms.unchecked) Trail.event(ctx, "exit_taken", "dungeon" to r.spec.name, "map" to idx + 1,
+                    "party" to r.pos?.let { listOf(it.x, it.y) }, "stored" to listOf(exit.x, exit.y), "sign" to listOf(arrow.center.x, arrow.center.y))
                 ctx.tap(arrow); ctx.wait(1.5)
                 r.expect = idx + 1
                 // a travel question at the exit ("Go to <map>? ..."): Yes
@@ -4533,6 +4855,31 @@ object AnotherDungeon {
             ctx.wait(0.3)
         }
     }
+
+    /**
+     * A Yes/No box while the portal out is looked for: Yes only when it speaks of leaving and asks for nothing
+     * bought or used; any other is answered No and told in the run outcome. True if there was such a box.
+     */
+    private fun answerPortal(r: Run, lines: List<Ocr.Line>): Boolean {
+        val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" } ?: return false
+        val no = lines.firstOrNull { Ocr.norm(it.text) == "no" } ?: return false
+        val all = lines.joinToString(" ") { Ocr.norm(it.text) }
+        val text = lines.joinToString(" ") { it.text }.take(120)
+        if (leaves(all) && buyWords(r.ctx).none { it in all }) {
+            MacroLog.i("portal out: '$text' → Yes")
+            r.ctx.tapExact(yes.center); r.ctx.wait(3.0)
+            r.leftDungeon = true
+        } else {
+            MacroLog.i("portal out: not a question about leaving: '$text' → No")
+            r.searched += "map ${r.map + 1}: a box asked '$text' while looking for the portal out: answered No"
+            r.ctx.tapExact(no.center); r.ctx.wait(1.5)
+        }
+        return true
+    }
+
+    /** Whether a box's (normalised) text asks about leaving, and not about using something up. */
+    internal fun leaves(all: String): Boolean =
+        listOf("leave", "exit", "return", "escape").any { it in all } && listOf("use", "consume").none { Regex("\\b$it").containsMatchIn(all) }
 
     /**
      * Lines of talk on screen (no field, no battle): tap through them, up to [max] taps. Stops at
@@ -4693,11 +5040,11 @@ object AnotherDungeon {
      */
     private fun sweep(r: Run) {
         val ctx = r.ctx
-        if (!r.cleared && !r.onBossMap && defeatAll(ctx)) { grind(r, r.spec.maps[r.map]); return }
+        if (!r.cleared && !r.onBossMap && !r.leaving && defeatAll(ctx)) { grind(r, r.fitted ?: r.spec.maps[r.map]); return }
         task(r, "Map ${r.map + 1}: looking around (chest, boss)")
         if (r.searched.none { it.startsWith("map ${r.map + 1}: looked around") })
             r.searched += "map ${r.map + 1}: looked around (no layout${if (r.onBossMap) ", boss map" else ""})"
-        val ms = r.spec.maps[r.map]
+        val ms = r.fitted ?: r.spec.maps[r.map]
         val hasChests = ms.chests.isNotEmpty() || ms.chestsCount > 0
         for (vertical in listOf(null, true, false)) {
             if (vertical != null) { AreaNav.flick(ctx, vertical); fight(r); if (r.bossBeaten) return }
@@ -4707,7 +5054,7 @@ object AnotherDungeon {
                 for (step in 0 until 30) {
                     if (bossGate(r)) { fight(r); if (r.bossBeaten) return }
                     // a map without chests: its "!" only leads back, leave it be
-                    if (hasChests && openBubble(r)) {
+                    if ((hasChests || r.leaving) && openBubble(r)) {
                         ctx.count("bubbles")
                         if (r.bossBeaten) return
                         // a chest, or a portal to the next map: look again
@@ -5196,7 +5543,7 @@ object AnotherDungeon {
             Battle.Outcome.LOST -> ctx.stop("${Battle.DEFEATED} in ${r.spec.name}")
             Battle.Outcome.NONE -> {
                 // the boss's question pops up where the walk triggers it
-                if (r.onBossMap && ctx.find("field_menu_button") == null && bossGate(r)) return fight(r)
+                if ((r.onBossMap || r.atBoss) && ctx.find("field_menu_button") == null && bossGate(r)) return fight(r)
                 if (ctx.find("field_menu_button") == null) {
                     // a game question (cut the tree / weeds) answers itself; any other screen is watched so a run never hangs silently
                     val lines = ctx.readText()
@@ -5217,7 +5564,9 @@ object AnotherDungeon {
             Battle.Outcome.WON -> {
                 ctx.count("battles")
                 if (r.task.isNotEmpty()) MacroLog.status(r.task)
-                if (wasBoss) { r.bossBeaten = true; ctx.count("bosses"); MacroLog.i("the boss is beaten") }
+                val several = r.spec.bossStops > 0
+                if (wasBoss && several) { r.bossesBeaten++; ctx.count("bosses"); MacroLog.i("boss ${r.bossesBeaten} of ${r.spec.bossStops} is beaten"); checkPhantom(r) }
+                else if (wasBoss) { r.bossBeaten = true; ctx.count("bosses"); MacroLog.i("the boss is beaten") }
                 // "The enemies have disappeared" shows for a moment: a short look here (while a map is
                 // cleared, BannerWatch keeps looking as the party walks on)
                 val end = System.currentTimeMillis() + 1000
@@ -5226,6 +5575,9 @@ object AnotherDungeon {
                 // for tuning the banner's spot and timing: what the top of the screen said meanwhile
                 if (!r.cleared && !r.onBossMap && seen.isNotEmpty()) MacroLog.i("top after the win: ${seen.joinToString(" | ").take(160)}")
                 if (r.bossBeaten) checkPhantom(r)
+                r.battleMs += System.currentTimeMillis() - t0
+                if (wasBoss && r.spec.maps.getOrNull(r.map)?.unchecked == true)
+                    Trail.event(ctx, "boss_spot", "dungeon" to r.spec.name, "map" to r.map + 1, "party" to r.pos?.let { listOf(it.x, it.y) })
                 // where the time goes: the fight, and its result screens apart
                 val kind = if (wasBoss) "boss battle" else "battle"
                 ctx.timings.add(kind, System.currentTimeMillis() - t0 - resultsMs)
@@ -5260,7 +5612,7 @@ object AnotherDungeon {
         repeat(25) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) {
-                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else if (r.spec.maps.any { it.boss }) "the boss is beaten" else "the run is done"} but the party is still inside"
+                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else if (r.spec.maps.any { it.boss } || r.spec.bossStops > 0) "the boss is beaten" else "the run is done"} but the party is still inside"
                 return if (r.phantom) phantomDone(r) else "${r.spec.name} done"
             }
             if (Battle.inBattle(ctx)) { fight(r); return@repeat }

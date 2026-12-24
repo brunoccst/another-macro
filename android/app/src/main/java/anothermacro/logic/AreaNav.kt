@@ -42,7 +42,7 @@ object AreaNav {
     const val ROW_TOL = 0.035
 
     /** What one look at the area map showed. */
-    class View(val targets: List<Point>, val party: Point?, val text: List<Ocr.Line>, private val paths: Mat?, private val w: Int, private val h: Int,
+    class View(val targets: List<Point>, val party: Point?, val text: List<Ocr.Line>, private val paths: Mat?, val w: Int, val h: Int,
                /** Every blob that could be the party marker, best first (gold things on screen can look like it). */
                val candidates: List<Point> = listOfNotNull(party),
                /** Pixels of map icons (white or coloured discs and glyphs): they hide parts of the streets under them. */

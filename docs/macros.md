@@ -23,6 +23,48 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) | Moonlight Forest runs. |
 | Another Dungeon | [underworld](../macros/dungeon/underworld.yaml) | Underworld runs (2 green keys a run). |
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
+| Another Dungeon | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml) | Industrial Ruins runs. Not tested yet. |
+| Another Dungeon | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml) | Nadara Volcano runs. Not tested yet. |
+| Another Dungeon | [miglance-castle](../macros/dungeon/miglance-castle.yaml) | Miglance Castle runs. Not tested yet. |
+| Another Dungeon | [tower-of-time](../macros/dungeon/tower-of-time.yaml) | Tower of Time runs. Not tested yet. |
+| Another Dungeon | [dragon-palace](../macros/dungeon/dragon-palace.yaml) | Dragon Palace runs. Not tested yet. |
+| Another Dungeon | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml) | Corridor of Time Layers runs. Not tested yet. |
+| Another Dungeon | [hanging-garden](../macros/dungeon/hanging-garden.yaml) | Hanging Garden runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml) | Antiquity Zerberiya Continent: Crystal runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml) | Antiquity Zerberiya Continent: Shade runs. Not tested yet. |
+| Another Dungeon | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml) | Antiquity Zerberiya Continent: Thunder runs. Not tested yet. |
+| Another Dungeon | [beast-kings-castle](../macros/dungeon/beast-kings-castle.yaml) | Beast King's Castle runs. Not tested yet. |
+| Another Dungeon | [sakis-dream-world](../macros/dungeon/sakis-dream-world.yaml) | Saki's Dream World runs. Not tested yet. |
+| Another Dungeon | [mayus-dream-world](../macros/dungeon/mayus-dream-world.yaml) | Mayu's Dream World runs. Not tested yet. |
+| Another Dungeon | [xeno-domain](../macros/dungeon/xeno-domain.yaml) | Xeno-Domain runs. Not tested yet. |
+| Another Dungeon | [the-riftbreaker](../macros/dungeon/the-riftbreaker.yaml) | The Riftbreaker runs. Not tested yet. |
+| Another Dungeon | [former-kms-hq](../macros/dungeon/former-kms-hq.yaml) | Former KMS HQ runs. Not tested yet. |
+| Another Dungeon | [snake-liver-damaku](../macros/dungeon/snake-liver-damaku.yaml) | Snake Liver Damaku runs. Not tested yet. |
+| Another Dungeon | [proto-eden](../macros/dungeon/proto-eden.yaml) | Proto Eden runs. Not tested yet. |
+| Another Dungeon | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml) | Toto Dreamland runs. Not tested yet. |
+| Another Dungeon | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml) | Forest of Forgetfulness runs. Not tested yet. |
+| Another Dungeon | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml) | Sapient Complex: Midnight runs. Not tested yet. |
+| Another Dungeon | [another-grave](../macros/dungeon/another-grave.yaml) | Another Grave runs. Not tested yet. |
+| Another Dungeon | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml) | Edge of Contradiction runs. Not tested yet. |
+| Another Dungeon | [evils-nest-arena](../macros/dungeon/evils-nest-arena.yaml) | Evil's Nest Arena runs. Not tested yet. |
+| Another Dungeon | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml) | Riftbreaker Ark runs. Not tested yet. |
+| Another Dungeon | [astral-ruins](../macros/dungeon/astral-ruins.yaml) | Astral Ruins runs. Not tested yet. |
+| Another Dungeon | [burning-kurosagi-castle](../macros/dungeon/burning-kurosagi-castle.yaml) | Burning Kurosagi Castle runs. Not tested yet. |
+| Another Dungeon | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml) | What the Planet Dreamt runs. Not tested yet. |
+| Another Dungeon | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml) | Wyrmrest Isle - Dragon's Depths runs. Not tested yet. |
+| Another Dungeon | [meigoku](../macros/dungeon/meigoku.yaml) | Meigoku runs. Not tested yet. |
+| Another Dungeon | [man-eating-marsh](../macros/dungeon/man-eating-marsh.yaml) | Man-eating Marsh runs. Not tested yet. |
+| Another Dungeon | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml) | Miglance Labyrinth runs. Not tested yet. |
+| Another Dungeon | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml) | Tower of Stars runs. Not tested yet. |
+| Another Dungeon | [dream-flower](../macros/dungeon/dream-flower.yaml) | Dream Flower runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml) | Otherlands: Baruoki Region. Area 1 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-2](../macros/dungeon/otherlands-baruoki-area-2.yaml) | Otherlands: Baruoki Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-4](../macros/dungeon/otherlands-baruoki-area-4.yaml) | Otherlands: Baruoki Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-4](../macros/dungeon/otherlands-elzion-area-4.yaml) | Otherlands: Elzion Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml) | Otherlands: Ratle Region. Area 1 runs. Not tested yet. |
+| Another Dungeon | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml) | Otherlands: Ratle Region. Area 4 runs. Not tested yet. |
+| Another Dungeon | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml) | Otherlands: Baruoki Region. Area 3 runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-2](../macros/dungeon/otherlands-elzion-area-2.yaml) | Otherlands: Elzion Region. Area 2 runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -112,6 +154,10 @@ only needed for a family with its own rules (below).
    `docs/knowledge-base/dungeons/<dungeon>.md` with the mapping notes.
    Open a PR; merge once phone-tested.
 
+For a standard dungeon whose page has its area maps, `another-macro dungeon-draft <id>` does step 4 from the
+page and marks the macro **not tested** ([how](dungeon-data.md#drafting-a-macro-from-its-dungeon-page));
+such a macro is merged before its phone test.
+
 ### Order
 
 1. **Standard dungeons with an era tab** (48 left): same entry as the castle, so only
@@ -153,52 +199,52 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | Id | Dungeon | Kind | Macro |
 |---|---|---|---|
 | `moonlight_forest` | Moonlight Forest | standard | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) |
-| `industrial_ruins` | Industrial Ruins | standard | todo |
+| `industrial_ruins` | Industrial Ruins | standard | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml), not tested |
 | `transitory_time_space` | Transitory Time Space | sealed_realm | todo |
-| `nadara_volcano` | Nadara Volcano | standard | todo |
-| `man_eating_marsh` | Man-eating Marsh | standard | todo |
-| `miglance_labyrinth` | Miglance Labyrinth | standard | todo |
-| `sakis_dream_world` | Saki's Dream World | standard | todo |
-| `tower_of_time` | Tower of Time | standard | todo |
-| `dragon_palace` | Dragon Palace | standard | todo |
-| `miglance_castle` | Miglance Castle | standard | todo |
-| `xeno_domain` | Xeno-Domain | standard | todo |
+| `nadara_volcano` | Nadara Volcano | standard | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml), not tested |
+| `man_eating_marsh` | Man-eating Marsh | standard | [man-eating-marsh](../macros/dungeon/man-eating-marsh.yaml), not tested |
+| `miglance_labyrinth` | Miglance Labyrinth | standard | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml), not tested |
+| `sakis_dream_world` | Saki's Dream World | standard | [sakis-dream-world](../macros/dungeon/sakis-dream-world.yaml), not tested |
+| `tower_of_time` | Tower of Time | standard | [tower-of-time](../macros/dungeon/tower-of-time.yaml), not tested |
+| `dragon_palace` | Dragon Palace | standard | [dragon-palace](../macros/dungeon/dragon-palace.yaml), not tested |
+| `miglance_castle` | Miglance Castle | standard | [miglance-castle](../macros/dungeon/miglance-castle.yaml), not tested |
+| `xeno_domain` | Xeno-Domain | standard | [xeno-domain](../macros/dungeon/xeno-domain.yaml), not tested |
 | `mementos` | Mementos | standard | todo |
-| `corridor_of_time_layers` | Corridor of Time Layers | standard | todo |
-| `another_grave` | Another Grave | standard | todo |
+| `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
+| `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
-| `dream_flower` | Dream Flower | standard | todo |
+| `dream_flower` | Dream Flower | standard | [dream-flower](../macros/dungeon/dream-flower.yaml), not tested |
 | `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | todo |
-| `edge_of_contradiction` | Edge of Contradiction | standard | todo |
-| `evils_nest_arena` | Evil's Nest Arena | standard | todo |
+| `edge_of_contradiction` | Edge of Contradiction | standard | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml), not tested |
+| `evils_nest_arena` | Evil's Nest Arena | standard | [evils-nest-arena](../macros/dungeon/evils-nest-arena.yaml), not tested |
 | `forgotten_tale_unborn_visions` | Forgotten Tale: Unborn Visions | standard | todo |
 | `path_of_avarice` | Path of Avarice | standard | todo |
-| `riftbreaker_ark` | Riftbreaker Ark | standard | todo |
-| `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | todo |
+| `riftbreaker_ark` | Riftbreaker Ark | standard | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml), not tested |
+| `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
 | `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |
-| `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | todo |
+| `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml), not tested |
 | `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | todo |
-| `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | todo |
-| `mayus_dream_world` | Mayu's Dream World | standard | todo |
-| `the_riftbreaker` | The Riftbreaker | standard | todo |
-| `tower_of_stars` | Tower of Stars | standard | todo |
-| `otherlands_baruoki_area_2` | Otherlands: Baruoki Region. Area 2 | otherlands | todo |
-| `otherlands_elzion_area_2` | Otherlands: Elzion Region. Area 2 | otherlands | todo |
+| `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml), not tested |
+| `mayus_dream_world` | Mayu's Dream World | standard | [mayus-dream-world](../macros/dungeon/mayus-dream-world.yaml), not tested |
+| `the_riftbreaker` | The Riftbreaker | standard | [the-riftbreaker](../macros/dungeon/the-riftbreaker.yaml), not tested |
+| `tower_of_stars` | Tower of Stars | standard | [tower-of-stars](../macros/dungeon/tower-of-stars.yaml), not tested |
+| `otherlands_baruoki_area_2` | Otherlands: Baruoki Region. Area 2 | otherlands | [otherlands-baruoki-area-2](../macros/dungeon/otherlands-baruoki-area-2.yaml), not tested |
+| `otherlands_elzion_area_2` | Otherlands: Elzion Region. Area 2 | otherlands | [otherlands-elzion-area-2](../macros/dungeon/otherlands-elzion-area-2.yaml), not tested |
 | `otherlands_ratle_area_2` | Otherlands: Ratle Region. Area 2 | otherlands | todo |
 | `dogma_tower` | Dogma Tower | standard | [dogma-tower](../macros/dungeon/dogma-tower.yaml) |
-| `otherlands_baruoki_area_3` | Otherlands: Baruoki Region. Area 3 | otherlands | todo |
-| `otherlands_baruoki_area_4` | Otherlands: Baruoki Region. Area 4 | otherlands | todo |
+| `otherlands_baruoki_area_3` | Otherlands: Baruoki Region. Area 3 | otherlands | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml), not tested |
+| `otherlands_baruoki_area_4` | Otherlands: Baruoki Region. Area 4 | otherlands | [otherlands-baruoki-area-4](../macros/dungeon/otherlands-baruoki-area-4.yaml), not tested |
 | `otherlands_elzion_area_3` | Otherlands: Elzion Region. Area 3 | otherlands | todo |
-| `otherlands_elzion_area_4` | Otherlands: Elzion Region. Area 4 | otherlands | todo |
+| `otherlands_elzion_area_4` | Otherlands: Elzion Region. Area 4 | otherlands | [otherlands-elzion-area-4](../macros/dungeon/otherlands-elzion-area-4.yaml), not tested |
 | `otherlands_ratle_area_3` | Otherlands: Ratle Region. Area 3 | otherlands | todo |
-| `otherlands_ratle_area_4` | Otherlands: Ratle Region. Area 4 | otherlands | todo |
-| `beast_kings_castle` | Beast King's Castle | standard | todo |
+| `otherlands_ratle_area_4` | Otherlands: Ratle Region. Area 4 | otherlands | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml), not tested |
+| `beast_kings_castle` | Beast King's Castle | standard | [beast-kings-castle](../macros/dungeon/beast-kings-castle.yaml), not tested |
 | `burning_beast_kings_castle` | Burning Beast King's Castle | standard | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) |
-| `former_kms_hq` | Former KMS HQ | standard | todo |
+| `former_kms_hq` | Former KMS HQ | standard | [former-kms-hq](../macros/dungeon/former-kms-hq.yaml), not tested |
 | `ruins_of_rucyana` | Ruins of Rucyana | standard | todo |
-| `snake_liver_damaku` | Snake Liver Damaku | standard | todo |
-| `proto_eden` | Proto Eden | standard | todo |
-| `toto_dreamland` | Toto Dreamland | standard | todo |
+| `snake_liver_damaku` | Snake Liver Damaku | standard | [snake-liver-damaku](../macros/dungeon/snake-liver-damaku.yaml), not tested |
+| `proto_eden` | Proto Eden | standard | [proto-eden](../macros/dungeon/proto-eden.yaml), not tested |
+| `toto_dreamland` | Toto Dreamland | standard | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml), not tested |
 | `antiquity_garulea_continent` | Antiquity Garulea Continent | standard | todo |
 | `edax_unigan` | Edax Unigan | standard | todo |
 | `entrana` | Entrana | standard | todo |
@@ -214,20 +260,20 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `mysterious_vortex_the_tower_argentauri` | Mysterious Vortex - The Tower Argentauri | mysterious_vortex | todo |
 | `mysterious_vortex_thundering_fortress` | Mysterious Vortex - Thundering Fortress | mysterious_vortex | todo |
 | `mysterious_vortex_tower_of_selection` | Mysterious Vortex - Tower of Selection | mysterious_vortex | todo |
-| `forest_of_forgetfulness` | Forest of Forgetfulness | standard | todo |
-| `hanging_garden` | Hanging Garden | standard | todo |
-| `astral_ruins` | Astral Ruins | standard | todo |
-| `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | todo |
-| `meigoku` | Meigoku | standard | todo |
-| `what_the_planet_dreamt` | What the Planet Dreamt | standard | todo |
+| `forest_of_forgetfulness` | Forest of Forgetfulness | standard | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml), not tested |
+| `hanging_garden` | Hanging Garden | standard | [hanging-garden](../macros/dungeon/hanging-garden.yaml), not tested |
+| `astral_ruins` | Astral Ruins | standard | [astral-ruins](../macros/dungeon/astral-ruins.yaml), not tested |
+| `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | [burning-kurosagi-castle](../macros/dungeon/burning-kurosagi-castle.yaml), not tested |
+| `meigoku` | Meigoku | standard | [meigoku](../macros/dungeon/meigoku.yaml), not tested |
+| `what_the_planet_dreamt` | What the Planet Dreamt | standard | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml), not tested |
 | `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
 | `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | todo |
-| `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | todo |
-| `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | todo |
-| `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | todo |
+| `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |
+| `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |
+| `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml), not tested |
 | `city_of_lost_paradise` | City of Lost Paradise | standard | todo |
 | `iscariot` | Iscariot | standard | todo |
-| `sapient_complex_midnight` | Sapient Complex: Midnight | standard | todo |
+| `sapient_complex_midnight` | Sapient Complex: Midnight | standard | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml), not tested |
 | `sea_of_ice` | Sea of Ice | standard | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) |
 | `temporal_surveillance_ship_kairos_blood_ritual_site` | Temporal Surveillance Ship Kairos - Blood Ritual Site | kairos | todo |
 | `temporal_surveillance_ship_kairos_holy_meadow` | Temporal Surveillance Ship Kairos - Holy Meadow | kairos | todo |
