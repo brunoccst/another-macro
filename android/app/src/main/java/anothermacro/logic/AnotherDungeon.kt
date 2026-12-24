@@ -206,8 +206,6 @@ object AnotherDungeon {
         val pick: Int = 0,
         /** Items only this dungeon pays with (`currency:`): no door question naming one is answered Yes. */
         val currency: List<String> = emptyList(),
-        /** `decline_boxes: true`: a Yes/No box after a "!" that no rule knows is answered No (and logged). */
-        val declineBoxes: Boolean = false,
         /** A selection map behind the door (`portal: {words:}`): what names the portal to this dungeon there. Empty: none. */
         val portal: List<String> = emptyList(),
         /** The `areas:` key this run's maps come from (null: the default area), and all of its keys. */
@@ -217,6 +215,8 @@ object AnotherDungeon {
         val ship: Ship? = null,
         /** The data was drafted from a knowledge page (it has a `tested:` key, true or false). */
         val drafted: Boolean = false,
+        /** `decline_boxes: true`: a Yes/No box after a "!" that no rule knows is answered No (and logged). */
+        val declineBoxes: Boolean = false,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
