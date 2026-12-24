@@ -77,7 +77,8 @@ def test_side_rooms_belong_to_a_chest():
     for f in dr.dungeon_files():
         for did, data in dr.dungeons(f):
             for m in data["maps"]:
-                for x, y, door in m.get("side_rooms", []):
+                for x, y, door, *side in m.get("side_rooms", []):
+                    assert side in ([], [1]), (did, m["names"], side)
                     assert [x, y] in m["chests"], (did, m["names"], x, y)
                     assert abs(door - x) <= 0.05, (did, m["names"], x, door)
                     assert any(sy == y and a <= door <= b for sy, a, b in m["segs"]), (did, m["names"], door)

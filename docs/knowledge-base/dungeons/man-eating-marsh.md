@@ -89,9 +89,34 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-- 2026-12-24, first run, map 1 on arrival: the area map showed no readable street (only a stub by the party marker
-  on the minimap), so the drawn map could not be placed and nothing was walked. The area map draws only what was
-  walked; the run now walks streets first to place the drawing ([dungeon data](../../dungeon-data.md)).
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Antiquity tab of the door map, label "Man-eating Marsh". Very Hard takes a red key card.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+
+### What the macro's checks are based on
+
+The wiki data below. No map has been confirmed on the phone.
+
+### Fallbacks left
+
+- Every map: the drawing's layout cannot be placed on arrival. The macro now walks streets first to place it
+  ([dungeon data](../../dungeon-data.md)); not run on the phone yet.
+
+### Open questions
+
+- The maps' phone positions: the area map shows only the streets the party has walked (on arrival in map 1, a short
+  piece of one street), so they have to come from a walked run.
+
+### History
+
+- 2026-12-24, Very Hard: entered, stopped on map 1 before walking. The key is spent and the party was left inside.
 
 ## Icons on the area maps
 

@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 70 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 14 / 82 |
+| Dungeons with phone notes | 15 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 64 / 70 |
 | Cats with a stored route | 32 / 73 |
@@ -36,6 +36,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Industrial Ruins | built, not tested | ✅ | ✅ | ✅ |
 | Transitory Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Nadara Volcano | built, not tested | ✅ | ✅ | ✅ |
+| Man-eating Marsh | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
@@ -46,7 +47,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Ephemeral Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Man-eating Marsh | built, not tested | ✅ | - | ✅ |
 | Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
 | Tower of Time | built, not tested | ✅ | - | ✅ |
@@ -133,7 +133,10 @@ possible. Kept by hand, last checked 2026-12-23.
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
 (all chests and the boss; its maps are confirmed) and
 [Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) (boss beaten; chests behind side-room doors are
-now taken through the door, which needs a phone run).
+now taken through the door, seen working on the phone).
+
+Stopped on map 1, the drawing could not be placed on the unwalked area map:
+[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md).
 
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),

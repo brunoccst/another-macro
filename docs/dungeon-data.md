@@ -45,7 +45,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `segs` | streets, `[y, x_from, x_to]` |
 | `links` | stairs between two streets, `[x, y_from, y_to]` (the run flicks to take them) |
 | `chests` | `[x, y]` of each chest (the run opens the "!" bubble that shows close by) |
-| `side_rooms` | `[chest_x, chest_y, door_x]` for a chest that sits behind a door on its street (the first two are its entry in `chests`). At that stop the run walks to `door_x`, taps the door's sign, walks the room until the chest's "!" shows (left first, then right), takes the same door out and goes back to the stop, so the next leg starts as planned. No door sign at the spot: the chest is looked for on the street, and the outcome says so. A door that does not open, or a chest not found in the room, is screenshotted and reported; no way back out stops the run |
+| `side_rooms` | `[chest_x, chest_y, door_x]` (a 4th value `1` = the chest is right of the way in; without it, left) for a chest that sits behind a door on its street (the first two are its entry in `chests`). At that stop the run walks to `door_x`, taps the door's sign, walks the room until the chest's "!" shows (the stored side first, then the other), takes the same door out and goes back to the stop, so the next leg starts as planned. No door sign at the spot: the chest is looked for on the street, and the outcome says so. A door that does not open, or a chest not found in the room, is screenshotted and reported; no way back out stops the run |
 | `arrival` | `[x, y]` where the party comes in (the run lines the map up from it) |
 | `exit` | `[x, y]` where the way on to the next map is |
 | `sparkles` / `fish` / `jars` | `[x, y]` of other stops, planned with the chests in one order |
