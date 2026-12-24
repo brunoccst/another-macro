@@ -53,6 +53,10 @@ object WalkCalibration {
     private const val SUSPECT = 0.007
     /** The minimap corrects the prediction only when it differs by more than this. */
     private const val CORRECT = 0.008
+    /** This many looks in a row with no marker on the street stop the run. */
+    private const val OFF_ROW_MAX = 4
+    /** A closing walk that moved less than this did not move. */
+    private const val STUCK = 0.003
     /** Two blobs this close are the same spot. */
     private const val SAME = 0.003
     /** The short walk that shows which blob is the party, and the most it can move it. */
@@ -348,7 +352,13 @@ object WalkCalibration {
                 val w2 = walk(dir, askMs(gap, late(), scale), Stick.REACH, "chained")
                 val predicted2 = believed + dir * walked(w2.heldMs, w2.slideMs) * scale
                 end = readAfter(after, dir, predicted2, predicted2) ?: return null
-                wall = wallAt(end, dir)
+                // a closing walk that does not move the party has found a wall the street's drawing did not show
+                val stuck = !wall && abs(end - after) < STUCK && abs(predicted2 - after) > FAR
+                if (stuck) {
+                    walls++
+                    if (dir > 0) hi = min(hi, end - 1.5 * WALL) else lo = max(lo, end + 1.5 * WALL)
+                }
+                wall = stuck || wallAt(end, dir)
                 report("closing", dir, w2, after, end, predicted2, target, false, if (wall) "wall" else null)
             }
             if (wall) return null
@@ -452,6 +462,8 @@ object WalkCalibration {
 
         /** The gold blobs of the last look, for the trail. */
         private var markers = ""
+        /** Looks in a row with no marker on the street. */
+        private var offRow = 0
 
         private fun list(points: List<Point>) = points.joinToString(" ") { "${f3(it.x)},${f3(it.y)}" }
 
@@ -463,7 +475,9 @@ object WalkCalibration {
             val v = look() ?: return null
             markers = list(v.candidates)
             val onRow = v.candidates.filter { abs(it.y - rowY) < AreaNav.ROW_TOL }
-            if (onRow.isEmpty() && v.party != null) ctx.stop("failed: the party left the street it started on (map y ${f3(v.party?.y)}, not ${f3(rowY)})")
+            // the marker pulses and can be missed while another gold blob shows elsewhere: only many such looks mean it left
+            offRow = if (onRow.isEmpty() && v.party != null) offRow + 1 else 0
+            if (offRow >= OFF_ROW_MAX) ctx.stop("failed: the party left the street it started on (map y ${f3(v.party?.y)}, not ${f3(rowY)})")
             return pick(onRow, expected, fixed)?.x
         }
 
