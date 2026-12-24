@@ -90,7 +90,44 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Antiquity tab of the door map, label "Nadara Volcano". Hard takes a green key card, Very Hard a red one.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | Chest 1 | (0.590, 0.382) | 2026-12-24 | Opened at the stored spot; its "!" showed late |
+| 1 | Chest 2 | (0.457, 0.619) | 2026-12-24 | Opened at the stored spot |
+| 2 | Chest 3 | (0.593, 0.501) | 2026-12-24 | Dinosaur Scapula x3, after one more short step |
+| 3 | Chest 4 | (0.433, 0.382) | 2026-12-24 | Opened at the stored spot; its "!" showed late |
+| 3 | Chest 5 | (0.653, 0.501) | 2026-12-24 | Opened at the stored spot |
+| 3 | Chest 6 | (0.354, 0.619) | 2026-12-24 | Dinosaur Scapula x3, after one short step into the wall |
+| 4 | Chest 7 | - | 2026-12-24 | Prayer Script x1, found by the sweep |
+
+The exits of maps 1 to 3 took their ground arrow at the stored spots.
+
+### What the macro's checks are based on
+
+The wiki data below. The 2026-12-24 run found every chest and exit where it is stored.
+
+### Fallbacks left
+
+- Maps 1 to 3: the stored layout could not be lined up with the area map on arrival (the map shows only the
+  walked part), so stored values are used.
+- A chest "!" can show after the 3 second watch, so the macro looks around once before it opens it.
+- Map 4: no layout, so the macro sweeps it.
+
+### Open questions
+
+- Which drawn chest is which chest number (the numbers above are the run's order).
+
+### History
+
+- 2026-12-24, Hard, first run: chests 7 of 7, 11 battles, boss Dark Salamander beaten in 10m 32s.
 
 ## Icons on the area maps
 
@@ -176,7 +213,7 @@ Icon kinds:
 
 ### Against the stored data
 
-The macro's data was generated from this section; no run has checked it.
+The macro's data was generated from this section. The 2026-12-24 run found the chests and exits where stored.
 
 ### Open questions
 
