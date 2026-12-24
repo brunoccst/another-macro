@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 56 / 82 |
+| Dungeons with a macro | 58 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 12 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 50 / 56 |
+| Dungeon macros not tested yet | 52 / 58 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -35,6 +35,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
+| Omegapolis | built, not tested | ✅ | ✅ | ✅ |
 | Underworld | ✅ | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
@@ -70,6 +71,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
 | Proto Eden | built, not tested | ✅ | - | ✅ |
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
+| Future Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Present Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Forest of Forgetfulness | built, not tested | ✅ | - | ✅ |
 | Hanging Garden | built, not tested | ✅ | - | ✅ |
@@ -92,7 +94,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Edax Unigan | - | ✅ | ✅ | ✅ |
 | Entrana | - | ✅ | ✅ | ✅ |
 | Jasmond | - | ✅ | ✅ | ✅ |
-| Omegapolis | - | ✅ | ✅ | ✅ |
 | Ephemeral Time Space | - | ✅ | ✅ | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
@@ -103,7 +104,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
 | Antiquity Garulea Continent | - | ✅ | - | ✅ |
-| Future Garulea Continent | - | ✅ | - | ✅ |
 | Mysterious Vortex - Warped Cochlea | - | ✅ | - | ✅ |
 | Mysterious Vortex - Dust City | - | ✅ | - | ✅ |
 | Mysterious Vortex - Isle of Gospel | - | ✅ | - | ✅ |
@@ -141,6 +141,9 @@ Drafted from their pages and not run on the phone yet (first runs line each map 
 [Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md),
 [Shade](knowledge-base/dungeons/antiquity-zerberiya-continent-shade.md) and
 [Thunder](knowledge-base/dungeons/antiquity-zerberiya-continent-thunder.md).
+With a hub, where the way between the maps is searched on the first runs:
+[Omegapolis](knowledge-base/dungeons/omegapolis.md) (not unlocked yet) and
+[Future Garulea Continent](knowledge-base/dungeons/future-garulea-continent.md).
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),

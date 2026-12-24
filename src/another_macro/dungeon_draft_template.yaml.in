@@ -15,6 +15,7 @@ params:
   all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
 @LEVEL@
+@AREA@
 @ROUTE@
 @SPARKLES@
 @HORRORS@

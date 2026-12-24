@@ -167,3 +167,30 @@ temporal-surveillance-ship-kairos-blood-ritual-site:
   boss: ""
   maps:
     4: {boss: true}
+# Hub dungeons: `areas: {<key>: {boss, maps: [Maps rows, the last a chest map], doors: {<map>: [..]}}}` (the first area
+# is the default); `free:` = the maps walked back and forth (hubs and sparkle maps), with `doors` / `door_ends` where
+# their icons don't give them. `currency:` as above.
+omegapolis:
+  currency: [Rusted Part, Golden Screw, Unstable Fragment]
+  free:
+    Omegapolis Underbelly: {}
+    Omegapolis Midlayer: {}
+    Moonsteel Forest: {}
+  areas:
+    lightspark_hollow: {boss: Gardos, maps: [Omegapolis Underbelly, Moonsteel Forest, Lightspark Hollow]}
+    spark_forge: {boss: Gidrun, maps: [Omegapolis Underbelly, Moonsteel Forest, Spark Forge]}
+    tree_of_time: {boss: Nidhogg, maps: [Omegapolis Underbelly, Omegapolis Midlayer, Moonsteel Forest, Tree of Time]}
+# Future Garulea: Angal's exit is on its left (not drawn). Which end of the Wasteland leads to the Pit is not sure: both
+# ends are doors. Eeza is reached by air from Angal: the upper right "!" there is our reading of who to speak to.
+future-garulea-continent:
+  currency: [Altered Ore, Spirit Stone Fragment]
+  free:
+    Angal Settlement: {door_ends: left}
+    Sky Fortress Eeza: {}
+    Wasteland: {doors: [{at: [0.356, 0.56]}, {at: [0.697, 0.56]}]}
+  areas:
+    contaminated_pit: {boss: Hungry Hungry Zorme, maps: [Angal Settlement, Wasteland, Contaminated Pit]}
+    prison_ship_gulfagin: {boss: Gail Carrigo, maps: [Angal Settlement, Sky Fortress Eeza, Wasteland, Prison Ship Gulfagin],
+                           doors: {Angal Settlement: [{at: [0.552, 0.363]}]}}
+    kms_eastern_division: {boss: Bosatsu Cryer, maps: [Angal Settlement, Sky Fortress Eeza, Wasteland, KMS Eastern Division],
+                           doors: {Angal Settlement: [{at: [0.552, 0.363]}]}}

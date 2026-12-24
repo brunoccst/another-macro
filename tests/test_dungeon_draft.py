@@ -303,11 +303,14 @@ def test_unchecked_maps_still_equal_their_page(name):
     """Until a run confirms a map, the page is the truth: a change to one goes with the other."""
     stored = specs()[name]["dungeon"]
     drafted = dd.draft(name)["dungeon"]
-    own = ("maps", "routes")
+    own = ("maps", "areas", "routes")
     assert {k: v for k, v in stored.items() if k not in own} == {k: v for k, v in drafted.items() if k not in own}
     routes, pages = stored.get("routes", {}), drafted.get("routes", {})
     assert {k: (r["boss"], r["words"]) for k, r in routes.items()} == {k: (r["boss"], r["words"]) for k, r in pages.items()}
     pairs = list(zip(stored["maps"], drafted["maps"], strict=True))
+    areas, drawn = stored.get("areas", {}), drafted.get("areas", {})
+    assert {k: a["boss"] for k, a in areas.items()} == {k: a["boss"] for k, a in drawn.items()}
+    pairs += [p for k, a in areas.items() for p in zip(a["maps"], drawn[k]["maps"], strict=True)]
     pairs += [p for k, r in routes.items() for p in zip(r["maps"], pages[k]["maps"], strict=True)]
     for have, page in pairs:
         if have.get("unchecked"):

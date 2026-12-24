@@ -1,7 +1,7 @@
 # Future Garulea Continent
 
-What the wiki says about Future Garulea Continent and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Future Garulea Continent and where everything sits on its area maps. The macro `future-garulea-continent` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Future Garulea Continent (Another Dungeon)", revision 319651 (last edited 2025-05-01), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -160,14 +160,14 @@ Sack icons are sparkle points.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sparkle points | - | (0.495, 0.275) | no macro yet |
-| Sparkle points | - | (0.446, 0.406) | no macro yet |
-| Sparkle points | - | (0.583, 0.409) | no macro yet |
-| Sparkle points | - | (0.424, 0.638) | no macro yet |
-| Horror (facing left) | - | (0.411, 0.441) | no macro yet |
-| Exit to Angal (double arrow) | - | (0.356, 0.526) | no macro yet |
-| "!" beside it | - | (0.386, 0.526) | no macro yet |
-| Party marker | - | (0.527, 0.559) | no macro yet |
+| Sparkle points | - | (0.495, 0.275) | yes, unchecked |
+| Sparkle points | - | (0.446, 0.406) | yes, unchecked |
+| Sparkle points | - | (0.583, 0.409) | yes, unchecked |
+| Sparkle points | - | (0.424, 0.638) | yes, unchecked |
+| Horror (facing left) | - | (0.411, 0.441) | yes, unchecked |
+| Exit to Angal (double arrow) | - | (0.356, 0.526) | yes, unchecked |
+| "!" beside it | - | (0.386, 0.526) | not a stop |
+| Party marker | - | (0.527, 0.559) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -186,16 +186,16 @@ Sack icons are sparkle points.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chests | - | (0.517, 0.426) | no macro yet |
-| Chests | - | (0.368, 0.542) | no macro yet |
-| Chests | - | (0.431, 0.660) | no macro yet |
-| Chests | - | (0.583, 0.660) | no macro yet |
-| "!" drawn beside a chest (the spot to stop at) | - | (0.494, 0.412) | no macro yet |
-| "!" drawn beside a chest (the spot to stop at) | - | (0.463, 0.648) | no macro yet |
-| "!" drawn beside a chest (the spot to stop at) | - | (0.553, 0.651) | no macro yet |
-| Exit (double arrow and "!") | - | (0.463-0.483, 0.290) | no macro yet |
-| Arrival ("START") | - | (0.509, 0.724) | no macro yet |
-| Party marker | - | (0.648, 0.444) | no macro yet |
+| Chests | - | (0.517, 0.426) | yes, unchecked |
+| Chests | - | (0.368, 0.542) | yes, unchecked |
+| Chests | - | (0.431, 0.660) | yes, unchecked |
+| Chests | - | (0.583, 0.660) | yes, unchecked |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.494, 0.412) | not a stop |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.463, 0.648) | not a stop |
+| "!" drawn beside a chest (the spot to stop at) | - | (0.553, 0.651) | not a stop |
+| Exit (double arrow and "!") | - | (0.473, 0.290) | yes, unchecked |
+| Arrival ("START") | - | (0.509, 0.724) | yes, unchecked |
+| Party marker | - | (0.648, 0.444) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -216,19 +216,19 @@ Street row 0.442 has a break near 0.48-0.50 under the chest.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chests | - | (0.434, 0.270) | no macro yet |
-| Chests | - | (0.569, 0.376) | no macro yet |
-| Chests | - | (0.415, 0.599) | no macro yet |
-| Chests | - | (0.460, 0.706) | no macro yet |
-| "!" beside a chest | - | (0.532, 0.359) | no macro yet |
-| "!" beside a chest | - | (0.452, 0.577) | no macro yet |
-| "!" beside a chest | - | (0.500, 0.689) | no macro yet |
-| "!" with no chest | - | (0.500, 0.465) | no macro yet |
-| "!" with no chest | - | (0.628, 0.577) | no macro yet |
-| Horror (facing left) | - | (0.397, 0.388) | no macro yet |
-| Exit (double arrow) | - | (0.499, 0.246) | no macro yet |
-| Arrival ("START") | - | (0.518, 0.781) | no macro yet |
-| Party marker | - | (0.534, 0.282) | no macro yet |
+| Chests | - | (0.434, 0.270) | yes, unchecked |
+| Chests | - | (0.569, 0.376) | yes, unchecked |
+| Chests | - | (0.415, 0.599) | yes, unchecked |
+| Chests | - | (0.460, 0.706) | yes, unchecked |
+| "!" beside a chest | - | (0.532, 0.359) | not a stop |
+| "!" beside a chest | - | (0.452, 0.577) | not a stop |
+| "!" beside a chest | - | (0.500, 0.689) | not a stop |
+| "!" with no chest | - | (0.500, 0.465) | not a stop |
+| "!" with no chest | - | (0.628, 0.577) | not a stop |
+| Horror (facing left) | - | (0.397, 0.388) | yes, unchecked |
+| Exit (double arrow) | - | (0.499, 0.246) | yes, unchecked |
+| Arrival ("START") | - | (0.518, 0.781) | yes, unchecked |
+| Party marker | - | (0.534, 0.282) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -249,19 +249,19 @@ Street row 0.442 has a break near 0.48-0.50 under the chest.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chests | - | (0.376, 0.343) | no macro yet |
-| Chests | - | (0.538, 0.467) | no macro yet |
-| Chests | - | (0.428, 0.601) | no macro yet |
-| Chests | - | (0.507, 0.619) | no macro yet |
-| "!" beside a chest | - | (0.468, 0.595) | no macro yet |
-| "!" beside a chest | - | (0.532, 0.595) | no macro yet |
-| "!" with no chest | - | (0.532, 0.327) | no macro yet |
-| "!" with no chest | - | (0.420, 0.462) | no macro yet |
-| "!" with no chest | - | (0.564, 0.735) | no macro yet |
-| Horror (facing left) | - | (0.616, 0.500) | no macro yet |
-| Exit (double arrow) | - | (0.468, 0.329) | no macro yet |
-| Arrival ("START") | - | (0.500, 0.816) | no macro yet |
-| Party marker | - | (0.489, 0.365) | no macro yet |
+| Chests | - | (0.376, 0.343) | yes, unchecked |
+| Chests | - | (0.538, 0.467) | yes, unchecked |
+| Chests | - | (0.428, 0.601) | yes, unchecked |
+| Chests | - | (0.507, 0.619) | yes, unchecked |
+| "!" beside a chest | - | (0.468, 0.595) | not a stop |
+| "!" beside a chest | - | (0.532, 0.595) | not a stop |
+| "!" with no chest | - | (0.532, 0.327) | not a stop |
+| "!" with no chest | - | (0.420, 0.462) | not a stop |
+| "!" with no chest | - | (0.564, 0.735) | not a stop |
+| Horror (facing left) | - | (0.616, 0.500) | yes, unchecked |
+| Exit (double arrow) | - | (0.468, 0.329) | yes, unchecked |
+| Arrival ("START") | - | (0.500, 0.816) | yes, unchecked |
+| Party marker | - | (0.489, 0.365) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -280,9 +280,9 @@ Street row 0.442 has a break near 0.48-0.50 under the chest.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | - | (0.406, 0.381) | no macro yet |
-| Horror (facing right) | - | (0.460, 0.501) | no macro yet |
-| Party marker | - | (0.574, 0.499) | no macro yet |
+| Exit (double arrow) | - | (0.406, 0.381) | no: map left out |
+| Horror (facing right) | - | (0.460, 0.501) | no: map left out |
+| Party marker | - | (0.574, 0.499) | no: map left out |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -303,14 +303,14 @@ The numbers are the wiki's merchants: 1 Girl, 2 Elderly Man, 3 Woman Merchant, 4
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door 4 | - | (0.469, 0.467) | no macro yet |
-| Door 1 | - | (0.481, 0.587) | no macro yet |
-| Door 2 | - | (0.532, 0.579) | no macro yet |
-| "!" 3 | - | (0.548, 0.478) | no macro yet |
-| "!" (no number) | - | (0.516, 0.467) | no macro yet |
-| "!" (no number) | - | (0.552, 0.363) | no macro yet |
-| Heart (rest) | - | (0.581, 0.467) | no macro yet |
-| Party marker | - | (0.473, 0.622) | no macro yet |
+| Door 4 | - | (0.469, 0.467) | not a stop |
+| Door 1 | - | (0.481, 0.587) | not a stop |
+| Door 2 | - | (0.532, 0.579) | not a stop |
+| "!" 3 | - | (0.548, 0.478) | not a stop |
+| "!" (no number) | - | (0.516, 0.467) | not a stop |
+| "!" (no number) | - | (0.552, 0.363) | not a stop |
+| Heart (rest) | - | (0.581, 0.467) | not a stop |
+| Party marker | - | (0.473, 0.622) | not a stop |
 
 Streets: not read from this picture.
 Stairs: not read from this picture.
@@ -321,23 +321,23 @@ The numbers: 1 Ticket Seller, 2 Owner, 3 Strange Merchant, 4 Sushi Weaponsmith.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | - | (0.387, 0.353) | no macro yet |
-| "!" | - | (0.415, 0.353) | no macro yet |
-| "!" 1 | - | (0.449, 0.366) | no macro yet |
-| Door 2 | - | (0.504, 0.469) | no macro yet |
-| "!" 3 | - | (0.546, 0.480) | no macro yet |
-| Door 4 | - | (0.569, 0.469) | no macro yet |
-| Heart (rest) | - | (0.504, 0.577) | no macro yet |
-| "!" | - | (0.559, 0.576) | no macro yet |
-| exit (double arrow) | - | (0.583, 0.586) | no macro yet |
-| Party marker | - | (0.447, 0.612) | no macro yet |
+| Exit (double arrow) | - | (0.387, 0.353) | yes, unchecked |
+| "!" | - | (0.415, 0.353) | not a stop |
+| "!" 1 | - | (0.449, 0.366) | not a stop |
+| Door 2 | - | (0.504, 0.469) | not a stop |
+| "!" 3 | - | (0.546, 0.480) | not a stop |
+| Door 4 | - | (0.569, 0.469) | not a stop |
+| Heart (rest) | - | (0.504, 0.577) | not a stop |
+| "!" | - | (0.559, 0.576) | not a stop |
+| exit (double arrow) | - | (0.583, 0.586) | yes, unchecked |
+| Party marker | - | (0.447, 0.612) | not a stop |
 
 Streets: not read from this picture.
 Stairs: not read from this picture.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

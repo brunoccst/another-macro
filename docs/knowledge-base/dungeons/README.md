@@ -35,7 +35,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | no phone notes yet (macro not tested) |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | no phone notes yet (macro not tested) |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | no phone notes yet (macro not tested) |
-| Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
+| Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | no phone notes yet (macro not tested) |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
@@ -57,7 +57,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Mysterious Vortex - Tower of Selection | [mysterious-vortex-tower-of-selection.md](mysterious-vortex-tower-of-selection.md) | wiki facts only: no macro or phone notes yet |
 | Mysterious Vortex - Warped Cochlea | [mysterious-vortex-warped-cochlea.md](mysterious-vortex-warped-cochlea.md) | wiki facts only: no macro or phone notes yet |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | no phone notes yet (macro not tested) |
-| Omegapolis | [omegapolis.md](omegapolis.md) | wiki facts only: no macro or phone notes yet |
+| Omegapolis | [omegapolis.md](omegapolis.md) | no phone notes yet (macro not tested) |
 | Otherlands (shared rules) | [otherlands.md](otherlands.md) | wiki facts only: what the areas share |
 | Otherlands: Baruoki Region. Area 1 | [otherlands-baruoki-area-1.md](otherlands-baruoki-area-1.md) | no phone notes yet (macro not tested) |
 | Otherlands: Baruoki Region. Area 2 | [otherlands-baruoki-area-2.md](otherlands-baruoki-area-2.md) | no phone notes yet (macro not tested) |
