@@ -1365,12 +1365,13 @@ object PhantomCrystal {
     private val Run.bubbleTop: Double get() = if (current == null || current?.bonus == true || fell) 0.04 else 0.15
 
     /**
-     * Closed treasure chests in view: the red and gold kind and the blue-grey metal kind (the red
-     * template doesn't match the metal one).
+     * Closed treasure chests in view: the dark red, the brightly lit red and gold, and the blue-grey
+     * metal kind (one template doesn't match another kind).
      */
     private fun closedChests(ctx: Context): List<Point> {
         val g = ctx.frame?.gray ?: ctx.refresh().gray
         val all = findAll(g, icon(ctx, "closed_chest"), listOf(0.7, 0.8, 0.9, 1.0), 0.68) +
+            findAll(g, icon(ctx, "closed_chest_gold"), listOf(0.8, 0.9, 1.0, 1.1), 0.75) +
             findAll(g, icon(ctx, "closed_chest_blue"), listOf(0.7, 0.8, 0.9, 1.0), 0.75)
         return all.filter { it.y > 0.3 }
     }

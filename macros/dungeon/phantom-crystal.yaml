@@ -50,7 +50,16 @@ worlds:
     route: [chest 0.56 0.34, L 350, chest 0.49 0.34, R 700, cat 0.67 0.37, L 500, chest 0.54 0.36, L 500, portal 0.44 0.37]
   - title: "World III"
     world: 3
-    route: [L 350, chest 0.33 0.32, L 350, chest 0.31 0.32, chest 0.43 0.32, L 350, cat 0.33 0.32, L 500, portal 0.48 0.33]
+    # the cat and the way on sit further left than first walked (2026-12-24: each needed a nudge)
+    route: [L 350, chest 0.33 0.32, L 350, chest 0.31 0.32, chest 0.43 0.32, L 650, cat 0.44 0.32, L 800, portal 0.50 0.33]
+  # IV and V: from the 2026-12-24 run, not walked as routes yet. In IV the hold to the chests is a guess from a
+  # picture of the arrival; its way on is reached from the right wall. In V the chests show on arrival.
+  - title: "World IV"
+    world: 4
+    route: [cat 0.29 0.29, R 1100, chest 0.38 0.26, chest 0.50 0.26, chest 0.62 0.26, wall R, L 500, portal 0.43 0.24]
+  - title: "World V"
+    world: 5
+    route: [chest 0.44 0.21, chest 0.51 0.19, chest 0.60 0.21, R 900, portal 0.41 0.21]
   - title: "World's Cape"
     route: [chest 0.50 0.28, chest 0.63 0.26, R 350, chest 0.63 0.28, R 1100, chest 0.63 0.28, R 250, cat 0.16 0.30, sensationalist, R 600, stairs 0.48 0.24]
   # bonus world with many cats (1% between two worlds): the arrival banner is "You got 20 stamps"; no portal, it moves on after the third cat.

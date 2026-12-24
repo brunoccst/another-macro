@@ -204,6 +204,15 @@ class PhantomRoutesTest {
         assertEquals(1, all.first { it.title == "World II" }.steps.count { it.startsWith("cat") })
     }
 
+    @Test fun theStoredRoutesAreTakenByTheTitlesAsRead() {
+        @Suppress("UNCHECKED_CAST")
+        val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
+        val all = PhantomCrystal.routes(file)
+        assertEquals("World IV", PhantomCrystal.routeFor(all, "HARD Phantom Crystal Dimension World IV A")?.title)
+        assertEquals("World V", PhantomCrystal.routeFor(all, "HARD Phantom Crystal Dimension World V AS")?.title)
+        assertEquals("World I", PhantomCrystal.routeFor(all, "HARD Phantom Crystal Dimension World I")?.title)
+    }
+
     @Test fun theItemsOfAWorldAreToldAgainstItsStoredCount() {
         val two = PhantomCrystal.WorldRoute("World II", listOf("R 350", "cat 0.67 0.37", "chest 0.54 0.36", "chest 0.5 0.36", "chest 0.56 0.36", "portal 0.44 0.37"))
         assertEquals("world 2 3/3", PhantomCrystal.worldItemsNote("world 2", 3, two))
