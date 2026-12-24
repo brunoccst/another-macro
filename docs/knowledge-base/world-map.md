@@ -145,6 +145,9 @@ and [dungeons/README.md](dungeons/README.md).
   pans it reads the screen again and taps the label. The stored path, then the search, are the
   reported fallbacks. The Another Dungeon door map draws the same places the same way, shifted by a
   constant, so the door finds its view by the same spots (trail 2026-12-24).
+- A dungeon label with no World Map spot is learned on the door map: when it is found, the other
+  labels in view tell where it sits, and the app keeps that spot for the next visit
+  (`known_doors.json` on the phone). Not yet run on the phone.
 - The labels of a sweep's edges put one screen of World Map movement at about 1.035 times the
   finger's drag (2026-12-24).
 - The path is learned the first time a place is found by search (the pans that moved the view while
