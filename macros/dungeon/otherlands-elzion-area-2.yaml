@@ -70,6 +70,8 @@ dungeon:
   name: 'Otherlands: Elzion Region. Area 2'
   era: Future
   tested: false
+  area: Elzion Region
+  label: Area 2
   key_cost: 2
   very_hard_key: green
   ticket_cost: 2

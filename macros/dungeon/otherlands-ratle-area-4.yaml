@@ -68,6 +68,8 @@ dungeon:
   name: 'Otherlands: Ratle Region. Area 4'
   era: Antiquity
   tested: false
+  area: Ratle Region
+  label: Area 4
   boss: Dark Salamander
   key_cost: 2
   very_hard_key: green

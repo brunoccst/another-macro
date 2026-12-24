@@ -70,6 +70,8 @@ dungeon:
   name: 'Otherlands: Ratle Region. Area 1'
   era: Antiquity
   tested: false
+  area: Ratle Region
+  label: Area 1
   key_cost: 2
   very_hard_key: green
   ticket_cost: 2
