@@ -120,7 +120,7 @@ object CatDaily {
     fun tripCheck(ctx: Context): String {
         cat = ""
         looked.clear()
-        val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
+        val skills by lazy { Battle.Setup.from(ctx.innerOptions("battle"), "skill_") }
         val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
         // option `spots`: only the spots whose name contains one of these comma-separated words (empty = all)
         val only = ctx.params["spots"].orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
@@ -173,7 +173,7 @@ object CatDaily {
         val spot = CatRoute.spot(ctx, clue.location)
         // a battle on the fixed route (also asked when there may be none): the battle macro's step
         // with the skills this macro has for it (battle.skill_*), not plain auto attacks
-        val skills = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
+        val skills by lazy { Battle.Setup.from(ctx.innerOptions("battle"), "skill_") }
         val fight = { Battle.fight(ctx) { skills }.also { if (it == Battle.Outcome.LOST) ctx.stop(Battle.DEFEATED) } == Battle.Outcome.WON }
         arrive(ctx, clue, spot, fight)?.let { return it }
         if (spot != null && spot.fixedWalk) {
@@ -184,7 +184,7 @@ object CatDaily {
             val range = CatRoute.walk(ctx, spot, fight)
             if (range != null) {
                 val pacer = CatRoute.sweeper(ctx, spot, range, fight)
-                if (hunt(ctx, walks = 16, walk = pacer, what = "looking a few steps each side of the cat's spot")) {
+                if (hunt(ctx, walks = 16, walk = pacer, what = "looking for the cat at its spot, then a few steps each side")) {
                     // the cat wasn't at its start: keep where the party stood (the walk knows it) for the next import
                     if (spot.walkTo == null) CatSurvey.recordFoundAtKnown(ctx, clue.location, Point(pacer.x, range.third))
                     else CatSurvey.recordFoundAt(ctx, clue.location)
@@ -461,7 +461,10 @@ object CatDaily {
             fightIfBattle(ctx) // first: it takes its own screenshots
             var f1 = ctx.refresh()
             if (ctx.find("scratchbook_header") != null) return collect(ctx)
-            if (ctx.find("field_menu_button") == null) { leaveTalk(ctx); f1 = ctx.refresh() }
+            if (ctx.find("field_menu_button") == null) {
+                leaveTalk(ctx); f1 = ctx.refresh()
+                if (bookShows(ctx)) return collect(ctx)
+            }
             val (score, p1) = ff.find(f1)
             if (score >= 0.78) {
                 val t1 = System.currentTimeMillis()
@@ -474,13 +477,7 @@ object CatDaily {
                 ctx.count("bubble_taps")
                 taps++
                 MacroLog.i("tapped the feather bubble (tap $taps)")
-                // wait for the book (or the cat's talk) before the next step: no hold runs into the talk
-                val until = System.currentTimeMillis() + 5_000
-                while (System.currentTimeMillis() < until) {
-                    ctx.wait(0.5)
-                    ctx.refresh()
-                    if (ctx.find("scratchbook_header") != null) return collect(ctx)
-                }
+                if (awaitBook(ctx)) return collect(ctx)
                 return@repeat
             }
             if (walk != null) { walk(i); ctx.wait(0.4); return@repeat }
@@ -495,24 +492,73 @@ object CatDaily {
         return false
     }
 
+    /** What to do next after a tap on the cat's bubble ([afterTap]). */
+    internal enum class AfterTap { FOUND, TALK, WAIT, MISSED }
+
+    /** [fieldMs] = how long the field has shown without a break since the tap. */
+    internal fun afterTap(book: Boolean, field: Boolean, fieldMs: Long) = when {
+        book -> AfterTap.FOUND
+        !field -> AfterTap.TALK
+        fieldMs >= FIELD_BACK_MS -> AfterTap.MISSED
+        else -> AfterTap.WAIT
+    }
+
+    /** The field showing this long after a bubble tap: the tap missed (it also shows briefly between the talk and the book). */
+    internal const val FIELD_BACK_MS = 5_000L
+    private const val AWAIT_BOOK_MS = 30_000L
+
+    /**
+     * After a tap on the cat's bubble: tap the cat's talk along until the book shows (true), so no
+     * walk or area map look runs into it. False when the field stays (the tap missed) or a battle came.
+     */
+    private fun awaitBook(ctx: Context): Boolean {
+        val until = System.currentTimeMillis() + AWAIT_BOOK_MS
+        var fieldSince = System.currentTimeMillis()
+        while (System.currentTimeMillis() < until) {
+            ctx.wait(0.5)
+            ctx.refresh()
+            val field = ctx.find("field_menu_button") != null
+            if (!field && Battle.inBattle(ctx)) return false
+            when (afterTap(bookShows(ctx), field, System.currentTimeMillis() - fieldSince)) {
+                AfterTap.FOUND -> return true
+                AfterTap.TALK -> { talkStep(ctx); fieldSince = System.currentTimeMillis() }
+                AfterTap.MISSED -> return false
+                AfterTap.WAIT -> {}
+            }
+        }
+        return false
+    }
+
+    /**
+     * The scratchbook on screen: its title, or the reward banner over it (which hides the title
+     * template). Only the top of the screen is read for the title: the app's own log line names the macro too.
+     */
+    private fun bookShows(ctx: Context): Boolean =
+        ctx.find("scratchbook_header") != null || ctx.find("found_obtained") != null ||
+            ctx.readText().any { it.center.y < 0.12 && it.center.x in 0.35..0.65 && "scratchbook" in Ocr.norm(it.text) }
+
+    /** One step through an open conversation: decline an offer, else the next line. */
+    private fun talkStep(ctx: Context) {
+        val decline = listOf("do not", "don t", "no", "cancel", "leave", "not now", "never mind")
+        val no = ctx.readText().firstOrNull { l -> val n = Ocr.norm(l.text); decline.any { n == it || n.startsWith("$it ") } }
+        if (no != null) {
+            MacroLog.i("a conversation is open: choosing '${no.text}'")
+            ctx.tapExact(no.center)
+        } else {
+            ctx.tap(Point(0.5, 0.85)) // next line of the conversation
+        }
+        ctx.wait(1.5)
+    }
+
     /**
      * Walking bumped into someone and a conversation opened: decline any offer
      * ("Do not participate", "No", ...) and tap through the lines until the field is back.
      */
     private fun leaveTalk(ctx: Context) {
-        val decline = listOf("do not", "don t", "no", "cancel", "leave", "not now", "never mind")
         repeat(8) {
             ctx.refresh()
-            if (ctx.find("field_menu_button") != null || ctx.find("scratchbook_header") != null) return
-            val lines = ctx.readText()
-            val no = lines.firstOrNull { l -> val n = Ocr.norm(l.text); decline.any { n == it || n.startsWith("$it ") } }
-            if (no != null) {
-                MacroLog.i("a conversation opened while walking: choosing '${no.text}'")
-                ctx.tapExact(no.center)
-            } else {
-                ctx.tap(Point(0.5, 0.85)) // next line of the conversation
-            }
-            ctx.wait(1.5)
+            if (ctx.find("field_menu_button") != null || bookShows(ctx)) return
+            talkStep(ctx)
         }
     }
 
