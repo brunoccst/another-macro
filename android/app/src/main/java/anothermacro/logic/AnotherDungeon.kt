@@ -261,6 +261,7 @@ object AnotherDungeon {
     private const val PLACE_STEP = 0.06
     private const val PLACE_STEPS = 10
     private const val PLACE_STAIRS = 6
+    private const val PLACE_LOOKS = 3
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -1318,10 +1319,24 @@ object AnotherDungeon {
     /** What walking to place a drawing gave: the line-up (null when still unsure), where the party now stands and the last streets read. */
     private class Walked(val found: CarefulRun.Found?, val party: Point?, val live: AreaNav.Layout?)
 
-    /** One look at the area map while placing a drawing: the party (the marker nearest [last]) and the streets shown. */
+    /**
+     * One look at the area map while placing a drawing: the party (the marker nearest [last]) and the streets shown.
+     * A battle that starts as the look is taken hides the map: it is fought and the look taken again.
+     */
     private fun placingLook(r: Run, last: Point): Pair<Point?, AreaNav.Layout?> {
-        val view = AreaNav.look(r.ctx, why = "first run of this map: walking its streets to place the drawing") { emptyList() }
-        return view.candidates.minByOrNull { abs(it.x - last.x) + 3 * abs(it.y - last.y) } to view.streets()
+        var party: Point? = null
+        var streets: AreaNav.Layout? = null
+        for (attempt in 1..PLACE_LOOKS) {
+            val view = AreaNav.look(r.ctx, why = "first run of this map: walking its streets to place the drawing") { emptyList() }
+            party = view.candidates.minByOrNull { abs(it.x - last.x) + 3 * abs(it.y - last.y) }
+            streets = view.streets()
+            if (party != null && streets != null) break
+            if (attempt < PLACE_LOOKS) {
+                r.ctx.wait(1.5)
+                fight(r)
+            }
+        }
+        return party to streets
     }
 
     /**
