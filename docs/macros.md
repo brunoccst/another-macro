@@ -43,6 +43,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [proto-eden](../macros/dungeon/proto-eden.yaml) | Proto Eden runs. Not tested yet. |
 | Another Dungeon | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml) | Toto Dreamland runs. Not tested yet. |
 | Another Dungeon | [ruins-of-rucyana](../macros/dungeon/ruins-of-rucyana.yaml) | Ruins of Rucyana: the outer chests, then the exit's inscription is read and the run stops. Not tested yet. |
+| Another Dungeon | [homes-lost-atelier](../macros/dungeon/homes-lost-atelier.yaml) | Home's Lost Atelier: the Graveyard of Sorrow painting, every sparkle, the chest and the boss. Not tested yet. |
 | Another Dungeon | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml) | Forest of Forgetfulness runs. Not tested yet. |
 | Another Dungeon | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml) | Sapient Complex: Midnight runs. Not tested yet. |
 | Another Dungeon | [another-grave](../macros/dungeon/another-grave.yaml) | Another Grave runs. Not tested yet. |
@@ -263,7 +264,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `burning_kurosagi_castle` | Burning Kurosagi Castle | standard | [burning-kurosagi-castle](../macros/dungeon/burning-kurosagi-castle.yaml), not tested |
 | `meigoku` | Meigoku | standard | [meigoku](../macros/dungeon/meigoku.yaml), not tested |
 | `what_the_planet_dreamt` | What the Planet Dreamt | standard | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml), not tested |
-| `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
+| `homes_lost_atelier` | Home's Lost Atelier | standard | [homes-lost-atelier](../macros/dungeon/homes-lost-atelier.yaml), not tested |
 | `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | [ephemeral-time-space](../macros/dungeon/ephemeral-time-space.yaml), not tested |
 | `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |
 | `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |

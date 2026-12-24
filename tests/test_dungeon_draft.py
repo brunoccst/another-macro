@@ -297,8 +297,9 @@ def specs():
 
 UNTESTED = [n for n, s in specs().items() if s.get("dungeon", {}).get("tested") is False]
 # a dungeon with `layouts:` is one map in several variations, which the draft tool can't build: its page is
-# held against its data by tests/test_rucyana_tours.py
-DRAFTED = [n for n in UNTESTED if "layouts" not in specs()[n]["dungeon"]]
+# held against its data by tests/test_rucyana_tours.py. A dungeon with `trader:` is written by hand (a hub and one
+# route per painting, the maps read off the page's pictures): the draft tool can't build it either
+DRAFTED = [n for n in UNTESTED if "layouts" not in specs()[n]["dungeon"] and not specs()[n]["dungeon"].get("trader")]
 
 
 @pytest.mark.parametrize("name", DRAFTED)

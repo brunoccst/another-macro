@@ -1,7 +1,8 @@
 # Home's Lost Atelier
 
 What the wiki says about Home's Lost Atelier (an Another Dungeon with a hub room and eight painting
-trials) and where the icons sit on its pictures. No macro runs it yet: read this page before you plan one.
+trials) and where the icons sit on its pictures. The macro `homes-lost-atelier` runs the level 72 Graveyard of
+Sorrow painting and is not tested on the phone yet: read this page before you plan or change it.
 
 ## From the wiki
 Source: anothereden.wiki, page "Home's Lost Atelier (Another Dungeon)", revision 344825, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -36,7 +37,8 @@ Graveyard of Tears, The Horror Hall and Gloom cost 200 Rust-colored Magic Stones
 ### Every item spot
 
 - One chest per run, which can drop Murmur, Prayer or Chant Scripts. Which map holds it is not said.
-- Graveyard of Sorrow: sparkles instead of chests, 20, 25 or 30 Pale Scarlet Stones each.
+- Graveyard of Sorrow: sparkles instead of chests on the three maps, 20, 25 or 30 Pale Scarlet Stones each. The
+  boss room's sack is the run's chest: the screenshot behind the wiki's map shows the chest standing there with its "!".
 - Purgatory and Limbo: one sparkle on each map, 25 Deep Scarlet Stones (collect it before the third fight,
   which moves the party on).
 
@@ -99,7 +101,7 @@ subpage, read 2026-12-23.)
 
 ### Open questions
 
-- Which map holds the one chest.
+- Which map holds the one chest of the other paintings (in the Graveyard it is the boss room's).
 - The Horror Hall and Gloom pictures are missing on the page (broken links).
 - The warning-level layout of Lost Sector areas C and D (only Gloom has them).
 
@@ -155,13 +157,11 @@ The top row has the painting spots, left to right: Purgatory lv. 80 (692, 345) a
 Graveyard lv. 72 (1068, 345) and lv. 80 (1259, 345), Wulfpack Manor lv. 72 (1445, 345) and lv. 80
 (1606, 345). The bottom row, reached by one stairway: Gathering Orb (851, 601), Magic Key (914, 601), the
 Bard (1007, 601), attack (1070, 601), defense (1138, 601), speed (1203, 601) and status orbs (1263, 601).
-No macro yet.
-
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
 | Painting | Purgatory lv. 80 | (692, 345) | no macro yet |
 | Painting | Purgatory lv. 72 | (865, 345) | no macro yet |
-| Painting | Graveyard lv. 72 | (1068, 345) | no macro yet |
+| Painting | Graveyard lv. 72 | (1068, 345) | yes, unchecked |
 | Painting | Graveyard lv. 80 | (1259, 345) | no macro yet |
 | Painting | Wulfpack Manor lv. 72 | (1445, 345) | no macro yet |
 | Painting | Wulfpack Manor lv. 80 | (1606, 345) | no macro yet |
@@ -173,8 +173,14 @@ No macro yet.
 | Orb or Bard | speed | (1203, 601) | no macro yet |
 | Orb or Bard | status orbs | (1263, 601) | no macro yet |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 350 | 613 to 1668 |
+| 604 | 804 to 1294 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 350 and 604 | 976 |
 
 ### Map 2, Graveyard of Sorrow map 1 (top left)
 
@@ -182,18 +188,26 @@ One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack | sparkle | (207, 107) | no macro yet |
-| Sack | sparkle | (246, 165) | no macro yet |
-| Enemy | enemy | (251, 111) | no macro yet |
-| Enemy | enemy | (242, 142) | no macro yet |
-| Enemy | enemy | (278, 142) | no macro yet |
-| Enemy | enemy | (297, 142) | no macro yet |
-| Enemy | enemy | (278, 173) | no macro yet |
-| Double arrow | exit | (270, 104) | no macro yet |
-| Party | party, not a stop | (344, 173) | no macro yet |
+| Sack | sparkle | (207, 107) | yes, unchecked |
+| Sack | sparkle | (246, 165) | yes, unchecked |
+| Enemy | enemy | (251, 111) | no (fought on the way) |
+| Enemy | enemy | (242, 142) | no (fought on the way) |
+| Enemy | enemy | (278, 142) | no (fought on the way) |
+| Enemy | enemy | (297, 142) | no (fought on the way) |
+| Enemy | enemy | (278, 173) | no (fought on the way) |
+| Double arrow | exit | (270, 104) | yes, unchecked |
+| Party | party, not a stop | (344, 173) | yes, unchecked (arrival) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 111 | 208 to 274 |
+| 142 | 219 to 320 |
+| 173 | 247 to 350 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 111 and 142 | 233 |
+| 142 and 173 | 307 |
 
 ### Map 3, Graveyard of Sorrow map 2 (top right)
 
@@ -201,18 +215,26 @@ One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack | sparkle | (785, 168) | no macro yet |
-| Enemy | enemy | (857, 111) | no macro yet |
-| Enemy | enemy | (885, 111) | no macro yet |
-| Enemy | enemy | (820, 142) | no macro yet |
-| Enemy | enemy | (857, 142) | no macro yet |
-| Enemy | enemy | (799, 173) | no macro yet |
-| Double arrow | exit | (902, 104) | no macro yet |
-| Double arrow | exit | (884, 182) | no macro yet |
-| Party | party, not a stop | (864, 173) | no macro yet |
+| Sack | sparkle | (785, 168) | yes, unchecked |
+| Enemy | enemy | (857, 111) | no (fought on the way) |
+| Enemy | enemy | (885, 111) | no (fought on the way) |
+| Enemy | enemy | (820, 142) | no (fought on the way) |
+| Enemy | enemy | (857, 142) | no (fought on the way) |
+| Enemy | enemy | (799, 173) | no (fought on the way) |
+| Double arrow | exit | (902, 104) | yes, unchecked |
+| Double arrow | way in (not a stop) | (884, 182) | not a stop |
+| Party | party, not a stop | (864, 173) | yes, unchecked (arrival) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 111 | 816 to 908 |
+| 142 | 796 to 890 |
+| 173 | 786 to 826, 850 to 890 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 111 and 142 | 839 |
+| 142 and 173 | 811, 866 |
 
 ### Map 4, Graveyard of Sorrow map 3 (bottom left)
 
@@ -220,22 +242,32 @@ One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack | sparkle | (277, 362) | no macro yet |
-| Sack | sparkle | (327, 424) | no macro yet |
-| Sack | sparkle | (231, 453) | no macro yet |
-| Enemy | enemy | (293, 367) | no macro yet |
-| Enemy | enemy | (247, 398) | no macro yet |
-| Enemy | enemy | (266, 398) | no macro yet |
-| Enemy | enemy | (247, 429) | no macro yet |
-| Enemy | enemy | (302, 429) | no macro yet |
-| Enemy | enemy | (244, 459) | no macro yet |
-| Enemy | enemy | (277, 459) | no macro yet |
-| Double arrow | exit | (339, 359) | no macro yet |
-| Double arrow | exit | (293, 469) | no macro yet |
-| Party | party, not a stop | (286, 459) | no macro yet |
+| Sack | sparkle | (277, 362) | yes, unchecked |
+| Sack | sparkle | (327, 424) | yes, unchecked |
+| Sack | sparkle | (231, 453) | yes, unchecked |
+| Enemy | enemy | (293, 367) | no (fought on the way) |
+| Enemy | enemy | (247, 398) | no (fought on the way) |
+| Enemy | enemy | (266, 398) | no (fought on the way) |
+| Enemy | enemy | (247, 429) | no (fought on the way) |
+| Enemy | enemy | (302, 429) | no (fought on the way) |
+| Enemy | enemy | (244, 459) | no (fought on the way) |
+| Enemy | enemy | (277, 459) | no (fought on the way) |
+| Double arrow | exit | (339, 359) | yes, unchecked |
+| Double arrow | way in (not a stop) | (293, 469) | not a stop |
+| Party | party, not a stop | (286, 459) | yes, unchecked (arrival) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 367 | 279 to 344 |
+| 397 | 215 to 326 |
+| 428 | 215 to 330 |
+| 459 | 230 to 298 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 367 and 397 | 311 |
+| 397 and 428 | 228 |
+| 428 and 459 | 266 |
 
 ### Map 5, Graveyard of Sorrow, Boss room (bottom right)
 
@@ -243,10 +275,13 @@ One of four screenshots in the picture (1137 x 552) of the Graveyard of Sorrow.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack | sparkle | (850, 406) | no macro yet |
+| Sack | chest | (850, 406) | yes, unchecked |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 413 | 824 to 873 |
+
+Stairs: none, one street.
 
 No enemies.
 The exit is not drawn.
@@ -721,8 +756,10 @@ Stairs: not read from this picture.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro stores the Collection Room in picture pixels and the Graveyard of Sorrow maps as screen fractions read
+off the wiki's thumbnail (about +-0.003 of the screen's width). Nothing has been confirmed on the phone.
 
 ### Open questions
 
-No open questions.
+- Where the party arrives in the Collection Room, and what the painting asks.
+- What the Bard shows at the end, and how the party leaves.

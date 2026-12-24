@@ -221,6 +221,10 @@ object AnotherDungeon {
         val declineBoxes: Boolean = false,
         /** The variations of a dungeon that is one large map picked at random (`layouts:`); the step "rucyana" finds which. */
         val layouts: List<Rucyana.Variant> = emptyList(),
+        /** `clock: true`: the screen shows a clock; it is noted at every map and told in the run outcome ([Trial]). */
+        val clock: Boolean = false,
+        /** `trader: true`: someone offers an exchange for the dungeon's currency; it is closed, never taken. */
+        val trader: Boolean = false,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -291,6 +295,7 @@ object AnotherDungeon {
     /** An exit this close to a drawn end is pushed on into the wall when its sign does not show at its spot. */
     private const val DRAFTED_EXIT_END = 0.036
     private const val BOSS_STEPS = 48
+    private const val OUT_TRIES = 3
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -525,7 +530,7 @@ object AnotherDungeon {
             area?.takeIf { it in areas }, areas.keys.toList(),
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
-            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts)
+            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true)
     }
 
     /**
@@ -706,6 +711,10 @@ object AnotherDungeon {
         val walls = mutableListOf<Triple<Double, Double, Double>>()
         /** Stairs (x, y of the street they leave from) the party could not reach although the street was cut at its wall: left out of every live map. */
         val deadStairs = mutableListOf<Pair<Double, Double>>()
+        /** The clock as read along the run (`clock:` dungeons): "map 2 14:56". */
+        val clock = ArrayList<String>()
+        /** Presses on a way out after the last map (`trader:` dungeons). */
+        var outTries = 0
         /** The questions the blocked-walk hook answered on the way (rule phrases, game.yaml `blockers:`). */
         val unblocked = mutableListOf<String>()
         var skipped = false
@@ -1069,6 +1078,7 @@ object AnotherDungeon {
                 "(${r.bossesBeaten} of ${spec.bossStops} bosses fought); party still inside")
             if (idx != r.map || r.newPlace) {
                 r.newPlace = false
+                noteClock(r, "map ${idx + 1}")
                 if (spec.pick > 0) runCatching { ctx.store.put(placeKey(r), DoorChoice.Saved(r.place, idx).toString()) }
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null
                 Route.cameraEdge = spec.maps[idx].cameraEdge
@@ -1338,16 +1348,21 @@ object AnotherDungeon {
             }
             if (yes != null && no != null) {
                 answered += "'${text.take(80)}'"
-                return if (RouteChoice.answer(text, r.spec.routes, chosen) == RouteChoice.Answer.CHOSEN) {
+                // a dungeon with its own currency: the chosen route is taken only when the question spends nothing
+                val free = r.spec.currency.isEmpty() || DoorChoice.mayAnswerYes(text, r.spec.currency)
+                if (!free) r.searched += "map ${idx + 1}: a question asked '${text.take(100)}': answered No (it may spend something)"
+                return if (free && RouteChoice.answer(text, r.spec.routes, chosen) == RouteChoice.Answer.CHOSEN) {
                     MacroLog.i("route choice: '${text.take(120)}' → Yes")
                     ctx.tapExact(yes.center); ctx.wait(2.0)
                     true
                 } else {
-                    MacroLog.i("route choice: '${text.take(120)}' does not name '$chosen' → No")
+                    MacroLog.i("route choice: '${text.take(120)}' not taken (it does not name only '$chosen', or spends something) → No")
                     ctx.tapExact(no.center); ctx.wait(1.5)
                     false
                 }
             }
+            // the trader beside the choice answered the press: closed, nothing exchanged
+            if (r.spec.trader && closeTrader(r, lines)) return false
             // a list of the routes: the chosen one's own line
             val option = lines.firstOrNull { RouteChoice.answer(it.text, r.spec.routes, chosen) == RouteChoice.Answer.CHOSEN && it.center.y > 0.12 }
             val others = lines.count { RouteChoice.named(it.text, r.spec.routes).isNotEmpty() }
@@ -1845,6 +1860,7 @@ object AnotherDungeon {
             (if (r.skipped) "skipped with a Cat Express Ticket; " else "chests ${st["chests"] ?: 0}/${r.chestsTotal}" +
                 (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
             sparkleReport(r) +
+            (if (r.clock.isNotEmpty()) "clock left: ${r.clock.joinToString(", ")}; " else "") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
@@ -2173,18 +2189,21 @@ object AnotherDungeon {
         fun sim(i: Int) = r.spec.maps[i].names.maxOf { Ocr.similarity(part, it) }
         val best = r.spec.maps.indices.maxByOrNull { sim(it) } ?: return null
         if (sim(best) <= (if (named) 0.6 else 0.85)) return nextByExit(r, title, named) ?: unnamed(r, title) ?: bossRoom(r, title)
-        // two maps with the same title: the one an exit was just taken toward, else the one the party is on
-        val tied = r.spec.maps.indices.filter { sim(it) >= sim(best) - 0.02 }
+        // maps with the same title: the one an exit was just taken toward, else the one the party is on
+        val tied = SameTitle.tied(r.spec.maps.indices.map { sim(it) })
         return when {
             tied.size < 2 -> best
-            r.expect in tied -> r.expect
+            // the way was taken, or the party still stands at it: the area map tells which
+            r.expect in tied -> if (stillBefore(r, tied)) r.map else r.expect
             r.map in tied -> r.map
             // a run that starts on a map that comes back later (the Lab, once before and once after the area): the mission
             // book says which visit this is, a finished mission means the last one (the way to the exit)
             // a part run starting past the first map says which visit it means: no mission book needed
             r.map < 0 && r.parts?.neverEnters == true && r.parts!!.from in tied -> r.parts!!.from
-            // no stored tour, so no mission to read: the run is at the first of them
-            r.map < 0 && r.spec.maps.none { hasTours(it) } -> tied.first()
+            // no stored tour, so no mission to read. Just come in: the first of them. Started inside: told by the
+            // streets and the party's spot, never guessed
+            r.map < 0 && r.spec.maps.none { hasTours(it) } ->
+                if (r.entered || tied.none { r.spec.maps[it].layout != null } || !PhantomCrystal.inside(ctx)) tied.first() else byStreets(r, tied)
             r.map < 0 -> {
                 if (r.mission == null) missionRead(r)
                 val last = r.missionDone || r.missionAccomplished
@@ -2193,6 +2212,27 @@ object AnotherDungeon {
             }
             else -> best
         }
+    }
+
+    /** The exit of the map the party was on was not taken: it has the next map's title and the party still stands at it. */
+    private fun stillBefore(r: Run, tied: List<Int>): Boolean {
+        val next = r.expect ?: return false
+        if (r.map < 0 || next == r.map || r.map !in tied) return false
+        val exit = (r.fitted ?: r.spec.maps[r.map]).exit ?: return false
+        val view = AreaNav.look(r.ctx, why = "two maps with one title: was the way taken?") { emptyList() }
+        val still = SameTitle.stillAtExit(view.candidates, exit, r.spec.maps[next].arrival)
+        if (still) MacroLog.i("map ${r.map + 1}: the party still stands at its way out: not on map ${next + 1} yet")
+        return still
+    }
+
+    /** A run that began inside a dungeon on one of several maps with one title: the streets shown say which, else stop. */
+    private fun byStreets(r: Run, tied: List<Int>): Int {
+        val view = AreaNav.look(r.ctx, why = "a run that began on one of several maps with one title") { emptyList() }
+        val stored = tied.mapNotNull { i -> r.spec.maps[i].layout?.let { i to it } }
+        SameTitle.byStreets(stored, view.candidates, view.streets())?.let { return it }
+        val numbers = tied.joinToString(", ") { "${it + 1}" }
+        Trail.missing(r.ctx, "maps $numbers have one title and the streets shown don't say which this is", r.trailFields())
+        r.ctx.stop("${r.spec.name}: stopped, the party is on one of maps $numbers (they have one title) and the area map doesn't say which: start again with from = that map's number (no key is spent)")
     }
 
     /**
@@ -2619,8 +2659,7 @@ object AnotherDungeon {
             for (t in lines) {
                 val named = Ocr.norm(t).contains(Ocr.norm(r.spec.name))
                 val part = if (named) t.substringAfter("-").trim() else t.trim()
-                val best = r.spec.maps.indices.maxByOrNull { i -> r.spec.maps[i].names.maxOf { Ocr.similarity(part, it) } } ?: continue
-                if (best != from && r.spec.maps[best].names.maxOf { Ocr.similarity(part, it) } > 0.9) return best
+                SameTitle.arrival(r.spec.maps.map { m -> m.names.maxOf { Ocr.similarity(part, it) } }, from, r.expect, 0.9)?.let { return it }
             }
             ctx.wait(0.3)
         }
@@ -3911,6 +3950,17 @@ object AnotherDungeon {
                 r.unsure = true
                 Stick.walk(ctx, if (move < 0) -1.0 else 1.0, abs(move)); ctx.wait(0.4)
                 fight(r)
+            }
+            // a trader's dungeon can draw a stop as a sack with a "!" instead: the one that shows is pressed
+            if (r.spec.trader) {
+                ctx.refresh()
+                val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                if (b != null) {
+                    MacroLog.i("a \"!\" at the sparkle's spot: pressed")
+                    ctx.tap(b)
+                    if (sparkleBanner(r, ms, at, 2000)) return true
+                    lights[0]++
+                }
             }
             val seen = twinkles(ctx)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
@@ -6282,6 +6332,7 @@ object AnotherDungeon {
                 r.searched += "map ${r.map + 1}: the mission swap box opened and was cancelled (nothing spent)"
                 return tapped > 0
             }
+            if (r.spec.trader && closeTrader(r, lines)) return tapped > 0
             notePoints(r, lines.joinToString(" ") { it.text })
             if (tapped == 0) MacroLog.i("talk: ${lines.joinToString(" ") { it.text }.take(100)}")
             ctx.tap(Point(0.5, 0.85)); ctx.wait(0.8)
@@ -7205,6 +7256,29 @@ object AnotherDungeon {
         return true
     }
 
+    /** The clock on the field now, kept for the report (`clock:` dungeons). */
+    private fun noteClock(r: Run, at: String) {
+        if (!r.spec.clock || r.clock.any { it.startsWith("$at ") }) return
+        r.ctx.refresh()
+        val t = Trial.clock(r.ctx.readText()) ?: return
+        r.clock += "$at $t"
+        MacroLog.i("clock at $at: $t left")
+    }
+
+    /**
+     * A trader's offer or exchange list ([Trial.trader]): No, Cancel or Close, else its X. Nothing is ever exchanged.
+     * True when the screen was one.
+     */
+    private fun closeTrader(r: Run, lines: List<Ocr.Line>): Boolean {
+        val ctx = r.ctx
+        if (!Trial.trader(lines.joinToString(" ") { Ocr.norm(it.text) })) return false
+        val out = listOf("no", "cancel", "close", "back").firstNotNullOfOrNull { w -> lines.firstOrNull { Ocr.norm(it.text) == w } }
+        MacroLog.i("trader: '${lines.joinToString(" ") { it.text }.take(100)}': closed, nothing exchanged")
+        if (out != null) ctx.tapExact(out.center) else ctx.tap(AD_CLOSE)
+        ctx.wait(1.5)
+        return true
+    }
+
     /** "A major trial awaits you beyond this point. Proceed?": the boss. Yes, and the next battle is the boss. */
     private fun bossGate(r: Run): Boolean {
         val lines = r.ctx.readText()
@@ -7232,7 +7306,18 @@ object AnotherDungeon {
         repeat(25) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) {
-                if (whereAmI(r) != null) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else if (r.spec.maps.any { it.boss } || r.spec.bossStops > 0) "the boss is beaten" else "the run is done"} but the party is still inside"
+                noteClock(r, "end")
+                // a trader's dungeon can keep the party inside after the boss: a "!" or way out that shows is pressed
+                if (r.spec.trader && !r.leftDungeon && r.outTries < OUT_TRIES && PhantomCrystal.inside(ctx)) {
+                    r.outTries++
+                    val way = ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
+                    if (way != null) ctx.tap(way) else if (!openBubble(r)) r.outTries = OUT_TRIES
+                    ctx.wait(2.0)
+                    return@repeat
+                }
+                val still = whereAmI(r) != null
+                if (still && r.spec.trader) Trail.missing(ctx, "no way out was found after the boss", r.trailFields())
+                if (still) return "${r.spec.name}: ${if (r.leftDungeon) "the exit was taken" else if (r.spec.maps.any { it.boss } || r.spec.bossStops > 0) "the boss is beaten" else "the run is done"} but the party is still inside"
                 return if (r.phantom) phantomDone(r) else "${r.spec.name} done"
             }
             if (Battle.inBattle(ctx)) { fight(r); return@repeat }
@@ -7240,6 +7325,8 @@ object AnotherDungeon {
             // (for tuning how long the screens after the last map take)
             MacroLog.i("after the last map ${Battle.clock()}: ${lines.joinToString(" | ") { it.text }.take(70)}")
             readPhantom(r, lines)
+            if (r.spec.trader && closeTrader(r, lines)) return@repeat
+            if (r.spec.trader && answerPortal(r, lines)) return@repeat
             // after End the game is back on the Another Dungeon map: its "???" tab glows with a White Key
             if (lines.any { Ocr.norm(it.text) == "another dungeon" } && lines.any { Ocr.norm(it.text) == "hollow" }) {
                 if (phantomTabGlows(ctx)) { if (!r.phantom) MacroLog.i("the ??? tab glows: White Key"); r.phantom = true }

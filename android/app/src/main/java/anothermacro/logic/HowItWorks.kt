@@ -210,6 +210,9 @@ object HowItWorks {
             val title = (if (spec.pick > 0) "Map (${m.group ?: "boss"}): " else "Map ${i + 1}: ") + m.names.first() + if (m.boss) " (${boss(spec)})" else ""
             out += Step(title, sub)
         }
+        if (spec.trader) out += Step("The trader's offer or exchange list is always closed (No, Cancel, Close or its X): nothing is exchanged. " +
+            "Party still inside after the boss: a \"!\" or way out that shows is pressed, and only a question about leaving is answered Yes" +
+            (if (spec.clock) ". The clock is noted at each map and told in the run outcome" else ""))
         out += Step("After the boss: read the rewards, tap through the result screens, and on \"Continue to skip?\" tap End")
         out += when (o["white_key"]?.trim()?.lowercase() ?: "phantom") {
             "stop" -> Step("If a White Key dropped: stop and leave the Phantom Crystal Dimension to you", note = opt(listOf("white_key")))
