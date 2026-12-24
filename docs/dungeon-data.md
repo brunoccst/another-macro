@@ -179,11 +179,14 @@ label, "Temporal Surveillance Ship Kairos", on the Present map, with red keys):
 
 ## First run of an unchecked map
 
-On arrival the run takes one look at the area map and lines the stored layout up with the streets
+On arrival the run takes one look at the area map. A party marker at the stored arrival (or at one of the
+`ways`), within 0.01 of its x and 0.02 of its y, takes the stored values as they are: walked streets are not needed.
+Otherwise it lines the stored layout up with the streets
 and the party marker it shows: moved up to 0.05 sideways and 0.03 up or down, and zoomed 0.9 to
 1.15 (about the middle of the screen). The area map hides unexplored parts, so a few matching
 stairs and street ends are enough, but when they are too few, or two line-ups that fit equally well
-disagree, nothing is changed and the run outcome says the stored values were kept. The walk is
+disagree, nothing is changed and the run outcome says the stored values were kept (and where the party arrived,
+when that is not a stored way in). The walk is
 planned over the result. An exit no stored street leads to (a slanted street) is left out of it: the chests
 are walked, then the exit is searched by the area map, and both a missing arrival and a missing way are told
 in the run outcome. With `ways`, the one the party came in at is the arrival and the other the
@@ -192,7 +195,16 @@ exit (remembered on the phone, so a part run that begins there knows).
 A map with `units: picture` has no position on the phone at all. The first look finds one scale and shift for
 both axes: the street rows' distance on the phone (0.095 to 0.14 of the screen's height) bounds the scale, and
 live stairs and street ends are tried against the drawn ones; at least three must meet. The area map draws
-only what was walked, so on arrival there is usually too little. Then the run walks to place the drawing:
+only what was walked, so on arrival there is usually too little.
+
+### Picture maps
+
+The game centres a map on the screen ([what was seen](knowledge-base/playing-on-the-phone.md#where-the-area-map-draws-a-map)),
+so the party marker on arrival gives the scale: its distance from x 0.5 over the drawn way in's distance from the middle
+of the drawn streets. Each way in is tried; the marker's height and the scale's bounds must agree, any walked street
+must lie on the result, and ways that fit must agree. The log and the trail say the map was placed this way; it is
+**not confirmed on the phone yet**. When no way fits, or the marker is within 0.03 of the middle, the run walks to
+place the drawing:
 
 1. The party's street is walked to one end, then to the other, then back to the middle (so the marker covers
    neither end). Battles on the way are fought.
@@ -213,7 +225,9 @@ goes on from there with no key. A title that matches no map, read after the exit
 map, is taken as the next map and reported with the text read.
 
 The trail keeps `fit` (stored and live streets, the line-up, the raw title), `stop` (each stop and
-whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. When
+whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. A party spot in
+`stop` and `exit_taken` says `party_from`: `read` (off a map) or `followed` (worked out from hold times). Only a
+read spot is a value to store; the log's "stairs taken at" line says the same. When
 a run confirmed a map, its `unchecked` and then the dungeon's `tested: false` are removed.
 
 ## Drafting a macro from its dungeon page
@@ -281,7 +295,14 @@ daily routine; the page's "Route per map" gets the values then.
 
 A drafted macro (one with a `tested:` key) walks a little differently, because its values come from drawings: a
 chest at a street's end is walked to into the wall before the first look for its "!", and a party the map already
-shows at a chest is not looked up again.
+shows at a chest is not looked up again. An exit within 0.016 of a drawn end is walked into the wall the same way;
+one up to 0.036 from it is looked for first, and walked on into the wall when its sign does not show.
+
+At a side room's door the spot is corrected by one minimap read before the sign is looked for. No sign: one area map
+read and a walk to the door from there, then the chest's "!" is looked for on the street with no stepping about.
+
+When the next leg's stored steps start at a spot the party is not at (a stop switched off, or a second try at a
+chest), the spot is read once and the leg is planned from it.
 
 ## Routes
 

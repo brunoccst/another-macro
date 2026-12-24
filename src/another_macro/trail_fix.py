@@ -137,9 +137,12 @@ def learned(events: list[dict], macro: str = "") -> list[dict]:
             if e.get("fit"):
                 row["values"] = fitted(dungeons[e["dungeon"]]["maps"][n - 1], e["fit"])
         elif e["k"] == "stop":
-            row["stops"].append({"target": e.get("target"), "opened": e.get("opened"), "party": e.get("party")})
+            row["stops"].append({"target": e.get("target"), "opened": e.get("opened"), "party": e.get("party"),
+                                  **({"party_from": e["party_from"]} if e.get("party_from") else {})})
         else:
             row[e["k"]] = e.get("party")
+            if e.get("party_from"):
+                row[e["k"] + "_from"] = e["party_from"]
     return [maps[k] for k in sorted(maps)]
 
 
@@ -150,7 +153,7 @@ def render_learned(rows: list[dict]) -> str:
     lines = ["# Draft: unchecked maps as the runs saw them (check before storing; then drop the map's `unchecked: true`)"]
     for r in rows:
         lines.append(f"- macro: {r['macro']}")
-        for k in ("map", "title", "lined_up", "party_at_arrival", "exit_taken", "boss_spot"):
+        for k in ("map", "title", "lined_up", "party_at_arrival", "exit_taken", "exit_taken_from", "boss_spot"):
             if k in r:
                 lines.append(f"  {k}: {json.dumps(r[k])}")
         for st in r["stops"]:

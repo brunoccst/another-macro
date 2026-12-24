@@ -142,6 +142,11 @@ Run on the phone (2026-12-24), boss beaten with one chest left, not marked teste
 [Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md) (maps 1-3 now store the positions the walks placed;
 not run on the phone with them).
 
+Changed for every dungeon, not run on the phone yet: a party at the stored arrival needs no line-up; picture maps are
+placed from the arrival spot and the map's middle (walking stays the fallback); side-room doors are checked with one
+map read; exits a little short of a drawn end are pushed into the wall when no sign shows. Next phone runs: Nadara
+Volcano, then Tower of Time.
+
 The drafted macros no longer stretch their walks by a zoom guessed from the street rows; their paths are planned
 again (not run on the phone yet).
 
@@ -192,7 +197,8 @@ And from wiki drawings in picture pixels, placed on the area map by the first lo
 stops):
 [Miglance Labyrinth](knowledge-base/dungeons/miglance-labyrinth.md),
 [Tower of Stars](knowledge-base/dungeons/tower-of-stars.md) and
-[Dream Flower](knowledge-base/dungeons/dream-flower.md);
+[Dream Flower](knowledge-base/dungeons/dream-flower.md)
+(now tried from the arrival spot first);
 Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
 [Elzion 2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
 And with maps picked at random, each read at its door:

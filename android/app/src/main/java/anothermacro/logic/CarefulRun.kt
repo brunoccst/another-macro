@@ -114,6 +114,52 @@ object CarefulRun {
         return Found(best.fit, best.party)
     }
 
+    /** The party marker is at a stored way in within this much (map x, map y). */
+    private const val AT_DOOR_X = 0.01
+    private const val AT_DOOR_Y = 0.02
+
+    /**
+     * The first of [parties] that stands at one of the stored ways in [doors], with the fit [SAME]: the stored values are
+     * then right as they are, also where no walked street shows yet. Null when none does.
+     */
+    fun atDoor(parties: List<Point>, doors: List<Point>): Found? =
+        parties.firstOrNull { p -> doors.any { abs(it.x - p.x) <= AT_DOOR_X && abs(it.y - p.y) <= AT_DOOR_Y } }?.let { Found(SAME, it) }
+
+    /** Where the middle of a map's streets sits on the area map (data: docs/dungeon-data.md, "Picture maps"). */
+    private const val CENTRE_X = 0.5
+    private const val CENTRE_Y = 0.499
+    /** The marker this close (map x) to the middle tells no scale. */
+    private const val CENTRE_NEAR = 0.03
+    private const val CENTRE_ROW = 0.025
+
+    /**
+     * A drawing (`units: picture`) placed by the party's [marker] alone: the middle of its streets is at the middle of the
+     * area map, so the marker's distance from it, taken as each of the ways in [doors], gives the scale; the marker's height
+     * checks it. Any street already [live] must lie on the result. Null when the marker is near the middle, no way in fits,
+     * or ways that fit disagree.
+     */
+    fun fitCentred(stored: AreaNav.Layout, live: AreaNav.Layout?, marker: Point, doors: List<Point>, aspect: Double): Found? {
+        if (aspect <= 0 || stored.segs.isEmpty() || abs(marker.x - CENTRE_X) < CENTRE_NEAR) return null
+        val rows = stored.segs.map { it.y }.distinct().sorted()
+        val gap = rows.zipWithNext { a, b -> b - a }.minOrNull() ?: return null
+        val left = stored.segs.minOf { it.x1 }
+        val right = stored.segs.maxOf { it.x2 }
+        val cx = (left + right) / 2
+        val cy = (rows.first() + rows.last()) / 2
+        val fits = doors.mapNotNull { door ->
+            val k = (marker.x - CENTRE_X) / (door.x - cx)
+            if (!k.isFinite() || k * aspect * gap < MIN_ROW_GAP || k * aspect * gap > MAX_ROW_GAP) return@mapNotNull null
+            val f = Fit(k, CENTRE_X - k * cx, CENTRE_Y - k * aspect * cy, aspect, 0.0)
+            if (abs(f.y(door.y) - marker.y) > CENTRE_ROW) return@mapNotNull null
+            val placed = f.layout(stored)
+            val onIt = live?.segs.orEmpty().all { g -> placed.segs.any { abs(it.y - g.y) <= ROW && g.x1 >= it.x1 - SLACK && g.x2 <= it.x2 + SLACK } }
+            if (onIt) f else null
+        }
+        val best = fits.firstOrNull() ?: return null
+        if (fits.any { abs(it.x(left) - best.x(left)) > AGREE || abs(it.x(right) - best.x(right)) > AGREE }) return null
+        return Found(best, marker)
+    }
+
     /** A stair a placement predicts on a walked street: at [x], leading up or down. */
     data class Stair(val x: Double, val up: Boolean)
 

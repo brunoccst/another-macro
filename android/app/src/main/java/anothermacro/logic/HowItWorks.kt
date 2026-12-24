@@ -128,8 +128,8 @@ object HowItWorks {
         for ((i, m) in spec.maps.withIndex()) {
             val sub = ArrayList<Step>()
             if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
-                "one look at the area map lines the stored streets and stops up with the live ones, then they are walked " +
-                    (if (m.picture) "; this map is stored as the wiki drew it, so it walks the party's street from end to end, takes a stair and walks that street too until the drawing can be placed, and with no sure line-up stops there, with the live streets in the log"
+                "one look at the area map: a party standing at a stored way in takes the stored streets as they are, else they are lined up with the live ones; then they are walked " +
+                    (if (m.picture) "; this map is stored as the wiki drew it, so it is placed from where the party came in and the middle of the map, and when that does not fit it walks the party's street from end to end, takes a stair and walks that street too until the drawing can be placed, and with no sure line-up stops there, with the live streets in the log"
                     else " (no sure line-up: the stored values, and the run outcome says so)") +
                     (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
                     "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"
@@ -166,8 +166,8 @@ object HowItWorks {
                     if (m.barePath != null) sub += Step("The route has the sparkle stops unless sparkles are switched off, or an earlier run saw none at any of them: then the route planned without them is walked", note = opt(listOf("sparkles", "sparkles_recheck")))
                     // the option hunt_horrors walks the path planned with the Horrors
                     if (m.chests.isNotEmpty()) sub += Step("A chest that the walk runs into is opened there (its \"Obtained\" banner is waited for) and counts at its stop, with no search around it")
-                    if (spec.drafted && m.chests.isNotEmpty()) sub += Step("At a stop for a chest at a street's end, walk on into the wall before looking for its \"!\"")
-                    if (m.sideRooms.isNotEmpty()) sub += Step("${m.sideRooms.size} of the chests may sit behind a door on their street: at such a stop walk to the door, tap its sign, walk in the room to the side the chest is stored on (left unless the data says right) until its \"!\" shows (then the other way), take the same door out and go on. No door sign there: the chest is looked for on the street")
+                    if (spec.drafted && m.chests.isNotEmpty()) sub += Step("At a stop for a chest at a street's end, walk on into the wall before looking for its \"!\" (an exit a little short of a street's end: walked on into the wall when its sign does not show)")
+                    if (m.sideRooms.isNotEmpty()) sub += Step("${m.sideRooms.size} of the chests may sit behind a door on their street: at such a stop walk to the door, tap its sign, walk in the room to the side the chest is stored on (left unless the data says right) until its \"!\" shows (then the other way), take the same door out and go on. The spot is checked on the minimap before the sign is looked for. No door sign there: one area map read and another look, then the chest is looked for on the street with no stepping about")
                     for (leg in (if (on(o["hunt_horrors"], false) && m.horrorPath != null) m.horrorPath else m.path)) {
                         if (leg.target == "exit") {
                             if (m.chests.isNotEmpty()) sub += Step("A chest not found on the way: one more try, walking to it by the area map")

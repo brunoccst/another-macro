@@ -205,4 +205,52 @@ class CarefulRunTest {
             assertEquals(marshPlaced.y(p.y), got.fit.y(p.y), 0.018)
         }
     }
+
+    @Test fun thePartyAtAStoredWayInNeedsNoStreets() {
+        assertEquals(CarefulRun.SAME, CarefulRun.atDoor(listOf(Point(0.9, 0.2), Point(0.562, 0.611)), listOf(arrival))!!.fit)
+        assertNull(CarefulRun.atDoor(listOf(Point(0.54, 0.61)), listOf(arrival)))
+        assertNull(CarefulRun.atDoor(listOf(Point(0.56, 0.50)), listOf(arrival)))
+        assertNull(CarefulRun.atDoor(listOf(arrival), emptyList()))
+    }
+
+    /** The Man-eating Marsh drawings as they were before their placement was stored, with the placements runs measured. */
+    private class Drawing(val layout: AreaNav.Layout, val ways: List<Point>, val measured: CarefulRun.Fit)
+
+    private fun drawing(rows: List<Triple<Double, Double, Double>>, links: List<Triple<Double, Double, Double>>, ways: List<Point>, s: Double, dx: Double, dy: Double) =
+        Drawing(AreaNav.Layout(rows.map { AreaNav.Seg(it.first, it.second, it.third) }, links.map { AreaNav.Link(it.first, it.second, it.third) }),
+            ways, CarefulRun.Fit(s, dx, dy, 1024.0 / 461.0, 0.0))
+
+    private fun t(a: Int, b: Int, c: Int) = Triple(a.toDouble(), b.toDouble(), c.toDouble())
+
+    private val drawings = listOf(
+        drawing(listOf(t(115, 179, 375), t(200, 128, 486), t(284, 154, 325), t(284, 359, 566)),
+            listOf(t(320, 115, 200), t(192, 200, 284), t(269, 200, 284), t(372, 200, 284), t(449, 200, 284)),
+            listOf(Point(524.0, 284.0), Point(218.0, 115.0)), 6.338165e-4, 0.2807932, 0.2180469),
+        drawing(listOf(t(115, 304, 513), t(200, 279, 409), t(200, 443, 590), t(284, 149, 331), t(284, 383, 538)),
+            listOf(t(343, 115, 200), t(472, 115, 200), t(292, 200, 284), t(396, 200, 284), t(525, 200, 284)),
+            listOf(Point(179.0, 284.0), Point(493.0, 284.0)), 5.910697e-4, 0.2819781, 0.2368394),
+        drawing(listOf(t(115, 149, 356), t(115, 391, 486), t(200, 158, 279), t(200, 331, 589), t(284, 201, 425)),
+            listOf(t(188, 115, 200), t(344, 115, 200), t(447, 115, 200), t(240, 200, 284), t(369, 200, 284)),
+            listOf(Point(228.0, 115.0), Point(551.0, 200.0)), 7.288082e-4, 0.2308614, 0.1756223),
+    )
+
+    @Test fun theWayInAndTheMiddleOfTheMapPlaceADrawing() {
+        for (d in drawings) for (way in d.ways) {
+            val got = CarefulRun.fitCentred(d.layout, null, d.measured.at(way), d.ways, 1024.0 / 461.0)
+            assertNotNull("way $way", got)
+            for (x in listOf(150.0, 560.0)) assertEquals(d.measured.x(x), got!!.fit.x(x), 0.006)
+            for (y in listOf(115.0, 284.0)) assertEquals(d.measured.y(y), got!!.fit.y(y), 0.012)
+        }
+    }
+
+    @Test fun aDrawingIsNotPlacedFromTheMiddleOrAWrongSpot() {
+        val d = drawings[0]
+        assertNull(CarefulRun.fitCentred(d.layout, null, Point(0.51, 0.47), d.ways, 1024.0 / 461.0))
+        // the right x of a way in, a height no row has there
+        val p = d.measured.at(d.ways[0])
+        assertNull(CarefulRun.fitCentred(d.layout, null, Point(p.x, p.y - 0.15), d.ways, 1024.0 / 461.0))
+        // a walked street that does not lie on the result
+        val off = AreaNav.Layout(listOf(AreaNav.Seg(0.30, 0.30, 0.45)), emptyList())
+        assertNull(CarefulRun.fitCentred(d.layout, off, p, d.ways, 1024.0 / 461.0))
+    }
 }
