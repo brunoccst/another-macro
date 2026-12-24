@@ -113,7 +113,10 @@ The wiki data below. From the 2026-12-24 runs: maps 1 to 3 walked as stored, map
 
 ### Fallbacks left
 
-- Map 4: no layout, so the macro sweeps it.
+- Map 4: no layout. The macro walks left to the chest and on to the boss (not run on the phone yet).
+- After a side room the next stored walk started a little off (the stairs after map 1's room were missed once). The
+  macro now returns to where its walk to the room ended, and walks out of a room in the same short holds it walked in
+  (not run on the phone yet).
 - Map 3, chest 5: the last run looked left first and had to look for the way out. Both should be gone now that the
   data says the chest is to the right (not run on the phone yet).
 

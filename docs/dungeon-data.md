@@ -265,8 +265,12 @@ A drafted macro is **not tested**: `tested: false`, every map `unchecked: true`,
 must equal the page's (a test): a correction goes into both. `another-macro fix-from-trail <trail>` prints
 what a first run saw (the line-up applied to the stored values, each stop, where the exit was taken). Once a
 fresh run from the door got every chest and beat the boss with no fallback,
-`another-macro dungeon-tested <id>` removes every mark and offers the macro in the daily routine; the
-page's "Route per map" gets the values then.
+`another-macro dungeon-tested <id>` removes every mark (`tested:` stays, as `true`) and offers the macro in the
+daily routine; the page's "Route per map" gets the values then.
+
+A drafted macro (one with a `tested:` key) walks a little differently, because its values come from drawings: a
+chest at a street's end is walked to into the wall before the first look for its "!", and a party the map already
+shows at a chest is not looked up again.
 
 ## Routes
 

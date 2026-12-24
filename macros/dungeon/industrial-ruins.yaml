@@ -124,4 +124,6 @@ dungeon:
     - names: [Industrial Ruins Area C]
       boss: true
       chests_count: 1
+      # walked by steps: the chest is left of the arrival, the boss further on
+      steps: [chest L 2000, boss L]
       unchecked: true

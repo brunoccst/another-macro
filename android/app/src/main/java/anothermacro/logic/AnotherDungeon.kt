@@ -212,6 +212,8 @@ object AnotherDungeon {
         val areaKeys: List<String> = emptyList(),
         /** The dungeon is picked on a ship the door leads to (`ship:`), with the option `level`; null = the door enters it. */
         val ship: Ship? = null,
+        /** The data was drafted from a knowledge page (it has a `tested:` key, true or false). */
+        val drafted: Boolean = false,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -472,7 +474,7 @@ object AnotherDungeon {
             area?.takeIf { it in areas }, areas.keys.toList(),
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
-            })
+            }, drafted = d.containsKey("tested"))
     }
 
     /**
@@ -2470,17 +2472,26 @@ object AnotherDungeon {
         if (room != null && takeRoomChest(r, ms, chest, room)) return
         // close by: the chest's "!" shows; look around the spot, a little further each side, until it does
         val dir = if (party != null && chest.x < party.x) -1.0 else 1.0
+        // a chest at a street's end: the walk can stop a little short of the wall. In a drafted dungeon, whose
+        // drawn streets end a little early, the walk goes on into the wall before the first look
+        val endSeg = ms.layout?.let { Route.segOf(it, chest) }
+        val toWall = when {
+            endSeg == null || r.pos == null -> 0.0
+            abs(chest.x - endSeg.x2) < 0.012 -> 1.0
+            abs(chest.x - endSeg.x1) < 0.012 -> -1.0
+            else -> 0.0
+        }
+        val pushFirst = r.spec.drafted && toWall != 0.0
+        if (pushFirst) {
+            Stick.walk(ctx, toWall, table(ctx, ms).holdMs(WALL_PUSH).toLong())
+            ctx.wait(0.4)
+            fight(r)
+        }
         // the "!" pops up a while after the party stops: watch for it before looking around
         if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
-        // a chest at a street's end: the walk can stop a little short of the wall. One short extra walk into
-        // the wall and another look is still the fixed path; only then the look-around below (reported)
-        val endSeg = ms.layout?.let { Route.segOf(it, chest) }
-        if (endSeg != null && r.pos != null && ms.layout != null) {
-            val toWall = when {
-                abs(chest.x - endSeg.x2) < 0.012 -> 1.0
-                abs(chest.x - endSeg.x1) < 0.012 -> -1.0
-                else -> 0.0
-            }
+        // one short extra walk into the wall and another look is still the fixed path; only then the
+        // look-around below (reported)
+        if (!pushFirst && ms.layout != null) {
             if (toWall != 0.0) {
                 val t = table(ctx, ms)
                 MacroLog.i("no \"!\" at the chest on the street's end: one short walk into the wall, then another look")
@@ -2497,12 +2508,12 @@ object AnotherDungeon {
         val p0 = r.pos
         if (l0 != null && p0 != null) {
             val t = table(ctx, ms)
-            repeat(4) {
+            for (look in 0 until 4) {
                 // a battle can start just as the party stops by the chest (no "!" then, and no area
                 // map to read): fight it first, then look for the "!" again
                 if (fight(r) && chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
                 // the minimap first; the area map once that read did not bring the "!"
-                val at = readSpot(r, l0, r.pos ?: p0, "no \"!\" at the chest", minimapFirst = it == 0) ?: return@repeat
+                val at = readSpot(r, l0, r.pos ?: p0, "no \"!\" at the chest", minimapFirst = look == 0) ?: continue
                 MacroLog.i("no \"!\" yet: the map shows the party at (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)}), chest at ${"%.3f".format(chest.x)}")
                 r.pos = at
                 val d = chest.x - at.x
@@ -2512,11 +2523,13 @@ object AnotherDungeon {
                     searchWalk(r, l0, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (off its street)")
                     r.pos = Point(chest.x, Route.segOf(l0, chest)?.y ?: chest.y)
                     if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
-                    return@repeat
+                    continue
                 }
-                if (abs(d) < 0.004) return@repeat
-                // a read a little behind the way the party walked is a wobbly marker: don't turn back for it
-                if (r.lastDir != 0.0 && d * r.lastDir < 0 && abs(d) <= 0.01) return@repeat
+                // the party reads at the chest (a read a little behind the way it walked is a wobbly marker: don't
+                // turn back for it). Drafted data: looking at the map again tells nothing new, so step on to look around
+                if (abs(d) < 0.004 || (r.lastDir != 0.0 && d * r.lastDir < 0 && abs(d) <= 0.01)) {
+                    if (r.spec.drafted) break else continue
+                }
                 r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
                 if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
             }
@@ -2593,7 +2606,9 @@ object AnotherDungeon {
         val ctx = r.ctx
         val doorX = room.doorX
         val layout = ms.layout ?: return false
-        if (r.pos == null) return false
+        // where the leg to this chest ended: the next leg's stored holds are counted from there
+        val from = r.pos ?: return false
+        val planFrom = r.planPos
         val t = table(ctx, ms)
         val spot = "(${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})"
         fun street(dx: Double) {
@@ -2624,7 +2639,8 @@ object AnotherDungeon {
         if (roomSign(r, inside = false, seconds = 0.5) != null) {
             r.missed += "map ${r.map + 1} chest at $spot: the side room's door did not open"
             Trail.missing(ctx, "map ${r.map + 1}: the side room's door did not open (chest at $spot)", r.trailFields())
-            street(chest.x - doorX - off)
+            street(from.x - doorX - off)
+            r.planPos = planFrom
             r.chestsDone++
             return true
         }
@@ -2647,7 +2663,9 @@ object AnotherDungeon {
             while (!opened && steps < 2 * ROOM_STEPS) { walk(-room.dir); steps++; opened = openBubble(r) }
         }
         task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, leaving the side room")
-        if (net != 0L) { Stick.walk(ctx, if (net > 0) -1.0 else 1.0, abs(net)); ctx.wait(0.6); fight(r) }
+        // (one long hold goes further than the same time in short ones, so it is walked back the way it was walked)
+        val backDir = if (net > 0) -1 else 1
+        repeat((abs(net) / ROOM_STEP_MS).toInt()) { walk(backDir) }
         var back = roomSign(r, inside = true, seconds = 2.5)
         if (back == null) {
             r.searched += "map ${r.map + 1}: looked for the side room's way out (chest at $spot)"
@@ -2667,8 +2685,8 @@ object AnotherDungeon {
         roomSign(r, inside = true, seconds = 0.5)?.let { useRoomDoor(r, it) }
         // out again at the door: back to the stop the next leg starts from
         r.pos = Point(doorX + off, chest.y)
-        street(chest.x - doorX - off)
-        r.planPos = chest
+        street(from.x - doorX - off)
+        r.planPos = planFrom
         r.lastDir = 0.0
         when {
             opened -> ctx.count("chests")
