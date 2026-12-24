@@ -234,6 +234,8 @@ the progress tables. It never overwrites a macro.
 - `random_sparkles: true` in the choices file (the page says a random number of sparkle points spawns on
   each map): every map but the boss's gets `sparkle_icons`, their drawn icons are not stored, and the macro
   gets the `sparkles` option.
+- `hunt_horrors: true` in the choices file (a dungeon whose enemies are the stops): the `hunt_horrors` option starts
+  on.
 - Several rows of type Boss and no map marked `(boss)`: each "boss spot" icon is a stop (`bosses`), their number
   must equal the rows'. "Something to press" and other icons the page can't explain are no stops. The last map's
   one door is its arrival; the portal out has no stored spot, so after its stops the run looks for it, answers Yes

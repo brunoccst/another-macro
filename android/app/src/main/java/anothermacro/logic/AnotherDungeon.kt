@@ -1951,6 +1951,8 @@ object AnotherDungeon {
             // book says which visit this is, a finished mission means the last one (the way to the exit)
             // a part run starting past the first map says which visit it means: no mission book needed
             r.map < 0 && r.parts?.neverEnters == true && r.parts!!.from in tied -> r.parts!!.from
+            // no stored tour, so no mission to read: the run is at the first of them
+            r.map < 0 && r.spec.maps.none { hasTours(it) } -> tied.first()
             r.map < 0 -> {
                 if (r.mission == null) missionRead(r)
                 val last = r.missionDone || r.missionAccomplished

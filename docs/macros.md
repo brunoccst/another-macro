@@ -85,6 +85,8 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [mysterious-vortex-isle-of-gospel](../macros/dungeon/mysterious-vortex-isle-of-gospel.yaml) | Mysterious Vortex - Isle of Gospel runs. Not tested yet. |
 | Another Dungeon | [mysterious-vortex-dust-city](../macros/dungeon/mysterious-vortex-dust-city.yaml) | Mysterious Vortex - Dust City runs. Not tested yet. |
 | Another Dungeon | [mysterious-vortex-warped-cochlea](../macros/dungeon/mysterious-vortex-warped-cochlea.yaml) | Mysterious Vortex - Warped Cochlea runs. Not tested yet. |
+| Another Dungeon | [transitory-time-space](../macros/dungeon/transitory-time-space.yaml) | Transitory Time Space runs. Not tested yet. |
+| Another Dungeon | [ephemeral-time-space](../macros/dungeon/ephemeral-time-space.yaml) | Ephemeral Time Space runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -220,7 +222,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 |---|---|---|---|
 | `moonlight_forest` | Moonlight Forest | standard | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) |
 | `industrial_ruins` | Industrial Ruins | standard | [industrial-ruins](../macros/dungeon/industrial-ruins.yaml), not tested |
-| `transitory_time_space` | Transitory Time Space | sealed_realm | todo |
+| `transitory_time_space` | Transitory Time Space | sealed_realm | [transitory-time-space](../macros/dungeon/transitory-time-space.yaml), not tested |
 | `nadara_volcano` | Nadara Volcano | standard | [nadara-volcano](../macros/dungeon/nadara-volcano.yaml), not tested |
 | `man_eating_marsh` | Man-eating Marsh | standard | [man-eating-marsh](../macros/dungeon/man-eating-marsh.yaml), not tested |
 | `miglance_labyrinth` | Miglance Labyrinth | standard | [miglance-labyrinth](../macros/dungeon/miglance-labyrinth.yaml), not tested |
@@ -287,7 +289,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `meigoku` | Meigoku | standard | [meigoku](../macros/dungeon/meigoku.yaml), not tested |
 | `what_the_planet_dreamt` | What the Planet Dreamt | standard | [what-the-planet-dreamt](../macros/dungeon/what-the-planet-dreamt.yaml), not tested |
 | `homes_lost_atelier` | Home's Lost Atelier | standard | todo |
-| `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | todo |
+| `ephemeral_time_space` | Ephemeral Time Space | sealed_realm | [ephemeral-time-space](../macros/dungeon/ephemeral-time-space.yaml), not tested |
 | `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |
 | `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |
 | `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml), not tested |
