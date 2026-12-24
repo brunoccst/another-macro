@@ -254,6 +254,8 @@ object HowItWorks {
         fun dir() = if (p.getOrNull(1)?.uppercase() == "R") "right" else "left"
         return Step(when (p[0].uppercase()) {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
+            "RUCYANA_ENTRANCE" -> "In the entrance room, walk both ways and read every \"!\"; Yes only to the door's question that there is no return, anything else is closed (the trader included)"
+            "RUCYANA" -> "In the one large map: up the stair to the middle teleporter and pick a corner (never Current or Unknown Location, never Cancel); the layout is told by where the party lands, and where two layouts share a corner by walking to both walls; every outer chest in the stored order, each enemy standing in a street walked to and fought first; back through the corner teleporter to the middle (Center); down to the exit door and read its inscription. The run stops there, party inside: the Treasure Room and the exit are not built. Anything that does not match stops the run with a screenshot"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"
             "CHEST" -> "Walk ${dir()} until the chest's \"!\" shows and open it"
             "ASK" -> "Tap the \"!\" here and leave its menu or question open for the next step; when the next step picks a destination, the destination list must show, else the box is closed, the party pushes toward the exit and asks again (never a blind pick)"

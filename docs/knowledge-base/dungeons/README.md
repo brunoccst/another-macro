@@ -76,7 +76,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | no phone notes yet (macro not tested) |
 | Proto Eden | [proto-eden.md](proto-eden.md) | no phone notes yet (macro not tested) |
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | no phone notes yet (macro not tested) |
-| Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | no phone notes yet (macro not tested) |
+| Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | 2026-12-24, by hand (rebuilt macro not tested) |
 | Saki's Dream World | [sakis-dream-world.md](sakis-dream-world.md) | no phone notes yet (macro not tested) |
 | Sapient Complex: Midnight | [sapient-complex-midnight.md](sapient-complex-midnight.md) | no phone notes yet (macro not tested) |
 | Sea of Ice | [sea-of-ice.md](sea-of-ice.md) | - |

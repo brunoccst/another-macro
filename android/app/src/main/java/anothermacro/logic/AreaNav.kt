@@ -366,6 +366,10 @@ object AreaNav {
         return mask
     }
 
+    /** No street reaches the screen's outer edges, so a gold spot there is never the party. */
+    internal fun markerCanBe(x: Double): Boolean = x > MARKER_EDGE && x < 1 - MARKER_EDGE
+    private const val MARKER_EDGE = 0.06
+
     /** The party marker: a gold-rimmed eye, wider than tall, away from the [targets] (chest icons are gold too). */
     private fun findPartyMarkers(bgr: Mat, targets: List<Point>): List<Point> {
         val hsv = Mat(); Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
@@ -386,6 +390,7 @@ object AreaNav {
             if (area >= 300) seen += "(${"%.3f".format(cx)},${"%.3f".format(cy)} ${bw.toInt()}x${bh.toInt()} a${area.toInt()})"
             // the eye is wider than tall (quest "!" markers are taller); its size follows the map's zoom
             if (area < 220 || aspect < 1.05 || aspect > 1.9 || bw < 24 || bw > 110) continue
+            if (!markerCanBe(cx)) continue
             if (targets.any { abs(cx - it.x) < 0.02 && abs(cy - it.y) < 0.04 }) continue
             found += area * (1.0 - abs(aspect - 1.35)) to Point(cx, cy)
         }

@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 78 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 18 / 82 |
+| Dungeons with phone notes | 19 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 72 / 78 |
 | Cats with a stored route | 32 / 73 |
@@ -41,6 +41,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Xeno-Domain | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
+| Ruins of Rucyana | built, not tested | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
 | Entrana | built, not tested | ✅ | ✅ | ✅ |
 | Jasmond | built, not tested | ✅ | ✅ | ✅ |
@@ -78,7 +79,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Ratle Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
 | Former KMS HQ | built, not tested | ✅ | - | ✅ |
-| Ruins of Rucyana | built, not tested | ✅ | - | ✅ |
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
 | Proto Eden | built, not tested | ✅ | - | ✅ |
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
@@ -190,9 +190,10 @@ With a hub, where the way between the maps is searched on the first runs:
 Sealed Realm, where the enemies are the stops and the boss floor follows:
 [Transitory Time Space](knowledge-base/dungeons/transitory-time-space.md) and
 [Ephemeral Time Space](knowledge-base/dungeons/ephemeral-time-space.md).
-Built by hand and not run on the phone: [Ruins of Rucyana](knowledge-base/dungeons/ruins-of-rucyana.md) takes the outer
-chests of whichever layout comes up, reads the exit's inscription and stops (2 green keys a run); the Treasure Room, the
-exit's condition and the exit are the next step, after that first run.
+Built by hand: [Ruins of Rucyana](knowledge-base/dungeons/ruins-of-rucyana.md) passes the entrance room, takes the outer
+chests of whichever layout comes up (fighting the Ruins Undead in the way), reads the exit's inscription and stops (2
+green keys a run). Its first phone run (2026-12-24, by hand after the macro stopped) led to the rebuilt start and layout
+finding, not run on the phone yet. The Treasure Room, the exit's condition and the exit are the next step.
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow painting (red keys);
 the other paintings are not built, and Purgatory is locked until its story is cleared.
 Also drafted, from maps whose two ways the run tells apart:

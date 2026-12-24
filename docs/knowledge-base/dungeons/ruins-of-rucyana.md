@@ -91,12 +91,71 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24 (by hand, on a run with layout 2; the fixed macro has not run yet).
+
+### How it is entered
+
+2 green keys lead into a room titled "Ruins of Rucyana - Entrance" (the trader and a sign tablet). Its door's "!" asks "If
+you go through the door, you won't be able to return. Do you wish to proceed?"; Yes leads to the central area (title "Ruins
+of Rucyana"), where the party arrives mid-room. The exit door (sun) is just right of the start, its inscription left of it
+("To unlock the exit: Eliminate 3 Ruins Undead standing in the way." on 2026-12-24), two Ingot pots at the right end.
+
+The teleporter is one stair up (an upward flick; a held stick does nothing) just right of the exit door, then a little left.
+Its "!" says "Choose a destination." with six buttons (2 by 3; the order varies): from the centre only the unlocked corner
+("Southeast") is bright, from a corner only "Center"; the others are Unknown Location, Current Location and Cancel. A corner
+lands next to its teleporter, "Center" directly in front of the central one. From there: right 800 ms, stair down, left 800 ms
+brings the exit door's "!" and the inscription into view.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | Southeast teleporter | (0.658, 0.755) | 2026-12-24 | equals the stored (0.658, 0.757) |
+| 1 | Central rows | 0.499 and 0.583 | 2026-12-24 | stored 0.500 and 0.586 |
+| 1 | Southeast rows | 0.668 and 0.755 | 2026-12-24 | stored 0.671 and 0.757 |
+| 1 | Southeast stairs | x 0.647 up, 0.628 down | 2026-12-24 | stored 0.648 and 0.627 |
+| 1 | Southeast lower street | 0.5645 to 0.6785 | 2026-12-24 | stored 0.566 to 0.680; about 7.5 s wall to wall |
+
+The area map never moves (the whole map is fitted on the screen), only the party's marker does, so the stored numbers are
+screen fractions. It shows walked streets only; an icon shows once explored. Streets are about 23 px thick (2400 x 1080),
+see-through grey. Walking speed: about 0.0145 to 0.016 map widths a second (3000 ms = 0.043; 6000 ms = 0.094).
+
+A Ruins Undead (a big mummy, a spiked "!" on the map) blocks a street until fought, and counts for the exit's condition
+when it is the day's. Southeast corner: the upper street (row 0.671) ends at 0.680 to the right, its left part is blocked by
+one, a stair goes up from it to the fish statue on row 0.586. A lever on the lower street's wall says "Nothing happens.".
+A battle can start on a stair flick.
+
+### What the macro's checks are based on
+
+The box's words: "won't be able to return" and "proceed" (the entrance door, answered Yes), "destination" (the teleporter),
+"unlock the exit", "eliminate", "Ruins Undead" and the wiki's condition words (the inscription, closed). The marker on a
+stored street; a spot within 0.06 of the screen's sides is never taken for the marker (a gold spot at x 0.024 was).
+
+Telling the layout: the corner the party lands in. Layouts 1 and 3 put the southwest teleporter on the same spot and the
+northwest ones 0.007 apart; there the street is walked to both walls (distance left / right of the teleporter: northwest
+layout 1 0.008 / 0.054, layout 3 0.031 / 0.008; southwest layout 1 0.039 / 0.047, layout 3 0.007 / 0.093).
+
+### Fallbacks left
+
+A central room with no stair up right of the exit door (the teleporter is then looked for on the party's street), and a
+stored Ruins Undead spot where no battle comes (told in the run outcome).
+
+### Open questions
+
+- Hold times from the arrival in the central room to the stair and the exit door.
+- Layouts 1 and 3 were not seen on the phone; their positions and walking speed are taken to match layout 2's.
+- Whether fire hazards or cracked walls block a street of the chest route.
+- Whether the corner is random each run.
+- The central area's teleporter and door positions of layouts 1 and 3.
+
+### History
+
+- 2026-12-24: first run by hand. The first macro stopped in the entrance room and could not tell the layout.
 
 ## Icons on the area maps
 
 Source: the three minimaps (1920 x 1080) on the wiki page above, read 2026-12-23. No image is saved. Nothing here is checked
-on the phone yet.
+on the phone except the layout 2 positions listed under Found on the phone.
 
 ### Conversion
 
@@ -104,7 +163,8 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's `layouts:` hold these street rows, streets, stairs, teleporters and the Ruins Undead (`blockers:`); each chest
+stands on its street's row.
 
 ### Open questions
 
