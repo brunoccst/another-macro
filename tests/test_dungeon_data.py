@@ -14,7 +14,7 @@ MAP_KEYS = {"chests_unknown", "names", "segs", "links", "chests", "arrival", "ex
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses",
             "group", "exits", "boss_name", "free", "doors", "door_ends",
-            "side_rooms"}
+            "side_rooms", "measure_start"}
 
 
 def specs():
@@ -67,7 +67,7 @@ def test_dungeon_block_keys(name):
         if "pick" not in data:
             assert bosses == 1 if data.get("boss") else bosses <= 1, f"{did}: one boss map when the dungeon names a boss"
     for a, area in (d.get("areas") or {}).items():
-        assert set(area) <= {"boss", "maps"}, (name, a)
+        assert set(area) <= {"boss", "maps", "tested"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
         assert set(route) == {"boss", "words", "maps"}, (name, r)
 

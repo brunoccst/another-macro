@@ -345,7 +345,11 @@ What it means for the project:
   is sold by the Rope Vendor (4). Buying it may cost currency: ask the user first
   (AGENTS.md 5.3), the macro must not buy rope on its own.
 - The tavern (6) matters for Magical Forest 4.
-- Phone positions of these eight places are not measured yet; map them with the user's recording.
+- Read from the same labelled picture (+-0.005, not checked on the phone): two streets, lower row y 0.559 (x 0.427 to 0.573) and top row y 0.441
+  (x 0.443 to 0.573), one stair at x 0.532. On the lower row: mission swap x 0.449 (also where the party arrives), exit door 0.478, Sams around
+  0.508, rope vendor 0.556. On the top row: straw dolls 0.464, tavern 0.494, warp statue 0.533 (at the top of the stair), well 0.566. The street
+  length and the stair's distance from the east end match the Research Lab's within 0.002, so the Lab's Sam stops are its start values.
+- No macro run needs the rope, the well, the tavern, the dolls or the slates (story only): a box they open is answered No.
 
 ## Found on the phone
 
@@ -706,10 +710,12 @@ The sketch's streets are lined up with the stored Lab layout (`macros/dungeon/to
 
 #### Magical Forest (game area map)
 
-Phone x = (240 + 1.5 px) / 2400 and phone y = 1.5 (py + 6) / 1080, where px/py are pixels of the
-1280x720 screenshot. This is the conversion checked on the Secret Factory's 4 statues. Icon
-positions were read by eye: +-0.01. Not yet checked on the phone for this map: the first
-mapping run should walk to one corner statue and one chest and confirm.
+Phone x = (240 + 1.5 px) / 2400 and phone y = 1.5 py / 1080 - 0.001, where px/py are pixels of the 1280x720 screenshot. Street edges were
+read from the pixels (2026-12-24); the same method on the Factory's screenshot put all 29 stairs within 0.002 of the stored ones. An earlier
+reading by eye added 6 to py, which put every row 0.009 too low. Not yet checked on the phone for this map.
+
+The drawn street is 0.0214 of the picture's height thick (0.0333 on maps walked at scale 1.0, 0.0167 on the Factory), so the stored
+`walk_fit` is 0.64.
 
 #### Secret Factory (game area map)
 
@@ -808,91 +814,95 @@ Stairs: not listed for this picture; the stored layout in the yaml (`links:`) ho
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| gear | corner warp statue | (0.320,0.147) | no |
-| gear | corner warp statue | (0.699,0.147) | no |
-| gear | corner warp statue | (0.300,0.828) | no |
-| gear | corner warp statue | (0.689,0.832) | no |
-| sack | chest | (0.597,0.143) | no |
-| sack | chest | (0.300,0.314) | no |
-| sack | chest | (0.443,0.312) | no |
-| sack | chest | (0.546,0.401) | no |
-| sack | chest | (0.433,0.571) | no |
-| sack | chest | (0.372,0.657) | no |
-| sack | chest | (0.546,0.657) | no |
-| sack | chest | (0.402,0.831) | no |
-| triangle "!" | possible Mimic | (0.423,0.143) | no |
-| triangle "!" | possible Mimic | (0.637,0.163) | no |
-| triangle "!" | possible Mimic | (0.351,0.247) | no |
-| triangle "!" | possible Mimic | (0.556,0.335) | no |
-| triangle "!" | possible Mimic | (0.617,0.312) | no |
-| triangle "!" | possible Mimic | (0.382,0.592) | no |
-| triangle "!" | possible Mimic | (0.484,0.592) | no |
-| triangle "!" | possible Mimic | (0.699,0.657) | no |
-| triangle "!" | possible Mimic | (0.657,0.765) | no |
-| triangle "!" | possible Mimic | (0.607,0.831) | no |
-| star "!" | field enemy | (0.433,0.250) | no |
-| star "!" | field enemy | (0.586,0.251) | no |
-| star "!" | field enemy | (0.362,0.421) | no |
-| star "!" | field enemy | (0.504,0.421) | no |
-| star "!" | field enemy | (0.658,0.421) | no |
-| star "!" | field enemy | (0.331,0.592) | no |
-| star "!" | field enemy | (0.627,0.592) | no |
-| star "!" | field enemy | (0.443,0.679) | no |
-| star "!" | field enemy | (0.566,0.765) | no |
-| hand | medal spot | (0.311,0.228) | no |
-| hand | medal spot | (0.586,0.489) | no |
-| hand | medal spot | (0.699,0.746) | no |
-| lone "!" | lone "!" | (0.504,0.163) | no |
-| lone "!" | lone "!" | (0.525,0.143) | no |
-| lone "!" | lone "!" | (0.638,0.289) | no |
-| lone "!" | lone "!" | (0.402,0.421) | no |
-| lone "!" | lone "!" | (0.300,0.487) | no |
-| lone "!" | lone "!" | (0.688,0.489) | no |
-| lone "!" | lone "!" | (0.586,0.592) | no |
-| lone "!" | lone "!" | (0.351,0.721) | no |
-| lone "!" | lone "!" | (0.463,0.829) | no |
-| lone "!" | lone "!" | (0.484,0.850) | no |
-| cyan star | Horror | (0.403,0.338) | no |
-| cyan star | Horror | (0.659,0.679) | no |
-| cyan star | Horror | (0.361,0.765) | no |
-| eye (party marker) | next to the bottom-left statue: the run was at that corner | (0.300,0.851) | no |
-| double arrow | entrance to another area, not used | (0.501,0.476) | no |
-| double arrow | entrance to another area, not used | (0.515,0.818) | no |
+| gear | corner warp statue | (0.321,0.155) | yes |
+| gear | corner warp statue | (0.699,0.155) | yes |
+| gear | corner warp statue | (0.300,0.843) | yes |
+| gear | corner warp statue | (0.689,0.843) | yes |
+| sack | chest | (0.597,0.155) | yes (chest tour) |
+| sack | chest | (0.300,0.327) | yes (chest tour) |
+| sack | chest | (0.443,0.327) | yes (chest tour) |
+| sack | chest | (0.546,0.413) | yes (chest tour) |
+| sack | chest | (0.433,0.585) | yes (chest tour) |
+| sack | chest | (0.372,0.671) | yes (chest tour) |
+| sack | chest | (0.546,0.671) | yes (chest tour) |
+| sack | chest | (0.402,0.843) | yes (chest tour) |
+| triangle "!" raised like a sack | Mimic chest spot by the wiki | (0.423,0.155) | yes (chest and Mimic tours) |
+| triangle "!" raised like a sack | Mimic chest spot by the wiki | (0.617,0.327) | yes (chest and Mimic tours) |
+| triangle "!" raised like a sack | Mimic chest spot by the wiki | (0.699,0.671) | yes (chest and Mimic tours) |
+| triangle "!" raised like a sack | Mimic chest spot by the wiki | (0.607,0.843) | yes (chest and Mimic tours) |
+| triangle "!" on the street | poison mist by the wiki | (0.638,0.155) | yes (Mimic tour, a wall to walks) |
+| triangle "!" on the street | poison mist by the wiki | (0.351,0.241) | yes (Mimic tour, a wall to walks) |
+| triangle "!" on the street | poison mist by the wiki | (0.556,0.327) | yes (Mimic tour, a wall to walks) |
+| triangle "!" on the street | poison mist by the wiki | (0.382,0.585) | yes (Mimic tour, a wall to walks) |
+| triangle "!" on the street | poison mist by the wiki | (0.484,0.585) | yes (Mimic tour, a wall to walks) |
+| triangle "!" on the street | poison mist by the wiki | (0.658,0.757) | yes (Mimic tour, a wall to walks) |
+| star "!" | field enemy | (0.433,0.241) | yes (enemy tour) |
+| star "!" | field enemy | (0.586,0.241) | yes (enemy tour) |
+| star "!" | field enemy | (0.362,0.413) | yes (enemy tour) |
+| star "!" | field enemy | (0.504,0.413) | yes (enemy tour) |
+| star "!" | field enemy | (0.658,0.413) | yes (enemy tour) |
+| star "!" | field enemy | (0.331,0.585) | yes (enemy tour) |
+| star "!" | field enemy | (0.628,0.585) | yes (enemy tour) |
+| star "!" | field enemy | (0.443,0.671) | yes (enemy tour) |
+| star "!" | field enemy | (0.566,0.757) | yes (enemy tour) |
+| hand | medal spot, shown in the picture | (0.310,0.241) | yes (medal tour) |
+| hand | medal spot, shown in the picture | (0.587,0.499) | yes (medal tour) |
+| hand | medal spot, shown in the picture | (0.699,0.757) | yes (medal tour) |
+| none | medal spot, from the wiki on the measured street ends | (0.493,0.241) | yes (medal tour) |
+| none | medal spot, from the wiki on the measured street ends | (0.402,0.499) | yes (medal tour) |
+| none | medal spot, from the wiki on the measured street ends | (0.504,0.757) | yes (medal tour) |
+| lone "!" | blockage | (0.505,0.155) | yes (cleared on the way) |
+| lone "!" | blockage | (0.638,0.327) | yes (cleared on the way) |
+| lone "!" | blockage | (0.403,0.413) | yes (cleared on the way) |
+| lone "!" | blockage | (0.586,0.585) | yes (cleared on the way) |
+| lone "!" | blockage | (0.351,0.757) | yes (cleared on the way) |
+| lone "!" | blockage | (0.484,0.843) | yes (cleared on the way) |
+| lone "!" | hologram | (0.525,0.155) | yes (hologram tour) |
+| lone "!" | hologram | (0.300,0.499) | yes (hologram tour) |
+| lone "!" | hologram | (0.689,0.499) | yes (hologram tour) |
+| lone "!" | hologram | (0.464,0.843) | yes (hologram tour) |
+| cyan star | Horror, two patrol points on its street | (0.368,0.327) | yes (Horror tour) |
+| cyan star | Horror, two patrol points on its street | (0.404,0.327) | yes (Horror tour) |
+| cyan star | Horror, two patrol points on its street | (0.606,0.671) | yes (Horror tour) |
+| cyan star | Horror, two patrol points on its street | (0.659,0.671) | yes (Horror tour) |
+| cyan star | Horror, two patrol points on its street | (0.361,0.757) | yes (Horror tour) |
+| eye (party marker) | next to the bottom-left statue: the run was at that corner | (0.300,0.843) | yes, the south-west start |
+| double arrow | entrance to another area, not used | (0.501,0.467) | no |
+| double arrow | entrance to another area, not used | (0.515,0.809) | no |
 
 The user said on 2026-12-14 that the cyan stars are Horrors.
 
-- The big "!" at the top centre is the background statue showing through the semi-transparent
-  map; it is not part of the map (user, 2026-12-14).
-- The two double arrows, at (0.501,0.476) and (0.515,0.818), are entrances to another area; the
+- The big "!" at the top centre is the background statue showing through the semi-transparent map; it is not part of the map (user,
+  2026-12-14).
 
-The party marker sits next to the bottom-left statue in the picture: the run was at that corner.
+Street rows (phone y) and their pieces (x from to):
 
-The grid has 9 street rows and runs from x 0.296 to 0.704 (the Secret Factory has 12 rows and
-runs from x 0.341 to 0.659). The Magical Forest is therefore wider and shorter.
-
-Streets: parts per row are not listed. Street rows (phone y): 0.164, 0.247, 0.335, 0.421, 0.506, 0.592, 0.679, 0.765, 0.851.
-
-Vertical connectors between two rows (phone x), measured from the picture:
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.155 | 0.317 to 0.405; 0.419 to 0.578; 0.593 to 0.702 |
+| 0.241 | 0.306 to 0.476; 0.489 to 0.691 |
+| 0.327 | 0.296 to 0.445; 0.463 to 0.599; 0.612 to 0.692 |
+| 0.413 | 0.306 to 0.548; 0.562 to 0.703 |
+| 0.499 | 0.295 to 0.405; 0.418 to 0.477; 0.491 to 0.568; 0.583 to 0.692 |
+| 0.585 | 0.295 to 0.415; 0.430 to 0.681 |
+| 0.671 | 0.296 to 0.375; 0.388 to 0.522; 0.541 to 0.702 |
+| 0.757 | 0.306 to 0.506; 0.525 to 0.702 |
+| 0.843 | 0.295 to 0.405; 0.418 to 0.610; 0.623 to 0.692 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| 1 - 2 (0.164 - 0.247) | 0.382, 0.453, 0.556, 0.607, 0.679 |
-| 2 - 3 (0.247 - 0.335) | 0.331, 0.412, 0.525, 0.638 |
-| 3 - 4 (0.335 - 0.421) | 0.382, 0.484, 0.576, 0.679 |
-| 4 - 5 (0.421 - 0.506) | 0.321, 0.433, 0.525, 0.638 |
-| 5 - 6 (0.506 - 0.592) | 0.361, 0.464, 0.556, 0.607 |
-| 6 - 7 (0.592 - 0.679) | 0.310, 0.403, 0.504, 0.658 |
-| 7 - 8 (0.679 - 0.765) | 0.464, 0.587, 0.679 |
-| 8 - 9 (0.765 - 0.851) | 0.321, 0.382, 0.433, 0.546, 0.638 |
-
-Some row 1 to 9 streets are broken into pieces by short gaps (for example row 1 between x about
-0.43 and 0.45 and again near 0.58): walk the connectors above, not straight along a row, and
-confirm every gap on the phone. Icons hide parts of the streets in the picture, so a gap that
-is only an icon may not be a real break.
+| 1 - 2 (0.155 - 0.241) | 0.381, 0.452, 0.555, 0.606, 0.678 |
+| 2 - 3 (0.241 - 0.327) | 0.330, 0.412, 0.524 |
+| 3 - 4 (0.327 - 0.413) | 0.381, 0.483, 0.576, 0.678 |
+| 4 - 5 (0.413 - 0.499) | 0.320, 0.432, 0.524, 0.637 |
+| 5 - 6 (0.499 - 0.585) | 0.361, 0.463, 0.555, 0.606 |
+| 6 - 7 (0.585 - 0.671) | 0.309, 0.401, 0.504, 0.657 |
+| 7 - 8 (0.671 - 0.757) | 0.463, 0.586, 0.678 |
+| 8 - 9 (0.757 - 0.843) | 0.320, 0.381, 0.432, 0.545, 0.637 |
 
 ### Map 5, Toto's Village
 
-No phone positions measured: the labelled map is in [From the wiki](#extra-totos-village-magical-forest-safe-zone).
+Read from the labelled map, not measured on the phone: see [From the wiki](#extra-totos-village-magical-forest-safe-zone).
 
 ### Against the stored data
 
@@ -907,18 +917,25 @@ No phone positions measured: the labelled map is in [From the wiki](#extra-totos
 - Chest and enemy spots on the Factory repeated across runs (user, 2026-12-14); assume the
   same here until a second screenshot shows otherwise.
 
-#### Magical Forest: base plan for fixed paths (not built)
+#### Magical Forest: stored paths (built 2026-12-24, not run on the phone)
 
-1. Start corner is random (one of the 4 statues); the three other corner statues must be
-   touched once before they can be used (wiki). Plan one tour per start corner.
-2. For every start corner, plan one order that visits all 3 hands, all 8 chests and every
-   Mimic and field enemy needed by the mission, using the connectors above.
-3. Missions decide what to visit: medals (hands), open chests (sacks), Horrors (cyan stars),
-   Mimics (any triangle), hologram (lone "!"). Store one fixed path per mission kind, as for
-   the Factory.
-4. Discovery is only a reported fallback.
-5. Before any macro code: map the Forest on the phone with the user's recording and check the
-   conversion on one statue and one chest.
+The option `world: Magical Forest` of the Toto macro (`areas: magical_forest:`), one run a start until confirmed. One stored tour per
+mission kind from all four statues, as on the Factory; every run takes the south-west entry (its arrival is the only one the screenshot
+shows, and it is within 11% of the best corner on every mission).
+
+Unknown until a run, and what the macro does then:
+
+- Map titles "Toto's Village" and "Magical Forest": no match: waits, then stops with the screen's text.
+- Arrival spot after each statue's entry: one area map look the first time; off by more than 0.01: the seen x is used; another street row: stops.
+- Which 3 medal spots are active, which side each sparkle shows: one look; an empty stored end is retried and reported.
+- Walk speed: starts at 0.64, learned from the looks.
+- Whether the mist opens with a tool, and its question: walls; a box at one is logged and answered No.
+- Sam stops and the exit door: the Lab's holds; a reported step by step search when they miss.
+- Whether a walk that ends at a mist spot can go on past it: a stall is located by one look and reported.
+- The statue list's words: a missing corner takes another one the list shows, else stops.
+
+After the first run: store the measured starts, the Sam holds and `walk_fit` from the trail, and `FOREST_MIST_OPENS` in
+`src/another_macro/toto_tours.py` if the mist asked a question.
 
 #### Secret Factory
 

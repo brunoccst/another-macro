@@ -1,6 +1,7 @@
-"""The Toto Secret Factory's stored medal and chest tours (src/another_macro/toto_tours.py)."""
+"""The Toto Theater World's stored tours, both movie worlds (src/another_macro/toto_tours.py)."""
 import re
 
+import pytest
 import yaml
 
 from another_macro import toto_tours as tt
@@ -9,16 +10,25 @@ from another_macro import toto_tours as tt
 KB_CHESTS = [(0.348, 0.143), (0.496, 0.208), (0.455, 0.337), (0.438, 0.401), (0.422, 0.53), (0.348, 0.659), (0.504, 0.659), (0.634, 0.853)]
 TOURS = ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour")
 KB_HANDS = [(0.341, 0.337), (0.429, 0.659), (0.518, 0.789)]
+WORLDS = list(tt.WORLDS.values())
+
+
+def world_map(w):
+    return tt.world_map(w)[1]
 
 
 def factory_map():
-    d = yaml.safe_load(tt.FILE.read_text(encoding="utf-8"))["dungeon"]
-    return next(m for m in d["maps"] if m["names"][0] == tt.FACTORY)
+    return world_map(tt.FACTORY_WORLD)
 
 
-def test_the_stored_block_is_what_the_generator_makes():
+@pytest.fixture(params=WORLDS, ids=[w.name for w in WORLDS])
+def world(request):
+    return request.param
+
+
+def test_the_stored_block_is_what_the_generator_makes(world):
     text = tt.FILE.read_text(encoding="utf-8")
-    assert tt.render() in text, "run: python -m another_macro.toto_tours --write"
+    assert tt.render(world) in text, "run: python -m another_macro.toto_tours --write"
 
 
 def test_every_chest_of_the_wiki_map_is_a_stored_spot_and_every_hand_too():
@@ -32,8 +42,8 @@ def test_every_chest_of_the_wiki_map_is_a_stored_spot_and_every_hand_too():
     assert any(close(h, (0.660, 0.403)) for h in hands) and any(close(h, (0.464, 0.467)) for h in hands)
 
 
-def test_a_leg_exists_for_every_way_the_tour_walks():
-    m = factory_map()
+def test_a_leg_exists_for_every_way_the_tour_walks(world):
+    m = world_map(world)
     for key in TOURS:
         t = m[key]
         ids = [s["id"] for s in t["spots"]]
@@ -59,8 +69,8 @@ def test_a_leg_exists_for_every_way_the_tour_walks():
         assert set(t["starts"]) == set(names)
 
 
-def test_every_leg_is_well_formed_and_ends_at_its_target():
-    m = factory_map()
+def test_every_leg_is_well_formed_and_ends_at_its_target(world):
+    m = world_map(world)
     for key in TOURS:
         t = m[key]
         at = {s["id"]: s["at"] for s in t["spots"]}
@@ -69,18 +79,18 @@ def test_every_leg_is_well_formed_and_ends_at_its_target():
         for k, moves in t["legs"].items():
             a, b = k.split(">")
             toks = moves.split()
-            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUDX]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) or (toks[i] == "H" and toks[i + 1] in tt.STARTS) for i in range(0, len(toks), 2)), k
+            assert len(toks) % 2 == 0 and all(re.fullmatch(r"[WUDX]", toks[i]) and re.fullmatch(r"0\.\d{3}", toks[i + 1]) or (toks[i] == "H" and toks[i + 1] in world.starts) for i in range(0, len(toks), 2)), k
             last_walk = [float(toks[i + 1]) for i in range(0, len(toks), 2) if toks[i] == "W"][-1]
             # the last walk ends at the target's x (a statue's entry is a little left of its icon)
             assert abs(last_walk - at[b][0]) < 0.03, k
 
 
-def test_the_statue_table_is_the_maps_statues():
-    assert {s[0]: (s[1], s[2]) for s in factory_map()["statues"]} == tt.STATUE_AT
+def test_the_statue_table_is_the_maps_statues(world):
+    assert {s[0]: (s[1], s[2]) for s in world_map(world)["statues"]} == world.statue_at
 
 
-def test_a_hop_is_only_taken_where_it_saves_more_than_the_hop_costs():
-    m = factory_map()
+def test_a_hop_is_only_taken_where_it_saves_more_than_the_hop_costs(world):
+    m = world_map(world)
     for key in TOURS:
         for k, moves in m[key]["legs"].items():
             if " H " in f" {moves} ":
@@ -105,9 +115,9 @@ def test_all_chests_option_is_off_by_default_and_a_chest_tour_is_stored_for_it()
     assert factory_map()["chest_tour"]["spots"]
 
 
-def test_every_stored_move_walks_the_street_graph():
+def test_every_stored_move_walks_the_street_graph(world):
     """A W stays on one street piece (gaps cut), a D/U sits on a stored stair of the row the party stands on (a stored walk that crosses a gap fails here, not on the phone)."""
-    m, raw, _ = tt.factory()
+    m, raw, _ = tt.world_map(world)
     rows = sorted({round(s.y, 3) for s in m.segs})
     def row_of(y):
         return min(rows, key=lambda r: abs(r - y))
@@ -122,7 +132,7 @@ def test_every_stored_move_walks_the_street_graph():
         at.update(statues)
         for k, moves in t["legs"].items():
             a, _, b = k.partition(">")
-            x, y = at[a] if a.startswith("@") is False else tt.STARTS[a[1:]]
+            x, y = at[a] if a.startswith("@") is False else world.starts[a[1:]]
             row, cur = row_of(y), x
             toks = moves.split()
             for i in range(0, len(toks), 2):
@@ -133,7 +143,7 @@ def test_every_stored_move_walks_the_street_graph():
                     if not here:
                         bad.append(f"{key} {k}: H {toks[i + 1]} is not taken at a statue (x {cur}, row {row})")
                         break
-                    cur, row = tt.STARTS[toks[i + 1]][0], row_of(tt.STARTS[toks[i + 1]][1])
+                    cur, row = world.starts[toks[i + 1]][0], row_of(world.starts[toks[i + 1]][1])
                     continue
                 v = float(toks[i + 1])
                 if kind in ("W", "X"):
@@ -171,10 +181,10 @@ def _all_stored_legs(m):
     return out
 
 
-def test_no_stored_leg_walks_past_a_blockage_or_a_chest():
+def test_no_stored_leg_walks_past_a_blockage_or_a_chest(world):
     """A stored leg may end in front of a blockage or a chest sack but never pass it (the 2026-12-21 run stopped at the sack at (0.422, 0.530))."""
-    m = factory_map()
-    mp, _, _ = tt.factory()
+    m = world_map(world)
+    mp = tt.world_map(world)[0]
     bad = []
     for where, start, words in _all_stored_legs(m):
         moves = [" ".join(words[i:i + 2]) for i in range(0, len(words), 2)]
@@ -253,3 +263,28 @@ def test_the_medal_spots_of_the_two_measured_rows_lie_inside_their_street():
         for row in (0.401, 0.789):
             if abs(y - row) < 0.02:
                 assert any(abs(s.y - row) < 0.02 and s.x1 <= x <= s.x2 for s in m.segs), (x, y)
+
+
+# the Magical Forest's spots as its knowledge base table has them (docs/knowledge-base/dungeons/toto-theater-world.md)
+KB_FOREST_CHESTS = [(0.597, 0.155), (0.300, 0.327), (0.443, 0.327), (0.546, 0.413), (0.433, 0.585), (0.372, 0.671), (0.546, 0.671), (0.402, 0.843),
+                    (0.423, 0.155), (0.617, 0.327), (0.699, 0.671), (0.607, 0.843)]
+KB_FOREST_MIST = [(0.638, 0.155), (0.351, 0.241), (0.556, 0.327), (0.382, 0.585), (0.484, 0.585), (0.658, 0.757)]
+
+
+def test_the_forest_stores_every_chest_spot_and_hunts_the_raised_triangles_first():
+    m = world_map(tt.FOREST_WORLD)
+    assert sorted(tuple(s["at"]) for s in m["chest_tour"]["spots"]) == sorted(KB_FOREST_CHESTS)
+    hunt = m["mimic_tour"]
+    at = {s["id"]: tuple(s["at"]) for s in hunt["spots"]}
+    assert len(at) == 10 and set(KB_FOREST_MIST) <= set(at.values())
+    for seq in hunt["orders"].values():
+        assert not set(at[i] for i in seq[:4]) & set(KB_FOREST_MIST)
+
+
+def test_the_default_world_is_still_the_factory():
+    d = yaml.safe_load(tt.FILE.read_text(encoding="utf-8"))["dungeon"]
+    assert d["maps"][3]["names"][0] == tt.FACTORY and "tested" not in d
+    area = d["areas"]["magical_forest"]
+    assert area["tested"] is False and [m["names"][0] for m in area["maps"]] == [
+        "Central Theater", "Toto's Village", "Toto's Village", "Magical Forest", "Toto's Village"]
+    assert area["maps"][3]["measure_start"] is True

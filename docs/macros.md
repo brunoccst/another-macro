@@ -19,7 +19,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [dogma-tower](../macros/dungeon/dogma-tower.yaml) | Dogma Tower runs. |
 | Another Dungeon | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) | Burning Beast King's Castle runs. |
 | Another Dungeon | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) | Sea of Ice runs (Very Hard). |
-| Another Dungeon | [toto-theater-world](../macros/dungeon/toto-theater-world.yaml) | Toto Theater World runs (Very Hard, 1 red key): the Secret Factory's medal missions, the Souvenir Sams, the exit. Other missions and the Forest are not built yet. |
+| Another Dungeon | [toto-theater-world](../macros/dungeon/toto-theater-world.yaml) | Toto Theater World runs (Very Hard, 1 red key): the Secret Factory's medal missions, the Souvenir Sams, the exit. The option `world` picks the Magical Forest instead (not tested yet: one run a start). |
 | Another Dungeon | [moonlight-forest](../macros/dungeon/moonlight-forest.yaml) | Moonlight Forest runs. |
 | Another Dungeon | [underworld](../macros/dungeon/underworld.yaml) | Underworld runs (2 green keys a run). |
 | Another Dungeon | [phantom-crystal](../macros/dungeon/phantom-crystal.yaml) | The Phantom Crystal Dimension after a White Key: every chest and paw stamp, world by world. Stops so the user picks a free Treatise/Codex/Opus. |
