@@ -28,13 +28,18 @@ how:
   - "When the taps or rewards are used up, give the shop two 4-second rounds to settle (a late reward dialog is taken first)"
   - "Play button still there after {max_tries} taps and the settling: stop with a failure"
   - "Nothing in the shop itself is ever tapped, so nothing can be bought"
-screens: [premium_thanks, shop_ok_dialog, close_app, shop, menu_open, field]
+screens: [ad_offer, premium_thanks, shop_ok_dialog, close_app, shop, menu_open, field]
 unknown_timeout_s: 120
 
 setup:
   - set: {empty_taps: 0, game_starts: 0, done: false, still_there: false, shop_misses: 0, shop_since: 0, settled: 0}
 
 handlers:
+  ad_offer:        # the day changed with the game open: the login-bonus ad is offered
+    - run: login-ad
+    - if: result != 'login ad handled'
+      then: [{stop: "{result}"}]
+
   shop:
     - if: done or stats.ad_rewards >= max_ads or stats.ads_started - empty_taps >= max_tries
       then:

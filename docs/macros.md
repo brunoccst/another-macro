@@ -99,6 +99,7 @@ A test checks that this table names every macro in `macros/`.
 | Basic | [open-menu-page](../macros/basic/open-menu-page.yaml) | Opens one page of the menu (commercials, shop, inbox) with the game open. |
 | Basic | [pick-party](../macros/basic/pick-party.yaml) | Puts party N (its number in the game's party list) in front. |
 | Basic | [back-to-field](../macros/basic/back-to-field.yaml) | Presses Back until the field shows. |
+| Basic | [login-ad](../macros/basic/login-ad.yaml) | Watches the daily login-bonus ad when it is offered with the game already open. |
 | Basic | [teleport](../macros/basic/teleport.yaml) | Travels by the World Map to a place (era, continent, place, destination). Every trip of the other macros goes through it. |
 | Basic | [dungeon-door](../macros/basic/dungeon-door.yaml) | Goes to the Another Dungeon door and opens one dungeon's panel (era tab, area, label from the stored door list). Every dungeon macro runs it. `mode: survey` reads every dungeon's panel without a key. |
 

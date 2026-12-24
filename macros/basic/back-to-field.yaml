@@ -4,6 +4,7 @@ name: back-to-field
 group: basic
 icon: power
 description: "Basic: press Back until the field shows (closes menus and dialogs). Other macros run it to start from the field."
+templates: [start_game, daily_ads]
 params:
   max_backs: {default: 12, help: "give up after this many Backs"}
   centre_tap: {default: true, help: "Tap the middle once on an unknown screen. Off for pages you can leave that way."}
@@ -13,13 +14,18 @@ how:
   - "On a screen it doesn't know, tap the middle of the screen once (clears a leftover chest animation), unless centre_tap is off"
   - "Press Back every 1.5 s until the field shows (this closes menus and dialogs)"
   - "Give up after {max_backs} Backs, or when the game isn't in front"
-screens: [field]
+screens: [ad_offer, field]
 unknown_timeout_s: 60
 
 setup:
   - set: {backs: 0, centre_tapped: 0}
 
 handlers:
+  ad_offer:        # the day changed with the game open: the login-bonus ad is offered
+    - run: login-ad
+    - if: result != 'login ad handled'
+      then: [{stop: "{result}"}]
+
   field:
     - stop: on the field
 
