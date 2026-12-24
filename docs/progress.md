@@ -278,6 +278,9 @@ Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a
 needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
 only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
 
+New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
+yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone

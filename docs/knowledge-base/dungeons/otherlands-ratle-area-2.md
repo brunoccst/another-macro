@@ -68,7 +68,7 @@ The page lists none ([shared page](otherlands.md#completion-rewards)).
 
 ## Found on the phone
 
-Not checked on the phone yet.
+2026-12-24: the area shows as open on the phone. No run yet, nothing else checked.
 
 ## Icons on the area maps
 

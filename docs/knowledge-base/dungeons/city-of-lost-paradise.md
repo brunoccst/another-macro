@@ -89,7 +89,7 @@ collecting amounts of them gives once-only awards (Chronos Stones, weapon-proof 
 
 ## Found on the phone
 
-Not checked on the phone yet.
+2026-12-24: its label was not found on the door map, so whether it is open is not confirmed. No run yet.
 
 ## Icons on the area maps
 Source: the minimaps (600 x 333) on the wiki page above, read 2026-12-23 with a grid laid over them. No
