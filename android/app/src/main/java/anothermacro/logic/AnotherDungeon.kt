@@ -4852,6 +4852,21 @@ object AnotherDungeon {
 
 
     /**
+     * Presses the "!" [b] and returns its words once they stop typing. A notice box with its own OK (no item obtained) can come first
+     * (docs/knowledge-base/dungeons/toto-theater-world.md): it is closed with OK and the same "!" is pressed once more.
+     */
+    private fun pressBubble(r: Run, b: Match, maxMs: Long = 3000, gapS: Double = 0.4): String {
+        val ctx = r.ctx
+        ctx.tap(b); ctx.wait(0.8)
+        val text = stableText(ctx, maxMs = maxMs, gapS = gapS)
+        if ("obtained" in Ocr.norm(text) || tapText(r, "OK", exact = true, tries = 1) == null) return text
+        MacroLog.i("\"!\": a box with OK came first (${text.take(80)}): closed, pressing the \"!\" again")
+        ctx.wait(1.5)
+        ctx.tap(b); ctx.wait(0.8)
+        return stableText(ctx, maxMs = maxMs, gapS = gapS)
+    }
+
+    /**
      * A Souvenir Sam's "!" was pressed and said [first]: tap through its lines, noting the items. True when it wanted a Souvenir Pass
      * (it gives nothing without one), told in the run outcome.
      */
@@ -4984,9 +4999,7 @@ object AnotherDungeon {
                 hop(r, dir, hopMs)
                 continue@walk
             }
-            ctx.tap(b)
-            ctx.wait(0.8)
-            val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
+            val text = pressBubble(r, b)
             val norm = Ocr.norm(text)
             idle = 0
             MacroLog.i("lab: \"!\" says: ${text.take(140)}")
@@ -5087,8 +5100,7 @@ object AnotherDungeon {
                 return null
             }
             MacroLog.i("lab: $where: \"!\" at x ${"%.2f".format(b.center.x)} y ${"%.2f".format(b.center.y)} (${b.name} ${"%.2f".format(b.score)}), tapping it")
-            ctx.tap(b); ctx.wait(0.8)
-            val text = stableText(ctx, maxMs = 3000, gapS = 0.4)
+            val text = pressBubble(r, b)
             val norm = Ocr.norm(text)
             if ("return to the space" in norm || "leave the dungeon" in norm) {
                 if ("leave the dungeon" !in norm) { ctx.tap(Point(0.5, 0.15)); ctx.wait(1.0) }
@@ -6716,9 +6728,7 @@ object AnotherDungeon {
                         // (docs/knowledge-base/dungeons/toto-theater-world.md)
                         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
                         if (b == null) { Stick.walk(ctx, dir, 250); dir = -dir; continue }
-                        ctx.tap(b)
-                        ctx.wait(1.0)
-                        val text = stableText(ctx)
+                        val text = pressBubble(r, b, maxMs = 4500, gapS = 0.5)
                         val norm = Ocr.norm(text)
                         MacroLog.i("leave: \"!\" says: ${text.take(140)}")
                         when {

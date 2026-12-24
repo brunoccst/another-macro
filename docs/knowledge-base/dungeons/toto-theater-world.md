@@ -609,6 +609,10 @@ street end (the macro then tries the known end first and the other street ends n
 
 Newest first.
 
+- 2026-12-24 (trail 20261224-171939, first Magical Forest run, fresh key): after the 4 Sams the exit door's "!" opened a notice box with
+  its own OK ("Premium Pass", chest rewards x2) before the door's words. The run did not press OK, so every later look was at that box
+  and it stopped inside the dungeon; after OK, the same "!" asked "Leave the dungeon?". Change (phone-untested): a box with OK and no
+  item obtained is closed and the "!" is pressed once more.
 - 2026-12-22 (trail 20261222-180950): a battle started as the party reached the statue; the short final hold showed no walking frame, so the run opened the area map, which had the party 0.002 from its goal. Change (phone-untested): after a cut walk to a statue the statue's "!" is looked for on screen, the walk is taken once more when it does not show, and the map is the last fallback. It only shows when a battle cuts that walk.
 - 2026-12-22 (trails 20261222-173230, 134030, 125343): the climbs at x 0.643 and x 0.536 missed because the wall anchor started from wrong street ends. Row 0.401 ends east at x 0.663, not 0.651 (measured: the looks of two runs gave 0.6633 and 0.6632). Row 0.789 ends west at about x 0.515, not 0.524 (**inferred** from which flicks hit and which missed; no look there). A flick takes the party within 0.0038 of a stair and misses from 0.0047. In run 173230 a 3348 ms hold from x 0.496 to 0.536 was also cut (party at about 0.493) and counted as walked: probably the field enemy at (0.496, 0.724), **not proven** (the screen was not recorded). Changes (phone-untested): the two ends; a stored hold that something cuts is waited out and only the rest is walked; the stair search flicks 0.006 and 0.012 away from the wall and 0.006 toward it; no second look without a move; a way back to a statue ends at its "!" with no look; trail events `climb` (stair, wall, try that hit) and `cut_hold` (hold, last walking frame, time without the menu button, screen text). To see: "anchor:" lines at x 0.643 and 0.536 with no look, "hold was cut" lines.
 - 2026-12-22 (trail 20261222-125343, PR 437 test, fresh key): 53 area-map looks (202 s of 15m54s). The PR 437 anchor code never ran: the phone used the macro pack from before it (minimap still read, linear holds, `fit` 1.0 in every `look` event). Hold table fit from 13 hold/look pairs: Factory real/table 0.50 (0.50-0.54 over 1.1-3.7 s holds, 0.34-0.60 under 1 s), Lab 1.03. The Factory's area map is drawn at about half the scale walk.yaml was measured on, so the Factory's `walk_fit` is 0.50 (Lab 1.0). A stair takes the party within about +-0.004 (climbed 0.0024-0.0039 off, missed at 0.0048-0.0050). Row 0.789 stalled at the field enemy (0.618, 0.789) and the Mimic triangle (0.569, 0.789): stored legs now clear every field enemy and Mimic spot on a walked row with an `X` step.
@@ -917,7 +921,7 @@ Read from the labelled map, not measured on the phone: see [From the wiki](#extr
 - Chest and enemy spots on the Factory repeated across runs (user, 2026-12-14); assume the
   same here until a second screenshot shows otherwise.
 
-#### Magical Forest: stored paths (built 2026-12-24, not run on the phone)
+#### Magical Forest: stored paths (built 2026-12-24, one phone run)
 
 The option `world: Magical Forest` of the Toto macro (`areas: magical_forest:`), one run a start until confirmed. One stored tour per
 mission kind from all four statues, as on the Factory; every run takes the south-west entry (its arrival is the only one the screenshot
@@ -934,8 +938,10 @@ Unknown until a run, and what the macro does then:
 - Whether a walk that ends at a mist spot can go on past it: a stall is located by one look and reported.
 - The statue list's words: a missing corner takes another one the list shows, else stops.
 
-After the first run: store the measured starts, the Sam holds and `walk_fit` from the trail, and `FOREST_MIST_OPENS` in
-`src/another_macro/toto_tours.py` if the mist asked a question.
+Seen on the first run (2026-12-24, enemy mission, south-west entry): the titles and the statue lists matched, the measured start equals
+the stored one (0.300, 0.843), the one walk that was checked on the area map ended 0.002 from its spot with `walk_fit` 0.64, the stairs
+climbed, the mission was done at the first spot, and the Lab's holds found all 4 Sams and the exit door. The medal, chest, Mimic,
+Horror and hologram tours, the other three entries and what the mist asks are still not seen.
 
 #### Secret Factory
 
