@@ -26,13 +26,18 @@ how:
   - "Tap through the chest that opens, and note what it gave (for the outcome message)"
   - "Back to the video icon for the next group"
   - "A commercial that won't close: leave it once, then force-close the game and start it again; that group gave no chest, so it is tried again"
-screens: [premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, ad_chest, menu_open, field]
+screens: [ad_offer, premium_thanks, ad_reward, reward_confirm, ok_dialog, close_app, ad_chest, menu_open, field]
 unknown_timeout_s: 120
 
 setup:
-  - set: {game_starts: 0, button_waits: 0, chest_taps: 0, left_txt: "'?'"}
+  - set: {game_starts: 0, button_waits: 0, chest_taps: 0, chest_waits: 0, left_txt: "'?'"}
 
 handlers:
+  ad_offer:        # the day changed with the game open: the login-bonus ad is offered
+    - run: login-ad
+    - if: result != 'login ad handled'
+      then: [{stop: "{result}"}]
+
   ad_chest:
     # the button's counter shows how many are left today
     - if: text_has('0/5') or stats.rewards >= max_ads
@@ -64,7 +69,7 @@ handlers:
     # the page fades in: its header shows before the Watch button, so wait (a limited time) for it
     - if: found('ad_watch_button')
       then:
-        - set: {button_waits: 0, chest_taps: 0}
+        - set: {button_waits: 0, chest_taps: 0, chest_waits: 0}
         - count: ads_started
         - status: "commercial try {stats.ads_started}/{max_tries} ({stats.rewards}/{max_ads} chests)"
         - tap: ad_watch_button
@@ -175,11 +180,18 @@ unknown:
           - if: game_screen()
             then:
               - if: chest_taps >= 3
-                then: [{stop: "failed: the chest did not open after 3 taps (group {stats.ads_started})"}]
-              - set: {chest_taps: chest_taps + 1}
-              - status: "opening the chest (tap {chest_taps}/3)"
-              - tap: [0.5, 0.65]
-              - wait: 1.5
+                then:
+                  # no more taps: what comes up can take a while (the login-bonus ad offer after the daily reset)
+                  - if: chest_waits >= 10
+                    then: [{stop: "failed: the chest did not open after 3 taps (group {stats.ads_started})"}]
+                  - set: {chest_waits: chest_waits + 1}
+                  - status: "waiting for the screen after the chest ({chest_waits}/10)"
+                  - wait: 1.5
+                else:
+                  - set: {chest_taps: chest_taps + 1}
+                  - status: "opening the chest (tap {chest_taps}/3)"
+                  - tap: [0.5, 0.65]
+                  - wait: 1.5
             else:
               - status: "waiting: the game's own screen is not in front"
               - wait: 1.5

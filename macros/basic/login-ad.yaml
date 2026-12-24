@@ -1,0 +1,65 @@
+# Basic macro: the daily login-bonus ad offer, when it comes up with the game already open (on
+# the first screen change after the daily reset). Macros that can meet it run this from their
+# `ad_offer` screen. It always taps Watch Video, never Don't Watch, and never launches the game
+# (why: docs/knowledge-base/playing-on-the-phone.md).
+name: login-ad
+group: basic
+icon: chest
+description: "Basic: watch the daily login-bonus ad offered while the game is open. Other macros run it when the offer shows."
+templates: [start_game, daily_ads]
+params:
+  max_tries: {default: 3, help: "give up after this many Watch Video taps"}
+# what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
+how:
+  - "On the login-bonus ad offer: wait for its Watch Video button and tap it (never Don't Watch)"
+  - {run: watch-ad, text: "Watch the commercial, close it and take the reward"}
+  - "Stop once the field shows; fail after {max_tries} taps with the offer still up"
+screens: [ad_offer, ad_reward, premium_thanks, close_app, field]
+unknown_timeout_s: 60
+
+setup:
+  - set: {tries: 0, button_waits: 0}
+
+handlers:
+  ad_offer:
+    # the popup fades in: its header shows before its buttons
+    - if: found('watch_video_button')
+      then:
+        - if: tries >= max_tries
+          then: [{stop: "failed: login ad not watched (the offer is still up after {tries} tries)"}]
+        - set: {tries: tries + 1, button_waits: 0}
+        - status: "login-bonus ad: Watch Video ({tries}/{max_tries})"
+        - tap: watch_video_button
+        - wait: 3
+        - run: {macro: watch-ad, until: [field, ad_offer]}
+        - log: "login-bonus ad: {result}"
+        - if: result == 'force-closed the game, a commercial did not close'
+          then: [{stop: "failed: login ad not watched (a commercial did not close): run start-game"}]
+      else:
+        - set: {button_waits: button_waits + 1}
+        - if: button_waits >= 60
+          then: [{stop: "failed: login ad not watched (its Watch Video button never showed)"}]
+        - status: "login-bonus ad: waiting for its buttons"
+        - wait: 1
+
+  premium_thanks:   # subscribers get this instead of an ad
+    - tap: dialog_close_button
+    - wait: 2
+
+  ad_reward:        # left over from an ad watch-ad didn't see end
+    - tap: dialog_ok_button
+    - wait: 2
+
+  close_app:        # a Back too many reached the field: keep the game open
+    - status: "'Close the app?': tapping No"
+    - tap: [0.412, 0.568]
+    - wait: 1.5
+
+  field:
+    - stop: "login ad handled"
+
+unknown:
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front: open it first"}]
+    else:
+      - wait: 1

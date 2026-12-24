@@ -7,7 +7,7 @@ name: inbox
 group: daily
 icon: chest
 description: "Claim every reward in the inbox (Menu → Inbox, open each item not opened yet)."
-templates: [daily_ads, inbox]
+templates: [daily_ads, inbox, start_game]
 params:
   max_items: {default: 100, help: "open at most this many items in one run"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
@@ -17,13 +17,18 @@ how:
   - "Tap the top-most item not marked \"Opened\", then OK on its rewards (noted for the outcome message)"
   - "Again until the page has none left; if any were opened and the page shows no \"Opened\" row, close and reopen the inbox to bring the rest to the top"
   - "Done when a freshly opened inbox starts with an opened item, or after {max_items} items: close the inbox and the menu and stop"
-screens: [inbox_item, close_app, inbox, menu_open, field]
+screens: [ad_offer, inbox_item, close_app, inbox, menu_open, field]
 unknown_timeout_s: 45
 
 setup:
   - set: {done: false, misses: 0, this_visit: 0, checks: 0, empty_looks: 0, connecting_looks: 0}
 
 handlers:
+  ad_offer:        # the day changed with the game open: the login-bonus ad is offered
+    - run: login-ad
+    - if: result != 'login ad handled'
+      then: [{stop: "{result}"}]
+
   inbox_item:   # an opened item: "The items below have been received" + the rewards, OK
     - count: items_opened
     - log: "inbox item {stats.items_opened}: {screen_text(0.08, 0.75)}"

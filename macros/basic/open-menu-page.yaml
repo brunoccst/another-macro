@@ -25,7 +25,7 @@ how:
     then: ["Tap Inbox"]
   - "Wait (up to 10 s) until the page's button can be seen before tapping it"
   - "Stop once the {page} page is open (another page open on the way is closed first; gives up after {max_page_taps} taps)"
-screens: [ad_chest, shop, inbox, menu_open, field]
+screens: [ad_offer, ad_chest, shop, inbox, menu_open, field]
 unknown_timeout_s: 60
 
 setup:
@@ -34,6 +34,11 @@ setup:
   - set: {taps: 0, button_waits: 0}
 
 handlers:
+  ad_offer:        # the day changed with the game open: the login-bonus ad is offered
+    - run: login-ad
+    - if: result != 'login ad handled'
+      then: [{stop: "{result}"}]
+
   # the page itself: done. Another menu page on top (left open by hand): Back closes it.
   ad_chest:
     - if: page == 'ads'
