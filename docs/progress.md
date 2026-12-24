@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 52 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 6 / 82 |
+| Dungeons with phone notes | 12 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 46 / 52 |
 | Cats with a stored route | 32 / 73 |
@@ -27,7 +27,7 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 [its worlds](#route-every-phantom-crystal-world).
 
 Door survey for the dungeons without a macro (labels, key costs, required characters, no key spent):
-run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on the map (most likely locked). Results: [dungeons/README.md](knowledge-base/dungeons/README.md#door-survey-found-on-the-phone-2026-12-24).
+run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on the map (most likely locked; the Hollow tab is greyed out). The entry step behind the Sealed Realm and Otherlands icons is mapped and built (not run with a key). Results: [dungeons/README.md](knowledge-base/dungeons/README.md#door-survey-found-on-the-phone-2026-12-24).
 
 <!-- generated:dungeons -->
 | Dungeon | Macro | Wiki facts | Phone notes | Icon maps |
@@ -81,10 +81,15 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
+| Transitory Time Space | - | ✅ | ✅ | ✅ |
 | Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
-| Transitory Time Space | - | ✅ | - | ✅ |
+| Edax Unigan | - | ✅ | ✅ | ✅ |
+| Entrana | - | ✅ | ✅ | ✅ |
+| Jasmond | - | ✅ | ✅ | ✅ |
+| Omegapolis | - | ✅ | ✅ | ✅ |
+| Ephemeral Time Space | - | ✅ | ✅ | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
@@ -94,11 +99,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
 | Antiquity Garulea Continent | - | ✅ | - | ✅ |
-| Edax Unigan | - | ✅ | - | ✅ |
-| Entrana | - | ✅ | - | ✅ |
 | Future Garulea Continent | - | ✅ | - | ✅ |
-| Jasmond | - | ✅ | - | ✅ |
-| Omegapolis | - | ✅ | - | ✅ |
 | Mysterious Vortex - Warped Cochlea | - | ✅ | - | ✅ |
 | Mysterious Vortex - Dust City | - | ✅ | - | ✅ |
 | Mysterious Vortex - Isle of Gospel | - | ✅ | - | ✅ |
@@ -107,7 +108,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Mysterious Vortex - Thundering Fortress | - | ✅ | - | ✅ |
 | Mysterious Vortex - Tower of Selection | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
-| Ephemeral Time Space | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | - | ✅ | - | ✅ |

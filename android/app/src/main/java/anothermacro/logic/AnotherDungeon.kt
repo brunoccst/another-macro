@@ -1456,7 +1456,10 @@ object AnotherDungeon {
     internal fun closePanel(ctx: Context) {
         ctx.tap(AD_CLOSE); ctx.wait(1.5)
         repeat(3) {
-            if (ctx.readText(Region(0.3, 0.0, 0.4, 0.08)).none { Ocr.norm(it.text).contains("another dungeon") }) return
+            // (a region's screen behind an icon covers the "Another Dungeon" title and carries the icon's name)
+            if (ctx.readText(Region(0.0, 0.0, 0.75, 0.12)).none { l ->
+                    Ocr.norm(l.text).let { it.contains("another dungeon") || it.contains("otherlands") }
+                }) return
             MacroLog.i("still on the Another Dungeon screen: Back")
             ctx.back(); ctx.wait(1.2)
         }
@@ -1644,6 +1647,8 @@ object AnotherDungeon {
     private fun phantomDone(r: Run) = "${r.spec.name} done: the Phantom Crystal Dimension is open (White Key)"
 
     // --- 1. entering ------------------------------------------------------------------
+    /** Behind one of the door map's icons (the stored door list says which). */
+    private fun behindIcon(ctx: Context, dungeon: String) = KnownDoors.find(ctx, dungeon)?.icon != null
     /** Through the Another Dungeon door. A message when the run ends here (skipped), else null. */
     private fun enter(r: Run): String? = r.ctx.timed("enter") { enterInner(r) }
 
@@ -1660,7 +1665,11 @@ object AnotherDungeon {
         // the basic macro dungeon-door (DungeonDoor.kt): the door's "!" (the trip to it from anywhere
         // on the field with go_to_door on), the White Key check, the era tab, the area and the dungeon's label
         val spec = r.spec
-        val v = DungeonDoor.via(ctx, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label), whiteKey = !r.ignoreHeldKey)
+        // (a dungeon behind a door map icon takes the difficulty on the icon's screen, before its tile)
+        val difficulty = if (r.key == "red") "Very Hard" else "Hard"
+        val behindIcon = behindIcon(ctx, spec.name)
+        val v = DungeonDoor.via(ctx, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label,
+            difficulty = difficulty.takeIf { behindIcon }), whiteKey = !r.ignoreHeldKey)
         if (v.held) {
             r.heldKey = true
             return null
@@ -1668,7 +1677,9 @@ object AnotherDungeon {
         if (!v.ok) ctx.stop(v.reason)
         v.searched?.let { MacroLog.i("off the fixed path (door map): $it") }
         // the panel's counters at the bottom, left to right: green keys, red keys, Cat Express Tickets
-        val bottom = LiveLog.without { ctx.readText() }.filter { it.center.y > 0.85 && it.center.x > 0.5 }
+        // (behind an icon they sit further left, and there is no ticket counter)
+        val left = if (behindIcon) 0.35 else 0.5
+        val bottom = LiveLog.without { ctx.readText() }.filter { it.center.y > 0.85 && it.center.x > left }
         // OCR reads 0 as O at times ("16/5O")
         val counters = panelCounters(bottom)
         // each counter by its denominator, never by its place (a counter OCR missed shifts the rest):
@@ -1696,7 +1707,13 @@ object AnotherDungeon {
         }
         val skip = ctx.bool("cat_ticket") && (tickets ?: 0) >= r.spec.ticketCost
         if (ctx.bool("cat_ticket") && !skip) MacroLog.i("no Cat Express Ticket to use: walking the dungeon instead")
-        tapText(r, difficulty, exact = true, minX = 0.6) ?: ctx.stop("failed: no '$difficulty' entry for ${r.spec.name}: ${seen(ctx)}")
+        if (behindIcon(ctx, r.spec.name)) {
+            // the dungeon's own tile asks for the key
+            val tile = KnownDoors.find(ctx, r.spec.name)?.label ?: r.spec.label ?: r.spec.name
+            tapText(r, tile, minY = 0.2) ?: ctx.stop("failed: no '$tile' tile for ${r.spec.name} ($difficulty): ${seen(ctx)}")
+        } else {
+            tapText(r, difficulty, exact = true, minX = 0.6) ?: ctx.stop("failed: no '$difficulty' entry for ${r.spec.name}: ${seen(ctx)}")
+        }
         ctx.wait(2.0)
         // "Using Green Key×1 to move to <dungeon> (Hard)."
         val lines = ctx.readText()

@@ -1,5 +1,7 @@
 package anothermacro
 
+import macroforge.Region
+import macroforge.Ocr
 import anothermacro.logic.DungeonDoor
 import anothermacro.logic.KnownDoors
 import org.junit.Assert.assertEquals
@@ -44,6 +46,14 @@ class DungeonDoorTest {
         val missing = DungeonDoor.Via("failed: Toto Theater World not on the Future map: x")
         assertFalse(missing.ok); assertTrue(missing.notFound)
         assertFalse(DungeonDoor.Via("failed: the door didn't open the Another Dungeon map: x").notFound)
+    }
+
+    @Test fun theSwitchBehindAnIconIsReadBySpot() {
+        fun line(text: String, x: Double, y: Double) = Ocr.Line(text, Region(x - 0.05, y - 0.02, 0.1, 0.04))
+        val title = line("Sealed Realm - Very Hard", 0.34, 0.15)
+        assertEquals("Hard", DungeonDoor.difficultySwitch(listOf(title, line("Hard", 0.77, 0.15)))?.text)
+        assertEquals("Very Hard", DungeonDoor.difficultySwitch(listOf(line("Very Hard", 0.77, 0.18)))?.text)
+        assertEquals(null, DungeonDoor.difficultySwitch(listOf(title)))
     }
 
     @Test fun macroOptionsCarryTheDoor() {

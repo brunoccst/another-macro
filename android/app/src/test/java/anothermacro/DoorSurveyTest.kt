@@ -96,6 +96,11 @@ class DoorSurveyTest {
         listOf("Back", "Hard", "Very Hard", "Sea of Ice", "Tower of Time").forEach { assertTrue(it, DoorSurvey.mayTap(it)) }
     }
 
+    @Test fun theHollowTabIsNoLabelEvenWithItsNewMark() {
+        val tab = macroforge.Ocr.Line("OHollow", macroforge.Region(0.43, 0.2, 0.06, 0.04))
+        assertEquals(false, DoorSurvey.isLabel(tab, 0.12))
+    }
+
     @Test fun aCutLabelMatchesItsDungeon() {
         val n = mapOf("Toto Dreamland" to "Toto Dreamland", "Kairos - A" to "Kairos", "Kairos - B" to "Kairos")
         assertEquals(listOf("Toto Dreamland"), DoorSurvey.matches("Toto Dream...", n))

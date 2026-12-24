@@ -21,6 +21,7 @@ params:
   continent: {default: "", help: "Only for a dungeon not in the stored list: its Expand entry."}
   area: {default: "", help: "Only for a dungeon not in the stored list: the label whose map holds it."}
   label: {default: "", help: "Only when the label differs from the dungeon's name."}
+  difficulty: {default: "", choices: ["", Hard, Very Hard], help: "Sealed Realm and Otherlands only: the icon's switch."}
 how:
   - {dungeon_door: true}
   - if: mode == 'map_doors'

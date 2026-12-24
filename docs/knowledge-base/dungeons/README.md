@@ -172,6 +172,13 @@ Read with `dungeon-door` in `mode: survey` and by hand, without spending a key. 
 a blank means that difficulty was not offered or its key was not read. A dungeon that was not on the map is
 most likely locked behind a quest (the user, 2026-12-23).
 
+The Hollow tab is greyed out and ignores taps from every view, so none of the Hollow dungeons (Edax Unigan,
+Entrana, Jasmond, Omegapolis) is unlocked. The World Map's Hollow tab is a different thing and does open.
+
+**Behind the icons** (Sealed Realm, Otherlands): the difficulty is a switch at the top right of the icon's
+screen, not two entries on a panel. Set it, then (Otherlands) tap the region, then tap the dungeon's tile:
+that opens the usual box with "Using <colour> Key×<n> to move to ...", Back, Skip and Move.
+
 | Dungeon | Where | Label | Keys (Hard / Very Hard) | Asks for |
 |---|---|---|---|---|
 | Sea of Ice | Antiquity > Glacial Place | own label |  /  |  |
@@ -181,7 +188,7 @@ most likely locked behind a quest (the user, 2026-12-23).
 | Dogma Tower | Present > Migleina Continent | own label |  /  | box says "please include", names not read reliably |
 | Burning Beast King's Castle | Present > Parallel Time Layer | label Burning Beast King's |  /  | box says "please include", names not read reliably |
 | Industrial Ruins | Future > Migleina Continent | own label | green / red |  |
-| Transitory Time Space | Sealed Realm | tile Transitory |  / red |  |
+| Transitory Time Space | Sealed Realm | tile Transitory | green / red |  |
 | Nadara Volcano | Antiquity > Migleina Continent | own label | green / red |  |
 | Man-eating Marsh | Antiquity > Migleina Continent | own label | green / red |  |
 | Miglance Labyrinth | Present > Migleina Continent | label Unigan | green / red | the panel has a character switch (Deirdre) |

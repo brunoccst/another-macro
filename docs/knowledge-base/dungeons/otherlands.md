@@ -115,7 +115,35 @@ Very Hard: the first three mobs have HP 37,908 and speed 137; King of Extinction
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+- 2026-12-24: the door map's Otherlands icon opens three region tiles under a Hard / Very Hard switch at the top
+  right. A region shows four area tiles, each with its key cost (green x2 on both difficulties). A tap on an area
+  opens the usual box ("Using Green Key×2 to move to Otherlands Baruoki Region (Very Hard).") with Back, Skip and Move.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| - | - | - | - | not walked yet |
+
+### What the macro's checks are based on
+
+Nothing checked yet.
+
+### Fallbacks left
+
+Nothing checked yet.
+
+### Open questions
+
+Nothing checked yet.
+
+### History
+
+Nothing checked yet.
 
 ## Icons on the area maps
 

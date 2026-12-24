@@ -46,11 +46,14 @@ object DungeonDoor {
      */
     data class Door(val dungeon: String, val era: String, val continent: String? = null, val area: String? = null,
                     val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null,
-                    val unchecked: Boolean = false, val icon: String? = null, val locked: Boolean = false) {
+                    val unchecked: Boolean = false, val icon: String? = null, val locked: Boolean = false,
+                    /** Behind an [icon] only: "Hard" or "Very Hard", set on the icon's switch (null: as it is). */
+                    val difficulty: String? = null) {
         /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
         fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
             "mode" to "travel", "dungeon" to dungeon, OPTION to "$goToDoor", "white_key_check" to "$whiteKeyCheck",
-            "era" to era, "continent" to (continent ?: ""), "area" to (area ?: ""), "label" to (label ?: ""))
+            "era" to era, "continent" to (continent ?: ""), "area" to (area ?: ""), "label" to (label ?: ""),
+            "difficulty" to (difficulty ?: ""))
     }
 
     /** What [via] got: the macro's stop reason, read. */
@@ -159,8 +162,8 @@ object DungeonDoor {
 
     /**
      * A dungeon behind one of the door map's icons (Sealed Realm, Otherlands; shown on every era tab): the
-     * icon, then the region tile when [Door.area] names one. It ends with the dungeon's tile in view
-     * (not tapped: the tile is what asks for the key).
+     * icon, the Hard / Very Hard switch when the option `difficulty` asks for one, then the region tile when
+     * [Door.area] names one. It ends with the dungeon's tile in view (not tapped: the tile is what asks for the key).
      */
     private fun openIcon(ctx: Context, door: Door): String {
         val icon = door.icon!!
@@ -169,6 +172,7 @@ object DungeonDoor {
         AnotherDungeon.tapText(ctx, icon.substringAfterLast(' '), exact = true, minY = 0.15)
             ?: return "failed: no $icon icon on the door map: ${seen(ctx)}"
         ctx.wait(2.0)
+        ctx.params["difficulty"]?.trim()?.takeIf { it.isNotEmpty() }?.let { want -> setDifficulty(ctx, want)?.let { return it } }
         door.area?.let {
             MacroLog.status("Door map: $it")
             AnotherDungeon.tapText(ctx, it, minY = 0.15) ?: return "failed: $it not under $icon: ${seen(ctx)}"
@@ -176,6 +180,22 @@ object DungeonDoor {
         }
         if (!inView(ctx, arrayOf(door.label ?: door.dungeon))) return "failed: ${door.dungeon} not under $icon: ${seen(ctx)}"
         return "$ARRIVED${door.dungeon}$PANEL"
+    }
+
+    /** The switch at the top right of an icon's screen, which names the difficulty it shows. */
+    internal fun difficultySwitch(lines: List<Ocr.Line>): Ocr.Line? = lines.firstOrNull { l ->
+        l.center.y < 0.25 && l.center.x in 0.65..0.88 && Ocr.norm(l.text).replace(" ", "") in setOf("hard", "veryhard")
+    }
+
+    /** Tap the icon's switch until it names [want]; the failure reason, or null. */
+    private fun setDifficulty(ctx: Context, want: String): String? {
+        repeat(3) {
+            val shown = difficultySwitch(ctx.readText()) ?: return "failed: no Hard / Very Hard switch: ${seen(ctx)}"
+            if (Ocr.norm(shown.text).replace(" ", "") == Ocr.norm(want).replace(" ", "")) return null
+            MacroLog.status("Door map: switching to $want")
+            ctx.tapExact(shown.center); ctx.wait(2.0)
+        }
+        return "failed: the switch did not reach $want: ${seen(ctx)}"
     }
 
     /** The era's tab on the door map, another continent or era first when it ignores the tap; true when it is open. */

@@ -3,6 +3,8 @@
 # area: the label whose map holds the dungeon (with `icon`: the region tile under that icon),
 # icon: the door map icon the dungeon is behind (Sealed Realm, Otherlands), locked: not unlocked when surveyed, label: the dungeon's label when it isn't its name,
 # max_x: how far right the label may sit (the app's own buttons cover the right edge)}.
+# Behind an `icon` the difficulty is a switch on the icon's screen (dungeon-door's option `difficulty`), and the
+# dungeon's own tile (`label`) is what asks for the key.
 # The pan that brings a label into the clear is learned on the phone (files/known_doors.json) and wins over
 # this seed. This list wins over the `dungeon:` block's era/area/label, which are the fallback for a dungeon not listed here (docs/dungeon-data.md).
 Sea of Ice: {era: Antiquity, area: Glacial Place}

@@ -55,6 +55,8 @@ object DoorSurvey {
         if (l.text.trim() == "???") return true
         // the row of era tabs and icons is no place, and a label under it can't be tapped: a pan brings it down
         if (c.y < top) return false
+        // the Hollow tab's own label, which can read with the "new" mark in front ("OHollow")
+        if (c.y < 0.28 && "hollow" in t) return false
         // cut off by the screen's edge: read in full after a pan
         if (l.box.x <= 0.004 || l.box.x + l.box.w >= 0.996) return false
         if (t.count { it.isLetter() } < 4 || t in NOT_LABELS || !mayTap(l.text)) return false
