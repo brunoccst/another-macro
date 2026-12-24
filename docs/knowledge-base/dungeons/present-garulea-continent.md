@@ -1,7 +1,7 @@
 # Present Garulea Continent
 
-What the wiki says about Present Garulea Continent and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Present Garulea Continent and where everything sits on its area maps. The macro `present-garulea-continent` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -159,21 +159,21 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.405, 0.301) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.340, 0.521) | no macro yet |
-| Chest | chest | (0.561, 0.324) | no macro yet |
-| Chest | chest | (0.406, 0.434) | no macro yet |
-| Chest | chest | (0.528, 0.545) | no macro yet |
-| Chest | chest | (0.449, 0.654) | no macro yet |
-| Horror | horror, facing right | (0.601, 0.445) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.405, 0.301) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.340, 0.521) | yes, unchecked |
+| Chest | chest | (0.561, 0.324) | yes, unchecked |
+| Chest | chest | (0.406, 0.434) | yes, unchecked |
+| Chest | chest | (0.528, 0.545) | yes, unchecked |
+| Chest | chest | (0.449, 0.654) | yes, unchecked |
+| Horror | horror, facing right | (0.601, 0.445) | yes, unchecked |
 | Party marker | party marker | (0.515, 0.663) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.335 | 0.384-0.501, 0.547-0.632 |
-| 0.445 | 0.394-0.621 |
-| 0.556 | 0.321-0.489, 0.516-0.679 |
-| 0.665 | 0.437-0.602 |
+| 0.335 | 0.384 to 0.501, 0.547 to 0.632 |
+| 0.445 | 0.394 to 0.621 |
+| 0.556 | 0.321 to 0.489, 0.516 to 0.679 |
+| 0.665 | 0.437 to 0.602 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -185,22 +185,22 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.507, 0.245) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.620, 0.353) | no macro yet |
-| Chest | chest | (0.393, 0.379) | no macro yet |
-| Chest | chest | (0.521, 0.379) | no macro yet |
-| Chest | chest | (0.607, 0.491) | no macro yet |
-| Chest | chest | (0.424, 0.601) | no macro yet |
-| Horror | horror, facing left | (0.458, 0.501) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.507, 0.245) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.620, 0.353) | yes, unchecked |
+| Chest | chest | (0.393, 0.379) | yes, unchecked |
+| Chest | chest | (0.521, 0.379) | yes, unchecked |
+| Chest | chest | (0.607, 0.491) | yes, unchecked |
+| Chest | chest | (0.424, 0.601) | yes, unchecked |
+| Horror | horror, facing left | (0.458, 0.501) | yes, unchecked |
 | Party marker | party marker | (0.614, 0.388) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.281 | 0.439-0.594 |
-| 0.389 | 0.380-0.481, 0.508-0.641 |
-| 0.500 | 0.364-0.620 |
-| 0.612 | 0.413-0.465, 0.488-0.610 |
-| 0.721 | 0.486-0.578 |
+| 0.281 | 0.439 to 0.594 |
+| 0.389 | 0.380 to 0.481, 0.508 to 0.641 |
+| 0.500 | 0.364 to 0.620 |
+| 0.612 | 0.413 to 0.465, 0.488 to 0.610 |
+| 0.721 | 0.486 to 0.578 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -213,21 +213,21 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.519, 0.288) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.359, 0.406) | no macro yet |
-| Chest | chest | (0.436, 0.315) | no macro yet |
-| Chest | chest | (0.514, 0.431) | no macro yet |
-| Chest | chest | (0.649, 0.431) | no macro yet |
-| Chest | chest | (0.388, 0.551) | no macro yet |
-| Horror | horror, facing right | (0.596, 0.560) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.519, 0.288) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.359, 0.406) | yes, unchecked |
+| Chest | chest | (0.436, 0.315) | yes, unchecked |
+| Chest | chest | (0.514, 0.431) | yes, unchecked |
+| Chest | chest | (0.649, 0.431) | yes, unchecked |
+| Chest | chest | (0.388, 0.551) | yes, unchecked |
+| Horror | horror, facing right | (0.596, 0.560) | yes, unchecked |
 | Party marker | party marker | (0.538, 0.326) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.323 | 0.448-0.619 |
-| 0.441 | 0.338-0.470, 0.500-0.662 |
-| 0.560 | 0.375-0.621 |
-| 0.678 | 0.465-0.604 |
+| 0.323 | 0.448 to 0.619 |
+| 0.441 | 0.338 to 0.470, 0.500 to 0.662 |
+| 0.560 | 0.375 to 0.621 |
+| 0.678 | 0.465 to 0.604 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -239,23 +239,23 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.389, 0.290) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.580, 0.290) | no macro yet |
-| Sparkle point | sparkle point | (0.473, 0.296) | no macro yet |
-| Sparkle point | sparkle point | (0.371, 0.417) | no macro yet |
-| Sparkle point | sparkle point | (0.564, 0.417) | no macro yet |
-| Sparkle point | sparkle point | (0.438, 0.535) | no macro yet |
-| Sparkle point | sparkle point | (0.535, 0.535) | no macro yet |
-| Sparkle point | sparkle point | (0.637, 0.535) | no macro yet |
-| Horror | horror, facing left | (0.437, 0.441) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.389, 0.290) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.580, 0.290) | yes, unchecked |
+| Sparkle point | sparkle point | (0.473, 0.296) | yes, unchecked |
+| Sparkle point | sparkle point | (0.371, 0.417) | yes, unchecked |
+| Sparkle point | sparkle point | (0.564, 0.417) | yes, unchecked |
+| Sparkle point | sparkle point | (0.438, 0.535) | yes, unchecked |
+| Sparkle point | sparkle point | (0.535, 0.535) | yes, unchecked |
+| Sparkle point | sparkle point | (0.637, 0.535) | yes, unchecked |
+| Horror | horror, facing left | (0.437, 0.441) | yes, unchecked |
 | Party marker | party marker | (0.428, 0.324) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.323 | 0.361-0.606 |
-| 0.441 | 0.346-0.590 |
-| 0.560 | 0.378-0.654 |
-| 0.678 | 0.441-0.606 |
+| 0.323 | 0.361 to 0.606 |
+| 0.441 | 0.346 to 0.590 |
+| 0.560 | 0.378 to 0.654 |
+| 0.678 | 0.441 to 0.606 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -267,24 +267,24 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.388, 0.245) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.308, 0.355) | no macro yet |
-| Sparkle point | sparkle point | (0.436, 0.246) | no macro yet |
-| Sparkle point | sparkle point | (0.543, 0.361) | no macro yet |
-| Sparkle point | sparkle point | (0.399, 0.477) | no macro yet |
-| Sparkle point | sparkle point | (0.633, 0.477) | no macro yet |
-| Sparkle point | sparkle point | (0.488, 0.586) | no macro yet |
-| Sparkle point | sparkle point | (0.594, 0.696) | no macro yet |
-| Horror | horror, facing left | (0.445, 0.501) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.388, 0.245) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.308, 0.355) | yes, unchecked |
+| Sparkle point | sparkle point | (0.436, 0.246) | yes, unchecked |
+| Sparkle point | sparkle point | (0.543, 0.361) | yes, unchecked |
+| Sparkle point | sparkle point | (0.399, 0.477) | yes, unchecked |
+| Sparkle point | sparkle point | (0.633, 0.477) | yes, unchecked |
+| Sparkle point | sparkle point | (0.488, 0.586) | yes, unchecked |
+| Sparkle point | sparkle point | (0.594, 0.696) | yes, unchecked |
+| Horror | horror, facing left | (0.445, 0.501) | yes, unchecked |
 | Party marker | party marker | (0.324, 0.391) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.281 | 0.372-0.468 |
-| 0.391 | 0.293-0.564 |
-| 0.500 | 0.388-0.548, 0.612-0.675 |
-| 0.612 | 0.437-0.675 |
-| 0.722 | 0.580-0.707 |
+| 0.281 | 0.372 to 0.468 |
+| 0.391 | 0.293 to 0.564 |
+| 0.500 | 0.388 to 0.548, 0.612 to 0.675 |
+| 0.612 | 0.437 to 0.675 |
+| 0.722 | 0.580 to 0.707 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -297,25 +297,25 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit (double arrow) | (0.413, 0.170) | no macro yet |
-| Exit (double arrow) | exit (double arrow) | (0.620, 0.290) | no macro yet |
-| Sparkle point | sparkle point | (0.461, 0.176) | no macro yet |
-| Sparkle point | sparkle point | (0.509, 0.293) | no macro yet |
-| Sparkle point | sparkle point | (0.572, 0.293) | no macro yet |
-| Sparkle point | sparkle point | (0.393, 0.412) | no macro yet |
-| Sparkle point | sparkle point | (0.564, 0.533) | no macro yet |
-| Sparkle point | sparkle point | (0.433, 0.653) | no macro yet |
-| Horror | horror, facing left | (0.525, 0.441) | no macro yet |
+| Exit (double arrow) | exit (double arrow) | (0.413, 0.170) | yes, unchecked |
+| Exit (double arrow) | exit (double arrow) | (0.620, 0.290) | yes, unchecked |
+| Sparkle point | sparkle point | (0.461, 0.176) | yes, unchecked |
+| Sparkle point | sparkle point | (0.509, 0.293) | yes, unchecked |
+| Sparkle point | sparkle point | (0.572, 0.293) | yes, unchecked |
+| Sparkle point | sparkle point | (0.393, 0.412) | yes, unchecked |
+| Sparkle point | sparkle point | (0.564, 0.533) | yes, unchecked |
+| Sparkle point | sparkle point | (0.433, 0.653) | yes, unchecked |
+| Horror | horror, facing left | (0.525, 0.441) | yes, unchecked |
 | Party marker | party marker | (0.435, 0.206) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.205 | 0.401-0.502 |
-| 0.323 | 0.433-0.630 |
-| 0.441 | 0.370-0.550 |
-| 0.560 | 0.433-0.582 |
-| 0.678 | 0.417-0.551 |
-| 0.796 | 0.497-0.598 |
+| 0.205 | 0.401 to 0.502 |
+| 0.323 | 0.433 to 0.630 |
+| 0.441 | 0.370 to 0.550 |
+| 0.560 | 0.433 to 0.582 |
+| 0.678 | 0.417 to 0.551 |
+| 0.796 | 0.497 to 0.598 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -329,41 +329,41 @@ Faded bubbles (a "!", a door, a box) on several maps are see-through background 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit | (0.449, 0.390) | no macro yet |
-| Exit (double arrow) | exit | (0.551, 0.390) | no macro yet |
-| "!" | something to press | (0.501, 0.357) | no macro yet |
+| Exit (double arrow) | exit | (0.449, 0.390) | yes, unchecked |
+| Exit (double arrow) | exit | (0.551, 0.390) | yes, unchecked |
+| "!" | something to press | (0.501, 0.357) | not a stop |
 | Party marker | party marker | (0.503, 0.612) | not a stop |
 
 Streets: street 0.39 with a stub down x 0.50 to 0.60.
-Stairs: see the streets line above.
+Stairs: see the streets line above. The macro stores the smallest street parts these words and the icons imply; a first run lines them up or says it could not.
 
 ### Map 8, Izana
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit | (0.475, 0.413) | no macro yet |
-| Exit (double arrow) | exit | (0.539, 0.413) | no macro yet |
-| "!" | something to press | (0.445, 0.521) | no macro yet |
+| Exit (double arrow) | exit | (0.475, 0.413) | yes, unchecked |
+| Exit (double arrow) | exit | (0.539, 0.413) | yes, unchecked |
+| "!" | something to press | (0.445, 0.521) | not a stop |
 | Party marker | party marker | (0.509, 0.558) | not a stop |
 
 Streets: streets 0.444 and 0.555, stairs x 0.508.
-Stairs: see the streets line above.
+Stairs: see the streets line above. The macro stores the smallest street parts these words and the icons imply; a first run lines them up or says it could not.
 
 ### Map 9, Nagsham
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit (double arrow) | exit | (0.452, 0.411) | no macro yet |
-| Exit (double arrow) | exit | (0.532, 0.411) | no macro yet |
-| "!" | something to press | (0.537, 0.515) | no macro yet |
+| Exit (double arrow) | exit | (0.452, 0.411) | yes, unchecked |
+| Exit (double arrow) | exit | (0.532, 0.411) | yes, unchecked |
+| "!" | something to press | (0.537, 0.515) | not a stop |
 | Party marker | party marker | (0.529, 0.555) | not a stop |
 
 Streets: streets 0.444 and 0.555, stairs x 0.485.
-Stairs: see the streets line above.
+Stairs: see the streets line above. The macro stores the smallest street parts these words and the icons imply; a first run lines them up or says it could not.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

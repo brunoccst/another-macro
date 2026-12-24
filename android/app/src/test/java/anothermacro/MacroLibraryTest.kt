@@ -100,7 +100,8 @@ class MacroLibraryTest {
             val n = f.name.removeSuffix(".yaml")
             val spec = AnotherDungeon.spec(f.readText(), n)
             assertEquals(n, n, spec.id)
-            assertTrue(n, spec.maps.isNotEmpty() && spec.maps.count { it.boss } <= 1)
+            // (maps picked at random: one boss room per boss)
+            assertTrue(n, spec.maps.isNotEmpty() && (spec.pick > 0 || spec.maps.count { it.boss } <= 1))
             assertTrue(n, f.readText().contains("{another_dungeon: $n}"))
         }
         val dogma = AnotherDungeon.spec(File(repo, "macros/dungeon/dogma-tower.yaml").readText(), "dogma-tower")
