@@ -99,32 +99,31 @@ The Future tab of the door map, label "Industrial Ruins". Hard takes a green key
 | Map | Spot | Phone x, y | Seen | Note |
 |---|---|---|---|---|
 | 1 | Chest 1 | (0.592, 0.391) | 2026-12-24 | White Bolt x1. Found only after looking around |
-| 1 | Chest 2 | (0.436, 0.610) | 2026-12-24 | In a side room: a door bubble shows at (0.429, 0.610). Not opened |
+| 1 | Chest 2 | (0.436, 0.610) | 2026-12-24 | In a side room: a door bubble shows at (0.429, 0.610). Taken by the macro |
 | 2 | Chest 3 | (0.537, 0.499) | 2026-12-24 | Iron Ingot x3 |
 | 2 | Exit | (0.649, 0.391) | 2026-12-24 | A "!" that asks "Activate the elevator?" (No / Yes). No ground arrow |
 | 3 | Chest 4 | (0.426, 0.610) | 2026-12-24 | In a side room behind the door: Scarlet Ironsand x3 |
-| 3 | Chest 5 | (0.498, 0.499) | 2026-12-24 | No chest on the street (most likely a side room too) |
-| 3 | Exit | (0.637, 0.610) | 2026-12-24 | A door bubble to press, not a ground arrow |
+| 3 | Chest 5 | (0.498, 0.499) | 2026-12-24 | In a side room behind the door, to the right of the way in |
+| 3 | Exit | (0.637, 0.610) | 2026-12-24 | A door bubble to press, not a ground arrow. Taken by the macro |
 | 4 | Chest 7 | - | 2026-12-24 | West of the arrival, before the boss: Murmur Script x1 |
 
 ### What the macro's checks are based on
 
-The wiki data below. From the 2026-12-24 runs: maps 1 and 2 walked as stored (no longer lined up with the area
-map), map 2's exit step, and where the side rooms are. The side-room steps themselves have not run on the phone.
+The wiki data below. From the 2026-12-24 runs: maps 1 to 3 walked as stored, map 2's exit step, and the side rooms.
 
 ### Fallbacks left
 
-- Map 3: the stored layout could not be lined up with the area map on arrival, so stored values are used. Its exit
-  has not been taken by the macro.
 - Map 4: no layout, so the macro sweeps it.
+- Map 3, chest 5: the last run looked left first and had to look for the way out. Both should be gone now that the
+  data says the chest is to the right (not run on the phone yet).
 
 ### Open questions
 
-- Whether the macro takes map 3's exit door by itself (the run was walked there by hand).
-- Which way and how far each side room's chest is (seen for one room, to the left).
+- How far each side room's chest is (only the side is stored).
 
 ### History
 
+- 2026-12-24, Very Hard: chests 7 of 7, 11 battles, boss beaten in 12m 11s, one start. The three side rooms opened.
 - 2026-12-24, Hard: boss beaten, over four starts on one key. Map 2's elevator was added to the data after the
   first start. Chest 4, map 3's exit and the walk to the boss map were done by hand. The screenshots of the runs
   show a round door sign above all three chests drawn beside a "!", and map 3's west chest (0.320, 0.499) on the
@@ -132,10 +131,10 @@ map), map 2's exit step, and where the side rooms are. The side-room steps thems
 
 ### Extra: Side rooms
 
-Where the area map draws a "!" beside a chest, the street has a door instead of the chest. Seen on map 3 at
-(0.426, 0.610): pressing the door bubble (a door in a circle, shown when the party is under it) opens a room, the chest is about 1.5 s of walking to the left of the
-way in, and the same door at the bottom of the room leads back. The macro takes these chests through the door
-(`side_rooms` in its data; not run on the phone yet).
+Where the area map draws a "!" beside a chest, the street has a door instead of the chest. Pressing the door bubble
+(a door in a circle, shown when the party is under it) opens a room, the chest is about 1.5 s of walking to one side of
+the way in, and the same door at the bottom of the room leads back. The chest is to the left, except on map 3 at
+(0.498, 0.499), where it is to the right. The macro takes these chests through the door (`side_rooms` in its data).
 
 ## Icons on the area maps
 Source: the three minimaps (1200 x 675) on the wiki page above, read 2026-12-23 with a pixel grid laid

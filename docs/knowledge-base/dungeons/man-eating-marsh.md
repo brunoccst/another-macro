@@ -89,7 +89,33 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Antiquity tab of the door map, label "Man-eating Marsh". Very Hard takes a red key card.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+
+### What the macro's checks are based on
+
+The wiki data below. No map has been confirmed on the phone.
+
+### Fallbacks left
+
+- Every map: the drawing's layout cannot be placed on arrival, so the macro stops on map 1.
+
+### Open questions
+
+- The maps' phone positions: the area map shows only the streets the party has walked (on arrival in map 1, a short
+  piece of one street), so they have to come from a walked run.
+
+### History
+
+- 2026-12-24, Very Hard: entered, stopped on map 1 before walking. The key is spent and the party was left inside.
 
 ## Icons on the area maps
 

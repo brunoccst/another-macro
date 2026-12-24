@@ -29,7 +29,7 @@ industrial-ruins:
   maps:
     1: {side_rooms: [[0.436, 0.610, 0.436]]}
     2: {exit_steps: [ask, "yes"]}
-    3: {side_rooms: [[0.426, 0.610, 0.426], [0.498, 0.499, 0.498]]}
+    3: {side_rooms: [[0.426, 0.610, 0.426], [0.498, 0.499, 0.498, 1]]}
 # Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
 dream-flower:
   skip_icons: ['Bag with "!"']
