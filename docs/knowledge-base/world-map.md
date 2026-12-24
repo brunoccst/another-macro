@@ -134,16 +134,28 @@ and [dungeons/README.md](dungeons/README.md).
   Hidden Village Itoise on Garulea. So each place now keeps a fixed path in `known_places.yaml` (and
   the app's own copy): the pans from the view that Expand → the continent opens on, to the view where
   the label sits, and the spot the label had there.
-- A trip always goes through Expand → continent (never skipping it because the labels in view look
-  right), so the path starts from the same view. After the pans it reads the screen once, finds the
-  label by its text near the spot, and taps it.
+- Expand → a continent does **not** always open the same view (trails 2026-12-16 to 12-24). With the
+  party elsewhere it opens the continent's usual view; with the party already on that era and
+  continent the view sits around the party, so a path stored from the usual view misses (Unigan and
+  Baruoki on 2026-12-24, 28-42 s of search each). A path is only replayed and learned when the labels
+  in view show the usual view.
+- So a trip first finds where the view is from the known labels in it (`MapLocate`), and pans
+  straight to the place's map spot (`map:` in `known_places.yaml`: the label's position seen from the
+  usual view). When the continent in view is already the right one, Expand is left out. After the
+  pans it reads the screen again and taps the label. The stored path, then the search, are the
+  reported fallbacks. The Another Dungeon door map draws the same places the same way, shifted by a
+  constant, so the door finds its view by the same spots (trail 2026-12-24).
+- The labels of a sweep's edges put one screen of World Map movement at about 1.035 times the
+  finger's drag (2026-12-24).
 - The path is learned the first time a place is found by search (the pans that moved the view while
   searching), and by `teleport` mode `map_places` for every label it sees clear of the map's buttons.
   An island's places use the path to the island's own label, then the label in its panel.
 - A trip with no path, or whose path doesn't reach the label, searches. It says so in the log and in
   the run outcome ("searched the World Map: no fixed path to X yet" / "the fixed path to X didn't reach
-  its label"), and learns the path again, so the next trip is direct. Not yet confirmed on the phone:
-  that a continent opens on the same view every time.
+  its label"), and learns the path again, so the next trip is direct.
+- The phone's learned paths from before 2026-12-24 are not read (they could start from a view around
+  the party). Not yet confirmed on the phone: the locate-and-pan trips, and that the marker over a
+  selected era tab reads on the World Map as it does on the door map.
 
 ### Short fixed paths (2026-12-14)
 

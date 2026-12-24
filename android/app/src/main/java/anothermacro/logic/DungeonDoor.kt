@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.*
+import macroforge.logic.MapLocate
 import macroforge.logic.MapSweep
 import macroforge.logic.ViewShift
 import org.snakeyaml.engine.v2.api.Load
@@ -38,6 +39,8 @@ object DungeonDoor {
     /** A "!" higher than this is over an NPC's head, not the door. */
     private const val DOOR_MIN_Y = 0.13
     private const val RIFT_STEP_MS = 350L
+    /** How high the middle of the door map's era tabs sits (the "???" tab has its own point). */
+    private const val DOOR_TAB_Y = 0.23
 
     /**
      * One dungeon's door: [era] = the door map's era tab, [continent] = the Expand entry (null: the
@@ -136,7 +139,7 @@ object DungeonDoor {
             MacroLog.status("Door map: opening ${door.area}")
             // (0.8: how far left the Present map can pan that label)
             // (the stored pan is the area label's: the dungeon's own label sits inside the area's map)
-            val a = mapLabel(ctx, arrayOf(door.area), 0.8, door.pan)
+            val a = mapLabel(ctx, arrayOf(door.area), 0.8, door.pan, place = door, target = door.area)
             if (a.line == null) return "failed: ${door.area} not on the ${door.era} map: ${seen(ctx)}"
             if (a.searched) {
                 notes += "door map searched for ${door.area}"
@@ -147,7 +150,7 @@ object DungeonDoor {
         MacroLog.status("Door map: ${door.dungeon}'s panel")
         val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan,
             // a label inside a place's box can sit near its top
-            if (door.area != null) 0.12 else 0.2)
+            if (door.area != null) 0.12 else 0.2, door.takeIf { door.area == null }, door.label ?: door.dungeon)
         if (f.line == null) {
             return "failed: ${door.dungeon} not on the ${door.era} map${door.area?.let { " ($it)" } ?: ""}" +
                 (if (blocked) " (the ${door.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}"
@@ -213,16 +216,18 @@ object DungeonDoor {
         MacroLog.status("Door map: $era tab")
         // the "???" tab has no text OCR can read: tap it by its place
         return EraTabs.switch(EraTabs.WorldMapPort(ctx, era, tapTab = {
-            if (era == "???") ctx.tap(AnotherDungeon.AD_OTHER_TAB) else AnotherDungeon.tapText(ctx, eraLabel(era))
+            tapTabAt(ctx, era)
             ctx.wait(1.5)
         }, selected = if (era == "Hollow") null else ({ tabMarkerShows(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) }),
             openEra = { other ->
-                AnotherDungeon.tapText(ctx, eraLabel(other)); ctx.wait(1.5)
+                tapTabAt(ctx, other); ctx.wait(1.5)
                 tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
             }), era)
     }
 
-    private fun eraLabel(era: String) = when (era.lowercase()) { "present" -> "Pres."; "antiquity" -> "Antiq."; "future" -> "Fut."; else -> era }
+    /** The era tab by its place: OCR can join its label with the next tab's, and a tap on that hits the wrong one. */
+    private fun tapTabAt(ctx: Context, era: String) =
+        ctx.tapExact(if (era == "???") AnotherDungeon.AD_OTHER_TAB else Point(Teleport.ERA.getValue(era).x, DOOR_TAB_Y))
 
     /** Is one of [wants] on screen as a label? */
     private fun inView(ctx: Context, wants: Array<String>): Boolean {
@@ -280,13 +285,39 @@ object DungeonDoor {
     }
 
     /**
+     * Locate the door map's view by the labels known on the World Map (both draw the same places the
+     * same way) and pan straight to [target]; whether one of [wants] is then in the clear.
+     */
+    private fun approach(ctx: Context, door: Door, target: String, wants: Array<String>, minY: Double, maxX: Double): Boolean {
+        val continent = door.continent ?: KnownPlaces.continent(ctx, target, door.era) ?: return false
+        val at = KnownPlaces.map(ctx, target, door.era) ?: return false
+        val view = object : MapSweep.View {
+            private val shifts = ArrayList<Point?>()
+            override fun read() = Teleport.withWrapped(ctx.readText())
+            override fun shift() = shifts.lastOrNull()
+            override fun drag(from: Point, to: Point): Boolean {
+                measuredDrag(ctx, from, to, shifts)
+                return shifts.last()?.let { it.x != 0.0 || it.y != 0.0 } ?: true
+            }
+        }
+        fun there(lines: List<Ocr.Line>) = lines.any { l ->
+            l.center.y >= minY && l.center.x <= maxX && wants.any { Ocr.similarity(l.text, it) >= 0.8 }
+        }
+        return MapLocate.approach(view, KnownPlaces.labels(ctx, door.era, continent), at, safe = Teleport.MAP_SAFE,
+            log = { MacroLog.i(it) }) { l -> Unit.takeIf { there(l) } } != null
+    }
+
+    /**
      * Tap a place's label on the Another Dungeon map. The map keeps its last pan, so a label can sit
      * half hidden under the era icons at the top right or cut by the left edge: then the label's stored
      * [pan] brings it into the clear; with none (or one that doesn't work) the map is searched: drag what
      * shows of the label (else the map) toward the middle and look again.
      */
-    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2): Found {
+    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2,
+                         place: Door? = null, target: String = wants.first()): Found {
         tapLabel(ctx, wants, minY, maxX, 2)?.let { return Found(it, false, emptyList()) }
+        if (place != null && approach(ctx, place, target, wants, minY, maxX))
+            tapLabel(ctx, wants, minY, maxX, 1)?.let { return Found(it, false, emptyList()) }
         val shifts = ArrayList<Point?>()
         val replayed = pan.orEmpty()
         if (!pan.isNullOrEmpty()) {
@@ -446,6 +477,9 @@ object DungeonDoor {
         ctx.tap(door); ctx.wait(2.5)
         for (i in 0 until 6) {
             if (ctx.readText().any { Ocr.norm(it.text) == "another dungeon" }) return true
+            // the field is still there: that "!" was not the door
+            ctx.refresh()
+            if (i >= 2 && ctx.find("field_menu_button") != null) return false
             ctx.wait(1.0)
         }
         return false

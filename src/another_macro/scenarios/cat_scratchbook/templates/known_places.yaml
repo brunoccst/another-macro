@@ -10,120 +10,120 @@
 # neighbouring place and walks in (seen on the phone; these are drawn as plain text without a label
 # box, but not every plain label lacks a dialog: docs/knowledge-base/world-map.md).
 
-Merlot Ward: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.337, 0.413]}
-Lightning Haven: {era: Antiquity, continent: Zerberiya Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485]], spot: [0.508, 0.815]}
-"Winged People's Village": {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.620, 0.619]}
-Davola Underground Caverns: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.497, 0.716]}
-Gewuerz Church HQ: {era: Antiquity, continent: Zerberiya Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.488, 0.800]}
-Port Arinto: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.191, 0.402]}
-Lunar Ghost City: {era: Antiquity, continent: Zerberiya Continent, path: [[0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815]], spot: [0.415, 0.350]}
-Schnaud Castle: {era: Antiquity, continent: Zerberiya Continent, path: [[0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815]], spot: [0.415, 0.418]}
-Spirit Sanctuary: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.744, 0.581]}
-Atlantica: {era: Antiquity, continent: Zerberiya Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485], [0.670, 0.615, 0.270, 0.615]], spot: [0.779, 0.501]}
-Tower of Stars: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.164, 0.370]}
-Corinda Plains: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.175, 0.535]}
-Keruri Highroad: {era: Antiquity, continent: Migleina Continent, travel: false, path: [], spot: [0.114, 0.787]}
-Kira Beach: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.345, 0.315]}
-Palsifal Palace: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.299, 0.594]}
-Amatias Arena: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.404, 0.395]}
-Derismo Highroad: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.305, 0.702]}
-Man-eating Marsh: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.465, 0.544]}
-Cea Reef Caves: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.394, 0.899]}
-Acteul: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.439, 0.754]}
-Purgatory: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.550, 0.222]}
-Ratle: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.604, 0.407]}
-Lake Tiilen: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.585, 0.597]}
-Vasu Mountains: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.691, 0.151]}
-Nadara Volcano: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.776, 0.223]}
-Zol Plains: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.420, 0.699]}
-Glacial Place: {era: Antiquity, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815]], spot: [0.731, 0.296]}
-Dragon Palace: {era: Antiquity, continent: Migleina Continent, path: [[0.249, 0.500, 0.691, 0.730]], spot: [0.816, 0.380]}
-Vega Forest: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.530, 0.196]}
-Charol Plains: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.562, 0.281]}
-Vulga Mountain Road: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.485, 0.448]}
-Sarupa: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.659, 0.348]}
-Citadel of Time Ruins: {era: Antiquity, continent: Migleina Continent, path: [[0.249, 0.500, 0.691, 0.730]], spot: [0.400, 0.746]}
-Tower of Time: {era: Antiquity, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.415, 0.270, 0.415], [0.590, 0.790, 0.590, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615]], spot: [0.295, 0.958]}
-"Demon's Den": {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.171, 0.439]}
-Kuruchi Cove: {era: Antiquity, continent: Garulea Continent, travel: false, path: [], spot: [0.202, 0.703]}
-Ship Graveyard: {era: Antiquity, continent: Garulea Continent, path: [[0.169, 0.600, 0.771, 0.630]], spot: [0.604, 0.912]}
-Zami: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.399, 0.866]}
-Gadaro: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.619, 0.445]}
-Talgana Mountain Trail: {era: Antiquity, continent: Garulea Continent, travel: false, path: [], spot: [0.764, 0.518]}
-"Dragon God's Swamp": {era: Antiquity, continent: Garulea Continent, path: [[0.673, 0.600, 0.267, 0.630]], spot: [0.328, 0.842]}
-Pador: {era: Antiquity, continent: Garulea Continent, path: [[0.320, 0.415, 0.620, 0.815], [0.320, 0.415, 0.620, 0.815]], spot: [0.613, 0.820]}
-Hokishi Forest: {era: Antiquity, continent: Garulea Continent, path: [[0.453, 0.415, 0.487, 0.815], [0.453, 0.415, 0.487, 0.815]], spot: [0.578, 0.961]}
-Valley of the Ancients: {era: Antiquity, continent: Garulea Continent, travel: false, path: [[0.169, 0.600, 0.771, 0.630]], spot: [0.769, 0.278]}
-Funeral Cavern: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.595, 0.731]}
-Snake Bone Island: {era: Present, continent: Migleina Continent}
-Moonlight Forest: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.153, 0.642]}
-Nuaru Uplands: {era: Present, continent: Migleina Continent, path: [], spot: [0.071, 0.289]}
-Serena Coast: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.507, 0.547]}
-Parallel Time Layer: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.434, 0.669]}
-Miglance Castle: {era: Present, continent: Migleina Continent, path: [], spot: [0.363, 0.417]}
-Rinde: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.579, 0.768]}
-"Beast King's Castle": {era: Present, continent: Migleina Continent, path: [], spot: [0.843, 0.253]}
-Wulfpack Manor: {era: Present, continent: Migleina Continent, path: [], spot: [0.632, 0.439]}
-Rucyana Sands: {era: Present, continent: Migleina Continent, path: [[0.770, 0.506, 0.170, 0.724]], spot: [0.555, 0.295]}
-Zarbo: {era: Present, continent: Migleina Continent, path: [[0.770, 0.506, 0.170, 0.724]], spot: [0.689, 0.345]}
-Ancient Battlefield: {era: Present, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485], [0.590, 0.790, 0.590, 0.440]], spot: [0.512, 0.969]}
-Baruoki: {era: Present, continent: Migleina Continent, path: [], spot: [0.185, 0.511]}
-Karek Swampland: {era: Present, continent: Migleina Continent, path: [], spot: [0.281, 0.654]}
-Unigan: {era: Present, continent: Migleina Continent, path: [], spot: [0.397, 0.511]}
-Mining Village: {era: Present, continent: Migleina Continent, path: [[0.250, 0.505, 0.690, 0.725]], spot: [0.258, 0.975]}
-Lucniva: {era: Present, continent: Migleina Continent, path: [[0.250, 0.505, 0.690, 0.725]], spot: [0.409, 0.901]}
-Kurosagi Castle: {era: Present, continent: Garulea Continent, path: [], spot: [0.207, 0.516]}
-Jiraiya Fortress: {era: Present, continent: Garulea Continent, path: [], spot: [0.394, 0.533]}
-Vermilion Road: {era: Present, continent: Garulea Continent, path: [], spot: [0.513, 0.438]}
-Inanari Plateau: {era: Present, continent: Garulea Continent, travel: false, path: [], spot: [0.476, 0.735]}
-Nagsham: {era: Present, continent: Garulea Continent, path: [], spot: [0.590, 0.273]}
-Cat Shrine: {era: Present, continent: Garulea Continent, path: [], spot: [0.629, 0.732]}
-Temple Ruins: {era: Present, continent: Garulea Continent, path: [[0.509, 0.598, 0.431, 0.632]], spot: [0.681, 0.893]}
-"Light's Fading": {era: Present, continent: Garulea Continent, path: [[0.509, 0.598, 0.431, 0.632]], spot: [0.806, 0.628]}
-Specter Citadel: {era: Present, continent: Garulea Continent, path: [[0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815]], spot: [0.455, 0.928]}
-Demon Sea Caverns: {era: Present, continent: Garulea Continent, path: [[0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815]], spot: [0.621, 0.872]}
-Kunlun Mountains: {era: Present, continent: Garulea Continent, travel: false, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.489, 0.730]}
-Hidden Village Itoise: {era: Present, continent: Garulea Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.378, 0.847]}
-Specter Palace: {era: Present, continent: Garulea Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.563, 0.598]}
-Izana: {era: Present, continent: Garulea Continent, path: [], spot: [0.278, 0.720]}
-Mahora Lake: {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615]], spot: [0.575, 0.828]}
-Hot Springs: {era: Present, continent: Garulea Continent, path: [[0.425, 0.783, 0.515, 0.447]], spot: [0.336, 0.861]}
-Wicked Meadow: {era: Present, continent: Garulea Continent, path: [[0.425, 0.783, 0.515, 0.447]], spot: [0.541, 0.782]}
-"Land of Ro: Dungeon Ruins": {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615]], spot: [0.450, 0.663]}
-Ikarga: {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615]], spot: [0.638, 0.658]}
-Nilva: {era: Future, continent: Migleina Continent, path: [], spot: [0.069, 0.504]}
-Tree of Eternity: {era: Future, continent: Migleina Continent, path: [], spot: [0.176, 0.314]}
-Triglav Outpost: {era: Future, continent: Migleina Continent, path: [], spot: [0.243, 0.493]}
-Industrial Ruins: {era: Future, continent: Migleina Continent, path: [], spot: [0.206, 0.680]}
-Former KMS HQ: {era: Future, continent: Migleina Continent, path: [], spot: [0.182, 0.776]}
-Route 99: {era: Future, continent: Migleina Continent, path: [], spot: [0.366, 0.546]}
-IDA School: {era: Future, continent: Migleina Continent, path: [], spot: [0.489, 0.738]}
-Toto Dreamland: {era: Future, continent: Migleina Continent, path: [], spot: [0.694, 0.521]}
-Elzion: {era: Future, continent: Migleina Continent, path: [], spot: [0.463, 0.648]}
-"Aenard's Hideout": {era: Future, continent: Migleina Continent, path: [], spot: [0.657, 0.834]}
-Last Island: {era: Future, continent: Migleina Continent, path: [[0.637, 0.465, 0.303, 0.765]], spot: [0.781, 0.567]}
-"Sapient Complex: Twilight": {era: Future, continent: Migleina Continent, path: [], spot: [0.332, 0.887]}
-Xeno-Domain: {era: Future, continent: Migleina Continent, path: [[0.637, 0.465, 0.303, 0.765]], spot: [0.292, 0.413]}
-Laula Dome: {era: Future, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.350, 0.790, 0.350, 0.440], [0.350, 0.790, 0.350, 0.440]], spot: [0.745, 0.680]}
-Elzion Airport: {era: Future, continent: Migleina Continent, path: [], spot: [0.626, 0.608]}
-Sky Fortress Eeza: {era: Future, continent: Garulea Continent, path: [], spot: [0.576, 0.296]}
-KMS Eastern Division: {era: Future, continent: Garulea Continent, path: [], spot: [0.633, 0.369]}
-Cat Shrine Remnants: {era: Future, continent: Garulea Continent, path: [], spot: [0.573, 0.789]}
-Wasteland: {era: Future, continent: Garulea Continent, path: [], spot: [0.597, 0.919]}
-Prison Ship Gulfagin: {era: Future, continent: Garulea Continent, path: [], spot: [0.848, 0.338]}
-Angal Settlement: {era: Future, continent: Garulea Continent, path: [[0.769, 0.801, 0.171, 0.429]], spot: [0.261, 0.470]}
-Satellite Stadium: {era: Future, continent: Garulea Continent, path: [[0.450, 0.415, 0.490, 0.815], [0.450, 0.415, 0.490, 0.815]], spot: [0.507, 0.435]}
-Contaminated Pit: {era: Future, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.485, 0.670, 0.485]], spot: [0.397, 0.816]}
-Spacetime Rift: {era: "???", continent: Illusion World, path: [], spot: [0.501, 0.521]}
-Nopaew Emporium: {era: "???", continent: Illusion World, path: [], spot: [0.461, 0.616]}
-Manifestation Chamber: {era: "???", continent: Illusion World, path: [], spot: [0.340, 0.468]}
+Merlot Ward: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.337, 0.413], map: [0.337, 0.413]}
+Lightning Haven: {era: Antiquity, continent: Zerberiya Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485]], spot: [0.508, 0.815], map: [0.856, 0.419]}
+"Winged People's Village": {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.620, 0.619], map: [0.620, 0.619]}
+Davola Underground Caverns: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.497, 0.716], map: [0.497, 0.716]}
+Gewuerz Church HQ: {era: Antiquity, continent: Zerberiya Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.488, 0.800], map: [0.407, -0.320]}
+Port Arinto: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.191, 0.402], map: [0.603, -0.016]}
+Lunar Ghost City: {era: Antiquity, continent: Zerberiya Continent, path: [[0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815]], spot: [0.415, 0.350], map: [0.895, -0.770]}
+Schnaud Castle: {era: Antiquity, continent: Zerberiya Continent, path: [[0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815], [0.570, 0.415, 0.370, 0.815]], spot: [0.415, 0.418], map: [0.895, -0.702]}
+Spirit Sanctuary: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.744, 0.581], map: [1.156, 0.163]}
+Atlantica: {era: Antiquity, continent: Zerberiya Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485], [0.670, 0.615, 0.270, 0.615]], spot: [0.779, 0.501], map: [1.259, 0.105]}
+Tower of Stars: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.164, 0.370], map: [0.164, 0.370]}
+Corinda Plains: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.175, 0.535], map: [0.175, 0.535]}
+Keruri Highroad: {era: Antiquity, continent: Migleina Continent, travel: false, path: [], spot: [0.114, 0.787], map: [0.114, 0.787]}
+Kira Beach: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.345, 0.315], map: [0.345, 0.315]}
+Palsifal Palace: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.299, 0.594], map: [0.299, 0.594]}
+Amatias Arena: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.404, 0.395], map: [0.404, 0.395]}
+Derismo Highroad: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.305, 0.702], map: [0.305, 0.702]}
+Man-eating Marsh: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.465, 0.544], map: [0.465, 0.544]}
+Cea Reef Caves: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.394, 0.899], map: [0.394, 0.899]}
+Acteul: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.439, 0.754], map: [0.439, 0.754]}
+Purgatory: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.550, 0.222], map: [0.550, 0.222]}
+Ratle: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.604, 0.407], map: [0.604, 0.407]}
+Lake Tiilen: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.585, 0.597], map: [0.585, 0.597]}
+Vasu Mountains: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.691, 0.151], map: [0.691, 0.151]}
+Nadara Volcano: {era: Antiquity, continent: Migleina Continent, path: [], spot: [0.776, 0.223], map: [0.776, 0.223]}
+Zol Plains: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.420, 0.699], map: [0.880, 0.463]}
+Glacial Place: {era: Antiquity, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815]], spot: [0.731, 0.296], map: [0.271, -0.244]}
+Dragon Palace: {era: Antiquity, continent: Migleina Continent, path: [[0.249, 0.500, 0.691, 0.730]], spot: [0.816, 0.380], map: [0.359, 0.142]}
+Vega Forest: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.530, 0.196], map: [0.990, -0.040]}
+Charol Plains: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.562, 0.281], map: [1.022, 0.045]}
+Vulga Mountain Road: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.485, 0.448], map: [0.945, 0.212]}
+Sarupa: {era: Antiquity, continent: Migleina Continent, path: [[0.770, 0.501, 0.170, 0.729]], spot: [0.659, 0.348], map: [1.119, 0.112]}
+Citadel of Time Ruins: {era: Antiquity, continent: Migleina Continent, path: [[0.249, 0.500, 0.691, 0.730]], spot: [0.400, 0.746], map: [-0.057, 0.508]}
+Tower of Time: {era: Antiquity, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.415, 0.270, 0.415], [0.590, 0.790, 0.590, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615]], spot: [0.295, 0.958], map: [-0.073, 0.780]}
+"Demon's Den": {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.171, 0.439], map: [0.171, 0.439]}
+Kuruchi Cove: {era: Antiquity, continent: Garulea Continent, travel: false, path: [], spot: [0.202, 0.703], map: [0.202, 0.703]}
+Ship Graveyard: {era: Antiquity, continent: Garulea Continent, path: [[0.169, 0.600, 0.771, 0.630]], spot: [0.604, 0.912], map: [0.124, 0.881]}
+Zami: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.399, 0.866], map: [0.399, 0.866]}
+Gadaro: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.619, 0.445], map: [0.619, 0.445]}
+Talgana Mountain Trail: {era: Antiquity, continent: Garulea Continent, travel: false, path: [], spot: [0.764, 0.518], map: [0.764, 0.518]}
+"Dragon God's Swamp": {era: Antiquity, continent: Garulea Continent, path: [[0.673, 0.600, 0.267, 0.630]], spot: [0.328, 0.842], map: [0.748, 0.811]}
+Pador: {era: Antiquity, continent: Garulea Continent, path: [[0.320, 0.415, 0.620, 0.815], [0.320, 0.415, 0.620, 0.815]], spot: [0.613, 0.820], map: [0.133, 0.050]}
+Hokishi Forest: {era: Antiquity, continent: Garulea Continent, path: [[0.453, 0.415, 0.487, 0.815], [0.453, 0.415, 0.487, 0.815]], spot: [0.578, 0.961], map: [0.508, 0.191]}
+Valley of the Ancients: {era: Antiquity, continent: Garulea Continent, travel: false, path: [[0.169, 0.600, 0.771, 0.630]], spot: [0.769, 0.278], map: [0.289, 0.247]}
+Funeral Cavern: {era: Antiquity, continent: Garulea Continent, path: [], spot: [0.595, 0.731], map: [0.595, 0.731]}
+Snake Bone Island: {era: Present, continent: Migleina Continent, map: [1.326, 1.170]}
+Moonlight Forest: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.153, 0.642], map: [0.095, 0.102]}
+Nuaru Uplands: {era: Present, continent: Migleina Continent, path: [], spot: [0.071, 0.289], map: [0.071, 0.289]}
+Serena Coast: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.507, 0.547], map: [0.449, 0.007]}
+Parallel Time Layer: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.434, 0.669], map: [0.376, 0.129]}
+Miglance Castle: {era: Present, continent: Migleina Continent, path: [], spot: [0.363, 0.417], map: [0.363, 0.417]}
+Rinde: {era: Present, continent: Migleina Continent, path: [[0.456, 0.415, 0.484, 0.815], [0.456, 0.415, 0.484, 0.815]], spot: [0.579, 0.768], map: [0.521, 0.228]}
+"Beast King's Castle": {era: Present, continent: Migleina Continent, path: [], spot: [0.843, 0.253], map: [0.843, 0.253]}
+Wulfpack Manor: {era: Present, continent: Migleina Continent, path: [], spot: [0.632, 0.439], map: [0.632, 0.439]}
+Rucyana Sands: {era: Present, continent: Migleina Continent, path: [[0.770, 0.506, 0.170, 0.724]], spot: [0.555, 0.295], map: [1.015, 0.069]}
+Zarbo: {era: Present, continent: Migleina Continent, path: [[0.770, 0.506, 0.170, 0.724]], spot: [0.689, 0.345], map: [1.149, 0.119]}
+Ancient Battlefield: {era: Present, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.485, 0.270, 0.485], [0.590, 0.790, 0.590, 0.440]], spot: [0.512, 0.969], map: [0.972, 0.791]}
+Baruoki: {era: Present, continent: Migleina Continent, path: [], spot: [0.185, 0.511], map: [0.185, 0.511]}
+Karek Swampland: {era: Present, continent: Migleina Continent, path: [], spot: [0.281, 0.654], map: [0.281, 0.654]}
+Unigan: {era: Present, continent: Migleina Continent, path: [], spot: [0.397, 0.511], map: [0.397, 0.511]}
+Mining Village: {era: Present, continent: Migleina Continent, path: [[0.250, 0.505, 0.690, 0.725]], spot: [0.258, 0.975], map: [-0.197, 0.747]}
+Lucniva: {era: Present, continent: Migleina Continent, path: [[0.250, 0.505, 0.690, 0.725]], spot: [0.409, 0.901], map: [-0.046, 0.673]}
+Kurosagi Castle: {era: Present, continent: Garulea Continent, path: [], spot: [0.207, 0.516], map: [0.207, 0.516]}
+Jiraiya Fortress: {era: Present, continent: Garulea Continent, path: [], spot: [0.394, 0.533], map: [0.394, 0.533]}
+Vermilion Road: {era: Present, continent: Garulea Continent, path: [], spot: [0.513, 0.438], map: [0.513, 0.438]}
+Inanari Plateau: {era: Present, continent: Garulea Continent, travel: false, path: [], spot: [0.476, 0.735], map: [0.476, 0.735]}
+Nagsham: {era: Present, continent: Garulea Continent, path: [], spot: [0.590, 0.273], map: [0.590, 0.273]}
+Cat Shrine: {era: Present, continent: Garulea Continent, path: [], spot: [0.629, 0.732], map: [0.629, 0.732]}
+Temple Ruins: {era: Present, continent: Garulea Continent, path: [[0.509, 0.598, 0.431, 0.632]], spot: [0.681, 0.893], map: [0.762, 0.858]}
+"Light's Fading": {era: Present, continent: Garulea Continent, path: [[0.509, 0.598, 0.431, 0.632]], spot: [0.806, 0.628], map: [0.887, 0.593]}
+Specter Citadel: {era: Present, continent: Garulea Continent, path: [[0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815]], spot: [0.455, 0.928], map: [-0.025, -0.192]}
+Demon Sea Caverns: {era: Present, continent: Garulea Continent, path: [[0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815], [0.370, 0.415, 0.570, 0.815]], spot: [0.621, 0.872], map: [0.141, -0.248]}
+Kunlun Mountains: {era: Present, continent: Garulea Continent, travel: false, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.489, 0.730], map: [0.408, -0.390]}
+Hidden Village Itoise: {era: Present, continent: Garulea Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.378, 0.847], map: [0.297, -0.273]}
+Specter Palace: {era: Present, continent: Garulea Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.563, 0.598], map: [0.482, -0.522]}
+Izana: {era: Present, continent: Garulea Continent, path: [], spot: [0.278, 0.720], map: [0.278, 0.720]}
+Mahora Lake: {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615]], spot: [0.575, 0.828], map: [0.641, 0.795]}
+Hot Springs: {era: Present, continent: Garulea Continent, path: [[0.425, 0.783, 0.515, 0.447]], spot: [0.336, 0.861], map: [0.243, 1.209]}
+Wicked Meadow: {era: Present, continent: Garulea Continent, path: [[0.425, 0.783, 0.515, 0.447]], spot: [0.541, 0.782], map: [0.448, 1.130]}
+"Land of Ro: Dungeon Ruins": {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615]], spot: [0.450, 0.663], map: [0.384, 0.992]}
+Ikarga: {era: Present, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.485, 0.670, 0.485], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615]], spot: [0.638, 0.658], map: [0.572, 0.987]}
+Nilva: {era: Future, continent: Migleina Continent, path: [], spot: [0.069, 0.504], map: [0.069, 0.504]}
+Tree of Eternity: {era: Future, continent: Migleina Continent, path: [], spot: [0.176, 0.314], map: [0.176, 0.314]}
+Triglav Outpost: {era: Future, continent: Migleina Continent, path: [], spot: [0.243, 0.493], map: [0.243, 0.493]}
+Industrial Ruins: {era: Future, continent: Migleina Continent, path: [], spot: [0.206, 0.680], map: [0.206, 0.680]}
+Former KMS HQ: {era: Future, continent: Migleina Continent, path: [], spot: [0.182, 0.776], map: [0.182, 0.776]}
+Route 99: {era: Future, continent: Migleina Continent, path: [], spot: [0.366, 0.546], map: [0.366, 0.546]}
+IDA School: {era: Future, continent: Migleina Continent, path: [], spot: [0.489, 0.738], map: [0.489, 0.738]}
+Toto Dreamland: {era: Future, continent: Migleina Continent, path: [], spot: [0.694, 0.521], map: [0.694, 0.521]}
+Elzion: {era: Future, continent: Migleina Continent, path: [], spot: [0.463, 0.648], map: [0.463, 0.648]}
+"Aenard's Hideout": {era: Future, continent: Migleina Continent, path: [], spot: [0.657, 0.834], map: [0.657, 0.834]}
+Last Island: {era: Future, continent: Migleina Continent, path: [[0.637, 0.465, 0.303, 0.765]], spot: [0.781, 0.567], map: [1.127, 0.257]}
+"Sapient Complex: Twilight": {era: Future, continent: Migleina Continent, path: [], spot: [0.332, 0.887], map: [0.332, 0.887]}
+Xeno-Domain: {era: Future, continent: Migleina Continent, path: [[0.637, 0.465, 0.303, 0.765]], spot: [0.292, 0.413], map: [0.638, 0.103]}
+Laula Dome: {era: Future, continent: Migleina Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.350, 0.790, 0.350, 0.440], [0.350, 0.790, 0.350, 0.440]], spot: [0.745, 0.680], map: [0.699, 0.865]}
+Elzion Airport: {era: Future, continent: Migleina Continent, path: [], spot: [0.626, 0.608], map: [0.626, 0.608]}
+Sky Fortress Eeza: {era: Future, continent: Garulea Continent, path: [], spot: [0.576, 0.296], map: [0.576, 0.296]}
+KMS Eastern Division: {era: Future, continent: Garulea Continent, path: [], spot: [0.633, 0.369], map: [0.633, 0.369]}
+Cat Shrine Remnants: {era: Future, continent: Garulea Continent, path: [], spot: [0.573, 0.789], map: [0.573, 0.789]}
+Wasteland: {era: Future, continent: Garulea Continent, path: [], spot: [0.597, 0.919], map: [0.597, 0.919]}
+Prison Ship Gulfagin: {era: Future, continent: Garulea Continent, path: [], spot: [0.848, 0.338], map: [0.848, 0.338]}
+Angal Settlement: {era: Future, continent: Garulea Continent, path: [[0.769, 0.801, 0.171, 0.429]], spot: [0.261, 0.470], map: [0.741, 0.855]}
+Satellite Stadium: {era: Future, continent: Garulea Continent, path: [[0.450, 0.415, 0.490, 0.815], [0.450, 0.415, 0.490, 0.815]], spot: [0.507, 0.435], map: [0.424, -0.393]}
+Contaminated Pit: {era: Future, continent: Garulea Continent, path: [[0.170, 0.615, 0.770, 0.615], [0.470, 0.415, 0.470, 0.815], [0.470, 0.415, 0.470, 0.815], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.270, 0.615, 0.670, 0.615], [0.470, 0.790, 0.470, 0.440], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615], [0.470, 0.790, 0.470, 0.440], [0.270, 0.485, 0.670, 0.485]], spot: [0.397, 0.816], map: [0.463, 1.075]}
+Spacetime Rift: {era: "???", continent: Illusion World, path: [], spot: [0.501, 0.521], map: [0.501, 0.521]}
+Nopaew Emporium: {era: "???", continent: Illusion World, path: [], spot: [0.461, 0.616], map: [0.461, 0.616]}
+Manifestation Chamber: {era: "???", continent: Illusion World, path: [], spot: [0.340, 0.468], map: [0.340, 0.468]}
 Temporal Surveillance Ship Kairos: {era: "???", continent: Illusion World}
-"Arat: Maze Village": {era: "???", continent: Illusion World, path: [], spot: [0.261, 0.730]}
-Zero Point: {era: "???", continent: Underworld, travel: false, path: [], spot: [0.368, 0.643]}
-Dimensional Cathedral: {era: "???", continent: Underworld, path: [], spot: [0.584, 0.497]}
-Ark of the Underworld: {era: "???", continent: Underworld, path: [], spot: [0.754, 0.417]}
-Stairway to the Ark: {era: "???", continent: Underworld, path: [], spot: [0.716, 0.690]}
-"Nazrik, City of Shadows": {era: "???", continent: Underworld, path: [], spot: [0.568, 0.848]}
+"Arat: Maze Village": {era: "???", continent: Illusion World, path: [], spot: [0.261, 0.730], map: [0.261, 0.730]}
+Zero Point: {era: "???", continent: Underworld, travel: false, path: [], spot: [0.368, 0.643], map: [0.368, 0.643]}
+Dimensional Cathedral: {era: "???", continent: Underworld, path: [], spot: [0.584, 0.497], map: [0.584, 0.497]}
+Ark of the Underworld: {era: "???", continent: Underworld, path: [], spot: [0.754, 0.417], map: [0.754, 0.417]}
+Stairway to the Ark: {era: "???", continent: Underworld, path: [], spot: [0.716, 0.690], map: [0.716, 0.690]}
+"Nazrik, City of Shadows": {era: "???", continent: Underworld, path: [], spot: [0.568, 0.848], map: [0.568, 0.848]}
 Snake Tail Corabel: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
 Snake Spine Gabaraki: {era: Present, continent: Migleina Continent, area: Snake Bone Island, travel: false}
 Konium: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
@@ -132,26 +132,26 @@ Snake Liver Damaku: {era: Present, continent: Migleina Continent, area: Snake Bo
 Snake Neck Igoma: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
 Snake Dream: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
 Snake Skull Mescita: {era: Present, continent: Migleina Continent, area: Snake Bone Island}
-Barbera Untrodden Region: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.670, 0.809]}
-Crystalline Tower: {era: Antiquity, continent: Zerberiya Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.585, 0.372]}
-Uncharted Region Verdot: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.543, 0.846]}
-Chasselas Crystal Region: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.094, 0.695]}
-Garden Island: {era: Future, continent: Migleina Continent, path: [[0.320, 0.415, 0.620, 0.815], [0.320, 0.415, 0.620, 0.815]], spot: [0.120, 0.587]}
-The Riftbreaker: {era: "???", continent: Illusion World, path: [], spot: [0.663, 0.675]}
-Dierkuul Island: {era: Hollow, continent: "top-left corner", path: [], spot: [0.363, 0.530]}
-Laranssa Plains: {era: Hollow, continent: "top-left corner", path: [], spot: [0.588, 0.631]}
-Barkhelm: {era: Hollow, continent: "top-left corner", path: [], spot: [0.713, 0.704]}
-Spark Forge: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.464, 0.495]}
-Mt. Weissel: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.537, 0.769]}
-Tree of Time: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.617, 0.570]}
-Rust Town: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.671, 0.765]}
-Bolton: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.206, 0.790]}
-Moonsteel Forest: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.374, 0.647]}
-Lightspark Hollow: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.423, 0.906]}
-Omegapolis: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.524, 0.660]}
-Stone Shore: {era: Hollow, continent: "top-left corner", path: [[0.469, 0.787, 0.471, 0.443]], spot: [0.546, 0.718]}
-Lashval: {era: Hollow, continent: "top-left corner", path: [[0.776, 0.788, 0.164, 0.442]], spot: [0.073, 0.659]}
-Aquatic Fantasia: {era: Hollow, continent: "top-left corner", path: [[0.469, 0.787, 0.471, 0.443]], spot: [0.334, 0.881]}
+Barbera Untrodden Region: {era: Antiquity, continent: Zerberiya Continent, path: [], spot: [0.670, 0.809], map: [0.670, 0.809]}
+Crystalline Tower: {era: Antiquity, continent: Zerberiya Continent, path: [[0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815], [0.457, 0.415, 0.483, 0.815]], spot: [0.585, 0.372], map: [0.504, -0.748]}
+Uncharted Region Verdot: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.543, 0.846], map: [0.955, 0.428]}
+Chasselas Crystal Region: {era: Antiquity, continent: Zerberiya Continent, path: [[0.669, 0.413, 0.271, 0.817]], spot: [0.094, 0.695], map: [0.506, 0.277]}
+Garden Island: {era: Future, continent: Migleina Continent, path: [[0.320, 0.415, 0.620, 0.815], [0.320, 0.415, 0.620, 0.815]], spot: [0.120, 0.587], map: [-0.340, 0.047]}
+The Riftbreaker: {era: "???", continent: Illusion World, path: [], spot: [0.663, 0.675], map: [0.663, 0.675]}
+Dierkuul Island: {era: Hollow, continent: "top-left corner", path: [], spot: [0.363, 0.530], map: [0.363, 0.530]}
+Laranssa Plains: {era: Hollow, continent: "top-left corner", path: [], spot: [0.588, 0.631], map: [0.588, 0.631]}
+Barkhelm: {era: Hollow, continent: "top-left corner", path: [], spot: [0.713, 0.704], map: [0.713, 0.704]}
+Spark Forge: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.464, 0.495], map: [0.944, 0.495]}
+Mt. Weissel: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.537, 0.769], map: [1.017, 0.769]}
+Tree of Time: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.617, 0.570], map: [1.097, 0.570]}
+Rust Town: {era: Hollow, continent: "top-left corner", path: [[0.670, 0.615, 0.270, 0.615], [0.670, 0.615, 0.270, 0.615]], spot: [0.671, 0.765], map: [1.151, 0.765]}
+Bolton: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.206, 0.790], map: [0.686, 1.150]}
+Moonsteel Forest: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.374, 0.647], map: [0.854, 1.007]}
+Lightspark Hollow: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.423, 0.906], map: [0.903, 1.266]}
+Omegapolis: {era: Hollow, continent: "top-left corner", path: [[0.770, 0.702, 0.170, 0.528], [0.770, 0.702, 0.170, 0.528]], spot: [0.524, 0.660], map: [1.004, 1.020]}
+Stone Shore: {era: Hollow, continent: "top-left corner", path: [[0.469, 0.787, 0.471, 0.443]], spot: [0.546, 0.718], map: [0.544, 1.074]}
+Lashval: {era: Hollow, continent: "top-left corner", path: [[0.776, 0.788, 0.164, 0.442]], spot: [0.073, 0.659], map: [0.553, 1.017]}
+Aquatic Fantasia: {era: Hollow, continent: "top-left corner", path: [[0.469, 0.787, 0.471, 0.443]], spot: [0.334, 0.881], map: [0.332, 1.237]}
 Lonely Castle: {era: Present, continent: Migleina Continent, unlocked: false}
 Arcadia Base Camp: {era: Antiquity, continent: Migleina Continent, unlocked: false}
 Vanward Camp: {era: Antiquity, continent: Migleina Continent, unlocked: false}
