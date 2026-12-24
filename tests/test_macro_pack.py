@@ -310,7 +310,7 @@ def test_teleport_is_the_basic_macro_for_every_trip():
     _, spec = macro_pack.macros()["teleport"]
     assert spec["group"] == "basic"
     assert set(spec["params"]) == {"mode", "map_era", "era", "continent", "area", "place", "destination"}
-    assert spec["params"]["era"]["choices"] == ["Antiquity", "Present", "Future", "???"]
+    assert spec["params"]["era"]["choices"] == ["Antiquity", "Present", "Future", "???", "Hollow"]
     assert "teleport" in yaml.safe_dump(spec["handlers"])
 
 

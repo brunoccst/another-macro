@@ -16,7 +16,7 @@ description: "Basic: travel by the World Map to a place (era, continent, place, 
 params:
   mode: {default: travel, choices: [travel, map_places], help: "Travel = go to the place. Map places = no trip, only remember where labels are."}
   map_era: {default: all, choices: [all, Antiquity, Present, Future, "???", Hollow], help: "Map places: which era tab (the Continent option limits it to one entry)"}
-  era: {default: Present, choices: [Antiquity, Present, Future, "???"], help: "the World Map's era tab"}
+  era: {default: Present, choices: [Antiquity, Present, Future, "???", Hollow], help: "the World Map's era tab"}
   continent: {default: "", help: "Entry in the Expand list. Empty = found by itself."}
   place: {default: Baruoki, help: "the place's label on the World Map"}
   area: {default: "", help: "Label that opens a mini map holding the place. Empty = none or known."}

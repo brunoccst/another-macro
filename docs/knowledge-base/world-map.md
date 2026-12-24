@@ -165,7 +165,11 @@ and [dungeons/README.md](dungeons/README.md).
 - Each map is saved on the phone as `known_places.yaml` lines, in the saved list "Map: <era> / <entry>".
 - A place marked `unlocked: false` in `known_places.yaml` is not travelled to: the trip stops and says its way
   was never checked. A later `map_places` run that finds it clears the mark on the phone.
-- Not yet run on the phone.
+- A map with no Expand entry (Hollow on 2026-12-24) is mapped from its top-left corner: the view is dragged
+  there first, and its fixed paths start there.
+- First run (2026-12-24, about 28 minutes): 129 labels on 9 maps, each with its way replayed, except
+  Temporal Surveillance Ship Kairos. Hollow was skipped because OCR reads its tab "OHollow" (the "new" mark
+  in front). Snake Bone Island sat by the buttons and was read once only; such a place is now dragged clear.
 
 ## From the wiki: places
 
