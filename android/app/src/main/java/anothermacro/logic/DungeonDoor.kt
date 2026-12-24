@@ -195,10 +195,24 @@ object DungeonDoor {
     private fun eraLabel(era: String) = when (era.lowercase()) { "present" -> "Pres."; "antiquity" -> "Antiq."; "future" -> "Fut."; else -> era }
 
     /** Is one of [wants] on screen as a label? */
-    private fun inView(ctx: Context, wants: Array<String>) = ctx.readText().any { l ->
-        val t = Ocr.norm(l.text)
-        wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
+    private fun inView(ctx: Context, wants: Array<String>): Boolean {
+        val lines = ctx.readText()
+        return lines.any { l ->
+            val t = Ocr.norm(l.text)
+            wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
+        } || wrappedLabel(lines, wants, 0.12, 1.0) != null
     }
+
+    /** A label the map writes on two lines, joined, that reads as one of [wants]. */
+    internal fun wrappedLabel(lines: List<Ocr.Line>, wants: Array<String>, minY: Double, maxX: Double): Ocr.Line? =
+        DoorSurvey.labels(lines, minY).firstOrNull { l ->
+            l.center.x <= maxX && l.center.y >= minY && wants.any { Ocr.similarity(l.text, it) >= 0.8 }
+        }
+
+    /** Tap one of [wants]' label, written on one line or two. */
+    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int): Ocr.Line? =
+        AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
+            ?: wrappedLabel(ctx.readText(), wants, minY, maxX)?.also { ctx.tapExact(it.center) }
 
     private fun expand(ctx: Context) {
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
@@ -242,13 +256,13 @@ object DungeonDoor {
      * shows of the label (else the map) toward the middle and look again.
      */
     private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2): Found {
-        AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
+        tapLabel(ctx, wants, minY, maxX, 2)?.let { return Found(it, false, emptyList()) }
         val shifts = ArrayList<Point?>()
         val replayed = pan.orEmpty()
         if (!pan.isNullOrEmpty()) {
             MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
             for (d in pan) measuredDrag(ctx, d.from, d.to, shifts)
-            AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
+            tapLabel(ctx, wants, minY, maxX, 1)?.let { return Found(it, false, emptyList()) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
@@ -276,7 +290,7 @@ object DungeonDoor {
             else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
             measuredDrag(ctx, from, to, shifts)
             done += MapSweep.Drag(from, to)
-            AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
+            tapLabel(ctx, wants, minY, maxX, 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
         }
         return Found(null, true, done, netPan(replayed, done, shifts))
     }

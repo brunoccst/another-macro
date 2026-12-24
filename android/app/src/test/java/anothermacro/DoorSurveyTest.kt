@@ -1,6 +1,7 @@
 package anothermacro
 
 import anothermacro.logic.DoorSurvey
+import anothermacro.logic.DungeonDoor
 import anothermacro.logic.KnownDoors
 import macroforge.Ocr
 import macroforge.Point
@@ -107,6 +108,12 @@ class DoorSurveyTest {
             line("Home's Lost Atelier", 0.17, 0.86), line("Sealed", 0.76, 0.21), line("Realm", 0.76, 0.24),
             line("Otherlands", 0.85, 0.23), line("Expand", 0.84, 0.91)))
         assertEquals(listOf("Corridor of Time Layers", "Home's Lost Atelier"), got.map { it.text })
+    }
+
+    @Test fun travelFindsALabelOnTwoLines() {
+        val lines = listOf(line("Temporal Surveillance", 0.50, 0.72), line("Ship Kairos", 0.50, 0.77), line("Unigan", 0.45, 0.57))
+        val got = DungeonDoor.wrappedLabel(lines, arrayOf("Temporal Surveillance Ship Kairos"), 0.2, 0.62)
+        assertEquals("Temporal Surveillance Ship Kairos", got?.text)
     }
 
     @Test fun namesIncludeEntriesWithNoEra() {
