@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 71 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 15 / 82 |
+| Dungeons with phone notes | 16 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 65 / 71 |
 | Cats with a stored route | 32 / 73 |
@@ -37,6 +37,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Transitory Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Nadara Volcano | built, not tested | ✅ | ✅ | ✅ |
 | Man-eating Marsh | built, not tested | ✅ | ✅ | ✅ |
+| Tower of Time | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
@@ -49,7 +50,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
-| Tower of Time | built, not tested | ✅ | - | ✅ |
 | Dragon Palace | built, not tested | ✅ | - | ✅ |
 | Miglance Castle | built, not tested | ✅ | - | ✅ |
 | Xeno-Domain | built, not tested | ✅ | - | ✅ |
@@ -148,11 +148,14 @@ spot and the map's middle (walking stays the fallback); side-room doors are chec
 short of a drawn end are pushed into the wall when no sign shows. The drafted macros no longer stretch their walks by a
 zoom guessed from the street rows. Phone run (2026-12-24): Nadara Volcano Very Hard, chests 7/7 and the boss in 9m 43s
 with no fallbacks (11m 28s before). That run has no unchecked map, side room or picture map, so the arrival match, the
-door check and the picture placing are still not run on the phone. Next phone run: Tower of Time.
+door check and the picture placing are still not run on the phone.
+
+Run on the phone (2026-12-24), boss beaten, not marked tested: [Tower of Time](knowledge-base/dungeons/tower-of-time.md)
+(chests 7/7 in 9m 13s; map 1's arrival and map 4's steps now stored from the run, not run on the phone with them). The
+arrival match took maps 2 and 3 as stored.
 
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
-[Tower of Time](knowledge-base/dungeons/tower-of-time.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
 [Corridor of Time Layers](knowledge-base/dungeons/corridor-of-time-layers.md),
 [Hanging Garden](knowledge-base/dungeons/hanging-garden.md) and Antiquity Zerberiya Continent:

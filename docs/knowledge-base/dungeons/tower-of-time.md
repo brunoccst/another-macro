@@ -1,7 +1,7 @@
 # Tower of Time
 
 What the wiki says about Tower of Time and where everything sits on its area maps. The macro `tower-of-time` was drafted
-from it and is not tested yet.
+from it, has run once on the phone and is not marked tested yet.
 
 ## From the wiki
 
@@ -86,7 +86,47 @@ There is no Very Hard: a run costs a green key.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Antiquity tab of the door map, Migleina Continent, label "Tower of Time". Hard only, a green key card. The label
+is not in the clear on the map view, so the door map is panned to it (about 30 s).
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | Arrival | (0.619, 0.634) | 2026-12-24 | Read off the area map, 0.016 west of the drawn blue box |
+| 1 | Chest 1 | (0.627, 0.501) | 2026-12-24 | Time Passage Board x3, opened at the stored spot |
+| 1 | Chest 2 | (0.391, 0.366) | 2026-12-24 | Thread of Time x3, opened at the stored spot |
+| 2 | Chest 3 | (0.405, 0.634) | 2026-12-24 | Broken Electromagnet x3; the party stops at 0.414, against the chest |
+| 3 | Chest 4 | (0.546, 0.366) | 2026-12-24 | Legacy Arm Mark II x1, opened at the stored spot |
+| 3 | Chest 5 | (0.608, 0.634) | 2026-12-24 | Legacy Leg Mark II, opened at the stored spot |
+| 3 | Chest 6 | (0.467, 0.366) | 2026-12-24 | Broken Electromagnet x3, opened at the stored spot |
+| 4 | Chest 7 | at the arrival | 2026-12-24 | Murmur Script x1; its "!" shows on arrival, the boss is west of it |
+
+The exits of maps 1 to 3 took their ground arrow.
+
+### What the macro's checks are based on
+
+The wiki data below, except map 1's arrival and map 4's steps, which are from the 2026-12-24 run.
+
+### Fallbacks left
+
+- Map 1: the arrival is stored where it was read (not run on the phone yet with it).
+- Map 3's exit sign was not found at the end of the walk: the party stood at the street's west end, a little past the
+  exit, after a battle at the stairs. The search found it. Seen once, nothing changed.
+- Map 4: stored steps (not run on the phone yet).
+
+### Open questions
+
+- Whether map 3's exit is overshot again after the last stairs.
+
+### History
+
+- 2026-12-24, Hard, first run: chests 7 of 7, 5 battles, boss beaten in 9m 13s. Fallbacks: map 1's arrival, map 3's
+  exit sign, map 4 searched. No White Key.
 
 ## Icons on the area maps
 
@@ -177,7 +217,8 @@ Icon kinds:
 
 ### Against the stored data
 
-The macro's data was generated from this section; no run has checked it.
+The macro's data was generated from this section. The 2026-12-24 run found the chests at these spots; map 1's arrival is
+stored as read on the phone ([Found on the phone](#found-on-the-phone)).
 
 ### Open questions
 
