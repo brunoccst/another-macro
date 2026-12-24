@@ -199,12 +199,17 @@ object AnotherDungeon {
         /** The `areas:` key this run's maps come from (null: the default area), and all of its keys. */
         val areaKey: String? = null,
         val areaKeys: List<String> = emptyList(),
+        /** The dungeon is picked on a ship the door leads to (`ship:`), with the option `level`; null = the door enters it. */
+        val ship: Ship? = null,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
         /** The colour of the keys a run of plan entry [key] ("green" = Hard, "red" = Very Hard) spends. */
         fun colour(key: String) = if (key == "red") veryHardKey else "green"
     }
+
+    /** Where a dungeon is picked after the door: the ship's title banner and the words that name the dungeon there. */
+    data class Ship(val title: String, val words: List<String>)
 
     private const val BUBBLE = "field_interact_bubble"
     /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/dungeons/toto-theater-world.md). */
@@ -441,6 +446,9 @@ object AnotherDungeon {
             taken, routes.mapValues { (name, r) -> (r["words"] as? List<*>)?.map { it.toString() } ?: listOf(name) },
             ((d["pick"] as? Map<*, *>)?.get("maps") as? Number)?.toInt()?.coerceAtLeast(1) ?: 0,
             (d["currency"] as? List<*>)?.map { it.toString() } ?: emptyList(),
+            ship = (d["ship"] as? Map<String, Any?>)?.let { sh ->
+                Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
+            },
             area?.takeIf { it in areas }, areas.keys.toList())
     }
 
@@ -914,8 +922,11 @@ object AnotherDungeon {
             val at = if (PhantomCrystal.inside(ctx)) (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } } else null
             // (a picked map's place can't be seen: `from` is trusted for it)
             Parts.startError(parts, at?.let { if (spec.pick > 0) parts.from else it })?.let { ctx.stop("failed: part run: $it") }
+        } else if (spec.ship != null && onShip(r)) {
+            pickOnShip(r)
         } else if (!bossGate(r) && (whereAmI(r) == null || !PhantomCrystal.inside(ctx)) && !Battle.inBattle(ctx)) {
             enter(r)?.let { return it }
+            if (spec.ship != null) pickOnShip(r)
         }
         // a part run's passes take more steps
         repeat(300 * (parts?.repeat ?: 1)) {
@@ -1764,6 +1775,68 @@ object AnotherDungeon {
     private fun clearPopup(r: Run) {
         tapText(r, "Watch Video", "Close", "OK", exact = true, tries = 1)
         r.ctx.wait(3.0)
+    }
+
+    // --- the ship, where a dungeon and its level are picked ------------------------------
+    /** Is the party on the ship? Its title banner, and none of the dungeon's maps. */
+    private fun onShip(r: Run): Boolean {
+        val ship = r.spec.ship ?: return false
+        if (!waitForField(r.ctx, 5) || whereAmI(r) != null) return false
+        return Ocr.norm(r.rawTitle).contains(Ocr.norm(ship.title))
+    }
+
+    /**
+     * From the ship into the dungeon at the option `level`: what the ship shows is answered by [ShipPick], else its "!" is
+     * pressed once. Anything it can't do stops the run with a screenshot, the party still on the ship.
+     */
+    private fun pickOnShip(r: Run) {
+        val ctx = r.ctx
+        val ship = r.spec.ship ?: return
+        val level = ctx.params["level"]?.trim()?.toDoubleOrNull()?.toInt()?.coerceIn(1, 4) ?: 1
+        task(r, "Ship: picking ${ship.words.first()}, level $level")
+        if (r.dry) ctx.stop("failed: dry run: picking a dungeon on the ship would tap")
+        fun stuck(why: String): Nothing {
+            val what = "the ship: $why (screen: ${seen(ctx)})"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${r.spec.name}: stopped on $what; " + (if (r.entered) "key spent, " else "") +
+                "pick ${ship.words.first()} level $level by hand, then start again inside (no more key is spent)")
+        }
+        val picked = ShipPick.Picked()
+        var pressed = false
+        var idle = 0
+        repeat(30) {
+            if (Battle.inBattle(ctx)) { fight(r); return@repeat }
+            val lines = ctx.readText()
+            val all = lines.joinToString(" ") { Ocr.norm(it.text) }
+            if (purchaseHit(ctx, all) != null || buyWords(ctx).any { it in all }) {
+                lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center) }
+                stuck("something is asked to be bought; nothing bought")
+            }
+            val step = ShipPick.next(lines.map { it.text }, ship.words, level, picked, r.spec.currency)
+            val line = lines.getOrNull(step.line)
+            when (step.kind) {
+                ShipPick.Kind.TAP -> {
+                    if (ShipPick.levelOf(line!!.text) == level) picked.level++
+                    if (ship.words.any { Ocr.norm(it) in Ocr.norm(line.text) }) picked.dungeon++
+                    MacroLog.i("ship: tapping '${line.text}'")
+                    ctx.tapExact(line.center); ctx.wait(1.5)
+                }
+                ShipPick.Kind.YES -> { MacroLog.i("ship: Yes to '${all.take(120)}'"); ctx.tapExact(line!!.center); ctx.wait(3.0) }
+                ShipPick.Kind.NO -> { ctx.tapExact(line!!.center); ctx.wait(1.0); stuck(step.why) }
+                ShipPick.Kind.BACK -> { line?.let { ctx.tapExact(it.center) }; ctx.wait(1.0); stuck(step.why) }
+                ShipPick.Kind.REFUSE -> stuck(step.why)
+                ShipPick.Kind.NONE -> {
+                    ctx.refresh()
+                    if (ctx.find("field_menu_button") == null) { ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0); return@repeat }
+                    if (whereAmI(r) != null) return
+                    val mark = if (pressed) null else ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                    if (mark != null) { pressed = true; ctx.tap(mark); ctx.wait(1.5) }
+                    else if (++idle >= 4) stuck(if (pressed) "its \"!\" opened nothing about the dungeon" else "no \"!\" where the party arrived")
+                    else ctx.wait(2.0)
+                }
+            }
+        }
+        stuck("the dungeon did not open")
     }
 
     // --- 2-4. inside --------------------------------------------------------------------

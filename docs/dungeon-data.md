@@ -146,6 +146,25 @@ screenshot, the party on a free map. When the sparkle map is not found it is lef
 Every way found is stored on the phone (`door.<dungeon>.<map>.<n>`), written to the trail (`way_found`) and told in
 the outcome; `fix-from-trail` prints the `doors:` values to add to the data.
 
+## A ship where the dungeon is picked
+
+With `ship: {title, words}` the door leads to a ship where the dungeon and its level are picked; the macro has the option
+`level` (1 to 4). The run knows the ship by its title banner, so it can also start there (no key is spent then). On the
+ship it taps only a line naming the dungeon (`words`) or the chosen level, after the ship's "!" when nothing is open,
+and answers Yes only to a question naming them that spends nothing. An exchange screen is left. A level that is locked,
+not offered or does not open, or anything not found, stops the run with a screenshot, the party still on the ship.
+None of this has been seen on the phone yet (ShipPick.kt).
+
+What the Kairos macros assume until a first run shows it (the door survey of 2026-12-24 only saw the four behind one
+label, "Temporal Surveillance Ship Kairos", on the Present map, with red keys):
+
+- The ship's title banner reads "Temporal Surveillance Ship Kairos" and the maps' banners do not.
+- Where the party arrives, the dungeons are offered at once or by the only "!" there, as lines of text naming the
+  dungeon and then "Level <n>" or "Lv <n>", ending in a Yes / No question.
+- The fourth map of each is its boss map; its chest and boss are swept for.
+- The fourth chest drawn on Ruins of Glory's map 3 is real: the route walks to all four.
+- No Cat Express Ticket option: how the door's Skip meets the ship is not known.
+
 ## First run of an unchecked map
 
 On arrival the run takes one look at the area map and lines the stored layout up with the streets
@@ -210,6 +229,7 @@ the progress tables. It never overwrites a macro.
 - A route choice is given in the choices file: `route_after` (how many Maps rows every route shares), `routes` (each one's
   boss, words and own maps) and, on the last shared map, `choice` (the drawn spots, with `choice_count` when more choices
   are drawn than spots are stored). A map's one door on a route's map or a choice map is its arrival.
+- `ship: {title, words}` in the choices file is copied to the macro, which gets the `level` option.
 - A "Red cross" icon is a chest (a wiki mark).
 - "2 green keys" as the entry cost gives `key_cost: 2`, and `very_hard_key: green` when it has Very Hard.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into

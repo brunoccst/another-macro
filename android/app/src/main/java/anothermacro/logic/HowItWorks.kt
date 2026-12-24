@@ -96,6 +96,11 @@ object HowItWorks {
             macro = DungeonDoor.MACRO, label = "macro ${DungeonDoor.MACRO}")
         out += Step("Pick the difficulty of the key (green: Hard, red: Very Hard)")
         out += Step("Check the key the game asks for (never bought; with none left these runs end). A White Key already held is dealt with first (White Key option)")
+        spec.ship?.let { sh ->
+            out += Step("On the ship the door leads to (title ${sh.title}): tap ${sh.words.first()} and the level chosen (option level: ${o["level"] ?: "1"}), after the ship's \"!\" when nothing is open; " +
+                "Yes only to a question naming them; an exchange screen is left. A locked level or anything not found stops the run with a screenshot, the party still on the ship",
+                note = opt(listOf("level")))
+        }
         val ticket = on(o["cat_ticket"])
         out += if (ticket) Step("Tap Skip with a Cat Express Ticket (when there is one): straight to the clear screen, the maps below are skipped; with no ticket, Move as usual",
             note = opt(listOf("cat_ticket")))

@@ -1,7 +1,7 @@
 # Temporal Surveillance Ship Kairos - Blood Ritual Site
 
-What the wiki says about the Kairos dungeon Blood Ritual Site and where everything sits on its area maps. No macro
-runs it yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) before you plan one.
+What the wiki says about the Kairos dungeon Blood Ritual Site and where everything sits on its area maps. The macro `temporal-surveillance-ship-kairos-blood-ritual-site` was drafted
+from it and is not tested yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) too.
 
 ## From the wiki
 
@@ -75,73 +75,73 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.337, 0.478) | no macro yet |
-| Chest | chest | (0.382, 0.397) | no macro yet |
-| Chest | chest | (0.630, 0.512) | no macro yet |
-| Chest | chest | (0.347, 0.632) | no macro yet |
-| Orange star | Horror, facing right | (0.427, 0.399) | no macro yet |
+| Box, double arrow | way in or out | (0.337, 0.478) | yes, unchecked |
+| Chest | chest | (0.382, 0.397) | yes, unchecked |
+| Chest | chest | (0.630, 0.512) | yes, unchecked |
+| Chest | chest | (0.347, 0.632) | yes, unchecked |
+| Orange star | Horror, facing right | (0.427, 0.399) | yes, unchecked |
 | Party marker | where the party was | (0.644, 0.627) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.395? to 0.563 |
-| middle | 0.327 to 0.429; 0.467 to 0.641 |
-| bottom | 0.343? to 0.511; 0.576 to 0.672 |
+| 0.398 | 0.395? to 0.563 |
+| 0.512 | 0.327 to 0.429; 0.467 to 0.641 |
+| 0.630 | 0.343? to 0.511; 0.576 to 0.672 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.414, 0.539 |
-| middle and bottom | 0.383, 0.492, 0.600 |
+| 0.398 and 0.512 | 0.414, 0.539 |
+| 0.512 and 0.630 | 0.383, 0.492, 0.600 |
 
 ### Map 2, Blood Ritual Site - Back Path
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.631, 0.363) | no macro yet |
-| Box, double arrow | way in or out | (0.383, 0.663) | no macro yet |
-| Chest | chest | (0.360, 0.397) | no macro yet |
-| Chest | chest | (0.536, 0.629) | no macro yet |
-| Chest | chest | (0.633, 0.631) | no macro yet |
-| Orange star | Horror, facing left | (0.463, 0.398) | no macro yet |
+| Box, double arrow | way in or out | (0.631, 0.363) | yes, unchecked |
+| Box, double arrow | way in or out | (0.383, 0.663) | yes, unchecked |
+| Chest | chest | (0.360, 0.397) | yes, unchecked |
+| Chest | chest | (0.536, 0.629) | yes, unchecked |
+| Chest | chest | (0.633, 0.631) | yes, unchecked |
+| Orange star | Horror, facing left | (0.463, 0.398) | yes, unchecked |
 | Party marker | where the party was | (0.384, 0.629) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.360? to 0.641 |
-| middle | 0.383 to 0.625 |
-| bottom | 0.358 to 0.547; 0.576 to 0.646 |
+| 0.398 | 0.360? to 0.641 |
+| 0.512 | 0.383 to 0.625 |
+| 0.630 | 0.358 to 0.547; 0.576 to 0.646 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.399, 0.477, 0.569 |
-| middle and bottom | 0.430, 0.507, 0.600 |
+| 0.398 and 0.512 | 0.399, 0.477, 0.569 |
+| 0.512 and 0.630 | 0.430, 0.507, 0.600 |
 
 ### Map 3, Blood Ritual Site - Shrine Grounds
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.404, 0.347) | no macro yet |
-| Box, double arrow | way in or out | (0.643, 0.654) | no macro yet |
-| Chest | chest | (0.448, 0.382) | no macro yet |
-| Chest | chest | (0.639, 0.500) | no macro yet |
-| Chest | chest | (0.449, 0.621) | no macro yet |
-| Orange star | Horror, facing right | (0.500, 0.383) | no macro yet |
+| Box, double arrow | way in or out | (0.404, 0.347) | yes, unchecked |
+| Box, double arrow | way in or out | (0.643, 0.654) | yes, unchecked |
+| Chest | chest | (0.448, 0.382) | yes, unchecked |
+| Chest | chest | (0.639, 0.500) | yes, unchecked |
+| Chest | chest | (0.449, 0.621) | yes, unchecked |
+| Orange star | Horror, facing right | (0.500, 0.383) | yes, unchecked |
 | Party marker | where the party was | (0.642, 0.619) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.331 to 0.414; 0.434 to 0.605 |
-| middle | 0.331 to 0.653 |
-| bottom | 0.388 to 0.461?; 0.506 to 0.669 |
+| 0.382 | 0.331 to 0.414; 0.434 to 0.605 |
+| 0.500 | 0.331 to 0.653 |
+| 0.621 | 0.388 to 0.461?; 0.506 to 0.669 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.357, 0.484, 0.580 |
-| middle and bottom | 0.404, 0.532, 0.612 |
+| 0.382 and 0.500 | 0.357, 0.484, 0.580 |
+| 0.500 and 0.621 | 0.404, 0.532, 0.612 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 - A faded door and a large arrow below the streets belong to the previous door, not to the map.
 
 ### Open questions

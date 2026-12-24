@@ -1,7 +1,7 @@
 # Temporal Surveillance Ship Kairos - Ruins of Glory
 
-What the wiki says about the Kairos dungeon Ruins of Glory and where everything sits on its area maps. No macro
-runs it yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) before you plan one.
+What the wiki says about the Kairos dungeon Ruins of Glory and where everything sits on its area maps. The macro `temporal-surveillance-ship-kairos-ruins-of-glory` was drafted
+from it and is not tested yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) too.
 
 ## From the wiki
 
@@ -85,74 +85,74 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.360, 0.354) | no macro yet |
-| Chest | chest | (0.491, 0.382) | no macro yet |
-| Chest | chest | (0.601, 0.381) | no macro yet |
-| Chest | chest | (0.380, 0.621) | no macro yet |
-| Blue star | Horror, facing right | (0.503, 0.500) | no macro yet |
+| Box, double arrow | way in or out | (0.360, 0.354) | yes, unchecked |
+| Chest | chest | (0.491, 0.382) | yes, unchecked |
+| Chest | chest | (0.601, 0.381) | yes, unchecked |
+| Chest | chest | (0.380, 0.621) | yes, unchecked |
+| Blue star | Horror, facing right | (0.503, 0.500) | yes, unchecked |
 | Party marker | where the party was | (0.603, 0.499) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.334 to 0.495?; 0.532 to 0.615? |
-| middle | 0.356 to 0.631 |
-| bottom | 0.380? to 0.519; 0.580 to 0.666 |
+| 0.382 | 0.334 to 0.495?; 0.532 to 0.615? |
+| 0.500 | 0.356 to 0.631 |
+| 0.621 | 0.380? to 0.519; 0.580 to 0.666 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.381, 0.461, 0.557 |
-| middle and bottom | 0.413, 0.493, 0.605 |
+| 0.382 and 0.500 | 0.381, 0.461, 0.557 |
+| 0.500 and 0.621 | 0.413, 0.493, 0.605 |
 
 ### Map 2, Ruins of Glory - Tumultuous Stands
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, stairs, bars rising | way in or out | (0.396, 0.355) | no macro yet |
-| Box, double arrow | way in or out | (0.588, 0.644) | no macro yet |
-| Chest | chest | (0.461, 0.388) | no macro yet |
-| Chest | chest | (0.650, 0.504) | no macro yet |
-| Chest | chest | (0.457, 0.611) | no macro yet |
-| Blue star | Horror, facing right | (0.504, 0.374) | no macro yet |
+| Box, stairs, bars rising | way in or out | (0.396, 0.355) | yes, unchecked |
+| Box, double arrow | way in or out | (0.588, 0.644) | yes, unchecked |
+| Chest | chest | (0.461, 0.388) | yes, unchecked |
+| Chest | chest | (0.650, 0.504) | yes, unchecked |
+| Chest | chest | (0.457, 0.611) | yes, unchecked |
+| Blue star | Horror, facing right | (0.504, 0.374) | yes, unchecked |
 | Party marker | where the party was | (0.587, 0.609) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.341 to 0.419; 0.461? to 0.611 |
-| middle | 0.341 to 0.650 |
-| bottom | 0.389 to 0.460?; 0.517 to 0.643 |
+| 0.385 | 0.341 to 0.419; 0.461? to 0.611 |
+| 0.504 | 0.341 to 0.650 |
+| 0.611 | 0.389 to 0.460?; 0.517 to 0.643 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.364, 0.492, 0.587 |
-| middle and bottom | 0.413, 0.540, 0.620 |
+| 0.385 and 0.504 | 0.364, 0.492, 0.587 |
+| 0.504 and 0.611 | 0.413, 0.540, 0.620 |
 
 ### Map 3, Ruins of Glory - Unflinching Underground
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, stairs, bars falling | way in or out | (0.397, 0.582) | no macro yet |
-| Box, double arrow | way in or out | (0.661, 0.358) | no macro yet |
-| Chest | chest | (0.478, 0.389) | no macro yet |
-| Chest | chest | (0.628, 0.388) | no macro yet |
-| Chest | chest | (0.327, 0.500) | no macro yet |
-| Chest | chest | (0.665, 0.615) | no macro yet |
-| Blue star | Horror, facing left | (0.504, 0.500) | no macro yet |
+| Box, stairs, bars falling | way in or out | (0.397, 0.582) | yes, unchecked |
+| Box, double arrow | way in or out | (0.661, 0.358) | yes, unchecked |
+| Chest | chest | (0.478, 0.389) | yes, unchecked |
+| Chest | chest | (0.628, 0.388) | yes, unchecked |
+| Chest | chest | (0.327, 0.500) | yes, unchecked |
+| Chest | chest | (0.665, 0.615) | yes, unchecked |
+| Blue star | Horror, facing left | (0.504, 0.500) | yes, unchecked |
 | Party marker | where the party was | (0.396, 0.611) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.372 to 0.540; 0.574 to 0.678 |
-| middle | 0.339? to 0.420; 0.455 to 0.661 |
-| bottom | 0.350 to 0.478; 0.540 to 0.665 |
+| 0.388 | 0.372 to 0.540; 0.574 to 0.678 |
+| 0.500 | 0.339? to 0.420; 0.455 to 0.661 |
+| 0.615 | 0.350 to 0.478; 0.540 to 0.665 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.397, 0.524, 0.604 |
-| middle and bottom | 0.365, 0.477, 0.555, 0.636 |
+| 0.388 and 0.500 | 0.397, 0.524, 0.604 |
+| 0.500 and 0.615 | 0.365, 0.477, 0.555, 0.636 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 - Map 3 draws four chests, but the chest table gives it three (7, 8 and 9). The fourth is not explained.
 - Faded stairs icons and a large arrow outside the streets belong to the previous door, not to the map.
 

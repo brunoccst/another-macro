@@ -1,7 +1,7 @@
 # Temporal Surveillance Ship Kairos - Institute of Despair
 
-What the wiki says about the Kairos dungeon Institute of Despair and where everything sits on its area maps. No macro
-runs it yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) before you plan one.
+What the wiki says about the Kairos dungeon Institute of Despair and where everything sits on its area maps. The macro `temporal-surveillance-ship-kairos-institute-of-despair` was drafted
+from it and is not tested yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) too.
 
 ## From the wiki
 
@@ -87,73 +87,73 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.371, 0.354) | no macro yet |
-| Chest | chest | (0.341, 0.620) | no macro yet |
-| Chest | chest | (0.563, 0.619) | no macro yet |
-| Chest | chest | (0.660, 0.381) | no macro yet |
-| Red star | Horror, facing right | (0.367, 0.500) | no macro yet |
+| Box, double arrow | way in or out | (0.371, 0.354) | yes, unchecked |
+| Chest | chest | (0.341, 0.620) | yes, unchecked |
+| Chest | chest | (0.563, 0.619) | yes, unchecked |
+| Chest | chest | (0.660, 0.381) | yes, unchecked |
+| Red star | Horror, facing right | (0.367, 0.500) | yes, unchecked |
 | Party marker | where the party was | (0.638, 0.380) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.336 to 0.429; 0.514 to 0.660 |
-| middle | 0.328 to 0.646 |
-| bottom | 0.341? to 0.486; 0.563? to 0.671 |
+| 0.381 | 0.336 to 0.429; 0.514 to 0.660 |
+| 0.500 | 0.328 to 0.646 |
+| 0.620 | 0.341? to 0.486; 0.563? to 0.671 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.414, 0.525, 0.621 |
-| middle and bottom | 0.366, 0.462, 0.590 |
+| 0.381 and 0.500 | 0.414, 0.525, 0.621 |
+| 0.500 and 0.620 | 0.366, 0.462, 0.590 |
 
 ### Map 2, Institute of Despair - Deep Trough
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.364, 0.595) | no macro yet |
-| Box, double arrow | way in or out | (0.652, 0.650) | no macro yet |
-| Chest | chest | (0.338, 0.382) | no macro yet |
-| Chest | chest | (0.578, 0.381) | no macro yet |
-| Chest | chest | (0.486, 0.620) | no macro yet |
-| Red star | Horror, facing left | (0.443, 0.381) | no macro yet |
+| Box, double arrow | way in or out | (0.364, 0.595) | yes, unchecked |
+| Box, double arrow | way in or out | (0.652, 0.650) | yes, unchecked |
+| Chest | chest | (0.338, 0.382) | yes, unchecked |
+| Chest | chest | (0.578, 0.381) | yes, unchecked |
+| Chest | chest | (0.486, 0.620) | yes, unchecked |
+| Red star | Horror, facing left | (0.443, 0.381) | yes, unchecked |
 | Party marker | where the party was | (0.640, 0.617) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.332? to 0.396; 0.443 to 0.578? |
-| middle | 0.363 to 0.636 |
-| bottom | 0.348 to 0.443; 0.487? to 0.668 |
+| 0.381 | 0.332? to 0.396; 0.443 to 0.578? |
+| 0.500 | 0.363 to 0.636 |
+| 0.620 | 0.348 to 0.443; 0.487? to 0.668 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.380, 0.460, 0.555 |
-| middle and bottom | 0.412, 0.507, 0.603 |
+| 0.381 and 0.500 | 0.380, 0.460, 0.555 |
+| 0.500 and 0.620 | 0.412, 0.507, 0.603 |
 
 ### Map 3, Institute of Despair - Abyssal Road
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.380, 0.358) | no macro yet |
-| Box, double arrow | way in or out | (0.651, 0.404) | no macro yet |
-| Chest | chest | (0.546, 0.382) | no macro yet |
-| Chest | chest | (0.341, 0.620) | no macro yet |
-| Chest | chest | (0.614, 0.620) | no macro yet |
-| Red star | Horror, facing right | (0.546, 0.500) | no macro yet |
+| Box, double arrow | way in or out | (0.380, 0.358) | yes, unchecked |
+| Box, double arrow | way in or out | (0.651, 0.404) | yes, unchecked |
+| Chest | chest | (0.546, 0.382) | yes, unchecked |
+| Chest | chest | (0.341, 0.620) | yes, unchecked |
+| Chest | chest | (0.614, 0.620) | yes, unchecked |
+| Red star | Horror, facing right | (0.546, 0.500) | yes, unchecked |
 | Party marker | where the party was | (0.597, 0.380) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.349 to 0.546?; 0.613? to 0.669 |
-| middle | 0.331 to 0.654 |
-| bottom | 0.341? to 0.491; 0.555 to 0.614? |
+| 0.381 | 0.349 to 0.546?; 0.613? to 0.669 |
+| 0.500 | 0.331 to 0.654 |
+| 0.620 | 0.341? to 0.491; 0.555 to 0.614? |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.412, 0.507, 0.620 |
-| middle and bottom | 0.364, 0.476, 0.572 |
+| 0.381 and 0.500 | 0.412, 0.507, 0.620 |
+| 0.500 and 0.620 | 0.364, 0.476, 0.572 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

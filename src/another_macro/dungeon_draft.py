@@ -467,6 +467,8 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     block.update({k: door[k] for k in ("area", "label") if door.get(k)})
     if requires:
         block["requires"] = requires
+    if choices.get("ship"):
+        block["ship"] = choices["ship"]
     if pick:
         block["pick"] = pick
     if choices.get("currency"):
@@ -564,6 +566,8 @@ def macro_text(dungeon_id: str, data: dict) -> str:
         if any(m.get("horrors") for m in _all_maps(d)) else None,
         "@TICKET@": '  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}'
         if data["ticket"] else None,
+        "@LEVEL@": '  level: {default: 1, choices: [1, 2, 3, 4], help: "The dungeon level, picked on the ship. A locked level stops the run."}'
+        if d.get("ship") else None,
         "@ROUTE@": f'  route: {{default: {next(iter(d["routes"]))}, choices: [{", ".join(d["routes"])}], help: "Which route to take at the route choice. A locked route stops the run."}}'
         if d.get("routes") else None,
         # the fights of a picked map never run out, so there is nothing to defeat

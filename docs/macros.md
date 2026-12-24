@@ -69,6 +69,10 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [forgotten-tale-unborn-visions](../macros/dungeon/forgotten-tale-unborn-visions.yaml) | Forgotten Tale: Unborn Visions runs. Not tested yet. |
 | Another Dungeon | [dreamslip-tower-of-time](../macros/dungeon/dreamslip-tower-of-time.yaml) | Dreamslip Tower of Time runs. Not tested yet. |
 | Another Dungeon | [present-garulea-continent](../macros/dungeon/present-garulea-continent.yaml) | Present Garulea Continent runs. Not tested yet. |
+| Another Dungeon | [temporal-surveillance-ship-kairos-holy-meadow](../macros/dungeon/temporal-surveillance-ship-kairos-holy-meadow.yaml) | Temporal Surveillance Ship Kairos - Holy Meadow runs. Not tested yet. |
+| Another Dungeon | [temporal-surveillance-ship-kairos-institute-of-despair](../macros/dungeon/temporal-surveillance-ship-kairos-institute-of-despair.yaml) | Temporal Surveillance Ship Kairos - Institute of Despair runs. Not tested yet. |
+| Another Dungeon | [temporal-surveillance-ship-kairos-ruins-of-glory](../macros/dungeon/temporal-surveillance-ship-kairos-ruins-of-glory.yaml) | Temporal Surveillance Ship Kairos - Ruins of Glory runs. Not tested yet. |
+| Another Dungeon | [temporal-surveillance-ship-kairos-blood-ritual-site](../macros/dungeon/temporal-surveillance-ship-kairos-blood-ritual-site.yaml) | Temporal Surveillance Ship Kairos - Blood Ritual Site runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -279,8 +283,8 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `iscariot` | Iscariot | standard | todo |
 | `sapient_complex_midnight` | Sapient Complex: Midnight | standard | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml), not tested |
 | `sea_of_ice` | Sea of Ice | standard | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) |
-| `temporal_surveillance_ship_kairos_blood_ritual_site` | Temporal Surveillance Ship Kairos - Blood Ritual Site | kairos | todo |
-| `temporal_surveillance_ship_kairos_holy_meadow` | Temporal Surveillance Ship Kairos - Holy Meadow | kairos | todo |
-| `temporal_surveillance_ship_kairos_institute_of_despair` | Temporal Surveillance Ship Kairos - Institute of Despair | kairos | todo |
-| `temporal_surveillance_ship_kairos_ruins_of_glory` | Temporal Surveillance Ship Kairos - Ruins of Glory | kairos | todo |
+| `temporal_surveillance_ship_kairos_blood_ritual_site` | Temporal Surveillance Ship Kairos - Blood Ritual Site | kairos | [temporal-surveillance-ship-kairos-blood-ritual-site](../macros/dungeon/temporal-surveillance-ship-kairos-blood-ritual-site.yaml), not tested |
+| `temporal_surveillance_ship_kairos_holy_meadow` | Temporal Surveillance Ship Kairos - Holy Meadow | kairos | [temporal-surveillance-ship-kairos-holy-meadow](../macros/dungeon/temporal-surveillance-ship-kairos-holy-meadow.yaml), not tested |
+| `temporal_surveillance_ship_kairos_institute_of_despair` | Temporal Surveillance Ship Kairos - Institute of Despair | kairos | [temporal-surveillance-ship-kairos-institute-of-despair](../macros/dungeon/temporal-surveillance-ship-kairos-institute-of-despair.yaml), not tested |
+| `temporal_surveillance_ship_kairos_ruins_of_glory` | Temporal Surveillance Ship Kairos - Ruins of Glory | kairos | [temporal-surveillance-ship-kairos-ruins-of-glory](../macros/dungeon/temporal-surveillance-ship-kairos-ruins-of-glory.yaml), not tested |
 | `toto_theater_world` | Toto Theater World | standard | [toto-theater-world](../macros/dungeon/toto-theater-world.yaml) |
