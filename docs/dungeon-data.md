@@ -84,6 +84,17 @@ Positions are fractions of the screen as the opened area map shows them.
 | `portal` | a side trip open only some runs: `{sign: [x, y], at: [x, y], what: <name>}`. When the area map (read on arrival with the sparkles) shows a door icon near `sign`, the run plans `at` as one more stop, taps the field's door sign there, taps the "!" on the trip's map, comes back and goes on; the report says `<what>: taken` (or what went wrong) |
 | | **Every map with a layout gets an `arrival` and a generated `path`** (the user's rule, 2026-11-24): the run walks fixed steps and never looks its way around, except as a fallback that the run's report lists ("off the fixed path"). Stops that move every run (`sparkle_icons`) are read once on arrival, then walked by steps worked out from that read |
 
+## A selection map behind the door
+
+`portal: {words: [..]}` (on the `dungeon:` block): the door leads to a selection map where one of several portals
+leads to the dungeon. After Move the run looks for what names it (a label, or a Yes/No question after pressing a
+"!"), taps only that, and goes on when a map of the dungeon is on screen. Before Move the door's box must name the
+Vortex or the dungeon. Not found: the run stops with a screenshot, and starting again with the party on map 1 goes
+on with no new key.
+
+A map with `chests_unknown: true` and `chests_count: n` has chests whose places are not known. The run does not
+enter unless the option `without_chests` is on, and the outcome then says they were left behind.
+
 ## Maps picked at random
 
 With `pick: {maps: 3}` the `maps:` list is a set, not an order: the run is the start map, then that many maps
@@ -184,6 +195,8 @@ the progress tables. It never overwrites a macro.
 - Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key
   switches), Cat Express Ticket (`cat_ticket`), required characters, streets, stairs, chests, Horrors,
   arrival and exit (or two `ways`). The era tab, area and label come from the stored door list.
+- `portal` in the choices file is copied to the block. `chests_unknown: true` there keeps the Maps table's chest
+  count for a map whose picture draws none.
 - A way the page only reads ("(our reading)", "arrival or exit") becomes one of `ways`: the run takes the
   one the party came in at as the arrival. A map with no arrival drawn has none: the run takes the party's
   spot and says so.

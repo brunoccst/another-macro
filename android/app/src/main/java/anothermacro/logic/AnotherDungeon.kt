@@ -118,6 +118,8 @@ object AnotherDungeon {
                        /** The spots at the end of this map where a route is picked (the dungeon data's `choice:`); [choiceCount] is how many choices are drawn. */
                        val choice: List<Point> = emptyList(),
                        val choiceCount: Int = choice.size,
+                       /** The pictures draw chests on this map but not where (`chests_unknown:`): the run asks before it spends a key. */
+                       val chestsUnknown: Boolean = false,
                        /** What the map of a `pick:` dungeon is for: "start", "chest", "sparkle", "safe" or "boss". */
                        val group: String? = null,
                        /** The doors of a `pick:` dungeon's map: each leads on, where is read on the spot (`exits:`). */
@@ -196,6 +198,8 @@ object AnotherDungeon {
         val pick: Int = 0,
         /** Items only this dungeon pays with (`currency:`): no door question naming one is answered Yes. */
         val currency: List<String> = emptyList(),
+        /** A selection map behind the door (`portal: {words:}`): what names the portal to this dungeon there. Empty: none. */
+        val portal: List<String> = emptyList(),
         /** The `areas:` key this run's maps come from (null: the default area), and all of its keys. */
         val areaKey: String? = null,
         val areaKeys: List<String> = emptyList(),
@@ -421,6 +425,7 @@ object AnotherDungeon {
                 bosses = lists(m["bosses"]).map { Point(it[0], it[1]) },
                 choice = lists(m["choice"]).map { Point(it[0], it[1]) },
                 choiceCount = (m["choice_count"] as? Number)?.toInt() ?: lists(m["choice"]).size,
+                chestsUnknown = m["chests_unknown"] == true,
                 group = m["group"]?.toString(),
                 exits = lists(m["exits"]).map { Point(it[0], it[1]) },
                 bossName = m["boss_name"]?.toString(),
@@ -441,6 +446,7 @@ object AnotherDungeon {
             taken, routes.mapValues { (name, r) -> (r["words"] as? List<*>)?.map { it.toString() } ?: listOf(name) },
             ((d["pick"] as? Map<*, *>)?.get("maps") as? Number)?.toInt()?.coerceAtLeast(1) ?: 0,
             (d["currency"] as? List<*>)?.map { it.toString() } ?: emptyList(),
+            ((d["portal"] as? Map<*, *>)?.get("words") as? List<*>)?.map { it.toString() } ?: emptyList(),
             area?.takeIf { it in areas }, areas.keys.toList())
     }
 
@@ -1695,6 +1701,9 @@ object AnotherDungeon {
         val difficulty = if (r.key == "red") "Very Hard" else "Hard"
         val red = r.spec.colour(r.key) == "red"
         if (!waitForField(ctx)) ctx.stop("failed: not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
+        val unknown = r.spec.maps.filter { it.chestsUnknown }
+        if (unknown.isNotEmpty() && !ctx.bool("without_chests")) ctx.stop("${r.spec.name}: not entered, no key spent: where its " +
+            "${unknown.sumOf { it.chestsCount }} chests are is not known, so they would be left behind. Switch on \"Without chests\" to run anyway")
         task(r, "Entering ${r.spec.name} ($difficulty)")
         val panel = openPanel(r)
         if (panel == null) return "a White Key is held (the Phantom Crystal Dimension is open): not entering"
@@ -1737,6 +1746,10 @@ object AnotherDungeon {
             tapText(r, "Back", exact = true)
             ctx.stop("expected a $keyWord key for $difficulty but the game says: '$using'")
         }
+        if (r.spec.portal.isNotEmpty() && !PortalEntry.doorBox(lines.joinToString(" ") { it.text }, r.spec.portal)) {
+            tapText(r, "Back", exact = true)
+            ctx.stop("${r.spec.name}: not entered, no key spent: the door's box does not name the Vortex: ${lines.joinToString(" | ") { it.text }.take(160)}")
+        }
         if (skip) {
             tapText(r, "Skip", exact = true) ?: ctx.stop("no Skip button (Cat Express Ticket): ${seen(ctx)}")
             // Skip has no confirmation: straight to "Congratulations" and the items
@@ -1748,7 +1761,9 @@ object AnotherDungeon {
         tapText(r, "Move", exact = true) ?: ctx.stop("failed: no Move button: ${seen(ctx)}")
         ctx.count("entered")
         r.entered = true
+        if (unknown.isNotEmpty()) r.searched += "chests left behind: their spots are not known (${unknown.sumOf { it.chestsCount }} drawn without a place)"
         ctx.wait(6.0)
+        if (r.spec.portal.isNotEmpty()) passPortal(r, keyWord)
         // popups on arrival (the daily ad offer, notices): take what's free and close the rest
         repeat(8) {
             if (waitForField(ctx, 4)) return null
@@ -1759,6 +1774,70 @@ object AnotherDungeon {
         return null
     }
 
+
+    /**
+     * The selection map behind the door: take the portal that leads to this dungeon (docs/dungeon-data.md, `portal:`).
+     * Only what names the dungeon is tapped or answered Yes; one "!" is pressed to see what it is. Ends on one of the
+     * dungeon's maps, else the run stops with a screenshot and the party stays there, to take the portal by hand.
+     */
+    private fun passPortal(r: Run, keyWord: String) {
+        val ctx = r.ctx
+        val words = r.spec.portal
+        task(r, "Looking for the portal to ${words.first()}")
+        var pressed = false
+        var taps = 0
+        val read = LinkedHashSet<String>()
+        for (look in 1..20) {
+            ctx.wait(1.5)
+            ctx.refresh()
+            if (Battle.inBattle(ctx)) { fight(r); continue }
+            val lines = ctx.readText()
+            val text = lines.joinToString(" ") { it.text }
+            val all = lines.joinToString(" ") { Ocr.norm(it.text) }
+            val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
+            val no = lines.firstOrNull { Ocr.norm(it.text) == "no" }
+            val move = lines.firstOrNull { Ocr.norm(it.text) == "move" }
+            if (purchaseHit(ctx, all) != null || buyWords(ctx).any { it in all }) {
+                (no ?: lines.firstOrNull { Ocr.norm(it.text) == "back" })?.let { ctx.tapExact(it.center) }
+                ctx.stop("${r.spec.name}: safety stop at the selection map, something is asked to be bought: '${text.take(120)}'; nothing bought")
+            }
+            if (PortalEntry.names(all, listOf("watch video"))) { clearPopup(r); continue }
+            if (move != null) {
+                // a box for a key of its own: only the dungeon's, with the colour this run takes
+                if (PortalEntry.names(text, words) && all.contains(keyWord)) { ctx.tapExact(move.center); ctx.wait(4.0); continue }
+                lines.firstOrNull { Ocr.norm(it.text) == "back" }?.let { ctx.tapExact(it.center) }
+                portalFailed(r, "a box that is not for ${words.first()} with a $keyWord key: '${text.take(120)}'")
+            }
+            if (yes != null && no != null) {
+                val answer = PortalEntry.names(text, words) && DoorChoice.mayAnswerYes(text, r.spec.currency)
+                MacroLog.i("selection map: '${text.take(120)}' → ${if (answer) "Yes" else "No"}")
+                read += text.take(80)
+                ctx.tapExact(if (answer) yes.center else no.center)
+                continue
+            }
+            if (ctx.find("field_menu_button") != null) {
+                if (whereAmI(r) != null) return
+                if (!pressed) {
+                    val mark = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                    if (mark != null) { pressed = true; ctx.tap(mark); continue }
+                }
+                if (look >= 6) break
+                continue
+            }
+            val line = lines.firstOrNull { it.center.y > 0.12 && PortalEntry.names(it.text, words) }
+            if (line != null && taps < 3) { taps++; MacroLog.i("selection map: '${line.text}'"); ctx.tapExact(line.center); continue }
+            if (text.isNotBlank()) read += text.take(80)
+            talkThrough(r, 1)
+        }
+        portalFailed(r, "no portal that names ${words.first()}" + if (read.isEmpty()) "" else " (read: ${read.joinToString(" / ").take(200)})")
+    }
+
+    private fun portalFailed(r: Run, why: String): Nothing {
+        val what = "selection map behind the door: $why"
+        Trail.missing(r.ctx, what, r.trailFields())
+        r.ctx.stop("${r.spec.name}: stopped, $what; key spent, party still there. Take the portal by hand, then start again: " +
+            "the run goes on from map 1 with no new key")
+    }
 
     /** A dialog over the field: the free daily ad ("Watch Video"), thank-you / OK / Close. */
     private fun clearPopup(r: Run) {

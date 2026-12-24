@@ -101,6 +101,12 @@ object HowItWorks {
             note = opt(listOf("cat_ticket")))
         else Step("Tap Move", note = opt(listOf("cat_ticket")))
 
+        if (spec.portal.isNotEmpty()) out += Step("Behind the door is a selection map: take the portal to ${spec.portal.first()} (only what names it is tapped or answered Yes, " +
+            "and one \"!\" is pressed to see what it is). Not found: stop with a screenshot; the party stays there, take the portal by hand and start again with no new key. " +
+            "Nothing is moved to if the door's box does not name the Vortex")
+        val unknown = spec.maps.filter { it.chestsUnknown }.sumOf { it.chestsCount }
+        if (unknown > 0) out += Step("Chest spots are not known ($unknown chests): without the Without chests option the run stops before a key is spent; " +
+            "with it they are left behind", note = opt(listOf("without_chests")))
         val clear = AnotherDungeon.defeatAll(o)
         val cap = o["clear_max_battles"]?.let { MacroSteps.shown(it) }?.takeIf { it != "0" }
         if (!spec.tested) out += Step("Not tested yet: one run per start, whatever the Runs and All keys options say")

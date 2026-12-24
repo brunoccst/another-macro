@@ -96,10 +96,10 @@ The pictures are cut-out, odd-sized shots (1425 x 812, 1388 x 810 and 1383 x 890
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (in a box) | a walk-through exit | (535, 383) | no macro yet |
-| Sack with "!" | a sparkling point | (1034, 376) | no macro yet |
-| Sack with "!" | a sparkling point | (498, 501) | no macro yet |
-| Sack with "!" | a sparkling point | (842, 632) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (535, 383) | yes, unchecked |
+| Sack with "!" | a sparkling point | (1034, 376) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (498, 501) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (842, 632) | no: read off the area map each run |
 | Party marker | where the party stood; not a stop | (1053, 665) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -119,15 +119,15 @@ The see-through stairs icon above the top row is a leftover of the previous door
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (in a box) | a walk-through exit | (582, 362) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (582, 362) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (579, 411) | not a stop |
-| Sack with "!" | a sparkling point | (773, 377) | no macro yet |
-| Orange star, facing right | a Horror | (1052, 411) | no macro yet |
-| Sack with "!" | a sparkling point | (429, 503) | no macro yet |
-| Sack with "!" | a sparkling point | (817, 503) | no macro yet |
-| Sack with "!" | a sparkling point | (1194, 503) | no macro yet |
-| Sack with "!" | a sparkling point | (695, 632) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (1117, 619) | no macro yet |
+| Sack with "!" | a sparkling point | (773, 377) | no: read off the area map each run |
+| Orange star, facing right | a Horror | (1052, 411) | yes, unchecked |
+| Sack with "!" | a sparkling point | (429, 503) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (817, 503) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (1194, 503) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (695, 632) | no: read off the area map each run |
+| Double arrow (in a box) | a walk-through exit | (1117, 619) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -146,14 +146,14 @@ Four street rows. The see-through door icon is a leftover of the previous door.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack with "!" | a sparkling point | (1179, 313) | no macro yet |
-| Orange star, facing left | a Horror | (571, 474) | no macro yet |
-| Sack with "!" | a sparkling point | (605, 569) | no macro yet |
-| Sack with "!" | a sparkling point | (1141, 569) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (474, 732) | no macro yet |
-| Sack with "!" | a sparkling point | (796, 698) | no macro yet |
-| Sack with "!" | a sparkling point | (950, 698) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (1102, 694) | no macro yet |
+| Sack with "!" | a sparkling point | (1179, 313) | no: read off the area map each run |
+| Orange star, facing left | a Horror | (571, 474) | yes, unchecked |
+| Sack with "!" | a sparkling point | (605, 569) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (1141, 569) | no: read off the area map each run |
+| Double arrow (in a box) | a walk-through exit | (474, 732) | yes, unchecked |
+| Sack with "!" | a sparkling point | (796, 698) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (950, 698) | no: read off the area map each run |
+| Double arrow (in a box) | a walk-through exit | (1102, 694) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (1102, 730) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -171,7 +171,7 @@ Four street rows. The see-through door icon is a leftover of the previous door.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

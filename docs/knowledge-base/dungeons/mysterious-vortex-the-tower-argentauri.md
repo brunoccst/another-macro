@@ -100,9 +100,9 @@ The game captured the map on Very Hard.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (in a box) | a walk-through exit | (244, 429) | no macro yet |
-| Sack with "!" | a sparkling point | (817, 359) | no macro yet |
-| Sack with "!" | a sparkling point | (530, 501) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (244, 429) | yes, unchecked |
+| Sack with "!" | a sparkling point | (817, 359) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (530, 501) | no: read off the area map each run |
 | Party marker | where the party stood; not a stop | (624, 683) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -120,11 +120,11 @@ The game captured the map on Very Hard.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (in a box) | a walk-through exit | (211, 504) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (211, 504) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (274, 539) | not a stop |
-| Sack with "!" | a sparkling point | (686, 503) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (902, 572) | no macro yet |
-| Blue star, facing right | a Horror | (813, 684) | no macro yet |
+| Sack with "!" | a sparkling point | (686, 503) | no: read off the area map each run |
+| Double arrow (in a box) | a walk-through exit | (902, 572) | yes, unchecked |
+| Blue star, facing right | a Horror | (813, 684) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -143,11 +143,11 @@ The faded shape under the bottom row is a leftover of the previous door.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue star, facing left | a Horror | (688, 391) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (863, 360) | no macro yet |
-| Sack with "!" | a sparkling point | (933, 506) | no macro yet |
+| Blue star, facing left | a Horror | (688, 391) | yes, unchecked |
+| Double arrow (in a box) | a walk-through exit | (863, 360) | yes, unchecked |
+| Sack with "!" | a sparkling point | (933, 506) | no: read off the area map each run |
 | Party marker | where the party stood; not a stop | (795, 538) | not a stop |
-| Double arrow (in a box) | a walk-through exit | (212, 718) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (212, 718) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -162,7 +162,7 @@ The faded shape under the bottom row is a leftover of the previous door.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

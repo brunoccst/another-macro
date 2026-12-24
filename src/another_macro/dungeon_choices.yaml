@@ -201,3 +201,59 @@ jasmond:
     glass_mausoleum: {boss: Crystal Dragon, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, The Glass Mausoleum]}
     illusialand: {boss: Commonsarg the Killer, boss_on_map: true, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, Illusialand]}
     sword_hall: {boss: Bladelord Galdmagid, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, The Sword Hall]}
+# Mysterious Vortex: the door leads to a selection map, where a portal picks the dungeon (`portal: {words: what names
+# it on screen}`; docs/knowledge-base/dungeons/mysterious-vortex.md). No Cat Express Ticket: the door's box is not known to
+# be for one dungeon. `chests_unknown`: the pictures draw no chest.
+mysterious-vortex-thundering-fortress:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Thundering Fortress]}
+  # the stairs at x 0.540 miss the west street part by the reading error: the part ends at them
+  maps:
+    3:
+      segs: [[0.381, 0.419, 0.603], [0.499, 0.331, 0.491], [0.499, 0.523, 0.666], [0.617, 0.363, 0.540], [0.617, 0.619, 0.673]]
+      links: [[0.427, 0.381, 0.499], [0.586, 0.381, 0.499], [0.379, 0.499, 0.617], [0.475, 0.499, 0.617], [0.540, 0.499, 0.617], [0.634, 0.499, 0.617]]
+    4: {boss: true}
+mysterious-vortex-the-tower-argentauri:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Tower Argentauri]}
+  chests_unknown: true
+  maps:
+    4: {boss: true}
+mysterious-vortex-tower-of-selection:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Tower of Selection]}
+  chests_unknown: true
+  maps:
+    4: {boss: true}
+mysterious-vortex-land-of-ro:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Land of Ro]}
+  chests_unknown: true
+  maps:
+    4: {boss: true}
+mysterious-vortex-isle-of-gospel:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Isle of Gospel]}
+  maps:
+    4: {boss: true}
+mysterious-vortex-dust-city:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Dust City]}
+  chests_unknown: true
+  maps:
+    # the upper arrow is drawn a little above its street: the way is the west end of the part under it
+    2: {ways: [[610, 411], [1117, 668]]}
+    4: {boss: true}
+mysterious-vortex-warped-cochlea:
+  random_sparkles: true
+  cat_ticket: false
+  portal: {words: [Warped Cochlea]}
+  chests_unknown: true
+  maps:
+    4: {boss: true}

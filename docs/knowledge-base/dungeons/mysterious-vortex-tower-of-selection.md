@@ -97,10 +97,10 @@ The pictures are cut-out, odd-sized shots (1089 x 885, 1084 x 926 and 1105 x 876
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon, steps falling | the game's own stairs icon | (202, 380) | no macro yet |
-| Sack with "!" | a sparkling point | (395, 370) | no macro yet |
-| Sack with "!" | a sparkling point | (662, 498) | no macro yet |
-| Sack with "!" | a sparkling point | (511, 625) | no macro yet |
+| Stairs icon, steps falling | the game's own stairs icon | (202, 380) | yes, unchecked |
+| Sack with "!" | a sparkling point | (395, 370) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (662, 498) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (511, 625) | no: read off the area map each run |
 | Party marker | where the party stood; not a stop | (845, 667) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -118,15 +118,15 @@ The pictures are cut-out, odd-sized shots (1089 x 885, 1084 x 926 and 1105 x 876
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red star, facing right | a Horror | (494, 348) | no macro yet |
-| Sack with "!" | a sparkling point | (395, 434) | no macro yet |
-| Sack with "!" | a sparkling point | (588, 434) | no macro yet |
-| Stairs icon, steps falling | the game's own stairs icon | (742, 445) | no macro yet |
-| Sack with "!" | a sparkling point | (473, 561) | no macro yet |
-| Sack with "!" | a sparkling point | (779, 561) | no macro yet |
-| Stairs icon, bars rising | the game's own stairs icon | (242, 632) | no macro yet |
+| Red star, facing right | a Horror | (494, 348) | yes, unchecked |
+| Sack with "!" | a sparkling point | (395, 434) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (588, 434) | no: read off the area map each run |
+| Stairs icon, steps falling | the game's own stairs icon | (742, 445) | yes, unchecked |
+| Sack with "!" | a sparkling point | (473, 561) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (779, 561) | no: read off the area map each run |
+| Stairs icon, bars rising | the game's own stairs icon | (242, 632) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (270, 606) | not a stop |
-| Sack with "!" | a sparkling point | (588, 689) | no macro yet |
+| Sack with "!" | a sparkling point | (588, 689) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -145,14 +145,14 @@ The pictures are cut-out, odd-sized shots (1089 x 885, 1084 x 926 and 1105 x 876
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack with "!" | a sparkling point | (588, 306) | no macro yet |
-| Sack with "!" | a sparkling point | (511, 433) | no macro yet |
-| Red star, facing right | a Horror | (628, 475) | no macro yet |
-| Sack with "!" | a sparkling point | (243, 560) | no macro yet |
-| Sack with "!" | a sparkling point | (781, 560) | no macro yet |
-| Stairs icon, bars rising | the game's own stairs icon | (704, 632) | no macro yet |
-| Sack with "!" | a sparkling point | (475, 686) | no macro yet |
-| Stairs icon, steps falling | the game's own stairs icon | (664, 700) | no macro yet |
+| Sack with "!" | a sparkling point | (588, 306) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (511, 433) | no: read off the area map each run |
+| Red star, facing right | a Horror | (628, 475) | yes, unchecked |
+| Sack with "!" | a sparkling point | (243, 560) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (781, 560) | no: read off the area map each run |
+| Stairs icon, bars rising | the game's own stairs icon | (704, 632) | yes, unchecked |
+| Sack with "!" | a sparkling point | (475, 686) | no: read off the area map each run |
+| Stairs icon, steps falling | the game's own stairs icon | (664, 700) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (734, 733) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -170,7 +170,7 @@ The pictures are cut-out, odd-sized shots (1089 x 885, 1084 x 926 and 1105 x 876
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
