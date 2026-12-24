@@ -37,6 +37,10 @@ Read, before asking anything:
 
 ## 2. Interview the user
 
+`another-macro dungeon-draft <id> --questions` lists what the page leaves open, sorted by the questions below (it
+writes nothing and works for a dungeon that has a macro too). Settle what you can yourself first, above all the
+points it lists as not for the user.
+
 Ask all open questions in **one message**. Skip every question the files above already answer, and say in a line what
 you already know. Give each question a suggested answer and what "find out" costs. The user can answer each one in
 three ways: **tell it**; **"find out"** (you discover it); **show it** (a saved wiki page, a screenshot of the map,

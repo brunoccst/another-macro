@@ -287,6 +287,11 @@ the progress tables. It never overwrites a macro.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
   `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
 
+`another-macro dungeon-draft <id> --questions` writes nothing: it reads on past every gap and lists them all, under
+the interview questions of the [map-dungeon skill](../.claude/skills/map-dungeon/SKILL.md), with the page's "Open
+questions", required characters and the choices a run has (random sparkles, Horrors, routes, areas, several bosses).
+Rows that are only written in a way the tool can't read are listed apart, as no question for the user.
+
 A drafted macro is **not tested**: `tested: false`, every map `unchecked: true`, a description starting
 "Not tested yet.", "not tested" in [macros.md](macros.md), "built, not tested" in
 [progress.md](progress.md), and it is not offered in the daily routine. While a map is unchecked its values

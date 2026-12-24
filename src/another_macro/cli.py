@@ -30,6 +30,8 @@ def cmd_dungeon_from_recording(args) -> int:
 def cmd_dungeon_draft(args) -> int:
     from . import dungeon_draft
 
+    if getattr(args, "questions", False):
+        return dungeon_draft.print_questions(args.dungeon)
     return dungeon_draft.main(args.dungeon, tested=args.command == "dungeon-tested")
 
 
@@ -65,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("dungeon-draft", help="write a new dungeon macro, marked not tested, from the dungeon's knowledge base page")
     s.add_argument("dungeon", help="the page's name, e.g. industrial-ruins")
+    s.add_argument("--questions", action="store_true", help="list everything still open, by interview question, and write nothing")
     s.set_defaults(fn=cmd_dungeon_draft)
 
     s = sub.add_parser("dungeon-tested", help="remove a dungeon macro's not-tested marks after its runs confirmed it")
