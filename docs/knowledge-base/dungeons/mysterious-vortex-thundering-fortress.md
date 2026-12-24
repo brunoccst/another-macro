@@ -97,10 +97,10 @@ No Horror or sparkle is drawn.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (in a box) | a walk-through exit | (0.406, 0.339) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (0.406, 0.339) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (0.486, 0.379) | not a stop |
-| Chest | a chest the wiki drew | (0.641, 0.496) | no macro yet |
-| Chest | a chest the wiki drew | (0.386, 0.617) | no macro yet |
+| Chest | a chest the wiki drew | (0.641, 0.496) | yes, unchecked |
+| Chest | a chest the wiki drew | (0.386, 0.617) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -117,13 +117,13 @@ No Horror or sparkle is drawn.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | a chest the wiki drew | (0.364, 0.375) | no macro yet |
+| Chest | a chest the wiki drew | (0.364, 0.375) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (0.649, 0.379) | not a stop |
-| Double arrow (in a box) | a walk-through exit | (0.651, 0.426) | no macro yet |
-| Red star, facing right | a Horror | (0.354, 0.499) | no macro yet |
-| Sack with "!" | a sparkling point | (0.480, 0.593) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (0.380, 0.617) | no macro yet |
-| Chest | a chest the wiki drew | (0.571, 0.617) | no macro yet |
+| Double arrow (in a box) | a walk-through exit | (0.651, 0.426) | yes, unchecked |
+| Red star, facing right | a Horror | (0.354, 0.499) | yes, unchecked |
+| Sack with "!" | a sparkling point | (0.480, 0.593) | no: read off the area map each run |
+| Double arrow (in a box) | a walk-through exit | (0.380, 0.617) | yes, unchecked |
+| Chest | a chest the wiki drew | (0.571, 0.617) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -142,12 +142,12 @@ The see-through door icon above the east side is a leftover of the previous door
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | a chest the wiki drew | (0.404, 0.377) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (0.347, 0.466) | no macro yet |
-| Red star, facing right | a Horror | (0.548, 0.499) | no macro yet |
-| Sack with "!" | a sparkling point | (0.620, 0.590) | no macro yet |
-| Chest | a chest the wiki drew | (0.561, 0.616) | no macro yet |
-| Double arrow (in a box) | a walk-through exit | (0.673, 0.617) | no macro yet |
+| Chest | a chest the wiki drew | (0.404, 0.377) | yes, unchecked |
+| Double arrow (in a box) | a walk-through exit | (0.347, 0.466) | yes, unchecked |
+| Red star, facing right | a Horror | (0.548, 0.499) | yes, unchecked |
+| Sack with "!" | a sparkling point | (0.620, 0.590) | no: read off the area map each run |
+| Chest | a chest the wiki drew | (0.561, 0.616) | yes, unchecked |
+| Double arrow (in a box) | a walk-through exit | (0.673, 0.617) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (0.661, 0.617) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -163,7 +163,7 @@ The see-through door icon above the east side is a leftover of the previous door
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

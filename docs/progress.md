@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 57 / 82 |
+| Dungeons with a macro | 64 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 13 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 51 / 57 |
+| Dungeon macros not tested yet | 58 / 64 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -76,6 +76,13 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
 | Future Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Present Garulea Continent | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Warped Cochlea | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Dust City | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Isle of Gospel | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Land of Ro | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - The Tower Argentauri | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Thundering Fortress | built, not tested | ✅ | - | ✅ |
+| Mysterious Vortex - Tower of Selection | built, not tested | ✅ | - | ✅ |
 | Forest of Forgetfulness | built, not tested | ✅ | - | ✅ |
 | Hanging Garden | built, not tested | ✅ | - | ✅ |
 | Astral Ruins | built, not tested | ✅ | - | ✅ |
@@ -100,13 +107,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
 | Antiquity Garulea Continent | - | ✅ | - | ✅ |
-| Mysterious Vortex - Warped Cochlea | - | ✅ | - | ✅ |
-| Mysterious Vortex - Dust City | - | ✅ | - | ✅ |
-| Mysterious Vortex - Isle of Gospel | - | ✅ | - | ✅ |
-| Mysterious Vortex - Land of Ro | - | ✅ | - | ✅ |
-| Mysterious Vortex - The Tower Argentauri | - | ✅ | - | ✅ |
-| Mysterious Vortex - Thundering Fortress | - | ✅ | - | ✅ |
-| Mysterious Vortex - Tower of Selection | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
