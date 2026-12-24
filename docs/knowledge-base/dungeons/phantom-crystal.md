@@ -363,7 +363,7 @@ Stairs: none, the dimension has no area map.
 |---|---|---|---|
 | blue-grey chest "!" | chest (3) | 0.33, 0.31, 0.43 (y 0.32) | yes |
 | cat "!" | paw stamp (walks about) | (0.33, 0.32) | yes |
-| ladder "!" | way on | (0.48, 0.33) | yes (last hold a guess) |
+| ladder "!" | way on | (0.50, 0.33), seen 0.48-0.51 | yes (moved left 2026-12-24, not re-run) |
 
 Streets: none, the dimension has no area map.
 
@@ -371,13 +371,32 @@ Stairs: none, the dimension has no area map.
 
 ### World IV (Acteul)
 
-Not walked as a fixed route yet (seen 2026-11-11 and 2026-11-26 only): IV = water palace (3 chests on
-the right, cat, door "!" shows only close).
+A platform over water. Seen 2026-12-24 (title read "World IV A"): a cat that sits still left of the
+arrival, three red-and-gold chests to the right, the way on near the right end.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| cat "!" | paw stamp (sits still) | (0.29, 0.29) on arrival | yes |
+| chest "!" | chest (3) | on screen at x 0.75, 0.87, 0.98 on arrival (no "!" yet there) | yes (the hold to them is a guess) |
+| portal "!" | way on | (0.43, 0.24), about 500 ms left of the right wall | yes |
+
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
 
 ### World V (Baruoki)
 
-Not walked as a fixed route yet (seen 2026-11-11 and 2026-11-26 only): V = village (3 chests, way on at
-the crystal pedestal).
+A village path. Seen 2026-12-24 (title read "World V AS"): three chests right above the arrival, all
+with their "!" showing. No cat was seen.
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| chest "!" | chest (3) | (0.44, 0.21), (0.51, 0.19), (0.60, 0.21) on arrival | yes |
+| portal "!" | way on | (0.41, 0.21) after about R 900 | yes |
+
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
 
 ### World Final (Elzion)
 
@@ -430,7 +449,9 @@ Stairs: none, the dimension has no area map.
 ### Against the stored data
 
 - Nuaru Uplands and the Ratle shop: routes stored, not run yet.
-- Worlds IV, V, Final: no route stored.
+- Worlds IV and V: routes stored, not run yet. On 2026-12-24 the look around took none of their six
+  chests (the chest template did not match them) and not IV's cat.
+- World Final: no route stored.
 
 ### Open questions
 
