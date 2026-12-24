@@ -86,7 +86,34 @@ A mob encounter has 3 to 4 enemies.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+- 2026-12-24: the door map's Sealed Realm icon shows the tile under a Hard / Very Hard switch at the top right
+  (Hard: green x1, Very Hard: red x1). A tap on the tile opens the box with Back, Skip and Move.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| - | - | - | - | not walked yet |
+
+### What the macro's checks are based on
+
+Nothing checked yet.
+
+### Fallbacks left
+
+Nothing checked yet.
+
+### Open questions
+
+Nothing checked yet.
+
+### History
+
+Nothing checked yet.
 
 ## Icons on the area maps
 

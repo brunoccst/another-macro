@@ -147,7 +147,34 @@ Entrana Inn for 30 Kyatnap.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+- 2026-12-24: the door map's Hollow tab is greyed out and ignores taps from every view (all eras and continents,
+  "???" too), so no Hollow dungeon is unlocked on this account. No way to its door is stored yet.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| - | - | - | - | not walked yet |
+
+### What the macro's checks are based on
+
+Nothing checked yet.
+
+### Fallbacks left
+
+Nothing checked yet.
+
+### Open questions
+
+Nothing checked yet.
+
+### History
+
+Nothing checked yet.
 
 ## Icons on the area maps
 

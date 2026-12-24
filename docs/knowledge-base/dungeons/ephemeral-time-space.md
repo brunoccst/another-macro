@@ -63,7 +63,33 @@ None listed beyond the Git rewards above.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+- 2026-12-24: under the door map's Sealed Realm icon the tile only shows on Very Hard (red x1).
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| - | - | - | - | not walked yet |
+
+### What the macro's checks are based on
+
+Nothing checked yet.
+
+### Fallbacks left
+
+Nothing checked yet.
+
+### Open questions
+
+Nothing checked yet.
+
+### History
+
+Nothing checked yet.
 
 ## Icons on the area maps
 Source: the one minimap (2560 x 1440) on the wiki page above, read 2026-12-23 with a grid laid over it.
