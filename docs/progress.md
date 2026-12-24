@@ -142,13 +142,12 @@ Run on the phone (2026-12-24), boss beaten with one chest left, not marked teste
 [Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md) (maps 1-3 now store the positions the walks placed;
 not run on the phone with them).
 
-Changed for every dungeon, not run on the phone yet: a party at the stored arrival needs no line-up; picture maps are
-placed from the arrival spot and the map's middle (walking stays the fallback); side-room doors are checked with one
-map read; exits a little short of a drawn end are pushed into the wall when no sign shows. Next phone runs: Nadara
-Volcano, then Tower of Time.
-
-The drafted macros no longer stretch their walks by a zoom guessed from the street rows; their paths are planned
-again (not run on the phone yet).
+Changed for every dungeon: a party at the stored arrival needs no line-up; picture maps are placed from the arrival
+spot and the map's middle (walking stays the fallback); side-room doors are checked with one map read; exits a little
+short of a drawn end are pushed into the wall when no sign shows. The drafted macros no longer stretch their walks by a
+zoom guessed from the street rows. Phone run (2026-12-24): Nadara Volcano Very Hard, chests 7/7 and the boss in 9m 43s
+with no fallbacks (11m 28s before). That run has no unchecked map, side room or picture map, so the arrival match, the
+door check and the picture placing are still not run on the phone. Next phone run: Tower of Time.
 
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),

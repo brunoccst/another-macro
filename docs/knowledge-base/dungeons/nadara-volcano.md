@@ -135,6 +135,9 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 ### History
 
+- 2026-12-24, Very Hard, on the planned-path fixes: chests 7 of 7, 12 battles, boss beaten in 9m 43s. No fallback; every chest
+  "!" found at its stored spot and the map 1 exit taken at once. Area map looks: 2 (one stair needed a second flick).
+- 2026-12-24, Very Hard, first run: chests 7 of 7, 12 battles, 11m 28s. The map 1 exit sign took about 2 minutes.
 - 2026-12-24, Hard, second run: chests 7 of 7, 12 battles, boss beaten in 10m 39s. No line-up fallback.
 - 2026-12-24, Hard, first run: chests 7 of 7, 11 battles, boss Dark Salamander beaten in 10m 32s.
 
