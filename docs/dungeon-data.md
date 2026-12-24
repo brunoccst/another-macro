@@ -191,9 +191,20 @@ exit (remembered on the phone, so a part run that begins there knows).
 
 A map with `units: picture` has no position on the phone at all. The first look finds one scale and shift for
 both axes: the street rows' distance on the phone (0.095 to 0.14 of the screen's height) bounds the scale, and
-live stairs and street ends are tried against the drawn ones; at least three must meet. `walk_scale` comes from the
-placed rows. With no sure line-up nothing is walked: the run stops with a screenshot and the live streets in the
-log. `fix-from-trail` prints the placed values as screen fractions; store those without `units`.
+live stairs and street ends are tried against the drawn ones; at least three must meet. The area map draws
+only what was walked, so on arrival there is usually too little. Then the run walks to place the drawing:
+
+1. The party's street is walked to one end, then to the other, then back to the middle (so the marker covers
+   neither end). Battles on the way are fought.
+2. If that is not enough to place the drawing, the street's length gives the drawn streets it can be, and so
+   where stairs may be. The run walks under one and takes it (at most 6 are tried), and walks that street too.
+3. The drawing is placed on both streets by the same rule as above.
+
+No stored position is walked to before the drawing is placed, except to look for a stair. Where the party came
+in is remembered on the phone, so a run that begins again on the map can still use it. `walk_scale` comes from
+the placed rows. With no sure line-up the run stops with a screenshot and the live streets in the log (and the
+trail's `placing` events). `fix-from-trail` prints the placed values as screen fractions; store those without
+`units`.
 
 So that a wrong value can't loop: at most 3 walks to the exit, 2 looks around that find nothing
 (4 in all), 3 goes of fixed steps, and 10 minutes on the map without battles. Then the run stops

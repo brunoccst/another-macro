@@ -106,7 +106,8 @@ The wiki data below. No map has been confirmed on the phone.
 
 ### Fallbacks left
 
-- Every map: the drawing's layout cannot be placed on arrival, so the macro stops on map 1.
+- Every map: the drawing's layout cannot be placed on arrival. The macro now walks streets first to place it
+  ([dungeon data](../../dungeon-data.md)); not run on the phone yet.
 
 ### Open questions
 
