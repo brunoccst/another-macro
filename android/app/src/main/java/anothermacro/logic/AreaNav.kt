@@ -443,15 +443,18 @@ object AreaNav {
         return found.sortedByDescending { it.first }.map { it.second }
     }
 
+    /** The sizes an icon is looked for at, against its asset. */
+    val ICON_SIZES = listOf(0.8, 1.0, 1.25)
+
     /** Every place an icon (an asset PNG) shows on the grey [frame], at a few sizes, best first. */
-    fun findIcons(ctx: Context, frame: Frame, asset: String, min: Double = 0.75, cache: MutableMap<String, Mat> = icons): List<Point> {
+    fun findIcons(ctx: Context, frame: Frame, asset: String, min: Double = 0.75, cache: MutableMap<String, Mat> = icons, sizes: List<Double> = ICON_SIZES): List<Point> {
         val t = cache.getOrPut(asset) {
             runCatching { ctx.assets.open(asset).use { it.readBytes() } }.getOrNull()
                 ?.let { Imgcodecs.imdecode(MatOfByte(*it), Imgcodecs.IMREAD_GRAYSCALE) } ?: Mat()
         }
         if (t.empty()) return emptyList()
         val hits = ArrayList<Pair<Double, Point>>()
-        for (k in listOf(0.8, 1.0, 1.25)) {
+        for (k in sizes) {
             val s = Mat(); Imgproc.resize(t, s, Size(0.0, 0.0), k, k)
             if (s.rows() >= frame.gray.rows() || s.cols() >= frame.gray.cols()) { s.release(); continue }
             val r = Mat(); Imgproc.matchTemplate(frame.gray, s, r, Imgproc.TM_CCOEFF_NORMED)

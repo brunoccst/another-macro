@@ -7,7 +7,7 @@ from another_macro import toto_tours as tt
 
 # the icon positions of docs/knowledge-base/dungeons/toto-theater-world.md
 KB_CHESTS = [(0.348, 0.143), (0.496, 0.208), (0.455, 0.337), (0.438, 0.401), (0.422, 0.53), (0.348, 0.659), (0.504, 0.659), (0.634, 0.853)]
-TOURS = ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour")
+TOURS = ("medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour")
 KB_HANDS = [(0.341, 0.337), (0.429, 0.659), (0.518, 0.789)]
 
 
