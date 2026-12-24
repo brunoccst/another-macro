@@ -142,7 +142,9 @@ object DungeonDoor {
             ctx.wait(1.5)
         }
         MacroLog.status("Door map: ${door.dungeon}'s panel")
-        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan)
+        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan,
+            // a label inside a place's box can sit near its top
+            if (door.area != null) 0.12 else 0.2)
         if (f.line == null) {
             return "failed: ${door.dungeon} not on the ${door.era} map${door.area?.let { " ($it)" } ?: ""}" +
                 (if (blocked) " (the ${door.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}"
@@ -239,14 +241,14 @@ object DungeonDoor {
      * [pan] brings it into the clear; with none (or one that doesn't work) the map is searched: drag what
      * shows of the label (else the map) toward the middle and look again.
      */
-    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?): Found {
-        AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
+    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2): Found {
+        AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
         val shifts = ArrayList<Point?>()
         val replayed = pan.orEmpty()
         if (!pan.isNullOrEmpty()) {
             MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
             for (d in pan) measuredDrag(ctx, d.from, d.to, shifts)
-            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
+            AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
@@ -274,7 +276,7 @@ object DungeonDoor {
             else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
             measuredDrag(ctx, from, to, shifts)
             done += MapSweep.Drag(from, to)
-            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
+            AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
         }
         return Found(null, true, done, netPan(replayed, done, shifts))
     }

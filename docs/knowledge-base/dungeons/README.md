@@ -184,7 +184,7 @@ most likely locked behind a quest (the user, 2026-12-23).
 | Transitory Time Space | Sealed Realm | tile Transitory |  / red |  |
 | Nadara Volcano | Antiquity > Migleina Continent | own label | green / red |  |
 | Man-eating Marsh | Antiquity > Migleina Continent | own label | green / red |  |
-| Miglance Labyrinth | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Miglance Labyrinth | Present > Migleina Continent | label Unigan | green / red | the panel has a character switch (Deirdre) |
 | Saki's Dream World | Future > Migleina Continent > IDA School | own label |  /  | box says "please include", names not read reliably |
 | Tower of Time | Antiquity > Migleina Continent | own label | green /  |  |
 | Dragon Palace | Antiquity > Migleina Continent | own label |  /  | box says "please include", names not read reliably |
@@ -206,7 +206,7 @@ most likely locked behind a quest (the user, 2026-12-23).
 | Otherlands: Baruoki Region. Area 1 | Otherlands > Baruoki Region | tile Area 1 | green x2 / green x2 |  |
 | Otherlands: Elzion Region. Area 1 | Otherlands > Elzion Region | tile Area 1 | green x2 / green x2 |  |
 | Otherlands: Ratle Region. Area 1 | Otherlands > Ratle Region | tile Area 1 | green x2 / green x2 |  |
-| Mayu's Dream World | Future (from the wiki) | not unlocked yet, way not checked | | |
+| Mayu's Dream World | Future > Migleina Continent > IDA School | own label |  /  |  |
 | The Riftbreaker | Future > Migleina Continent | own label | green / red |  |
 | Tower of Stars | Antiquity > Migleina Continent | own label | green /  |  |
 | Otherlands: Baruoki Region. Area 2 | Otherlands > Baruoki Region | tile Area 2 | green x2 / green x2 |  |
@@ -252,10 +252,10 @@ most likely locked behind a quest (the user, 2026-12-23).
 | City of Lost Paradise | Antiquity > Zerberiya Continent | own label |  / red |  |
 | Iscariot | Future (from the wiki) | not unlocked yet, way not checked | | |
 | Sapient Complex: Midnight | Future > Migleina Continent | own label |  / red |  |
-| Temporal Surveillance Ship Kairos - Blood Ritual Site | Present (from the wiki) | not unlocked yet, way not checked | | |
-| Temporal Surveillance Ship Kairos - Holy Meadow | Present (from the wiki) | not unlocked yet, way not checked | | |
-| Temporal Surveillance Ship Kairos - Institute of Despair | Present (from the wiki) | not unlocked yet, way not checked | | |
-| Temporal Surveillance Ship Kairos - Ruins of Glory | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | Present > Migleina Continent | label Temporal Surveillance Ship Kairos |  / red |  |
+| Temporal Surveillance Ship Kairos - Holy Meadow | Present > Migleina Continent | label Temporal Surveillance Ship Kairos |  / red |  |
+| Temporal Surveillance Ship Kairos - Institute of Despair | Present > Migleina Continent | label Temporal Surveillance Ship Kairos |  / red |  |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | Present > Migleina Continent | label Temporal Surveillance Ship Kairos |  / red |  |
 
 ## Test
 

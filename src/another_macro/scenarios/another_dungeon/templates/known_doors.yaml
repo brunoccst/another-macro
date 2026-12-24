@@ -18,7 +18,7 @@ Industrial Ruins: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62
 Transitory Time Space: {era: Antiquity, icon: Sealed Realm, label: Transitory}
 Nadara Volcano: {era: Antiquity, continent: Migleina Continent}
 Man-eating Marsh: {era: Antiquity, continent: Migleina Continent}
-Miglance Labyrinth: {era: Present, unchecked: true, locked: true}
+Miglance Labyrinth: {era: Present, continent: Migleina Continent, label: Unigan, pan: [[0.68, 0.87, 0.34, 0.54]]}
 Saki's Dream World: {era: Future, continent: Migleina Continent, area: IDA School, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
 Tower of Time: {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.47, 0.79, 0.47, 0.44], [0.27, 0.62, 0.67, 0.62], [0.27, 0.62, 0.67, 0.62], [0.27, 0.62, 0.67, 0.62], [0.47, 0.79, 0.47, 0.44]]}
 Dragon Palace: {era: Antiquity, continent: Migleina Continent}
@@ -40,7 +40,7 @@ Wyrmrest Isle - Quadra Wastes: {era: Antiquity, unchecked: true, locked: true}
 "Otherlands: Baruoki Region. Area 1": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 1}
 "Otherlands: Elzion Region. Area 1": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 1}
 "Otherlands: Ratle Region. Area 1": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 1}
-Mayu's Dream World: {era: Future, unchecked: true, locked: true}
+Mayu's Dream World: {era: Future, continent: Migleina Continent, area: IDA School, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
 The Riftbreaker: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
 Tower of Stars: {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82]]}
 "Otherlands: Baruoki Region. Area 2": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 2}
@@ -86,7 +86,7 @@ Ephemeral Time Space: {era: Antiquity, icon: Sealed Realm, label: Ephemeral}
 City of Lost Paradise: {era: Antiquity, continent: Zerberiya Continent}
 Iscariot: {era: Future, unchecked: true, locked: true}
 "Sapient Complex: Midnight": {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
-Temporal Surveillance Ship Kairos - Blood Ritual Site: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true, locked: true}
-Temporal Surveillance Ship Kairos - Holy Meadow: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true, locked: true}
-Temporal Surveillance Ship Kairos - Institute of Despair: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true, locked: true}
-Temporal Surveillance Ship Kairos - Ruins of Glory: {era: Present, label: Temporal Surveillance Ship Kairos, unchecked: true, locked: true}
+Temporal Surveillance Ship Kairos - Blood Ritual Site: {era: Present, continent: Migleina Continent, label: Temporal Surveillance Ship Kairos, pan: [[0.68, 0.87, 0.34, 0.54]]}
+Temporal Surveillance Ship Kairos - Holy Meadow: {era: Present, continent: Migleina Continent, label: Temporal Surveillance Ship Kairos, pan: [[0.68, 0.87, 0.34, 0.54]]}
+Temporal Surveillance Ship Kairos - Institute of Despair: {era: Present, continent: Migleina Continent, label: Temporal Surveillance Ship Kairos, pan: [[0.68, 0.87, 0.34, 0.54]]}
+Temporal Surveillance Ship Kairos - Ruins of Glory: {era: Present, continent: Migleina Continent, label: Temporal Surveillance Ship Kairos, pan: [[0.68, 0.87, 0.34, 0.54]]}
