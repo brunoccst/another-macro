@@ -107,6 +107,7 @@ object DungeonDoor {
 
     // --- the door map ------------------------------------------------------------------------
     private fun openPanel(ctx: Context, door: Door, whiteKey: Boolean): String {
+        if (door.locked && door.era.isEmpty()) return "failed: ${door.dungeon} is not unlocked yet (not on the door map when surveyed)"
         openDoor(ctx)?.let { return it }
         if (whiteKey && AnotherDungeon.phantomTabGlows(ctx)) {
             ctx.tap(AnotherDungeon.AD_CLOSE); ctx.wait(1.5)
@@ -120,6 +121,12 @@ object DungeonDoor {
         }
         val notes = ArrayList<String>()
         val wants = listOfNotNull(door.dungeon, door.label).toTypedArray()
+        // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
+        if (door.continent != null && !inView(ctx, door.area?.let { arrayOf(it) } ?: wants)) {
+            MacroLog.status("Door map: ${door.continent}")
+            MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
+            openContinent(ctx, door.continent)
+        }
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
         // map; the label can sit right of the middle there)
         if (door.area != null) {
@@ -133,11 +140,6 @@ object DungeonDoor {
                 KnownDoors.learnPan(ctx, door, a.net ?: ((door.pan ?: emptyList()) + a.drags))
             }
             ctx.wait(1.5)
-        } else if (door.continent != null && !inView(ctx, wants)) {
-            // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
-            MacroLog.status("Door map: ${door.continent}")
-            MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
-            openContinent(ctx, door.continent)
         }
         MacroLog.status("Door map: ${door.dungeon}'s panel")
         val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan)
@@ -448,7 +450,8 @@ object KnownDoors {
         (Load(LoadSettings.builder().build()).loadFromString(text) as? Map<*, *>)?.forEach { (k, v) ->
             val e = v as? Map<*, *> ?: return@forEach
             fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-            val era = s("era") ?: return@forEach
+            // a locked dungeon's era may be unknown
+            val era = s("era") ?: if (e["locked"] == true) "" else return@forEach
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
                 (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true,
                 s("icon"), e["locked"] == true)

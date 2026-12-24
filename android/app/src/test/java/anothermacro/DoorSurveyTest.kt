@@ -26,7 +26,7 @@ class DoorSurveyTest {
         private fun panel() = listOf(line("Very Hard", 0.75, 0.3), line("Hard", 0.75, 0.45), line("+", 0.9, 0.9))
         override fun read(): List<Ocr.Line> = when (state) {
             "map" -> map()
-            "place" -> map() + line("Snow Cave", 0.5, 0.3)
+            "place" -> map() + line("Snow Cave", 0.5, 0.4)
             "panel" -> panel()
             "box" -> listOfNotNull(line("Using Red Key×1 to move to it.", 0.5, 0.4),
                 if (needs) line("please include: Somebody", 0.5, 0.5) else null,

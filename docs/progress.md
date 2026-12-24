@@ -26,7 +26,7 @@ One task per dungeon. Details of each macro: [macros.md](macros.md#all-dungeons)
 [its worlds](#route-every-phantom-crystal-world).
 
 Door survey for the dungeons without a macro (labels, key costs, required characters, no key spent):
-built (`dungeon-door`, `mode: survey`), not run on the phone yet.
+run on the phone 2026-12-24: 57 of 82 dungeons have a stored way, 25 are not on the map (most likely locked). Results: [dungeons/README.md](knowledge-base/dungeons/README.md#door-survey-found-on-the-phone-2026-12-24).
 
 <!-- generated:dungeons -->
 | Dungeon | Macro | Wiki facts | Phone notes | Icon maps |

@@ -108,7 +108,7 @@ needs, and the page layouts: [templates](../../templates.md).
   The macro for this walk is the basic macro `dungeon-door`; where each dungeon's label sits
   is stored in `templates/another_dungeon/known_doors.yaml` (new dungeon: add its entry). Entries
   marked `unchecked: true` hold wiki facts only; `dungeon-door` with `mode: survey` finds them on the
-  phone (not run yet).
+  phone (see [Door survey](#door-survey-found-on-the-phone-2026-12-24)).
 - **Never tap the "+"** beside the key and ticket counters at the bottom of the panel:
   they buy more (premium currency). The third counter ("17/50") is Cat Express Tickets.
 - **Key cap and ad rewards** (the user, 2026-11-20): at the cap (10/10 green, 5/5 red on the
@@ -164,6 +164,98 @@ needs, and the page layouts: [templates](../../templates.md).
   any sparkle in view is still taken. Check whether sparkles are back after a long break (a day or more).
 - **Unsure spot**: any step off the followed path (a sparkle look-around, a fish step, a chest
   look-around) makes the followed spot unsure, so the next leg reads it on the area map first.
+
+## Door survey (found on the phone, 2026-12-24)
+
+Read with `dungeon-door` in `mode: survey` and by hand, without spending a key. The stored ways are in
+`templates/another_dungeon/known_doors.yaml`. "Keys" is Hard / Very Hard, one card unless it says x2;
+a blank means that difficulty was not offered or its key was not read. A dungeon that was not on the map is
+most likely locked behind a quest (the user, 2026-12-23).
+
+| Dungeon | Where | Label | Keys (Hard / Very Hard) | Asks for |
+|---|---|---|---|---|
+| Sea of Ice | Antiquity > Glacial Place | own label |  /  |  |
+| Toto Theater World | Future | own label |  / red |  |
+| Underworld | ??? | own label |  /  |  |
+| Moonlight Forest | Present > Migleina Continent | own label | green / red |  |
+| Dogma Tower | Present > Migleina Continent | own label |  /  | box says "please include", names not read reliably |
+| Burning Beast King's Castle | Present > Parallel Time Layer | label Burning Beast King's |  /  | box says "please include", names not read reliably |
+| Industrial Ruins | Future > Migleina Continent | own label | green / red |  |
+| Transitory Time Space | Sealed Realm | tile Transitory |  / red |  |
+| Nadara Volcano | Antiquity > Migleina Continent | own label | green / red |  |
+| Man-eating Marsh | Antiquity > Migleina Continent | own label | green / red |  |
+| Miglance Labyrinth | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Saki's Dream World | Future > Migleina Continent > IDA School | own label |  /  | box says "please include", names not read reliably |
+| Tower of Time | Antiquity > Migleina Continent | own label | green /  |  |
+| Dragon Palace | Antiquity > Migleina Continent | own label |  /  | box says "please include", names not read reliably |
+| Miglance Castle | Present > Migleina Continent | own label | green / red |  |
+| Xeno-Domain | Future > Migleina Continent | own label | green / red |  |
+| Mementos | Present > Migleina Continent | own label |  /  | Joker, Morgana, Violet |
+| Corridor of Time Layers | Future > Migleina Continent | own label | green /  |  |
+| Another Grave | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Darkrealm - Wyrmking's Domain | Antiquity (from the wiki) | not unlocked yet, way not checked | | |
+| Dream Flower | Antiquity (from the wiki) | not unlocked yet, way not checked | | |
+| Dreamslip Tower of Time | Present > Migleina Continent > ??? | own label |  /  | box says "please include", names not read reliably |
+| Edge of Contradiction | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Evil's Nest Arena | Future (from the wiki) | not unlocked yet, way not checked | | |
+| Forgotten Tale: Unborn Visions | Antiquity > Migleina Continent | own label |  /  | asks for someone, names not read |
+| Path of Avarice | Antiquity (from the wiki) | not unlocked yet, way not checked | | |
+| Riftbreaker Ark | Future > Migleina Continent | own label |  /  | Zidane, Vivi, Steiner, Dagger |
+| Wyrmrest Isle - Dragon's Depths | Antiquity (from the wiki) | not unlocked yet, way not checked | | |
+| Wyrmrest Isle - Quadra Wastes | Antiquity (from the wiki) | not unlocked yet, way not checked | | |
+| Otherlands: Baruoki Region. Area 1 | Otherlands > Baruoki Region | tile Area 1 | green x2 / green x2 |  |
+| Otherlands: Elzion Region. Area 1 | Otherlands > Elzion Region | tile Area 1 | green x2 / green x2 |  |
+| Otherlands: Ratle Region. Area 1 | Otherlands > Ratle Region | tile Area 1 | green x2 / green x2 |  |
+| Mayu's Dream World | Future (from the wiki) | not unlocked yet, way not checked | | |
+| The Riftbreaker | Future > Migleina Continent | own label | green / red |  |
+| Tower of Stars | Antiquity > Migleina Continent | own label | green /  |  |
+| Otherlands: Baruoki Region. Area 2 | Otherlands > Baruoki Region | tile Area 2 | green x2 / green x2 |  |
+| Otherlands: Elzion Region. Area 2 | Otherlands > Elzion Region | tile Area 2 | green x2 / green x2 |  |
+| Otherlands: Ratle Region. Area 2 | Otherlands > Ratle Region | tile Area 2 | green x2 / green x2 |  |
+| Otherlands: Baruoki Region. Area 3 | Otherlands > Baruoki Region | tile Area 3 | green x2 / green x2 |  |
+| Otherlands: Baruoki Region. Area 4 | Otherlands > Baruoki Region | tile Area 4 | green x2 / green x2 |  |
+| Otherlands: Elzion Region. Area 3 | Otherlands > Elzion Region | tile Area 3 | green x2 / green x2 |  |
+| Otherlands: Elzion Region. Area 4 | Otherlands > Elzion Region | tile Area 4 | green x2 / green x2 |  |
+| Otherlands: Ratle Region. Area 3 | Otherlands > Ratle Region | tile Area 3 | green x2 / green x2 |  |
+| Otherlands: Ratle Region. Area 4 | Otherlands > Ratle Region | tile Area 4 | green x2 / green x2 |  |
+| Beast King's Castle | Present > Migleina Continent | own label | green / red |  |
+| Former KMS HQ | Future > Migleina Continent | own label |  /  | box says "please include", names not read reliably |
+| Ruins of Rucyana | Present > Migleina Continent | own label |  /  |  |
+| Snake Liver Damaku | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Proto Eden | Future (from the wiki) | not unlocked yet, way not checked | | |
+| Toto Dreamland | Future > Migleina Continent | own label | green / red |  |
+| Antiquity Garulea Continent | Antiquity > Garulea Continent | own label | green /  |  |
+| Edax Unigan | ? (from the wiki) | not unlocked yet, way not checked | | |
+| Entrana | ? (from the wiki) | not unlocked yet, way not checked | | |
+| Future Garulea Continent | Future > Garulea Continent | label Fut. Garulea Continent |  /  |  |
+| Jasmond | ? (from the wiki) | not unlocked yet, way not checked | | |
+| Omegapolis | ? (from the wiki) | not unlocked yet, way not checked | | |
+| Present Garulea Continent | Present > Garulea Continent | own label |  /  |  |
+| Mysterious Vortex - Warped Cochlea | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - Dust City | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - Isle of Gospel | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - Land of Ro | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - The Tower Argentauri | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - Thundering Fortress | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Mysterious Vortex - Tower of Selection | Antiquity > Migleina Continent | label Mysterious Vortex |  / red |  |
+| Forest of Forgetfulness | Present > Migleina Continent | label Miglance Palace |  / red |  |
+| Hanging Garden | Future > Migleina Continent | label Garden Island |  / red |  |
+| Astral Ruins | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Burning Kurosagi Castle | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Meigoku | Present (from the wiki) | not unlocked yet, way not checked | | |
+| What the Planet Dreamt | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Home's Lost Atelier | Antiquity > Migleina Continent | own label |  / red |  |
+| Ephemeral Time Space | Sealed Realm | tile Ephemeral |  / red |  |
+| Antiquity Zerberiya Continent: Crystal | Antiquity > Zerberiya Continent | own label |  / red |  |
+| Antiquity Zerberiya Continent: Shade | Antiquity > Zerberiya Continent | own label |  /  |  |
+| Antiquity Zerberiya Continent: Thunder | Antiquity > Zerberiya Continent | own label |  /  |  |
+| City of Lost Paradise | Antiquity > Zerberiya Continent | own label |  / red |  |
+| Iscariot | Future (from the wiki) | not unlocked yet, way not checked | | |
+| Sapient Complex: Midnight | Future > Migleina Continent | own label |  / red |  |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Temporal Surveillance Ship Kairos - Holy Meadow | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Temporal Surveillance Ship Kairos - Institute of Despair | Present (from the wiki) | not unlocked yet, way not checked | | |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | Present (from the wiki) | not unlocked yet, way not checked | | |
 
 ## Test
 

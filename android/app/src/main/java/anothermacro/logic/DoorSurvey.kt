@@ -35,7 +35,8 @@ object DoorSurvey {
 
     val ERAS = listOf("Antiquity", "Present", "Future", "???", "Hollow")
     private val SAFE = Teleport.MAP_SAFE
-    private const val TOP_ROW = 0.29
+    // a label higher than this gets the tap taken by the era tab above it
+    private const val TOP_ROW = 0.33
     private val DIFFICULTIES = listOf("Very Hard", "Hard")
     private val FORBIDDEN = setOf("move", "skip", "ok", "yes", "buy", "purchase")
     private val CLOSERS = listOf("back", "cancel", "no", "close")
@@ -221,7 +222,11 @@ object DoorSurvey {
 
         /** The panel on screen: tap each difficulty only to read its box, then the box's Back. */
         private fun panel(label: String, place: String, shown: List<Ocr.Line>) {
-            val dungeons = matches(label, names)
+            // a label that names a place (not its dungeon): the panel's own title names the dungeon
+            val dungeons = matches(label, names).ifEmpty {
+                val title = Ocr.norm(shown.filter { it.center.x > 0.6 }.joinToString(" ") { it.text })
+                names.keys.filter { Ocr.norm(it).length >= 8 && Ocr.norm(it) in title }
+            }
             found += dungeons
             val boxes = ArrayList<String>()
             var lines = shown
