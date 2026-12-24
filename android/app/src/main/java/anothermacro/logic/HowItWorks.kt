@@ -26,7 +26,7 @@ object HowItWorks {
             Step("Part holds: walk left and right for set times from 0.1 to 6 s"),
             Step("Part swipes: the same walk with a shorter or longer swipe, slid slowly or at once"),
             Step("Part stroke: the watched hold against one unbroken stroke"),
-            Step("Part goals: walk to random spots, holding for the time the hold-time formula gives; when the view stands still too long, take the paused time off the predicted spot and close the gap with a short walk"),
+            Step("Part goals: walk to random spots, holding for the time the hold-time formula gives; when the view stands still too long, or stood at the lift and never scrolls on, take the paused time off the predicted spot and close the gap with a short walk"),
             Step("Part freezes: the same walks, started just before the game's next expected pause (about every 60 s), with a screenshot during one"),
             Step("For every walk: predict the spot from the time the finger was really down, read the area map to check it and log both; walks ending at a wall are left out; a battle stops the macro"),
         )

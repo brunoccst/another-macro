@@ -63,6 +63,12 @@ object WalkCalibration {
     /** Standing still: the scroll changes by no more than this, plus [STILL_DRIFT] a second. */
     private const val STILL_SCROLL = 0.012
     private const val STILL_DRIFT = 0.015
+    /** A view still for this long at the lift, and not scrolling on after it, was paused (ms). */
+    private const val TAIL_MS = 150L
+    /** A walk held this long whose view never moved, also after the lift, was paused all of it (ms). */
+    private const val DEAD_MS = 200L
+    /** The frames after the lift go on at least until this long after the press, for a short walk's view to start (ms). */
+    private const val SEEN_BY_MS = 800L
     /** The stick is at full speed once the slide passes this share of its planned time. */
     private const val RAMP = 2 * PER_SLIDE_S / PER_HELD_S
     /** No frame for this long while the finger is down: a pause can't be told. */
@@ -116,9 +122,14 @@ object WalkCalibration {
      * The pauses of one walk. [track] is (ms since the press, screen widths scrolled), [dir] 1 right and -1 left,
      * [heldMs] how long the finger was down. A walk paused when the view starts to move later than [START_MAX_MS]
      * (paused until [LAG_MS] before it moved), or stands still longer than [STILL_MS] on the way (the longest such span).
+     *
+     * A walking view scrolls on after the finger lifts, so the frames after [heldMs] also tell a pause that ran into
+     * the lift: the view stood for [TAIL_MS] or more and does not scroll on. A view that never moved, before or after
+     * the lift, was paused for the whole walk. With no frame after the lift neither is claimed.
      */
     fun pauses(track: List<Pair<Long, Double>>, dir: Int, heldMs: Long): List<Still> {
         val down = track.filter { it.first <= heldMs }
+        val after = track.filter { it.first > heldMs }
         var low = Double.MAX_VALUE
         var first = -1
         var start = 0.0
@@ -136,7 +147,10 @@ object WalkCalibration {
                 break
             }
         }
-        if (first < 0) return if (heldMs > START_MAX_MS) listOf(Still(0, heldMs)) else emptyList()
+        if (first < 0) {
+            val dead = heldMs >= DEAD_MS && after.isNotEmpty() && track.maxOf { it.second * dir } - track.minOf { it.second * dir } <= MOVE
+            return if (heldMs > START_MAX_MS || dead) listOf(Still(0, heldMs)) else emptyList()
+        }
         val found = ArrayList<Still>()
         if (start > START_MAX_MS) found += Still(0, Math.round(start) - LAG_MS)
         var longest: Still? = null
@@ -146,6 +160,12 @@ object WalkCalibration {
                 ms > (longest?.let { it.toMs - it.fromMs } ?: STILL_MS)) longest = Still(down[a].first, down[b].first)
         }
         longest?.let { found += it }
+        val end = down.last()
+        if (after.isEmpty() || after.any { (it.second - end.second) * dir >= MOVE }) return found
+        var a = down.lastIndex
+        while (a > first && abs(end.second - down[a - 1].second) <= STILL_SCROLL + STILL_DRIFT * (end.first - down[a - 1].first) / 1000.0) a--
+        val from = max(down[a].first, found.lastOrNull()?.toMs ?: 0L)
+        if (heldMs - from >= TAIL_MS) found += Still(from, heldMs)
         return found
     }
 
@@ -580,7 +600,7 @@ object WalkCalibration {
             for (i in 1..10) {
                 ctx.wait(0.06)
                 frame(held + i * 60L)
-                if (i >= 4 && abs(meter.lastStep) < 0.002) break
+                if (i >= 4 && abs(meter.lastStep) < 0.002 && held + i * 60L >= SEEN_BY_MS) break
             }
             ctx.wait(0.3)
             if (battle) ctx.stop("failed: a battle came: calibrate in a town")
@@ -594,6 +614,8 @@ object WalkCalibration {
         /** Keep when the game's last pause of walk [w] began, and log how it fits the rhythm. */
         private fun noticed(w: Walked) {
             val p = w.still.last()
+            // paused from before the press to past the lift: neither end of it is known
+            if (p.fromMs == 0L && p.toMs >= w.heldMs) return
             // a pause already on at the press is only known by its end
             val began = w.down + if (p.fromMs > 0) p.fromMs else p.toMs - PAUSE_MS
             anchor?.let {
