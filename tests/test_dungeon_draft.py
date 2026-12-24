@@ -351,3 +351,30 @@ def test_marking_tested_removes_every_mark(tmp_path, monkeypatch):
     routine = yaml.safe_load((tmp_path / "daily-routine.yaml").read_text(encoding="utf-8"))["params"]
     colours = [c for c in ("red", "green") if f"{c}_key" in spec["params"]]
     assert colours and all(name in routine[f"{c}_dungeon"]["choices"] for c in colours)
+
+
+def open_points(tmp_path, page=PAGE, door="Made Up Cave: {era: Present}"):
+    (tmp_path / "made-up-cave.md").write_text(page, encoding="utf-8")
+    (tmp_path / "doors.yaml").write_text(door, encoding="utf-8")
+    return dd.questions("made-up-cave", tmp_path, tmp_path / "choices.yaml", tmp_path / "doors.yaml")
+
+
+def test_questions_lists_every_gap_by_question_and_writes_nothing(tmp_path):
+    page = (PAGE.replace("| none listed |", "| someone with a sword |").replace("| Party marker |", "| Green thing |")
+            .replace("exit, above", "gate, above") + "\n### Open questions\n\n- Which door\n  leads on?\n")
+    found = open_points(tmp_path, page, "Made Up Cave: {}")
+    assert set(found) == {2, 3, 4}
+    assert "no era tab" in found[2][0] and "Required character" in found[3][0]
+    assert any("gate, above" in g for g in found[4]) and any("Green thing" in g for g in found[4])
+    assert found[4][-1] == "open on the page: Which door leads on?"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["doors.yaml", "made-up-cave.md"]
+    assert dd._GAPS is None  # the draft stops at the first gap again
+
+
+def test_questions_asks_nothing_of_a_clear_page(tmp_path):
+    assert open_points(tmp_path) == {}
+
+
+def test_questions_without_a_page(tmp_path):
+    (tmp_path / "doors.yaml").write_text("", encoding="utf-8")
+    assert list(dd.questions("nowhere", tmp_path, tmp_path / "choices.yaml", tmp_path / "doors.yaml")) == [1]
