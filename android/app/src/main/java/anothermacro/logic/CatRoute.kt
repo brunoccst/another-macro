@@ -401,8 +401,7 @@ object CatRoute {
         var p = Point((walkedX ?: center).coerceIn(lo, hi), y)
         val first = firstSide(ctx, s)
         val offsets = paceOffsets(PACE_UNIT, center - lo, hi - center, first).ifEmpty { listOf(0.0) }
-        MacroLog.i("${s.location}: cat not at its spot yet: looking a few steps each side, ${if (first < 0) "left" else "right"} first")
-        CatDaily.step("looking a few steps each side of the cat's spot (${if (first < 0) "left" else "right"} first)")
+        MacroLog.i("${s.location}: at the cat's spot: looking for its bubble, then a few steps each side (${if (first < 0) "left" else "right"} first)")
         return Pacer({ i ->
             val goal = center + offsets[i % offsets.size]
             val d = goal - p.x

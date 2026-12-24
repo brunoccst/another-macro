@@ -204,6 +204,9 @@ behind the basic macro teleport that makes every cat trip.
 - In Ratle a big grey quill-in-a-circle icon on the area map matches the feather template nearly
   as well (2026-11-03), and the cat's bubble shows right at the arrival. A hold too soon after
   the arrival there walked nothing ("hold R 539 ... view change 0.3", 2026-11-03).
+- After a tap that takes, the cat talks (several lines, the field buttons gone), then the book
+  opens with a reward banner over it, which hides the book's title (run trail 2026-12-24). The
+  field can show for a few seconds between the talk and the book.
 
 ### Open questions (not in the data yet)
 
