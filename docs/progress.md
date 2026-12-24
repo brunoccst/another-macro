@@ -130,12 +130,11 @@ possible. Kept by hand, last checked 2026-12-23.
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
-Walking accuracy (predicting a walk from the time the finger was down, with short stops caught by the
-view's scroll): the first gate, by scroll alone, failed in one town (2026-12-24); the `calibrate-walk`
-macro then scored the hold-time formula in two towns (2026-12-24) and missed the gate too: predictions
-were good (86 of 100 within 0.003, 98 of 100 within 0.005, 99 needed), but no short stop could be
-corrected without the area map. The cause is a pause of the game while walking; `calibrate-walk` now finds it in the view's
-scroll over time and corrects the end point. Its retest is pending, and dungeon walking is unchanged until it passes
+Walking accuracy (predicting a walk from the time the finger was down): the first gate, by scroll alone,
+failed (2026-12-24), and so did the hold-time formula. The cause of the short walks is a pause of the game
+while walking; `calibrate-walk` now finds it in the view's scroll over time. Retest in two towns
+(2026-12-24): 81% of normal walks within 0.003 (80 needed), 96% within 0.005 (99 needed), 20 of 25 short
+stops noticed (all needed), no false alarms. Dungeon walking is unchanged
 ([how to run it](writing-scenarios.md#calibrating-walks)).
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
