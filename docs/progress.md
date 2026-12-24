@@ -130,8 +130,9 @@ possible. Kept by hand, last checked 2026-12-23.
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
-Walking by distance (measuring the view's scroll instead of the hold time): the `calibrate-walk` macro
-is built and not yet run on the phone ([how to run it](writing-scenarios.md#calibrating-walks)).
+Walking accuracy (predicting a walk from the time the finger was down, with short stops caught by the
+view's scroll): the first gate, by scroll alone, failed in one town (2026-12-24); the `calibrate-walk`
+macro now scores the hold-time formula and is not yet run on the phone ([how to run it](writing-scenarios.md#calibrating-walks)).
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
 (all chests and the boss; its maps are confirmed) and
