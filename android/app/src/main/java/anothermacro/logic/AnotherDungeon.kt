@@ -446,10 +446,10 @@ object AnotherDungeon {
             taken, routes.mapValues { (name, r) -> (r["words"] as? List<*>)?.map { it.toString() } ?: listOf(name) },
             ((d["pick"] as? Map<*, *>)?.get("maps") as? Number)?.toInt()?.coerceAtLeast(1) ?: 0,
             (d["currency"] as? List<*>)?.map { it.toString() } ?: emptyList(),
-            ship = (d["ship"] as? Map<String, Any?>)?.let { sh ->
+            area?.takeIf { it in areas }, areas.keys.toList(),
+            (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
-            },
-            area?.takeIf { it in areas }, areas.keys.toList())
+            })
     }
 
     /**
