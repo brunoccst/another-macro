@@ -2,6 +2,7 @@ package anothermacro
 
 import anothermacro.logic.ScrollMeter
 import anothermacro.logic.WalkCalibration
+import macroforge.Point
 import macroforge.logic.ViewShift
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,19 +77,71 @@ class WalkCalibrationTest {
         assertEquals(0.9, meter.confidence, 1e-9)
     }
 
-    @Test fun onTargetIsOnePercentOrTwoThousandthsOfTheMap() {
-        assertTrue(WalkCalibration.onTarget(0.3015, 0.3, 0.25))
-        assertFalse(WalkCalibration.onTarget(0.3025, 0.3, 0.25))
-        // a long walk: 1% of 0.5
-        assertTrue(WalkCalibration.onTarget(0.805, 0.8, 0.3))
+    @Test fun theFormulaUsesTheRealHeldTimeAndThePlannedSlide() {
+        assertEquals(0.0292 * 2.3 - 0.0050 * 2.0 - 0.0023, WalkCalibration.walked(2300, 2000), 1e-9)
+        // lifting early on a long planned slide walks less; a longer swipe loses less
+        assertTrue(WalkCalibration.walked(1000, 4000) < WalkCalibration.walked(1000, 1000))
+        assertTrue(WalkCalibration.walked(2000, 2000, 0.2) > WalkCalibration.walked(2000, 2000, 0.1))
+        assertEquals(0.0, WalkCalibration.walked(50, 2000), 1e-9)
     }
 
+    @Test fun theAskedTimeGivesTheDistanceBack() {
+        val ask = WalkCalibration.askMs(0.05, 300, 1.04)
+        assertEquals(0.05, WalkCalibration.walked(ask + 300, ask) * 1.04, 1e-4)
+        assertEquals(100L, WalkCalibration.askMs(0.001, 300, 1.0))
+    }
+
+    private fun sample(dir: Int, scroll: Double?, moved: Double, raw: Double = 0.0) =
+        WalkCalibration.Sample("hold", dir, 1000, 1200, scroll, 0.5, 0.5 + dir * moved, raw)
+
     @Test fun theScaleComesFromTheLongEnoughWalks() {
-        fun sample(dir: Int, scroll: Double?, moved: Double) =
-            WalkCalibration.Sample("hold", dir, 1000, 1200, scroll, 0.0, 0.5, 0.5 + dir * moved)
         val samples = listOf(sample(1, 0.5, 0.05), sample(-1, -0.3, 0.03), sample(1, 0.33, 0.03), sample(1, 0.9, 0.001), sample(1, null, 0.05))
         assertEquals(10.0, WalkCalibration.screensPerMap(samples)!!, 1e-6)
         assertNull(WalkCalibration.screensPerMap(listOf(sample(1, 0.9, 0.001))))
+    }
+
+    @Test fun theTownScaleIgnoresShortStopsAndNeedsThreeWalks() {
+        val good = listOf(sample(1, null, 0.052, 0.05), sample(-1, null, 0.031, 0.03), sample(1, null, 0.0416, 0.04))
+        assertEquals(1.0, WalkCalibration.townScale(good.take(2)), 1e-9)
+        assertEquals(1.04, WalkCalibration.townScale(good + sample(1, null, 0.02, 0.05)), 1e-6)
+    }
+
+    @Test fun theMarkerNearestThePredictedSpotWins() {
+        // a fixed icon near the start must not beat the party where it was predicted
+        val marks = listOf(Point(0.548, 0.32), Point(0.47, 0.32))
+        assertEquals(0.47, WalkCalibration.pick(marks, 0.465)!!.x, 1e-9)
+        assertNull(WalkCalibration.pick(emptyList(), 0.5))
+    }
+
+    @Test fun aWalkThatEndsAtTheStreetsEndIsAtTheWall() {
+        assertTrue(WalkCalibration.atWall(0.3825, 0.381, 0.651, -1))
+        assertFalse(WalkCalibration.atWall(0.3825, 0.381, 0.651, 1))
+        assertTrue(WalkCalibration.atWall(0.648, 0.381, 0.651, 1))
+        assertFalse(WalkCalibration.atWall(0.5, 0.381, 0.651, 1))
+    }
+
+    @Test fun aShortStopIsSuspectedFromTheScrollAndCorrectedOnlyWhenLarge() {
+        assertTrue(WalkCalibration.suspectShort(0.02, 0.05))
+        assertTrue(WalkCalibration.suspectShort(null, 0.05))
+        assertFalse(WalkCalibration.suspectShort(0.046, 0.05))
+        assertEquals(0.5, WalkCalibration.corrected(0.5, 0.494), 1e-9)
+        assertEquals(0.48, WalkCalibration.corrected(0.5, 0.48), 1e-9)
+        assertEquals(0.5, WalkCalibration.corrected(0.5, null), 1e-9)
+    }
+
+    @Test fun theScoreSetsShortStopsApart() {
+        val goals = listOf(
+            WalkCalibration.Goal(0.001, false, false, 0.001, false),
+            WalkCalibration.Goal(0.004, false, true, 0.004, false),
+            WalkCalibration.Goal(0.020, true, true, 0.003, false),
+            WalkCalibration.Goal(0.030, true, false, 0.030, false),
+            WalkCalibration.Goal(0.030, true, true, 0.001, true),
+        )
+        val line = WalkCalibration.score(goals)
+        assertTrue(line, line.startsWith("normal walks 1/2 within 0.003"))
+        assertTrue(line, "2/2 within 0.005" in line)
+        assertTrue(line, "short stops 3, 1 noticed" in line)
+        assertTrue(line, "1 false alarms, 1 area map fallbacks" in line)
     }
 
     @Test fun goalsFitTheRangeAndRepeatForTheSameSeed() {

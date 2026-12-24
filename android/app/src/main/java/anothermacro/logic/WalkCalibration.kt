@@ -10,13 +10,15 @@ import kotlin.math.sign
 
 /**
  * The `calibrate_walk` step (macro calibrate-walk): walks back and forth on one long street and
- * measures, for every walk, how long the finger was down, how far the view scrolled ([ScrollMeter])
- * and where the area map shows the party before and after. Each walk is logged and saved in the
- * run's trail (`calib_walk`); the outcome sums up the last part, random goals reached by scroll.
+ * checks, for every walk, how well the time the finger was really down predicts where the party
+ * ends ([walked]). Where the party is comes from the area map (the truth); the view's scroll
+ * ([ScrollMeter]) shows a walk that stopped short, and the minimap then says where it ended.
+ * Each walk is logged and saved in the run's trail (`calib_walk`); the outcome scores the random
+ * goals of the last part.
  *
  * Parts (options from, to): 1 holds (hold times), 2 swipes (swipe length, slow and quick slide),
- * 3 stroke (the watched hold against one unbroken stroke), 4 goals (random spots, the finger lifts
- * by the scroll, one short closing step).
+ * 3 stroke (the watched hold against one unbroken stroke), 4 goals (random spots, one short
+ * closing step when the walk is known to have ended short).
  *
  * The party stays within `span` of where it started. Positions are area-map x (fraction of the
  * screen width); scroll is in screen widths, positive to the right.
@@ -32,23 +34,87 @@ object WalkCalibration {
     private const val QUICK_MS = 80L
     private const val MIN_GOAL = 0.01
     private const val MAX_GOAL = 0.12
-    /** A walk this long (map) or longer counts toward the screens-per-map-width scale. */
+    /** A walk this long (map) or longer counts toward the screens-per-map-width scale and the town's scale. */
     private const val SCALE_MIN = 0.015
 
-    /** One walk: [dir] 1 right, -1 left; [scroll] in screen widths (null: unsure or not watched). */
+    // the hold-time formula: map units per second held, lost per second of slide (at the usual reach), lost per hold
+    private const val PER_HELD_S = 0.0292
+    private const val PER_SLIDE_S = 0.0050
+    private const val PER_HOLD = 0.0023
+    /** How much longer than asked the finger stays down, before any walk was timed (ms). */
+    private const val LATE_MS = 300L
+
+    /** The two bounds a goal walk's prediction is scored by (map). */
+    const val NEAR = 0.003
+    const val FAR = 0.005
+    /** A walk that ends this much before its prediction stopped short. */
+    const val SHORT = 0.010
+    /** The scroll shows a short stop from this much under the prediction. */
+    private const val SUSPECT = 0.007
+    /** The minimap corrects the prediction only when it differs by more than this. */
+    private const val CORRECT = 0.008
+    /** A party this close to its street's end stands at the wall. */
+    private const val WALL = 0.004
+
+    /** One walk: [dir] 1 right, -1 left; [scroll] in screen widths (null: unsure or not watched); [raw] is [walked] unscaled. */
     data class Sample(
         val test: String, val dir: Int, val askedMs: Long, val heldMs: Long, val scroll: Double?,
-        /** scroll that came after the finger lifted */ val lead: Double?,
-        val before: Double, val after: Double,
+        val before: Double, val after: Double, val raw: Double = 0.0,
     ) {
         val moved: Double get() = (after - before) * dir
     }
 
-    // --- the parts that need no phone ----------------------------------------------------
-    /** On target: the stop is within 1% of the distance walked, or 0.002 of the map for short walks. */
-    fun tolerance(walked: Double) = max(0.01 * abs(walked), 0.002)
+    /** One random goal: how far the prediction was off, and what was seen of a short stop. */
+    data class Goal(
+        /** |prediction - area map| after the first walk */ val error: Double,
+        /** the area map shows it ended more than [SHORT] before the prediction */ val short: Boolean,
+        /** the scroll said the walk may have ended short */ val suspected: Boolean,
+        /** |goal - area map| at the end, after any closing step */ val miss: Double,
+        /** the area map was needed to know where a suspected short walk ended */ val areaMap: Boolean,
+    )
 
-    fun onTarget(predicted: Double, actual: Double, from: Double) = abs(predicted - actual) <= tolerance(actual - from) + 1e-9
+    // --- the parts that need no phone ----------------------------------------------------
+    /**
+     * Map units walked: [heldMs] is how long the finger was really down, [slideMs] how long the
+     * slide was planned to take and [reach] how far it went (the stick slides over the whole
+     * planned time, so lifting early walks less).
+     */
+    fun walked(heldMs: Long, slideMs: Long, reach: Double = Stick.REACH): Double =
+        max(0.0, PER_HELD_S * heldMs / 1000.0 - PER_SLIDE_S * (slideMs / 1000.0) * (Stick.REACH / reach) - PER_HOLD)
+
+    /** The hold time to ask for [d] map units when the finger stays down [lateMs] longer than asked, in a town of [scale]. */
+    fun askMs(d: Double, lateMs: Long, scale: Double): Long =
+        max(100L, Math.round((d / scale + PER_HOLD - PER_HELD_S * lateMs / 1000.0) / (PER_HELD_S - PER_SLIDE_S) * 1000.0))
+
+    /** The town's measured scale on top of the formula: the median over walks that did not stop short (1 with under 3 of them). */
+    fun townScale(samples: List<Sample>, fallback: Double = 1.0): Double {
+        val ratios = samples.filter { it.raw >= SCALE_MIN }.map { it.moved / it.raw }.filter { it in 0.85..1.15 }
+        return if (ratios.size < 3) fallback else median(ratios)!!
+    }
+
+    /** The marker nearest the [predicted] spot (fixed gold icons lie along the street too). */
+    fun pick(candidates: List<Point>, predicted: Double): Point? = candidates.minByOrNull { abs(it.x - predicted) }
+
+    /** Whether the party stands at the end of its street from [x1] to [x2], walking [dir]. */
+    fun atWall(x: Double, x1: Double, x2: Double, dir: Int): Boolean = if (dir > 0) x >= x2 - WALL else x <= x1 + WALL
+
+    /** Whether the walk may have ended short: the scroll shows clearly less than [predicted] map units, or can't be read. */
+    fun suspectShort(scrolled: Double?, predicted: Double): Boolean = scrolled == null || predicted - scrolled > SUSPECT
+
+    /** The minimap's spot when it differs enough from the [predicted] one to matter; else the prediction. */
+    fun corrected(predicted: Double, minimap: Double?): Double =
+        if (minimap != null && abs(minimap - predicted) > CORRECT) minimap else predicted
+
+    /** The goals' result line: normal walks against the two bounds, then the short stops. */
+    fun score(goals: List<Goal>): String {
+        val normal = goals.filter { !it.short }
+        val short = goals.filter { it.short }
+        val good = short.count { it.suspected && !it.areaMap && it.miss <= FAR + 1e-9 }
+        return "normal walks ${normal.count { it.error <= NEAR + 1e-9 }}/${normal.size} within 0.003 (gate 80 of 100), " +
+            "${normal.count { it.error <= FAR + 1e-9 }}/${normal.size} within 0.005 (gate 99 of 100); " +
+            "short stops ${short.size}, $good noticed and ended within 0.005 without the area map (gate all); " +
+            "${normal.count { it.suspected }} false alarms, ${goals.count { it.areaMap }} area map fallbacks"
+    }
 
     fun median(v: List<Double>): Double? {
         if (v.isEmpty()) return null
@@ -84,32 +150,39 @@ object WalkCalibration {
         val parsed = Parts.parse(ctx.params.filterKeys { it == "from" || it == "to" }, PARTS)
         val parts = parsed.range ?: return "failed: ${parsed.error}"
         val span = ctx.double("span").coerceIn(0.03, 0.3)
-        val walkScale = ctx.double("walk_scale").coerceIn(0.5, 2.0)
         val reps = ctx.int("reps").coerceIn(1, 20)
         val goalCount = ctx.int("goals").coerceIn(1, 300)
         AreaNav.align = null
-        return Run(ctx, Route.table(ctx), span, walkScale).go(parts.from..parts.to, reps, goalCount)
+        MiniMap.off = false; MiniMap.compare = false; MiniMap.jump = null
+        return Run(ctx, Route.table(ctx), span).go(parts.from..parts.to, reps, goalCount)
     }
 
-    private class Run(val ctx: Context, val table: Route.Table, val span: Double, val walkScale: Double) {
+    private class Run(val ctx: Context, val table: Route.Table, val span: Double) {
         private val samples = ArrayList<Sample>()
         private var x = 0.0
         private var rowY = 0.0
         private var lo = 0.0
         private var hi = 1.0
+        /** The streets the first area map look showed, for the minimap and the walls. */
+        private var layout: AreaNav.Layout? = null
+        private var street: AreaNav.Seg? = null
         /** [x] was read after the last walk. */
         private var fresh = false
+        private var walls = 0
+        private var misreads = 0
         private var skipped = 0
         private var unclear = 0
 
-        private fun distance(ms: Long) = table.distance(ms.toDouble()) * walkScale
-        private fun holdMs(d: Double) = table.holdMs(d / walkScale).toLong()
-
         fun go(parts: IntRange, reps: Int, goalCount: Int): String {
-            val first = read(null) ?: return "failed: the party marker was not read on the area map (start on the field, on a long street of a town)"
-            x = first.x; rowY = first.y; fresh = true
+            val first = look() ?: return "failed: the area map is blocked"
+            val party = first.party ?: return "failed: the party marker was not read on the area map (start on the field, on a long street of a town)"
+            layout = first.streets()
+            x = party.x; rowY = party.y; fresh = true
+            street = layout?.let { Route.segOf(it, party) }
             lo = max(0.02, x - span); hi = min(0.98, x + span)
-            MacroLog.i("calibration: party at (${f3(x)}, ${f3(rowY)}), walking between x ${f3(lo)} and ${f3(hi)}")
+            street?.let { lo = max(lo, it.x1 + 1.5 * WALL); hi = min(hi, it.x2 - 1.5 * WALL) }
+            MacroLog.i("calibration: party at (${f3(x)}, ${f3(rowY)}), walking between x ${f3(lo)} and ${f3(hi)}; " +
+                (street?.let { "street from ${f3(it.x1)} to ${f3(it.x2)}" } ?: "its street was not read: no wall check, no minimap"))
             var goalLine: String? = null
             for (part in parts) {
                 MacroLog.status("Calibration: ${PARTS[part][0]}")
@@ -121,12 +194,13 @@ object WalkCalibration {
                 }
             }
             val k = screensPerMap(samples)
-            val late = median(samples.filter { it.test != "stroke" }.map { (it.heldMs - it.askedMs).toDouble() })
             return "calibration: " + (goalLine?.let { "$it; " } ?: "") +
-                "${k?.let { "%.1f".format(Locale.ROOT, it) } ?: "?"} screen widths per map width; " +
-                "finger down ${late?.toInt() ?: "?"} ms longer than asked (median); " +
-                "${samples.size} walks, $skipped left out, scroll unclear on $unclear"
+                "town scale ${f3(townScale(samples))}, ${k?.let { "%.1f".format(Locale.ROOT, it) } ?: "?"} screen widths per map width, " +
+                "finger down ${late()} ms longer than asked (median); " +
+                "${samples.size} walks, $walls ended at a wall, $misreads wrong marker reads, $skipped left out, scroll unclear on $unclear"
         }
+
+        private fun late(): Long = median(samples.filter { it.test != "stroke" }.map { (it.heldMs - it.askedMs).toDouble() })?.toLong() ?: LATE_MS
 
         private fun holds(reps: Int) {
             var dir = 1
@@ -166,102 +240,129 @@ object WalkCalibration {
             }
         }
 
-        /** A walk of a set time; true when it counted. */
-        private fun timed(test: String, dir: Int, ms: Long, reach: Double, kind: String): Boolean {
-            if (!makeRoom(dir, distance(ms) * 1.2)) { skipped++; MacroLog.i("calibration $test: the range is too short for it, left out"); return false }
+        /** A walk of a set time; one that ends at a wall or can't be read is left out. */
+        private fun timed(test: String, dir: Int, ms: Long, reach: Double, kind: String) {
+            if (!makeRoom(dir, walked(ms + late(), ms, reach) * 1.2)) { skipped++; MacroLog.i("calibration $test: the range is too short for it, left out"); return }
             val before = x
-            val w = walk(dir, ms, reach, kind, null)
-            val after = readAfter() ?: return false
-            val k = screensPerMap(samples)
-            val predicted = if (w.scroll != null && k != null) before + w.scroll / k else before + dir * distance(ms)
-            return record(Sample(test, dir, ms, w.heldMs, w.scroll, w.lead, before, after), predicted, null, distance(ms))
+            val w = walk(dir, ms, reach, kind)
+            val raw = walked(w.heldMs, w.slideMs, reach)
+            val predicted = before + dir * raw * townScale(samples)
+            val after = readAfter(before, dir, predicted, predicted) ?: return
+            val wall = wallAt(after, dir)
+            report(test, dir, w, before, after, predicted, null, false, if (wall) "wall" else null)
+            if (!wall) samples += Sample(test, dir, ms, w.heldMs, w.scroll, before, after, raw)
         }
 
         private fun goalWalks(n: Int): String {
-            // the scale comes from timed walks: make some when this run had none
+            // the scroll's scale, the town's scale and the finger's lateness come from timed walks: make some when this run had none
             var dir = 1
             var tries = 0
-            while (screensPerMap(samples) == null && tries < 8) {
+            while ((screensPerMap(samples) == null || samples.count { it.raw >= SCALE_MIN } < 3) && tries < 8) {
                 timed("warmup", dir, if (tries % 2 == 0) 1500 else 3000, Stick.REACH, "chained")
                 dir = -dir; tries++
             }
-            val k0 = screensPerMap(samples) ?: ctx.stop("failed: the view's scroll could not be read on any warm-up walk")
-            var counted = 0
-            var onSpot = 0
-            var atGoal = 0
+            if (screensPerMap(samples) == null) ctx.stop("failed: the view's scroll could not be read on any warm-up walk")
+            val results = ArrayList<Goal>()
             var attempts = 0
-            val list = goals(n * 13 / 10 + 1, span)
-            while (counted < n && attempts < list.size) {
-                val d = list[attempts++]
-                if (!makeRoom(dir, d * 1.2)) { skipped++; continue }
-                val k = screensPerMap(samples) ?: k0
-                val lead = median(samples.mapNotNull { s -> s.lead?.let { it * s.dir } }) ?: 0.0
-                val before = x
-                val cap = (holdMs(d) * 1.2).toLong() + 600
-                var w = walk(dir, cap, Stick.REACH, "chained", max(d * k - lead, k * 0.002))
-                var scroll = w.scroll
-                var held = w.heldMs
-                var asked = cap
-                if (scroll != null) {
-                    // one short closing step when the scroll shows the walk ended short
-                    val gap = d - scroll * dir / k
-                    if (gap > max(tolerance(d), table.minWalk)) {
-                        val stepCap = (holdMs(gap) * 1.2).toLong() + 600
-                        w = walk(dir, stepCap, Stick.REACH, "chained", max(gap * k - lead, k * 0.002))
-                        scroll = w.scroll?.let { scroll!! + it }
-                        held += w.heldMs; asked += stepCap
-                    }
-                }
-                val after = readAfter() ?: continue
-                // no clear scroll: the only prediction left is the time the finger was down
-                val predicted = if (scroll != null) before + scroll / k else before + dir * distance(held)
-                if (!record(Sample("goal", dir, asked, held, scroll, w.lead, before, after), predicted, before + dir * d, d)) continue
-                counted++
-                if (scroll != null && onTarget(predicted, after, before)) onSpot++
-                if (abs(after - (before + dir * d)) <= tolerance(d) + 1e-9) atGoal++
+            // no longer than what the range (walls cut it) has room for
+            val list = goals(n * 2, min(span, (hi - lo) / 2))
+            // the gate counts normal walks; short stops come on top
+            while (results.count { !it.short } < n && attempts < list.size) {
+                val result = goal(dir, list[attempts++]) ?: continue
+                results += result
                 dir = -dir
             }
-            return "goals $onSpot/$counted on target (stopped at the goal $atGoal/$counted; the gate is 95 of 100)"
+            return "goals: " + score(results)
         }
 
-        /** Log the walk and keep it, unless something stopped the party (then the range is narrowed). */
-        private fun record(s: Sample, predicted: Double, goal: Double?, expected: Double): Boolean {
-            val blocked = expected > 0.02 && s.moved < expected * 0.5
-            val ok = onTarget(predicted, s.after, s.before)
-            MacroLog.i("calibration ${s.test} ${if (s.dir > 0) "R" else "L"}: asked ${s.askedMs} ms, held ${s.heldMs} ms, scroll ${f3(s.scroll)}, " +
-                "x ${f3(s.before)} -> ${f3(s.after)}, predicted ${f3(predicted)}" + (goal?.let { ", goal ${f3(it)}" } ?: "") +
-                (if (blocked) ", BLOCKED (left out)" else if (ok) ", on target" else ", off"))
-            Trail.event(ctx, "calib_walk", "test" to s.test, "dir" to s.dir, "asked" to s.askedMs, "held" to s.heldMs, "scroll" to s.scroll,
-                "lead" to s.lead, "before" to s.before, "after" to s.after, "predicted" to predicted, "goal" to goal, "on" to ok, "blocked" to blocked)
-            if (s.scroll == null && s.test != "stroke") unclear++
-            if (blocked) {
-                skipped++
-                if (s.dir > 0) hi = min(hi, s.after) else lo = max(lo, s.after)
-                return false
+        /** One random goal [d] map units away, going [dir]; null when it does not count (no room, a wall, a wrong read). */
+        private fun goal(dir: Int, d: Double): Goal? {
+            if (!makeRoom(dir, d * 1.2)) { skipped++; return null }
+            val scale = townScale(samples)
+            val k = screensPerMap(samples)!!
+            val before = x
+            val target = before + dir * d
+            val ask = askMs(d, late(), scale)
+            val w = walk(dir, ask, Stick.REACH, "chained")
+            val raw = walked(w.heldMs, w.slideMs)
+            val predicted = before + dir * raw * scale
+            val suspected = suspectShort(w.scroll?.let { it * dir / k }, raw * scale)
+            // where the macro itself believes the party is; the area map below only measures
+            val mini = if (suspected) minimap(before, predicted) else null
+            var believed = corrected(predicted, mini)
+            val lostWithout = suspected && mini == null
+            val after = readAfter(before, dir, predicted, believed) ?: return null
+            var wall = wallAt(after, dir)
+            report("goal", dir, w, before, after, predicted, target, suspected, if (wall) "wall" else null, mini)
+            if (lostWithout) {
+                Trail.fallback(ctx, "calibration: the minimap did not show where a short walk ended")
+                believed = after
             }
-            samples += s
-            return true
+            if (!wall) samples += Sample("goal", dir, ask, w.heldMs, w.scroll, before, after, raw)
+            var end = after
+            val gap = (target - believed) * dir
+            if (!wall && suspected && gap > FAR) {
+                val w2 = walk(dir, askMs(gap, late(), scale), Stick.REACH, "chained")
+                val predicted2 = believed + dir * walked(w2.heldMs, w2.slideMs) * scale
+                end = readAfter(after, dir, predicted2, predicted2) ?: return null
+                wall = wallAt(end, dir)
+                report("closing", dir, w2, after, end, predicted2, target, false, if (wall) "wall" else null)
+            }
+            if (wall) return null
+            return Goal(abs(predicted - after), (predicted - after) * dir > SHORT, suspected, abs(target - end), lostWithout)
+        }
+
+        /** The party's x by the minimap, when it can be read and walking [from] toward [predicted] can explain it. */
+        private fun minimap(from: Double, predicted: Double): Double? {
+            val l = layout ?: return null
+            ctx.refresh()
+            val read = try { MiniMap.locate(ctx, l, listOf(Point(from, rowY), Point(predicted, rowY))) }
+            catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null } ?: return null
+            val at = read.at.x
+            return at.takeIf { abs(read.at.y - rowY) < AreaNav.ROW_TOL && it >= min(from, predicted) - SHORT && it <= max(from, predicted) + SHORT }
+        }
+
+        private fun wallAt(at: Double, dir: Int): Boolean {
+            val s = street ?: return false
+            return atWall(at, s.x1, s.x2, dir).also { if (it) walls++ }
+        }
+
+        private fun report(test: String, dir: Int, w: Walked, before: Double, after: Double, predicted: Double, goal: Double?,
+                           suspected: Boolean, left: String?, mini: Double? = null) {
+            MacroLog.i("calibration $test ${if (dir > 0) "R" else "L"}: asked ${w.askedMs} ms, held ${w.heldMs} ms, scroll ${f3(w.scroll)}, " +
+                "x ${f3(before)} -> ${f3(after)}, predicted ${f3(predicted)}, off by ${f3(abs(predicted - after))}" +
+                (goal?.let { ", goal ${f3(it)}" } ?: "") + (if (suspected) ", may be short (minimap ${f3(mini)})" else "") +
+                (left?.let { ", $it (left out)" } ?: ""))
+            Trail.event(ctx, "calib_walk", "test" to test, "dir" to dir, "asked" to w.askedMs, "held" to w.heldMs, "slide" to w.slideMs,
+                "scroll" to w.scroll, "track" to w.track, "before" to before, "after" to after, "predicted" to predicted,
+                "goal" to goal, "suspected" to suspected, "minimap" to mini, "left" to left, "markers" to markers)
+            if (w.scroll == null && test != "stroke") unclear++
         }
 
         /** Back up (not measured) until [need] fits going [dir]; false when the range is too short. */
         private fun makeRoom(dir: Int, need: Double): Boolean {
-            if (!fresh && readAfter() == null) return false
+            if (!fresh && readAfter(x, 0, x, x) == null) return false
             val back = backUp(x, lo, hi, dir, need) ?: return false
             if (back < table.minWalk) return true
-            Stick.walk(ctx, -dir.toDouble(), holdMs(back))
+            val ms = askMs(back, late(), townScale(samples))
+            val from = x
+            Stick.walk(ctx, -dir.toDouble(), ms)
             ctx.wait(0.5)
             stopOnBattle()
             fresh = false
-            return readAfter() != null
+            return readAfter(from, -dir, from - dir * back, from - dir * back) != null
         }
 
-        private class Walked(val heldMs: Long, val scroll: Double?, val lead: Double?)
+        private class Walked(
+            val askedMs: Long, val heldMs: Long, val slideMs: Long, val scroll: Double?,
+            /** the scroll over time while the finger was down and just after, "ms:screen widths" */ val track: String,
+        )
 
         /**
          * One walk. [kind]: "chained" (watched hold), "quick" (the finger slides at once, then stays), "stroke"
-         * (one unbroken gesture, nothing watched). [target]: lift once the view scrolled that far.
+         * (one unbroken gesture, nothing watched).
          */
-        private fun walk(dir: Int, ms: Long, reach: Double, kind: String, target: Double?): Walked {
+        private fun walk(dir: Int, ms: Long, reach: Double, kind: String): Walked {
             val press = Stick.PRESS
             val end = Point(press.x + reach * dir, press.y)
             fresh = false
@@ -269,30 +370,36 @@ object WalkCalibration {
                 ctx.drag(press, end, ms)
                 ctx.wait(0.5)
                 stopOnBattle()
-                return Walked(ms, null, null)
+                return Walked(ms, ms, ms, null, "")
             }
             val meter = ScrollMeter(ScrollMeter.openCv)
-            fun frame() = meter.add(ScrollMeter.gray(ctx.refresh().gray))
-            frame()
+            val track = StringBuilder()
+            fun frame(t: Long) {
+                meter.add(ScrollMeter.gray(ctx.refresh().gray))
+                track.append(t).append(':').append(f3(meter.walked)).append(' ')
+            }
+            frame(0)
             var battle = false
+            var seen = 0L
             val watch: (Long) -> Boolean = {
-                frame()
-                if (Battle.inBattle(ctx)) { battle = true; true }
-                else target != null && meter.value() != null && meter.walked * dir >= target
+                seen = it
+                frame(it)
+                if (Battle.inBattle(ctx)) { battle = true; true } else false
             }
             val res = if (kind == "quick") {
                 ctx.replayMove(listOf(Triple(0L, press.x, press.y), Triple(QUICK_MS, end.x, end.y), Triple(ms, end.x, end.y)), false, watch)
             } else ctx.hold(press, end, ms, watch)
-            val atLift = meter.walked
+            // the app caps the held time it gives back at 500 ms over the asked time: the watch's clock is not capped
+            val held = max(res.heldMs, seen)
             // the view can still scroll a little after the finger lifts
             for (i in 1..10) {
                 ctx.wait(0.06)
-                frame()
+                frame(held + i * 60L)
                 if (i >= 4 && abs(meter.lastStep) < 0.002) break
             }
             ctx.wait(0.3)
             if (battle) ctx.stop("failed: a battle came: calibrate in a town")
-            return Walked(res.heldMs, meter.value(), meter.value()?.let { it - atLift })
+            return Walked(ms, held, if (kind == "quick") QUICK_MS else ms, meter.value(), track.toString().trim())
         }
 
         private fun stopOnBattle() {
@@ -300,27 +407,44 @@ object WalkCalibration {
             if (Battle.inBattle(ctx)) ctx.stop("failed: a battle came: calibrate in a town")
         }
 
-        /** The party on the area map, on the street's row, nearest [near]. */
-        private fun read(near: Double?): Point? {
-            val v = AreaNav.look(ctx, why = "calibration: where the party is") { emptyList() }
-            if (v.blocked) return null
-            if (near == null) return v.party
+        /** The gold blobs of the last look, for the trail. */
+        private var markers = ""
+
+        private fun look(): AreaNav.View? =
+            AreaNav.look(ctx, why = "calibration: where the party is") { emptyList() }.takeIf { !it.blocked }
+
+        /** The party on the area map, on the street's row, nearest the spot it is [expected] at. */
+        private fun read(expected: Double): Double? {
+            val v = look() ?: return null
+            markers = v.candidates.joinToString(" ") { "${f3(it.x)},${f3(it.y)}" }
             val onRow = v.candidates.filter { abs(it.y - rowY) < AreaNav.ROW_TOL }
             if (onRow.isEmpty() && v.party != null) ctx.stop("failed: the party left the street it started on (map y ${f3(v.party?.y)}, not ${f3(rowY)})")
-            return onRow.minByOrNull { abs(it.x - near) }
+            return pick(onRow, expected)?.x
         }
 
-        /** Read where the party is now (a second try when the marker isn't found); null leaves the walk out. */
-        private fun readAfter(): Double? {
-            val p = read(x) ?: run { ctx.wait(1.0); read(x) }
-            if (p == null) {
+        /**
+         * Where the party is after walking [dir] from [from] (0: it did not walk), [predicted] to end there and
+         * [expected] there by what the macro believes. A spot the walk can't explain (behind the start, far past
+         * the prediction) is read once more; null leaves the walk out.
+         */
+        private fun readAfter(from: Double, dir: Int, predicted: Double, expected: Double): Double? {
+            fun ok(at: Double) = dir == 0 || ((at - from) * dir > -0.006 && (at - predicted) * dir < 0.03)
+            var at = read(expected)
+            if (at == null || !ok(at)) { ctx.wait(1.0); at = read(expected) }
+            if (at == null) {
                 skipped++
                 Trail.missing(ctx, "calibration: the party marker on the area map")
                 fresh = false
                 return null
             }
-            x = p.x; fresh = true
-            return p.x
+            if (!ok(at)) {
+                misreads++
+                MacroLog.i("calibration: marker at x ${f3(at)} can't come from a walk from ${f3(from)} (markers $markers), left out")
+                fresh = false
+                return null
+            }
+            x = at; fresh = true
+            return at
         }
     }
 }
