@@ -224,6 +224,32 @@ object Route {
     /** True once if [stallHook] said the walk's goal is reached. */
     private fun reached(): Boolean = stopHere.also { stopHere = false }
 
+    // --- the time the finger was really down ------------------------------------------
+    /** How much longer than asked the finger stayed down, on the latest holds that ran their full time. */
+    private val lateBy = ArrayDeque<Long>()
+    private const val LATE_KEPT = 20
+    private const val LATE_NEEDED = 5
+    /** A hold this close (ms) to the usual lateness counts as asked: the hold-time table was measured with that much. */
+    private const val LATE_SLACK_MS = 150L
+    private const val LATE_MOST_MS = 1000L
+
+    /**
+     * The ms to count on top of the asked [askedMs] for a hold whose finger was down [heldMs]: only what is out of the
+     * usual lateness ([before], the latest holds' held less asked), since the table already has that. 0 with too few holds.
+     */
+    fun extraMs(askedMs: Long, heldMs: Long, before: List<Long>): Long {
+        if (before.size < LATE_NEEDED) return 0L
+        val extra = heldMs - askedMs - before.sorted()[before.size / 2]
+        return if (abs(extra) <= LATE_SLACK_MS) 0L else extra.coerceAtMost(LATE_MOST_MS)
+    }
+
+    private fun countHeld(askedMs: Long, heldMs: Long): Long {
+        val extra = extraMs(askedMs, heldMs, lateBy.toList())
+        lateBy.addLast(heldMs - askedMs)
+        while (lateBy.size > LATE_KEPT) lateBy.removeFirst()
+        return extra
+    }
+
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
     @Volatile var disturbed = false
     /**
@@ -280,7 +306,10 @@ object Route {
             // came that these checks missed, to learn what the encounter looks like)
             val trace = StringBuilder()
             var prevMs = -1000L
+            // the watch's own clock: the held time the app gives back is capped at 500 ms over the asked time
+            var watched = 0L
             val res = ctx.hold(press, Point(press.x + Stick.REACH * (if (right) 1.0 else -1.0), press.y), holdMs) { held ->
+                watched = held
                 val f = ctx.refresh()
                 frames++
                 // the first and the latest view: a hold that walked scrolls the view
@@ -354,14 +383,17 @@ object Route {
             if (lateStart > 0) MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the party started walking late (${firstWalk}ms)")
             // a battle's flash with no walking frame seen (a dark scene): "0 ms walked" would walk it all again
             val estimated = battle && lastField == 0L && why?.startsWith("flash") == true && res.stoppedAtMs != null
+            val heldMs = maxOf(res.heldMs, watched)
+            val extra = if (interrupted) 0L else countHeld(holdMs, heldMs)
+            if (extra != 0L) MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the finger was down ${heldMs}ms, ${extra}ms off the usual: counted")
             val walkedMs = when {
-                !interrupted -> holdMs - lateStart
+                !interrupted -> (holdMs - lateStart + extra).coerceAtLeast(0L)
                 estimated -> (res.stoppedAtMs!! - FLASH_AFTER_STOP_MS - DARK_START_LAG_MS).coerceIn(0L, holdMs)
                 // the party stops when the battle starts: the last frame that still looked like the field
                 battle -> (lastField - lag - lateStart).coerceIn(0L, holdMs)
                 else -> res.heldMs.coerceAtMost(holdMs)
             }
-            MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: ${frames} frames, held ${res.heldMs}ms (up ${Battle.clock(upAt)}), view change ${"%.1f".format(moved)}" +
+            MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: ${frames} frames, held ${heldMs}ms (up ${Battle.clock(upAt)}), moving ${firstWalk}-${lastWalk}ms, view change ${"%.1f".format(moved)}" +
                 (if (res.stoppedAtMs != null) ", stopped at ${res.stoppedAtMs}ms: ${why ?: "?"}" else "") +
                 (if (res.cancelled) ", gesture cancelled by the system" else "") +
                 (if (interrupted) if (battle) ", battle fought" else ", no battle came" else ""))
@@ -561,6 +593,31 @@ object Route {
 
     /** What is left of a hold of [ms] from [from] once the party is read at [at] (the camera stopped, the party walked on). */
     fun restOfHold(t: Table, ms: Long, from: Point, at: Point): Double = t.distance(ms.toDouble()) - abs(at.x - from.x)
+
+    /**
+     * The party's spot after a flick that did nothing, when the [read] one explains the miss: on the street of the stairs'
+     * foot [foot], too far from the flicked-at x [at] for the stairs, and not so far from it that the read is suspect.
+     */
+    fun stairsMiss(l: AreaNav.Layout, foot: Point, at: Double, read: Point, offTarget: Double): Point? {
+        val s = segOf(l, foot) ?: return null
+        if (segOf(l, read) != s || abs(read.x - at) <= offTarget || abs(read.x - at) > READ_JUMP) return null
+        return Point(read.x.coerceIn(s.x1, s.x2), s.y)
+    }
+
+    /**
+     * The first leg's start when the stored layout could not be lined up: the marker read on arrival ([seen], the one
+     * nearest the stored [arrival]) when it is on the arrival's street, a little off it, and not on a stored chest (their
+     * icons look like the marker). Null: the stored arrival is kept.
+     */
+    fun markerStart(l: AreaNav.Layout, arrival: Point, seen: List<Point>, chests: List<Point>): Point? {
+        val s = segOf(l, arrival) ?: return null
+        val at = seen.filter { p -> segOf(l, p) == s && chests.none { abs(it.x - p.x) < 0.008 && abs(it.y - p.y) < AreaNav.ROW_TOL } }
+            .minByOrNull { abs(it.x - arrival.x) } ?: return null
+        val off = abs(at.x - arrival.x)
+        return if (off < 0.004 || off > READ_JUMP) null else Point(at.x.coerceIn(s.x1, s.x2), s.y)
+    }
+    /** A read farther than this (map x) from where the party should be is not believed. */
+    private const val READ_JUMP = 0.04
 
     /** Where the minimap shows the party, when that's on [goal]'s street within 0.008 of it (else null). */
     private fun arrived(ctx: Context, l: AreaNav.Layout, goal: Point): Point? {

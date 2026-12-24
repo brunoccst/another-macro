@@ -783,6 +783,8 @@ object AnotherDungeon {
         var expect: Int? = null
         /** A BannerWatch is reading the whole screen for "the enemies have disappeared" (no extra look after a win needed). */
         var watching = false
+        /** A battle was fought since the party's spot was last read off a map: read it once before the next stairs. */
+        var foughtSinceRead = false
         /** The direction of the last walk on the path (+1 right, -1 left): a chest is looked for that way first. */
         var lastDir = 0.0
         /** This map's open portal's spot, planned with the sparkles (null: none open). */
@@ -1615,7 +1617,12 @@ object AnotherDungeon {
         }
         r.fitted = ms
         r.shift = 0.0
-        r.pos = start; r.planPos = start
+        // no line-up, but the party was seen a little off the stored way in: the stored path is walked from the seen spot
+        // (the holds still aim at the spots the path plans from the way in)
+        val marker = if (found == null && fresh && !picked && !stored.picture && !mixes(ms) && ms.path != null && start != null && start == ms.arrival)
+            Route.markerStart(ms.layout!!, start, parties, ms.chests) else null
+        if (marker != null) MacroLog.i("map ${idx + 1}: the first walk starts from the marker ${fmt(marker)}, not the stored way in ${fmt(start!!)}")
+        r.pos = marker ?: start; r.planPos = start
         r.order = ms.path?.mapNotNull { it.chest } ?: chestOrder(ms, start)
         AreaNav.align = if (r.spec.areaMapScrolls || ms.scrolls) ms.layout else null
         MacroLog.i("chest order: ${r.order.map { it + 1 }}")
@@ -2644,7 +2651,7 @@ object AnotherDungeon {
             .minByOrNull { abs(it.x - near.x) + 2 * abs(it.y - near.y) }
         val seen = (if (minimapFirst) Route.seen(r.ctx, l, listOf(near), why) { areaMap() } else areaMap()) ?: return null
         val seg = Route.segOf(l, seen) ?: return null
-        return Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y).also { r.readAt = it }
+        return Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y).also { r.readAt = it; r.foughtSinceRead = false }
     }
 
     private fun takeChest(r: Run, ms: MapSpec, chest: Point) {
@@ -4505,7 +4512,7 @@ object AnotherDungeon {
                 else { MacroLog.i("$why: no party marker on the map: looking once more"); ctx.wait(0.5) }
                 read()
             }
-            Route.disturbed = false; r.unsure = false
+            Route.disturbed = false; r.unsure = false; r.foughtSinceRead = false
             if (seen == null) { MacroLog.i("$why: no party marker on the map; keeping (${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})"); return true }
             val seg = Route.segOf(l, seen)!!
             MacroLog.i("$why: the map shows (${"%.3f".format(seen.x)}, ${"%.3f".format(seen.y)}), followed (${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})")
@@ -4555,10 +4562,11 @@ object AnotherDungeon {
                     walkTo(plan.x)
                 }
                 is Route.Step.Flick -> {
-                    // a battle cut a walk short: read the real spot once, stairs need it
-                    if (Route.disturbed && !resync("before the stairs after a battle")) { r.pos = p; offPath("not on the street the path expects"); return }
+                    // a battle since the last read (on this walk or at a stop before it): read the real spot once, stairs need it
+                    val fought = Route.disturbed || r.foughtSinceRead
+                    if (fought && !resync("before the stairs after a battle")) { r.pos = p; offPath("not on the street the path expects"); return }
                     // no battle: still check the spot on the minimap (no area map, it's cheap); stairs need ±0.006
-                    if (!Route.disturbed && !MiniMap.compare) try {
+                    if (!fought && !MiniMap.compare) try {
                         MiniMap.locate(ctx, l, listOf(p))?.let { m ->
                             if (Route.segOf(l, m.at) == Route.segOf(l, plan) && abs(m.at.x - p.x) >= 0.003) {
                                 MacroLog.i("before the stairs: the minimap shows x ${"%.3f".format(m.at.x)}, followed ${"%.3f".format(p.x)}")
@@ -4619,7 +4627,13 @@ object AnotherDungeon {
                                 val mini = if (MiniMap.compare) null else
                                     try { MiniMap.locate(ctx, l, listOf(next, Point(p.x, plan.y))) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null }
                                 if (mini != null && abs(mini.at.y - next.y) < AreaNav.ROW_TOL) { took = true; break }
-                                MacroLog.i("flick ${st} (try $attempt) did not move the view: again, a little to the side")
+                                // the minimap shows the party short of or past the stairs: walk back to them, no side offset
+                                // (a scrolling map's minimap is where a missed flick has read wrong: not used there)
+                                val off = mini?.takeIf { AreaNav.align == null }?.let { Route.stairsMiss(l, plan, at, it.at, STAIRS_OFF_TARGET) }
+                                if (off != null) {
+                                    MacroLog.i("flick ${st} (try $attempt) did not move the view: the minimap shows x ${"%.3f".format(off.x)}, walking to the stairs ${"%.3f".format(at)}")
+                                    p = off; r.readAt = off; offsetIdx = usedIdx
+                                } else MacroLog.i("flick ${st} (try $attempt) did not move the view: again, a little to the side")
                                 Route.unseen = false
                                 continue
                             }
@@ -4645,7 +4659,9 @@ object AnotherDungeon {
                             }
                             if (seen != null && Route.segOf(l, seen) == Route.segOf(l, plan)) {
                                 // still at the stairs (a battle came first, or the flick missed them): flick again from here
-                                MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, ${if (battle) "at the same spot" else "a little to the side"}")
+                                // a read well off the flicked-at spot explains the miss: the same offset again
+                                if (Route.stairsMiss(l, plan, at, seen, STAIRS_OFF_TARGET) != null) offsetIdx = usedIdx
+                                MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, ${if (offsetIdx == usedIdx) "at the same spot" else "a little to the side"}")
                                 p = Point(seen.x, plan.y)
                                 r.readAt = p
                                 Route.unseen = false
@@ -7163,6 +7179,7 @@ object AnotherDungeon {
             }
             Battle.Outcome.WON -> {
                 r.fightsWon++
+                r.foughtSinceRead = true
                 ctx.count("battles")
                 if (r.task.isNotEmpty()) MacroLog.status(r.task)
                 val several = r.spec.bossStops > 0
