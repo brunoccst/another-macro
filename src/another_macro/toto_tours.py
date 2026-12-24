@@ -27,6 +27,8 @@ CHEST_SPOTS = {"a": ((0.348, 0.143), 0), "b": ((0.496, 0.208), 0), "c": ((0.455,
 # the Mimic hunt: every triangle spot of the area map (a Mimic can be any of them and moves from run to run), and the enemy mission: every field-enemy spot (white star with "!")
 MIMIC_SPOTS = {f"t{k}": (p, 0) for k, p in enumerate([(0.406, 0.208), (0.479, 0.272), (0.594, 0.337), (0.537, 0.401), (0.586, 0.466), (0.544, 0.595), (0.447, 0.595), (0.618, 0.659), (0.561, 0.724), (0.569, 0.789)])}
 ENEMY_SPOTS = {f"e{k}": (p, 0) for k, p in enumerate([(0.455, 0.208), (0.389, 0.272), (0.504, 0.337), (0.627, 0.466), (0.455, 0.530), (0.381, 0.595), (0.578, 0.595), (0.496, 0.724), (0.618, 0.789)])}
+# the Horror mission: points of the streets the Horrors patrol (a fight comes where the party meets one)
+HORROR_SPOTS = {f"r{k}": (p, 0) for k, p in enumerate([(0.620, 0.337), (0.634, 0.337), (0.416, 0.466), (0.447, 0.466), (0.592, 0.530)])}
 # the hologram mission: the 4 hologram spots (the user, 2026-12-15; every other lone "!" is a blockage opened by a tool); one works per run (the log names each answer); walked like a hunt
 HOLO_SPOTS = {f"h{k}": (p, 0) for k, p in enumerate([(0.561, 0.855), (0.439, 0.144), (0.659, 0.466), (0.341, 0.530)])}
 # what stands on the Factory's streets (docs/knowledge-base/dungeons/toto-theater-world.md).
@@ -56,7 +58,7 @@ ALWAYS = {"medal_tour": ("A", "B", "C")}
 # a hop from one warp statue to another costs this many map widths (the app's HOP_SAVES: a hop is taken when it saves more than this)
 HOP_COST = 0.3
 # the tours whose legs also reach the chest spots (the option all_chests mixes the chests into the mission's one route)
-MIXED_TOURS = ("medal_tour", "mimic_tour", "enemy_tour", "holo_tour")
+MIXED_TOURS = ("medal_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour")
 BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
 
 
@@ -359,6 +361,7 @@ def build() -> dict:
     chest_ids: dict[str, tuple] = {}
     for key, spots, prefix, entry in (("medal_tour", MEDAL_SPOTS, "m", "Northeast"), ("chest_tour", CHEST_SPOTS, "c", "Northwest"),
                                       ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("enemy_tour", ENEMY_SPOTS, "e", "Northwest"),
+                                      ("horror_tour", HORROR_SPOTS, "r", "Northwest"),
                                       ("holo_tour", HOLO_SPOTS, "h", "Southeast")):
         out[key] = (entry,) + tour(m, known, spots, prefix, entry, statues, key in PAIR_TOURS)
     # the chest ids (as the chest tour numbers them) and their spots

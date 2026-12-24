@@ -74,6 +74,8 @@ dungeon:
   era: Future
   # the minimap read has no separation on a fresh entry here (docs/knowledge-base/dungeons/toto-theater-world.md): walks go by the hold table and screen anchors
   minimap: false
+  # a question no rule knows after a "!" is answered No (some cost Toto Medals)
+  decline_boxes: true
   maps:
     # the start map as recorded by hand (2026-12-06): right 2.8 s to the shop's "!" (right of the portal; 2.0 s and 2.4 s stopped one step short, see the knowledge base), the Pass, its X, left 0.9 s to the portal's "!", the Secret Factory, its question (Yes)
     - names: [Central Theater, "Toto Dreamland - Central Theater"]
@@ -104,6 +106,8 @@ dungeon:
       walk_fit: 0.50   # start value of the hold table's fit on this map: the area map here is drawn at about half the scale of walk.yaml's (13 hold/look pairs, 0.50-0.54; docs/knowledge-base/dungeons/toto-theater-world.md); the run learns it further
       sparkle_icons: true
       sparkle_icon: area_map_hand_core.png
+      # this area map draws its chest sacks smaller than other maps do, and its triangles come close at the default limit
+      bag_icon: {sizes: [0.6, 0.75, 0.8, 1.0, 1.25], min: 0.87}
       mission_sparkles: true
       segs: [[0.143, 0.356, 0.491], [0.208, 0.361, 0.490], [0.208, 0.581, 0.630], [0.272, 0.341, 0.639], [0.337, 0.336, 0.654], [0.401, 0.345, 0.663], [0.466, 0.353, 0.445], [0.466, 0.471, 0.590], [0.466, 0.608, 0.651], [0.530, 0.344, 0.654], [0.595, 0.345, 0.654], [0.659, 0.355, 0.663], [0.724, 0.360, 0.659], [0.789, 0.515, 0.646], [0.853, 0.564, 0.628]]
       links: [[0.381, 0.143, 0.208], [0.471, 0.143, 0.208], [0.430, 0.208, 0.272], [0.626, 0.208, 0.272], [0.364, 0.272, 0.337], [0.520, 0.272, 0.337], [0.610, 0.272, 0.337], [0.414, 0.337, 0.401], [0.479, 0.337, 0.401], [0.561, 0.337, 0.401], [0.643, 0.337, 0.401], [0.610, 0.401, 0.466], [0.396, 0.466, 0.530], [0.438, 0.466, 0.530], [0.479, 0.466, 0.530], [0.527, 0.466, 0.530], [0.569, 0.466, 0.530], [0.643, 0.466, 0.530], [0.356, 0.530, 0.595], [0.413, 0.595, 0.659], [0.479, 0.595, 0.659], [0.561, 0.595, 0.659], [0.643, 0.595, 0.659], [0.381, 0.659, 0.724], [0.454, 0.659, 0.724], [0.602, 0.659, 0.724], [0.536, 0.724, 0.789], [0.643, 0.724, 0.789], [0.594, 0.789, 0.853]]
@@ -731,6 +735,83 @@ dungeon:
           "e7>c3": "W 0.454 U 0.454 W 0.504"
           "c3>c5": "W 0.454 D 0.454 X 0.430 W 0.381 U 0.381 W 0.348"
           "e3>c1": "W 0.520 U 0.520 X 0.479 X 0.389 W 0.364 D 0.364 W 0.414 D 0.414 W 0.438"
+      horror_tour:
+        entry: Northwest
+        start: [0.340, 0.272]
+        starts: {Northeast: [0.550, 0.274], Northwest: [0.340, 0.272], Southeast: [0.659, 0.724], Southwest: [0.415, 0.724]}
+        orders:
+          Northwest: [r1, r2, r3, r4, r5]
+          Northeast: [r1, r2, r3, r4, r5]
+          Southwest: [r1, r2, r3, r4, r5]
+          Southeast: [r1, r2, r3, r4, r5]
+        mixed_orders:
+          Northwest: [c1, c8, c7, c6, r1, r2, r3, c4, r4, r5, c5, c3, c2]
+          Northeast: [c6, r1, r2, r3, c4, r4, r5, c5, c3, c2, c1, c7, c8]
+          Southwest: [c5, c3, c2, c1, c8, c7, c6, r1, r2, r3, c4, r4, r5]
+          Southeast: [c1, c8, c7, c6, r1, r2, r3, c4, r4, r5, c5, c3, c2]
+        spots:
+          - {id: r1, at: [0.620, 0.337]}
+          - {id: r2, at: [0.634, 0.337]}
+          - {id: r3, at: [0.592, 0.530]}
+          - {id: r4, at: [0.447, 0.466]}
+          - {id: r5, at: [0.416, 0.466]}
+        legs:
+          "@Northwest>r1": "W 0.341 H Northeast W 0.610 D 0.610 W 0.620"
+          "@Northwest>r2": "W 0.341 H Northeast W 0.610 D 0.610 W 0.634"
+          "@Northwest>r3": "W 0.341 H Northeast W 0.520 D 0.520 W 0.561 D 0.561 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.592"
+          "@Northwest>r4": "W 0.341 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.447"
+          "@Northwest>r5": "W 0.341 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.416"
+          "@Northeast>r1": "W 0.610 D 0.610 W 0.620"
+          "@Northeast>r2": "W 0.610 D 0.610 W 0.634"
+          "@Northeast>r3": "W 0.520 D 0.520 W 0.561 D 0.561 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.592"
+          "@Northeast>r4": "W 0.569 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.447"
+          "@Northeast>r5": "W 0.569 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.416"
+          "@Southwest>r1": "W 0.415 H Northeast W 0.610 D 0.610 W 0.620"
+          "@Southwest>r2": "W 0.415 H Northeast W 0.610 D 0.610 W 0.634"
+          "@Southwest>r3": "W 0.415 H Northeast W 0.520 D 0.520 W 0.561 D 0.561 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.592"
+          "@Southwest>r4": "W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.447"
+          "@Southwest>r5": "W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.416"
+          "@Southeast>r1": "W 0.659 H Northeast W 0.610 D 0.610 W 0.620"
+          "@Southeast>r2": "W 0.659 H Northeast W 0.610 D 0.610 W 0.634"
+          "@Southeast>r3": "W 0.659 H Northeast W 0.520 D 0.520 W 0.561 D 0.561 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.592"
+          "@Southeast>r4": "W 0.659 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.447"
+          "@Southeast>r5": "W 0.659 H Southwest W 0.381 U 0.381 W 0.413 U 0.413 X 0.381 W 0.356 U 0.356 W 0.396 U 0.396 W 0.416"
+          "r1>@Northwest": "W 0.610 U 0.610 X 0.553 X 0.479 X 0.389 W 0.341"
+          "r1>@Northeast": "W 0.610 U 0.610 W 0.569"
+          "r1>@Southwest": "W 0.643 D 0.643 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.381 D 0.381 W 0.415"
+          "r1>@Southeast": "W 0.643 D 0.643 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 X 0.447 W 0.479 D 0.479 W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 W 0.594 X 0.618 W 0.643 U 0.643 W 0.659"
+          "r2>@Northwest": "W 0.643 D 0.643 W 0.561 U 0.561 W 0.520 U 0.520 X 0.479 X 0.389 W 0.341"
+          "r2>@Northeast": "W 0.610 U 0.610 W 0.569"
+          "r2>@Southwest": "W 0.643 D 0.643 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.381 D 0.381 W 0.415"
+          "r2>@Southeast": "W 0.643 D 0.643 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 X 0.447 W 0.479 D 0.479 W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 W 0.594 X 0.618 W 0.643 U 0.643 W 0.659"
+          "r3>@Northwest": "W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.561 U 0.561 W 0.520 U 0.520 X 0.479 W 0.430 X 0.389 W 0.341"
+          "r3>@Northeast": "W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.643 U 0.643 W 0.610 U 0.610 W 0.569"
+          "r3>@Southwest": "W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.381 D 0.381 W 0.415"
+          "r3>@Southeast": "W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 X 0.447 W 0.479 D 0.479 W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 X 0.618 W 0.643 U 0.643 W 0.659"
+          "r4>@Northwest": "W 0.438 D 0.438 X 0.455 W 0.527 U 0.527 W 0.569 D 0.569 W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.561 U 0.561 W 0.520 U 0.520 X 0.479 X 0.389 W 0.341"
+          "r4>@Northeast": "W 0.438 D 0.438 X 0.455 W 0.527 U 0.527 W 0.569 D 0.569 W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.643 U 0.643 W 0.610 U 0.610 W 0.569"
+          "r4>@Southwest": "W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.381 D 0.381 W 0.415"
+          "r4>@Southeast": "W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 X 0.447 W 0.479 D 0.479 W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 X 0.618 W 0.643 U 0.643 W 0.659"
+          "r5>@Northwest": "W 0.438 D 0.438 X 0.455 W 0.527 U 0.527 W 0.569 D 0.569 W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.561 U 0.561 W 0.520 U 0.520 X 0.479 W 0.430 X 0.389 W 0.341"
+          "r5>@Northeast": "W 0.438 D 0.438 X 0.455 W 0.527 U 0.527 W 0.569 D 0.569 W 0.643 U 0.643 X 0.627 W 0.610 U 0.610 W 0.643 U 0.643 W 0.610 U 0.610 W 0.569"
+          "r5>@Southwest": "W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.381 D 0.381 W 0.415"
+          "r5>@Southeast": "W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 X 0.447 W 0.479 D 0.479 W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 X 0.618 W 0.643 U 0.643 W 0.659"
+          "r1>r2": "W 0.634"
+          "r2>r3": "W 0.643 D 0.643 W 0.610 D 0.610 X 0.627 W 0.643 D 0.643 W 0.592"
+          "r3>r4": "W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.438 U 0.438 W 0.447"
+          "r4>r5": "W 0.416"
+          "c1>c8": "W 0.414 U 0.414 W 0.364 U 0.364 X 0.389 W 0.430 U 0.430 X 0.406 W 0.381 U 0.381 W 0.348"
+          "c8>c7": "W 0.381 D 0.381 X 0.406 X 0.455 W 0.496"
+          "c7>c6": "X 0.455 W 0.430 D 0.430 X 0.479 W 0.520 D 0.520 X 0.504 W 0.455"
+          "c6>r1": "X 0.504 X 0.594 W 0.620"
+          "r3>c4": "W 0.569 U 0.569 W 0.527 D 0.527 X 0.455 W 0.422"
+          "c4>r4": "W 0.438 U 0.438 W 0.447"
+          "r5>c5": "W 0.396 D 0.396 W 0.356 D 0.356 X 0.381 W 0.413 D 0.413 W 0.348"
+          "c5>c3": "W 0.413 U 0.413 X 0.447 W 0.479 D 0.479 W 0.504"
+          "c3>c2": "W 0.454 D 0.454 X 0.496 W 0.536 D 0.536 X 0.569 W 0.594 D 0.594 W 0.634"
+          "c2>c1": "W 0.594 U 0.594 X 0.618 W 0.643 U 0.643 W 0.659 H Northwest W 0.364 D 0.364 W 0.414 D 0.414 W 0.438"
+          "c1>c7": "W 0.414 U 0.414 W 0.364 U 0.364 X 0.389 W 0.430 U 0.430 X 0.455 W 0.496"
+          "c7>c8": "X 0.455 X 0.406 W 0.381 U 0.381 W 0.348"
       holo_tour:
         entry: Southeast
         start: [0.659, 0.724]
