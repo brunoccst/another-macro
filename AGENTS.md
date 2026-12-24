@@ -257,7 +257,8 @@ These hold for macros you write and for any phone work you do.
 - A full dungeon test counts only from a fresh entry (key spent). Resuming a run tests parts of it:
   say which parts in the report. On a resumed run, an item already used counts as done, not missing.
 - When your phone work is done, run the `stop-game` macro to close the game.
-- In your own test runs of dungeon macros, turn the White Key auto-run option off.
+- In your own test runs of dungeon macros, use White Keys (`white_key: phantom`, the default), and keep the
+  trail: each such run also tests `phantom-crystal` (user, 2026-12-24).
 
 How a change reaches the phone:
 

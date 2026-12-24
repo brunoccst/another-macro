@@ -113,6 +113,19 @@ class WalkCalibrationTest {
         assertNull(WalkCalibration.pick(emptyList(), 0.5))
     }
 
+    @Test fun thePartyIsTheMarkerThatMovedWithTheWalk() {
+        val before = listOf(Point(0.584, 0.564), Point(0.449, 0.322))
+        val after = listOf(Point(0.5845, 0.564), Point(0.465, 0.323))
+        assertEquals(0.465, WalkCalibration.walker(before, after, 1)!!.x, 1e-9)
+        assertNull(WalkCalibration.walker(before, after, -1))
+        assertNull(WalkCalibration.walker(before, before, 1))
+        assertEquals(listOf(after[0]), WalkCalibration.icons(before, after))
+        // an icon nearer the prediction than the party loses, unless nothing else is close
+        val marks = listOf(Point(0.548, 0.32), Point(0.56, 0.32))
+        assertEquals(0.56, WalkCalibration.pick(marks, 0.55, listOf(marks[0]))!!.x, 1e-9)
+        assertEquals(0.548, WalkCalibration.pick(marks.take(1), 0.55, listOf(marks[0]))!!.x, 1e-9)
+    }
+
     @Test fun aWalkThatEndsAtTheStreetsEndIsAtTheWall() {
         assertTrue(WalkCalibration.atWall(0.3825, 0.381, 0.651, -1))
         assertFalse(WalkCalibration.atWall(0.3825, 0.381, 0.651, 1))

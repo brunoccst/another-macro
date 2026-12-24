@@ -52,6 +52,7 @@ handlers:
 # the run itself looks at the screen's text; the area map closes with a tap at the bottom
 setup:
   - set: {unknown_ticks: 0}
+@BYHAND@
   # the run never opens the game: that is the daily routine's or the user's step
   - if: not game_in_front()
     then: [{stop: "failed: the game is not in front: open it first"}]

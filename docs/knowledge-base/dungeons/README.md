@@ -12,7 +12,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dungeon | Page | Not shared yet |
 |---|---|---|
 | Another Grave | [another-grave.md](another-grave.md) | no phone notes yet (macro not tested) |
-| Antiquity Garulea Continent | [antiquity-garulea-continent.md](antiquity-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
+| Antiquity Garulea Continent | [antiquity-garulea-continent.md](antiquity-garulea-continent.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Crystal | [antiquity-zerberiya-continent-crystal.md](antiquity-zerberiya-continent-crystal.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Shade | [antiquity-zerberiya-continent-shade.md](antiquity-zerberiya-continent-shade.md) | no phone notes yet (macro not tested) |
 | Antiquity Zerberiya Continent: Thunder | [antiquity-zerberiya-continent-thunder.md](antiquity-zerberiya-continent-thunder.md) | no phone notes yet (macro not tested) |

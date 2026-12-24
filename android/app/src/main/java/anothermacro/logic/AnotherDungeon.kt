@@ -1490,7 +1490,8 @@ object AnotherDungeon {
         if (stored.picture) {
             // where the party came in, kept for a later run that begins on this map after it has moved
             val key = "spot.${r.spec.id}.${idx + 1}"
-            val kept = if (fresh) null else runCatching { ctx.store.get(key)?.split(",")?.let { Point(it[0].toDouble(), it[1].toDouble()) } }.getOrNull()
+            // (a picked map is entered at either door, so another run's spot says nothing)
+            val kept = if (fresh || r.spec.pick > 0) null else runCatching { ctx.store.get(key)?.split(",")?.let { Point(it[0].toDouble(), it[1].toDouble()) } }.getOrNull()
             val spot = kept ?: parties.firstOrNull()
             if (fresh && spot != null) runCatching { ctx.store.put(key, "${spot.x},${spot.y}") }
             // a drawing sits in the middle of the area map: the way in alone can give its scale
