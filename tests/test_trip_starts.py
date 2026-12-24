@@ -55,3 +55,20 @@ def test_code_trips_start_from_a_world_map_place():
             continue
         for era, place in re.findall(r'Trip\("([^"]+)",\s*"([^"]+)"', f.read_text(encoding="utf-8")):
             assert place in places and era in [p["era"] for p in places[place]], f"{f.name}: {place}"
+
+
+# Places with no stored way yet: the run saw them only by the map's buttons or in an island's panel (a first trip
+# learns the way). Never add to it.
+NO_PATH = {
+    "Snake Bone Island", "Temporal Surveillance Ship Kairos", "Snake Tail Corabel", "Snake Spine Gabaraki", "Konium",
+    "Konium Bridge", "Snake Liver Damaku", "Snake Neck Igoma", "Snake Dream", "Snake Skull Mescita",
+}
+
+
+def test_every_unlocked_place_has_a_stored_way():
+    bad = {name for name, entries in known().items() for e in entries if e.get("unlocked") is not False and "path" not in e}
+    assert bad == NO_PATH, f"places without a stored way changed: {sorted(bad ^ NO_PATH)}"
+    for name, entries in known().items():
+        for e in entries:
+            assert ("path" in e) == ("spot" in e), name
+            assert not (e.get("unlocked") is False and "path" in e), name
