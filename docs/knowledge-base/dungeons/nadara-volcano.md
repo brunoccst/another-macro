@@ -116,8 +116,8 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 ### Fallbacks left
 
-- Maps 1 to 3: the stored layout could not be lined up with the area map on arrival (the map shows only the
-  walked part), so stored values are used.
+- Maps 1 to 3 are confirmed, so they are no longer lined up with the area map on arrival (on the first run the
+  line-up failed: the map shows only the walked part).
 - A chest "!" can show after the 3 second watch, so the macro looks around once before it opens it.
 - Map 4: no layout, so the macro sweeps it.
 
@@ -152,10 +152,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the middle row | (0.642, 0.499) | yes, unchecked |
-| Red box, double arrow | exit, above the west end of the top row | (0.337, 0.351) | yes, unchecked |
-| Chest | east end of the top row | (0.603, 0.382) | yes, unchecked |
-| Chest | west end of the bottom row | (0.457, 0.621) | yes, unchecked |
+| Blue box, empty | arrival, east end of the middle row | (0.642, 0.499) | yes |
+| Red box, double arrow | exit, above the west end of the top row | (0.337, 0.351) | yes |
+| Chest | east end of the top row | (0.603, 0.382) | yes |
+| Chest | west end of the bottom row | (0.457, 0.621) | yes |
 | Horror, facing right | west end of the middle row | (0.360, 0.501) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
@@ -173,9 +173,9 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the bottom row | (0.637, 0.643) | yes, unchecked |
-| Red box, double arrow | exit, above the west end of the top row | (0.365, 0.351) | yes, unchecked |
-| Chest | east end of the middle row | (0.593, 0.501) | yes, unchecked |
+| Blue box, double arrow | arrival, below the east end of the bottom row | (0.637, 0.643) | yes |
+| Red box, double arrow | exit, above the west end of the top row | (0.365, 0.351) | yes |
+| Chest | east end of the middle row | (0.593, 0.501) | yes |
 | Horror, facing left | bottom row, west part | (0.419, 0.618) | yes, unchecked (Horror hunt) |
 | Red double arrow | above the Horror | (0.420, 0.570) | not a stop |
 
@@ -194,11 +194,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, double arrow | arrival, below the east end of the bottom row | (0.615, 0.641) | yes, unchecked |
-| Red box, double arrow | exit, above the west end of the middle row | (0.342, 0.464) | yes, unchecked |
-| Chest | west end of the top row | (0.433, 0.381) | yes, unchecked |
-| Chest | east end of the middle row | (0.653, 0.502) | yes, unchecked |
-| Chest | west end of the bottom row | (0.354, 0.622) | yes, unchecked |
+| Blue box, double arrow | arrival, below the east end of the bottom row | (0.615, 0.641) | yes |
+| Red box, double arrow | exit, above the west end of the middle row | (0.342, 0.464) | yes |
+| Chest | west end of the top row | (0.433, 0.381) | yes |
+| Chest | east end of the middle row | (0.653, 0.502) | yes |
+| Chest | west end of the bottom row | (0.354, 0.622) | yes |
 
 | Street row (y) | Parts (x from to) |
 |---|---|

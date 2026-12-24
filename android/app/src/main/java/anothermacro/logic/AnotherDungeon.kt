@@ -131,7 +131,9 @@ object AnotherDungeon {
                        /** A free map's doors (`doors: [{at, to}]`). */
                        val doors: List<FreeRoute.Way> = emptyList(),
                        /** The ends of the live streets that are tried for doors too (`door_ends:`): "left", "right" or "both". */
-                       val doorEnds: String? = null) {
+                       val doorEnds: String? = null,
+                       /** Chests behind a door on their street (`side_rooms:`), taken through the room ([takeRoomChest]). */
+                       val sideRooms: List<SideRoom> = emptyList()) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -146,6 +148,7 @@ object AnotherDungeon {
             choice = choice.map { Point(it.x + dx, it.y) },
             exits = exits.map { Point(it.x + dx, it.y) },
             doors = doors.map { it.copy(at = Point(it.at.x + dx, it.at.y)) },
+            sideRooms = sideRooms.map { SideRoom(Point(it.chest.x + dx, it.chest.y), it.doorX + dx) },
         )
         /** The same map drawn where [f] puts it (a first run's line-up with the area map). */
         fun fitted(f: CarefulRun.Fit) = copy(
@@ -158,6 +161,7 @@ object AnotherDungeon {
             doors = doors.map { it.copy(at = f.at(it.at)) },
             statues = statues.map { Statue(it.name, f.at(it.at)) },
             portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
+            sideRooms = sideRooms.map { SideRoom(f.at(it.chest), f.x(it.doorX)) },
             walkScale = if (picture) rowScale(layout, f) else walkScale * f.scale,
             picture = false,
         )
@@ -167,6 +171,9 @@ object AnotherDungeon {
             return if (gaps.isEmpty()) walkScale else gaps[gaps.size / 2] / BASE_ROW_GAP
         }
     }
+    /** A chest behind a door: its stored spot [chest] (one of `chests`) and the door's x [doorX] on the same street. */
+    data class SideRoom(val chest: Point, val doorX: Double)
+
     data class Spec(
         val id: String, val name: String, val era: String, val boss: String, val maps: List<MapSpec>,
         /** A place on the era's map that opens a smaller map holding the dungeon's label. */
@@ -233,6 +240,13 @@ object AnotherDungeon {
     private const val BUBBLE_SAM = "field_interact_bubble_sam"
     /** Where the party's leader stands on the screen after the Lab's stored hold east from the guide's wall: the door's "!" is the one nearest. */
     private const val DOOR_X = 0.45
+    /** The signs of a side room's door; the sign's y splits the way in (above) from the way out (below). */
+    private val ROOM_SIGNS = listOf("door_sign", "door_sign_round")
+    private const val ROOM_SIGN_Y = 0.55
+    private const val ROOM_SIGN_X = 0.2
+    /** A side room's walk: one short hold, and how many of them to the left before the right is tried. */
+    private const val ROOM_STEP_MS = 400L
+    private const val ROOM_STEPS = 8
     /** The bubble drawn small, for a map shown zoomed out. */
     private const val BUBBLE_SMALL = "field_interact_bubble_small"
     /** The round bubble with a jar icon shown over a bait jar when the party stands by it. */
@@ -441,6 +455,7 @@ object AnotherDungeon {
                     FreeRoute.Way(Point(at[0], at[1]), door["to"]?.toString())
                 } ?: emptyList(),
                 doorEnds = m["door_ends"]?.toString(),
+                sideRooms = lists(m["side_rooms"]).map { SideRoom(Point(it[0], it[1]), it[2]) },
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -2448,6 +2463,9 @@ object AnotherDungeon {
             r.chestsDone++
             return
         }
+        // behind a door: in, take it, out again. No door there: the chest is looked for on the street as usual
+        val room = ms.sideRooms.firstOrNull { abs(it.chest.x - chest.x) < 0.004 && abs(it.chest.y - chest.y) < AreaNav.ROW_TOL }
+        if (room != null && takeRoomChest(r, ms, chest, room.doorX)) return
         // close by: the chest's "!" shows; look around the spot, a little further each side, until it does
         val dir = if (party != null && chest.x < party.x) -1.0 else 1.0
         // the "!" pops up a while after the party stops: watch for it before looking around
@@ -2540,6 +2558,125 @@ object AnotherDungeon {
             (at?.let { " (the map shows the party at (${"%.3f".format(it.x)}, ${"%.3f".format(it.y)}))" } ?: ""))
         r.unsure = r.pos != null
         r.chestsDone++
+    }
+
+    /** The sign of a side room's door: above the party on the street ([inside] false), below it in the room. */
+    private fun roomSign(r: Run, inside: Boolean, seconds: Double): Match? {
+        val until = System.currentTimeMillis() + (seconds * 1000).toLong()
+        while (true) {
+            r.ctx.refresh()
+            ROOM_SIGNS.mapNotNull { r.ctx.find(it) }
+                .filter { (it.center.y > ROOM_SIGN_Y) == inside && abs(it.center.x - 0.5) < ROOM_SIGN_X }
+                .minByOrNull { abs(it.center.x - 0.5) }?.let { return it }
+            if (System.currentTimeMillis() >= until) return null
+            r.ctx.wait(0.25)
+        }
+    }
+
+    /** Tap a side room's door sign and wait for the field on the other side. */
+    private fun useRoomDoor(r: Run, door: Match) {
+        r.ctx.tap(door); r.ctx.wait(1.5)
+        answerExitQuestion(r)
+        if (!waitForField(r.ctx, 10)) { fight(r); waitForField(r.ctx, 10) }
+        r.ctx.wait(0.8)
+    }
+
+    /**
+     * A chest in a side room, from its stop on the path: walk to the door's x, tap the door's sign, walk the room
+     * until the chest's "!" shows (left first), walk back under the way in, take the same door out and return to
+     * the stop. False when no door shows at the spot: the party is back at the stop and the chest is looked for on
+     * the street.
+     */
+    private fun takeRoomChest(r: Run, ms: MapSpec, chest: Point, doorX: Double): Boolean {
+        val ctx = r.ctx
+        val layout = ms.layout ?: return false
+        if (r.pos == null) return false
+        val t = table(ctx, ms)
+        val spot = "(${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})"
+        fun street(dx: Double) {
+            val p = r.pos ?: return
+            if (abs(dx) >= 0.004) r.pos = Route.hold(ctx, layout, t, p, dx > 0, t.holdMs(abs(dx)).toLong()) { fight(r) }
+        }
+        task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, at its side room's door")
+        street(doorX - chest.x)
+        var door = roomSign(r, inside = false, seconds = 2.5)
+        var off = 0.0
+        if (door == null) {
+            r.searched += "map ${r.map + 1}: looked for the side room's door by the chest at $spot"
+            for (step in listOf(0.012, -0.024)) {
+                street(step); off += step
+                fight(r)
+                door = roomSign(r, inside = false, seconds = 1.5)
+                if (door != null) break
+            }
+        }
+        if (door == null) {
+            MacroLog.i("no side room door by the chest at $spot: looking for the chest on the street")
+            street(chest.x - doorX - off)
+            return false
+        }
+        task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, entering the side room")
+        useRoomDoor(r, door)
+        roomSign(r, inside = false, seconds = 1.0)?.let { useRoomDoor(r, it) }
+        if (roomSign(r, inside = false, seconds = 0.5) != null) {
+            r.missed += "map ${r.map + 1} chest at $spot: the side room's door did not open"
+            Trail.missing(ctx, "map ${r.map + 1}: the side room's door did not open (chest at $spot)", r.trailFields())
+            street(chest.x - doorX - off)
+            r.chestsDone++
+            return true
+        }
+        task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, in the side room")
+        // net walk from the way in, in ms (left is negative): walked back to stand by the door again
+        var net = 0L
+        fun walk(dir: Int) {
+            Stick.walk(ctx, dir.toDouble(), ROOM_STEP_MS)
+            net += dir * ROOM_STEP_MS
+            ctx.wait(0.6)
+            fight(r)
+        }
+        var opened = openBubble(r)
+        var steps = 0
+        while (!opened && steps < ROOM_STEPS) { walk(-1); steps++; opened = openBubble(r) }
+        if (!opened) {
+            r.searched += "map ${r.map + 1}: no chest left of the side room's way in (chest at $spot): looked right of it"
+            steps = 0
+            while (!opened && steps < 2 * ROOM_STEPS) { walk(1); steps++; opened = openBubble(r) }
+        }
+        task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, leaving the side room")
+        if (net != 0L) { Stick.walk(ctx, if (net > 0) -1.0 else 1.0, abs(net)); ctx.wait(0.6); fight(r) }
+        var back = roomSign(r, inside = true, seconds = 2.5)
+        if (back == null) {
+            r.searched += "map ${r.map + 1}: looked for the side room's way out (chest at $spot)"
+            for (dir in listOf(1, 1, -1, -1, -1, -1, 1, 1)) {
+                walk(dir)
+                back = roomSign(r, inside = true, seconds = 0.8)
+                if (back != null) break
+            }
+        }
+        if (back == null) {
+            val what = "map ${r.map + 1}: no way out of the side room found (chest at $spot)"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${r.spec.name}: stopped, $what; " + (if (r.entered) "key spent, " else "") +
+                "party still inside: walk out by hand, then start again with from = ${r.map + 1}")
+        }
+        useRoomDoor(r, back)
+        roomSign(r, inside = true, seconds = 0.5)?.let { useRoomDoor(r, it) }
+        // out again at the door: back to the stop the next leg starts from
+        r.pos = Point(doorX + off, chest.y)
+        street(chest.x - doorX - off)
+        r.planPos = chest
+        r.lastDir = 0.0
+        when {
+            opened -> ctx.count("chests")
+            // a run that began inside has no chest left to show where an earlier run opened it
+            !r.entered -> MacroLog.i("no chest \"!\" in the side room at $spot: taken by an earlier run")
+            else -> {
+                r.missed += "map ${r.map + 1} chest at $spot: not found in its side room"
+                Trail.missing(ctx, "map ${r.map + 1}: no chest \"!\" in the side room (chest at $spot)", r.trailFields())
+            }
+        }
+        r.chestsDone++
+        return true
     }
 
     /**

@@ -13,7 +13,8 @@ MAP_KEYS = {"chests_unknown", "names", "segs", "links", "chests", "arrival", "ex
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses",
-            "group", "exits", "boss_name", "free", "doors", "door_ends"}
+            "group", "exits", "boss_name", "free", "doors", "door_ends",
+            "side_rooms"}
 
 
 def specs():
@@ -69,6 +70,17 @@ def test_dungeon_block_keys(name):
         assert set(area) <= {"boss", "maps"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
         assert set(route) == {"boss", "words", "maps"}, (name, r)
+
+
+def test_side_rooms_belong_to_a_chest():
+    """A side room is a stored chest plus its door's x, on the same street."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            for m in data["maps"]:
+                for x, y, door in m.get("side_rooms", []):
+                    assert [x, y] in m["chests"], (did, m["names"], x, y)
+                    assert abs(door - x) <= 0.05, (did, m["names"], x, door)
+                    assert any(sy == y and a <= door <= b for sy, a, b in m["segs"]), (did, m["names"], door)
 
 
 def test_unchecked_maps_only_in_untested_dungeons():

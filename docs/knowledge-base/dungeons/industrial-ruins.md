@@ -109,30 +109,33 @@ The Future tab of the door map, label "Industrial Ruins". Hard takes a green key
 
 ### What the macro's checks are based on
 
-The wiki data below. Only map 2's exit step is based on the phone.
+The wiki data below. From the 2026-12-24 runs: maps 1 and 2 walked as stored (no longer lined up with the area
+map), map 2's exit step, and where the side rooms are. The side-room steps themselves have not run on the phone.
 
 ### Fallbacks left
 
-- Maps 1 to 3: the stored layout could not be lined up with the area map on arrival, so stored values are used.
-- The chests in side rooms are never found: the macro does not go through their doors. On map 3 the retries
-  passed the 10 minute limit for one map and the run stopped.
+- Map 3: the stored layout could not be lined up with the area map on arrival, so stored values are used. Its exit
+  has not been taken by the macro.
 - Map 4: no layout, so the macro sweeps it.
 
 ### Open questions
 
 - Whether the macro takes map 3's exit door by itself (the run was walked there by hand).
-- Whether map 3's west chest (0.320, 0.499) is in a side room too.
+- Which way and how far each side room's chest is (seen for one room, to the left).
 
 ### History
 
 - 2026-12-24, Hard: boss beaten, over four starts on one key. Map 2's elevator was added to the data after the
-  first start. Chest 4, map 3's exit and the walk to the boss map were done by hand.
+  first start. Chest 4, map 3's exit and the walk to the boss map were done by hand. The screenshots of the runs
+  show a round door sign above all three chests drawn beside a "!", and map 3's west chest (0.320, 0.499) on the
+  street itself.
 
 ### Extra: Side rooms
 
 Where the area map draws a "!" beside a chest, the street has a door instead of the chest. Seen on map 3 at
-(0.426, 0.610): pressing the door bubble opens a room, the chest is about 1.5 s of walking to the left of the
-way in, and the same door at the bottom of the room leads back.
+(0.426, 0.610): pressing the door bubble (a door in a circle, shown when the party is under it) opens a room, the chest is about 1.5 s of walking to the left of the
+way in, and the same door at the bottom of the room leads back. The macro takes these chests through the door
+(`side_rooms` in its data; not run on the phone yet).
 
 ## Icons on the area maps
 Source: the three minimaps (1200 x 675) on the wiki page above, read 2026-12-23 with a pixel grid laid
@@ -163,11 +166,11 @@ end. "?" is an end hidden under a chest or a box, estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, empty | arrival, east end of the bottom row | (0.644, 0.609) | yes, unchecked |
-| Red box, double arrow | exit, above the west end of the middle row | (0.346, 0.451) | yes, unchecked |
-| Chest | east end of the top row | (0.592, 0.389) | yes, unchecked |
-| Chest beside a "!" | above the west end of the bottom row; the "!" is at (0.436, 0.561) | (0.419, 0.561) | yes, unchecked |
-| Horror, facing left | top row | (0.507, 0.389) | yes, unchecked |
+| Blue box, empty | arrival, east end of the bottom row | (0.644, 0.609) | yes |
+| Red box, double arrow | exit, above the west end of the middle row | (0.346, 0.451) | yes |
+| Chest | east end of the top row | (0.592, 0.389) | yes |
+| Chest beside a "!" | above the west end of the bottom row; the "!" is at (0.436, 0.561) | (0.419, 0.561) | yes |
+| Horror, facing left | top row | (0.507, 0.389) | yes |
 | Red double arrow | above the Horror, x 0.484 to 0.530 | (0.507, 0.347) | not a stop |
 | Party marker | middle row | (0.536, 0.499) | not a stop |
 
@@ -186,10 +189,10 @@ end. "?" is an end hidden under a chest or a box, estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Blue box, "!" | arrival, west end of the middle row's left part | (0.350, 0.471) | yes, unchecked |
-| Red box, "!" | exit, east end of the top row; it has to be pressed | (0.649, 0.360) | yes, unchecked |
-| Chest | west end of the middle row's right part | (0.537, 0.496) | yes, unchecked |
-| Horror, facing right | bottom row | (0.525, 0.610) | yes, unchecked |
+| Blue box, "!" | arrival, west end of the middle row's left part | (0.350, 0.471) | yes |
+| Red box, "!" | exit, east end of the top row; it has to be pressed | (0.649, 0.360) | yes |
+| Chest | west end of the middle row's right part | (0.537, 0.496) | yes |
+| Horror, facing right | bottom row | (0.525, 0.610) | yes |
 | Red double arrow | above the Horror, x 0.500 to 0.547 | (0.523, 0.569) | not a stop |
 | Party marker | west end of the bottom row | (0.460, 0.610) | not a stop |
 
