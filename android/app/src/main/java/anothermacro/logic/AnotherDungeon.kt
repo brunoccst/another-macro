@@ -33,6 +33,9 @@ import kotlin.math.abs
  * A dungeon whose maps are picked at random (`pick:`) has a set of maps, not an order: each map is known by its title,
  * and at its end the doors are read to choose the next one ([DoorChoice]).
  *
+ * A map that can be walked back and forth (`free: true`) is never swept: once its stops are done, the way to the next
+ * map is searched door by door, and what was found is kept on the phone ([FreeRoute]).
+ *
  * Nothing that costs anything is ever confirmed: the "+" beside the panel's counters is
  * never tapped, and any purchase offer stops the run.
  */
@@ -120,7 +123,13 @@ object AnotherDungeon {
                        /** The doors of a `pick:` dungeon's map: each leads on, where is read on the spot (`exits:`). */
                        val exits: List<Point> = emptyList(),
                        /** The boss of this map, in a dungeon with several boss maps (`boss_name:`). */
-                       val bossName: String? = null) {
+                       val bossName: String? = null,
+                       /** The map can be walked back and forth (`free:`): never swept; its way on is searched ([FreeRoute]). */
+                       val free: Boolean = false,
+                       /** A free map's doors (`doors: [{at, to}]`). */
+                       val doors: List<FreeRoute.Way> = emptyList(),
+                       /** The ends of the live streets that are tried for doors too (`door_ends:`): "left", "right" or "both". */
+                       val doorEnds: String? = null) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -134,6 +143,7 @@ object AnotherDungeon {
             bosses = bosses.map { Point(it.x + dx, it.y) },
             choice = choice.map { Point(it.x + dx, it.y) },
             exits = exits.map { Point(it.x + dx, it.y) },
+            doors = doors.map { it.copy(at = Point(it.at.x + dx, it.at.y)) },
         )
         /** The same map drawn where [f] puts it (a first run's line-up with the area map). */
         fun fitted(f: CarefulRun.Fit) = copy(
@@ -143,6 +153,7 @@ object AnotherDungeon {
             sparkles = sparkles.map { f.at(it) }, fish = fish.map { f.at(it) }, jars = jars.map { f.at(it) },
             horrors = horrors.map { f.at(it) }, ways = ways.map { f.at(it) }, bosses = bosses.map { f.at(it) }, choice = choice.map { f.at(it) },
             exits = exits.map { f.at(it) },
+            doors = doors.map { it.copy(at = f.at(it.at)) },
             statues = statues.map { Statue(it.name, f.at(it.at)) },
             portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
             walkScale = if (picture) rowScale(layout, f) else walkScale * f.scale,
@@ -185,6 +196,9 @@ object AnotherDungeon {
         val pick: Int = 0,
         /** Items only this dungeon pays with (`currency:`): no door question naming one is answered Yes. */
         val currency: List<String> = emptyList(),
+        /** The `areas:` key this run's maps come from (null: the default area), and all of its keys. */
+        val areaKey: String? = null,
+        val areaKeys: List<String> = emptyList(),
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -247,10 +261,9 @@ object AnotherDungeon {
      * The dungeon the macro [macro] runs: its file's `dungeon:` block (the macro running the step
      * names itself), with the chest area its `area` option picks.
      */
-    fun spec(ctx: Context, macro: String): Spec {
+    fun spec(ctx: Context, macro: String, area: String? = area(ctx.params)): Spec {
         val file = ctx.findMacro(macro) as? FlowScenario ?: throw IllegalArgumentException("no macro '$macro' to read the dungeon from")
         val data = dungeonOf(file.spec, macro)
-        val area = area(ctx.params)
         if (area != null && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
         val dungeon = spec(data, macro, area, route(ctx.params))
         // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
@@ -411,6 +424,13 @@ object AnotherDungeon {
                 group = m["group"]?.toString(),
                 exits = lists(m["exits"]).map { Point(it[0], it[1]) },
                 bossName = m["boss_name"]?.toString(),
+                free = m["free"] == true,
+                doors = (m["doors"] as? List<*>)?.mapNotNull { e ->
+                    val door = e as? Map<*, *> ?: return@mapNotNull null
+                    val at = nums(door["at"]) ?: return@mapNotNull null
+                    FreeRoute.Way(Point(at[0], at[1]), door["to"]?.toString())
+                } ?: emptyList(),
+                doorEnds = m["door_ends"]?.toString(),
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -420,7 +440,8 @@ object AnotherDungeon {
             d["very_hard_key"]?.toString() ?: "red", (d["ticket_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
             taken, routes.mapValues { (name, r) -> (r["words"] as? List<*>)?.map { it.toString() } ?: listOf(name) },
             ((d["pick"] as? Map<*, *>)?.get("maps") as? Number)?.toInt()?.coerceAtLeast(1) ?: 0,
-            (d["currency"] as? List<*>)?.map { it.toString() } ?: emptyList())
+            (d["currency"] as? List<*>)?.map { it.toString() } ?: emptyList(),
+            area?.takeIf { it in areas }, areas.keys.toList())
     }
 
     /**
@@ -500,7 +521,7 @@ object AnotherDungeon {
     /** A warp statue of the map: its entry [name] in the statue's list and its street spot [at]. */
     data class Statue(val name: String, val at: Point)
 
-    private class Run(val ctx: Context, val spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
+    private class Run(val ctx: Context, var spec: Spec, /** The key this run enters with: "green" (Hard) or "red" (Very Hard). */ val key: String) {
         // every fight is the basic macro battle's step with its skills as this dungeon macro has them
         // (battle.skill_1.. among its options, taken over from the battle macro: InnerParams); the boss
         // with the dungeon's own boss skills when set. (Done here, not by running that macro: the run
@@ -511,6 +532,9 @@ object AnotherDungeon {
         /** A `pick:` dungeon: the map's number in the run ([DoorChoice]), and whether a door was just taken. */
         var place = 1
         var newPlace = false
+        /** Free maps: the ones whose stops are done (by name), and the search for the way on. */
+        val freeDone = HashSet<String>()
+        var search: FreeRoute.Search? = null
         /** The boss map a door's question named. */
         var bossNamed: Int? = null
         var shift = 0.0
@@ -815,8 +839,10 @@ object AnotherDungeon {
                 val r = Run(ctx, spec, key).also { it.ignoreHeldKey = ignore; it.parts = parts }
                 if (spec.pick > 0 && parts != null && parts.fromGiven) r.place = parts.from + 1
                 Route.cameraLags = spec.cameraLags
-                Route.stallHook = { at -> blockedWalk(r, at) }
-                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; MiniMap.jump = null }
+                // the hook answers Yes by itself: not used where a shortcut can cost the dungeon's own currency
+                Route.stallHook = if (spec.currency.isEmpty()) ({ at -> blockedWalk(r, at) }) else null
+                AreaNav.currency = spec.currency
+                val outcome = try { runInner(r) } catch (s: StopScenario) { s.message ?: "stopped" } finally { AreaNav.align = null; Route.cameraLags = false; Route.cameraEdge = false; Route.loose = false; Route.stallHook = null; MiniMap.jump = null; AreaNav.currency = emptyList() }
                 if (r.outOfKeys) {
                     // this colour is used up: on to the next one (never buy); a later pass checks the door first
                     OutOfKeys.mark(spec.colour(key))
@@ -873,7 +899,10 @@ object AnotherDungeon {
 
     private fun runInner(r: Run): String {
         val ctx = r.ctx
-        val spec = r.spec
+        // (a door can lead into another area: the run's maps change then)
+        val spec by r::spec
+        // a part run from a later map: the free maps before it count as done
+        r.parts?.let { p -> spec.maps.take(p.from).filter { it.free }.forEach { r.freeDone += FreeRoute.name(it) } }
         MacroLog.i("${spec.name}: key ${r.key}, cat ticket ${ctx.bool("cat_ticket")}, " +
             "mobs ${r.mobs}" + if (spec.maps.any { it.boss }) ", boss ${r.bossSetup}" else "")
         // started on the boss gate's question, or outside: else already inside. A dungeon's first
@@ -950,10 +979,15 @@ object AnotherDungeon {
                 r.mapNamed = Ocr.norm(r.rawTitle).contains(Ocr.norm(spec.name))
                 r.mapBattleMs = r.battleMs
                 r.caps = if (spec.maps[idx].unchecked) CarefulRun.Caps(System.currentTimeMillis()) else null
-                // (a picked map is always planned from the arrival look: where the party comes in is not stored)
-                val careful = spec.maps[idx].takeIf { (it.unchecked || spec.pick > 0) && it.layout != null && it.steps == null }
-                val path = spec.maps[idx].path
-                val arrival = spec.maps[idx].arrival
+                // (a picked or free map is always planned from the arrival look: where the party comes in is not stored)
+                // a free map walked before: its stops are not walked again
+                val stored = spec.maps[idx].let { m ->
+                    if (m.free && FreeRoute.name(m) in r.freeDone) m.copy(sparkles = emptyList(), sparkleIcons = false, path = null) else m
+                }
+                if (stored !== spec.maps[idx]) r.fitted = stored
+                val careful = stored.takeIf { (it.unchecked || spec.pick > 0 || it.free) && it.layout != null && it.steps == null }
+                val path = stored.path
+                val arrival = stored.arrival
                 if (careful != null) {
                     firstLook(r, idx, careful)
                 } else if (path != null && arrival != null) {
@@ -985,7 +1019,7 @@ object AnotherDungeon {
                 }
                 // the path is walked at once and the battles on the way are fought where they come (the
                 // walk reads its spot on the area map after each one); the enemies left, if any, after it
-                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.bossesDone = 0; r.leaving = false; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies
+                r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.chestsDone = 0; r.bossesDone = 0; r.leaving = false; r.legsDone = 0; r.exitTries = 0; r.cleared = !spec.maps[idx].enemies || spec.maps[idx].free
                 r.retryLater.clear(); r.retried.clear()
                 r.onBossMap = spec.maps[idx].boss
                 r.chestsTotal += spec.maps[idx].chests.size.takeIf { it > 0 } ?: spec.maps[idx].chestsCount
@@ -1007,7 +1041,8 @@ object AnotherDungeon {
                 }
                 // the sweep presses every "!" it meets: on a picked map only the boss's room is swept
                 spec.pick > 0 && ms.layout == null && !ms.boss -> carefulStop(r, ms, "it has no stored streets to walk to a door")
-                ms.layout == null -> ctx.timed("sweep") { lookAround(r, ms) }
+                // (a free map is never swept)
+                ms.layout == null && !ms.free -> ctx.timed("sweep") { lookAround(r, ms) }
                 // sparkles that move every run: read where they are on arrival, then each in turn
                 ms.sparkleIcons && ms.layout != null && r.live == null && !collects(ctx, "sparkles") && ms.portal == null -> r.live = mutableListOf()
                 // the option all_chests on a map with a stored chest tour: for a mission whose own tour mixes the chests in, they are stops of that route;
@@ -1090,6 +1125,7 @@ object AnotherDungeon {
                 parts != null && parts.stopsBeforeExit && part == parts.to -> {
                     if (r.pass < parts.repeat) nextPass(r, ms, parts) else { r.partEnd = true; MacroLog.status("Map ${idx + 1}: part run done, stopped before the exit") }
                 }
+                ms.free -> ctx.timed("way") { findWay(r, ms, idx) }
                 ms.choice.isNotEmpty() -> ctx.timed("route choice") { chooseRoute(r, ms, idx) }
                 // maps picked at random: before `exit`, as the next map is not the next of the list
                 spec.pick > 0 && ms.exits.isNotEmpty() -> {
@@ -1256,7 +1292,7 @@ object AnotherDungeon {
         var icons: List<Point> = emptyList()
         for (attempt in 0..1) {
             val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { f ->
-                val spots = r.spec.pick > 0 && stored.sparkleIcons && stored.sparkles.isNotEmpty()
+                val spots = (r.spec.pick > 0 || stored.free) && stored.sparkleIcons && stored.sparkles.isNotEmpty()
                 if ((mixes(stored) || spots) && collects(ctx, "sparkles")) sparkleIconsOn(ctx, f, stored) else emptyList()
             }
             icons = view.targets
@@ -1297,7 +1333,7 @@ object AnotherDungeon {
             ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[1 - way])
         }
         val start = if (fresh) ms.arrival ?: party else party ?: ms.arrival
-        val picked = r.spec.pick > 0
+        val picked = r.spec.pick > 0 || stored.free
         if (picked) {
             // where the party comes in is not stored: this look is it
             ms = ms.copy(arrival = start)
@@ -1895,6 +1931,194 @@ object AnotherDungeon {
         ctx.stop("${spec.name}: stopped, $what; $inside. Take a door by hand, then start again with from = ${r.place + 1} (no key is spent)")
     }
 
+    /**
+     * The end of a free map: the next door of the search for the way ([FreeRoute.next]) is walked to and read. One
+     * door may take the party to another map; the main loop goes on there. Nothing found stops the run.
+     */
+    private fun findWay(r: Run, ms: MapSpec, idx: Int) {
+        val ctx = r.ctx
+        val spec = r.spec
+        if (r.dry) ctx.stop("failed: dry run: reading a door would tap: run the part up to this map without Dry run")
+        val here = FreeRoute.name(spec.maps[idx])
+        r.freeDone += here
+        val s = r.search ?: FreeRoute.Search(System.currentTimeMillis(), r.battleMs).also { r.search = it }
+        for (m in spec.maps.filter { it.free }) s.ways.getOrPut(FreeRoute.name(m)) {
+            FreeRoute.merge(m.doors, (0 until SAVED_DOORS).mapNotNull { n -> FreeRoute.Way.decode(runCatching { r.ctx.store.get(doorKey(r, FreeRoute.name(m), n)) }.getOrNull()) })
+        }
+        // where the maps were lined up, the stored doors of this one moved with them
+        if (ms.doors.isNotEmpty()) s.ways[here] = s.ways.getValue(here).mapIndexed { n, w -> ms.doors.getOrNull(n)?.let { w.copy(at = it.at) } ?: w }
+        val others: Map<String?, List<MapSpec>> = (listOf<String?>(null) + spec.areaKeys).filter { it != spec.areaKey }
+            .associateWith { spec(ctx, spec.id, it).maps }
+        fun stopNoWay(goal: Int, why: String): Nothing {
+            val what = "way to ${FreeRoute.name(spec.maps[goal])} not found, or not unlocked ($why)"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${spec.name}: stopped, $what; " + (if (r.entered) "key spent, " else "") + "party on $here")
+        }
+        task(r, "Map ${idx + 1}: searching the way on from $here")
+        while (true) {
+            val goal = FreeRoute.goal(spec.maps, r.freeDone, collects(ctx, "sparkles"))
+                ?: ctx.stop("${spec.name}: stopped, the area has no chest map to go to; party on $here")
+            s.capped(System.currentTimeMillis(), r.battleMs)?.let { stopNoWay(goal, "gave up after $it") }
+            val step = FreeRoute.next(spec.maps, s, idx, goal, r.pos)
+            if (step == null) {
+                if (!spec.maps[goal].free) stopNoWay(goal, "every door was tried")
+                r.searched += "no way found to ${FreeRoute.name(spec.maps[goal])}: its sparkles are left out"
+                r.freeDone += FreeRoute.name(spec.maps[goal])
+                continue
+            }
+            if (step.kind == FreeRoute.Kind.LOOK) { lookForDoors(r, ms, s, here); continue }
+            val door = s.ways.getValue(here)[step.n]
+            val key = FreeRoute.Key(here, step.n)
+            val blind = step.kind == FreeRoute.Kind.BLIND
+            s.tried += key
+            s.unnamed -= key
+            when (tryDoor(r, ms, idx, key, door, goal, blind, others)) {
+                DoorTry.MOVED -> return
+                DoorTry.SHUT -> stopNoWay(goal, "its door did not open")
+                DoorTry.NOT_TAKEN -> {}
+            }
+            // a door that did not take the party on is not used again, unless its chest map's turn is still to come
+            val to = s.ways.getValue(here)[step.n].to
+            val later = to != null && spec.maps.indices.any { it != goal && !spec.maps[it].free && !spec.maps[it].boss && FreeRoute.name(spec.maps[it]) == to }
+            if (!later && key !in s.unnamed) s.failed += key
+        }
+    }
+
+    /** More doors of a free map: the door icons the area map shows, then the far ends of its streets (`door_ends:`). */
+    private fun lookForDoors(r: Run, ms: MapSpec, s: FreeRoute.Search, here: String) {
+        s.looked += here
+        var icons: List<Point> = emptyList()
+        val view = AreaNav.look(r.ctx, why = "searching the way on: doors on the area map") { f ->
+            icons = AreaNav.findIcons(r.ctx, f, DOOR_ICON).filter { it.x < ICON_MAP_RIGHT }
+            emptyList()
+        }
+        val l = view.streets()?.let { cutKnown(r, view.party?.let { p -> withParty(it, p) } ?: it) } ?: ms.layout
+        if (view.party != null) r.pos = view.party
+        if (l == null) return
+        val ends = when (ms.doorEnds) {
+            "left" -> l.segs.map { Point(it.x1, it.y) }
+            "right" -> l.segs.map { Point(it.x2, it.y) }
+            "both" -> l.segs.flatMap { listOf(Point(it.x1, it.y), Point(it.x2, it.y)) }
+            else -> emptyList()
+        }
+        val found = icons.mapNotNull { onLive(l, it) }.map { FreeRoute.Way(it, source = FreeRoute.ICON) } +
+            ends.map { FreeRoute.Way(it, source = FreeRoute.END) }
+        s.ways[here] = FreeRoute.add(s.ways[here].orEmpty(), found)
+        MacroLog.i("$here: doors ${s.ways.getValue(here).joinToString { fmt(it.at) + (it.to?.let { to -> " to $to" } ?: "") }}")
+    }
+
+    private const val SAVED_DOORS = 16
+
+    private fun doorKey(r: Run, map: String, n: Int) = "door.${r.spec.id}.$map.$n"
+
+    /** The way behind a door, kept on the phone and told (trail event `way_found`, the run outcome) when it is new. */
+    private fun learnWay(r: Run, key: FreeRoute.Key, door: FreeRoute.Way, to: String) {
+        val s = r.search ?: return
+        if (door.to == to) return
+        val ways = s.ways.getValue(key.map)
+        s.ways[key.map] = ways.mapIndexed { n, w -> if (n == key.n) w.copy(to = to) else w }
+        runCatching { r.ctx.store.put(doorKey(r, key.map, key.n), door.copy(to = to).encode()) }
+        Trail.event(r.ctx, "way_found", "dungeon" to r.spec.name, "map" to key.map, "door" to listOf(door.at.x, door.at.y), "to" to to)
+        r.searched += "way found: the door at ${fmt(door.at)} on ${key.map} leads to $to"
+    }
+
+    /** MOVED: the party is on another map. SHUT: the door known to lead where the party is headed did not open. */
+    private enum class DoorTry { MOVED, NOT_TAKEN, SHUT }
+
+    /** One door of a free map. */
+    private fun tryDoor(r: Run, ms: MapSpec, idx: Int, key: FreeRoute.Key, door: FreeRoute.Way, goal: Int, blind: Boolean,
+                        others: Map<String?, List<MapSpec>>): DoorTry {
+        val ctx = r.ctx
+        val spec = r.spec
+        val s = r.search!!
+        val candidates = spec.maps.indices.filter { it != idx && !spec.maps[it].boss }
+        fun note(answer: String, text: String, to: String?) {
+            MacroLog.i("door at ${fmt(door.at)}: '${text.take(120)}' → $answer" + (to?.let { " ($it)" } ?: ""))
+            Trail.event(ctx, "door", "dungeon" to spec.name, "map" to idx + 1, "door" to listOf(door.at.x, door.at.y),
+                "text" to text.take(200), "to" to to, "answer" to answer)
+        }
+        /** Yes or No to a question, noting where the door leads. True when the party went on. */
+        fun answer(q: Door.Asked): DoorTry {
+            val to = DoorChoice.destination(q.text, spec.maps, candidates)
+            val away = if (to != null) null else FreeRoute.elsewhere(q.text, spec.maps, others)
+            val name = to?.let { FreeRoute.name(spec.maps[it]) } ?: away?.let { FreeRoute.name(others.getValue(it.first)[it.second]) }
+            if (name != null) learnWay(r, key, door, name)
+            val yes = FreeRoute.yes(q.text, spec.maps, spec.currency, to, away != null, goal, blind)
+            note(if (yes) "yes" else "no", q.text, name)
+            ctx.tapExact(if (yes) q.yes else q.no); ctx.wait(if (yes) 2.0 else 1.5)
+            if (!DoorChoice.mayAnswerYes(q.text, spec.currency)) r.searched += "map ${idx + 1}: a door asked '${q.text.take(100)}': answered No (it may spend something)"
+            if (!yes) {
+                if (name == null && !blind && DoorChoice.mayAnswerYes(q.text, spec.currency)) s.unnamed += key
+                return DoorTry.NOT_TAKEN
+            }
+            if (!throughDoor(r, idx, to, false)) return DoorTry.NOT_TAKEN
+            moved(r, key, door, others)
+            return DoorTry.MOVED
+        }
+        val got = takeDoor(r, ms, door.at, idx, candidates)
+        r.pos = if (got is Door.Silent) null else door.at
+        when (got) {
+            is Door.Silent -> {
+                note("nothing", "", null)
+                Trail.missing(ctx, "${key.map}: no \"!\" or sign at the door ${fmt(door.at)}", r.trailFields())
+            }
+            is Door.Closed -> {
+                note("closed", got.text, door.to)
+                r.searched += "map ${idx + 1}: the door at ${fmt(door.at)} did not open: '${got.text.take(100)}'"
+                if (door.to == FreeRoute.name(spec.maps[goal])) return DoorTry.SHUT
+            }
+            is Door.Moved -> {
+                note("moved", "", null)
+                arrived(r, got.map, false)
+                moved(r, key, door, others)
+                return DoorTry.MOVED
+            }
+            is Door.Asked -> return answer(got)
+            is Door.Listed -> {
+                val allowed = got.lines.filter { DoorChoice.mayAnswerYes(it.text, spec.currency) }
+                    .mapNotNull { l -> DoorChoice.destination(l.text, spec.maps, candidates)?.let { it to l } }
+                val line = allowed.firstOrNull { it.first == goal } ?: allowed.firstOrNull { spec.maps[it.first].free }
+                if (line == null) {
+                    note("closed", got.lines.joinToString(" / ") { it.text }, null)
+                    ctx.tap(Point(0.5, 0.93)); ctx.wait(1.0)
+                    return DoorTry.NOT_TAKEN
+                }
+                val (to, l) = line
+                note("picked from the list", l.text, FreeRoute.name(spec.maps[to]))
+                learnWay(r, key, door, FreeRoute.name(spec.maps[to]))
+                ctx.tapExact(l.center); ctx.wait(1.5)
+                val next = readDoor(r, idx, candidates)
+                if (next is Door.Asked) return answer(next)
+                if (!throughDoor(r, idx, to, false)) return DoorTry.NOT_TAKEN
+                moved(r, key, door, others)
+                return DoorTry.MOVED
+            }
+        }
+        return DoorTry.NOT_TAKEN
+    }
+
+    /**
+     * A door took the party on: count it and keep the way. A map that is none of this area's is looked for in the
+     * other areas: the party can't leave another area's chest map, so the run goes on there.
+     */
+    private fun moved(r: Run, key: FreeRoute.Key, door: FreeRoute.Way, others: Map<String?, List<MapSpec>>) {
+        val s = r.search!!
+        s.changes++
+        val map = r.nextMap ?: whereAmI(r).also { r.nextMap = it }
+        if (map != null) {
+            if (!r.spec.maps[map].boss) learnWay(r, key, door, FreeRoute.name(r.spec.maps[map]))
+            return
+        }
+        val away = FreeRoute.elsewhere(r.rawTitle, r.spec.maps, others) ?: return
+        val name = FreeRoute.name(others.getValue(away.first)[away.second])
+        learnWay(r, key, door, name)
+        if (r.parts != null) r.ctx.stop("failed: part run: the door led to $name, a map of another area")
+        r.spec = spec(r.ctx, r.spec.id, away.first)
+        r.map = -1
+        r.nextMap = away.second
+        r.searched += "the door led into $name, another area's chest map: the run goes on as that area"
+    }
+
     /** After a Yes (or a line picked): the next map, unless the party is still on map [idx] (false). */
     private fun throughDoor(r: Run, idx: Int, to: Int?, boss: Boolean): Boolean {
         val titled = arrivalTitle(r, idx, 6.0)
@@ -1919,7 +2143,9 @@ object AnotherDungeon {
     private fun takeDoor(r: Run, ms: MapSpec, door: Point, idx: Int, candidates: List<Int>): Door {
         val ctx = r.ctx
         val leg = plannedLeg(r, ms, door, "door")
-        if (leg != null) walkLeg(r, ms, leg, door) else searchWalk(r, ms.layout!!, door, "door at ${fmt(door)} (no fixed path)")
+        if (leg != null) walkLeg(r, ms, leg, door)
+        else if (ms.layout != null) searchWalk(r, ms.layout, door, "door at ${fmt(door)} (no fixed path)")
+        else discoverTo(r, door, "door at ${fmt(door)}")
         fight(r)
         var mark: Match? = null
         val until = System.currentTimeMillis() + 3000
@@ -3967,7 +4193,7 @@ object AnotherDungeon {
         if (AreaNav.answerCutPrompt(ctx, read)) { r.unblocked += "blockage (cut)"; waitForField(ctx, 6); return true }
         // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
         val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
-        if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null) {
+        if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null && !AreaNav.spends(text)) {
             val button = read.firstOrNull { Ocr.norm(it.text) == Ocr.norm(rule.button) }
             if (button != null) {
                 ctx.tapExact(button.center)
@@ -5222,6 +5448,13 @@ object AnotherDungeon {
                     tapText(r, "No", exact = true, tries = 1)
                     ctx.stop("the way on asks for something bought: '${lines.joinToString(" ") { it.text }.take(120)}'")
                 }
+                // free maps and dungeons with their own currency: Yes only to a question that spends nothing
+                val text = lines.joinToString(" ") { it.text }
+                if ((r.spec.currency.isNotEmpty() || r.spec.maps.any { it.free }) && !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                    tapText(r, "No", exact = true, tries = 1)
+                    r.searched += "map ${r.map + 1}: the exit asked '${text.take(100)}': answered No (it may spend something)"
+                    return
+                }
                 MacroLog.i("question at the exit: '${lines.joinToString(" ") { it.text }.take(120)}' → Yes")
                 ctx.tapExact(yes.center); ctx.wait(1.5)
                 return
@@ -5970,8 +6203,8 @@ object AnotherDungeon {
         if ("major trial" !in all && "proceed" !in all) return false
         // "Moving to <place>. Do you wish to proceed?" is a trip on the world map, not the boss
         if ("moving to" in all) return false
-        // maps picked at random: a door's question that spends something is left to the doors' own guard
-        if (r.spec.pick > 0 && !DoorChoice.mayAnswerYes(all, r.spec.currency)) return false
+        // a dungeon with doors: a question that spends something is left to the doors' own guard
+        if ((r.spec.pick > 0 || r.spec.currency.isNotEmpty()) && !DoorChoice.mayAnswerYes(all, r.spec.currency)) return false
         val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" } ?: return false
         task(r, "The boss: proceeding")
         r.ctx.tapExact(yes.center)

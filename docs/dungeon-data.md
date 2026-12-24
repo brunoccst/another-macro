@@ -120,6 +120,32 @@ is read by its title. The place is also remembered on the phone.
 
 The trail keeps `door` (the door, the text read, the destination and the answer).
 
+## Free maps
+
+A map with `free: true` can be walked back and forth (a hub, or a map beside it). It is never swept and never cleared
+of enemies. Its stops are taken once (`sparkles`, those that show an icon as for picked maps); then the run searches
+the way to the next map, one door at a time. No macro uses it yet.
+
+| Key | Where | What it means |
+|---|---|---|
+| `free` | map | `true`: walked back and forth; `enemies: false`; no chests, exit, path or steps; sparkles need `segs` |
+| `doors` | map | `[{at: [x, y], to: <map name>}]`; `to` is left out while not known |
+| `door_ends` | map | `left`, `right` or `both`: the ends of the live streets on that side are tried as doors too |
+| `currency` | dungeon | as above: no door, exit or blockage question naming one is answered Yes, and walks don't answer blockage questions by themselves |
+
+The goal is a free map whose sparkles are not taken (a chest map closes behind the party), else the area's first
+chest map. A known way (a `to`, or one learned earlier) is walked at once. Else, in this order: the doors of this map
+not tried yet (stored ones first, nearest first), the door icons the area map shows and the `door_ends` street ends,
+then the nearest free map that still has untried doors, last the doors whose question named no map. A map with no
+`segs` is walked on the live area map (reported). Yes is answered only to a question that spends nothing and names a
+free map or the goal, so another area's chest map is answered No. If a door moves the party into one with no
+question, the run goes on as that area and says so. A door known to lead to the goal that only talks stops the run
+(the area is not unlocked). At most 8 map changes and 10 minutes without battles; then the run stops with a
+screenshot, the party on a free map. When the sparkle map is not found it is left out, told in the outcome.
+
+Every way found is stored on the phone (`door.<dungeon>.<map>.<n>`), written to the trail (`way_found`) and told in
+the outcome; `fix-from-trail` prints the `doors:` values to add to the data.
+
 ## First run of an unchecked map
 
 On arrival the run takes one look at the area map and lines the stored layout up with the streets

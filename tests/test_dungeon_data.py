@@ -13,7 +13,7 @@ MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses",
-            "group", "exits", "boss_name"}
+            "group", "exits", "boss_name", "free", "doors", "door_ends"}
 
 
 def specs():
@@ -103,6 +103,23 @@ def test_picked_maps():
                 else:
                     assert len(m.get("exits", [])) == 2 and m.get("segs") and m.get("enemies") is False, (did, m["names"])
                     assert not {"exit", "ways", "arrival", "path"} & set(m), (did, m["names"])
+
+
+def test_free_maps():
+    """Maps walked back and forth (`free:`): never cleared, never fixed, sparkles only over stored streets."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            for m in data["maps"]:
+                if not m.get("free"):
+                    assert not {"doors", "door_ends"} & set(m), (did, m["names"])
+                    continue
+                assert "pick" not in data, did
+                assert m.get("enemies") is False and not m.get("boss"), (did, m["names"])
+                assert not {"chests", "exit", "exits", "ways", "arrival", "path", "steps"} & set(m), (did, m["names"])
+                assert not (m.get("sparkles") or m.get("sparkle_icons")) or m.get("segs"), (did, m["names"])
+                assert m.get("door_ends") in (None, "left", "right", "both"), (did, m["names"])
+                for door in m.get("doors", []):
+                    assert set(door) <= {"at", "to"} and len(door["at"]) == 2, (did, m["names"])
 
 
 def test_known_dungeons_load_as_before():

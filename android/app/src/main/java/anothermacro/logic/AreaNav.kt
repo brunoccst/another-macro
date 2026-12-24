@@ -161,6 +161,7 @@ object AreaNav {
     fun answerCutPrompt(ctx: Context, lines: List<Ocr.Line>): Boolean {
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
         if ("cut the" !in all) return false
+        if (spends(all)) return false
         if (macroforge.logic.BlockedWalk.buying(macroforge.logic.Game.of(ctx), all) != null) return false
         val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
         if (yes == null) { MacroLog.i("a question to cut a blockage is open but no Yes button was read (${all.take(80)})"); return false }
@@ -168,6 +169,15 @@ object AreaNav {
         MacroLog.i("blockage question answered Yes: ${all.take(80)}")
         ctx.wait(2.0)
         return true
+    }
+
+    /** The running dungeon's own currency (`currency:`): a question naming one is never answered Yes. */
+    @Volatile var currency: List<String> = emptyList()
+
+    /** Whether [text] names one of [currency]. */
+    fun spends(text: String): Boolean {
+        val all = macroforge.Ocr.norm(text)
+        return currency.any { macroforge.Ocr.norm(it) in all }
     }
 
     private val FIELD_BOX_WORDS = listOf("mission", "total", "obtained", "accomplish", "unlocked", "autosav", "completed")

@@ -127,6 +127,13 @@ object HowItWorks {
                 sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and when the first look shows no party marker, a battle that was starting is fought first, then it looks again). A stairs flick that does not move the view is tried twice more a little to the side before the area map is opened")
             if (m.cameraEdge) sub += Step("Where the view stops before the street's end on this map, walk on to the end with no area map look")
             when {
+                m.free -> {
+                    if (m.sparkles.isNotEmpty()) sub += Step("One look at the area map on arrival: walk the stored sparkle spots that show an icon (all of them when none does), planned from where the party stands",
+                        note = opt(listOf("sparkles")))
+                    sub += Step("Search the way on (never looking around): a known way is walked at once; else the doors not tried yet, stored ones first, then the door icons of the area map" +
+                        (if (m.doorEnds != null) ", then the street ends" else "") + ". Each door's question is read: Yes only to a way that helps and asks to buy, use or give nothing, " +
+                        "No to another area's chest map. At most 8 map changes and 10 minutes without battles; every way found is remembered and told in the outcome")
+                }
                 m.steps != null -> m.steps.forEach { sub += fixedStep(it, spec) }
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
                 spec.pick > 0 -> {
