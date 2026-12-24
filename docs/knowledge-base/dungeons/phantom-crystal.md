@@ -113,7 +113,7 @@ World.
 
 Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
 wiki facts: [above](#from-the-wiki); spots on the
-phone: [Icons on the area maps](#icons-on-the-area-maps). Last phone check: 2026-12-22. Everything here comes from the phone and from the user. Read it
+phone: [Icons on the area maps](#icons-on-the-area-maps). Last phone check: 2026-12-24. Everything here comes from the phone and from the user. Read it
 before you change this macro.
 
 ### How it is entered
@@ -207,7 +207,8 @@ stands (see History, 2026-11-26).
 ### Open questions
 
 - Nuaru Uplands: the real holds between its three cats and from the left wall to the hill cat (stored first guesses; the run logs the wall and nudge lines).
-- World II: the holds from chest 2 to chest 1 and on to the portal (first guesses).
+- Ratle shop: the exact hold from arrival and the "!" spots; whether its title banner is always cut to the same letters.
+- World II: whether the cat can be taken straight from the arrival (its "!" shows there), saving a walk.
 
 - What the dimension's Menu offers (the first stuck run that reaches the last resort logs its words).
 - How far one hold moves a "!" on screen (the "nudge moved a "!" from x ... to x ..." log lines).
@@ -216,6 +217,19 @@ stands (see History, 2026-11-26).
 ### History
 
 Dated run notes. Newest first.
+
+#### 2026-12-24 Straw dummy room, World II, the Cape
+- A White Key run met the three straw dummy room (the Ratle shop). Its title read "... Phantom Crystal
+  Dimension A" (cut). The party arrives at the right end; after about 3000 ms left the three "!" showed
+  high on screen, about (0.11, 0.14), (0.28, 0.08), (0.42, 0.07). The run only looked for "!" lower than
+  y 0.15, so it saw none. Each dummy: "You trained using the straw dummy", then "Obtained High Class
+  Scroll x25"; after the third the world moves on by itself.
+- The last resort then reported that it had left the dimension when it had not: the Menu's words read as
+  one line, "Quit Other", and a failed Quit counted as a way out.
+- World II on arrival: the party stands at the right end by the cat; the cat and two chests already show
+  their "!". The holds chest, L 350, chest, R 700, cat, L 500, chest, L 500, portal took everything
+  (the same walk as on 2026-12-22).
+- World's Cape: chests 3 and 4 at x 0.62-0.63, the cat at 0.15-0.16.
 
 #### 2026-12-22 Restarting inside a world
 An opened chest or a taken cat shows no "!" again. A rerun of an emptied world looked for the cat, found the
@@ -335,7 +349,7 @@ chest 3 and the cat.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| chest "!" | chest (3) | 0.56, 0.50, 0.54 (y 0.34-0.36), 2026-12-22 | yes (third as 0.50) |
+| chest "!" | chest (3) | 0.56, 0.49, 0.54 (y 0.34-0.36), 2026-12-22 and 12-24 | yes |
 | cat "!" | paw stamp (walks about) | (0.67, 0.37) | yes |
 | portal "!" (lake, plant) | way on | (0.44, 0.37) | yes |
 
@@ -374,8 +388,8 @@ Sensationalist at the far right, stairs "!" at x 0.58.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| chest "!" | chest (4) | 0.50, 0.63, 0.64, 0.64 (y 0.26-0.28) | yes |
-| cat "!" | paw stamp (sits still) | x 0.17-0.34 (drifts), y 0.29-0.30 | yes (0.17) |
+| chest "!" | chest (4) | 0.50, 0.63, 0.63, 0.63 (y 0.26-0.28) | yes |
+| cat "!" | paw stamp (sits still) | x 0.15-0.34 (drifts), y 0.29-0.30 | yes (0.16) |
 | stairs "!" | way out (y about 0.234) | (0.46-0.48, 0.24) | yes |
 
 Streets: none, the dimension has no area map.
@@ -399,17 +413,26 @@ Stairs: none, the dimension has no area map.
 
 ### World Ratle shop and Izana building (bonus worlds)
 
-Three straw dummies (Ratle) or, likely, three Cat Daruma (Izana: see the open questions), each with a
-"!". No spots stored.
+Ratle shop (three straw dummies), 2026-12-24; no portal, it moves on after the third:
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| dummy "!" | High Class Scroll x25 | (0.42, 0.07) after about L 3000 | yes (approximate) |
+| dummy "!" | High Class Scroll x25 | (0.28, 0.08) | yes (approximate) |
+| dummy "!" | High Class Scroll x25 | (0.11, 0.14) | yes (approximate) |
+
+Izana (likely three Cat Daruma, see the open questions): no spots stored.
+
+Streets: none, the dimension has no area map.
+
+Stairs: none, the dimension has no area map.
 
 ### Against the stored data
 
-- World II: the third chest showed at x 0.54 (yaml 0.50). The stored order walks back and forth; one
-  pass right then left is shorter.
-- Nuaru Uplands: no route stored; the run looked around (2026-12-22).
+- Nuaru Uplands and the Ratle shop: routes stored, not run yet.
 - Worlds IV, V, Final: no route stored.
 
 ### Open questions
 
-- Exact holds between every stop of Nuaru Uplands and World II (measure on the next White Key).
+- Exact holds between every stop of Nuaru Uplands and the Ratle shop (measure on the next White Key).
 - Whether the tatami room with three Cat Daruma is the Izana bonus world.
