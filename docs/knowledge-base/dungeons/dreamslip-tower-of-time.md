@@ -1,7 +1,7 @@
 # Dreamslip Tower of Time
 
-What the wiki says about Dreamslip Tower of Time and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Dreamslip Tower of Time and where everything sits on its area maps. The macro `dreamslip-tower-of-time` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Dreamslip Tower of Time (Another Dungeon)", revision 330535 (last edited
@@ -149,11 +149,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | east end of the top row | (0.665, 0.362) | no macro yet |
-| Red cross | west end of the middle row | (0.338, 0.500) | no macro yet |
-| Red cross | west end of the middle row's second part | (0.476, 0.497) | no macro yet |
-| Horror, facing right | middle row | (0.515, 0.501) | no macro yet |
-| Double arrow | bottom row's west part | (0.444, 0.603) | no macro yet |
+| Red cross | east end of the top row | (0.665, 0.362) | yes, unchecked |
+| Red cross | west end of the middle row | (0.338, 0.500) | yes, unchecked |
+| Red cross | west end of the middle row's second part | (0.476, 0.497) | yes, unchecked |
+| Horror, facing right | middle row | (0.515, 0.501) | yes, unchecked |
+| Double arrow | bottom row's west part | (0.444, 0.603) | yes, unchecked |
 | Party marker | bottom row's east part | (0.576, 0.632) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -171,16 +171,16 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | west end of the top row | (0.332, 0.266) | no macro yet |
-| Horror | top row | (0.460, 0.297) | no macro yet |
-| Red cross | top row, beside that Horror | (0.484, 0.297) | no macro yet |
-| Red cross | west end of the second row | (0.315, 0.434) | no macro yet |
-| Red cross | third row | (0.572, 0.562) | no macro yet |
-| Red cross | west end of the bottom row | (0.362, 0.697) | no macro yet |
-| Horror | bottom row | (0.429, 0.700) | no macro yet |
-| "!" | east end of the top row | (0.619, 0.268) | no macro yet |
-| "!" | east end of the top row | (0.651, 0.268) | no macro yet |
-| "!" | east end of the top row | (0.683, 0.268) | no macro yet |
+| Double arrow | west end of the top row | (0.332, 0.266) | yes, unchecked |
+| Horror | top row | (0.460, 0.297) | yes, unchecked |
+| Red cross | top row, beside that Horror | (0.484, 0.297) | yes, unchecked |
+| Red cross | west end of the second row | (0.315, 0.434) | yes, unchecked |
+| Red cross | third row | (0.572, 0.562) | yes, unchecked |
+| Red cross | west end of the bottom row | (0.362, 0.697) | yes, unchecked |
+| Horror | bottom row | (0.429, 0.700) | yes, unchecked |
+| "!" | east end of the top row | (0.619, 0.268) | yes, unchecked |
+| "!" | east end of the top row | (0.651, 0.268) | yes, unchecked |
+| "!" | east end of the top row | (0.683, 0.268) | yes, unchecked |
 | Party marker | third row | (0.470, 0.568) | not a stop |
 
 The three "!" are most likely the three routes' exits (our reading; five characters' routes exist).
@@ -202,11 +202,11 @@ The three "!" are most likely the three routes' exits (our reading; five charact
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | second row | (0.509, 0.431) | no macro yet |
-| Red cross | third row | (0.558, 0.565) | no macro yet |
-| Red cross | bottom row, west | (0.429, 0.699) | no macro yet |
-| Horror | west end of the third row | (0.376, 0.565) | no macro yet |
-| Double arrow and marker | second row | (0.573, 0.430) | no macro yet |
+| Red cross | second row | (0.509, 0.431) | yes, unchecked |
+| Red cross | third row | (0.558, 0.565) | yes, unchecked |
+| Red cross | bottom row, west | (0.429, 0.699) | yes, unchecked |
+| Horror | west end of the third row | (0.376, 0.565) | yes, unchecked |
+| Double arrow and marker | second row | (0.573, 0.430) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -225,11 +225,11 @@ The three "!" are most likely the three routes' exits (our reading; five charact
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | east end of the top row | (0.590, 0.299) | no macro yet |
-| Red cross | west end of the third row | (0.381, 0.565) | no macro yet |
-| Red cross | east end of the bottom row | (0.621, 0.701) | no macro yet |
-| Horror | bottom row | (0.566, 0.701) | no macro yet |
-| Double arrow and marker | west end of the bottom row | (0.384, 0.701) | no macro yet |
+| Red cross | east end of the top row | (0.590, 0.299) | yes, unchecked |
+| Red cross | west end of the third row | (0.381, 0.565) | yes, unchecked |
+| Red cross | east end of the bottom row | (0.621, 0.701) | yes, unchecked |
+| Horror | bottom row | (0.566, 0.701) | yes, unchecked |
+| Double arrow and marker | west end of the bottom row | (0.384, 0.701) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -248,11 +248,11 @@ The three "!" are most likely the three routes' exits (our reading; five charact
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | east end of the top row | (0.540, 0.300) | no macro yet |
-| Red cross | west end of the third row | (0.397, 0.565) | no macro yet |
-| Red cross | east end of the bottom row | (0.651, 0.701) | no macro yet |
-| Horror | third row | (0.449, 0.565) | no macro yet |
-| Double arrow and marker | west end of the top row | (0.389, 0.296) | no macro yet |
+| Red cross | east end of the top row | (0.540, 0.300) | yes, unchecked |
+| Red cross | west end of the third row | (0.397, 0.565) | yes, unchecked |
+| Red cross | east end of the bottom row | (0.651, 0.701) | yes, unchecked |
+| Horror | third row | (0.449, 0.565) | yes, unchecked |
+| Double arrow and marker | west end of the top row | (0.389, 0.296) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -271,11 +271,11 @@ The three "!" are most likely the three routes' exits (our reading; five charact
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | east end of the second row | (0.654, 0.428) | no macro yet |
-| Red cross | third row, west part | (0.479, 0.562) | no macro yet |
-| Red cross | third row, east part | (0.559, 0.562) | no macro yet |
-| Horror, facing right | top row | (0.547, 0.296) | no macro yet |
-| Double arrow and marker | bottom row | (0.590, 0.698) | no macro yet |
+| Red cross | east end of the second row | (0.654, 0.428) | yes, unchecked |
+| Red cross | third row, west part | (0.479, 0.562) | yes, unchecked |
+| Red cross | third row, east part | (0.559, 0.562) | yes, unchecked |
+| Horror, facing right | top row | (0.547, 0.296) | yes, unchecked |
+| Double arrow and marker | bottom row | (0.590, 0.698) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -296,10 +296,10 @@ This panel's rows are 0.119 apart.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red cross | west end of the top row | (0.467, 0.322) | no macro yet |
-| Red cross | east end of the third row | (0.629, 0.561) | no macro yet |
-| Red cross | west end of the bottom row | (0.397, 0.679) | no macro yet |
-| Double arrow and marker | west end of the third row | (0.364, 0.559) | no macro yet |
+| Red cross | west end of the top row | (0.467, 0.322) | yes, unchecked |
+| Red cross | east end of the third row | (0.629, 0.561) | yes, unchecked |
+| Red cross | west end of the bottom row | (0.397, 0.679) | yes, unchecked |
+| Double arrow and marker | west end of the third row | (0.364, 0.559) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -321,8 +321,8 @@ One short street. The chest behind it is the field's own chest seen through the 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Party marker | west end of the street | (0.515, 0.500) | not a stop |
-| Double arrow | east end of the street | (0.559, 0.499) | no macro yet |
-| Chest (field, faint) | below and east of the street | (0.598, 0.613) | no macro yet |
+| Double arrow | east end of the street | (0.559, 0.499) | yes, unchecked |
+| Chest (field, faint) | below and east of the street | (0.598, 0.613) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -332,7 +332,7 @@ Stairs: none.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

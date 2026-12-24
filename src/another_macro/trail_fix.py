@@ -100,7 +100,7 @@ def fitted(m: dict, fit: list) -> dict:
         out["segs"] = [[y(a), x(b), x(c)] for a, b, c in m["segs"]]
     if "links" in m:
         out["links"] = [[x(a), y(b), y(c)] for a, b, c in m["links"]]
-    for k in ("chests", "horrors", "ways"):
+    for k in ("chests", "horrors", "ways", "choice"):
         if k in m:
             out[k] = [[x(a), y(b)] for a, b in m[k]]
     for k in ("arrival", "exit"):
@@ -122,7 +122,13 @@ def learned(events: list[dict], macro: str = "") -> list[dict]:
     path = dungeon_routes.MACROS / f"{name}.yaml"
     if not path.is_file():
         return []
-    dungeons = {d["name"]: d for _, d in dungeon_routes.dungeons(path)}
+    dungeons = {d["name"]: d for i, d in dungeon_routes.dungeons(path) if "/" not in i}
+    # a route's maps follow the shared ones: the route the run took is in its line-up events
+    taken = next((e["route"] for e in events if e.get("route")), None)
+    for k, d in dungeons.items():
+        route = (d.get("routes") or {}).get(taken)
+        if route:
+            dungeons[k] = {**d, "maps": d["maps"] + route["maps"]}
     maps: dict[tuple, dict] = {}
     for e in events:
         if e.get("k") not in ("fit", "stop", "exit_taken", "boss_spot") or e.get("dungeon") not in dungeons:

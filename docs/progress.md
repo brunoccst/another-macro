@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 48 / 82 |
+| Dungeons with a macro | 51 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 42 / 48 |
+| Dungeon macros not tested yet | 45 / 51 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -50,8 +50,11 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
 | Another Grave | built, not tested | ✅ | - | ✅ |
 | Dream Flower | built, not tested | ✅ | - | ✅ |
+| Dreamslip Tower of Time | built, not tested | ✅ | - | ✅ |
 | Edge of Contradiction | built, not tested | ✅ | - | ✅ |
 | Evil's Nest Arena | built, not tested | ✅ | - | ✅ |
+| Forgotten Tale: Unborn Visions | built, not tested | ✅ | - | ✅ |
+| Path of Avarice | built, not tested | ✅ | - | ✅ |
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 1 | built, not tested | ✅ | - | ✅ |
@@ -83,9 +86,6 @@ built (`dungeon-door`, `mode: survey`), not run on the phone yet.
 | Transitory Time Space | - | ✅ | - | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
-| Dreamslip Tower of Time | - | ✅ | - | ✅ |
-| Forgotten Tale: Unborn Visions | - | ✅ | - | ✅ |
-| Path of Avarice | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |

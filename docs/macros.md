@@ -65,6 +65,9 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml) | Otherlands: Ratle Region. Area 4 runs. Not tested yet. |
 | Another Dungeon | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml) | Otherlands: Baruoki Region. Area 3 runs. Not tested yet. |
 | Another Dungeon | [otherlands-elzion-area-2](../macros/dungeon/otherlands-elzion-area-2.yaml) | Otherlands: Elzion Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [path-of-avarice](../macros/dungeon/path-of-avarice.yaml) | Path of Avarice runs. Not tested yet. |
+| Another Dungeon | [forgotten-tale-unborn-visions](../macros/dungeon/forgotten-tale-unborn-visions.yaml) | Forgotten Tale: Unborn Visions runs. Not tested yet. |
+| Another Dungeon | [dreamslip-tower-of-time](../macros/dungeon/dreamslip-tower-of-time.yaml) | Dreamslip Tower of Time runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -214,11 +217,11 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
 | `dream_flower` | Dream Flower | standard | [dream-flower](../macros/dungeon/dream-flower.yaml), not tested |
-| `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | todo |
+| `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | [dreamslip-tower-of-time](../macros/dungeon/dreamslip-tower-of-time.yaml), not tested |
 | `edge_of_contradiction` | Edge of Contradiction | standard | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml), not tested |
 | `evils_nest_arena` | Evil's Nest Arena | standard | [evils-nest-arena](../macros/dungeon/evils-nest-arena.yaml), not tested |
-| `forgotten_tale_unborn_visions` | Forgotten Tale: Unborn Visions | standard | todo |
-| `path_of_avarice` | Path of Avarice | standard | todo |
+| `forgotten_tale_unborn_visions` | Forgotten Tale: Unborn Visions | standard | [forgotten-tale-unborn-visions](../macros/dungeon/forgotten-tale-unborn-visions.yaml), not tested |
+| `path_of_avarice` | Path of Avarice | standard | [path-of-avarice](../macros/dungeon/path-of-avarice.yaml), not tested |
 | `riftbreaker_ark` | Riftbreaker Ark | standard | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml), not tested |
 | `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
 | `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |

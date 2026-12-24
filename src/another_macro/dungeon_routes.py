@@ -131,10 +131,12 @@ def dungeon_files(folder: Path = MACROS) -> list[Path]:
 
 
 def dungeons(path: Path) -> list[tuple[str, dict]]:
-    """A macro file's dungeon and its other chest areas in file order: (id, data); an area's id is "<macro>/<area>"."""
+    """A macro file's dungeon, its other chest areas and its routes' own maps in file order: (id, data); an area's or route's id is "<macro>/<name>"."""
     d = yaml.safe_load(path.read_text(encoding="utf-8"))["dungeon"]
     out = [(path.stem, d)]
     out += [(f"{path.stem}/{a}", {**{k: v for k, v in d.items() if k != "areas"}, **area}) for a, area in (d.get("areas") or {}).items()]
+    out += [(f"{path.stem}/{n}", {**{k: v for k, v in d.items() if k != "routes"}, "boss": r["boss"], "maps": r["maps"]})
+            for n, r in (d.get("routes") or {}).items()]
     return out
 
 

@@ -286,6 +286,8 @@ There is no macro and no stored data to compare with.
 
 ### Open questions
 
+- No macro yet: parts of map 2 and of the Road to Oppression are reached only by "!" pairs, which the run cannot
+  walk, and which of map 2's exits leads where is not drawn.
 - Which way in or out is the arrival and which the exit on maps 1 and 3.
 - Which of map 2's four double arrows leads to which road, and what its stairs icon is.
 

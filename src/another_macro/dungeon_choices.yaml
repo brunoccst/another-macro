@@ -32,3 +32,89 @@ otherlands-baruoki-area-2: {ticket_cost: 2}
 otherlands-baruoki-area-3: {ticket_cost: 2}
 otherlands-elzion-area-2: {ticket_cost: 2}
 otherlands-ratle-area-1: {ticket_cost: 2}
+# Route choice: `route_after: <n>` = the Maps rows every route shares; `routes: {<name>: {boss, words (what names it on
+# screen), maps: [{names, section (its icon heading), count | boss + chests_count}]}}`; the last shared map gets
+# `choice: [[x, y]]` (the drawn spots) and `choice_count` when more choices are drawn than spots are given.
+# A map's `count` is the chests the pictures draw when the page states no number; a key set to null drops it.
+dreamslip-tower-of-time:
+  route_after: 2
+  skip_icons: ['"!"']
+  maps:
+    2: {choice: [[0.619, 0.3], [0.651, 0.3], [0.683, 0.3]]}
+  routes:
+    kid:
+      boss: Lynx
+      words: [Kid, Bandit Dream]
+      maps:
+        - {names: [Bandit Dream], section: "Map 3, Bandit Dream (Kid)", count: 3}
+        - {names: [Parting with an Odd Dream], boss: true, chests_count: 1}
+    harle:
+      boss: Dragon Goddess
+      words: [Harle, Red Moon Dream]
+      maps:
+        - {names: [Red Moon Dream], section: "Map 3, Red Moon Dream (Harle)", count: 3}
+        - {names: [Parting with an Odd Dream], boss: true, chests_count: 1}
+    serge:
+      boss: FATE
+      words: [Serge, Fate Weaver]
+      maps:
+        - {names: ["Fate Weaver's Dream"], section: "Map 3, Fate Weaver's Dream (Serge)", count: 3}
+        - {names: [Parting with an Odd Dream], boss: true, chests_count: 1}
+    starky:
+      boss: Dynacticron
+      words: [Starky, Sparkling Stars]
+      maps:
+        - {names: [Sparkling Stars], section: "Map 3, Sparkling Stars (Starky)", count: 3}
+        - {names: [Parting with an Odd Dream], boss: true, chests_count: 1}
+    glenn:
+      boss: Dark Knight Garai
+      words: [Glenn, Acacia Dragoon]
+      maps:
+        - {names: ["The Acacia Dragoon's Dream"], section: "Map 3, The Acacia Dragoon's Dream (Glenn)", count: 3}
+        - {names: [Parting with an Odd Dream], boss: true, chests_count: 1}
+# Path of Avarice: map 1's one arrow is beside the party (likely the arrival), so its way on is not known. Map 3's three
+# "!" are given as one spot: the others are looked for beside it.
+path-of-avarice:
+  route_after: 3
+  maps:
+    1: {arrival: [0.348, 0.619], exit: null, ways: null}
+    3: {choice: [[0.492, 0.318]], choice_count: 3}
+  routes:
+    cyrus:
+      boss: Transformed Guardy
+      words: [Cyrus, "Tyrant's Demise"]
+      maps: [{names: ["Tyrant's Demise"], boss: true, chests_count: 1}]
+    partitio:
+      boss: Transformed Ricketts
+      words: [Partitio, Destitution]
+      maps: [{names: [Destitution], boss: true, chests_count: 1}]
+    tithi:
+      boss: Transformed Sunny
+      words: [Tithi, Ignominious End]
+      maps: [{names: [Ignominious End], boss: true, chests_count: 1}]
+# Forgotten Tale: maps 1 and 2 are left by a "!" (our reading: the only things drawn to leave by). The sack icons are
+# the page's two sparkle points a map.
+forgotten-tale-unborn-visions:
+  route_after: 3
+  skip_icons: ['Sack with "!"', 'Big "!"']
+  maps:
+    1: {count: 2, exit: [0.34, 0.381], exit_steps: [ask, "yes"], sparkles: [[0.396, 0.381], [0.6, 0.619]]}
+    2: {count: 1, ways: [[0.462, 0.322], [0.635, 0.677]], exit_steps: [ask, "yes"], sparkles: [[0.332, 0.322], [0.508, 0.559]]}
+    3: {count: 3, choice: [[0.34, 0.299], [0.372, 0.299], [0.34, 0.433], [0.372, 0.433]]}
+  routes:
+    cress:
+      boss: Logi
+      words: [Cress, Flames of the Apocalypse]
+      maps: [{names: [Flames of the Apocalypse], boss: true, chests_count: 1}]
+    velvet:
+      boss: Fornjot
+      words: [Velvet, Crumbling Earth]
+      maps: [{names: [Crumbling Earth of the End], boss: true, chests_count: 1}]
+    milla:
+      boss: Aegir
+      words: [Milla, Vortex of Demise]
+      maps: [{names: [Vortex of Demise], boss: true, chests_count: 1}]
+    yuri:
+      boss: Kari
+      words: [Yuri, Wind that Heralds Doom]
+      maps: [{names: [Wind that Heralds Doom], boss: true, chests_count: 1}]
