@@ -1,7 +1,7 @@
 # Edax Unigan
 
-What the wiki says about Edax Unigan and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Edax Unigan and where everything sits on its area maps. The macro `edax-unigan` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Edax Unigan (Another Dungeon)", revision 326663, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -32,9 +32,9 @@ come when the Rain environmental effect is on (about 5% of runs), at the abandon
 | - | Edax Airport | - | - | Start (safe) |
 | - | The Administrator's Office | - | - | Start (safe) |
 | - | Edax Nuaru Uplands | - | - | Sparkle map |
-| - | Transforming Battleship | - | 4 plus 1 one-time | Chest map, Phase Shift |
-| - | Edax Tree of Time (Skyway) | - | 4 plus 1 one-time | Chest map, Phase Shift |
-| - | Edax Xeno-Domain | - | 4 plus 1 one-time | Chest map, Phase Shift |
+| - | Transforming Battleship | - | 4 | Chest map, Phase Shift, plus 1 one-time chest |
+| - | Edax Tree of Time | Skyway | 4 | Chest map, Phase Shift, plus 1 one-time chest |
+| - | Edax Xeno-Domain | - | 4 | Chest map, Phase Shift, plus 1 one-time chest |
 | - | River of Time | - | 5 | Chest map |
 
 The first three dungeon maps each have a Phase Shift device near the entrance, 4 chests plus a one-time
@@ -213,18 +213,18 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gear and double arrow at the west end | start and way out | (0.330, 0.546) | no macro yet |
-| Gear and double arrow at the west end | start and way out | (0.298, 0.536) | no macro yet |
-| "!" at the top right | - | (0.611, 0.303) | no macro yet |
-| Sparkle points | sacks | (0.538, 0.425) | no macro yet |
-| Sparkle points | sacks | (0.467, 0.556) | no macro yet |
-| Sparkle points | sacks | (0.591, 0.548) | no macro yet |
-| Sparkle points | sacks | (0.485, 0.670) | no macro yet |
-| Enemies | - | (0.479, 0.327) | no macro yet |
-| Enemies | - | (0.454, 0.451) | no macro yet |
-| Enemies | - | (0.553, 0.696) | no macro yet |
-| Horror | red star | (0.579, 0.574) | no macro yet |
-| Party marker | not a stop | (0.622, 0.449) | no macro yet |
+| Gear and double arrow at the west end | start and way out | (0.330, 0.546) | yes, unchecked |
+| Gear and double arrow at the west end | start and way out | (0.298, 0.536) | yes, unchecked |
+| "!" at the top right | - | (0.611, 0.303) | yes, unchecked: tried as a door (our reading) |
+| Sparkle points | sacks | (0.538, 0.425) | yes, unchecked |
+| Sparkle points | sacks | (0.467, 0.556) | yes, unchecked |
+| Sparkle points | sacks | (0.591, 0.548) | yes, unchecked |
+| Sparkle points | sacks | (0.485, 0.670) | yes, unchecked |
+| Enemies | - | (0.479, 0.327) | not a stop |
+| Enemies | - | (0.454, 0.451) | not a stop |
+| Enemies | - | (0.553, 0.696) | not a stop |
+| Horror | red star | (0.579, 0.574) | yes, unchecked |
+| Party marker | not a stop | (0.622, 0.449) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -245,25 +245,25 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.579, 0.298) | no macro yet |
-| Green "!" | most likely the Phase Shift device | (0.453, 0.409) | no macro yet |
-| Chests | cubes | (0.514, 0.321) | no macro yet |
-| Chests | cubes | (0.666, 0.323) | no macro yet |
-| Chests | cubes | (0.588, 0.559) | no macro yet |
-| Chests | cubes | (0.428, 0.676) | no macro yet |
-| "!" | - | (0.453, 0.289) | no macro yet |
-| "!" | - | (0.532, 0.392) | no macro yet |
-| "!" | - | (0.739, 0.391) | no macro yet |
-| "!" | - | (0.484, 0.511) | no macro yet |
-| "!" | - | (0.612, 0.511) | no macro yet |
-| "!" | - | (0.452, 0.628) | no macro yet |
-| Shortcut-tool icon | one-time chest | (0.758, 0.297) | no macro yet |
-| Enemies | - | (0.618, 0.323) | no macro yet |
-| Enemies | - | (0.437, 0.440) | no macro yet |
-| Enemies | - | (0.515, 0.559) | no macro yet |
-| Enemies | - | (0.475, 0.676) | no macro yet |
-| Enemies | - | (0.686, 0.676) | no macro yet |
-| Horror | - | (0.764, 0.442) | no macro yet |
+| Exit | way out | (0.579, 0.298) | yes, unchecked |
+| Green "!" | most likely the Phase Shift device | (0.453, 0.409) | not a stop |
+| Chests | cubes | (0.514, 0.321) | yes, unchecked |
+| Chests | cubes | (0.666, 0.323) | yes, unchecked |
+| Chests | cubes | (0.588, 0.559) | yes, unchecked |
+| Chests | cubes | (0.428, 0.676) | yes, unchecked |
+| "!" | - | (0.453, 0.289) | not a stop |
+| "!" | - | (0.532, 0.392) | not a stop |
+| "!" | - | (0.739, 0.391) | not a stop |
+| "!" | - | (0.484, 0.511) | not a stop |
+| "!" | - | (0.612, 0.511) | not a stop |
+| "!" | - | (0.452, 0.628) | not a stop |
+| Shortcut-tool icon | one-time chest | (0.758, 0.297) | not a stop |
+| Enemies | - | (0.618, 0.323) | not a stop |
+| Enemies | - | (0.437, 0.440) | not a stop |
+| Enemies | - | (0.515, 0.559) | not a stop |
+| Enemies | - | (0.475, 0.676) | not a stop |
+| Enemies | - | (0.686, 0.676) | not a stop |
+| Horror | - | (0.764, 0.442) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -282,29 +282,29 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.551, 0.255) | no macro yet |
-| Green "!" | most likely the Phase Shift device | (0.479, 0.612) | no macro yet |
-| Chests | cubes | (0.470, 0.276) | no macro yet |
-| Chests | cubes | (0.429, 0.500) | no macro yet |
-| Chests | cubes | (0.692, 0.500) | no macro yet |
-| Chests | cubes | (0.708, 0.727) | no macro yet |
-| "!" | - | (0.503, 0.342) | no macro yet |
-| "!" | - | (0.455, 0.452) | no macro yet |
-| "!" | - | (0.728, 0.342) | no macro yet |
-| "!" | - | (0.616, 0.563) | no macro yet |
-| "!" | - | (0.664, 0.674) | no macro yet |
-| Shortcut-tool icon | one-time chest | (0.692, 0.276) | no macro yet |
-| Enemies | - | (0.643, 0.278) | no macro yet |
-| Enemies | - | (0.433, 0.389) | no macro yet |
-| Enemies | - | (0.688, 0.389) | no macro yet |
-| Enemies | - | (0.655, 0.611) | no macro yet |
-| Enemies | - | (0.551, 0.722) | no macro yet |
-| Horror | - | (0.495, 0.501) | no macro yet |
-| Party marker | not a stop | (0.601, 0.722) | no macro yet |
+| Exit | way out | (0.551, 0.255) | yes, unchecked |
+| Green "!" | most likely the Phase Shift device | (0.479, 0.612) | not a stop |
+| Chests | cubes | (0.470, 0.276) | yes, unchecked |
+| Chests | cubes | (0.429, 0.500) | yes, unchecked |
+| Chests | cubes | (0.692, 0.500) | yes, unchecked |
+| Chests | cubes | (0.708, 0.727) | yes, unchecked |
+| "!" | - | (0.503, 0.342) | not a stop |
+| "!" | - | (0.455, 0.452) | not a stop |
+| "!" | - | (0.728, 0.342) | not a stop |
+| "!" | - | (0.616, 0.563) | not a stop |
+| "!" | - | (0.664, 0.674) | not a stop |
+| Shortcut-tool icon | one-time chest | (0.692, 0.276) | not a stop |
+| Enemies | - | (0.643, 0.278) | not a stop |
+| Enemies | - | (0.433, 0.389) | not a stop |
+| Enemies | - | (0.688, 0.389) | not a stop |
+| Enemies | - | (0.655, 0.611) | not a stop |
+| Enemies | - | (0.551, 0.722) | not a stop |
+| Horror | - | (0.495, 0.501) | yes, unchecked |
+| Party marker | not a stop | (0.601, 0.722) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.274 | 0.469 to 0.608; 0.705 to 0.753 |
+| 0.274 | 0.469 to 0.616; 0.705 to 0.753 |
 | 0.389 | 0.418 to 0.750 |
 | 0.500 | 0.429 to 0.702 |
 | 0.611 | 0.486 to 0.702 |
@@ -321,25 +321,25 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.483, 0.260) | no macro yet |
-| Green "!" | most likely the Phase Shift device | (0.676, 0.263) | no macro yet |
-| Chests | cubes | (0.610, 0.275) | no macro yet |
-| Chests | cubes | (0.404, 0.422) | no macro yet |
-| Chests | cubes | (0.534, 0.565) | no macro yet |
-| Chests | cubes | (0.746, 0.709) | no macro yet |
-| "!" | - | (0.436, 0.386) | no macro yet |
-| "!" | - | (0.627, 0.386) | no macro yet |
-| "!" | - | (0.563, 0.529) | no macro yet |
-| "!" | - | (0.487, 0.667) | no macro yet |
-| "!" | - | (0.547, 0.679) | no macro yet |
-| "!" | - | (0.707, 0.669) | no macro yet |
-| Shortcut-tool icon | one-time chest | (0.451, 0.569) | no macro yet |
-| Enemies | - | (0.539, 0.283) | no macro yet |
-| Enemies | - | (0.723, 0.283) | no macro yet |
-| Enemies | - | (0.695, 0.427) | no macro yet |
-| Enemies | - | (0.616, 0.568) | no macro yet |
-| Enemies | - | (0.708, 0.709) | no macro yet |
-| Horror | - | (0.442, 0.427) | no macro yet |
+| Exit | way out | (0.483, 0.260) | yes, unchecked |
+| Green "!" | most likely the Phase Shift device | (0.676, 0.263) | not a stop |
+| Chests | cubes | (0.610, 0.275) | yes, unchecked |
+| Chests | cubes | (0.404, 0.422) | yes, unchecked |
+| Chests | cubes | (0.534, 0.565) | yes, unchecked |
+| Chests | cubes | (0.746, 0.709) | yes, unchecked |
+| "!" | - | (0.436, 0.386) | not a stop |
+| "!" | - | (0.627, 0.386) | not a stop |
+| "!" | - | (0.563, 0.529) | not a stop |
+| "!" | - | (0.487, 0.667) | not a stop |
+| "!" | - | (0.547, 0.679) | not a stop |
+| "!" | - | (0.707, 0.669) | not a stop |
+| Shortcut-tool icon | one-time chest | (0.451, 0.569) | not a stop |
+| Enemies | - | (0.539, 0.283) | not a stop |
+| Enemies | - | (0.723, 0.283) | not a stop |
+| Enemies | - | (0.695, 0.427) | not a stop |
+| Enemies | - | (0.616, 0.568) | not a stop |
+| Enemies | - | (0.708, 0.709) | not a stop |
+| Horror | - | (0.442, 0.427) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -358,15 +358,15 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.682, 0.347) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.576, 0.380) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.653, 0.380) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.513, 0.498) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.673, 0.498) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.518, 0.618) | no macro yet |
-| Cubes | six drawn; the chest table lists five chests | (0.686, 0.618) | no macro yet |
-| Horror | - | (0.598, 0.500) | no macro yet |
-| Party marker | the arrival | (0.471, 0.618) | no macro yet |
+| Exit | way out | (0.682, 0.347) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.576, 0.380) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.653, 0.380) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.513, 0.498) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.673, 0.498) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.518, 0.618) | no: map left out |
+| Cubes | six drawn; the chest table lists five chests | (0.686, 0.618) | no: map left out |
+| Horror | - | (0.598, 0.500) | no: map left out |
+| Party marker | the arrival | (0.471, 0.618) | no: map left out |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -381,7 +381,7 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

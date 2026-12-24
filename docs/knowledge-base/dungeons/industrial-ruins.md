@@ -88,7 +88,37 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Future tab of the door map, label "Industrial Ruins". Hard takes a green key card, Very Hard a red one.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | Chest 1 | (0.592, 0.391) | 2026-12-24 | White Bolt x1. Found only after looking around |
+| 1 | Chest 2 | (0.436, 0.610) | 2026-12-24 | No chest showed. A door bubble shows at (0.429, 0.610) |
+| 2 | Chest 3 | (0.537, 0.499) | 2026-12-24 | Iron Ingot x3 |
+| 2 | Exit | (0.649, 0.391) | 2026-12-24 | A "!" that asks "Activate the elevator?" (No / Yes). No ground arrow |
+
+### What the macro's checks are based on
+
+The wiki data below. Only map 2's exit step is based on the phone.
+
+### Fallbacks left
+
+- Maps 1 and 2: the stored layout could not be lined up with the area map on arrival, so stored values are used.
+- Map 1: chest 2 is not reached.
+
+### Open questions
+
+- Whether the door on map 1 leads to the room with chest 2 (likely: the area map draws a "!" there).
+
+### History
+
+- 2026-12-24, Hard, first run: chests 2 of 3, 10 battles, stopped at map 2's exit after 12 minutes. The exit is now pressed as a "!".
 
 ## Icons on the area maps
 Source: the three minimaps (1200 x 675) on the wiki page above, read 2026-12-23 with a pixel grid laid
@@ -186,7 +216,7 @@ No Horror is drawn on map 3. No map shows a sparkle, a fishing spot, an NPC or a
 
 ### Against the stored data
 
-The macro's data was generated from this section; no run has checked it.
+The macro's data was generated from this section. Map 2's exit is pressed as a "!" (seen 2026-12-24).
 
 ### Open questions
 

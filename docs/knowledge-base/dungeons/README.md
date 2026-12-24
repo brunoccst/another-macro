@@ -27,9 +27,9 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dragon Palace | [dragon-palace.md](dragon-palace.md) | no phone notes yet (macro not tested) |
 | Dream Flower | [dream-flower.md](dream-flower.md) | no phone notes yet (macro not tested) |
 | Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | no phone notes yet (macro not tested) |
-| Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
+| Edax Unigan | [edax-unigan.md](edax-unigan.md) | no phone notes yet (macro not tested) |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | no phone notes yet (macro not tested) |
-| Entrana | [entrana.md](entrana.md) | wiki facts only: no macro or phone notes yet |
+| Entrana | [entrana.md](entrana.md) | no phone notes yet (macro not tested) |
 | Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | no phone notes yet (macro not tested) |
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | no phone notes yet (macro not tested) |
@@ -40,7 +40,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | wiki facts only: no macro or phone notes yet |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
-| Jasmond | [jasmond.md](jasmond.md) | wiki facts only: no macro or phone notes yet |
+| Jasmond | [jasmond.md](jasmond.md) | no phone notes yet (macro not tested) |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | no phone notes yet (macro not tested) |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
 | Meigoku | [meigoku.md](meigoku.md) | no phone notes yet (macro not tested) |

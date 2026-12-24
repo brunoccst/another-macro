@@ -371,12 +371,16 @@ def _hub_kind(icon: str) -> str | None:
 def _hub_map(row: dict, sections: dict, over: dict, free: bool, where: str) -> dict:
     """One map of a dungeon with `areas:`. [free]: a hub or the map beside it, walked back and forth (its exits are
     doors the run reads; [over] gives `doors` and `door_ends` where the icons don't). Else a chest map: its chests,
-    then its way on."""
+    then its way on. A chest map that holds its boss has no way on: [over] says `boss: true`."""
     name = row["Regular name"]
+    names = [name] + ([row["Rare name"]] if row["Rare name"] not in ("", "-") else [])
     part = next((body for head, body in sections.items() if re.fullmatch(rf"Map \d+, {re.escape(name)}", head)), None)
-    if part is None:
-        raise DraftError(f"{where}: no '### Map <n>, {name}' section under the icons")
     over = dict(over)
+    if part is None:
+        if not free:
+            raise DraftError(f"{where}: no '### Map <n>, {name}' section under the icons")
+        # a hub no picture draws: walked on the live area map, its doors read there
+        return {"names": names, "free": True, **over, "enemies": False, "unchecked": True}
     # a hub whose picture gives no streets is walked on the live area map
     segs, links = _streets(part, where) if any("Street row (y)" in t[0] for t in _tables(part) if t) else ([], [])
     found: dict = {"chest": [], "horror": [], "sparkle": [], "arrival": [], "exit": []}
@@ -387,7 +391,6 @@ def _hub_map(row: dict, sections: dict, over: dict, free: bool, where: str) -> d
         line = f"{where}, icon row '{r['Icon']} | {r['Meaning']}'"
         at = _point(r.get("Phone x, y", ""), line)
         found[kind].append(_snap(at, r["Meaning"], segs, line) if segs else list(at))
-    names = [name] + ([row["Rare name"]] if row["Rare name"] not in ("", "-") else [])
     out: dict = {"names": names}
     if free:
         out["free"] = True
@@ -407,18 +410,21 @@ def _hub_map(row: dict, sections: dict, over: dict, free: bool, where: str) -> d
         if doors:
             out["doors"] = doors
     else:
-        if len(found["exit"]) != 1 or len(found["arrival"]) > 1:
+        exits = 0 if over.get("boss") else 1
+        if "exit" not in over and len(found["exit"]) != exits or len(found["arrival"]) > 1:
             raise DraftError(f"{where}: {len(found['exit'])} exit and {len(found['arrival'])} arrival icons")
         if found["arrival"]:
             out["arrival"] = found["arrival"][0]
-        out["exit"] = found["exit"][0]
+        if found["exit"]:
+            out["exit"] = found["exit"][0]
     out.update(over)
     out.update(enemies=False, unchecked=True)
     return out
 
 
 def _area_maps(dungeon_id: str, rows: list[dict], sections: dict, choices: dict) -> dict[str, dict]:
-    """`areas:` of the choices file, in order: each area's boss and maps (the free maps, its chest map, the boss room)."""
+    """`areas:` of the choices file, in order: each area's boss and maps (the free maps, its chest map, the boss room).
+    With `boss_on_map` the boss stands on the chest map itself and there is no room after it."""
     by_name = {r["Regular name"]: r for r in rows}
     free = choices.get("free") or {}
     out = {}
@@ -428,7 +434,9 @@ def _area_maps(dungeon_id: str, rows: list[dict], sections: dict, choices: dict)
             where = f"{dungeon_id}.md, area {key}, {name}"
             if name not in by_name:
                 raise DraftError(f"{where}: not in the Maps table")
-            over = {**(free.get(name) or {})}
+            over = {**((free if name in free else choices.get("maps") or {}).get(name) or {})}
+            if name not in free and area.get("boss_on_map"):
+                over["boss"] = True
             extra = (area.get("doors") or {}).get(name)
             if extra:
                 over["doors"] = extra
@@ -437,7 +445,8 @@ def _area_maps(dungeon_id: str, rows: list[dict], sections: dict, choices: dict)
         if len(chest) != 1 or chest[0] is not maps[-1]:
             raise DraftError(f"{dungeon_id}.md, area {key}: its last map, and only it, must be a chest map")
         # the boss room has no picture; it is known by the boss's name, or by the chest map's title when it keeps it
-        maps.append({"names": [area["boss"], chest[0]["names"][0]], "boss": True, "chests_count": 1, "unchecked": True})
+        if not area.get("boss_on_map"):
+            maps.append({"names": [area["boss"], chest[0]["names"][0]], "boss": True, "chests_count": 1, "unchecked": True})
         out[key] = {"boss": area["boss"], "maps": maps}
     return out
 

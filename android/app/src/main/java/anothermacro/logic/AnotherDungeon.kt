@@ -2069,7 +2069,7 @@ object AnotherDungeon {
             }
             // a door that did not take the party on is not used again, unless its chest map's turn is still to come
             val to = s.ways.getValue(here)[step.n].to
-            val later = to != null && spec.maps.indices.any { it != goal && !spec.maps[it].free && !spec.maps[it].boss && FreeRoute.name(spec.maps[it]) == to }
+            val later = to != null && spec.maps.indices.any { it != goal && !spec.maps[it].free && !FreeRoute.room(spec.maps[it]) && FreeRoute.name(spec.maps[it]) == to }
             if (!later && key !in s.unnamed) s.failed += key
         }
     }
@@ -2121,7 +2121,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         val spec = r.spec
         val s = r.search!!
-        val candidates = spec.maps.indices.filter { it != idx && !spec.maps[it].boss }
+        val candidates = spec.maps.indices.filter { it != idx && !FreeRoute.room(spec.maps[it]) }
         fun note(answer: String, text: String, to: String?) {
             MacroLog.i("door at ${fmt(door.at)}: '${text.take(120)}' → $answer" + (to?.let { " ($it)" } ?: ""))
             Trail.event(ctx, "door", "dungeon" to spec.name, "map" to idx + 1, "door" to listOf(door.at.x, door.at.y),
@@ -2196,7 +2196,7 @@ object AnotherDungeon {
         s.changes++
         val map = r.nextMap ?: whereAmI(r).also { r.nextMap = it }
         if (map != null) {
-            if (!r.spec.maps[map].boss) learnWay(r, key, door, FreeRoute.name(r.spec.maps[map]))
+            if (!FreeRoute.room(r.spec.maps[map])) learnWay(r, key, door, FreeRoute.name(r.spec.maps[map]))
             return
         }
         val away = FreeRoute.elsewhere(r.rawTitle, r.spec.maps, others) ?: return

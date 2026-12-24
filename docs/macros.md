@@ -75,6 +75,9 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [temporal-surveillance-ship-kairos-blood-ritual-site](../macros/dungeon/temporal-surveillance-ship-kairos-blood-ritual-site.yaml) | Temporal Surveillance Ship Kairos - Blood Ritual Site runs. Not tested yet. |
 | Another Dungeon | [omegapolis](../macros/dungeon/omegapolis.yaml) | Omegapolis runs. Not tested yet. |
 | Another Dungeon | [future-garulea-continent](../macros/dungeon/future-garulea-continent.yaml) | Future Garulea Continent runs. Not tested yet. |
+| Another Dungeon | [entrana](../macros/dungeon/entrana.yaml) | Entrana runs. Not tested yet. |
+| Another Dungeon | [edax-unigan](../macros/dungeon/edax-unigan.yaml) | Edax Unigan runs. Not tested yet. |
+| Another Dungeon | [jasmond](../macros/dungeon/jasmond.yaml) | Jasmond runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -256,10 +259,10 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `proto_eden` | Proto Eden | standard | [proto-eden](../macros/dungeon/proto-eden.yaml), not tested |
 | `toto_dreamland` | Toto Dreamland | standard | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml), not tested |
 | `antiquity_garulea_continent` | Antiquity Garulea Continent | standard | todo |
-| `edax_unigan` | Edax Unigan | standard | todo |
-| `entrana` | Entrana | standard | todo |
+| `edax_unigan` | Edax Unigan | standard | [edax-unigan](../macros/dungeon/edax-unigan.yaml), not tested |
+| `entrana` | Entrana | standard | [entrana](../macros/dungeon/entrana.yaml), not tested |
 | `future_garulea_continent` | Future Garulea Continent | standard | [future-garulea-continent](../macros/dungeon/future-garulea-continent.yaml), not tested |
-| `jasmond` | Jasmond | standard | todo |
+| `jasmond` | Jasmond | standard | [jasmond](../macros/dungeon/jasmond.yaml), not tested |
 | `omegapolis` | Omegapolis | standard | [omegapolis](../macros/dungeon/omegapolis.yaml), not tested |
 | `present_garulea_continent` | Present Garulea Continent | standard | [present-garulea-continent](../macros/dungeon/present-garulea-continent.yaml), not tested |
 | `underworld` | Underworld | standard | [underworld](../macros/dungeon/underworld.yaml) |

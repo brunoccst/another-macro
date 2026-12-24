@@ -51,8 +51,11 @@ object FreeRoute {
 
     fun name(m: AnotherDungeon.MapSpec): String = m.names.first()
 
+    /** A boss room: a boss map with no stored streets. A boss map with streets is a chest map its boss stands on. */
+    fun room(m: AnotherDungeon.MapSpec): Boolean = m.boss && m.layout == null
+
     private fun index(maps: List<AnotherDungeon.MapSpec>, to: String): Int =
-        maps.indexOfFirst { m -> !m.boss && m.names.any { Ocr.norm(it) == Ocr.norm(to) } }
+        maps.indexOfFirst { m -> !room(m) && m.names.any { Ocr.norm(it) == Ocr.norm(to) } }
 
     /**
      * The map the party is headed for from a free map: a free map whose sparkles are not taken yet (when they are
@@ -61,7 +64,7 @@ object FreeRoute {
     fun goal(maps: List<AnotherDungeon.MapSpec>, done: Set<String>, sparkles: Boolean): Int? {
         val bags = if (!sparkles) -1 else maps.indexOfFirst { it.free && it.sparkles.isNotEmpty() && name(it) !in done }
         if (bags >= 0) return bags
-        return maps.indexOfFirst { !it.free && !it.boss }.takeIf { it >= 0 }
+        return maps.indexOfFirst { !it.free && !room(it) }.takeIf { it >= 0 }
     }
 
     /** One door of one map. */
@@ -152,7 +155,7 @@ object FreeRoute {
         val here = maps.flatMap { m -> m.names.map { Ocr.norm(it) } }.toSet()
         val all = " ${Ocr.norm(text)} "
         for ((area, theirs) in others) {
-            val i = theirs.indexOfFirst { m -> !m.boss && !m.free && m.names.any { Ocr.norm(it).let { n -> n !in here && " $n " in all } } }
+            val i = theirs.indexOfFirst { m -> !room(m) && !m.free && m.names.any { Ocr.norm(it).let { n -> n !in here && " $n " in all } } }
             if (i >= 0) return area to i
         }
         return null
