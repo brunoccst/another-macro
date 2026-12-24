@@ -248,6 +248,9 @@ the progress tables. It never overwrites a macro.
 - A door or stairs icon whose words say no more than where it is counts as one of the two `ways`. On the
   first map a single one is its exit (nothing comes before that map); a boss map's single one is its
   arrival. A blue arrow beside two others is left out.
+- In a `pick:` dungeon, a start or safe map with no "Map n" section is stored by name only: the run stops if it
+  stands on it. When that is the start map, `start_by_hand: true` makes the macro refuse to run until `from` is 2 or
+  higher, so no key is spent to stand there: enter, walk off the start map by hand, then run.
 - A boss map whose rows or stairs are not given as y values is treated as one with no picture.
 - No `walk_scale` is drafted: the gaps between a drawing's street rows don't tell how far a hold walks.
 - A boss map drawn without streets is treated as one with no picture.

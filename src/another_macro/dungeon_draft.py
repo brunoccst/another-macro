@@ -146,7 +146,7 @@ SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
 # a `pick:` dungeon's Maps table: what its Notes cell calls each kind of map
-GROUPS = {"chest maps": "chest", "junk maps": "sparkle", "safe maps": "safe", "boss rooms": "boss"}
+GROUPS = {"chest maps": "chest", "junk maps": "sparkle", "femur maps": "sparkle", "safe maps": "safe", "boss rooms": "boss"}
 # icon meanings that are no stop of a dungeon with several bosses
 NOT_STOPS = ("something to press", "the page does not say what it means", "left over", "a label")
 
@@ -313,12 +313,18 @@ def _picked_map(row: dict, sections: dict, over: dict, where: str) -> dict:
                 "chests_count": count, "unchecked": True, **over}
     part = next((body for head, body in sections.items() if re.fullmatch(rf"Map \d+, {re.escape(regular)}", head)), None)
     if part is None:
+        # a start or safe map no picture draws: nothing is stored to walk, and the run stops on it
+        if group in ("start", "safe") and "segs" not in over:
+            return {"names": [regular], "group": group, "enemies": False, "unchecked": True, **over}
         raise DraftError(f"{where}: no '### Map <n>, {regular}' section under the icons")
     segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
     icons = _icons(part, segs, where, set(over), several=True, points=True)
     if len(icons["exit"]) != 2:
         raise DraftError(f"{where}: {len(icons['exit'])} 'exit' icons, need the two doors")
-    out: dict = {"names": [regular], "group": group, "segs": segs, "links": links, "chests": icons["chests"]}
+    out: dict = {"names": [regular], "group": group}
+    if _in_pixels(segs):
+        out["units"] = "picture"
+    out.update(segs=segs, links=links, chests=icons["chests"])
     if icons["sparkles"]:
         out.update(sparkles=icons["sparkles"], sparkle_icons=True)
     if icons["horrors"]:
@@ -575,6 +581,7 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     if taken:
         block["routes"] = taken
     return {"dungeon": block, "difficulties": difficulties, "ticket": eligible,
+            "by_hand": bool(choices.get("start_by_hand")),
             "hunt": bool(choices.get("hunt_horrors")),
             "areas": list(choices["areas"]) if areas else []}
 
@@ -612,7 +619,14 @@ DEFEAT = """  defeat_all: {global: defeat_all, choices: ["on", "off"], help: "Af
   clear_max_battles: {default: 15, show_if: defeat_all, type: number, help: "Most fights for one map, in case the banner is missed (0 = no limit)."}"""
 
 
-def _wording(d: dict) -> dict[str, str]:
+# `start_by_hand:` in the choices file: the start map has no stored streets, so the run must not spend keys to stand on it
+BY_HAND = """  # the start map has no stored streets yet: a run from outside would spend the keys and stop there
+  - if: not (from == '2' or from == '3' or from == '4' or from == '5' or from == 'boss')
+    then: [{stop: "stopped before any key: the start map is not mapped. Enter the dungeon, walk off the start map by hand, then run with From = 2"}]
+"""
+
+
+def _wording(d: dict, by_hand: bool = False) -> dict[str, str]:
     """The template's sentences that differ for a dungeon with maps picked at random, or with hub maps."""
     if d.get("areas"):
         return {
@@ -649,7 +663,7 @@ def _wording(d: dict) -> dict[str, str]:
         }
     n = d["pick"]["maps"]
     last = n + 2
-    return {
+    out = {
         "@RUN@": f"{n} maps picked at random at their doors (every chest or sparkle\n# spot on "
                  "each, fighting the battles on the way), then one of the bosses.",
         "@DOES@": f"{n} maps picked at their doors (chest maps first), then a boss.",
@@ -658,6 +672,10 @@ def _wording(d: dict) -> dict[str, str]:
         "@LAYOUT@": "each map's layout; the maps are a set, not an order, and each walk is planned on arrival.",
         "@PATHS@": "(tested: false, unchecked maps).",
     }
+    if by_hand:
+        out["@DOES@"] += " Enter it and leave the start map by hand, then run with From = 2."
+        out["@FROM@"] = f"2 to {last - 1} = picked maps, {last} = boss. Walk off the start map first: empty or 1 stops."
+    return out
 
 
 def macro_text(dungeon_id: str, data: dict) -> str:
@@ -697,7 +715,10 @@ def macro_text(dungeon_id: str, data: dict) -> str:
     text = text.replace("@KEYS@", "\n".join(keys))
     for mark, line in optional.items():
         text = text.replace(mark + "\n", line + "\n" if line else "")
-    for mark, line in _wording(d).items():
+    text = text.replace("@BYHAND@\n", BY_HAND if data.get("by_hand") else "")
+    if data.get("by_hand"):
+        text = re.sub(r"(?m)^# Start it anywhere on the field .*$", "# Enter it yourself and walk off the start map (it is not mapped yet), then run it with From = 2.", text)
+    for mark, line in _wording(d, data.get("by_hand", False)).items():
         text = text.replace(mark, line)
     text = text.replace("@ID@", dungeon_id).replace("@NAME@", d["name"]).replace("@ERA@", d["era"])
 

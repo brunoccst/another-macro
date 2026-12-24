@@ -87,6 +87,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [mysterious-vortex-warped-cochlea](../macros/dungeon/mysterious-vortex-warped-cochlea.yaml) | Mysterious Vortex - Warped Cochlea runs. Not tested yet. |
 | Another Dungeon | [transitory-time-space](../macros/dungeon/transitory-time-space.yaml) | Transitory Time Space runs. Not tested yet. |
 | Another Dungeon | [ephemeral-time-space](../macros/dungeon/ephemeral-time-space.yaml) | Ephemeral Time Space runs. Not tested yet. |
+| Another Dungeon | [antiquity-garulea-continent](../macros/dungeon/antiquity-garulea-continent.yaml) | Antiquity Garulea Continent runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
@@ -268,7 +269,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `snake_liver_damaku` | Snake Liver Damaku | standard | [snake-liver-damaku](../macros/dungeon/snake-liver-damaku.yaml), not tested |
 | `proto_eden` | Proto Eden | standard | [proto-eden](../macros/dungeon/proto-eden.yaml), not tested |
 | `toto_dreamland` | Toto Dreamland | standard | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml), not tested |
-| `antiquity_garulea_continent` | Antiquity Garulea Continent | standard | todo |
+| `antiquity_garulea_continent` | Antiquity Garulea Continent | standard | [antiquity-garulea-continent](../macros/dungeon/antiquity-garulea-continent.yaml), not tested |
 | `edax_unigan` | Edax Unigan | standard | [edax-unigan](../macros/dungeon/edax-unigan.yaml), not tested |
 | `entrana` | Entrana | standard | [entrana](../macros/dungeon/entrana.yaml), not tested |
 | `future_garulea_continent` | Future Garulea Continent | standard | [future-garulea-continent](../macros/dungeon/future-garulea-continent.yaml), not tested |

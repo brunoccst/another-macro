@@ -143,6 +143,14 @@ present-garulea-continent:
     9:
       segs: [[0.39, 0.449, 0.551], [0.612, 0.49, 0.51]]
       links: [[0.5, 0.39, 0.612]]
+# Antiquity Garulea: no picture of the three safe maps, and the run starts on one (Gadaro): `start_by_hand:` makes the
+# macro refuse to spend keys until the start map is left by hand. Take it out once Gadaro is stored.
+antiquity-garulea-continent:
+  pick: {maps: 3}
+  currency: [Femur, Superior Dogu]
+  start_by_hand: true
+  # a ticket skip with no ticket would enter, and stop on the start map with the keys spent
+  cat_ticket: false
 # Kairos: the door leads to the ship, where the dungeon and its level are picked (`ship:`). No map 4 picture: its one
 # chest and the boss are swept for. No Cat Express Ticket: a skip is for a level-4 clear and how the door's Skip meets the
 # ship is not known.

@@ -113,9 +113,20 @@ def test_picked_maps():
                 assert (m["group"] == "boss") == bool(m.get("boss")), (did, m["names"])
                 if m.get("boss"):
                     assert m.get("boss_name") and "exits" not in m, (did, m["names"])
+                elif m["group"] in ("start", "safe") and "segs" not in m:
+                    # a map no picture draws: nothing stored to walk
+                    assert not {"exits", "links", "chests"} & set(m) and m.get("enemies") is False, (did, m["names"])
                 else:
                     assert len(m.get("exits", [])) == 2 and m.get("segs") and m.get("enemies") is False, (did, m["names"])
                     assert not {"exit", "ways", "arrival", "path"} & set(m), (did, m["names"])
+
+
+def test_unmapped_start_map_spends_no_key():
+    """A run that enters stands on the start map: with no streets stored there, the macro must refuse before entering."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            if "pick" in data and any(m["group"] == "start" and "segs" not in m for m in data["maps"]):
+                assert "stopped before any key" in f.read_text(encoding="utf-8"), did
 
 
 def test_free_maps():

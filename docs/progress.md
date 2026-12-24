@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 70 / 82 |
+| Dungeons with a macro | 71 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 15 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 64 / 70 |
+| Dungeon macros not tested yet | 65 / 71 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -76,6 +76,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
 | Proto Eden | built, not tested | ✅ | - | ✅ |
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
+| Antiquity Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Future Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Present Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Mysterious Vortex - Warped Cochlea | built, not tested | ✅ | - | ✅ |
@@ -110,7 +111,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
 | Ruins of Rucyana | - | ✅ | - | ✅ |
-| Antiquity Garulea Continent | - | ✅ | - | ✅ |
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
