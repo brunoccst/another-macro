@@ -124,7 +124,7 @@ The trail keeps `door` (the door, the text read, the destination and the answer)
 
 A map with `free: true` can be walked back and forth (a hub, or a map beside it). It is never swept and never cleared
 of enemies. Its stops are taken once (`sparkles`, those that show an icon as for picked maps); then the run searches
-the way to the next map, one door at a time. `omegapolis` and `future-garulea-continent` use it (not tested).
+the way to the next map, one door at a time. `omegapolis`, `future-garulea-continent`, `edax-unigan`, `entrana` and `jasmond` use it (not tested).
 
 | Key | Where | What it means |
 |---|---|---|
@@ -134,7 +134,7 @@ the way to the next map, one door at a time. `omegapolis` and `future-garulea-co
 | `currency` | dungeon | as above: no door, exit or blockage question naming one is answered Yes, and walks don't answer blockage questions by themselves |
 
 The goal is a free map whose sparkles are not taken (a chest map closes behind the party), else the area's first
-chest map. A known way (a `to`, or one learned earlier) is walked at once. Else, in this order: the doors of this map
+chest map (one the boss stands on counts; a boss room with no streets is never a door's target). A known way (a `to`, or one learned earlier) is walked at once. Else, in this order: the doors of this map
 not tried yet (stored ones first, nearest first), the door icons the area map shows and the `door_ends` street ends,
 then the nearest free map that still has untried doors, last the doors whose question named no map. A map with no
 `segs` is walked on the live area map (reported). Yes is answered only to a question that spends nothing and names a
@@ -217,7 +217,9 @@ the progress tables. It never overwrites a macro.
   `area` option and no `defeat_all`. The names under `free:` become `free` maps: exit icons are their `doors` (or
   what `doors` / `door_ends` say there, or in an area's `doors`), "Sparkle point" icons their `sparkles`; a map with
   no street table has no `segs`. A boss room with no picture is added to each area, named after the boss, then the
-  chest map.
+  chest map. An area with `boss_on_map: true` has no boss room: its chest map is the boss map (chests, then a sweep
+  for the boss), with no exit. A `free:` name with no "Map n" section is a hub no picture draws: it has no doors
+  stored, and they are read on the live area map. `maps: {<name>: {arrival, exit}}` answers for a chest map.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
   `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
 

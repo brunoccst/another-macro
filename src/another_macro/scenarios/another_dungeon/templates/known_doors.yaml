@@ -61,10 +61,10 @@ Snake Liver Damaku: {era: Present, unchecked: true, locked: true}
 Proto Eden: {era: Future, unchecked: true, locked: true}
 Toto Dreamland: {era: Future, continent: Migleina Continent}
 Antiquity Garulea Continent: {era: Antiquity, continent: Garulea Continent}
-Edax Unigan: {unchecked: true, locked: true}
-Entrana: {unchecked: true, locked: true}
+Edax Unigan: {era: Hollow, unchecked: true, locked: true}
+Entrana: {era: Hollow, unchecked: true, locked: true}
 Future Garulea Continent: {era: Future, continent: Garulea Continent, label: Fut. Garulea Continent}
-Jasmond: {unchecked: true, locked: true}
+Jasmond: {era: Hollow, unchecked: true, locked: true}
 Omegapolis: {era: Hollow, unchecked: true, locked: true}
 Present Garulea Continent: {era: Present, continent: Garulea Continent}
 Mysterious Vortex - Warped Cochlea: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}
