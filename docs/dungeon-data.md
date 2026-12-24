@@ -228,6 +228,12 @@ with a screenshot and says the map, the party's spot and that the party is still
 goes on from there with no key. A title that matches no map, read after the exit of an unchecked
 map, is taken as the next map and reported with the text read.
 
+The followed spot comes from the hold times. A hold whose finger was down unusually long or short (against the latest
+holds of the run) counts the difference; after a battle the spot is read once before the next stairs (minimap first); a
+flick that did nothing walks back to the stairs when the read spot shows the party off them; and a first run that can't
+line the map up starts its first walk from the marker read a little off the stored way in. Each hold logs the ms held and
+the first and last moving frame.
+
 The trail keeps `fit` (stored and live streets, the line-up, the raw title), `stop` (each stop and
 whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. A party spot in
 `stop` and `exit_taken` says `party_from`: `read` (off a map) or `followed` (worked out from hold times). Only a

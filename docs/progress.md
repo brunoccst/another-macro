@@ -239,8 +239,11 @@ is confirmed on the phone yet.
 
 Built 2026-12-24, not tested on the phone: a box over the field is closed with its own button before a walk, a search or a missing
 report (the login-bonus ad is watched); a chest in view with no "!" is walked to before the area map is opened; a battle at a stair
-flick keeps the same spot; a chest opened by the walk ends the walk; the step "ask" takes one last look. The position fixes (hold
-times, read after a battle) are not built.
+flick keeps the same spot; a chest opened by the walk ends the walk; the step "ask" takes one last look.
+
+Position fixes, built 2026-12-24, not tested on the phone: a hold whose finger was down unusually long or short counts that in the
+followed spot; the spot is read once before stairs after any battle; a missed flick walks back to the stairs from the spot read; a
+first run that can't line the map up starts from the marker it read.
 
 ## Read the player's items
 
