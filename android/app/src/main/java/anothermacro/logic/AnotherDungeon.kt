@@ -1431,7 +1431,7 @@ object AnotherDungeon {
             is Door.Listed -> { ctx.tap(Point(0.5, 0.93)); ctx.wait(1.0); return null }
             is Door.Closed -> { r.searched += "map ${idx + 1}: a way did not open: '${got.text.take(100)}'"; return null }
             is Door.Silent -> {
-                if (mark == null) Trail.missing(ctx, "map ${idx + 1}: no "!" or sign at a way", r.trailFields())
+                if (mark == null) Trail.missing(ctx, "map ${idx + 1}: no \"!\" or sign at a way", r.trailFields())
                 return null
             }
         }
