@@ -1850,7 +1850,7 @@ object AnotherDungeon {
             when (val got = takeDoor(r, ms, doors[n], idx, candidates)) {
                 is Door.Silent -> {
                     note("nothing", "", null)
-                    Trail.missing(ctx, "map ${r.place} (${ms.names.first()}): no "!" or sign at the door ${fmt(doors[n])}", r.trailFields())
+                    Trail.missing(ctx, "map ${r.place} (${ms.names.first()}): no \"!\" or sign at the door ${fmt(doors[n])}", r.trailFields())
                 }
                 is Door.Closed -> { note("closed", got.text, null); read += got.text }
                 is Door.Moved -> {
