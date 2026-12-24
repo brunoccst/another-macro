@@ -65,7 +65,7 @@ Edax Unigan: {unchecked: true, locked: true}
 Entrana: {unchecked: true, locked: true}
 Future Garulea Continent: {era: Future, continent: Garulea Continent, label: Fut. Garulea Continent}
 Jasmond: {unchecked: true, locked: true}
-Omegapolis: {unchecked: true, locked: true}
+Omegapolis: {era: Hollow, unchecked: true, locked: true}
 Present Garulea Continent: {era: Present, continent: Garulea Continent}
 Mysterious Vortex - Warped Cochlea: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}
 Mysterious Vortex - Dust City: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}

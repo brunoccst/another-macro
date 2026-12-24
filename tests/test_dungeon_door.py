@@ -33,7 +33,7 @@ def test_every_entry_has_an_era_tab_unless_unchecked():
     for name, e in doors().items():
         if e.get("unchecked") and "era" not in e:
             continue
-        assert e.get("era") in {"Antiquity", "Present", "Future", "???"}, name
+        assert e.get("era") in {"Antiquity", "Present", "Future", "???", "Hollow"}, name
 
 
 def test_every_listed_dungeon_has_a_door_entry():
