@@ -134,7 +134,9 @@ Walking accuracy (predicting a walk from the time the finger was down, with shor
 view's scroll): the first gate, by scroll alone, failed in one town (2026-12-24); the `calibrate-walk`
 macro then scored the hold-time formula in two towns (2026-12-24) and missed the gate too: predictions
 were good (86 of 100 within 0.003, 98 of 100 within 0.005, 99 needed), but no short stop could be
-corrected without the area map, so dungeon walking is unchanged ([how to run it](writing-scenarios.md#calibrating-walks)).
+corrected without the area map. The cause is a pause of the game while walking; `calibrate-walk` now finds it in the view's
+scroll over time and corrects the end point. Its retest is pending, and dungeon walking is unchanged until it passes
+([how to run it](writing-scenarios.md#calibrating-walks)).
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
 (all chests and the boss; its maps are confirmed) and

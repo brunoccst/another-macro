@@ -167,21 +167,25 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
 The macro `calibrate-walk` checks how well the time the finger was down predicts where a walk ends.
 Start it on the field, in the middle of a long street of a town (no battles, no keys). `span`
 (default 0.1 of the map's width) is how far left and right of the start the party may walk; walls
-end the range. Use `from` and `to` to run one part (holds, swipes, stroke, goals), and `reps` and `goals` to set its size.
+end the range. Use `from` and `to` to run one part (holds, swipes, stroke, goals, freezes), and `reps`, `goals` and `freezes` to set its size.
 
 The prediction, in seconds and map widths: `0.0292 x held - 0.0050 x planned slide x (0.1 / reach) -
 0.0023`, times a scale measured in the town as the run goes. The area map after each walk is the
 truth; the marker nearest the predicted spot is taken. Gold map icons look like the party marker, so the
 run first walks a little and takes the blob that moved; blobs that did not move are icons. A walk that ends at a street's end is left out.
-When the view scrolled clearly less than predicted (or the scroll can't be read), the minimap says
-where the party is, and it replaces the prediction only when they differ by more than 0.008. A goal
-walk that ended short is then closed with one more walk.
+The game sometimes pauses for a second or two while the finger is down (about every 60 s), so the
+walk ends short. The macro reads the view's scroll over time: a walk was paused when the view starts to
+move later than 0.9 s, or stands still for more than 0.9 s on the way. The paused time's distance is
+taken off the predicted spot (no map is read for that), and a goal walk that ended short is closed with
+a short walk. A walk with a gap of over 0.5 s between frames is reported as unsure. Part `freezes` starts
+walks just before the next expected pause and saves a screenshot during one (that walk is not scored).
 
 Each walk is logged and saved in the trail as `calib_walk`: asked and held time, the scroll over
-time, the spot before and after, the prediction, the minimap read and every marker seen. The gate,
+time, the spot before and after, the prediction, the pauses found and every marker seen. The gate,
 before dungeons walk this way, counts normal walks (those that did not stop more than 0.010 short):
-80 of 100 within 0.003 and 99 of 100 within 0.005, and every short stop noticed and ended within
-0.005 without the area map. To judge it, run `goals: 50` in two towns and add the two results.
+80 of 100 within 0.003 and 99 of 100 within 0.005, at most 5 in 100 wrongly taken as paused, and at
+least 15 short stops, every one noticed and ended within 0.005 without the area map. To judge it, run
+`from: goals`, `goals: 50` and `freezes: 10` in two towns and add the two results.
 
 ## Run trails: what this game adds
 

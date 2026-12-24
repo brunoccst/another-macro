@@ -6,11 +6,12 @@ group: other
 icon: wrench
 description: "Measure how far the party walks for each swipe and hold. Start it mid-street in a town."
 params:
-  from: {default: "", help: "part run: start at this part: holds, swipes, stroke or goals (empty = the first)"}
+  from: {default: "", help: "part run: start at this part: holds, swipes, stroke, goals or freezes (empty = the first)"}
   to: {default: "", help: "part run: stop after this part (empty = the last)"}
   span: {default: 0.1, help: "how far left and right of the start the party may walk (map widths)"}
   reps: {default: 5, help: "walks per hold time and direction, and per swipe"}
-  goals: {default: 100, help: "random spots to walk to in the last part"}
+  goals: {default: 100, help: "random spots to walk to in the goals part"}
+  freezes: {default: 10, help: "walks timed to cross the game's next pause, in the freezes part"}
 screens: [field]
 unknown_timeout_s: 60
 how:
