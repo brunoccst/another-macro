@@ -230,7 +230,7 @@ is confirmed on the phone yet.
 | Mimic hunt | Route stored, not tested on the phone |
 | Enemy hunt (blocked streets) | Walked on the phone (2026-12-23): done after a resume; fixes for the stop after the last enemy and for a cut leg not tested on the phone |
 | Horror mission | Route stored, not tested on the phone |
-| Magical Forest | Built: stored tours for all 6 mission types from a picture of its area map; not run on the phone |
+| Magical Forest | Enemy mission walked on the phone (2026-12-24), Sams and exit found; the fix for a box in front of the exit door and the other 5 mission types are not tested |
 | Choose which missions to swap | Not built |
 
 ## Read the player's items
