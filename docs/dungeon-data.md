@@ -61,7 +61,8 @@ Positions are fractions of the screen as the opened area map shows them.
 | `bosses` | `[x, y]` of each boss spot, in a dungeon with several bosses (no `boss` key, no boss map): stops of the path. The "!" is pressed only there; no fight at a spot is screenshotted and reported. A way taken back to an earlier map stops the run |
 | `units` | `picture`: the map's positions are pixels of the wiki's drawing, not screen fractions (only on an unchecked map; no `path`). The first look places them (below); with no sure line-up the run stops there |
 | `unchecked` | `true`: no run has confirmed this map (needs the dungeon's `tested: false`). See "First run of an unchecked map" |
-| `ways` | `[[x, y], [x, y]]`, instead of `arrival` and `exit` on an unchecked map whose two ways are not told apart |
+| `ways` | `[[x, y], [x, y], ...]`, instead of `arrival` and `exit` on an unchecked map whose ways are not told apart. Two: the one the party did not come in at is the exit. Three or more: [Several ways](#several-ways) |
+| `search_ways` | `true`: two `ways`, one of them a "!" that asks, tried like three or more |
 | `choice`, `choice_count` | the spots at the end of this map where a route is picked, and how many choices are drawn. The run goes to each (the one that was right before first, then beside the first spot when spots are missing), presses the "!" or sign there and answers Yes only to a question naming the chosen route; never more presses than drawn choices, then it stops with a screenshot |
 | `enemies` | `false` = the run doesn't clear the map's enemies |
 | `steps` | fixed moves for a map without a layout: `bubble` (open the "!" here), `U`/`D` (flick), `L 1000`/`R 1000` (hold), `chest L` (walk until a chest's "!" shows), `boss L` (walk until the boss's question shows, pressing a "!" on the way; past the end without it, walk back once), `gate` (a "!" that asks to travel on: Yes), `yes` (Yes to a travel question), `ask` (tap the "!" and leave its menu open; before a `text` step it checks that the destination list shows, else closes the box and asks again), `shop <item>` (the Souvenir Shop: exchange the item for Toto Medals, allowed spend), `sams` (the Lab: press every "!" walking east from the door, up to four Sams), `leave` (at the exit door: press the "!" bubbles in turn, cancel the mission swap box, answer Yes to the door's question), `tap 0.59 0.28` (tap a fixed screen spot, fractions), `text <words>` (tap that on-screen text, e.g. a menu entry), `ok` (tap away a toast or box), `wait <s>`, `mission` (read the mission book; stops the run when it is not the medal search) |
@@ -211,6 +212,20 @@ both axes: the street rows' distance on the phone (0.095 to 0.14 of the screen's
 live stairs and street ends are tried against the drawn ones; at least three must meet. The area map draws
 only what was walked, so on arrival there is usually too little.
 
+### Several ways
+
+A map with three or more `ways` (or `search_ways`) has no known way on. The arrival is the way nearest the
+party. After the map's stops the others are tried, one by one: the one learned to lead on first, else the
+shortest walk through the stops to it (planned on arrival). At each the run presses the "!" or ground sign and
+answers Yes only to a question that asks to buy, use or give nothing.
+
+- A later map: the way is kept on the phone, told in the run outcome and in the trail (`way_on`).
+- An earlier map: the run takes the same door back and tries the next way; the finished stops are not walked
+  again.
+- No other way the stored streets reach (a dead end): the run goes back by the way it came in, and tries the
+  next one there.
+- At most 8 map changes; then it stops with a screenshot. `from` starts again with no key.
+
 ### Picture maps
 
 The game centres a map on the screen ([what was seen](knowledge-base/playing-on-the-phone.md#where-the-area-map-draws-a-map)),
@@ -259,7 +274,7 @@ the progress tables. It never overwrites a macro.
 
 - Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key
   switches), Cat Express Ticket (`cat_ticket`), required characters, streets, stairs, chests, Horrors,
-  arrival and exit (or two `ways`). The era tab, area and label come from the stored door list.
+  arrival and exit (or two or more `ways`). The era tab, area and label come from the stored door list.
 - `portal` in the choices file is copied to the block. `chests_unknown: true` there keeps the Maps table's chest
   count for a map whose picture draws none.
 - A way the page only reads ("(our reading)", "arrival or exit") becomes one of `ways`: the run takes the
@@ -288,7 +303,8 @@ the progress tables. It never overwrites a macro.
 - Several rows of type Boss and no map marked `(boss)`: each "boss spot" icon is a stop (`bosses`), their number
   must equal the rows'. "Something to press" and other icons the page can't explain are no stops. The last map's
   one door is its arrival; the portal out has no stored spot, so after its stops the run looks for it, answers Yes
-  only to a question about leaving, and says so. With two ways on the last map it leaves by the other one.
+  only to a question about leaving, and says so. With two ways on the last map the portal is looked for first,
+  and the other way is taken only when none is found.
 - A dungeon of one map with one boss: that map is the boss map.
 - A route choice is given in the choices file: `route_after` (how many Maps rows every route shares), `routes` (each one's
   boss, words and own maps) and, on the last shared map, `choice` (the drawn spots, with `choice_count` when more choices

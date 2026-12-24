@@ -111,8 +111,10 @@ object AnotherDungeon {
                        val samTour: SamTour? = null,
                        /** No run has confirmed this map's stored data (`unchecked: true`): it is lined up with the area map on arrival and every repeat is capped ([CarefulRun]). */
                        val unchecked: Boolean = false,
-                       /** Two ways off the map that the source does not tell apart (`ways:`): the one the party comes in at is the arrival, the other the exit. */
+                       /** Ways off the map that the source does not tell apart (`ways:`): the one the party comes in at is the arrival; of two the other is the exit, of more the run tries them ([WaySearch]). */
                        val ways: List<Point> = emptyList(),
+                       /** Two ways, one of them a "!" that asks (`search_ways:`): tried like three or more. */
+                       val searchWays: Boolean = false,
                        /** The positions are pixels of the wiki's drawing (`units: picture`): nothing is walked until the first look has placed them. */
                        val picture: Boolean = false,
                        /** Boss spots on a map of a dungeon with several bosses (`bosses:`): stops of the path, each "!" pressed only there. */
@@ -138,6 +140,8 @@ object AnotherDungeon {
                        val sideRooms: List<SideRoom> = emptyList(),
                        /** The statues' stored starts were never measured (`measure_start: true`): each is checked by one look ([measuredStart]). */
                        val measureStart: Boolean = false) {
+        /** The way on is found by trying ([WaySearch]). */
+        val searches get() = ways.size >= 3 || searchWays && ways.size == 2
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -493,6 +497,7 @@ object AnotherDungeon {
                 } ?: emptyList(),
                 unchecked = m["unchecked"] == true,
                 ways = lists(m["ways"]).map { Point(it[0], it[1]) },
+                searchWays = m["search_ways"] == true,
                 picture = m["units"] == "picture",
                 bosses = lists(m["bosses"]).map { Point(it[0], it[1]) },
                 choice = lists(m["choice"]).map { Point(it[0], it[1]) },
@@ -790,6 +795,17 @@ object AnotherDungeon {
         var live: MutableList<Point>? = null
         /** The map an exit was just taken toward: wins a tie when two maps share a title. */
         var expect: Int? = null
+        /** Several ways ([WaySearch]), by map: the way the party came in at (-1 not known), the ways tried as "map.way", the map changes, the titles and data of the maps walked, and the map a way back leads to again. */
+        val arrivals = HashMap<Int, Int>()
+        val waysTried = HashSet<String>()
+        var wayChanges = 0
+        val titles = HashMap<Int, String>()
+        val walkedSpecs = HashMap<Int, MapSpec>()
+        var returnTo: Int? = null
+        /** The way each map was last left by, to stand at when a way back leads there. */
+        val leftBy = HashMap<Int, Point>()
+        /** The portal out of a dungeon with several bosses was looked for on its last map. */
+        var portalLooked = false
         /** A BannerWatch is reading the whole screen for "the enemies have disappeared" (no extra look after a win needed). */
         var watching = false
         /** A battle was fought since the party's spot was last read off a map: read it once before the next stairs. */
@@ -1074,9 +1090,11 @@ object AnotherDungeon {
             }
             if (parts != null && part > parts.to) ctx.stop("failed: part run: the party is on map ${part + 1}, past map ${parts.to + 1}")
             // several bosses: a way taken that leads back would walk the run's maps again
-            if (spec.bossStops > 0 && idx < r.map) ctx.stop("${spec.name}: stopped, the way taken from map ${r.map + 1} led back to map ${idx + 1} " +
+            if (spec.bossStops > 0 && idx < r.map && r.returnTo != idx) ctx.stop("${spec.name}: stopped, the way taken from map ${r.map + 1} led back to map ${idx + 1} " +
                 "(${r.bossesBeaten} of ${spec.bossStops} bosses fought); party still inside")
-            if (idx != r.map || r.newPlace) {
+            if (r.returnTo == idx) {
+                backOn(r, idx)
+            } else if (idx != r.map || r.newPlace) {
                 r.newPlace = false
                 noteClock(r, "map ${idx + 1}")
                 if (spec.pick > 0) runCatching { ctx.store.put(placeKey(r), DoorChoice.Saved(r.place, idx).toString()) }
@@ -1135,6 +1153,7 @@ object AnotherDungeon {
                 task(r, if (spec.pick > 0) "Map ${r.place}/${DoorChoice.bossPlace(spec.pick)}: ${spec.maps[idx].names.first()}"
                     else "Map ${idx + 1}/${spec.maps.size}: ${spec.maps[idx].names.first()}")
                 ctx.count("maps")
+                r.titles[idx] = r.mapTitle
             }
             val ms = locatedSpec(r, (r.fitted ?: spec.maps[idx]).shifted(r.shift))
             r.caps?.time(System.currentTimeMillis(), r.battleMs - r.mapBattleMs)?.let { carefulStop(r, ms, it) }
@@ -1236,6 +1255,16 @@ object AnotherDungeon {
                     if (r.pass < parts.repeat) nextPass(r, ms, parts) else { r.partEnd = true; MacroLog.status("Map ${idx + 1}: part run done, stopped before the exit") }
                 }
                 ms.free -> ctx.timed("way") { findWay(r, ms, idx) }
+                // several bosses, the last map with a drawn way too: the portal out first, that way only when none is found
+                spec.bossStops > 0 && idx == spec.maps.lastIndex && ms.ways.size >= 2 && !r.portalLooked -> {
+                    r.portalLooked = true
+                    r.leaving = true
+                    r.searched += "map ${idx + 1}: ${r.bossesBeaten} of ${spec.bossStops} bosses fought; the portal out has no stored spot: looking for it"
+                    ctx.timed("sweep") { lookAround(r, ms) }
+                    // the look moved the party: its spot is read before the next walk
+                    r.exitTries = 1; r.unsure = r.pos != null
+                }
+                ms.searches && ms.exit != null -> ctx.timed("way") { tryWays(r, ms, idx) }
                 ms.choice.isNotEmpty() -> ctx.timed("route choice") { chooseRoute(r, ms, idx) }
                 // maps picked at random: before `exit`, as the next map is not the next of the list
                 spec.pick > 0 && ms.exits.isNotEmpty() -> {
@@ -1278,6 +1307,153 @@ object AnotherDungeon {
     }
 
     private fun wayKey(r: Run, idx: Int) = "ways.${r.spec.id}.${idx + 1}"
+
+    private fun onKey(r: Run, idx: Int) = "on.${r.spec.id}.${idx + 1}"
+
+    private fun learnedWay(r: Run, idx: Int) = runCatching { r.ctx.store.get(onKey(r, idx))?.toIntOrNull() }.getOrNull()
+
+    /** A way back led to map [idx], walked before: its stops are not walked again. */
+    private fun backOn(r: Run, idx: Int) {
+        val ms = r.walkedSpecs[idx] ?: r.spec.maps[idx]
+        r.returnTo = null
+        // the way that led on from here ended in a dead end: not learned any more
+        runCatching { r.ctx.store.put(onKey(r, idx), "") }
+        r.leftBy[idx]?.let { r.pos = it; r.planPos = it }
+        r.map = idx; r.fitted = ms; r.shift = 0.0; r.live = mutableListOf(); r.cleared = true; r.leaving = false
+        r.chestsDone = ms.chests.size; r.bossesDone = ms.bosses.size; r.legsDone = ms.path?.size ?: 0
+        r.retryLater.clear()
+        r.mapTitle = r.titles[idx] ?: r.rawTitle
+        r.mapNamed = Ocr.norm(r.mapTitle).contains(Ocr.norm(r.spec.name))
+        AreaNav.align = if (r.spec.areaMapScrolls || ms.scrolls) ms.layout else null
+        Route.cameraEdge = ms.cameraEdge
+        task(r, "Map ${idx + 1}: back again, its stops are done")
+    }
+
+    /**
+     * The end of a map with several ways: they are tried one after another ([WaySearch.order]) until one leads to a
+     * later map, which is learned. A way that leads to an earlier map is taken back again. A map with no other way the
+     * stored streets reach is left by the way the party came in at. Nothing left stops the run.
+     */
+    private fun tryWays(r: Run, ms: MapSpec, idx: Int) {
+        val ctx = r.ctx
+        if (r.dry) ctx.stop("failed: dry run: trying a way would tap: run the part up to this map without Dry run")
+        val layout = ms.layout ?: carefulStop(r, ms, "it has no stored streets to walk to a way")
+        r.walkedSpecs[idx] = ms
+        val arrival = r.arrivals[idx] ?: -1
+        val candidates = r.spec.maps.indices.filter { it != idx }
+        task(r, "Map ${idx + 1}: trying the ways on")
+        while (true) {
+            if (r.wayChanges >= WaySearch.MAX_CHANGES) carefulStop(r, ms, "the way on was not found in ${WaySearch.MAX_CHANGES} map changes")
+            val tried = ms.ways.indices.filter { "$idx.$it" in r.waysTried }.toSet()
+            val from = r.pos ?: ms.arrival ?: ms.ways.first()
+            val n = WaySearch.order(layout, from, ms.ways, arrival, tried, learnedWay(r, idx), emptyList()).firstOrNull()
+            if (n == null) {
+                if (tried.isNotEmpty() || arrival < 0 || idx == 0) carefulStop(r, ms, "every way was tried and none leads on")
+                r.searched += "map ${idx + 1}: no other way can be walked to from here (a dead end): back by the way in"
+                val got = takeWay(r, ms, ms.ways[arrival], idx, candidates)
+                if (got == null || got >= idx) carefulStop(r, ms, "the way back did not lead back")
+                r.wayChanges++
+                r.returnTo = got; r.nextMap = got; r.moved = true
+                return
+            }
+            r.waysTried += "$idx.$n"
+            val way = ms.ways[n]
+            val got = takeWay(r, ms, way, idx, candidates)
+            when {
+                got == null -> MacroLog.i("the way at ${fmt(way)} did not take the party on")
+                got < idx -> {
+                    r.wayChanges++
+                    r.searched += "map ${idx + 1}: the way at ${fmt(way)} leads back to map ${got + 1}: taken back again"
+                    if (pressHere(r, idx = got, candidates = r.spec.maps.indices.filter { it != got }, door = null) != idx)
+                        carefulStop(r, ms, "the way back from map ${got + 1} did not lead here again: take it by hand")
+                    r.wayChanges++
+                    r.pos = way
+                }
+                else -> {
+                    r.wayChanges++
+                    if (learnedWay(r, idx) != n) {
+                        runCatching { ctx.store.put(onKey(r, idx), "$n") }
+                        Trail.event(ctx, "way_on", "dungeon" to r.spec.name, "map" to idx + 1, "way" to listOf(way.x, way.y), "to" to got + 1)
+                        r.searched += "way found: the one at ${fmt(way)} on map ${idx + 1} leads on to map ${got + 1}"
+                    }
+                    r.leftBy[idx] = way
+                    r.moved = true; r.nextMap = got
+                    return
+                }
+            }
+        }
+    }
+
+    /** Walks to the way at [door] on map [idx] and takes it: the map the party is then on, or null when it did not take it on. */
+    private fun takeWay(r: Run, ms: MapSpec, door: Point, idx: Int, candidates: List<Int>): Int? {
+        val ctx = r.ctx
+        val leg = plannedLeg(r, ms, door, "door")
+        if (leg != null) walkLeg(r, ms, leg, door) else searchWalk(r, ms.layout!!, door, "way at ${fmt(door)} (no fixed path)")
+        fight(r)
+        r.pos = door
+        val seg = ms.layout?.let { Route.segOf(it, door) }
+        // a way drawn at its street's end: a little further into the wall when no sign shows
+        val wall = seg?.let { if (it.x2 - door.x <= door.x - it.x1) 1.0 else -1.0 }
+        return pressHere(r, idx, candidates, wall?.let { it to table(ctx, ms).holdMs(WALL_PUSH).toLong() })
+    }
+
+    /**
+     * Presses the "!" or ground sign where the party stands on map [idx] and answers its question (Yes only when it
+     * spends nothing): the map the party is on after it, or null when it did not take it on. [door] is the push tried
+     * when no sign shows.
+     */
+    private fun pressHere(r: Run, idx: Int, candidates: List<Int>, door: Pair<Double, Long>?): Int? {
+        val ctx = r.ctx
+        fun sign(): Match? {
+            var mark: Match? = null
+            val until = System.currentTimeMillis() + 3000
+            while (mark == null && System.currentTimeMillis() < until) {
+                ctx.refresh()
+                mark = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
+                if (mark == null) ctx.wait(0.25)
+            }
+            return mark
+        }
+        r.expect = idx + 1
+        var mark = sign()
+        if (mark == null && door != null) { Stick.walk(ctx, door.first, door.second); ctx.wait(0.4); fight(r); mark = sign() }
+        mark?.let { ctx.tap(it); ctx.wait(1.5) }
+        val got = readDoor(r, idx, candidates, pressed = mark != null)
+        when (got) {
+            is Door.Moved -> {}
+            is Door.Asked -> {
+                val yes = DoorChoice.mayAnswerYes(got.text, r.spec.currency)
+                MacroLog.i("question at the way: '${got.text.take(120)}' → ${if (yes) "Yes" else "No"}")
+                ctx.tapExact(if (yes) got.yes else got.no); ctx.wait(if (yes) 2.0 else 1.5)
+                if (!yes) { r.searched += "map ${idx + 1}: a way asked '${got.text.take(100)}': answered No (it may spend something)"; return null }
+                if ("major trial" in Ocr.norm(got.text)) r.bossNext = true
+            }
+            is Door.Listed -> { ctx.tap(Point(0.5, 0.93)); ctx.wait(1.0); return null }
+            is Door.Closed -> { r.searched += "map ${idx + 1}: a way did not open: '${got.text.take(100)}'"; return null }
+            is Door.Silent -> {
+                if (mark == null) Trail.missing(ctx, "map ${idx + 1}: no "!" or sign at a way", r.trailFields())
+                return null
+            }
+        }
+        return landed(r, idx).takeIf { it != idx }
+    }
+
+    /** The map the party came to from map [idx]. Null when it is still on it or no title is read. */
+    private fun landed(r: Run, idx: Int): Int? {
+        waitForField(r.ctx, 8); r.ctx.wait(0.5)
+        r.expect = idx + 1
+        val titled = arrivalTitle(r, idx, 6.0)
+        if (titled != null) return titled
+        val now = whereAmI(r)
+        // map names that are cut off don't tell an earlier map: its title as it read before does
+        if (cutStem(r.spec.maps.first().names.first()) != null) {
+            val seen = r.titles.entries.filter { it.key != idx && it.value.isNotBlank() && Ocr.similarity(r.rawTitle.trim(), it.value.trim()) >= SEEN_TITLE }
+            seen.firstOrNull()?.let { return it.key }
+        }
+        return now
+    }
+
+    private const val SEEN_TITLE = 0.95
 
     /**
      * The end of a map where a route is picked: each stored spot in turn, press what shows there (a "!" or a ground
@@ -1583,13 +1759,19 @@ object AnotherDungeon {
         if (found == null) r.searched += "map ${idx + 1}: " + (if (ways.isEmpty() || stored.picture) "" else
             (parties.firstOrNull()?.let { "the party arrived at ${fmt(it)}, not at the stored way in ${ways.joinToString(" or ") { w -> fmt(w) }}; " }
                 ?: "the party was not seen on arrival; ")) + "the stored layout could not be lined up with the area map: stored values kept"
-        // two unlabelled ways: the one the party came in at is the arrival (remembered for a run that begins on this map)
-        if (stored.ways.size == 2) {
-            val known = if (fresh) null else runCatching { ctx.store.get(wayKey(r, idx))?.toIntOrNull() }.getOrNull()?.takeIf { it in 0..1 }
+        // unlabelled ways: the one the party came in at is the arrival (remembered for a run that begins on this map)
+        if (stored.ways.size >= 2) {
+            val known = if (fresh) null else runCatching { ctx.store.get(wayKey(r, idx))?.toIntOrNull() }.getOrNull()?.takeIf { it in stored.ways.indices }
             val way = known ?: CarefulRun.arrivalWay(ms.ways, party)
             if (fresh && party != null) runCatching { ctx.store.put(wayKey(r, idx), "$way") }
             else if (known == null) r.searched += "map ${idx + 1}: which way is the exit is a guess (no arrival seen)"
-            ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[1 - way])
+            val exit = if (!ms.searches) 1 - way else {
+                // (an arrival not seen is left in: a way that leads back is taken back again)
+                r.arrivals[idx] = if (fresh) way else known ?: -1
+                WaySearch.order(ms.layout!!, ms.ways[way], ms.ways, r.arrivals.getValue(idx), emptySet(), learnedWay(r, idx), stopsOf(ctx, ms))
+                    .firstOrNull() ?: ms.ways.indices.first { it != way }
+            }
+            ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[exit])
         }
         val start = walkedTo ?: if (fresh) ms.arrival ?: party else party ?: ms.arrival
         val picked = r.spec.pick > 0 || stored.free

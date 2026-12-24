@@ -20,7 +20,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Beast King's Castle | [beast-kings-castle.md](beast-kings-castle.md) | no phone notes yet (macro not tested) |
 | Burning Beast King's Castle | [burning-beast-kings-castle.md](burning-beast-kings-castle.md) | - |
 | Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | no phone notes yet (macro not tested) |
-| City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | wiki facts only: no macro or phone notes yet |
+| City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | no phone notes yet (macro not tested) |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | no phone notes yet (macro not tested) |
 | Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
@@ -63,13 +63,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Otherlands: Baruoki Region. Area 2 | [otherlands-baruoki-area-2.md](otherlands-baruoki-area-2.md) | no phone notes yet (macro not tested) |
 | Otherlands: Baruoki Region. Area 3 | [otherlands-baruoki-area-3.md](otherlands-baruoki-area-3.md) | no phone notes yet (macro not tested) |
 | Otherlands: Baruoki Region. Area 4 | [otherlands-baruoki-area-4.md](otherlands-baruoki-area-4.md) | no phone notes yet (macro not tested) |
-| Otherlands: Elzion Region. Area 1 | [otherlands-elzion-area-1.md](otherlands-elzion-area-1.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 1 | [otherlands-elzion-area-1.md](otherlands-elzion-area-1.md) | no phone notes yet (macro not tested) |
 | Otherlands: Elzion Region. Area 2 | [otherlands-elzion-area-2.md](otherlands-elzion-area-2.md) | no phone notes yet (macro not tested) |
-| Otherlands: Elzion Region. Area 3 | [otherlands-elzion-area-3.md](otherlands-elzion-area-3.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Elzion Region. Area 3 | [otherlands-elzion-area-3.md](otherlands-elzion-area-3.md) | no phone notes yet (macro not tested) |
 | Otherlands: Elzion Region. Area 4 | [otherlands-elzion-area-4.md](otherlands-elzion-area-4.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 1 | [otherlands-ratle-area-1.md](otherlands-ratle-area-1.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | wiki facts only: no macro or phone notes yet |
-| Otherlands: Ratle Region. Area 3 | [otherlands-ratle-area-3.md](otherlands-ratle-area-3.md) | wiki facts only: no macro or phone notes yet |
+| Otherlands: Ratle Region. Area 3 | [otherlands-ratle-area-3.md](otherlands-ratle-area-3.md) | no phone notes yet (macro not tested) |
 | Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | no phone notes yet (macro not tested) |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | no phone notes yet (macro not tested) |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |

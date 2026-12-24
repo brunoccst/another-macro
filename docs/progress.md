@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 73 / 82 |
+| Dungeons with a macro | 77 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 17 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 67 / 73 |
+| Dungeon macros not tested yet | 71 / 77 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -64,6 +64,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 1 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 1 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 1 | built, not tested | ✅ | - | ✅ |
 | Mayu's Dream World | built, not tested | ✅ | - | ✅ |
 | The Riftbreaker | built, not tested | ✅ | - | ✅ |
@@ -71,6 +72,8 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Baruoki Region. Area 2 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 2 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 3 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Elzion Region. Area 3 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Beast King's Castle | built, not tested | ✅ | - | ✅ |
 | Former KMS HQ | built, not tested | ✅ | - | ✅ |
 | Ruins of Rucyana | built, not tested | ✅ | - | ✅ |
@@ -97,6 +100,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
+| City of Lost Paradise | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Holy Meadow | built, not tested | ✅ | - | ✅ |
@@ -108,11 +112,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
-| Otherlands: Elzion Region. Area 1 | - | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
-| Otherlands: Elzion Region. Area 3 | - | ✅ | - | ✅ |
-| Otherlands: Ratle Region. Area 3 | - | ✅ | - | ✅ |
-| City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
 <!-- /generated:dungeons -->
 
@@ -223,13 +223,15 @@ stops):
 [Dream Flower](knowledge-base/dungeons/dream-flower.md)
 (now tried from the arrival spot first);
 Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
-[Elzion 2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
+[Elzion 1](knowledge-base/dungeons/otherlands-elzion-area-1.md), [2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [3](knowledge-base/dungeons/otherlands-elzion-area-3.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [3](knowledge-base/dungeons/otherlands-ratle-area-3.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
+And with maps of three ways or a way that asks, tried until one leads on (Elzion 1 and 3, Ratle 3 above, and
+[City of Lost Paradise](knowledge-base/dungeons/city-of-lost-paradise.md), whose sparkles are read on arrival).
 And with maps picked at random, each read at its door:
 [Present Garulea Continent](knowledge-base/dungeons/present-garulea-continent.md).
 
 No macro yet, their pages lack something a run needs (the first look in the game can answer it):
-Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost
-Paradise (map 2 draws three ways) and Iscariot (map 3 draws one way).
+Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map) and Iscariot (map 3
+draws one way).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

@@ -90,10 +90,10 @@ These pictures are wider than 16:9: phone x = (0.75 px + 90) / 2400, phone y = 0
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.346, 0.365) | no macro yet |
+| Chest | chest | (0.346, 0.365) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.400, 0.383) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.468, 0.347) | no macro yet |
-| Chest | chest | (0.653, 0.484) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.468, 0.347) | yes, unchecked |
+| Chest | chest | (0.653, 0.484) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -110,13 +110,13 @@ These pictures are wider than 16:9: phone x = (0.75 px + 90) / 2400, phone y = 0
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.420, 0.348) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.526, 0.382) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.574, 0.369) | no macro yet |
-| Chest | chest | (0.425, 0.485) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.340, 0.583) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.420, 0.348) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.526, 0.382) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.574, 0.369) | yes, unchecked |
+| Chest | chest | (0.425, 0.485) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.340, 0.583) | no: on a street part nothing reaches |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.503, 0.617) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.452, 0.652) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.452, 0.652) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -133,16 +133,16 @@ These pictures are wider than 16:9: phone x = (0.75 px + 90) / 2400, phone y = 0
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.442, 0.317) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.481, 0.298) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.442, 0.317) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.481, 0.298) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.520, 0.321) | not a stop |
-| Chest | chest | (0.555, 0.307) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.656, 0.288) | no macro yet |
-| Chest | chest | (0.376, 0.424) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.592, 0.475) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.331, 0.559) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.372, 0.548) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.497, 0.712) | no macro yet |
+| Chest | chest | (0.555, 0.307) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.656, 0.288) | yes, unchecked |
+| Chest | chest | (0.376, 0.424) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.592, 0.475) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.331, 0.559) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.372, 0.548) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.497, 0.712) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -161,11 +161,11 @@ These pictures are wider than 16:9: phone x = (0.75 px + 90) / 2400, phone y = 0
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| White "!" in a grey circle | something to press; the page does not say what | (0.389, 0.439) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.410, 0.414) | no macro yet |
+| White "!" in a grey circle | something to press; the page does not say what | (0.389, 0.439) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.410, 0.414) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.422, 0.442) | not a stop |
-| Chest | chest | (0.597, 0.426) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.539, 0.592) | no macro yet |
+| Chest | chest | (0.597, 0.426) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.539, 0.592) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -178,7 +178,7 @@ These pictures are wider than 16:9: phone x = (0.75 px + 90) / 2400, phone y = 0
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

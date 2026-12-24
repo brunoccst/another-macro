@@ -162,7 +162,7 @@ def _snap(at: tuple[float, float], meaning: str, segs: list, where: str) -> list
     return [min(max(at[0], seg[1]), seg[2]), y]
 
 
-WAY_ICON = re.compile(r"double arrow|stairs icon|^(stone )?arch$", re.I)
+WAY_ICON = re.compile(r"double arrow|stairs icon|rising bars|^(stone )?arch$", re.I)
 SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
@@ -295,7 +295,8 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     if sparkles and not boss:
         out["sparkle_icons"] = True
     ways = icons["ways"]
-    if len(ways) == 2:
+    if len(ways) >= 2:
+        # (three or more: the run tries them and learns which one leads on)
         out["ways"] = ways
     elif len(ways) == 1 and (boss or route or "choice" in over or last and several and not first):
         # no way on is drawn (the last map, a route's map, a map that ends in a route choice): the one door is where the party comes in
@@ -304,7 +305,7 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
         # nothing comes before the first map, so its one door leads on (where the party comes in is not drawn)
         out["exit"] = ways[0]
     elif ways:
-        _gap(f"{where}: {len(ways)} unlabelled ways, need 2")
+        _gap(f"{where}: {len(ways)} unlabelled ways, need 2 or more")
     elif "ways" not in over:
         for kind in ("arrival", "exit"):
             if kind in over:

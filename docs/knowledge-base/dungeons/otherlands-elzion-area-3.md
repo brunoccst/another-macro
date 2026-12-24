@@ -92,10 +92,10 @@ laid over them. No image is saved. Nothing here is checked on the phone yet. Wha
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Faded door or bars icon, off the streets | left over from the previous door, not part of the map | (0.373, 0.274) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.420, 0.350) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.420, 0.350) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.424, 0.389) | not a stop |
-| Chest | chest | (0.588, 0.379) | no macro yet |
-| Chest | chest | (0.374, 0.603) | no macro yet |
+| Chest | chest | (0.588, 0.379) | yes, unchecked |
+| Chest | chest | (0.374, 0.603) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -115,12 +115,12 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Faded door or bars icon, off the streets | left over from the previous door, not part of the map | (0.693, 0.311) | not a stop |
-| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.432, 0.354) | no macro yet |
+| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.432, 0.354) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.421, 0.389) | not a stop |
-| Chest | chest | (0.506, 0.386) | no macro yet |
-| Enemy picture over a "!" | boss spot (our reading) | (0.566, 0.385) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.396, 0.472) | no macro yet |
-| Blue star with a triangle | a Horror (the triangle shows the way it faces) | (0.545, 0.502) | no macro yet |
+| Chest | chest | (0.506, 0.386) | yes, unchecked |
+| Enemy picture over a "!" | boss spot (our reading) | (0.566, 0.385) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.396, 0.472) | not a stop |
+| Blue star with a triangle | a Horror (the triangle shows the way it faces) | (0.545, 0.502) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -137,15 +137,15 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Enemy picture over a "!" | boss spot (our reading) | (0.422, 0.381) | no macro yet |
+| Enemy picture over a "!" | boss spot (our reading) | (0.422, 0.381) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.424, 0.385) | not a stop |
-| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.620, 0.351) | no macro yet |
+| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.620, 0.351) | yes, unchecked |
 | Faded door or bars icon, off the streets | left over from the previous door, not part of the map | (0.380, 0.416) | not a stop |
-| Enemy picture over a "!" | boss spot (our reading) | (0.333, 0.493) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.625, 0.471) | no macro yet |
-| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.441, 0.575) | no macro yet |
-| Chest | chest | (0.387, 0.602) | no macro yet |
-| Chest | chest | (0.571, 0.602) | no macro yet |
+| Enemy picture over a "!" | boss spot (our reading) | (0.333, 0.493) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.625, 0.471) | not a stop |
+| Rising bars in a box | the page does not say; our reading: an exit (a lift or stairs) | (0.441, 0.575) | yes, unchecked |
+| Chest | chest | (0.387, 0.602) | yes, unchecked |
+| Chest | chest | (0.571, 0.602) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -163,10 +163,10 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Faded door or bars icon, off the streets | left over from the previous door, not part of the map | (0.437, 0.278) | not a stop |
-| Chest | chest | (0.500, 0.435) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.600, 0.412) | no macro yet |
+| Chest | chest | (0.500, 0.435) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.600, 0.412) | yes, unchecked |
 | Gold teardrop or ring | the party's own marker when the picture was taken | (0.601, 0.450) | not a stop |
-| Enemy picture over a "!" | boss spot (our reading) | (0.376, 0.555) | no macro yet |
+| Enemy picture over a "!" | boss spot (our reading) | (0.376, 0.555) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -179,7 +179,7 @@ A faint piece of street also shows above the map (about x 0.45 to 0.61, y 0.24);
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

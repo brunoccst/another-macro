@@ -127,6 +127,12 @@ def test_two_unlabelled_ways(tmp_path):
     assert first["ways"] == [[0.65, 0.61], [0.34, 0.391]] and "arrival" not in first and "exit" not in first
 
 
+def test_three_ways_are_all_stored(tmp_path):
+    page = PAGE.replace("| arrival, east", "| way, east").replace("| exit, above", "| way, above").replace(
+        "| Party marker |", "| Rising bars in a box | another way, east | (0.550, 0.611) | no macro yet |\n| Party marker |")
+    assert len(draft(tmp_path, page)["dungeon"]["maps"][0]["ways"]) == 3
+
+
 def test_a_way_the_page_only_reads_is_left_to_the_run(tmp_path):
     page = PAGE.replace("| arrival, east", "| arrival (our reading), east").replace("| exit, above", "| way on (our reading), above")
     first = draft(tmp_path, page)["dungeon"]["maps"][0]
