@@ -2,6 +2,7 @@ package anothermacro.logic
 
 import macroforge.Ocr
 import macroforge.Point
+import macroforge.Region
 import macroforge.logic.MapSweep
 
 /**
@@ -34,22 +35,48 @@ object DoorSurvey {
 
     val ERAS = listOf("Antiquity", "Present", "Future", "???", "Hollow")
     private val SAFE = Teleport.MAP_SAFE
+    // a label higher than this gets the tap taken by the era tab above it
+    private const val TOP_ROW = 0.33
+    private const val BOX_TOP = 0.12
     private val DIFFICULTIES = listOf("Very Hard", "Hard")
     private val FORBIDDEN = setOf("move", "skip", "ok", "yes", "buy", "purchase")
     private val CLOSERS = listOf("back", "cancel", "no", "close")
-    private val NOT_LABELS = setOf("expand", "another dungeon", "hard", "very hard", "antiq", "pres", "fut", "hollow")
+    private val NOT_LABELS = setOf("expand", "another dungeon", "hard", "very hard", "antiq", "pres", "fut", "hollow",
+        "sealed", "realm", "sealed realm", "otherlands")
 
     /** Never "Move", "Skip" (they spend a key), a "+" (it buys keys) or a yes to any box. */
     fun mayTap(text: String): Boolean = '+' !in text && Ocr.norm(text).split(' ').none { it in FORBIDDEN }
 
     /** A text on the map that may be a place's label. */
-    fun isLabel(l: Ocr.Line): Boolean {
+    fun isLabel(l: Ocr.Line, top: Double = TOP_ROW): Boolean {
         val c = l.center
         val t = Ocr.norm(l.text)
-        if (c.y !in 0.2..0.92 || c.x !in 0.02..0.9 || (c.x > 0.7 && c.y > 0.85)) return false
+        if (c.y !in minOf(top, 0.2)..0.92 || c.x !in 0.02..0.9 || (c.x > 0.7 && c.y > 0.85)) return false
         if (l.text.trim() == "???") return true
+        // the row of era tabs and icons is no place, and a label under it can't be tapped: a pan brings it down
+        if (c.y < top) return false
+        // cut off by the screen's edge: read in full after a pan
+        if (l.box.x <= 0.004 || l.box.x + l.box.w >= 0.996) return false
         if (t.count { it.isLetter() } < 4 || t in NOT_LABELS || !mayTap(l.text)) return false
         return "continent" !in t && "phantom" !in t && " key" !in " $t"
+    }
+
+    /** The map's labels: a label written on two lines is one, tapped in its middle. */
+    fun labels(lines: List<Ocr.Line>, top: Double = TOP_ROW): List<Ocr.Line> {
+        val groups = ArrayList<MutableList<Ocr.Line>>()
+        for (l in lines.filter { it.center.y in minOf(top, 0.2)..0.95 && Ocr.norm(it.text) !in NOT_LABELS }.sortedBy { it.center.y }) {
+            val above = groups.firstOrNull { g ->
+                val last = g.last().center
+                kotlin.math.abs(last.x - l.center.x) < 0.08 && l.center.y - last.y in 0.02..0.07
+            }
+            if (above != null) above += l else groups += mutableListOf(l)
+        }
+        return groups.map { g ->
+            if (g.size == 1) return@map g[0]
+            val x = g.minOf { it.box.x }
+            val y = g.minOf { it.box.y }
+            Ocr.Line(g.joinToString(" ") { it.text }, Region(x, y, g.maxOf { it.box.x + it.box.w } - x, g.maxOf { it.box.y + it.box.h } - y))
+        }.filter { isLabel(it, top) }
     }
 
     /** The dungeons of [names] (name to label) a map label stands for: the same text, or the label cut short. */
@@ -70,8 +97,10 @@ object DoorSurvey {
     fun parseBox(lines: List<Ocr.Line>): Box {
         val all = lines.joinToString(" ") { it.text }
         val key = Regex("""(green|red|white)\s*key\s*[x×*]?\s*(\d+)?""", RegexOption.IGNORE_CASE).find(all)
-        val needs = lines.firstOrNull { "please include" in Ocr.norm(it.text) }?.text?.substringAfter(':', "")?.trim()
-            ?.takeIf { it.isNotEmpty() }
+        val at = lines.indexOfFirst { "please include" in Ocr.norm(it.text) }
+        // the names follow the colon, on the same line or the next one
+        val needs = if (at < 0) null else lines[at].text.substringAfter(':', "").trim().ifEmpty { lines.getOrNull(at + 1)?.text?.trim().orEmpty() }
+            .takeIf { it.isNotEmpty() && Ocr.norm(it) !in CLOSERS }
         return Box(key?.groupValues?.get(1)?.lowercase(), key?.groupValues?.get(2)?.toIntOrNull(), needs)
     }
 
@@ -128,7 +157,7 @@ object DoorSurvey {
                 override fun drag(from: Point, to: Point) = screen.drag(from, to)
             })
             MapSweep.sweep(view, SAFE, log = { screen.log(it) }) { lines ->
-                lines.filter { isLabel(it) }.forEach { label -> open(label.text, era, continent, view.drags.toList()) }
+                labels(lines).forEach { label -> open(label.text, era, continent, view.drags.toList()) }
                 false
             }
         }
@@ -138,14 +167,16 @@ object DoorSurvey {
                 pan.joinToString("") { "[%.2f,%.2f,%.2f,%.2f]".format(java.util.Locale.ROOT, it.from.x, it.from.y, it.to.x, it.to.y) }.ifEmpty { "none" }
 
         /** The label [text] in the view now, or null. */
-        private fun inView(text: String) = screen.read().firstOrNull { isLabel(it) && Ocr.norm(it.text) == Ocr.norm(text) }
+        private fun inView(text: String, top: Double = TOP_ROW) = labels(screen.read(), top).firstOrNull { Ocr.norm(it.text) == Ocr.norm(text) }
 
         /** Tap the label [text] of the map; open its panel, or the panels of the place it opens. */
         private fun open(text: String, era: String, continent: String?, pan: List<MapSweep.Drag>) {
             val id = Ocr.norm(text).ifEmpty { text }
             if (id in done || !tried.add(id)) return
+            // a part of a name whose panel was read already
+            if (matches(text, names).isEmpty() && found.any { " $id " in " ${Ocr.norm(it)} " }) return
             val label = inView(text) ?: return
-            val before = screen.read().map { Ocr.norm(it.text) }.toSet()
+            val before = labels(screen.read()).map { Ocr.norm(it.text) }.toSet()
             val shown = tap(label) ?: return
             if (isPanel(shown)) {
                 done += id
@@ -154,20 +185,20 @@ object DoorSurvey {
                 return
             }
             // a place's box over the map: the labels it brought
-            val inner = shown.filter { isLabel(it) && Ocr.norm(it.text) !in before }.map { it.text }.distinct()
+            val inner = labels(shown, BOX_TOP).filter { Ocr.norm(it.text) !in before }.map { it.text }.distinct()
             if (inner.isEmpty()) { screen.log("survey: $text opened nothing"); return }
             for (sub in inner) {
                 val subId = Ocr.norm(sub).ifEmpty { sub }
                 if (subId in done) continue
                 // the box closes with the panel: open the place again for the next one
-                val line = inView(sub) ?: inView(text)?.let { tap(it) }?.let { inView(sub) } ?: continue
+                val line = inView(sub, BOX_TOP) ?: inView(text)?.let { tap(it) }?.let { inView(sub, BOX_TOP) } ?: continue
                 val now = tap(line) ?: continue
                 if (!isPanel(now)) continue
                 done += subId
                 panel(sub, where(era, continent, text, pan), now)
                 backToMap(text, era, continent, pan)
             }
-            if (inView(inner.first()) != null) { screen.back(); screen.pause(1.0) }
+            if (inView(inner.first(), BOX_TOP) != null) { screen.back(); screen.pause(1.0) }
         }
 
         /** Tap [line] and read what came up; a purchase offer is closed and noted (then null). */
@@ -192,7 +223,11 @@ object DoorSurvey {
 
         /** The panel on screen: tap each difficulty only to read its box, then the box's Back. */
         private fun panel(label: String, place: String, shown: List<Ocr.Line>) {
-            val dungeons = matches(label, names)
+            // a label that names a place (not its dungeon): the panel's own title names the dungeon
+            val dungeons = matches(label, names).ifEmpty {
+                val title = Ocr.norm(shown.filter { it.center.x > 0.6 }.joinToString(" ") { it.text })
+                names.keys.filter { Ocr.norm(it).length >= 8 && Ocr.norm(it) in title }
+            }
             found += dungeons
             val boxes = ArrayList<String>()
             var lines = shown

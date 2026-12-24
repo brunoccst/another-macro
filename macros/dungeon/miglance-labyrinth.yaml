@@ -70,6 +70,7 @@ dungeon:
   name: Miglance Labyrinth
   era: Present
   tested: false
+  label: Unigan
   requires: [Deirdre]
   boss: Gate Trial
   maps:

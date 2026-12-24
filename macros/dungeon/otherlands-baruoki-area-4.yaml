@@ -68,6 +68,8 @@ dungeon:
   name: 'Otherlands: Baruoki Region. Area 4'
   era: Present
   tested: false
+  area: Baruoki Region
+  label: Area 4
   boss: Beast Vares
   key_cost: 2
   very_hard_key: green

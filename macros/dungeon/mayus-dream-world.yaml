@@ -69,6 +69,7 @@ dungeon:
   name: Mayu's Dream World
   era: Future
   tested: false
+  area: IDA School
   requires: [Saki]
   boss: Zimbardo
   maps:

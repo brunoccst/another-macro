@@ -69,6 +69,7 @@ dungeon:
   name: Saki's Dream World
   era: Future
   tested: false
+  area: IDA School
   requires: [Jade]
   boss: Animus
   maps:

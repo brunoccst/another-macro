@@ -70,6 +70,8 @@ dungeon:
   name: 'Otherlands: Baruoki Region. Area 1'
   era: Present
   tested: false
+  area: Baruoki Region
+  label: Area 1
   key_cost: 2
   very_hard_key: green
   ticket_cost: 2

@@ -46,7 +46,7 @@ object DungeonDoor {
      */
     data class Door(val dungeon: String, val era: String, val continent: String? = null, val area: String? = null,
                     val label: String? = null, val maxX: Double? = null, val pan: List<MapSweep.Drag>? = null,
-                    val unchecked: Boolean = false) {
+                    val unchecked: Boolean = false, val icon: String? = null, val locked: Boolean = false) {
         /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
         fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
             "mode" to "travel", "dungeon" to dungeon, OPTION to "$goToDoor", "white_key_check" to "$whiteKeyCheck",
@@ -107,14 +107,26 @@ object DungeonDoor {
 
     // --- the door map ------------------------------------------------------------------------
     private fun openPanel(ctx: Context, door: Door, whiteKey: Boolean): String {
+        if (door.locked && door.era.isEmpty()) return "failed: ${door.dungeon} is not unlocked yet (not on the door map when surveyed)"
         openDoor(ctx)?.let { return it }
         if (whiteKey && AnotherDungeon.phantomTabGlows(ctx)) {
             ctx.tap(AnotherDungeon.AD_CLOSE); ctx.wait(1.5)
             return HELD
         }
+        if (door.icon != null) return openIcon(ctx, door)
         val blocked = !switchEra(ctx, door.era)
+        // not unlocked yet: one look at the tab, no search (the label shows once the quest is done)
+        if (door.locked && !inView(ctx, listOfNotNull(door.dungeon, door.label).toTypedArray())) {
+            return "failed: ${door.dungeon} is not unlocked yet (not on the ${door.era} map when surveyed)"
+        }
         val notes = ArrayList<String>()
         val wants = listOfNotNull(door.dungeon, door.label).toTypedArray()
+        // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
+        if (door.continent != null && !inView(ctx, door.area?.let { arrayOf(it) } ?: wants)) {
+            MacroLog.status("Door map: ${door.continent}")
+            MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
+            openContinent(ctx, door.continent)
+        }
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
         // map; the label can sit right of the middle there)
         if (door.area != null) {
@@ -128,14 +140,11 @@ object DungeonDoor {
                 KnownDoors.learnPan(ctx, door, a.net ?: ((door.pan ?: emptyList()) + a.drags))
             }
             ctx.wait(1.5)
-        } else if (door.continent != null && !inView(ctx, wants)) {
-            // a view that opens on the continent of its last trip: Expand, then the dungeon's continent
-            MacroLog.status("Door map: ${door.continent}")
-            MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
-            openContinent(ctx, door.continent)
         }
         MacroLog.status("Door map: ${door.dungeon}'s panel")
-        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan)
+        val f = mapLabel(ctx, wants, door.maxX ?: if (door.area != null) 0.85 else 0.62, if (door.area != null) null else door.pan,
+            // a label inside a place's box can sit near its top
+            if (door.area != null) 0.12 else 0.2)
         if (f.line == null) {
             return "failed: ${door.dungeon} not on the ${door.era} map${door.area?.let { " ($it)" } ?: ""}" +
                 (if (blocked) " (the ${door.era} tab stayed blocked after trying other continents)" else "") + ": ${seen(ctx)}"
@@ -146,6 +155,27 @@ object DungeonDoor {
         }
         ctx.wait(2.0)
         return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
+    }
+
+    /**
+     * A dungeon behind one of the door map's icons (Sealed Realm, Otherlands; shown on every era tab): the
+     * icon, then the region tile when [Door.area] names one. It ends with the dungeon's tile in view
+     * (not tapped: the tile is what asks for the key).
+     */
+    private fun openIcon(ctx: Context, door: Door): String {
+        val icon = door.icon!!
+        MacroLog.status("Door map: $icon")
+        // "Sealed Realm" is written on two lines: the lower word is the one to tap
+        AnotherDungeon.tapText(ctx, icon.substringAfterLast(' '), exact = true, minY = 0.15)
+            ?: return "failed: no $icon icon on the door map: ${seen(ctx)}"
+        ctx.wait(2.0)
+        door.area?.let {
+            MacroLog.status("Door map: $it")
+            AnotherDungeon.tapText(ctx, it, minY = 0.15) ?: return "failed: $it not under $icon: ${seen(ctx)}"
+            ctx.wait(2.0)
+        }
+        if (!inView(ctx, arrayOf(door.label ?: door.dungeon))) return "failed: ${door.dungeon} not under $icon: ${seen(ctx)}"
+        return "$ARRIVED${door.dungeon}$PANEL"
     }
 
     /** The era's tab on the door map, another continent or era first when it ignores the tap; true when it is open. */
@@ -165,10 +195,24 @@ object DungeonDoor {
     private fun eraLabel(era: String) = when (era.lowercase()) { "present" -> "Pres."; "antiquity" -> "Antiq."; "future" -> "Fut."; else -> era }
 
     /** Is one of [wants] on screen as a label? */
-    private fun inView(ctx: Context, wants: Array<String>) = ctx.readText().any { l ->
-        val t = Ocr.norm(l.text)
-        wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
+    private fun inView(ctx: Context, wants: Array<String>): Boolean {
+        val lines = ctx.readText()
+        return lines.any { l ->
+            val t = Ocr.norm(l.text)
+            wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
+        } || wrappedLabel(lines, wants, 0.12, 1.0) != null
     }
+
+    /** A label the map writes on two lines, joined, that reads as one of [wants]. */
+    internal fun wrappedLabel(lines: List<Ocr.Line>, wants: Array<String>, minY: Double, maxX: Double): Ocr.Line? =
+        DoorSurvey.labels(lines, minY).firstOrNull { l ->
+            l.center.x <= maxX && l.center.y >= minY && wants.any { Ocr.similarity(l.text, it) >= 0.8 }
+        }
+
+    /** Tap one of [wants]' label, written on one line or two. */
+    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int): Ocr.Line? =
+        AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
+            ?: wrappedLabel(ctx.readText(), wants, minY, maxX)?.also { ctx.tapExact(it.center) }
 
     private fun expand(ctx: Context) {
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
@@ -211,14 +255,14 @@ object DungeonDoor {
      * [pan] brings it into the clear; with none (or one that doesn't work) the map is searched: drag what
      * shows of the label (else the map) toward the middle and look again.
      */
-    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?): Found {
-        AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 2)?.let { return Found(it, false, emptyList()) }
+    private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2): Found {
+        tapLabel(ctx, wants, minY, maxX, 2)?.let { return Found(it, false, emptyList()) }
         val shifts = ArrayList<Point?>()
         val replayed = pan.orEmpty()
         if (!pan.isNullOrEmpty()) {
             MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
             for (d in pan) measuredDrag(ctx, d.from, d.to, shifts)
-            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, false, emptyList()) }
+            tapLabel(ctx, wants, minY, maxX, 1)?.let { return Found(it, false, emptyList()) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
@@ -246,7 +290,7 @@ object DungeonDoor {
             else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
             measuredDrag(ctx, from, to, shifts)
             done += MapSweep.Drag(from, to)
-            AnotherDungeon.tapText(ctx, *wants, minY = 0.2, maxX = maxX, tries = 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
+            tapLabel(ctx, wants, minY, maxX, 1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
         }
         return Found(null, true, done, netPan(replayed, done, shifts))
     }
@@ -304,7 +348,11 @@ object DungeonDoor {
             }
             override fun onField() = ctx.refresh().let { ctx.find("field_menu_button") != null }
             override fun openEra(era: String): Boolean {
-                if (onField() && openDoor(ctx) != null) return false
+                // from a fresh map every time: a place's own view has no era tabs
+                if (!onField()) { AnotherDungeon.closePanel(ctx); AnotherDungeon.waitForField(ctx, 8) }
+                // the field fades back in after the map closes: wait for the door's "!" before travelling to it
+                ctx.wait(2.0)
+                if (openDoor(ctx) != null) return false
                 return switchEra(ctx, era)
             }
             override fun continents(): List<String> {
@@ -418,9 +466,11 @@ object KnownDoors {
         (Load(LoadSettings.builder().build()).loadFromString(text) as? Map<*, *>)?.forEach { (k, v) ->
             val e = v as? Map<*, *> ?: return@forEach
             fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-            val era = s("era") ?: return@forEach
+            // a locked dungeon's era may be unknown
+            val era = s("era") ?: if (e["locked"] == true) "" else return@forEach
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
-                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true)
+                (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true,
+                s("icon"), e["locked"] == true)
         }
         return out
     }

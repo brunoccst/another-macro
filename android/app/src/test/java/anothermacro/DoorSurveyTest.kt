@@ -1,6 +1,7 @@
 package anothermacro
 
 import anothermacro.logic.DoorSurvey
+import anothermacro.logic.DungeonDoor
 import anothermacro.logic.KnownDoors
 import macroforge.Ocr
 import macroforge.Point
@@ -26,7 +27,7 @@ class DoorSurveyTest {
         private fun panel() = listOf(line("Very Hard", 0.75, 0.3), line("Hard", 0.75, 0.45), line("+", 0.9, 0.9))
         override fun read(): List<Ocr.Line> = when (state) {
             "map" -> map()
-            "place" -> map() + line("Snow Cave", 0.5, 0.3)
+            "place" -> map() + line("Snow Cave", 0.5, 0.4)
             "panel" -> panel()
             "box" -> listOfNotNull(line("Using Red Key×1 to move to it.", 0.5, 0.4),
                 if (needs) line("please include: Somebody", 0.5, 0.5) else null,
@@ -100,6 +101,19 @@ class DoorSurveyTest {
         assertEquals(listOf("Toto Dreamland"), DoorSurvey.matches("Toto Dream...", n))
         assertEquals(listOf("Kairos - A", "Kairos - B"), DoorSurvey.matches("Kairos", n))
         assertEquals(emptyList<String>(), DoorSurvey.matches("Toto", n))
+    }
+
+    @Test fun aLabelOnTwoLinesIsOne() {
+        val got = DoorSurvey.labels(listOf(line("Corridor of Time", 0.23, 0.69), line("Layers", 0.23, 0.73),
+            line("Home's Lost Atelier", 0.17, 0.86), line("Sealed", 0.76, 0.21), line("Realm", 0.76, 0.24),
+            line("Otherlands", 0.85, 0.23), line("Expand", 0.84, 0.91)))
+        assertEquals(listOf("Corridor of Time Layers", "Home's Lost Atelier"), got.map { it.text })
+    }
+
+    @Test fun travelFindsALabelOnTwoLines() {
+        val lines = listOf(line("Temporal Surveillance", 0.50, 0.72), line("Ship Kairos", 0.50, 0.77), line("Unigan", 0.45, 0.57))
+        val got = DungeonDoor.wrappedLabel(lines, arrayOf("Temporal Surveillance Ship Kairos"), 0.2, 0.62)
+        assertEquals("Temporal Surveillance Ship Kairos", got?.text)
     }
 
     @Test fun namesIncludeEntriesWithNoEra() {

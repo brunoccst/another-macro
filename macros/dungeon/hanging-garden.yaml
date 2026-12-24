@@ -69,6 +69,7 @@ dungeon:
   name: Hanging Garden
   era: Future
   tested: false
+  label: Garden Island
   boss: Garden Guard Roister
   maps:
     - names: [Hanging Garden - Garden of Freedom]

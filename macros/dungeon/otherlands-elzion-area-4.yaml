@@ -68,6 +68,8 @@ dungeon:
   name: 'Otherlands: Elzion Region. Area 4'
   era: Future
   tested: false
+  area: Elzion Region
+  label: Area 4
   boss: Galliard
   key_cost: 2
   very_hard_key: green

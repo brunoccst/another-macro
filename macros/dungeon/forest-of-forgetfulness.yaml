@@ -69,6 +69,7 @@ dungeon:
   name: Forest of Forgetfulness
   era: Present
   tested: false
+  label: Miglance Palace
   boss: Queen Bibliovore
   maps:
     - names: [Forest of Forgetfulness - Entrance]
