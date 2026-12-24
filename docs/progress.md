@@ -130,6 +130,9 @@ possible. Kept by hand, last checked 2026-12-23.
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
+Walking by distance (measuring the view's scroll instead of the hold time): the `calibrate-walk` macro
+is built and not yet run on the phone ([how to run it](writing-scenarios.md#calibrating-walks)).
+
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
 (all chests and the boss; its maps are confirmed) and
 [Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) (boss beaten; chests behind side-room doors are

@@ -21,6 +21,14 @@ object HowItWorks {
             Step("Save the list on this phone and press Back; no item is tapped"),
         )
         "teleport" -> teleport(env.options)
+        "calibrate_walk" -> listOf(
+            Step("Read on the area map where the party is; stay within the span option of that spot"),
+            Step("Part holds: walk left and right for set times from 0.1 to 6 s"),
+            Step("Part swipes: the same walk with a shorter or longer swipe, slid slowly or at once"),
+            Step("Part stroke: the watched hold against one unbroken stroke"),
+            Step("Part goals: walk to random spots, lifting the finger when the view has scrolled far enough, with one short closing step"),
+            Step("For every walk: measure how far the view scrolled, read the area map and log both; a battle stops the macro"),
+        )
         "fight" -> listOf(Step("Fight the battle on screen to its end: each party slot uses its skill from the options " +
             "(${skills(env.options, arg?.toString()?.takeIf { it != "true" } ?: "skill_")}); a defeat stops the macro"))
         "pick_party" -> listOf(Step("Tap Party; on the Party page tap the arrows until party ${env.options[arg.toString()]?.let { MacroSteps.shown(it) } ?: arg} " +

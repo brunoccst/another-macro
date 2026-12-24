@@ -10,7 +10,8 @@ GAME_LOGIC = ROOT / "android/app/src/main/java/anothermacro/logic"  # the game's
 GENERIC = sorted(f.name for f in LOGIC.glob("*.kt"))
 # the game's own code (Another Eden): only the plugin and its own files use it
 GAME_CODE = ["AnotherDungeon", "Battle", "CatDaily", "CatRoute", "Party", "PhantomCrystal", "FeatherFinder",
-             "AreaNav", "MiniMap", "Route", "HowItWorks", "AnotherEdenPlugin", "ListItems", "ItemRows"]
+             "AreaNav", "MiniMap", "Route", "HowItWorks", "AnotherEdenPlugin", "ListItems", "ItemRows",
+             "WalkCalibration", "ScrollMeter"]
 
 
 def _code(f: Path) -> str:
