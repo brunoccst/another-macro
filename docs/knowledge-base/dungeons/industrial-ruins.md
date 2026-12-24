@@ -99,9 +99,13 @@ The Future tab of the door map, label "Industrial Ruins". Hard takes a green key
 | Map | Spot | Phone x, y | Seen | Note |
 |---|---|---|---|---|
 | 1 | Chest 1 | (0.592, 0.391) | 2026-12-24 | White Bolt x1. Found only after looking around |
-| 1 | Chest 2 | (0.436, 0.610) | 2026-12-24 | No chest showed. A door bubble shows at (0.429, 0.610) |
+| 1 | Chest 2 | (0.436, 0.610) | 2026-12-24 | In a side room: a door bubble shows at (0.429, 0.610). Not opened |
 | 2 | Chest 3 | (0.537, 0.499) | 2026-12-24 | Iron Ingot x3 |
 | 2 | Exit | (0.649, 0.391) | 2026-12-24 | A "!" that asks "Activate the elevator?" (No / Yes). No ground arrow |
+| 3 | Chest 4 | (0.426, 0.610) | 2026-12-24 | In a side room behind the door: Scarlet Ironsand x3 |
+| 3 | Chest 5 | (0.498, 0.499) | 2026-12-24 | No chest on the street (most likely a side room too) |
+| 3 | Exit | (0.637, 0.610) | 2026-12-24 | A door bubble to press, not a ground arrow |
+| 4 | Chest 7 | - | 2026-12-24 | West of the arrival, before the boss: Murmur Script x1 |
 
 ### What the macro's checks are based on
 
@@ -109,16 +113,26 @@ The wiki data below. Only map 2's exit step is based on the phone.
 
 ### Fallbacks left
 
-- Maps 1 and 2: the stored layout could not be lined up with the area map on arrival, so stored values are used.
-- Map 1: chest 2 is not reached.
+- Maps 1 to 3: the stored layout could not be lined up with the area map on arrival, so stored values are used.
+- The chests in side rooms are never found: the macro does not go through their doors. On map 3 the retries
+  passed the 10 minute limit for one map and the run stopped.
+- Map 4: no layout, so the macro sweeps it.
 
 ### Open questions
 
-- Whether the door on map 1 leads to the room with chest 2 (likely: the area map draws a "!" there).
+- Whether the macro takes map 3's exit door by itself (the run was walked there by hand).
+- Whether map 3's west chest (0.320, 0.499) is in a side room too.
 
 ### History
 
-- 2026-12-24, Hard, first run: chests 2 of 3, 10 battles, stopped at map 2's exit after 12 minutes. The exit is now pressed as a "!".
+- 2026-12-24, Hard: boss beaten, over four starts on one key. Map 2's elevator was added to the data after the
+  first start. Chest 4, map 3's exit and the walk to the boss map were done by hand.
+
+### Extra: Side rooms
+
+Where the area map draws a "!" beside a chest, the street has a door instead of the chest. Seen on map 3 at
+(0.426, 0.610): pressing the door bubble opens a room, the chest is about 1.5 s of walking to the left of the
+way in, and the same door at the bottom of the room leads back.
 
 ## Icons on the area maps
 Source: the three minimaps (1200 x 675) on the wiki page above, read 2026-12-23 with a pixel grid laid
@@ -220,7 +234,7 @@ The macro's data was generated from this section. Map 2's exit is pressed as a "
 
 ### Open questions
 
-- Whether a chest beside a "!" is opened from the "!" or from the chest's own spot.
+- Which way back and how far each side room's chest is (seen for one room).
 - What the big red arrow over map 3's west chest marks.
 - Whether the "!" at map 2's exit asks something before it moves the party on.
 

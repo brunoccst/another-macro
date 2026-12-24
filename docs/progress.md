@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 70 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 13 / 82 |
+| Dungeons with phone notes | 14 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 64 / 70 |
 | Cats with a stored route | 32 / 73 |
@@ -35,6 +35,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
 | Industrial Ruins | built, not tested | ✅ | ✅ | ✅ |
 | Transitory Time Space | built, not tested | ✅ | ✅ | ✅ |
+| Nadara Volcano | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
@@ -45,7 +46,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Ephemeral Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Nadara Volcano | built, not tested | ✅ | - | ✅ |
 | Man-eating Marsh | built, not tested | ✅ | - | ✅ |
 | Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
