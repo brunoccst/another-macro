@@ -8,11 +8,12 @@ from another_macro import dungeon_routes as dr
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
-KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost", "routes"}
+KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost", "routes", "pick", "currency"}
 MAP_KEYS = {"names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "holo_tour", "sam_tour", "horrors", "horror_path",
-            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses"}
+            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses",
+            "group", "exits", "boss_name"}
 
 
 def specs():
@@ -62,7 +63,8 @@ def test_dungeon_block_keys(name):
             assert m["names"], did
         # (a dungeon without a boss, like Toto Theater World, has no boss map and an empty boss name)
         bosses = sum(1 for m in data["maps"] if m.get("boss"))
-        assert bosses == 1 if data.get("boss") else bosses <= 1, f"{did}: one boss map when the dungeon names a boss"
+        if "pick" not in data:
+            assert bosses == 1 if data.get("boss") else bosses <= 1, f"{did}: one boss map when the dungeon names a boss"
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
@@ -80,6 +82,27 @@ def test_unchecked_maps_only_in_untested_dungeons():
                     assert m["units"] == "picture" and m.get("unchecked") and "path" not in m, did
                 if "ways" in m:
                     assert m.get("unchecked") and len(m["ways"]) == 2 and "arrival" not in m and "exit" not in m, did
+
+
+def test_picked_maps():
+    """Maps picked at random (`pick:`): every map has its group, a way on has two doors, a boss map its boss."""
+    for f in dr.dungeon_files():
+        for did, data in dr.dungeons(f):
+            picked = "pick" in data
+            if picked:
+                assert data["pick"]["maps"] >= 1 and data.get("tested") is False or not any(m.get("unchecked") for m in data["maps"]), did
+                assert any(m.get("boss") for m in data["maps"]) and any(m.get("group") == "start" for m in data["maps"]), did
+            for m in data["maps"]:
+                assert picked or not {"group", "exits", "boss_name"} & set(m), did
+                if not picked:
+                    continue
+                assert m.get("group") in {"start", "chest", "sparkle", "safe", "boss"}, (did, m["names"])
+                assert (m["group"] == "boss") == bool(m.get("boss")), (did, m["names"])
+                if m.get("boss"):
+                    assert m.get("boss_name") and "exits" not in m, (did, m["names"])
+                else:
+                    assert len(m.get("exits", [])) == 2 and m.get("segs") and m.get("enemies") is False, (did, m["names"])
+                    assert not {"exit", "ways", "arrival", "path"} & set(m), (did, m["names"])
 
 
 def test_known_dungeons_load_as_before():

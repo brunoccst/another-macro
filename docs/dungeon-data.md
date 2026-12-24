@@ -84,6 +84,37 @@ Positions are fractions of the screen as the opened area map shows them.
 | `portal` | a side trip open only some runs: `{sign: [x, y], at: [x, y], what: <name>}`. When the area map (read on arrival with the sparkles) shows a door icon near `sign`, the run plans `at` as one more stop, taps the field's door sign there, taps the "!" on the trip's map, comes back and goes on; the report says `<what>: taken` (or what went wrong) |
 | | **Every map with a layout gets an `arrival` and a generated `path`** (the user's rule, 2026-11-24): the run walks fixed steps and never looks its way around, except as a fallback that the run's report lists ("off the fixed path"). Stops that move every run (`sparkle_icons`) are read once on arrival, then walked by steps worked out from that read |
 
+## Maps picked at random
+
+With `pick: {maps: 3}` the `maps:` list is a set, not an order: the run is the start map, then that many maps
+picked at random at their doors, then one boss room. Each map is known by its title, and may come again later.
+No macro uses it yet.
+
+| Key | Where | What it means |
+|---|---|---|
+| `pick` | dungeon | `{maps: <n>}`: how many maps lie between the start and the boss |
+| `currency` | dungeon | names of items only this dungeon pays with: no door question naming one is answered Yes |
+| `group` | map | `start`, `chest`, `sparkle`, `safe` or `boss` |
+| `exits` | map | two doors, both leading on (a boss map has none) |
+| `boss_name` | boss map | that room's boss |
+
+Such a map stores no `arrival`, `exit` or `path`: every map is planned from one look at the area map on arrival,
+with the party's spot as the arrival, to the door that makes the shortest walk. A map with stored `sparkles` and
+`sparkle_icons` walks the spots that show an icon, or all of them when none does (told in the run outcome).
+
+At the doors the question or list is read (at most 3 presses a map). The destination is the one map or boss it
+names. A chest map is taken before a sparkle map, then a safe one; bosses in their listed order. The first door is
+taken at once only when nothing can beat it; else the other is read and the better one taken, a tie keeping the
+door the party stands at. Yes is answered only when the question has no purchase or premium word, none of
+`currency` and none of use, give, trade, exchange, pay, hand over or ticket. More than `pick.maps` + 2 maps
+stops the run. At the last place a room whose title matches no map is the boss room the question named. A map
+without a layout is never swept, except a boss room.
+
+`from` and `to` count places in the run (1 = the start, `pick.maps` + 2 = the boss); `from` is trusted, and the map
+is read by its title. The place is also remembered on the phone.
+
+The trail keeps `door` (the door, the text read, the destination and the answer).
+
 ## First run of an unchecked map
 
 On arrival the run takes one look at the area map and lines the stored layout up with the streets
