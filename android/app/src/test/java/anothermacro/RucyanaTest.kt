@@ -1,11 +1,12 @@
 package anothermacro
 
 import anothermacro.logic.AnotherDungeon
-import anothermacro.logic.CarefulRun
+import anothermacro.logic.AreaNav
 import anothermacro.logic.Rucyana
 import macroforge.Point
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -17,33 +18,68 @@ class RucyanaTest {
 
     @Test fun threeLayoutsWithAStoredTourPerCorner() {
         assertEquals(listOf(1, 2, 3), spec.layouts.map { it.id })
+        assertEquals(listOf("Entrance", "Ruins of Rucyana"), spec.maps.map { it.names.first() })
         for (v in spec.layouts) {
             assertEquals(4, v.map.ways.size)
-            assertTrue(v.map.picture)
+            assertFalse(v.map.picture)
+            assertEquals(10, v.blockers.size)
             assertEquals(4, v.tours.size)
             for (t in v.tours) assertEquals((1..v.map.chests.size).toList(), t.sorted())
         }
     }
 
-    @Test fun aLayoutSeenAtASmallerZoomIsFound() {
-        // the drawing as the screen of a 2:1 phone would show it: moved, a little smaller, rows by the screen's height
-        val v = spec.layouts[0]
-        val aspect = 2.2
-        val shown = CarefulRun.Fit(0.5, 0.25, 0.1, aspect, 0.0).layout(v.map.layout!!)
-        val party = shown.segs.first().let { Point((it.x1 + it.x2) / 2, it.y) }
-        assertNotNull(CarefulRun.fitPicture(v.map.layout!!, shown, listOf(party), emptyList(), aspect, Rucyana.MIN_ROW_GAP, Rucyana.MAX_ROW_GAP))
+    @Test fun everyCornerIsToldApart() {
+        // the marker a little to either side of the teleporter it came out of; where two layouts share a spot, the walls tell
+        for ((l, v) in spec.layouts.withIndex()) for ((c, gear) in v.map.ways.withIndex()) for (off in listOf(-0.012, 0.0, 0.012)) {
+            val found = Rucyana.corners(spec.layouts, Point(gear.x + off, gear.y))
+            val own = Rucyana.Corner(l, c)
+            assertTrue("layout ${v.id} corner ${c + 1} at $off: $found", own in found)
+            if (found.size == 1) continue
+            val street = v.map.layout!!.segs.first { kotlin.math.abs(it.y - gear.y) < 0.01 && gear.x in it.x1..it.x2 }
+            assertEquals(own, Rucyana.byWalls(spec.layouts, found, street.x1 + 0.004, street.x2 - 0.004))
+        }
+    }
+
+    @Test fun wallsThatFitNothingTellNothing() {
+        val both = Rucyana.corners(spec.layouts, Point(0.403, 0.793))
+        assertEquals(2, both.size)
+        assertNull(Rucyana.byWalls(spec.layouts, both, 0.2, 0.7))
+    }
+
+    @Test fun aStreetIsAskedForEveryLayout() {
+        assertEquals(listOf(1), Rucyana.onStreet(spec.layouts, Point(0.32, 0.156)))
+        assertTrue(Rucyana.onStreet(spec.layouts, Point(0.024, 0.330)).isEmpty())
+    }
+
+    @Test fun theEnemyOnTheWayIsFought() {
+        val layout = AreaNav.Layout(listOf(AreaNav.Seg(0.5, 0.2, 0.8), AreaNav.Seg(0.3, 0.2, 0.8)), listOf(AreaNav.Link(0.7, 0.3, 0.5)))
+        val alive = listOf(Point(0.5, 0.5), Point(0.4, 0.3), Point(0.25, 0.5))
+        val ahead = Rucyana.blocking(layout, Point(0.3, 0.5), Point(0.6, 0.5), alive)
+        assertEquals(listOf(Rucyana.Blocker(Point(0.5, 0.5), 1.0)), ahead)
+        // up the stair and west along the upper street: the lower enemies behind the start are not on the way
+        val up = Rucyana.blocking(layout, Point(0.6, 0.5), Point(0.3, 0.3), alive)
+        assertEquals(listOf(Rucyana.Blocker(Point(0.4, 0.3), -1.0)), up)
     }
 
     @Test fun boxes() {
-        assertEquals(Rucyana.Box.TELEPORT, Rucyana.box("Will you use the teleporter? Yes No", false))
-        assertEquals(Rucyana.Box.CONDITION, Rucyana.box("Flip all the switches to open this door", false))
+        assertEquals(Rucyana.Box.ENTRANCE, Rucyana.box("If you go through the door, you won't be able to return. Do you wish to proceed? No Yes", false))
+        assertEquals(Rucyana.Box.DESTINATION, Rucyana.box("Choose a destination. Unknown Location Southeast Current Location Cancel", false))
+        assertEquals(Rucyana.Box.CONDITION, Rucyana.box("To unlock the exit: Eliminate 3 Ruins Undead standing in the way.", false))
+        assertEquals(Rucyana.Box.OTHER, Rucyana.box("It seems like the door won't open.", false))
         assertEquals(Rucyana.Box.OTHER, Rucyana.box("Smashy Hammer: 5 Rucyanan Ingots", true))
-        assertEquals(Rucyana.Box.OTHER, Rucyana.box("Hello there", false))
+        assertEquals(Rucyana.Box.OTHER, Rucyana.box("Nothing happens.", false))
     }
 
-    @Test fun jumpsAndNearest() {
-        assertTrue(Rucyana.jumped(Point(0.4, 0.5), Point(0.4, 0.27)))
-        assertTrue(!Rucyana.jumped(Point(0.4, 0.5), Point(0.46, 0.5)))
-        assertEquals(1, Rucyana.nearest(listOf(Point(0.3, 0.2), Point(0.6, 0.7)), Point(0.55, 0.68)))
+    @Test fun theDestinationPicked() {
+        val centre = listOf("Choose a destination.", "Unknown Location", "Southeast", "Unknown Location", "Current Location", "Cancel")
+        assertEquals("Southeast", Rucyana.destination(centre, fromCentre = true))
+        val corner = listOf("Unknown Location", "Unknown Location", "Current Location", "Center", "Cancel")
+        assertEquals("Center", Rucyana.destination(corner, fromCentre = false))
+        assertNull(Rucyana.destination(listOf("Unknown Location", "Current Location", "Cancel"), fromCentre = true))
+    }
+
+    @Test fun theScreensEdgeIsNeverTheParty() {
+        assertFalse(AreaNav.markerCanBe(0.024))
+        assertTrue(AreaNav.markerCanBe(0.457))
     }
 }

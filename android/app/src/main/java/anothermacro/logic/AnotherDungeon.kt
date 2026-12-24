@@ -223,7 +223,7 @@ object AnotherDungeon {
         val drafted: Boolean = false,
         /** `decline_boxes: true`: a Yes/No box after a "!" that no rule knows is answered No (and logged). */
         val declineBoxes: Boolean = false,
-        /** The variations of a dungeon that is one large map picked at random (`layouts:`); the step "rucyana" finds which. */
+        /** The variations of a dungeon that is one large map picked at random (`layouts:`); the step "rucyana" finds which. Its boss question rule is off. */
         val layouts: List<Rucyana.Variant> = emptyList(),
         /** `clock: true`: the screen shows a clock; it is noted at every map and told in the run outcome ([Trial]). */
         val clock: Boolean = false,
@@ -243,6 +243,16 @@ object AnotherDungeon {
     /** A teleporter search: this many short walks of this long. */
     private const val TELEPORT_STEPS = 18
     private const val TELEPORT_HOLD = 450L
+    /** The entrance room's search: this many short walks. */
+    private const val ENTRANCE_STEPS = 30
+    /** A walk to a street's wall: this many holds of this long at most. */
+    private const val WALL_HOLD = 4000L
+    private const val WALL_HOLDS = 4
+    /** A short step to or from the central room's stair. */
+    private const val STAIR_STEP = 800L
+    /** An enemy that blocks a street is walked to this far short, then stepped toward this often. */
+    private const val BLOCKER_SHORT = 0.008
+    private const val BLOCKER_TRIES = 4
     /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/dungeons/toto-theater-world.md). */
     private val KNOWN_MEDAL_ENDS = listOf(Point(0.660, 0.660))
     private const val HOLOGRAM_ICON = "templates/another_dungeon/area_map_excl.png"
@@ -520,9 +530,10 @@ object AnotherDungeon {
         }
         val maps = (d["maps"] as List<Map<String, Any?>>).map(::parseMap)
         val layouts = (d["layouts"] as? List<Map<String, Any?>>)?.map { l ->
-            val drawn = l + mapOf("names" to maps.first().names, "units" to "picture", "arrival" to l["teleporter"], "exit" to l["door"], "ways" to l["gears"])
-            Rucyana.Variant((l["id"] as Number).toInt(), parseMap(drawn),
-                (l["tours"] as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } } ?: emptyList())
+            val stored = l + mapOf("names" to maps.last().names, "arrival" to l["teleporter"], "exit" to l["door"], "ways" to l["gears"])
+            Rucyana.Variant((l["id"] as Number).toInt(), parseMap(stored),
+                (l["tours"] as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } } ?: emptyList(),
+                lists(l["blockers"]).map { Point(it[0], it[1]) })
         } ?: emptyList()
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
@@ -826,6 +837,10 @@ object AnotherDungeon {
         var pass = 1
         /** The part run's last pass reached the end of its part: the run stops here. */
         var partEnd = false
+        /** The entrance room's door was answered Yes. */
+        var doorAnswered = false
+        /** Enemies blocking a street that were walked to and fought. */
+        var blockersFought = 0
         /** A part run: left out of the par times and the Statistics totals. */
         val partial: Boolean get() = parts?.partial == true
         val dry: Boolean get() = parts?.dryRun == true
@@ -1076,7 +1091,7 @@ object AnotherDungeon {
                     ctx.wait(3.0); return@repeat
                 }
                 if (!r.bossBeaten && !r.leftDungeon && PhantomCrystal.inside(ctx)) {
-                    return "${spec.name}: stopped, the map title was not read after $TITLE_TRIES looks (screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})"
+                    return "${spec.name}: stopped, the map title was not read after $TITLE_TRIES looks (title read: '${r.rawTitle.trim()}'; screen: ${ctx.readText().joinToString(" | ") { it.text }.take(120)})"
                 }
                 // not on one of the dungeon's maps any more: the run ended
                 return finish(r)
@@ -6726,6 +6741,7 @@ object AnotherDungeon {
             "gate" -> "taking the gate (uses an item)"
             "mission" -> "reading the active mission"
             "settle" -> "waiting for the next map to show"
+            "rucyana_entrance" -> "the entrance room's door"
             "rucyana" -> "the teleporter, the outer chests and the exit's inscription"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
             "corner" -> "choosing the warp statue's corner for the mission"
@@ -7125,6 +7141,11 @@ object AnotherDungeon {
                 "DOWN" -> AreaNav.flickSettled(ctx, up = false)
                 // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
                 "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
+                // "rucyana_entrance": the room before the one large map: its door asks, Yes, and the map follows
+                "RUCYANA_ENTRANCE" -> {
+                    rucyanaEntrance(r)
+                    if (r.partEnd) return
+                }
                 // "rucyana": the whole run of the one large map with several layouts
                 "RUCYANA" -> {
                     rucyana(r)
@@ -7173,12 +7194,49 @@ object AnotherDungeon {
 
     // --- the one large map with several layouts (Rucyana.kt) ----------------------------
 
-    private class Placed(val variant: Rucyana.Variant, val map: MapSpec, val corner: Int)
+    private class Placed(val variant: Rucyana.Variant, val map: MapSpec, val corner: Int) {
+        /** The enemies still standing in a street (fought once, gone for the run). */
+        val alive = variant.blockers.toMutableList()
+    }
 
     /**
-     * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the middle teleporter to a corner; the
-     * layout found from the streets; every outer chest in the stored order; back to the corner's teleporter and
-     * the middle; the exit's inscription read. It ends there: the rest of the dungeon is not built.
+     * The step "rucyana_entrance": the room before the map. Its streets are not stored: the party walks one way, then the
+     * other, and every "!" is read. Only the door's question (no way back) is answered Yes; the rest is closed.
+     */
+    private fun rucyanaEntrance(r: Run) {
+        val ctx = r.ctx
+        if ((r.parts?.from ?: 0) > 0) ctx.stop("failed: part run: the party is still in the entrance room: start with from = 1 (entrance)")
+        if (r.doorAnswered) rucyanaStuck(r, "the entrance door was answered but the map did not follow")
+        task(r, "Looking for the entrance door")
+        var dir = -1.0
+        for (step in 0 until ENTRANCE_STEPS) {
+            fight(r)
+            val words = pressForWords(r)
+            if (words != null) {
+                if (Rucyana.box(words, AreaNav.spends(words)) == Rucyana.Box.ENTRANCE) {
+                    if (tapText(r, "Yes", exact = true, tries = 3) == null) rucyanaStuck(r, "the door's question shows no Yes")
+                    r.doorAnswered = true
+                    ctx.wait(2.0)
+                    waitForField(ctx, 15)
+                    if ((r.parts?.to ?: Rucyana.PARTS.lastIndex) == 0) {
+                        r.partEnd = true
+                        MacroLog.status("${r.spec.name}: part run done, stopped after 'entrance'")
+                    }
+                    return
+                }
+                closeBox(r, AreaNav.spends(words))
+            }
+            if (step == ENTRANCE_STEPS / 3) dir = 1.0
+            Stick.walk(ctx, dir, TELEPORT_HOLD)
+            ctx.wait(0.4)
+        }
+        rucyanaStuck(r, "the entrance door's \"!\" was not found")
+    }
+
+    /**
+     * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the middle teleporter to a corner; the layout
+     * told by where the party lands; every outer chest in the stored order; back through the corner's teleporter; the
+     * exit's inscription read. It ends there: the rest of the dungeon is not built.
      */
     private fun rucyana(r: Run) {
         val ctx = r.ctx
@@ -7191,29 +7249,35 @@ object AnotherDungeon {
             return true
         }
         var landed: Point? = null
-        if (from == 0) {
-            landed = takeTeleporter(r, "to a corner")
-            if (ends(0)) return
+        if (from <= 1) {
+            upToTeleporter(r)
+            landed = takeTeleporter(r, fromCentre = true)
+            if (ends(1)) return
         }
-        if (from <= 2) {
+        if (from <= 3) {
             val placed = placeLayout(r, landed)
-            if (from <= 1) {
+            if (from <= 2) {
                 outerChests(r, placed)
-                if (ends(1)) return
+                if (ends(2)) return
             }
             backToMiddle(r, placed)
-            if (ends(2)) return
+            if (ends(3)) return
+            downToExit(r)
         }
         val words = readInscription(r)
-        ctx.stop("${r.spec.name}: stopped at the exit, chests ${r.chestsDone}/${r.chestsTotal}: " +
+        ctx.stop("${r.spec.name}: stopped at the exit, chests ${r.chestsDone}/${r.chestsTotal}, ${r.blockersFought} blocking enemies fought: " +
             (words?.let { "the inscription says \"${it.take(160)}\"" } ?: "the inscription was not found") +
             "; the Treasure Room and the exit are not built yet, party still inside")
     }
 
-    private fun partySeen(r: Run, why: String): Point? = AreaNav.look(r.ctx, why = why) { emptyList() }.party
+    /** The party's marker, read off the area map: the first that stands on a street of a stored layout. */
+    private fun partySeen(r: Run, why: String): Point? {
+        val view = AreaNav.look(r.ctx, why = why) { emptyList() }
+        return view.candidates.firstOrNull { p -> Rucyana.onStreet(r.spec.layouts, p).isNotEmpty() }
+    }
 
     private fun rucyanaStuck(r: Run, what: String): Nothing {
-        Trail.missing(r.ctx, "map 1: $what", r.trailFields())
+        Trail.missing(r.ctx, "map ${r.map + 1}: $what", r.trailFields())
         r.ctx.stop("${r.spec.name}: stopped, $what; party still inside")
     }
 
@@ -7229,40 +7293,79 @@ object AnotherDungeon {
         return words
     }
 
-    /** Closes a box without agreeing to anything: its No / Cancel / Close / Back, else a tap to move the talk on. */
-    private fun closeBox(r: Run) {
+    /**
+     * Closes a box without agreeing to anything: its No / Cancel / Close / Back, else a tap to move the talk on (a box
+     * that names the dungeon's currency, [trader], is closed at its top right X instead).
+     */
+    private fun closeBox(r: Run, trader: Boolean = false) {
         val ctx = r.ctx
         repeat(3) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) return
-            if (tapText(r, "No", "Cancel", "Close", "Back", exact = true, tries = 1) == null) ctx.tap(Point(0.5, 0.85))
+            if (tapText(r, "No", "Cancel", "Close", "Back", exact = true, tries = 1) == null) ctx.tap(if (trader) AD_CLOSE else Point(0.5, 0.85))
             ctx.wait(1.0)
         }
     }
 
+    /** Walks along the street to screen x [x] by hold time (the marker is read once before). */
+    private fun walkToX(r: Run, x: Double, why: String) {
+        val here = partySeen(r, why) ?: return
+        val d = x - here.x
+        if (abs(d) < 0.003) return
+        Stick.walk(r.ctx, if (d > 0) 1.0 else -1.0, (abs(d) / Rucyana.SPEED * 1000).toLong().coerceIn(100, 8000))
+        r.ctx.wait(0.5)
+        fight(r)
+    }
+
     /**
-     * Uses the teleporter near the party: walks its street both ways until a "!" asks to teleport (Yes) or the party
-     * is moved. Returns where it came out.
+     * From the central room's lower street up the stair to the teleporter's: flicks up, a little to either side until the
+     * marker is a street higher. No stair met: the party is taken to stand on the upper street already (and it is told).
      */
-    private fun takeTeleporter(r: Run, what: String): Point {
+    private fun upToTeleporter(r: Run) {
         val ctx = r.ctx
+        task(r, "Taking the stairs up to the teleporter")
+        val start = partySeen(r, "where the party stands in the central room") ?: rucyanaStuck(r, "the party is not on a street of the area map")
+        walkToX(r, Rucyana.STAIR_X, "walking to the stair")
+        for (nudge in listOf(0L, 250L, -500L, 750L)) {
+            if (nudge != 0L) { Stick.walk(ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); ctx.wait(0.4) }
+            AreaNav.flick(ctx, up = true)
+            fight(r)
+            val now = partySeen(r, "did the flick take the stairs up")
+            if (now != null && now.y < start.y - 0.04) return
+        }
+        r.searched += "map ${r.map + 1}: no stair up was met right of the exit door: looked for the teleporter on the party's own street"
+    }
+
+    /**
+     * Uses the teleporter near the party: walks its street, presses each "!" and, at the one that offers destinations,
+     * the button for [fromCentre] ([Rucyana.destination]). Returns where it came out, only when that is by a stored teleporter.
+     */
+    private fun takeTeleporter(r: Run, fromCentre: Boolean): Point {
+        val ctx = r.ctx
+        val what = if (fromCentre) "to a corner" else "back to the middle"
         task(r, "Looking for the teleporter $what")
-        var last = partySeen(r, "where the party stands before the teleporter") ?: rucyanaStuck(r, "the party is not on the area map")
         var dir = -1.0
         for (step in 0 until TELEPORT_STEPS) {
             fight(r)
             val words = pressForWords(r)
             if (words != null) {
-                if (Rucyana.box(words, AreaNav.spends(words)) == Rucyana.Box.TELEPORT && tapText(r, "Yes", exact = true, tries = 3) != null) ctx.wait(2.0)
-                else closeBox(r)
-                waitForField(ctx, 10)
+                val spends = AreaNav.spends(words)
+                if (Rucyana.box(words, spends) == Rucyana.Box.DESTINATION) {
+                    val button = Rucyana.destination(ctx.readText().map { it.text }, fromCentre)
+                    if (button == null) { closeBox(r); rucyanaStuck(r, "the teleporter offers no destination $what") }
+                    MacroLog.i("teleporter $what: \"$button\"")
+                    if (tapText(r, button, exact = true, tries = 3) == null) rucyanaStuck(r, "the destination \"$button\" could not be pressed")
+                    ctx.wait(2.0)
+                    waitForField(ctx, 10)
+                    val now = partySeen(r, "where the teleporter put the party")
+                    val spots = if (fromCentre) r.spec.layouts.flatMap { it.map.ways } else r.spec.layouts.mapNotNull { it.map.arrival }
+                    if (now == null || !Rucyana.at(spots, now))
+                        rucyanaStuck(r, "the teleporter was used but the party is not by a stored teleporter (${now?.let { fmt(it) } ?: "not seen"})")
+                    MacroLog.i("teleporter $what: the party is at ${fmt(now)}")
+                    return now
+                }
+                closeBox(r, spends)
             }
-            val now = partySeen(r, "did the teleporter move the party")
-            if (now != null && Rucyana.jumped(last, now)) {
-                MacroLog.i("teleporter $what: from ${fmt(last)} to ${fmt(now)}")
-                return now
-            }
-            last = now ?: last
             if (step == TELEPORT_STEPS / 3) dir = 1.0
             Stick.walk(ctx, dir, TELEPORT_HOLD)
             ctx.wait(0.4)
@@ -7271,44 +7374,86 @@ object AnotherDungeon {
     }
 
     /**
-     * Which layout this run has and which corner the party is in: its street walked from end to end and each layout's
-     * drawing fitted on it; when that is not one answer, stairs and a second street ([placeByWalking]).
+     * Which layout this run has and which corner the party is in: by the teleporter it stands at (in screen fractions,
+     * the area map never moves). Where two layouts have one there, the street is walked to both walls and its ends tell.
      */
     private fun placeLayout(r: Run, landed: Point?): Placed {
         val ctx = r.ctx
         task(r, "Finding which of the ${r.spec.layouts.size} layouts this is")
         AreaNav.align = null
-        val view = AreaNav.look(ctx, why = "finding the layout: where the party stands") { emptyList() }
-        val here = landed ?: view.party ?: rucyanaStuck(r, "the party is not on the area map")
-        val aspect = if (view.h > 0) view.w.toDouble() / view.h else rucyanaStuck(r, "the area map was not read")
-        val gaps = Rucyana.MIN_ROW_GAP to Rucyana.MAX_ROW_GAP
-        // only a party that just came out of a teleporter is known to stand on a corner
-        fun doors(v: Rucyana.Variant) = if (landed != null) v.map.ways else emptyList()
-        val (_, live) = wholeStreet(r, here) ?: rucyanaStuck(r, "the party's street could not be walked end to end")
-        var fits = r.spec.layouts.mapNotNull { v ->
-            CarefulRun.fitPicture(v.map.layout!!, live, listOf(here), doors(v), aspect, gaps.first, gaps.second)?.let { v to it }
+        val layouts = r.spec.layouts
+        val here = landed ?: partySeen(r, "finding the layout: where the party stands") ?: rucyanaStuck(r, "the party is not on the area map")
+        var candidates = Rucyana.corners(layouts, here)
+        MacroLog.i("layout: the party at ${fmt(here)} stands by the teleporter of ${candidates.joinToString { "layout ${layouts[it.layout].id} corner ${it.corner + 1}" }.ifEmpty { "none" }}")
+        // not by a teleporter (a part run): only one layout with a street here tells it
+        if (candidates.isEmpty()) {
+            val only = Rucyana.onStreet(layouts, here).singleOrNull()
+                ?: rucyanaStuck(r, "the layout could not be told from where the party stands (${fmt(here)}): start it by a corner teleporter")
+            val map = layouts[only].map
+            candidates = listOf(Rucyana.Corner(only, map.ways.indices.minByOrNull { AreaNav.pathCost(map.layout!!, here, map.ways[it]) } ?: 0))
         }
-        MacroLog.i("layout: from one street, layouts ${fits.map { it.first.id }} fit")
-        if (fits.size != 1) {
-            val tried = if (fits.isEmpty()) r.spec.layouts else fits.map { it.first }
-            fits = emptyList()
-            for (v in tried) {
-                val found = placeByWalking(r, 0, v.map.layout!!, here, doors(v), aspect, gaps).found ?: continue
-                fits = listOf(v to found)
-                break
-            }
+        var found = candidates.singleOrNull()
+        if (found == null) {
+            task(r, "Walking to both walls to tell the layouts apart")
+            val left = wall(r, -1.0, here.x)
+            val right = wall(r, 1.0, left)
+            MacroLog.i("layout: the street runs from ${"%.3f".format(left)} to ${"%.3f".format(right)}")
+            found = Rucyana.byWalls(layouts, candidates, left, right)
+                ?: rucyanaStuck(r, "the layout could not be told from the street's ends (${"%.3f".format(left)} to ${"%.3f".format(right)})")
         }
-        val (variant, found) = fits.singleOrNull() ?: rucyanaStuck(r, "the layout could not be told from the streets (streets in the log)")
-        val map = variant.map.fitted(found.fit)
-        val corner = Rucyana.nearest(map.ways, here)
-        MacroLog.i("layout ${variant.id}, corner ${corner + 1} at ${fmt(map.ways[corner])} (zoom ${"%.3f".format(found.fit.scale)}, " +
-            "x ${"%+.3f".format(found.fit.dx)}, y ${"%+.3f".format(found.fit.dy)})")
-        Trail.event(ctx, "layout", "dungeon" to r.spec.name, "layout" to variant.id, "corner" to corner + 1,
-            "fit" to listOf(found.fit.scale, found.fit.dx, found.fit.dy, found.fit.yRatio))
-        return Placed(variant, map, corner)
+        val variant = layouts[found.layout]
+        MacroLog.i("layout ${variant.id}, corner ${found.corner + 1} at ${fmt(variant.map.ways[found.corner])}")
+        Trail.event(ctx, "layout", "dungeon" to r.spec.name, "layout" to variant.id, "corner" to found.corner + 1, "party" to listOf(here.x, here.y))
+        return Placed(variant, variant.map, found.corner)
     }
 
-    /** Every outer chest, in the stored order of the corner the party landed in. */
+    /** Walks [dir] until the marker stops moving: the screen x of that end of the street. */
+    private fun wall(r: Run, dir: Double, from: Double): Double {
+        var at = from
+        for (hold in 0 until WALL_HOLDS) {
+            Stick.walk(r.ctx, dir, WALL_HOLD)
+            r.ctx.wait(0.5)
+            fight(r)
+            val now = partySeen(r, "how far the wall is") ?: continue
+            if (hold > 0 && abs(now.x - at) < 0.004) return now.x
+            at = now.x
+        }
+        return at
+    }
+
+    /** The enemies standing on the way from [r.pos] to [goal] are walked to and fought, one by one. */
+    private fun clearWay(r: Run, placed: Placed, goal: Point) {
+        val layout = placed.map.layout!!
+        var tries = 0
+        while (tries++ < placed.variant.blockers.size) {
+            val at = r.pos ?: return
+            val b = Rucyana.blocking(layout, at, goal, placed.alive).firstOrNull() ?: return
+            placed.alive.remove(b.at)
+            task(r, "Walking to the enemy that blocks the street")
+            MacroLog.i("the way is blocked at ${fmt(b.at)}: fighting it first")
+            val near = Point(b.at.x - b.dir * BLOCKER_SHORT, b.at.y)
+            val leg = plannedLeg(r, placed.map, near, "blocker")
+            if (leg != null) walkLeg(r, placed.map, leg, near) else searchWalk(r, layout, near, "the enemy in the street (no stored way)")
+            val won = r.fightsWon
+            for (i in 0 until BLOCKER_TRIES) {
+                openBubble(r)
+                fight(r)
+                if (r.fightsWon > won) break
+                Stick.walk(r.ctx, b.dir, TELEPORT_HOLD)
+                r.ctx.wait(0.4)
+            }
+            if (r.fightsWon > won) r.blockersFought++
+            else {
+                r.searched += "map ${r.map + 1}: no enemy was met at ${fmt(b.at)} (fought before, or not there this run)"
+                Trail.fallback(r.ctx, "map ${r.map + 1}: no enemy at ${fmt(b.at)}", r.trailFields())
+            }
+            // the fight and the last holds moved the party: read it before the next leg
+            val now = partySeen(r, "where the party stands after the enemy") ?: b.at
+            r.pos = now; r.planPos = now; r.lastDir = 0.0
+        }
+    }
+
+    /** Every outer chest, in the stored order of the corner the party landed in; enemies in the way are fought first. */
     private fun outerChests(r: Run, placed: Placed) {
         val ctx = r.ctx
         val order = placed.variant.tours.getOrNull(placed.corner) ?: rucyanaStuck(r, "layout ${placed.variant.id} has no stored tour")
@@ -7316,16 +7461,15 @@ object AnotherDungeon {
         r.chestsTotal = chests.size
         r.chestsDone = 0
         val start = partySeen(r, "where the chest tour starts") ?: rucyanaStuck(r, "the party is not on the area map")
-        val layout = placed.map.layout!!
-        var at = start
-        val path = chests.mapIndexedNotNull { i, chest ->
-            val leg = Route.plan(layout, table(ctx, placed.map), at, chest, "chest ${i + 1}")?.copy(chest = i)
-            at = chest
-            leg
-        }
-        val ms = placed.map.copy(chests = chests, path = path)
         r.pos = start; r.planPos = start
-        for (chest in ms.chests) takeChest(r, ms, chest)
+        val layout = placed.map.layout!!
+        for ((i, chest) in chests.withIndex()) {
+            clearWay(r, placed, chest)
+            // each leg is planned from where the party stands now (a fight or a search can have moved it)
+            val leg = r.pos?.let { Route.plan(layout, table(ctx, placed.map), it, chest, "chest ${i + 1}")?.copy(chest = i) }
+            takeChest(r, placed.map.copy(chests = chests, path = listOfNotNull(leg)), chest)
+        }
+        val ms = placed.map.copy(chests = chests, path = emptyList())
         while (r.retryLater.isNotEmpty()) retryChest(r, ms, r.retryLater.removeAt(0))
         MacroLog.i("outer chests done: ${r.chestsDone}/${r.chestsTotal}")
     }
@@ -7336,10 +7480,23 @@ object AnotherDungeon {
         task(r, "Walking back to the corner teleporter")
         val here = partySeen(r, "where the walk back starts") ?: rucyanaStuck(r, "the party is not on the area map")
         r.pos = here; r.planPos = here
+        clearWay(r, placed, gear)
         val leg = plannedLeg(r, placed.map, gear, "teleporter")
         if (leg != null) walkLeg(r, placed.map, leg, gear) else searchWalk(r, placed.map.layout!!, gear, "the corner teleporter (no stored way)")
         fight(r)
-        takeTeleporter(r, "back to the middle")
+        takeTeleporter(r, fromCentre = false)
+    }
+
+    /** From the middle teleporter down to the exit door's street: a short step right, the stairs, a short step left. */
+    private fun downToExit(r: Run) {
+        val ctx = r.ctx
+        task(r, "Taking the stairs down to the exit door")
+        Stick.walk(ctx, 1.0, STAIR_STEP)
+        ctx.wait(0.4)
+        AreaNav.flick(ctx, up = false)
+        fight(r)
+        Stick.walk(ctx, -1.0, STAIR_STEP)
+        ctx.wait(0.4)
     }
 
     /** The exit's inscription: each "!" near the party is read until one tells a condition; nothing is agreed to. */
@@ -7351,8 +7508,9 @@ object AnotherDungeon {
             fight(r)
             val words = pressForWords(r)
             if (words != null) {
-                val box = Rucyana.box(words, AreaNav.spends(words))
-                closeBox(r)
+                val spends = AreaNav.spends(words)
+                val box = Rucyana.box(words, spends)
+                closeBox(r, spends)
                 if (box == Rucyana.Box.CONDITION) {
                     MacroLog.status("Inscription: ${words.take(120)}")
                     return words
@@ -7363,7 +7521,7 @@ object AnotherDungeon {
             Stick.walk(ctx, dir, TELEPORT_HOLD)
             ctx.wait(0.4)
         }
-        Trail.missing(ctx, "map 1: the exit's inscription was not found", r.trailFields())
+        Trail.missing(ctx, "map ${r.map + 1}: the exit's inscription was not found", r.trailFields())
         return null
     }
 
@@ -7467,6 +7625,8 @@ object AnotherDungeon {
 
     /** "A major trial awaits you beyond this point. Proceed?": the boss. Yes, and the next battle is the boss. */
     private fun bossGate(r: Run): Boolean {
+        // one large map with layouts: its doors ask "proceed" too, and there is no boss to fight
+        if (r.spec.layouts.isNotEmpty()) return false
         val lines = r.ctx.readText()
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
         if ("major trial" !in all && "proceed" !in all) return false
