@@ -49,7 +49,7 @@ object HowItWorks {
     private fun dungeon(id: String, env: MacroSteps.Env): List<Step> {
         val o = env.options
         val text = env.file("macros/dungeon/$id.yaml") ?: return listOf(Step("Play the Another Dungeon run \"${id.replace('-', ' ')}\" (its data isn't downloaded yet)"))
-        val spec = runCatching { AnotherDungeon.spec(text, id, AnotherDungeon.area(o)) }.getOrElse { return listOf(Step("Play the Another Dungeon run \"$id\" (${it.message})")) }
+        val spec = runCatching { AnotherDungeon.spec(text, id, AnotherDungeon.area(o), AnotherDungeon.route(o)) }.getOrElse { return listOf(Step("Play the Another Dungeon run \"$id\" (${it.message})")) }
         val out = ArrayList<Step>()
         val opt = { keys: List<String> -> MacroSteps.optionsIn(keys.joinToString(" "), o) }
 
@@ -161,6 +161,8 @@ object HowItWorks {
                     m.exitSteps?.forEach { sub += fixedStep(it, spec) }
                 }
             }
+            if (m.choice.isNotEmpty()) sub += Step("Pick the route (option route: ${spec.route}): go to each choice spot (the one that was right before first), press the \"!\" or sign there and answer Yes only to a question naming that route, No to any other; " +
+                "never more presses than the ${m.choiceCount} choices drawn, then the run stops with a screenshot", note = opt(listOf("route")))
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
             if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.exit != null || m.ways.isNotEmpty())
                 "Every stop done: leave by the map's way out (the portal the bosses unlock)"
