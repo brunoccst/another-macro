@@ -219,6 +219,8 @@ object AnotherDungeon {
         val drafted: Boolean = false,
         /** `decline_boxes: true`: a Yes/No box after a "!" that no rule knows is answered No (and logged). */
         val declineBoxes: Boolean = false,
+        /** The variations of a dungeon that is one large map picked at random (`layouts:`); the step "rucyana" finds which. */
+        val layouts: List<Rucyana.Variant> = emptyList(),
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -230,6 +232,9 @@ object AnotherDungeon {
     data class Ship(val title: String, val words: List<String>)
 
     private const val BUBBLE = "field_interact_bubble"
+    /** A teleporter search: this many short walks of this long. */
+    private const val TELEPORT_STEPS = 18
+    private const val TELEPORT_HOLD = 450L
     /** Street ends of the Secret Factory where a medal sparkle was found though no hand icon showed (why: docs/knowledge-base/dungeons/toto-theater-world.md). */
     private val KNOWN_MEDAL_ENDS = listOf(Point(0.660, 0.660))
     private const val HOLOGRAM_ICON = "templates/another_dungeon/area_map_excl.png"
@@ -401,10 +406,10 @@ object AnotherDungeon {
             val x = w.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
             when (w[0].uppercase()) { "W" -> null to x; "X" -> null to (x + AreaNav.CLEAR); "U" -> true to x; "D" -> false to x; else -> return@mapNotNull null }
         } ?: emptyList()
-        val maps = (d["maps"] as List<Map<String, Any?>>).map { m ->
+        fun parseMap(m: Map<String, Any?>): MapSpec {
             val segs = lists(m["segs"]).map { AreaNav.Seg(it[0], it[1], it[2]) }
             val links = lists(m["links"]).map { AreaNav.Link(it[0], it[1], it[2]) }
-            MapSpec(
+            return MapSpec(
                 (m["names"] as List<*>).map { it.toString() },
                 if (segs.isEmpty()) null else cutGaps(AreaNav.Layout(segs, links), lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) }),
                 lists(m["chests"]).map { Point(it[0], it[1]) },
@@ -502,6 +507,12 @@ object AnotherDungeon {
                 measureStart = m["measure_start"] == true,
             )
         }
+        val maps = (d["maps"] as List<Map<String, Any?>>).map(::parseMap)
+        val layouts = (d["layouts"] as? List<Map<String, Any?>>)?.map { l ->
+            val drawn = l + mapOf("names" to maps.first().names, "units" to "picture", "arrival" to l["teleporter"], "exit" to l["door"], "ways" to l["gears"])
+            Rucyana.Variant((l["id"] as Number).toInt(), parseMap(drawn),
+                (l["tours"] as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } } ?: emptyList())
+        } ?: emptyList()
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
             (d["requires"] as? List<*>)?.map { it.toString() } ?: emptyList(),
@@ -514,7 +525,7 @@ object AnotherDungeon {
             area?.takeIf { it in areas }, areas.keys.toList(),
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
-            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true)
+            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts)
     }
 
     /**
@@ -838,7 +849,8 @@ object AnotherDungeon {
         val spec = spec(ctx, id)
         // part run options (from, to, repeat, dry_run): checked before anything is tapped
         // (maps picked at random: the parts are the places in the run)
-        val partNames = if (spec.pick > 0) DoorChoice.partNames(spec.pick) else spec.maps.map { it.names }
+        // (one large map: the parts are the steps of its run)
+        val partNames = if (spec.pick > 0) DoorChoice.partNames(spec.pick) else if (spec.layouts.isNotEmpty()) Rucyana.PARTS else spec.maps.map { it.names }
         val parts = Parts.parse(ctx.params, partNames).let { p ->
             p.error?.let { ctx.stop("failed: $it") }
             p.range!!.takeIf { it.partial }
@@ -846,6 +858,7 @@ object AnotherDungeon {
         if (parts != null) {
             if (spec.pick == 0 && spec.maps.getOrNull(parts.to)?.steps != null && parts.repeat > 1)
                 ctx.stop("failed: part run: map ${parts.to + 1} is done by fixed steps (they include the way out) and cannot be repeated")
+            if (spec.layouts.isNotEmpty() && parts.repeat > 1) ctx.stop("failed: part run: this dungeon's parts cannot be repeated")
             MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
         }
         // a part run is one pass with the first switched-on key (it enters only from the first map, where the key is spent)
@@ -992,7 +1005,7 @@ object AnotherDungeon {
             // a part run past the first map never enters: the party must already be on that map (no key spent)
             val at = if (PhantomCrystal.inside(ctx)) (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } } else null
             // (a picked map's place can't be seen: `from` is trusted for it)
-            Parts.startError(parts, at?.let { if (spec.pick > 0) parts.from else it })?.let { ctx.stop("failed: part run: $it") }
+            Parts.startError(parts, at?.let { if (spec.pick > 0 || spec.layouts.isNotEmpty()) parts.from else it })?.let { ctx.stop("failed: part run: $it") }
         } else if (spec.ship != null && onShip(r)) {
             pickOnShip(r)
         } else if (!bossGate(r) && (whereAmI(r) == null || !PhantomCrystal.inside(ctx)) && !Battle.inBattle(ctx)) {
@@ -1038,7 +1051,7 @@ object AnotherDungeon {
             r.notOnAMap = 0
             if (spec.pick > 0 && r.map < 0) startPlace(r, idx)
             // the part of the run this map is: its number in the data, or its place when maps are picked at random
-            val part = if (spec.pick > 0) r.place - 1 else idx
+            val part = if (spec.pick > 0) r.place - 1 else if (spec.layouts.isNotEmpty()) parts?.from ?: 0 else idx
             if (parts != null && r.map < 0) Parts.startError(parts, part)?.let { ctx.stop("failed: part run: $it") }
             if (parts != null && spec.pick == 0 && idx > parts.to && r.map == parts.to && spec.maps[parts.to].steps != null) {
                 // a map done by fixed steps has its way out in the steps: the part run ends on the arrival in the next map
@@ -1114,7 +1127,7 @@ object AnotherDungeon {
             // where the time goes (the app's Statistics): each map, and each stop on it
             // (a part run is not timed as a map: it stays out of the par times)
             val mapPart = ctx.timings.begin(if (r.partial) "" else "map ${idx + 1}", ms.parSec * 1000L)
-            if (r.dry && (ms.steps != null || ms.layout == null || ms.sparkleIcons))
+            if (r.dry && ((ms.steps != null && spec.layouts.isEmpty()) || ms.layout == null || ms.sparkleIcons))
                 ctx.stop("failed: dry run: map ${idx + 1} is walked by steps, live icons or a sweep, which would tap: no dry run there")
             try { when {
                 ms.steps != null -> {
@@ -1435,10 +1448,12 @@ object AnotherDungeon {
      * and that street walked too; then the drawing is placed on both ([CarefulRun.fitPicture]). No stored position is
      * walked to before that, except to look for a stair, which either takes the party to another street or does nothing.
      */
-    private fun placeByWalking(r: Run, idx: Int, layout: AreaNav.Layout, spot: Point, doors: List<Point>, aspect: Double): Walked {
+    private fun placeByWalking(r: Run, idx: Int, layout: AreaNav.Layout, spot: Point, doors: List<Point>, aspect: Double,
+                               gaps: Pair<Double, Double>? = null): Walked {
         val ctx = r.ctx
         task(r, "Map ${idx + 1}: walking the street to place the map")
-        fun fit(live: AreaNav.Layout) = CarefulRun.fitPicture(layout, live, listOf(spot), doors, aspect)
+        fun fit(live: AreaNav.Layout) = if (gaps == null) CarefulRun.fitPicture(layout, live, listOf(spot), doors, aspect)
+            else CarefulRun.fitPicture(layout, live, listOf(spot), doors, aspect, gaps.first, gaps.second)
         fun note(what: String, live: AreaNav.Layout) {
             val seen = live.segs.joinToString { "[%.3f, %.3f, %.3f]".format(it.y, it.x1, it.x2) }
             MacroLog.i("placing the drawing, $what: streets $seen")
@@ -1451,7 +1466,9 @@ object AnotherDungeon {
         fit(live)?.let { return Walked(it, at, live) }
         val street = CarefulRun.streetAt(live, at) ?: return Walked(null, at, live)
         var party = at
-        for (stair in CarefulRun.stairsOn(layout, street, CarefulRun.streetFits(layout, street, spot, doors, aspect)).take(PLACE_STAIRS)) {
+        val fits = if (gaps == null) CarefulRun.streetFits(layout, street, spot, doors, aspect)
+            else CarefulRun.streetFits(layout, street, spot, doors, aspect, gaps.first, gaps.second)
+        for (stair in CarefulRun.stairsOn(layout, street, fits).take(PLACE_STAIRS)) {
             task(r, "Map ${idx + 1}: looking for stairs ${if (stair.up) "up" else "down"} to place the map")
             val up = tryStair(r, stair, party)
             if (up == null) { party = placingLook(r, party).first ?: party; continue }
@@ -6388,6 +6405,7 @@ object AnotherDungeon {
             "gate" -> "taking the gate (uses an item)"
             "mission" -> "reading the active mission"
             "settle" -> "waiting for the next map to show"
+            "rucyana" -> "the teleporter, the outer chests and the exit's inscription"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
             "corner" -> "choosing the warp statue's corner for the mission"
             "sams" -> "walking east to the stair wall, then west to each Souvenir Sam (fixed stops), pressing its \"!\", then to the exit door"
@@ -6774,6 +6792,11 @@ object AnotherDungeon {
                 "DOWN" -> AreaNav.flickSettled(ctx, up = false)
                 // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
                 "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
+                // "rucyana": the whole run of the one large map with several layouts
+                "RUCYANA" -> {
+                    rucyana(r)
+                    if (r.partEnd) return
+                }
                 // "corner hologram=Southeast medal=Northwest chests=Northwest": the warp statue's entry for the mission (the corner
                 // nearest its first target); else a corner the list does show, in the step's order. None: stop
                 "CORNER" -> {
@@ -6813,6 +6836,202 @@ object AnotherDungeon {
         }
         // the next map may share this one's title: the next one is expected
         if (last) { r.expect = r.map + 1; r.moved = true }
+    }
+
+    // --- the one large map with several layouts (Rucyana.kt) ----------------------------
+
+    private class Placed(val variant: Rucyana.Variant, val map: MapSpec, val corner: Int)
+
+    /**
+     * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the middle teleporter to a corner; the
+     * layout found from the streets; every outer chest in the stored order; back to the corner's teleporter and
+     * the middle; the exit's inscription read. It ends there: the rest of the dungeon is not built.
+     */
+    private fun rucyana(r: Run) {
+        val ctx = r.ctx
+        val from = r.parts?.from ?: 0
+        val to = r.parts?.to ?: Rucyana.PARTS.lastIndex
+        fun ends(part: Int): Boolean {
+            if (part < to) return false
+            r.partEnd = true
+            MacroLog.status("${r.spec.name}: part run done, stopped after '${Rucyana.PARTS[part].first()}'")
+            return true
+        }
+        var landed: Point? = null
+        if (from == 0) {
+            landed = takeTeleporter(r, "to a corner")
+            if (ends(0)) return
+        }
+        if (from <= 2) {
+            val placed = placeLayout(r, landed)
+            if (from <= 1) {
+                outerChests(r, placed)
+                if (ends(1)) return
+            }
+            backToMiddle(r, placed)
+            if (ends(2)) return
+        }
+        val words = readInscription(r)
+        ctx.stop("${r.spec.name}: stopped at the exit, chests ${r.chestsDone}/${r.chestsTotal}: " +
+            (words?.let { "the inscription says \"${it.take(160)}\"" } ?: "the inscription was not found") +
+            "; the Treasure Room and the exit are not built yet, party still inside")
+    }
+
+    private fun partySeen(r: Run, why: String): Point? = AreaNav.look(r.ctx, why = why) { emptyList() }.party
+
+    private fun rucyanaStuck(r: Run, what: String): Nothing {
+        Trail.missing(r.ctx, "map 1: $what", r.trailFields())
+        r.ctx.stop("${r.spec.name}: stopped, $what; party still inside")
+    }
+
+    /** Presses the "!" on screen, if any, and returns the words of what opened; null when there is none. */
+    private fun pressForWords(r: Run): String? {
+        val ctx = r.ctx
+        ctx.refresh()
+        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: return null
+        ctx.tap(b); ctx.wait(1.0)
+        val words = stableText(ctx)
+        MacroLog.i("\"!\": ${words.take(200)}")
+        Trail.event(ctx, "box", "dungeon" to r.spec.name, "text" to words.take(400))
+        return words
+    }
+
+    /** Closes a box without agreeing to anything: its No / Cancel / Close / Back, else a tap to move the talk on. */
+    private fun closeBox(r: Run) {
+        val ctx = r.ctx
+        repeat(3) {
+            ctx.refresh()
+            if (ctx.find("field_menu_button") != null) return
+            if (tapText(r, "No", "Cancel", "Close", "Back", exact = true, tries = 1) == null) ctx.tap(Point(0.5, 0.85))
+            ctx.wait(1.0)
+        }
+    }
+
+    /**
+     * Uses the teleporter near the party: walks its street both ways until a "!" asks to teleport (Yes) or the party
+     * is moved. Returns where it came out.
+     */
+    private fun takeTeleporter(r: Run, what: String): Point {
+        val ctx = r.ctx
+        task(r, "Looking for the teleporter $what")
+        var last = partySeen(r, "where the party stands before the teleporter") ?: rucyanaStuck(r, "the party is not on the area map")
+        var dir = -1.0
+        for (step in 0 until TELEPORT_STEPS) {
+            fight(r)
+            val words = pressForWords(r)
+            if (words != null) {
+                if (Rucyana.box(words, AreaNav.spends(words)) == Rucyana.Box.TELEPORT && tapText(r, "Yes", exact = true, tries = 3) != null) ctx.wait(2.0)
+                else closeBox(r)
+                waitForField(ctx, 10)
+            }
+            val now = partySeen(r, "did the teleporter move the party")
+            if (now != null && Rucyana.jumped(last, now)) {
+                MacroLog.i("teleporter $what: from ${fmt(last)} to ${fmt(now)}")
+                return now
+            }
+            last = now ?: last
+            if (step == TELEPORT_STEPS / 3) dir = 1.0
+            Stick.walk(ctx, dir, TELEPORT_HOLD)
+            ctx.wait(0.4)
+        }
+        rucyanaStuck(r, "no teleporter $what was found on the party's street")
+    }
+
+    /**
+     * Which layout this run has and which corner the party is in: its street walked from end to end and each layout's
+     * drawing fitted on it; when that is not one answer, stairs and a second street ([placeByWalking]).
+     */
+    private fun placeLayout(r: Run, landed: Point?): Placed {
+        val ctx = r.ctx
+        task(r, "Finding which of the ${r.spec.layouts.size} layouts this is")
+        AreaNav.align = null
+        val view = AreaNav.look(ctx, why = "finding the layout: where the party stands") { emptyList() }
+        val here = landed ?: view.party ?: rucyanaStuck(r, "the party is not on the area map")
+        val aspect = if (view.h > 0) view.w.toDouble() / view.h else rucyanaStuck(r, "the area map was not read")
+        val gaps = Rucyana.MIN_ROW_GAP to Rucyana.MAX_ROW_GAP
+        // only a party that just came out of a teleporter is known to stand on a corner
+        fun doors(v: Rucyana.Variant) = if (landed != null) v.map.ways else emptyList()
+        val (_, live) = wholeStreet(r, here) ?: rucyanaStuck(r, "the party's street could not be walked end to end")
+        var fits = r.spec.layouts.mapNotNull { v ->
+            CarefulRun.fitPicture(v.map.layout!!, live, listOf(here), doors(v), aspect, gaps.first, gaps.second)?.let { v to it }
+        }
+        MacroLog.i("layout: from one street, layouts ${fits.map { it.first.id }} fit")
+        if (fits.size != 1) {
+            val tried = if (fits.isEmpty()) r.spec.layouts else fits.map { it.first }
+            fits = emptyList()
+            for (v in tried) {
+                val found = placeByWalking(r, 0, v.map.layout!!, here, doors(v), aspect, gaps).found ?: continue
+                fits = listOf(v to found)
+                break
+            }
+        }
+        val (variant, found) = fits.singleOrNull() ?: rucyanaStuck(r, "the layout could not be told from the streets (streets in the log)")
+        val map = variant.map.fitted(found.fit)
+        val corner = Rucyana.nearest(map.ways, here)
+        MacroLog.i("layout ${variant.id}, corner ${corner + 1} at ${fmt(map.ways[corner])} (zoom ${"%.3f".format(found.fit.scale)}, " +
+            "x ${"%+.3f".format(found.fit.dx)}, y ${"%+.3f".format(found.fit.dy)})")
+        Trail.event(ctx, "layout", "dungeon" to r.spec.name, "layout" to variant.id, "corner" to corner + 1,
+            "fit" to listOf(found.fit.scale, found.fit.dx, found.fit.dy, found.fit.yRatio))
+        return Placed(variant, map, corner)
+    }
+
+    /** Every outer chest, in the stored order of the corner the party landed in. */
+    private fun outerChests(r: Run, placed: Placed) {
+        val ctx = r.ctx
+        val order = placed.variant.tours.getOrNull(placed.corner) ?: rucyanaStuck(r, "layout ${placed.variant.id} has no stored tour")
+        val chests = order.map { placed.map.chests[it - 1] }
+        r.chestsTotal = chests.size
+        r.chestsDone = 0
+        val start = partySeen(r, "where the chest tour starts") ?: rucyanaStuck(r, "the party is not on the area map")
+        val layout = placed.map.layout!!
+        var at = start
+        val path = chests.mapIndexedNotNull { i, chest ->
+            val leg = Route.plan(layout, table(ctx, placed.map), at, chest, "chest ${i + 1}")?.copy(chest = i)
+            at = chest
+            leg
+        }
+        val ms = placed.map.copy(chests = chests, path = path)
+        r.pos = start; r.planPos = start
+        for (chest in ms.chests) takeChest(r, ms, chest)
+        while (r.retryLater.isNotEmpty()) retryChest(r, ms, r.retryLater.removeAt(0))
+        MacroLog.i("outer chests done: ${r.chestsDone}/${r.chestsTotal}")
+    }
+
+    /** Back to the corner's teleporter, and through it to the middle. */
+    private fun backToMiddle(r: Run, placed: Placed) {
+        val gear = placed.map.ways[placed.corner]
+        task(r, "Walking back to the corner teleporter")
+        val here = partySeen(r, "where the walk back starts") ?: rucyanaStuck(r, "the party is not on the area map")
+        r.pos = here; r.planPos = here
+        val leg = plannedLeg(r, placed.map, gear, "teleporter")
+        if (leg != null) walkLeg(r, placed.map, leg, gear) else searchWalk(r, placed.map.layout!!, gear, "the corner teleporter (no stored way)")
+        fight(r)
+        takeTeleporter(r, "back to the middle")
+    }
+
+    /** The exit's inscription: each "!" near the party is read until one tells a condition; nothing is agreed to. */
+    private fun readInscription(r: Run): String? {
+        val ctx = r.ctx
+        task(r, "Looking for the exit's inscription")
+        var dir = -1.0
+        for (step in 0 until TELEPORT_STEPS * 2) {
+            fight(r)
+            val words = pressForWords(r)
+            if (words != null) {
+                val box = Rucyana.box(words, AreaNav.spends(words))
+                closeBox(r)
+                if (box == Rucyana.Box.CONDITION) {
+                    MacroLog.status("Inscription: ${words.take(120)}")
+                    return words
+                }
+            }
+            // a box already read stays behind: the walk goes on past it
+            if (step == TELEPORT_STEPS / 2 || step == TELEPORT_STEPS * 3 / 2) dir = -dir
+            Stick.walk(ctx, dir, TELEPORT_HOLD)
+            ctx.wait(0.4)
+        }
+        Trail.missing(ctx, "map 1: the exit's inscription was not found", r.trailFields())
+        return null
     }
 
     /** Fight a battle if one is on screen: boss setup for the boss. True if there was one. */

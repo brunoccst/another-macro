@@ -1,0 +1,49 @@
+"""Ruins of Rucyana's layouts and stored chest orders (src/another_macro/rucyana_tours.py)."""
+import re
+
+from another_macro import rucyana_tours as rt
+from another_macro.dungeon_routes import MACROS, seg_of
+
+PAGE = MACROS.parents[1] / "docs/knowledge-base/dungeons/ruins-of-rucyana.md"
+
+
+def test_layouts_equal_their_page():
+    """Until a run confirms them, the page is the truth: its streets, stairs and corner teleporters are the data's."""
+    text = PAGE.read_text(encoding="utf-8")
+    for lay in rt.layouts():
+        section = text.split(f"### Extra: Map variation {lay['id']}")[1].split("### Extra")[0]
+        rows = re.findall(r"^\| (0\.\d+) \| (.*?) \| (.*?) \|$", section, re.M)
+        segs = [[float(y), float(a), float(b)] for y, parts, _ in rows
+                for a, b in (p.split(" to ") for p in parts.split("; "))]
+        assert sorted(lay["segs"]) == sorted(segs), lay["id"]
+        links = [[float(x), float(y), float(rows[i + 1][0])] for i, (y, _, xs) in enumerate(rows) if xs != "-"
+                 for x in xs.split(", ")]
+        # (a drawn stair with no street under it is left out of the data)
+        left_out = [ln for ln in links if ln not in lay["links"]]
+        assert all(ln in links for ln in lay["links"]), lay["id"]
+        assert left_out == ([[0.527, 0.272, 0.337]] if lay["id"] == 3 else []), lay["id"]
+        gear_row = next(ln for ln in section.splitlines() if ln.startswith("| Gear |"))
+        drawn = [[float(x), float(y)] for x, y in re.findall(r"\(([\d.]+), ([\d.]+)\)", gear_row)]
+        assert [g[0] for g in lay["gears"]] == [p[0] for p in drawn], lay["id"]
+
+
+def test_stored_orders_are_current():
+    text = rt.FILE.read_text(encoding="utf-8")
+    assert rt.render(text) == text, "run: python -m another_macro.rucyana_tours --write"
+
+
+def test_every_stop_stands_on_a_street():
+    layouts = rt.layouts()
+    assert [lay["id"] for lay in layouts] == [1, 2, 3]
+    for lay, chests in zip(layouts, (12, 12, 13)):
+        m = rt.layout_map(lay)
+        assert len(lay["chests"]) == chests and len(lay["gears"]) == 4
+        for p in lay["chests"] + lay["gears"] + [lay["teleporter"], lay["door"]]:
+            assert seg_of(m, tuple(p)) is not None, (lay["id"], p)
+
+
+def test_every_order_takes_every_chest_once():
+    for lay in rt.layouts():
+        assert len(lay["tours"]) == len(lay["gears"])
+        for order in lay["tours"]:
+            assert sorted(order) == list(range(1, len(lay["chests"]) + 1))

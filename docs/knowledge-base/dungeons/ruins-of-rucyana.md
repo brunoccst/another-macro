@@ -1,7 +1,8 @@
 # Ruins of Rucyana
 
-What the wiki says about Ruins of Rucyana and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Ruins of Rucyana and where everything sits on its area maps. Read it before you change
+[ruins-of-rucyana](../../../macros/dungeon/ruins-of-rucyana.yaml), which takes the outer chests, reads the exit's
+inscription and stops there.
 
 ## From the wiki
 
@@ -50,7 +51,7 @@ Not four maps in a row: the page says the dungeon is **one large map, picked at 
 Map 1 stands for the one large map, whichever variation comes up. Dungeon chests (the page numbers 5 kinds; it warns this table looks outdated: chest 5 seems removed and two new ones added). The Treasure Room chests are
 listed by colour (the text also names brown chests with Medium Class Scrolls).
 
-Rucyanan Ingots: 4 in the central room (two in pots by the exit, one each in the Treasure and Picture Rooms), and more in pots in the outer area. The orb-holding statues at the start show how many outer ones there are (one orb each). The pots are not drawn on the maps.
+Rucyanan Ingots (never spent by the macro): 4 in the central room (two in pots by the exit, one each in the Treasure and Picture Rooms), and more in pots in the outer area. The orb-holding statues at the start show how many outer ones there are (one orb each). The pots are not drawn on the maps.
 
 ### Fights
 
@@ -69,7 +70,7 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 ### Special rules
 
 - On entry a trader (the page calls it a Nopaew) sells permanent power-ups for Rucyanan Ingots: Firehater Boots 5 (no fire damage), Funeral Melody 20 (kills Ruins Undead at once), Pictorial Key 30 (opens the Picture Room), Silence's Scent 10 (weakens Armored Rollers), Slothfiend's Bile 15 (fewer encounters), Smashy Hammer 5 (breaks cracked walls), Teleportant Core 25 (all teleports selectable), Wonderspark 15 (statues light up Mimics). With all eight: a gold award, and the trader then sells Treasure Room keys (5) or the whole map (8), for that run only.
-- The central area has three locked doors: the exit, the Treasure Room and the Picture Room. The exit's condition changes every run and is written on the inscription beside it (flip switches, open a number of chests, or kill Mimics, Armored Rollers or the Darkness of Treasure).
+- The central area has three locked doors: the exit, the Treasure Room and the Picture Room. The run starts in the central area, and the exit's inscription is beside the exit door. The exit's condition changes every run and is written on the inscription beside it (flip switches, open a number of chests, or kill Mimics, Armored Rollers or the Darkness of Treasure).
 - A teleporter starts the run, sending the party to a random corner; the other three teleporters are then activated by use.
 - The Treasure Room key is in one of the outer chests.
 - The Picture Room opens by setting the four portraits around its door. Using each outer statue records the right picture for one portrait (marked with a star). It holds the Darkness of Treasure fight (200,000 EXP, 100,000 Git).
@@ -83,6 +84,8 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 ### Open questions
 
 - How the chest numbers 1 to 5 map to the drawn sacks, and what replaced chest 5.
+- Which drawn sacks are the central ones. Our reading, not confirmed: the 4 sacks right of the middle teleporter are the Treasure Room's 3 coloured chests and its Ingot pot, the sack left of it is the Picture Room's pot, and the 2 near the exit door (variation 3) are the Ingot pots there. The burst icon by the Picture Room's pot would then be the Darkness of Treasure fight.
+- Whether the exit's chest count includes a Mimic (the page suggests only chests with treasure count).
 - Where the outer pots with Ingots are.
 - Which of the three variations comes up, and how to tell them apart on the phone.
 
@@ -134,8 +137,8 @@ Streets and stairs:
 | 0.272 | 0.357 to 0.419; 0.442 to 0.550; 0.598 to 0.644 | 0.403, 0.473, 0.604 |
 | 0.337 | 0.372 to 0.527; 0.558 to 0.659 | 0.388, 0.504, 0.635 |
 | 0.402 | 0.357 to 0.450; 0.488 to 0.643 | 0.372, 0.573 |
-| 0.467 | 0.349 to 0.458; 0.535 to 0.636 | 0.403, 0.558 |
-| 0.532 | 0.388 to 0.512; 0.535 to 0.628 | 0.419, 0.488, 0.581 |
+| 0.467 | 0.349 to 0.458; 0.535 to 0.636 | 0.403, 0.550 |
+| 0.532 | 0.388 to 0.426; 0.442 to 0.512; 0.535 to 0.628 | 0.419, 0.488, 0.581 |
 | 0.597 | 0.372 to 0.434; 0.458 to 0.496; 0.527 to 0.612 | 0.388, 0.542, 0.597 |
 | 0.663 | 0.341 to 0.465; 0.496 to 0.636 | 0.411, 0.512, 0.574 |
 | 0.728 | 0.357 to 0.519; 0.542 to 0.643 | 0.388, 0.434, 0.558 |
@@ -143,6 +146,11 @@ Streets and stairs:
 | 0.858 | 0.458 to 0.535 | - |
 
 Stair positions are estimated to +-0.01: check them on the phone.
+
+The central area is not joined to the outer area: the teleporters are the only way between them. The picture of variation 1
+was re-read on 2026-12-24 (the split street at row 0.532, the stair at x 0.550). Variations 2 and 3 were not re-read
+(their pictures were not in the saved file): their central streets (rows 0.586 and 0.467 and 0.532) and the central stair
+of variation 3 (x 0.497) are inferred from variation 1's shape. Check them on the phone.
 
 ### Extra: Map variation 2
 
@@ -171,7 +179,7 @@ Streets and stairs:
 | 0.327 | 0.290 to 0.680 | 0.352, 0.659 |
 | 0.414 | 0.311 to 0.412; 0.557 to 0.710 | 0.331, 0.392, 0.690 |
 | 0.500 | 0.300 to 0.402; 0.434 to 0.525; 0.547 to 0.699 | 0.371, 0.496, 0.556, 0.648 |
-| 0.586 | 0.290 to 0.505; 0.547 to 0.669 | 0.423, 0.597 |
+| 0.586 | 0.290 to 0.436; 0.454 to 0.505; 0.547 to 0.669 | 0.423, 0.597 |
 | 0.671 | 0.300 to 0.464; 0.496 to 0.689 | 0.352, 0.411, 0.525, 0.648 |
 | 0.757 | 0.311 to 0.546; 0.566 to 0.680 | 0.383, 0.494, 0.627 |
 | 0.844 | 0.331 to 0.659 | - |
@@ -203,8 +211,8 @@ Streets and stairs:
 | 0.272 | 0.341 to 0.380; 0.411 to 0.488; 0.512 to 0.620 | 0.357, 0.434, 0.465, 0.527, 0.604 |
 | 0.337 | 0.334 to 0.512; 0.543 to 0.636 | 0.388, 0.581 |
 | 0.402 | 0.364 to 0.426; 0.543 to 0.597; 0.620 to 0.666 | 0.550, 0.643 |
-| 0.467 | 0.357 to 0.519; 0.535 to 0.652 | 0.372, 0.426, 0.566, 0.612 |
-| 0.532 | 0.357 to 0.442; 0.535 to 0.643 | 0.403, 0.597 |
+| 0.467 | 0.357 to 0.434; 0.449 to 0.519; 0.535 to 0.652 | 0.372, 0.426, 0.497, 0.566, 0.612 |
+| 0.532 | 0.357 to 0.442; 0.465 to 0.503; 0.535 to 0.643 | 0.403, 0.597 |
 | 0.598 | 0.348 to 0.643 | 0.434, 0.543 |
 | 0.663 | 0.341 to 0.457; 0.488 to 0.558; 0.574 to 0.652 | 0.411, 0.527, 0.589 |
 | 0.728 | 0.372 to 0.605 | 0.481 |
