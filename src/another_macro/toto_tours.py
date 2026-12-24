@@ -1,8 +1,8 @@
-"""Stored tours of the Toto Theater World's Secret Factory (`python -m another_macro.toto_tours`).
+"""Stored tours of the Toto Theater World's two movie worlds (`python -m another_macro.toto_tours`).
 
 The spots of the medal and chest missions are the same every run (docs/knowledge-base/dungeons/toto-theater-world.md),
-so the party walks stored moves to them. This module computes those moves from the Factory's street graph (the map's `segs:` and
-`links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of both tours.
+so the party walks stored moves to them. This module computes those moves from each world's street graph (the map's `segs:` and
+`links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of its tours.
 
 A move list is the format of the dungeon data's `known_legs:`: `W x` walk to x, `D x` / `U x` climb down / up at x.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -62,6 +63,75 @@ MIXED_TOURS = ("medal_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_to
 BEGIN, END = "# BEGIN generated tours (python -m another_macro.toto_tours --write)", "# END generated tours"
 
 
+@dataclass(frozen=True)
+class World:
+    """One movie world's tables: where its spots are, what stands on its streets and where its tours are stored."""
+
+    name: str
+    spots: dict                      # tour key -> {name: ((x, y), sparkle side)}
+    openable: list                   # spots a walk goes through with a clear step `X x`
+    obstacles: list                  # spots a walk may end at but never passes
+    statue_at: dict                  # where the party stands at a statue
+    starts: dict                     # where each statue's entry puts the party
+    entries: dict                    # tour key -> the entry statue
+    begin: str = BEGIN
+    end: str = END
+    area: str | None = None          # the dungeon's `areas:` key (None: its own maps)
+    indent: int = 6
+    always: dict = field(default_factory=dict)
+    first_group: dict = field(default_factory=dict)   # tour key -> spot names walked before all others
+
+
+TOUR_PREFIXES = (("medal_tour", "m"), ("chest_tour", "c"), ("mimic_tour", "t"), ("enemy_tour", "e"), ("horror_tour", "r"), ("holo_tour", "h"))
+
+FACTORY_WORLD = World(
+    name=FACTORY,
+    spots={"medal_tour": MEDAL_SPOTS, "chest_tour": CHEST_SPOTS, "mimic_tour": MIMIC_SPOTS, "enemy_tour": ENEMY_SPOTS,
+           "horror_tour": HORROR_SPOTS, "holo_tour": HOLO_SPOTS},
+    openable=OPENABLE, obstacles=OBSTACLES, statue_at=STATUE_AT, starts=STARTS, always=ALWAYS,
+    entries={"medal_tour": "Northeast", "chest_tour": "Northwest", "mimic_tour": "Northwest", "enemy_tour": "Northwest",
+             "horror_tour": "Northwest", "holo_tour": "Southeast"},
+)
+
+# The Magical Forest (spots and streets: docs/knowledge-base/dungeons/toto-theater-world.md, "Magical Forest map"), read from a picture of its
+# area map: nothing is measured on the phone. A sparkle spot's side is the street end where it shows
+FOREST = "Magical Forest"
+FOREST_MEDALS = {"A": ((0.310, 0.241), -1), "B": ((0.493, 0.241), -1), "C": ((0.402, 0.499), 1), "D": ((0.587, 0.499), -1),
+                 "E": ((0.504, 0.757), 1), "F": ((0.699, 0.757), 1)}
+
+
+def _plain(prefix: str, points: list) -> dict:
+    return {f"{prefix}{k}": (p, 0) for k, p in enumerate(points)}
+
+
+FOREST_BAGS = _plain("s", [(0.597, 0.155), (0.300, 0.327), (0.443, 0.327), (0.546, 0.413), (0.433, 0.585), (0.372, 0.671), (0.546, 0.671), (0.402, 0.843)])
+# the 4 triangles drawn raised like the sacks (chest spots that can hold a Mimic) and the 6 drawn on the street (poison mist)
+FOREST_RAISED = _plain("u", [(0.423, 0.155), (0.617, 0.327), (0.699, 0.671), (0.607, 0.843)])
+FOREST_MIST = _plain("v", [(0.638, 0.155), (0.351, 0.241), (0.556, 0.327), (0.382, 0.585), (0.484, 0.585), (0.658, 0.757)])
+FOREST_ENEMIES = _plain("e", [(0.433, 0.241), (0.586, 0.241), (0.362, 0.413), (0.504, 0.413), (0.658, 0.413), (0.331, 0.585), (0.628, 0.585), (0.443, 0.671), (0.566, 0.757)])
+FOREST_HOLOS = _plain("h", [(0.525, 0.155), (0.300, 0.499), (0.689, 0.499), (0.464, 0.843)])
+FOREST_HORRORS = _plain("r", [(0.368, 0.327), (0.404, 0.327), (0.606, 0.671), (0.659, 0.671), (0.361, 0.757)])
+FOREST_BLOCKAGES = [(0.505, 0.155), (0.638, 0.327), (0.403, 0.413), (0.586, 0.585), (0.351, 0.757), (0.484, 0.843)]
+# True once a run shows that the mist opens with a tool: a walk then goes through it with a clear step. Until then it is a wall
+FOREST_MIST_OPENS = False
+_FOREST_STATUES = {"Northwest": (0.321, 0.155), "Northeast": (0.699, 0.155), "Southwest": (0.300, 0.843), "Southeast": (0.689, 0.843)}
+_MIST = [p for p, _ in FOREST_MIST.values()]
+
+FOREST_WORLD = World(
+    name=FOREST,
+    spots={"medal_tour": FOREST_MEDALS, "chest_tour": {**FOREST_BAGS, **FOREST_RAISED}, "mimic_tour": {**FOREST_RAISED, **FOREST_MIST},
+           "enemy_tour": FOREST_ENEMIES, "horror_tour": FOREST_HORRORS, "holo_tour": FOREST_HOLOS},
+    openable=FOREST_BLOCKAGES + [p for p, _ in FOREST_ENEMIES.values()] + (_MIST if FOREST_MIST_OPENS else []),
+    obstacles=[p for p, _ in {**FOREST_BAGS, **FOREST_RAISED}.values()] + ([] if FOREST_MIST_OPENS else _MIST),
+    statue_at=_FOREST_STATUES, starts=_FOREST_STATUES,
+    entries={key: "Southwest" for key, _ in TOUR_PREFIXES},
+    begin="# BEGIN generated Forest tours (python -m another_macro.toto_tours --write)", end="# END generated Forest tours",
+    area="magical_forest", indent=10,
+    first_group={"mimic_tour": tuple(FOREST_RAISED)},
+)
+WORLDS = {w.name: w for w in (FACTORY_WORLD, FOREST_WORLD)}
+
+
 def cut_gaps(segs: list[Seg], links: list[Link], gaps: list) -> list[Seg]:
     """The streets without the map's `gaps:` (a port of AnotherDungeon.cutGaps): a stair inside a gap keeps a short stub that joins both sides."""
     out = list(segs)
@@ -88,43 +158,50 @@ def cut_gaps(segs: list[Seg], links: list[Link], gaps: list) -> list[Seg]:
     return out
 
 
-def factory() -> tuple[MapData, dict, list]:
+def world_map(w: World) -> tuple[MapData, dict, list]:
+    """(the streets of the world's exploration map, its data, all maps of its area)."""
     d = yaml.safe_load(FILE.read_text(encoding="utf-8"))["dungeon"]
-    raw = next(m for m in d["maps"] if m["names"][0] == FACTORY)
+    maps = d["areas"][w.area]["maps"] if w.area else d["maps"]
+    raw = next(m for m in maps if m["names"][0] == w.name)
     links = [Link(*ln) for ln in raw["links"]]
     segs = cut_gaps([Seg(*s) for s in raw["segs"]], links, raw.get("gaps", []))
-    m = MapData(name=FACTORY, segs=segs, links=links, chests=[],
+    m = MapData(name=w.name, segs=segs, links=links, chests=[],
                 arrival=(0.5, 0.5), exit=None)
-    return m, raw, d["maps"]
+    return m, raw, maps
 
 
-def open_cost(y: float, x1: float, x2: float) -> float:
+def factory() -> tuple[MapData, dict, list]:
+    return world_map(FACTORY_WORLD)
+
+
+def open_cost(w: World, y: float, x1: float, x2: float) -> float:
     """The cost of the openable blockages a walk along row [y] from x1 to x2 crosses."""
     lo, hi = min(x1, x2), max(x1, x2)
-    return OPEN_COST * sum(1 for ox, oy in OPENABLE if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH)
+    return OPEN_COST * sum(1 for ox, oy in w.openable if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH)
 
 
-def passes_obstacle(y: float, x1: float, x2: float) -> bool:
+def passes_obstacle(w: World, y: float, x1: float, x2: float) -> bool:
     """True when a walk along the street row [y] from x1 to x2 goes past a chest (ending in front of one is fine); a blockage is cleared on the way and costs time instead."""
     lo, hi = min(x1, x2), max(x1, x2)
-    return any(abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH for ox, oy in OBSTACLES)
+    return any(abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH for ox, oy in w.obstacles)
 
 
 def crossing(m: MapData, a: tuple[float, float], moves: list[str]) -> list[tuple[float, float]]:
     """The obstacles a stored leg from [a] walks past without clearing (a chest, or a blockage with no `X` step at it; empty = the leg is fine). Climbs change the row through the map's stairs; a hop restarts at its statue."""
+    w = WORLDS[m.name]
     x, y = a
     hit = []
     for mv in moves:
         k, _, v = mv.partition(" ")
         if k in ("W", "X"):
             nx = float(v)
-            if k == "X" and not any(abs(oy - y) < ROW_TOL and abs(ox - nx) < 0.01 for ox, oy in BLOCKAGES):
+            if k == "X" and not any(abs(oy - y) < ROW_TOL and abs(ox - nx) < 0.01 for ox, oy in w.openable):
                 hit.append((nx, y))  # a clear step with nothing to clear
-            hit += [(ox, oy) for ox, oy in BLOCKAGES if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
-            hit += [(ox, oy) for ox, oy in OBSTACLES if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
+            hit += [(ox, oy) for ox, oy in w.openable if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
+            hit += [(ox, oy) for ox, oy in w.obstacles if abs(oy - y) < ROW_TOL and min(x, nx) + OBSTACLE_REACH < ox < max(x, nx) - OBSTACLE_REACH]
             x = nx
         elif k == "H":
-            x, y = STARTS[v]
+            x, y = w.starts[v]
         else:
             cx = float(v)
             ln = next((ln for ln in m.links if abs(ln.x - cx) < 0.012 and (abs(ln.y1 - y) < ROW_TOL or abs(ln.y2 - y) < ROW_TOL)), None)
@@ -136,6 +213,8 @@ def crossing(m: MapData, a: tuple[float, float], moves: list[str]) -> list[tuple
 
 def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[tuple[str, float]]:
     """Shortest way a -> b over the streets and stairs (cost in map widths, a climb 0.06: the app's own measure): ("walk", x) / ("up"|"down", x)."""
+    w = WORLDS[m.name]
+
     def seg_of(p):
         near = [s for s in m.segs if abs(s.y - p[1]) < ROW_TOL * 1.5 and s.x1 - 0.04 < p[0] < s.x2 + 0.04]
         return min(near, key=lambda s: abs(s.y - p[1]) + max(0.0, s.x1 - p[0], p[0] - s.x2))
@@ -165,9 +244,9 @@ def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[t
         for v in range(n):
             if done[v]:
                 continue
-            w = 0.06 if (u, v) in climbs else abs(nodes[u][1] - nodes[v][1]) + open_cost(nodes[u][0].y, nodes[u][1], nodes[v][1]) if nodes[u][0] == nodes[v][0] and not passes_obstacle(nodes[u][0].y, nodes[u][1], nodes[v][1]) else None
-            if w is not None and dist[u] + w < dist[v]:
-                dist[v], prev[v] = dist[u] + w, u
+            cost = 0.06 if (u, v) in climbs else abs(nodes[u][1] - nodes[v][1]) + open_cost(w, nodes[u][0].y, nodes[u][1], nodes[v][1]) if nodes[u][0] == nodes[v][0] and not passes_obstacle(w, nodes[u][0].y, nodes[u][1], nodes[v][1]) else None
+            if cost is not None and dist[u] + cost < dist[v]:
+                dist[v], prev[v] = dist[u] + cost, u
     if dist[1] == float("inf"):
         raise ValueError(f"no way from {a} to {b}")
     path, c = [], 1
@@ -182,7 +261,7 @@ def _route(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[t
             continue
         xu, xv, y = nodes[u][1], nodes[v][1], nodes[u][0].y
         lo, hi = min(xu, xv), max(xu, xv)
-        clears = sorted((ox for ox, oy in OPENABLE if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH), reverse=xv < xu)
+        clears = sorted((ox for ox, oy in w.openable if abs(oy - y) < ROW_TOL and lo + OBSTACLE_REACH < ox < hi - OBSTACLE_REACH), reverse=xv < xu)
         out += [("clear", ox) for ox in clears]
         if out and out[-1][0] == "walk" and not clears:
             out[-1] = ("walk", xv)
@@ -200,7 +279,7 @@ def to_moves(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list
     return [f"W {v:.3f}" if k == "walk" else f"X {v:.3f}" if k == "clear" else f"{'U' if k == 'up' else 'D'} {v:.3f}" for k, v in route]
 
 
-def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
+def leg_cost(w: World, a: tuple[float, float], moves: list[str]) -> float:
     """Map widths a leg walks (a climb counts 0.06): the same measure the app uses to pick the nearest statue."""
     x, c = a[0], 0.0
     for mv in moves:
@@ -210,7 +289,7 @@ def leg_cost(a: tuple[float, float], moves: list[str]) -> float:
             x = float(v)
         elif k == "H":
             c += HOP_COST
-            x = STARTS[v][0]
+            x = w.starts[v][0]
         else:
             c += 0.06
     return c
@@ -229,14 +308,14 @@ _MEMO: dict = {}
 
 
 def leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float], hop: bool = True) -> list[str]:
-    key = (a, b, hop)
+    key = (m.name, a, b, hop)
     if key not in _MEMO:
         _MEMO[key] = _leg(m, known, a, b, hop)
     return list(_MEMO[key])
 
 
 def _walk(m: MapData, a: tuple[float, float], b: tuple[float, float]) -> list[str]:
-    key = ("walk", a, b)
+    key = ("walk", m.name, a, b)
     if key not in _MEMO:
         _MEMO[key] = to_moves(m, a, b)
     return list(_MEMO[key])
@@ -250,9 +329,10 @@ def _leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float]
     direct = _walk(m, a, b)
     if not hop:
         return direct
-    best, best_cost = direct, leg_cost(a, direct)
-    for sa, pa in STATUE_AT.items():
-        for sb, pb in STARTS.items():
+    w = WORLDS[m.name]
+    best, best_cost = direct, leg_cost(w, a, direct)
+    for sa, pa in w.statue_at.items():
+        for sb, pb in w.starts.items():
             if sa == sb:
                 continue
             try:
@@ -260,8 +340,8 @@ def _leg(m: MapData, known: dict, a: tuple[float, float], b: tuple[float, float]
             except ValueError:
                 continue
             moves = first + [f"H {sb}"] + second
-            if leg_cost(a, moves) < best_cost:
-                best, best_cost = moves, leg_cost(a, moves)
+            if leg_cost(w, a, moves) < best_cost:
+                best, best_cost = moves, leg_cost(w, a, moves)
     return best
 
 
@@ -271,19 +351,21 @@ def pairs(a: list[str]) -> list[str]:
 
 def order(m: MapData, known: dict, spots: dict, start: tuple[float, float]) -> list[str]:
     """The names of [spots] in the order that walks every one of them the shortest from [start] (every order tried)."""
+    w = WORLDS[m.name]
     names = list(spots)
-    cost = {(i, j): leg_cost(spots[i][0], leg(m, known, spots[i][0], spots[j][0])) for i in names for j in names if i != j}
-    first = {i: leg_cost(start, leg(m, known, start, spots[i][0])) for i in names}
+    cost = {(i, j): leg_cost(w, spots[i][0], leg(m, known, spots[i][0], spots[j][0])) for i in names for j in names if i != j}
+    first = {i: leg_cost(w, start, leg(m, known, start, spots[i][0])) for i in names}
     best = min(itertools.permutations(names), key=lambda o: first[o[0]] + sum(cost[a, b] for a, b in zip(o, o[1:])))
     return list(best)
 
 
 def order_exact(m: MapData, known: dict, spots: dict, start: tuple[float, float]) -> list[str]:
     """The same as [order] for many spots: the shortest order over all spots (Held-Karp), the start included."""
+    w = WORLDS[m.name]
     names = list(spots)
     n = len(names)
-    c = [[0.0 if i == j else leg_cost(spots[names[i]][0], leg(m, known, spots[names[i]][0], spots[names[j]][0])) for j in range(n)] for i in range(n)]
-    first = [leg_cost(start, leg(m, known, start, spots[x][0])) for x in names]
+    c = [[0.0 if i == j else leg_cost(w, spots[names[i]][0], leg(m, known, spots[names[i]][0], spots[names[j]][0])) for j in range(n)] for i in range(n)]
+    first = [leg_cost(w, start, leg(m, known, start, spots[x][0])) for x in names]
     inf = float("inf")
     dp = {(1 << i, i): (first[i], -1) for i in range(n)}
     for mask in range(1, 1 << n):
@@ -306,13 +388,25 @@ def order_exact(m: MapData, known: dict, spots: dict, start: tuple[float, float]
     return seq[::-1]
 
 
-def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict, pairs_both: bool) -> tuple[list[tuple[str, tuple, int]], dict, dict]:
+def walking_order(m: MapData, known: dict, spots: dict, start: tuple[float, float], first: tuple = ()) -> list[str]:
+    """The shortest order over [spots] from [start]; the [first] names (if any) are all walked before the others."""
+    groups = [{n: s for n, s in spots.items() if n in first}, {n: s for n, s in spots.items() if n not in first}]
+    out: list[str] = []
+    for group in filter(None, groups):
+        at = spots[out[-1]][0] if out else start
+        out += (order_exact if len(group) > 7 else order)(m, known, group, at)
+    return out
+
+
+def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues: dict, pairs_both: bool,
+         first: tuple = ()) -> tuple[list[tuple[str, tuple, int]], dict, dict]:
     """(the spots as (id, at, end) in walking order from [entry], every stored leg, the walking order of each statue's entry as ids).
 
     Legs: each statue to each spot, each spot to each statue, and either every ordered pair of spots ([pairs_both]: the app picks the
     cheapest order of the active ones) or the consecutive pairs of every entry's own order (a hunt walks all spots, in that order).
     """
-    orders_by_name = {sname: (order_exact if len(spots) > 7 else order)(m, known, spots, STARTS[sname]) for sname in statues}
+    starts = WORLDS[m.name].starts
+    orders_by_name = {sname: walking_order(m, known, spots, starts[sname], first) for sname in statues}
     names = orders_by_name[entry]
     ids = {n: f"{prefix}{k + 1}" for k, n in enumerate(names)}
     listed = [(ids[n], spots[n][0], spots[n][1]) for n in names]
@@ -320,7 +414,7 @@ def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues:
     legs: dict[str, str] = {}
     for sname, at in statues.items():
         for i, p, _ in listed:
-            legs[f"@{sname}>{i}"] = " ".join(leg(m, known, STARTS[sname], p))
+            legs[f"@{sname}>{i}"] = " ".join(leg(m, known, starts[sname], p))
     for i, p, _ in listed:
         for sname, at in statues.items():
             legs[f"{i}>@{sname}"] = " ".join(leg(m, known, p, at, hop=False))
@@ -340,11 +434,12 @@ def tour(m: MapData, known: dict, spots: dict, prefix: str, entry: str, statues:
 
 def mix_in(m: MapData, known: dict, hunt: dict, chests: dict, start: tuple[float, float], base: list[str]) -> list[str]:
     """[base] (ids of the hunt spots in walking order) with every chest id put where it adds the least walking (cheapest insertion)."""
+    w = WORLDS[m.name]
     at = {**{i: p for i, (p, _) in hunt.items()}, **{i: p for i, (p, _) in chests.items()}}
 
     def cost(seq: list[str]) -> float:
         pts = [start] + [at[i] for i in seq]
-        return sum(leg_cost(a, leg(m, known, a, b)) for a, b in zip(pts, pts[1:]))
+        return sum(leg_cost(w, a, leg(m, known, a, b)) for a, b in zip(pts, pts[1:]))
 
     seq = list(base)
     for cid in sorted(chests, key=lambda c: cost(base + [c])):
@@ -352,18 +447,15 @@ def mix_in(m: MapData, known: dict, hunt: dict, chests: dict, start: tuple[float
     return seq
 
 
-def build() -> dict:
-    m, raw, _ = factory()
+def build(w: World = FACTORY_WORLD) -> dict:
+    m, raw, _ = world_map(w)
     _MEMO.clear()
     known = proven(raw)
     statues = {s[0]: (s[1], s[2]) for s in raw["statues"]}
     out = {}
-    chest_ids: dict[str, tuple] = {}
-    for key, spots, prefix, entry in (("medal_tour", MEDAL_SPOTS, "m", "Northeast"), ("chest_tour", CHEST_SPOTS, "c", "Northwest"),
-                                      ("mimic_tour", MIMIC_SPOTS, "t", "Northwest"), ("enemy_tour", ENEMY_SPOTS, "e", "Northwest"),
-                                      ("horror_tour", HORROR_SPOTS, "r", "Northwest"),
-                                      ("holo_tour", HOLO_SPOTS, "h", "Southeast")):
-        out[key] = (entry,) + tour(m, known, spots, prefix, entry, statues, key in PAIR_TOURS)
+    for key, prefix in TOUR_PREFIXES:
+        entry = w.entries[key]
+        out[key] = (entry,) + tour(m, known, w.spots[key], prefix, entry, statues, key in PAIR_TOURS, w.first_group.get(key, ()))
     # the chest ids (as the chest tour numbers them) and their spots
     chests = {i: (p, e) for i, p, e in out["chest_tour"][1]}
     mixed: dict[str, dict] = {}
@@ -380,7 +472,7 @@ def build() -> dict:
         else:
             mixed[key] = {}
             for sname in statues:
-                seq = mix_in(m, known, hunt, chests, STARTS[sname], orders[sname])
+                seq = mix_in(m, known, hunt, chests, w.starts[sname], orders[sname])
                 mixed[key][sname] = seq
                 pos = {**{i: p for i, (p, _) in hunt.items()}, **{c: p for c, (p, _) in chests.items()}}
                 for a_, b_ in zip(seq, seq[1:]):
@@ -391,42 +483,42 @@ def build() -> dict:
     return out
 
 
-def render() -> str:
-    """The generated YAML block (6 spaces of indent: it sits in the Secret Factory map)."""
-    pad = "      "
-    out = [pad + BEGIN]
-    built = build()
+def render(w: World = FACTORY_WORLD) -> str:
+    """The generated YAML block (at the world's indent: it sits in its exploration map)."""
+    pad = " " * w.indent
+    out = [pad + w.begin]
+    built = build(w)
     for key, (entry, spots, legs, orders, mixed) in built.items():
-        sx, sy = STARTS[entry]
+        sx, sy = w.starts[entry]
         out += [f"{pad}{key}:", f"{pad}  entry: {entry}", f"{pad}  start: [{sx:.3f}, {sy:.3f}]"]
-        out.append(f"{pad}  starts: {{" + ", ".join(f"{n}: [{x:.3f}, {y:.3f}]" for n, (x, y) in STARTS.items()) + "}")
+        out.append(f"{pad}  starts: {{" + ", ".join(f"{n}: [{x:.3f}, {y:.3f}]" for n, (x, y) in w.starts.items()) + "}")
         if key not in PAIR_TOURS:
             out.append(f"{pad}  orders:")
             out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in orders.items()]
         if mixed:
             out.append(f"{pad}  mixed_orders:")
             out += [f"{pad}    {n}: [{', '.join(ids)}]" for n, ids in mixed.items()]
-        if key in ALWAYS:
-            wanted = [MEDAL_SPOTS[n][0] for n in ALWAYS[key]]
+        if key in w.always:
+            wanted = [w.spots[key][n][0] for n in w.always[key]]
             out.append(f"{pad}  always: [{', '.join(i for i, p, _ in spots if p in wanted)}]")
         out.append(f"{pad}  spots:")
         for i, p, e in spots:
             out.append(f"{pad}    - {{id: {i}, at: [{p[0]:.3f}, {p[1]:.3f}]{f', end: {e}' if e else ''}}}")
         out.append(f"{pad}  legs:")
         out += [f'{pad}    "{k}": "{v}"' for k, v in legs.items()]
-    out.append(pad + END)
+    out.append(pad + w.end)
     return "\n".join(out) + "\n"
 
 
 def write() -> None:
-    text = FILE.read_text(encoding="utf-8")
-    a, b = text.index(BEGIN), text.index(END) + len(END) + 1
-    text = text[:a].rsplit("\n", 1)[0] + "\n" + render() + text[b:]
-    FILE.write_text(text, encoding="utf-8")
+    for w in WORLDS.values():
+        text = FILE.read_text(encoding="utf-8")
+        a, b = text.index(w.begin), text.index(w.end) + len(w.end) + 1
+        FILE.write_text(text[:a].rsplit("\n", 1)[0] + "\n" + render(w) + text[b:], encoding="utf-8")
 
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
         write()
     else:
-        sys.stdout.write(render())
+        sys.stdout.write("".join(render(w) for w in WORLDS.values()))

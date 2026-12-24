@@ -222,7 +222,7 @@ is confirmed on the phone yet.
 | Mimic hunt | Route stored, not tested on the phone |
 | Enemy hunt (blocked streets) | Walked on the phone (2026-12-23): done after a resume; fixes for the stop after the last enemy and for a cut leg not tested on the phone |
 | Horror mission | Route stored, not tested on the phone |
-| Magical Forest | Area maps read, routes not built |
+| Magical Forest | Built: stored tours for all 6 mission types from a picture of its area map; not run on the phone |
 | Choose which missions to swap | Not built |
 
 ## Read the player's items

@@ -135,7 +135,9 @@ object AnotherDungeon {
                        /** The ends of the live streets that are tried for doors too (`door_ends:`): "left", "right" or "both". */
                        val doorEnds: String? = null,
                        /** Chests behind a door on their street (`side_rooms:`), taken through the room ([takeRoomChest]). */
-                       val sideRooms: List<SideRoom> = emptyList()) {
+                       val sideRooms: List<SideRoom> = emptyList(),
+                       /** The statues' stored starts were never measured (`measure_start: true`): each is checked by one look ([measuredStart]). */
+                       val measureStart: Boolean = false) {
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }) },
@@ -234,6 +236,10 @@ object AnotherDungeon {
     /** A sparkle's bag icon on the area map. */
     private const val BAG_ICON = "templates/another_dungeon/area_map_bag.png"
     private const val BAG_MIN = 0.75
+    /** A seen start further than this from the stored one (area-map fraction of x) replaces it ([measuredStart]). */
+    private const val START_OFF = 0.01
+    /** The option `world` when unset: the world the dungeon's own maps are. */
+    private const val DEFAULT_WORLD = "Secret Factory"
     private val CORNERS = listOf("Northwest", "Northeast", "Southwest", "Southeast")
     /** With a map's own bag look: the item icons of the top row are left out. */
     private const val BAG_TOP = 0.12
@@ -314,7 +320,7 @@ object AnotherDungeon {
     fun spec(ctx: Context, macro: String, area: String? = area(ctx.params)): Spec {
         val file = ctx.findMacro(macro) as? FlowScenario ?: throw IllegalArgumentException("no macro '$macro' to read the dungeon from")
         val data = dungeonOf(file.spec, macro)
-        if (area != null && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
+        if (area != null && !ctx.params["area"].isNullOrBlank() && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
         val dungeon = spec(data, macro, area, route(ctx.params))
         // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
         val horrors = huntsHorrors(ctx)
@@ -348,9 +354,14 @@ object AnotherDungeon {
     internal fun huntHasNoTour(mission: String?, done: Boolean, accomplished: Boolean): Boolean =
         mission in setOf("mimic", "horror", "enemy") && !done && !accomplished
 
-    /** The `area` option as an `areas:` key ("Demon's Den" -> "demon_s_den"), or null. */
-    internal fun area(params: Map<String, String>): String? =
-        params["area"]?.trim()?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.takeIf { it.isNotEmpty() }
+    /**
+     * The `area` option, else the option `world`, as an `areas:` key ("Demon's Den" -> "demon_s_den"), or null. A value no
+     * `areas:` key matches (the default world) is the dungeon's own data.
+     */
+    internal fun area(params: Map<String, String>): String? = areaKey(params["area"]) ?: areaKey(params["world"])
+
+    private fun areaKey(value: String?): String? =
+        value?.trim()?.lowercase()?.replace(Regex("[^a-z0-9]+"), "_")?.trim('_')?.takeIf { it.isNotEmpty() }
 
     /** The `dungeon:` block of a parsed macro file. */
     @Suppress("UNCHECKED_CAST")
@@ -488,6 +499,7 @@ object AnotherDungeon {
                 } ?: emptyList(),
                 doorEnds = m["door_ends"]?.toString(),
                 sideRooms = lists(m["side_rooms"]).map { SideRoom(Point(it[0], it[1]), it[2], if ((it.getOrNull(3) ?: -1.0) > 0) 1 else -1) },
+                measureStart = m["measure_start"] == true,
             )
         }
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
@@ -720,6 +732,8 @@ object AnotherDungeon {
         var corner: String? = null
         /** Where the party stood when the run began inside the map (no statue entry): the tours start there as the entry "here". */
         var hereAt: Point? = null
+        /** The start used after each statue's entry on a map with `measure_start` (by statue name), once it was looked at. */
+        val measuredStarts = mutableMapOf<String, Point>()
         /** The recorded hologram walk was tried on this visit of the map. */
         var tourDone = false
         /** The fixed medal tour was tried on this visit of the map. */
@@ -3287,7 +3301,7 @@ object AnotherDungeon {
             if (spots.isEmpty() && loose && ms.missionSparkles && !holo && !chests && !r.missionAccomplished) {
                 // the mission is short and no icon is left: the street ends not visited yet are tried, the places a medal was
                 // found before first (why: docs/knowledge-base/dungeons/toto-theater-world.md), told in the report
-                val known = KNOWN_MEDAL_ENDS.mapNotNull { onLive(base, it) }
+                val known = if (DEFAULT_WORLD in ms.names) KNOWN_MEDAL_ENDS.mapNotNull { onLive(base, it) } else emptyList()
                 val all = base.segs.flatMap { sg -> listOf(Point(sg.x1, sg.y), Point(sg.x2, sg.y)) }
                 spots = (known + all).filter { s -> picked.none { abs(it.x - s.x) < 0.03 && abs(it.y - s.y) < 0.04 } }
                 if (spots.isNotEmpty()) {
@@ -5009,6 +5023,12 @@ object AnotherDungeon {
                     hop(r, dir, 900)
                     continue@walk
                 }
+                ROPE.containsMatchIn(norm) -> {
+                    skipped.remember(b.center)
+                    leaveRope(r)
+                    hop(r, dir, 900)
+                    continue@walk
+                }
                 else -> {
                     if (sams >= 4) { hop(r, dir, 600); continue@walk }
                     if (takeSam(r, text)) { r.discovered += "map ${r.map + 1}: a Sam gave nothing (no Souvenir Pass)" }; sams++
@@ -5021,6 +5041,19 @@ object AnotherDungeon {
         }
         if (sams < 4 && !r.leftDungeon) r.searched += "map ${r.map + 1}: $sams of the 4 Souvenir Sams were pressed on the walk from the door"
         else if (sams < 4) r.searched += "map ${r.map + 1}: only $sams of the 4 Souvenir Sams were pressed before the door"
+    }
+
+    /** A rope seller stands in one world's safe zone: not a Sam, and never bought (docs/knowledge-base/dungeons/toto-theater-world.md). */
+    private val ROPE = Regex("\\brope\\b")
+
+    /** Closes the rope seller's talk and question with No. */
+    private fun leaveRope(r: Run) {
+        MacroLog.i("lab: that \"!\" sells rope, not a Sam: nothing bought")
+        talkThrough(r, 8)
+        tapText(r, "No", exact = true, tries = 2) ?: tapText(r, "Cancel", exact = true, tries = 2)
+        r.ctx.wait(0.8)
+        talkThrough(r, 8)
+        for (k in 0 until 4) { if (waitForField(r.ctx, 3)) break; r.ctx.tap(Point(0.5, 0.85)); r.ctx.wait(0.6) }
     }
 
     /**
@@ -5075,6 +5108,11 @@ object AnotherDungeon {
                 for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
                 return "other"
             }
+            if (ROPE.containsMatchIn(norm)) {
+                skipped.remember(b.center)
+                leaveRope(r)
+                return "other"
+            }
             if ("obtained" in norm || "pass" in norm || "souvenir" in norm) {
                 got++
                 MacroLog.i("lab: Sam $got of 4 pressed by its \"!\" ($where): ${text.take(100)}")
@@ -5082,7 +5120,7 @@ object AnotherDungeon {
                 return "sam"
             }
             MacroLog.i("lab: a \"!\" opened something unknown: ${text.take(80)}")
-            noteMissing(r, "map ${r.map + 1}: a \"!\" in the Lab that is no Sam, guide or door")
+            noteMissing(r, "map ${r.map + 1}: a \"!\" in the safe zone that is no Sam, guide or door")
             skipped.remember(b.center)
             talkThrough(r, 8)
             for (k in 0 until 4) { if (waitForField(ctx, 3)) break; ctx.tap(Point(0.5, 0.85)); ctx.wait(0.6) }
@@ -5091,14 +5129,15 @@ object AnotherDungeon {
 
         // a run that resumed inside the Lab (no key used this run) finds the Sams an earlier run pressed with no "!": they are done, not missing
         val resumed = !r.entered
-        task(r, "Map ${r.map + 1}: Research Lab, walking east to the stair wall (start of the Sam path)")
+        val place = r.spec.maps[r.map].names.first()
+        task(r, "Map ${r.map + 1}: $place, walking east to the stair wall (start of the Sam path)")
         toWall(r, 1.0, t.wall, "the stair wall", checkMs = 300)
         // how many Sams are pressed once a stop is done: a stop never presses more, so the party walks on to where the door hold starts
         var upTo = 0
         for ((i, s) in t.stops.withIndex()) {
             if (got >= 4) break
             upTo = minOf(4, upTo + s.sams)
-            task(r, "Map ${r.map + 1}: Research Lab, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
+            task(r, "Map ${r.map + 1}: $place, walking west to Sam stop ${i + 1} of ${t.stops.size} ($got of 4 Sams pressed)")
             stickHold(r, -1.0, s.hold)
             // one look more than the stop's Sams, for a "!" that is no Sam (the swap guide)
             var n = 0
@@ -5113,12 +5152,12 @@ object AnotherDungeon {
         if (searched) {
             MacroLog.i("lab: $got of 4 Sams at the stored stops: searching step by step from the stair wall")
             r.discovered += "map ${r.map + 1}: $got of 4 Sams at the stored stops: searched for the rest step by step from the stair wall"
-            task(r, "Map ${r.map + 1}: Research Lab, walking east to the stair wall (to search for the missing Sams)")
+            task(r, "Map ${r.map + 1}: $place, walking east to the stair wall (to search for the missing Sams)")
             toWall(r, 1.0, t.wall, "the stair wall", checkMs = 300)
             var wall = 0
             for (n in 0 until 30) {
                 if (got >= 4) break
-                task(r, "Map ${r.map + 1}: Research Lab, looking for the next Sam's \"!\" ($got of 4 Sams pressed), step $n west of the stair wall")
+                task(r, "Map ${r.map + 1}: $place, looking for the next Sam's \"!\" ($got of 4 Sams pressed), step $n west of the stair wall")
                 for (m in 0 until 3) {
                     press(if (n == 0 && m == 0) 1200L else 700L, wantExit = false, where = "sweep step $n") ?: break
                     ctx.wait(0.2)
@@ -5143,7 +5182,7 @@ object AnotherDungeon {
         skipped.gone()
         if (!searched) {
             // from the last stop the door is one stored hold further west; the guide's "!" is west of the door's, so the "!" furthest east is pressed
-            task(r, "Map ${r.map + 1}: Research Lab, walking west to the exit door (fixed path)")
+            task(r, "Map ${r.map + 1}: $place, walking west to the exit door (fixed path)")
             stickHold(r, -1.0, t.toDoor)
             if (press(1200L, wantExit = true, where = "door", nearX = 1.0) == "left") return
             noteMissing(r, "map ${r.map + 1}: the exit door's \"!\" was not seen after the stored walk")
@@ -5151,9 +5190,9 @@ object AnotherDungeon {
             skipped.gone()
         }
         // after a search the party stands at no fixed spot: west until the wall by the swap guide stops it, then the stored hold east
-        task(r, "Map ${r.map + 1}: Research Lab, walking west to the wall by the swap guide (end mark of the street)")
+        task(r, "Map ${r.map + 1}: $place, walking west to the wall by the swap guide (end mark of the street)")
         toWall(r, -1.0, 2000, "the wall by the swap guide")
-        task(r, "Map ${r.map + 1}: Research Lab, walking east to the exit door (from the wall by the swap guide)")
+        task(r, "Map ${r.map + 1}: $place, walking east to the exit door (from the wall by the swap guide)")
         stickHold(r, 1.0, t.fromWest)
         skipped.gone()
         if (press(1200L, wantExit = true, where = "door", nearX = DOOR_X) == "left") return
@@ -5232,9 +5271,11 @@ object AnotherDungeon {
                 MacroLog.i("statue hop (stored): the $to statue's entry")
                 fight(r)
                 runSteps(r, ms, listOf("ask"), last = false)
+                var entered = false
                 if (tapText(r, to, tries = 5) != null) {
                     ctx.wait(1.5)
                     runSteps(r, ms, listOf("settle"), last = false)
+                    entered = true
                 } else {
                     // the list does not offer that corner: close it and walk there over the streets
                     tapText(r, "Cancel", exact = true, tries = 2); ctx.wait(1.0)
@@ -5242,7 +5283,7 @@ object AnotherDungeon {
                     Trail.missing(ctx, "map ${r.map + 1}: the statue's list has no $to entry", r.trailFields())
                     if (ms.layout == null || !searchWalk(r, ms.layout, tour.startAt(to), "the statue's $to entry was not listed: walked there by the area map")) return false
                 }
-                at = tour.startAt(to)
+                at = if (entered && ms.measureStart) measuredStart(r, ms, tour, to) else tour.startAt(to)
             } else seg.add(mv)
         }
         return flush(last = true)
@@ -5375,9 +5416,48 @@ object AnotherDungeon {
             MacroLog.i("tour from the located spot ${fmt(r.hereAt!!)}: the run began inside the map")
         }
         if (r.mission == null && !r.missionDone) missionRead(r)
+        if (ms.measureStart && r.corner != "here") return measuredSpec(r, ms)
         val here = r.hereAt?.takeIf { r.corner == "here" && it.x >= 0 } ?: return ms
         return ms.copy(medalTour = withHere(ms.medalTour, ms, here), chestTour = withHere(ms.chestTour, ms, here), holoTour = withHere(ms.holoTour, ms, here),
             mimicTour = withHere(ms.mimicTour, ms, here), enemyTour = withHere(ms.enemyTour, ms, here), horrorTour = withHere(ms.horrorTour, ms, here))
+    }
+
+    /** [ms] with the measured starts in its tours: the entry the party took is measured first when it was not yet. */
+    private fun measuredSpec(r: Run, ms: MapSpec): MapSpec {
+        val tour = listOfNotNull(ms.medalTour, ms.chestTour, ms.holoTour, ms.mimicTour, ms.enemyTour, ms.horrorTour).firstOrNull() ?: return ms
+        tour.statue(r.corner)?.let { measuredStart(r, ms, tour, it) }
+        fun at(t: FixedTour?) = t?.let { it.copy(starts = it.starts + r.measuredStarts) }
+        return ms.copy(medalTour = at(ms.medalTour), chestTour = at(ms.chestTour), holoTour = at(ms.holoTour),
+            mimicTour = at(ms.mimicTour), enemyTour = at(ms.enemyTour), horrorTour = at(ms.horrorTour))
+    }
+
+    /**
+     * Where the [statue]'s entry puts the party, on a map whose stored starts were never measured: one area map look the first
+     * time. The seen x replaces the stored one when it is more than [START_OFF] off; a party on another street row (or off the
+     * streets) stops the run with a screenshot, since every stored leg would start wrong. A party not seen keeps the stored start.
+     */
+    private fun measuredStart(r: Run, ms: MapSpec, tour: FixedTour, statue: String): Point {
+        r.measuredStarts[statue]?.let { return it }
+        val stored = tour.startAt(statue)
+        val layout = ms.layout ?: return stored
+        task(r, "Map ${r.map + 1}: checking where the $statue statue's entry put the party (one look at the area map)")
+        val seen = AreaNav.look(r.ctx, why = "measuring where the $statue entry puts the party") { emptyList() }.party
+        if (seen == null) {
+            MacroLog.i("start: the party was not seen after the $statue entry: the stored start ${fmt(stored)} is used")
+            r.searched += "map ${r.map + 1}: the party was not seen after the $statue entry: its stored start was not checked"
+            r.measuredStarts[statue] = stored
+            return stored
+        }
+        val on = onLive(layout, seen)
+        if (on == null || abs(on.y - stored.y) > AreaNav.ROW_TOL) {
+            Trail.missing(r.ctx, "map ${r.map + 1}: the $statue entry did not put the party on its stored street", r.trailFields())
+            r.ctx.stop("${r.spec.name}: the $statue statue's entry put the party at ${fmt(seen)}, not on the stored street (${fmt(stored)}): " +
+                "go on by hand (the key is spent)")
+        }
+        val used = if (abs(seen.x - stored.x) > START_OFF) Point(seen.x, stored.y) else stored
+        MacroLog.i("start: the $statue entry: stored ${fmt(stored)}, seen ${fmt(seen)}: ${fmt(used)} is used")
+        r.measuredStarts[statue] = used
+        return used
     }
 
     /** The stored way back from [sp] to the statue with the cheapest walk, kept for the exit (the exit step walks it). */
@@ -6485,14 +6565,18 @@ object AnotherDungeon {
                 // "text Research Lab": tap the on-screen text that reads like that (a menu entry), up to 5 s
                 "TEXT" -> {
                     if (skipNextText) { skipNextText = false; continue }
-                    // "text $world": the macro's option `world` (default Secret Factory); only the Secret Factory is mapped
-                    val want = parts.drop(1).joinToString(" ").let { w ->
-                        if (w != "\$world") w else (ctx.params["world"]?.trim()?.ifBlank { null } ?: "Secret Factory").also { chosen ->
-                            if ("forest" in chosen.lowercase()) ctx.stop("${r.spec.name}: the world \"$chosen\" is not mapped yet, only the Secret Factory is: nothing was entered (set the option world to Secret Factory)")
-                            MacroLog.i("world: $chosen")
-                        }
-                    }
+                    // "text $world": the macro's option `world` (default Secret Factory)
+                    val asked = parts.drop(1).joinToString(" ")
+                    val want = if (asked != "\$world") asked else
+                        (ctx.params["world"]?.trim()?.ifBlank { null } ?: DEFAULT_WORLD).also { MacroLog.i("world: $it") }
                     if (tapText(r, want, tries = 5) == null) {
+                        // another world than the default has its own maps: never go on into a world that was not chosen
+                        if (asked == "\$world" && !want.equals(DEFAULT_WORLD, ignoreCase = true)) {
+                            val shown = seen(ctx)
+                            tapText(r, "Cancel", exact = true, tries = 2)
+                            Trail.missing(ctx, "map ${r.map + 1}: the portal's list has no $want", r.trailFields())
+                            ctx.stop("${r.spec.name}: \"$want\" was not in the portal's list (${shown.take(140)}): cancelled, no world entered; go on by hand (the key is spent)")
+                        }
                         r.searched += "map ${r.map + 1}: step '$step': text not on screen"
                         MacroLog.i("step text: '$want' not on screen: ${seen(ctx)}")
                     }
