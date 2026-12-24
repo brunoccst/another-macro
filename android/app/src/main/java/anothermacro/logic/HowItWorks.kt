@@ -158,6 +158,7 @@ object HowItWorks {
                     if (m.barePath != null) sub += Step("The route has the sparkle stops unless sparkles are switched off, or an earlier run saw none at any of them: then the route planned without them is walked", note = opt(listOf("sparkles", "sparkles_recheck")))
                     // the option hunt_horrors walks the path planned with the Horrors
                     if (m.chests.isNotEmpty()) sub += Step("A chest that the walk runs into is opened there (its \"Obtained\" banner is waited for) and counts at its stop, with no search around it")
+                    if (m.sideRooms.isNotEmpty()) sub += Step("${m.sideRooms.size} of the chests may sit behind a door on their street: at such a stop walk to the door, tap its sign, walk left in the room until the chest's \"!\" shows (then right), take the same door out and go on. No door sign there: the chest is looked for on the street")
                     for (leg in (if (on(o["hunt_horrors"], false) && m.horrorPath != null) m.horrorPath else m.path)) {
                         if (leg.target == "exit") {
                             if (m.chests.isNotEmpty()) sub += Step("A chest not found on the way: one more try, walking to it by the area map")

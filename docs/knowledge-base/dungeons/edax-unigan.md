@@ -383,6 +383,10 @@ The cubes (the game's own icons) match the four chests in number and roughly in 
 
 The macro's data was generated from this section; no run has checked it.
 
+Some chests are drawn beside a "!", as on [Industrial Ruins](industrial-ruins.md#extra-side-rooms), where that
+means a door on the street with the chest in a room behind it. The macro's `side_rooms` try that door first and
+look for the chest on the street when no door shows. A reading, not seen on the phone here.
+
 ### Open questions
 
 No open questions.

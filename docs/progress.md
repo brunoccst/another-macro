@@ -130,9 +130,12 @@ possible. Kept by hand, last checked 2026-12-23.
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |
 
+Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
+(all chests and the boss; its maps are confirmed) and
+[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) (boss beaten; chests behind side-room doors are
+now taken through the door, which needs a phone run).
+
 Drafted from their pages and not run on the phone yet (first runs line each map up):
-[Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md),
-[Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md),
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Tower of Time](knowledge-base/dungeons/tower-of-time.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
