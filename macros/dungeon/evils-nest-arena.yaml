@@ -79,7 +79,6 @@ dungeon:
       chests: [[0.483, 0.499], [0.375, 0.619], [0.483, 0.619]]
       horrors: [[0.569, 0.382]]
       exit: [0.356, 0.499]
-      walk_scale: 1.100
       unchecked: true
     - names: [Evil's Nest Arena - District 2, Evil's Nest Arena - Sp. District]
       segs: [[0.323, 0.400, 0.479], [0.442, 0.384, 0.524], [0.561, 0.368, 0.636], [0.681, 0.432, 0.561]]
@@ -87,7 +86,6 @@ dungeon:
       chests: [[0.479, 0.323], [0.375, 0.561], [0.529, 0.561]]
       horrors: [[0.561, 0.681]]
       ways: [[0.422, 0.323], [0.614, 0.561]]
-      walk_scale: 1.090
       unchecked: true
     - names: [Evil's Nest Arena - District 3, Evil's Nest Arena - Locked District]
       segs: [[0.386, 0.364, 0.505], [0.386, 0.559, 0.650], [0.505, 0.343, 0.614], [0.626, 0.394, 0.553]]
@@ -95,7 +93,6 @@ dungeon:
       chests: [[0.356, 0.505], [0.605, 0.505], [0.394, 0.626]]
       horrors: [[0.416, 0.626]]
       ways: [[0.434, 0.386], [0.629, 0.386]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Evil's Nest Arena - Main Arena]
       boss: true

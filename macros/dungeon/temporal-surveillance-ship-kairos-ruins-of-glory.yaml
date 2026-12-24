@@ -80,7 +80,6 @@ dungeon:
       chests: [[0.491, 0.382], [0.601, 0.382], [0.380, 0.621]]
       horrors: [[0.503, 0.500]]
       exit: [0.360, 0.382]
-      walk_scale: 1.110
       unchecked: true
     - names: [Ruins of Glory - Tumultuous Stands]
       segs: [[0.385, 0.341, 0.419], [0.385, 0.461, 0.611], [0.504, 0.341, 0.650], [0.611, 0.389, 0.460], [0.611, 0.517, 0.643]]
@@ -88,7 +87,6 @@ dungeon:
       chests: [[0.461, 0.385], [0.650, 0.504], [0.457, 0.611]]
       horrors: [[0.504, 0.385]]
       ways: [[0.396, 0.385], [0.588, 0.611]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Ruins of Glory - Unflinching Underground]
       segs: [[0.388, 0.372, 0.540], [0.388, 0.574, 0.678], [0.500, 0.339, 0.420], [0.500, 0.455, 0.661], [0.615, 0.350, 0.478], [0.615, 0.540, 0.665]]
@@ -96,7 +94,6 @@ dungeon:
       chests: [[0.478, 0.388], [0.628, 0.388], [0.339, 0.500], [0.665, 0.615]]
       horrors: [[0.504, 0.500]]
       ways: [[0.397, 0.615], [0.661, 0.388]]
-      walk_scale: 1.060
       unchecked: true
     - names: [Ruins of Glory - Annihilation Arena]
       boss: true

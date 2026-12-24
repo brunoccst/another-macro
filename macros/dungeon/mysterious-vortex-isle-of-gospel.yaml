@@ -80,7 +80,6 @@ dungeon:
       chests: [[0.662, 0.380], [0.338, 0.617]]
       sparkle_icons: true
       exit: [0.630, 0.617]
-      walk_scale: 1.090
       unchecked: true
     - names: [Forest of Whispers - Mossland, Forest of Whispers - Treerest]
       segs: [[0.380, 0.333, 0.539], [0.380, 0.573, 0.651], [0.498, 0.333, 0.443], [0.498, 0.477, 0.667], [0.617, 0.365, 0.667]]
@@ -89,7 +88,6 @@ dungeon:
       horrors: [[0.396, 0.498]]
       sparkle_icons: true
       ways: [[0.404, 0.380], [0.628, 0.380]]
-      walk_scale: 1.090
       unchecked: true
     - names: [Forest of Whispers - Leafy Glade, Forest of Whispers - Deep Glade]
       segs: [[0.377, 0.340, 0.401], [0.377, 0.437, 0.578], [0.495, 0.325, 0.626], [0.612, 0.341, 0.435], [0.612, 0.468, 0.633]]
@@ -98,7 +96,6 @@ dungeon:
       horrors: [[0.545, 0.377]]
       sparkle_icons: true
       ways: [[0.340, 0.377], [0.626, 0.612]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Forest of Whispers - Field of Life]
       boss: true

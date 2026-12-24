@@ -82,7 +82,7 @@ def test_page_in_data_out(tmp_path):
         "links": [[0.45, 0.391, 0.61], [0.55, 0.391, 0.61]],
         "chests": [[0.6, 0.391], [0.4, 0.61]],
         "arrival": [0.65, 0.61], "exit": [0.34, 0.391],
-        "walk_scale": 2.01, "unchecked": True,
+        "unchecked": True,
     }
     assert last == {"names": ["Cave End"], "boss": True, "chests_count": 1, "unchecked": True}
     spec = yaml.safe_load(dd.macro_text("made-up-cave", data))

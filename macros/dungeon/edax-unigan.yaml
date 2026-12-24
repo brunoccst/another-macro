@@ -97,7 +97,6 @@ dungeon:
       horrors: [[0.579, 0.574]]
       doors: [{at: [0.330, 0.574]}, {at: [0.611, 0.327]}]
       enemies: false
-      walk_scale: 1.130
       unchecked: true
     - names: [Transforming Battleship]
       segs: [[0.321, 0.516, 0.668], [0.321, 0.715, 0.747], [0.440, 0.394, 0.750], [0.559, 0.395, 0.558], [0.559, 0.574, 0.733], [0.676, 0.424, 0.696]]
@@ -107,7 +106,6 @@ dungeon:
       horrors: [[0.750, 0.440]]
       exit: [0.579, 0.321]
       enemies: false
-      walk_scale: 1.090
       unchecked: true
     - names: [Edaxian, Transforming Battleship]
       boss: true
@@ -142,7 +140,6 @@ dungeon:
           horrors: [[0.579, 0.574]]
           doors: [{at: [0.330, 0.574]}, {at: [0.611, 0.327]}]
           enemies: false
-          walk_scale: 1.130
           unchecked: true
         - names: [Edax Tree of Time, Skyway]
           segs: [[0.274, 0.469, 0.616], [0.274, 0.705, 0.753], [0.389, 0.418, 0.750], [0.500, 0.429, 0.702], [0.611, 0.486, 0.702], [0.723, 0.498, 0.707]]
@@ -185,7 +182,6 @@ dungeon:
           horrors: [[0.579, 0.574]]
           doors: [{at: [0.330, 0.574]}, {at: [0.611, 0.327]}]
           enemies: false
-          walk_scale: 1.130
           unchecked: true
         - names: [Edax Xeno-Domain]
           segs: [[0.284, 0.412, 0.571], [0.284, 0.611, 0.763], [0.427, 0.407, 0.747], [0.569, 0.463, 0.508], [0.569, 0.537, 0.731], [0.710, 0.461, 0.747]]
@@ -195,7 +191,6 @@ dungeon:
           horrors: [[0.442, 0.427]]
           exit: [0.483, 0.284]
           enemies: false
-          walk_scale: 1.300
           unchecked: true
         - names: [Edaxian Phantom, Edax Xeno-Domain]
           boss: true

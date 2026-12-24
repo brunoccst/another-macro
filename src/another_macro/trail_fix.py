@@ -106,12 +106,7 @@ def fitted(m: dict, fit: list) -> dict:
     for k in ("arrival", "exit"):
         if k in m:
             out[k] = [x(m[k][0]), y(m[k][1])]
-    if m.get("units") == "picture":
-        rows = sorted({s[0] for s in out["segs"]})
-        gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
-        if gaps:
-            out["walk_scale"] = round(gaps[len(gaps) // 2] / 0.109, 2)
-    elif abs(scale - 1) >= 0.01:
+    if m.get("units") != "picture" and abs(scale - 1) >= 0.01:
         out["walk_scale"] = round((m.get("walk_scale") or 1) * scale, 2)
     return out
 

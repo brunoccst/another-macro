@@ -87,7 +87,6 @@ dungeon:
       horrors: [[0.594, 0.678]]
       doors: [{at: [0.668, 0.797]}]
       enemies: false
-      walk_scale: 1.090
       unchecked: true
     - names: [Lightspark Hollow]
       segs: [[0.382, 0.349, 0.669], [0.501, 0.317, 0.685], [0.619, 0.300, 0.445], [0.619, 0.493, 0.700], [0.737, 0.403, 0.637]]
@@ -96,7 +95,6 @@ dungeon:
       side_rooms: [[0.445, 0.619, 0.413]]
       exit: [0.509, 0.382]
       enemies: false
-      walk_scale: 1.080
       unchecked: true
     - names: [Gardos, Lightspark Hollow]
       boss: true
@@ -120,7 +118,6 @@ dungeon:
           horrors: [[0.594, 0.678]]
           doors: [{at: [0.668, 0.797]}]
           enemies: false
-          walk_scale: 1.090
           unchecked: true
         - names: [Spark Forge]
           segs: [[0.205, 0.443, 0.651], [0.323, 0.347, 0.667], [0.441, 0.327, 0.640], [0.560, 0.345, 0.607], [0.678, 0.379, 0.542]]
@@ -129,7 +126,6 @@ dungeon:
           side_rooms: [[0.491, 0.441, 0.458]]
           exit: [0.537, 0.205]
           enemies: false
-          walk_scale: 1.080
           unchecked: true
         - names: [Gidrun, Spark Forge]
           boss: true
@@ -157,7 +153,6 @@ dungeon:
           horrors: [[0.594, 0.678]]
           doors: [{at: [0.668, 0.797]}]
           enemies: false
-          walk_scale: 1.090
           unchecked: true
         - names: [Tree of Time]
           segs: [[0.262, 0.390, 0.583], [0.382, 0.390, 0.691], [0.501, 0.309, 0.515], [0.501, 0.557, 0.691], [0.619, 0.357, 0.675], [0.737, 0.417, 0.675]]
@@ -166,7 +161,6 @@ dungeon:
           side_rooms: [[0.557, 0.501, 0.597], [0.605, 0.737, 0.569]]
           exit: [0.461, 0.262]
           enemies: false
-          walk_scale: 1.090
           unchecked: true
         - names: [Nidhogg, Tree of Time]
           boss: true

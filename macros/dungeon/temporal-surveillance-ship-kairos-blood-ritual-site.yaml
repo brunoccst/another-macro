@@ -80,7 +80,6 @@ dungeon:
       chests: [[0.395, 0.398], [0.630, 0.512], [0.347, 0.630]]
       horrors: [[0.427, 0.398]]
       exit: [0.337, 0.512]
-      walk_scale: 1.080
       unchecked: true
     - names: [Blood Ritual Site - Back Path]
       segs: [[0.398, 0.360, 0.641], [0.512, 0.383, 0.625], [0.630, 0.358, 0.547], [0.630, 0.576, 0.646]]
@@ -88,7 +87,6 @@ dungeon:
       chests: [[0.360, 0.398], [0.536, 0.630], [0.633, 0.630]]
       horrors: [[0.463, 0.398]]
       ways: [[0.631, 0.398], [0.383, 0.630]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Blood Ritual Site - Shrine Grounds]
       segs: [[0.382, 0.331, 0.414], [0.382, 0.434, 0.605], [0.500, 0.331, 0.653], [0.621, 0.388, 0.461], [0.621, 0.506, 0.669]]
@@ -96,7 +94,6 @@ dungeon:
       chests: [[0.448, 0.382], [0.639, 0.500], [0.449, 0.621]]
       horrors: [[0.500, 0.382]]
       ways: [[0.404, 0.382], [0.643, 0.621]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Blood Ritual Site - Bottom of the Deep Well]
       boss: true

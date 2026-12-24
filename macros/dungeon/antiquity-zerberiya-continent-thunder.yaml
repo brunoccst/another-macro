@@ -76,7 +76,6 @@ dungeon:
       links: [[0.532, 0.322, 0.438], [0.452, 0.393, 0.615], [0.428, 0.438, 0.615], [0.593, 0.438, 0.615]]
       chests: [[0.569, 0.322], [0.369, 0.615]]
       ways: [[0.366, 0.393], [0.634, 0.615]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Barbera Untrodden Region - Flash Point Area, Barbera Untrodden Region - Unexplored Area]
       segs: [[0.383, 0.356, 0.505], [0.454, 0.593, 0.660], [0.497, 0.340, 0.543], [0.565, 0.578, 0.660], [0.674, 0.354, 0.420], [0.674, 0.481, 0.609]]
@@ -84,7 +83,6 @@ dungeon:
       chests: [[0.406, 0.674]]
       horrors: [[0.402, 0.497]]
       ways: [[0.366, 0.383], [0.648, 0.454]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Davola Underground Caverns - Limestone, Davola Underground Caverns - Sanctuary]
       segs: [[0.379, 0.345, 0.400], [0.379, 0.456, 0.544], [0.379, 0.592, 0.639], [0.497, 0.345, 0.480], [0.497, 0.511, 0.625], [0.615, 0.404, 0.654]]
@@ -92,7 +90,6 @@ dungeon:
       chests: [[0.456, 0.379], [0.629, 0.379], [0.408, 0.615]]
       horrors: [[0.576, 0.497]]
       ways: [[0.356, 0.379], [0.643, 0.615]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Davola Underground Caverns - Center]
       boss: true

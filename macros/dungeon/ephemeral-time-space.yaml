@@ -77,7 +77,6 @@ dungeon:
       chests: []
       horrors: [[0.396, 0.243], [0.397, 0.757], [0.525, 0.243], [0.460, 0.346], [0.555, 0.346], [0.428, 0.449], [0.572, 0.449], [0.372, 0.551], [0.477, 0.551], [0.444, 0.654], [0.540, 0.654], [0.588, 0.757]]
       exit: [0.300, 0.449]
-      walk_scale: 0.940
       unchecked: true
     - names: [Time Layer Distortion, Ephemeral Time Space]
       boss: true
