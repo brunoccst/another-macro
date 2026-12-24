@@ -267,7 +267,8 @@ object Teleport {
         step("going to ${region ?: place} from where the view is")
         fun there(lines: List<Ocr.Line>) =
             if (region == null) lines.any { it.center.y > 0.12 && isPlace(it, place) && !nearButtons(it.center) }
-            else regionLabel(lines, region)?.takeIf { !nearButtons(it.center) } != null
+            // an island at the map's edge stays by the side buttons however far the view is panned: only Expand's corner is out
+            else regionLabel(lines, region)?.takeIf { !(it.center.x > 0.7 && it.center.y > 0.75) } != null
         val view = MapView(ctx)
         val wrapped = object : MapSweep.View by view {
             override fun read() = withWrapped(view.read())
