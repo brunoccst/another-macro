@@ -45,6 +45,16 @@ class FreeRouteTest {
         assertNull(AnotherDungeon.spec(data, "made-up").areaKey)
     }
 
+    @Test fun aChestMapItsBossStandsOnCanBeEnteredARoomCannot() {
+        val withStreets = AnotherDungeon.spec(data + ("maps" to listOf(
+            free("Gate Town"),
+            mapOf("names" to listOf("Boss Yard"), "boss" to true, "segs" to listOf(listOf(0.5, 0.2, 0.8)), "links" to emptyList<Any>()),
+        )), "made-up").maps
+        assertFalse(FreeRoute.room(withStreets[1]))
+        assertEquals(1, FreeRoute.goal(withStreets, emptySet(), sparkles = true))
+        assertTrue(FreeRoute.room(maps[3]))
+    }
+
     @Test fun theSparkleMapComesFirstAndADoneOneIsNotRedone() {
         assertEquals(1, FreeRoute.goal(maps, emptySet(), sparkles = true))
         assertEquals(2, FreeRoute.goal(maps, emptySet(), sparkles = false))

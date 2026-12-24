@@ -163,3 +163,41 @@ future-garulea-continent:
                            doors: {Angal Settlement: [{at: [0.552, 0.363]}]}}
     kms_eastern_division: {boss: Bosatsu Cryer, maps: [Angal Settlement, Sky Fortress Eeza, Wasteland, KMS Eastern Division],
                            doors: {Angal Settlement: [{at: [0.552, 0.363]}]}}
+# Edax Unigan: no picture draws the four safe maps. Which "!" leads from the Uplands into a chest map is not known:
+# the "!" at its top right is our reading. Every safe map is in every area, as the way between them is not known.
+edax-unigan:
+  currency: [Research Sample, Rare Sample Mass, Edaxian Fragment]
+  free:
+    Edax Unigan: {}
+    Edax Elzion Gamma District: {}
+    Edax Airport: {}
+    The Administrator's Office: {}
+    Edax Nuaru Uplands: {doors: [{at: [0.33, 0.574]}, {at: [0.611, 0.327]}]}
+  areas:
+    transforming_battleship: {boss: Edaxian, maps: [Edax Unigan, Edax Elzion Gamma District, Edax Airport, The Administrator's Office, Edax Nuaru Uplands, Transforming Battleship]}
+    tree_of_time: {boss: Hollow Clock, maps: [Edax Unigan, Edax Elzion Gamma District, Edax Airport, The Administrator's Office, Edax Nuaru Uplands, Edax Tree of Time]}
+    xeno_domain: {boss: Edaxian Phantom, maps: [Edax Unigan, Edax Elzion Gamma District, Edax Airport, The Administrator's Office, Edax Nuaru Uplands, Edax Xeno-Domain]}
+entrana:
+  currency: [Kyatnap, Nepeta, Meteor Chunk]
+  free:
+    Entrana: {}
+    Torlutan: {}
+    Arkiris Plains: {}
+  areas:
+    sakoritas_ruins: {boss: Empty Echo, maps: [Entrana, Torlutan, Arkiris Plains, Sakoritas Ruins]}
+    labyrinth_of_thanatos: {boss: Gajiram, maps: [Entrana, Torlutan, Arkiris Plains, Labyrinth of Thanatos]}
+    turialba: {boss: Imperial Special Forces, maps: [Entrana, Torlutan, Arkiris Plains, Turialba]}
+# Jasmond: the Glass Mausoleum draws a door at its top and a "way through" where the party marker stands: the first is
+# read as the boss room's, the second as the way in. Illusialand's boss stands on the map itself, its spot not drawn.
+jasmond:
+  currency: [Broomseed, Witch's Tears, Ferry Petal]
+  free:
+    Jasmond Sulata District: {}
+    Jasmond Alba District: {}
+    Parmonia Meadows: {}
+  maps:
+    The Glass Mausoleum: {arrival: [0.587, 0.374], exit: [0.505, 0.374]}
+  areas:
+    glass_mausoleum: {boss: Crystal Dragon, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, The Glass Mausoleum]}
+    illusialand: {boss: Commonsarg the Killer, boss_on_map: true, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, Illusialand]}
+    sword_hall: {boss: Bladelord Galdmagid, maps: [Jasmond Sulata District, Jasmond Alba District, Parmonia Meadows, The Sword Hall]}

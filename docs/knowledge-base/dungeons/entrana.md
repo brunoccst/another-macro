@@ -1,7 +1,7 @@
 # Entrana
 
-What the wiki says about Entrana and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Entrana and where everything sits on its area maps. The macro `entrana` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Entrana (Another Dungeon)", revision 321918, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -29,9 +29,9 @@ beat the boss (or flee). The currency is Kyatnap, from sparkles in Arkiris Plain
 | - | Entrana | - | - | Safe |
 | - | Torlutan | - | - | Safe |
 | - | Arkiris Plains | - | - | Sparkle map |
-| - | Sakoritas Ruins | - | 4 plus 1 one-time | Chest map, Phase Shift |
-| - | Labyrinth of Thanatos | - | 4 plus 1 one-time | Chest map, Phase Shift |
-| - | Turialba | - | 4 plus 1 one-time | Chest map, Phase Shift |
+| - | Sakoritas Ruins | - | 4 | Chest map, Phase Shift, plus 1 one-time chest |
+| - | Labyrinth of Thanatos | - | 4 | Chest map, Phase Shift, plus 1 one-time chest |
+| - | Turialba | - | 4 | Chest map, Phase Shift, plus 1 one-time chest |
 | - | The Blood Ring | - | 5 | Chest map |
 
 The first three dungeon maps each have a Phase Shift device near the entrance, 4 chests plus a one-time chest
@@ -201,21 +201,21 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gear and double arrow | way out | (0.653, 0.469) | no macro yet |
-| Gear and double arrow | way out | (0.673, 0.469) | no macro yet |
-| "!" | one faded | (0.273, 0.454) | no macro yet |
-| "!" | one faded | (0.335, 0.584) | no macro yet |
-| Sparkle points | sacks | (0.511, 0.350) | no macro yet |
-| Sparkle points | sacks | (0.386, 0.467) | no macro yet |
-| Sparkle points | sacks | (0.593, 0.467) | no macro yet |
-| Sparkle points | sacks | (0.433, 0.585) | no macro yet |
-| Sparkle points | sacks | (0.625, 0.585) | no macro yet |
-| Sparkle points | sacks | (0.481, 0.700) | no macro yet |
-| Enemies | - | (0.419, 0.501) | no macro yet |
-| Enemies | - | (0.568, 0.501) | no macro yet |
-| Enemies | - | (0.480, 0.735) | no macro yet |
-| Horror | - | (0.595, 0.618) | no macro yet |
-| Party marker | the arrival | (0.347, 0.619) | no macro yet |
+| Gear and double arrow | way out | (0.653, 0.469) | yes, unchecked |
+| Gear and double arrow | way out | (0.673, 0.469) | yes, unchecked |
+| "!" | one faded | (0.273, 0.454) | not a stop |
+| "!" | one faded | (0.335, 0.584) | not a stop |
+| Sparkle points | sacks | (0.511, 0.350) | yes, unchecked |
+| Sparkle points | sacks | (0.386, 0.467) | yes, unchecked |
+| Sparkle points | sacks | (0.593, 0.467) | yes, unchecked |
+| Sparkle points | sacks | (0.433, 0.585) | yes, unchecked |
+| Sparkle points | sacks | (0.625, 0.585) | yes, unchecked |
+| Sparkle points | sacks | (0.481, 0.700) | yes, unchecked |
+| Enemies | - | (0.419, 0.501) | not a stop |
+| Enemies | - | (0.568, 0.501) | not a stop |
+| Enemies | - | (0.480, 0.735) | not a stop |
+| Horror | - | (0.595, 0.618) | yes, unchecked |
+| Party marker | the arrival | (0.347, 0.619) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -236,21 +236,21 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon at the top | way out | (0.491, 0.242) | no macro yet |
-| Yellow chest | - | (0.569, 0.231) | no macro yet |
-| Blue chests | - | (0.429, 0.483) | no macro yet |
-| Blue chests | - | (0.647, 0.510) | no macro yet |
-| Blue chests | - | (0.466, 0.728) | no macro yet |
-| "!" | - | (0.549, 0.380) | no macro yet |
-| "!" | - | (0.453, 0.598) | no macro yet |
-| "!" | - | (0.540, 0.704) | no macro yet |
-| Enemies | - | (0.566, 0.264) | no macro yet |
-| Enemies | - | (0.437, 0.516) | no macro yet |
-| Enemies | - | (0.546, 0.515) | no macro yet |
-| Enemies | - | (0.498, 0.618) | no macro yet |
-| Enemies | - | (0.629, 0.618) | no macro yet |
-| Horror | - | (0.446, 0.395) | no macro yet |
-| Party marker | not a stop | (0.524, 0.737) | no macro yet |
+| Exit | way out, a stairs icon at the top | (0.491, 0.242) | yes, unchecked |
+| Chest | yellow chest | (0.569, 0.231) | yes, unchecked |
+| Chest | blue chest | (0.429, 0.483) | yes, unchecked |
+| Chest | blue chest | (0.647, 0.510) | yes, unchecked |
+| Chest | blue chest | (0.466, 0.728) | yes, unchecked |
+| "!" | - | (0.549, 0.380) | not a stop |
+| "!" | - | (0.453, 0.598) | not a stop |
+| "!" | - | (0.540, 0.704) | not a stop |
+| Enemies | - | (0.566, 0.264) | not a stop |
+| Enemies | - | (0.437, 0.516) | not a stop |
+| Enemies | - | (0.546, 0.515) | not a stop |
+| Enemies | - | (0.498, 0.618) | not a stop |
+| Enemies | - | (0.629, 0.618) | not a stop |
+| Horror | - | (0.446, 0.395) | yes, unchecked |
+| Party marker | not a stop | (0.524, 0.737) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -271,25 +271,25 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.452, 0.302) | no macro yet |
-| Faded swirl "!" | Phase Shift device | (0.499, 0.401) | no macro yet |
-| Yellow chest | - | (0.377, 0.326) | no macro yet |
-| Blue chests | - | (0.566, 0.437) | no macro yet |
-| Blue chests | - | (0.447, 0.554) | no macro yet |
-| Blue chests | - | (0.505, 0.555) | no macro yet |
-| "!" | - | (0.387, 0.399) | no macro yet |
-| "!" | - | (0.643, 0.399) | no macro yet |
-| "!" | - | (0.420, 0.510) | no macro yet |
-| "!" | - | (0.531, 0.530) | no macro yet |
-| "!" | - | (0.547, 0.640) | no macro yet |
-| Enemies | - | (0.405, 0.334) | no macro yet |
-| Enemies | - | (0.521, 0.334) | no macro yet |
-| Enemies | - | (0.372, 0.555) | no macro yet |
-| Enemies | - | (0.565, 0.555) | no macro yet |
-| Enemies | - | (0.611, 0.665) | no macro yet |
-| Horror | - | (0.507, 0.444) | no macro yet |
-| Phase Shift gate | - | (0.483, 0.616) | no macro yet |
-| Party marker | not a stop | (0.483, 0.664) | no macro yet |
+| Exit | way out | (0.452, 0.302) | yes, unchecked |
+| Faded swirl "!" | Phase Shift device | (0.499, 0.401) | not a stop |
+| Chest | yellow chest | (0.377, 0.326) | yes, unchecked |
+| Chest | blue chest | (0.566, 0.437) | yes, unchecked |
+| Chest | blue chest | (0.447, 0.554) | yes, unchecked |
+| Chest | blue chest | (0.505, 0.555) | yes, unchecked |
+| "!" | - | (0.387, 0.399) | not a stop |
+| "!" | - | (0.643, 0.399) | not a stop |
+| "!" | - | (0.420, 0.510) | not a stop |
+| "!" | - | (0.531, 0.530) | not a stop |
+| "!" | - | (0.547, 0.640) | not a stop |
+| Enemies | - | (0.405, 0.334) | not a stop |
+| Enemies | - | (0.521, 0.334) | not a stop |
+| Enemies | - | (0.372, 0.555) | not a stop |
+| Enemies | - | (0.565, 0.555) | not a stop |
+| Enemies | - | (0.611, 0.665) | not a stop |
+| Horror | - | (0.507, 0.444) | yes, unchecked |
+| Phase Shift gate | - | (0.483, 0.616) | not a stop |
+| Party marker | not a stop | (0.483, 0.664) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -308,26 +308,26 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.612, 0.298) | no macro yet |
-| Yellow chest | - | (0.674, 0.437) | no macro yet |
-| Blue chests | - | (0.516, 0.321) | no macro yet |
-| Blue chests | - | (0.402, 0.550) | no macro yet |
-| Blue chests | - | (0.613, 0.675) | no macro yet |
-| Orange one-time chest | behind the green-marked shortcut | (0.306, 0.554) | no macro yet |
-| "?" | meaning not given | (0.362, 0.418) | no macro yet |
-| "!" | - | (0.484, 0.413) | no macro yet |
-| "!" | - | (0.643, 0.413) | no macro yet |
-| "!" | - | (0.436, 0.531) | no macro yet |
-| "!" | - | (0.355, 0.652) | no macro yet |
-| "!" | - | (0.579, 0.647) | no macro yet |
-| Enemies | - | (0.477, 0.322) | no macro yet |
-| Enemies | - | (0.411, 0.440) | no macro yet |
-| Enemies | - | (0.492, 0.559) | no macro yet |
-| Enemies | - | (0.602, 0.559) | no macro yet |
-| Enemies | - | (0.572, 0.676) | no macro yet |
-| Horror | - | (0.539, 0.440) | no macro yet |
-| Phase Shift gate | - | (0.451, 0.623) | no macro yet |
-| Party marker | not a stop | (0.466, 0.675) | no macro yet |
+| Exit | way out | (0.612, 0.298) | yes, unchecked |
+| Chest | yellow chest | (0.674, 0.437) | yes, unchecked |
+| Chest | blue chest | (0.516, 0.321) | yes, unchecked |
+| Chest | blue chest | (0.402, 0.550) | yes, unchecked |
+| Chest | blue chest | (0.613, 0.675) | yes, unchecked |
+| Orange one-time chest | behind the green-marked shortcut | (0.306, 0.554) | not a stop |
+| "?" | meaning not given | (0.362, 0.418) | not a stop |
+| "!" | - | (0.484, 0.413) | not a stop |
+| "!" | - | (0.643, 0.413) | not a stop |
+| "!" | - | (0.436, 0.531) | not a stop |
+| "!" | - | (0.355, 0.652) | not a stop |
+| "!" | - | (0.579, 0.647) | not a stop |
+| Enemies | - | (0.477, 0.322) | not a stop |
+| Enemies | - | (0.411, 0.440) | not a stop |
+| Enemies | - | (0.492, 0.559) | not a stop |
+| Enemies | - | (0.602, 0.559) | not a stop |
+| Enemies | - | (0.572, 0.676) | not a stop |
+| Horror | - | (0.539, 0.440) | yes, unchecked |
+| Phase Shift gate | - | (0.451, 0.623) | not a stop |
+| Party marker | not a stop | (0.466, 0.675) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -346,13 +346,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Way out | - | (0.366, 0.366) | no macro yet |
-| Chests | blue squares, yellow edge | (0.538, 0.381) | no macro yet |
-| Chests | blue squares, yellow edge | (0.419, 0.498) | no macro yet |
-| Chests | blue squares, yellow edge | (0.574, 0.496) | no macro yet |
-| Chests | blue squares, yellow edge | (0.501, 0.619) | no macro yet |
-| Horror | - | (0.459, 0.500) | no macro yet |
-| Party marker | the arrival | (0.403, 0.382) | no macro yet |
+| Exit | way out | (0.366, 0.366) | no: map left out |
+| Chests | blue squares, yellow edge | (0.538, 0.381) | no: map left out |
+| Chests | blue squares, yellow edge | (0.419, 0.498) | no: map left out |
+| Chests | blue squares, yellow edge | (0.574, 0.496) | no: map left out |
+| Chests | blue squares, yellow edge | (0.501, 0.619) | no: map left out |
+| Horror | - | (0.459, 0.500) | no: map left out |
+| Party marker | the arrival | (0.403, 0.382) | no: map left out |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -367,7 +367,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

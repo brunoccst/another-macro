@@ -1,0 +1,203 @@
+# One run of the Jasmond Another Dungeon (Hollow era): the sparkles beside the hub, then the chosen area's chests
+# (fighting what is touched), then its boss. The way between the maps is searched door by door.
+# Stops when the run ends, and says so when a White Key opened the Phantom Crystal Dimension.
+# Never buys keys: a purchase offer stops it.
+# Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Jasmond.
+name: jasmond
+group: dungeon
+icon: chest
+description: "Not tested yet. Another Dungeon: Jasmond. The chosen area's chests and boss; the way through the hub is searched on the first runs."
+templates: [another_dungeon, daily_ads]
+params:
+  # the keys to use (runs with each, red first, then green); keys are never bought
+  green_key: {default: true, type: bool, help: "use green keys (Hard)"}
+  # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops
+  runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}
+  all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
+  white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
+  area: {default: glass_mausoleum, choices: [glass_mausoleum, illusialand, sword_hall], help: "Chest area. Only the first is open from the start; a locked one stops the run in the hub."}
+  sparkles: {default: true, type: bool, help: "Pick up the sparkles the area map shows on arrival.", section: What to collect}
+  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}
+  party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
+  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}
+  use_fireworks: {default: false, type: bool, help: "Use up a Firework when guards or rubble block the way. Sabre and Handy Fan are free.", section: Items it may use}
+  # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
+  # battle by the app (not declared here; they start as the battle macro's own skills)
+  boss_setup: {default: false, type: bool, help: "Give the boss its own skills instead of the Battle options.", section: Boss fight}
+  boss_skill_1: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 1: auto or skill 1-4.", section: Boss fight}
+  boss_skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 2: auto or skill 1-4.", section: Boss fight}
+  boss_skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 3: auto or skill 1-4.", section: Boss fight}
+  boss_skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: "Boss fight, party slot 4: auto or skill 1-4.", section: Boss fight}
+  go_to_door: {default: true, type: bool, help: "Travel to the dungeon door from anywhere. Off = start next to the door or inside.", section: Test runs}
+  # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
+  from: {default: "", help: "First map of the area to run (number or name). Past map 1 no key is spent.", section: Test runs}
+  to: {default: "", help: "Last map of the area to run (number or name).", section: Test runs}
+  repeat: {default: 1, type: number, help: "Passes over one map (From = To). Needs Dry run.", section: Test runs}
+  dry_run: {default: false, type: bool, help: "Walk the route without tapping anything. Battles still happen.", section: Test runs}
+  minimap_compare: {default: false, type: bool, help: "Log the minimap position beside the area map's, to check it.", section: Test runs}
+screens: [field, battle_command, battle, battle_result]
+unknown_timeout_s: 120
+
+# the whole run is one action (AnotherDungeon.kt); it starts from the field or inside the dungeon
+handlers:
+  field: [{another_dungeon: jasmond}]
+  battle_command: [{another_dungeon: jasmond}]
+  battle: [{another_dungeon: jasmond}]
+  battle_result: [{another_dungeon: jasmond}]
+
+# nothing recognised for a few seconds (the boss gate's question, the area map left open):
+# the run itself looks at the screen's text; the area map closes with a tap at the bottom
+setup:
+  - set: {unknown_ticks: 0}
+  # the run never opens the game: that is the daily routine's or the user's step
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front: open it first"}]
+unknown:
+  - set: {unknown_ticks: unknown_ticks + 1}
+  - if: unknown_ticks >= 8
+    then:
+      - set: {unknown_ticks: 0}
+      - if: text_has('Proceed') or text_has('major trial')
+        then: [{another_dungeon: jasmond}]
+        else: [{tap: [0.5, 0.93]}, {wait: 1.5}]
+
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# the default area's maps, then `areas:` with the other areas'. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/jasmond.md and not checked on the phone
+# (tested: false, unchecked maps). Paths are generated by `another-macro dungeon-routes --write`.
+dungeon:
+  name: Jasmond
+  era: Hollow
+  tested: false
+  currency: [Broomseed, Witch's Tears, Ferry Petal]
+  boss: Crystal Dragon
+  maps:
+    - names: [Jasmond Sulata District]
+      free: true
+      enemies: false
+      unchecked: true
+    - names: [Jasmond Alba District]
+      free: true
+      enemies: false
+      unchecked: true
+    - names: [Parmonia Meadows]
+      free: true
+      segs: [[0.381, 0.427, 0.569], [0.500, 0.315, 0.473], [0.500, 0.523, 0.633], [0.618, 0.379, 0.473], [0.618, 0.539, 0.684], [0.735, 0.427, 0.601]]
+      links: [[0.450, 0.381, 0.500], [0.546, 0.381, 0.500], [0.402, 0.500, 0.618], [0.609, 0.500, 0.618], [0.450, 0.618, 0.735], [0.562, 0.618, 0.735]]
+      sparkles: [[0.386, 0.618], [0.546, 0.618], [0.639, 0.618], [0.482, 0.735]]
+      sparkle_icons: true
+      horrors: [[0.558, 0.500]]
+      doors: [{at: [0.338, 0.500]}, {at: [0.684, 0.618]}]
+      enemies: false
+      walk_scale: 1.080
+      unchecked: true
+    - names: [The Glass Mausoleum]
+      segs: [[0.246, 0.633, 0.670], [0.374, 0.345, 0.469], [0.374, 0.505, 0.670], [0.500, 0.329, 0.656], [0.626, 0.359, 0.483], [0.626, 0.617, 0.670], [0.752, 0.437, 0.654]]
+      links: [[0.651, 0.246, 0.374], [0.363, 0.374, 0.500], [0.444, 0.374, 0.500], [0.539, 0.374, 0.500], [0.619, 0.374, 0.500], [0.396, 0.500, 0.626], [0.475, 0.500, 0.626], [0.444, 0.626, 0.752], [0.635, 0.626, 0.752]]
+      chests: [[0.631, 0.500], [0.463, 0.374], [0.366, 0.626], [0.437, 0.752]]
+      horrors: [[0.375, 0.500]]
+      arrival: [0.587, 0.374]
+      exit: [0.505, 0.374]
+      enemies: false
+      walk_scale: 1.160
+      unchecked: true
+      # generated by `another-macro dungeon-routes --write` (~43s of walking)
+      path:
+        - [chest 1, R 1140, D, R 380]
+        - [chest 2, L 6470, U, R 1170]
+        - [chest 3, L 880, D, L 1720, D, L 1610]
+        - [chest 4, R 3090, D, L 510]
+        - [exit, R 200, U, R 1100, U, R 2320, U, L 1500]
+      # generated by `another-macro dungeon-routes --write` (~45s of walking with the Horrors)
+      horror_path:
+        - [chest 1, R 1140, D, R 380]
+        - [chest 2, L 6470, U, R 1170]
+        - [horror 1, L 880, D, L 2510]
+        - [chest 3, R 740, D, L 1610]
+        - [chest 4, R 3090, D, L 510]
+        - [exit, R 200, U, R 1100, U, R 2320, U, L 1500]
+    - names: [Crystal Dragon, The Glass Mausoleum]
+      boss: true
+      chests_count: 1
+      unchecked: true
+  areas:
+    illusialand:
+      boss: Commonsarg the Killer
+      maps:
+        - names: [Jasmond Sulata District]
+          free: true
+          enemies: false
+          unchecked: true
+        - names: [Jasmond Alba District]
+          free: true
+          enemies: false
+          unchecked: true
+        - names: [Parmonia Meadows]
+          free: true
+          segs: [[0.381, 0.427, 0.569], [0.500, 0.315, 0.473], [0.500, 0.523, 0.633], [0.618, 0.379, 0.473], [0.618, 0.539, 0.684], [0.735, 0.427, 0.601]]
+          links: [[0.450, 0.381, 0.500], [0.546, 0.381, 0.500], [0.402, 0.500, 0.618], [0.609, 0.500, 0.618], [0.450, 0.618, 0.735], [0.562, 0.618, 0.735]]
+          sparkles: [[0.386, 0.618], [0.546, 0.618], [0.639, 0.618], [0.482, 0.735]]
+          sparkle_icons: true
+          horrors: [[0.558, 0.500]]
+          doors: [{at: [0.338, 0.500]}, {at: [0.684, 0.618]}]
+          enemies: false
+          walk_scale: 1.080
+          unchecked: true
+        - names: [Illusialand]
+          segs: [[0.322, 0.356, 0.611], [0.440, 0.324, 0.674], [0.559, 0.324, 0.659], [0.677, 0.372, 0.624]]
+          links: [[0.368, 0.322, 0.440], [0.491, 0.322, 0.440], [0.587, 0.322, 0.440], [0.348, 0.440, 0.559], [0.444, 0.440, 0.559], [0.555, 0.440, 0.559], [0.635, 0.440, 0.559], [0.395, 0.559, 0.677], [0.475, 0.559, 0.677]]
+          chests: [[0.509, 0.322], [0.408, 0.440], [0.490, 0.559], [0.539, 0.559]]
+          horrors: [[0.434, 0.440]]
+          arrival: [0.443, 0.322]
+          boss: true
+          enemies: false
+          walk_scale: 1.080
+          unchecked: true
+          # generated by `another-macro dungeon-routes --write` (~17s of walking)
+          path:
+            - [chest 1, R 2580]
+            - [chest 2, L 680, D, L 3230]
+            - [chest 3, R 1380, D, R 1780]
+            - [chest 4, R 1890]
+          # generated by `another-macro dungeon-routes --write` (~17s of walking with the Horrors)
+          horror_path:
+            - [chest 1, R 2580]
+            - [chest 2, L 680, D, L 3230]
+            - [horror 1, R 990]
+            - [chest 3, R 330, D, R 1780]
+            - [chest 4, R 1890]
+    sword_hall:
+      boss: Bladelord Galdmagid
+      maps:
+        - names: [Jasmond Sulata District]
+          free: true
+          enemies: false
+          unchecked: true
+        - names: [Jasmond Alba District]
+          free: true
+          enemies: false
+          unchecked: true
+        - names: [Parmonia Meadows]
+          free: true
+          segs: [[0.381, 0.427, 0.569], [0.500, 0.315, 0.473], [0.500, 0.523, 0.633], [0.618, 0.379, 0.473], [0.618, 0.539, 0.684], [0.735, 0.427, 0.601]]
+          links: [[0.450, 0.381, 0.500], [0.546, 0.381, 0.500], [0.402, 0.500, 0.618], [0.609, 0.500, 0.618], [0.450, 0.618, 0.735], [0.562, 0.618, 0.735]]
+          sparkles: [[0.386, 0.618], [0.546, 0.618], [0.639, 0.618], [0.482, 0.735]]
+          sparkle_icons: true
+          horrors: [[0.558, 0.500]]
+          doors: [{at: [0.338, 0.500]}, {at: [0.684, 0.618]}]
+          enemies: false
+          walk_scale: 1.080
+          unchecked: true
+        - names: [The Sword Hall]
+          segs: [[0.263, 0.353, 0.422], [0.263, 0.449, 0.614], [0.381, 0.369, 0.614], [0.500, 0.420, 0.611], [0.618, 0.401, 0.630], [0.735, 0.417, 0.597]]
+          links: [[0.396, 0.263, 0.381], [0.491, 0.263, 0.381], [0.571, 0.263, 0.381], [0.460, 0.381, 0.500], [0.539, 0.381, 0.500], [0.428, 0.500, 0.618], [0.604, 0.500, 0.618], [0.460, 0.618, 0.735], [0.555, 0.618, 0.735]]
+          chests: [[0.458, 0.263], [0.420, 0.500], [0.611, 0.500], [0.589, 0.735]]
+          horrors: [[0.544, 0.381]]
+          exit: [0.539, 0.263]
+          enemies: false
+          walk_scale: 1.080
+          unchecked: true
+        - names: [Bladelord Galdmagid, The Sword Hall]
+          boss: true
+          chests_count: 1
+          unchecked: true
