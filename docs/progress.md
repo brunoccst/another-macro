@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 72 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 16 / 82 |
+| Dungeons with phone notes | 17 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 66 / 72 |
 | Cats with a stored route | 32 / 73 |
@@ -38,6 +38,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Nadara Volcano | built, not tested | ✅ | ✅ | ✅ |
 | Man-eating Marsh | built, not tested | ✅ | ✅ | ✅ |
 | Tower of Time | built, not tested | ✅ | ✅ | ✅ |
+| Xeno-Domain | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
@@ -52,7 +53,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
 | Dragon Palace | built, not tested | ✅ | - | ✅ |
 | Miglance Castle | built, not tested | ✅ | - | ✅ |
-| Xeno-Domain | built, not tested | ✅ | - | ✅ |
 | Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
 | Another Grave | built, not tested | ✅ | - | ✅ |
 | Dream Flower | built, not tested | ✅ | - | ✅ |
@@ -156,6 +156,9 @@ Run on the phone (2026-12-24), boss beaten, not marked tested: [Tower of Time](k
 (chests 7/7 in 9m 13s; map 1's arrival and map 4's steps now stored from the run, not run on the phone with them). The
 arrival match took maps 2 and 3 as stored.
 
+Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
+(chests 7/7; its door exits in bright rooms were missed and have their own sign template now, not run on the phone).
+
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
@@ -178,7 +181,6 @@ Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),
 [Mayu's Dream World](knowledge-base/dungeons/mayus-dream-world.md),
-[Xeno-Domain](knowledge-base/dungeons/xeno-domain.md),
 [The Riftbreaker](knowledge-base/dungeons/the-riftbreaker.md),
 [Former KMS HQ](knowledge-base/dungeons/former-kms-hq.md),
 [Snake Liver Damaku](knowledge-base/dungeons/snake-liver-damaku.md),

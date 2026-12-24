@@ -1,7 +1,7 @@
 # Xeno-Domain
 
 What the wiki says about Xeno-Domain and where everything sits on its area maps. The macro `xeno-domain` was drafted
-from it and is not tested yet.
+from it and has run once on the phone, not marked tested.
 
 ## From the wiki
 
@@ -87,7 +87,48 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+The Future tab of the door map, Migleina Continent, its own label. Very Hard takes a red key card.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| 1 | Arrival | (0.502, 0.631) | 2026-12-24 | Read off the area map |
+| 1 | Chest 1, Chest 2 | (0.448, 0.489), (0.642, 0.348) | 2026-12-24 | Both opened at the stored spots |
+| 1 | Exit | (0.390, 0.348) | 2026-12-24 | A door above the street, tapped on its sign |
+| 2 | Arrival | (0.612, 0.613) | 2026-12-24 | The way back is behind the party |
+| 2 | Chest 3 | (0.408, 0.362) | 2026-12-24 | Prayer Script x1 |
+| 2 | Exit | (0.346, 0.613) | 2026-12-24 | Took its ground arrow |
+| 3 | Arrival | (0.548, 0.489) | 2026-12-24 | Matched the stored way |
+| 3 | Chests 4 to 6 | (0.343, 0.489), (0.528, 0.348), (0.582, 0.348) | 2026-12-24 | All opened |
+| 3 | Exit | (0.420, 0.348) | 2026-12-24 | A door above the street, like map 1's |
+| 4 | Chest 7 | not placed | 2026-12-24 | Murmur Script x2, found by the sweep, then the boss |
+
+### What the macro's checks are based on
+
+The wiki data below, with the arrivals and which way is the exit from the 2026-12-24 run.
+
+### Fallbacks left
+
+- Maps 1 and 3: the exit door's sign was not seen in the bright room. It has its own template now
+  (`door_sign_light`), not run on the phone yet.
+- Map 3: after the long walk right to the stairs at 0.500, the flick up failed seven times with the party at about
+  x 0.51 to 0.52; the area map walk then took them. The walk had added 410 ms for a late start. Seen once, nothing
+  changed.
+- Map 4: no layout, swept.
+
+### Open questions
+
+- Which way the sweep went on map 4.
+
+### History
+
+- 2026-12-24, Very Hard, one key, two starts (map 1's exit door tapped by hand): chests 7 of 7, boss beaten; maps 2 to 4
+  in 6m 53s. No White Key.
 
 ## Icons on the area maps
 
@@ -113,10 +154,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | above the west end of the top row | (0.390, 0.313) | yes, unchecked |
-| Chest | east end of the middle row's west part | (0.448, 0.491) | yes, unchecked |
-| Chest | east end of the top row | (0.642, 0.348) | yes, unchecked |
-| Horror, facing right | middle row's east part | (0.543, 0.489) | yes, unchecked |
+| Double arrow | above the west end of the top row | (0.390, 0.313) | yes |
+| Chest | east end of the middle row's west part | (0.448, 0.491) | yes |
+| Chest | east end of the top row | (0.642, 0.348) | yes |
+| Horror, facing right | middle row's east part | (0.543, 0.489) | yes |
 | Party marker | by the double arrow | (0.386, 0.345) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -134,10 +175,10 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | west end of the bottom row, under the party marker | (0.346, 0.612) | yes, unchecked |
-| Double arrow | below the east end of the bottom row | (0.612, 0.647) | yes, unchecked |
-| Chest | west end of the top row | (0.408, 0.362) | yes, unchecked |
-| Horror, facing right | middle row | (0.500, 0.487) | yes, unchecked |
+| Double arrow | west end of the bottom row, under the party marker | (0.346, 0.612) | yes |
+| Double arrow | below the east end of the bottom row | (0.612, 0.647) | yes |
+| Chest | west end of the top row | (0.408, 0.362) | yes |
+| Horror, facing right | middle row | (0.500, 0.487) | yes |
 | Party marker | west end of the bottom row | (0.346, 0.612) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -155,11 +196,11 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | above the west end of the top row, by the party marker | (0.420, 0.312) | yes, unchecked |
-| Double arrow | below the middle row | (0.548, 0.522) | yes, unchecked |
-| Chest | west end of the middle row's west part | (0.343, 0.490) | yes, unchecked |
-| Chest | east end of the top row's west part | (0.528, 0.348) | yes, unchecked |
-| Chest | west end of the top row's east part | (0.582, 0.349) | yes, unchecked |
+| Double arrow | above the west end of the top row, by the party marker | (0.420, 0.312) | yes |
+| Double arrow | below the middle row | (0.548, 0.522) | yes |
+| Chest | west end of the middle row's west part | (0.343, 0.490) | yes |
+| Chest | east end of the top row's west part | (0.528, 0.348) | yes |
+| Chest | west end of the top row's east part | (0.582, 0.349) | yes |
 | Party marker | by the first double arrow | (0.415, 0.345) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -175,11 +216,10 @@ Icon kinds:
 
 ### Against the stored data
 
-The macro's data was generated from this section; no run has checked it.
+The macro's data was generated from this section; one run found every chest at its stored spot.
 
 ### Open questions
 
-- Which double arrow is the arrival and which the exit: the pictures don't colour them.
 - Where map 1's other way in or out is: the picture has only one double arrow.
 
 ### Extra: What this means for a path
