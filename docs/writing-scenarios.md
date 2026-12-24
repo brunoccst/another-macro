@@ -171,7 +171,8 @@ end the range. Use `from` and `to` to run one part (holds, swipes, stroke, goals
 
 The prediction, in seconds and map widths: `0.0292 x held - 0.0050 x planned slide x (0.1 / reach) -
 0.0023`, times a scale measured in the town as the run goes. The area map after each walk is the
-truth; the marker nearest the predicted spot is taken. A walk that ends at a street's end is left out.
+truth; the marker nearest the predicted spot is taken. Gold map icons look like the party marker, so the
+run first walks a little and takes the blob that moved; blobs that did not move are icons. A walk that ends at a street's end is left out.
 When the view scrolled clearly less than predicted (or the scroll can't be read), the minimap says
 where the party is, and it replaces the prediction only when they differ by more than 0.008. A goal
 walk that ended short is then closed with one more walk.
