@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 66 / 82 |
+| Dungeons with a macro | 70 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 13 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 60 / 66 |
+| Dungeon macros not tested yet | 64 / 70 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -95,6 +95,10 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Blood Ritual Site | built, not tested | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Holy Meadow | built, not tested | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Institute of Despair | built, not tested | ✅ | - | ✅ |
+| Temporal Surveillance Ship Kairos - Ruins of Glory | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
@@ -110,10 +114,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Home's Lost Atelier | - | ✅ | - | ✅ |
 | City of Lost Paradise | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
-| Temporal Surveillance Ship Kairos - Blood Ritual Site | - | ✅ | - | ✅ |
-| Temporal Surveillance Ship Kairos - Holy Meadow | - | ✅ | - | ✅ |
-| Temporal Surveillance Ship Kairos - Institute of Despair | - | ✅ | - | ✅ |
-| Temporal Surveillance Ship Kairos - Ruins of Glory | - | ✅ | - | ✅ |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
@@ -170,6 +170,11 @@ And with sparkles that move every run, read on arrival and walked in one order w
 [Meigoku](knowledge-base/dungeons/meigoku.md),
 [What the Planet Dreamt](knowledge-base/dungeons/what-the-planet-dreamt.md) and
 [Wyrmrest Isle - Dragon's Depths](knowledge-base/dungeons/wyrmrest-isle-dragons-depths.md).
+And the four Kairos dungeons, which pick the dungeon and level on a ship nobody has seen on the phone yet:
+[Kairos - Holy Meadow](knowledge-base/dungeons/temporal-surveillance-ship-kairos-holy-meadow.md),
+[Kairos - Institute of Despair](knowledge-base/dungeons/temporal-surveillance-ship-kairos-institute-of-despair.md),
+[Kairos - Ruins of Glory](knowledge-base/dungeons/temporal-surveillance-ship-kairos-ruins-of-glory.md) and
+[Kairos - Blood Ritual Site](knowledge-base/dungeons/temporal-surveillance-ship-kairos-blood-ritual-site.md).
 And from wiki drawings in picture pixels, placed on the area map by the first look (no sure placing: the run
 stops):
 [Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md),

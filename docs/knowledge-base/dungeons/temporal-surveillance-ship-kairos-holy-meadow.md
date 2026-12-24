@@ -1,7 +1,7 @@
 # Temporal Surveillance Ship Kairos - Holy Meadow
 
-What the wiki says about the Kairos dungeon Holy Meadow and where everything sits on its area maps. No macro
-runs it yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) before you plan one.
+What the wiki says about the Kairos dungeon Holy Meadow and where everything sits on its area maps. The macro `temporal-surveillance-ship-kairos-holy-meadow` was drafted
+from it and is not tested yet: read this page and [the shared Kairos page](temporal-surveillance-ship-kairos.md) too.
 
 ## From the wiki
 
@@ -85,73 +85,73 @@ the scale on the phone first. Reading error: +-0.007. "?" marks a street end hid
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.357, 0.637) | no macro yet |
-| Chest | chest | (0.388, 0.381) | no macro yet |
-| Chest | chest | (0.638, 0.381) | no macro yet |
-| Chest | chest | (0.482, 0.618) | no macro yet |
-| Blue star | Horror, facing right | (0.585, 0.501) | no macro yet |
+| Box, double arrow | way in or out | (0.357, 0.637) | yes, unchecked |
+| Chest | chest | (0.388, 0.381) | yes, unchecked |
+| Chest | chest | (0.638, 0.381) | yes, unchecked |
+| Chest | chest | (0.482, 0.618) | yes, unchecked |
+| Blue star | Horror, facing right | (0.585, 0.501) | yes, unchecked |
 | Party marker | where the party was | (0.675, 0.618) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.393? to 0.558; 0.597 to 0.654 |
-| middle | 0.363 to 0.478; 0.507 to 0.670 |
-| bottom | 0.341 to 0.494; 0.523 to 0.666 |
+| 0.381 | 0.393? to 0.558; 0.597 to 0.654 |
+| 0.501 | 0.363 to 0.478; 0.507 to 0.670 |
+| 0.619 | 0.341 to 0.494; 0.523 to 0.666 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.423, 0.532, 0.615 |
-| middle and bottom | 0.389, 0.452, 0.569, 0.649 |
+| 0.381 and 0.501 | 0.423, 0.532, 0.615 |
+| 0.501 and 0.619 | 0.389, 0.452, 0.569, 0.649 |
 
 ### Map 2, Holy Meadow - Inner Area
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.342, 0.636) | no macro yet |
-| Box, double arrow | way in or out | (0.658, 0.371) | no macro yet |
-| Chest | chest | (0.400, 0.383) | no macro yet |
-| Chest | chest | (0.517, 0.619) | no macro yet |
-| Chest | chest | (0.649, 0.621) | no macro yet |
-| Blue star | Horror, facing right | (0.496, 0.500) | no macro yet |
+| Box, double arrow | way in or out | (0.342, 0.636) | yes, unchecked |
+| Box, double arrow | way in or out | (0.658, 0.371) | yes, unchecked |
+| Chest | chest | (0.400, 0.383) | yes, unchecked |
+| Chest | chest | (0.517, 0.619) | yes, unchecked |
+| Chest | chest | (0.649, 0.621) | yes, unchecked |
+| Blue star | Horror, facing right | (0.496, 0.500) | yes, unchecked |
 | Party marker | where the party was | (0.626, 0.620) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.400? to 0.453; 0.534 to 0.643 |
-| middle | 0.364 to 0.655 |
-| bottom | 0.342? to 0.514; 0.578 to 0.649? |
+| 0.381 | 0.400? to 0.453; 0.534 to 0.643 |
+| 0.501 | 0.364 to 0.655 |
+| 0.619 | 0.342? to 0.514; 0.578 to 0.649? |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.434, 0.547, 0.630 |
-| middle and bottom | 0.391, 0.482, 0.595 |
+| 0.381 and 0.501 | 0.434, 0.547, 0.630 |
+| 0.501 and 0.619 | 0.391, 0.482, 0.595 |
 
 ### Map 3, Holy Meadow - Far Side
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | way in or out | (0.332, 0.593) | no macro yet |
-| Box, double arrow | way in or out | (0.673, 0.593) | no macro yet |
-| Chest | chest | (0.403, 0.383) | no macro yet |
-| Chest | chest | (0.629, 0.498) | no macro yet |
-| Chest | chest | (0.502, 0.621) | no macro yet |
-| Blue star | Horror, facing right | (0.448, 0.382) | no macro yet |
+| Box, double arrow | way in or out | (0.332, 0.593) | yes, unchecked |
+| Box, double arrow | way in or out | (0.673, 0.593) | yes, unchecked |
+| Chest | chest | (0.403, 0.383) | yes, unchecked |
+| Chest | chest | (0.629, 0.498) | yes, unchecked |
+| Chest | chest | (0.502, 0.621) | yes, unchecked |
+| Blue star | Horror, facing right | (0.448, 0.382) | yes, unchecked |
 | Party marker | where the party was | (0.671, 0.618) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| top | 0.399? to 0.577 |
-| middle | 0.373 to 0.630 |
-| bottom | 0.327 to 0.514; 0.574 to 0.673 |
+| 0.381 | 0.399? to 0.577 |
+| 0.501 | 0.373 to 0.630 |
+| 0.619 | 0.327 to 0.514; 0.574 to 0.673 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| top and middle | 0.440, 0.551 |
-| middle and bottom | 0.392, 0.471, 0.599 |
+| 0.381 and 0.501 | 0.440, 0.551 |
+| 0.501 and 0.619 | 0.392, 0.471, 0.599 |
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
