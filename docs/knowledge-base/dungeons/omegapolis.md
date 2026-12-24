@@ -194,26 +194,26 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sparkle point | sparkle point | (0.453, 0.411) | no macro yet |
-| Sparkle point | sparkle point | (0.549, 0.529) | no macro yet |
-| Sparkle point | sparkle point | (0.386, 0.645) | no macro yet |
-| Sparkle point | sparkle point | (0.450, 0.764) | no macro yet |
-| Pink disc | pink disc | (0.607, 0.441) | no macro yet |
-| Pink disc | pink disc | (0.448, 0.560) | no macro yet |
-| Pink disc | pink disc | (0.510, 0.796) | no macro yet |
-| Horror | facing left | (0.594, 0.677) | no macro yet |
-| Gear | likely the entrance sparkle | (0.653, 0.772) | no macro yet |
-| Exit | double arrow | (0.684, 0.796) | no macro yet |
-| "!" | something to press | (0.640, 0.528) | no macro yet |
+| Sparkle point | sparkle point | (0.453, 0.411) | yes, unchecked |
+| Sparkle point | sparkle point | (0.549, 0.529) | yes, unchecked |
+| Sparkle point | sparkle point | (0.386, 0.645) | yes, unchecked |
+| Sparkle point | sparkle point | (0.450, 0.764) | yes, unchecked |
+| Pink disc | pink disc | (0.607, 0.441) | not a stop |
+| Pink disc | pink disc | (0.448, 0.560) | not a stop |
+| Pink disc | pink disc | (0.510, 0.796) | not a stop |
+| Horror | facing left | (0.594, 0.677) | yes, unchecked |
+| Gear | likely the entrance sparkle | (0.653, 0.772) | not a stop |
+| Exit | double arrow | (0.684, 0.796) | yes, unchecked |
+| "!" | something to press | (0.640, 0.528) | not a stop |
 | Party marker | party marker | (0.605, 0.558) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.322 | 0.512-0.597 |
-| 0.441 | 0.352-0.384, 0.448-0.640 |
-| 0.560 | 0.345-0.499, 0.544-0.712 |
-| 0.678 | 0.384-0.628 |
-| 0.797 | 0.448-0.668 |
+| 0.322 | 0.512 to 0.597 |
+| 0.441 | 0.352 to 0.384; 0.448 to 0.640 |
+| 0.560 | 0.345 to 0.499; 0.544 to 0.712 |
+| 0.678 | 0.384 to 0.628 |
+| 0.797 | 0.448 to 0.668 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -226,25 +226,25 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.521, 0.471) | no macro yet |
-| Chest | chest | (0.445, 0.582) | no macro yet |
-| Chest | chest | (0.503, 0.583) | no macro yet |
-| Chest | chest | (0.619, 0.736) | no macro yet |
-| "!" | something to press | (0.477, 0.475) | no macro yet |
-| "!" | something to press | (0.556, 0.477) | no macro yet |
-| "!" | something to press | (0.413, 0.595) | no macro yet |
-| "!" | something to press | (0.477, 0.713) | no macro yet |
-| "!" | something to press | (0.525, 0.715) | no macro yet |
-| Purple star | purple star | (0.647, 0.353) | no macro yet |
-| Exit | double arrow | (0.509, 0.335) | no macro yet |
+| Chest | chest | (0.521, 0.471) | yes, unchecked |
+| Chest | chest | (0.445, 0.582) | yes, unchecked |
+| Chest | chest | (0.503, 0.583) | yes, unchecked |
+| Chest | chest | (0.619, 0.736) | yes, unchecked |
+| "!" | something to press | (0.477, 0.475) | not a stop |
+| "!" | something to press | (0.556, 0.477) | not a stop |
+| "!" | something to press | (0.413, 0.595) | not a stop |
+| "!" | something to press | (0.477, 0.713) | not a stop |
+| "!" | something to press | (0.525, 0.715) | not a stop |
+| Purple star | purple star | (0.647, 0.353) | not a stop |
+| Exit | double arrow | (0.509, 0.335) | yes, unchecked |
 | Party marker | party marker | (0.378, 0.734) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.382 | 0.349-0.669 |
-| 0.501 | 0.317-0.685 |
-| 0.619 | 0.300-0.445, 0.493-0.700 |
-| 0.737 | 0.403-0.637 |
+| 0.382 | 0.349 to 0.669 |
+| 0.501 | 0.317 to 0.685 |
+| 0.619 | 0.300 to 0.445; 0.493 to 0.700 |
+| 0.737 | 0.403 to 0.637 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -256,26 +256,26 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.657, 0.174) | no macro yet |
-| Chest | chest | (0.324, 0.404) | no macro yet |
-| Chest | chest | (0.491, 0.400) | no macro yet |
-| Chest | chest | (0.373, 0.641) | no macro yet |
-| "!" | something to press | (0.558, 0.299) | no macro yet |
-| "!" | something to press | (0.458, 0.412) | no macro yet |
-| "!" | something to press | (0.615, 0.415) | no macro yet |
-| "!" | something to press | (0.375, 0.535) | no macro yet |
-| "!" | something to press | (0.459, 0.654) | no macro yet |
-| Purple star | purple star | (0.605, 0.566) | no macro yet |
-| Exit | double arrow | (0.537, 0.172) | no macro yet |
+| Chest | chest | (0.657, 0.174) | yes, unchecked |
+| Chest | chest | (0.324, 0.404) | yes, unchecked |
+| Chest | chest | (0.491, 0.400) | yes, unchecked |
+| Chest | chest | (0.373, 0.641) | yes, unchecked |
+| "!" | something to press | (0.558, 0.299) | not a stop |
+| "!" | something to press | (0.458, 0.412) | not a stop |
+| "!" | something to press | (0.615, 0.415) | not a stop |
+| "!" | something to press | (0.375, 0.535) | not a stop |
+| "!" | something to press | (0.459, 0.654) | not a stop |
+| Purple star | purple star | (0.605, 0.566) | not a stop |
+| Exit | double arrow | (0.537, 0.172) | yes, unchecked |
 | Party marker | party marker | (0.467, 0.440) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.205 | 0.443-0.651 |
-| 0.323 | 0.347-0.667 |
-| 0.441 | 0.327-0.640 |
-| 0.560 | 0.345-0.607 |
-| 0.678 | 0.379-0.542 |
+| 0.205 | 0.443 to 0.651 |
+| 0.323 | 0.347 to 0.667 |
+| 0.441 | 0.327 to 0.640 |
+| 0.560 | 0.345 to 0.607 |
+| 0.678 | 0.379 to 0.542 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -283,32 +283,33 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 | 0.323 and 0.441 | 0.394, 0.507 |
 | 0.441 and 0.560 | 0.442, 0.571 |
 | 0.560 and 0.678 | 0.410, 0.521 |
-| 0.678 and 0.81 | 0.459 |
+
+The picture also draws stairs at 0.459 from row 0.678 down to a row that is not drawn (likely the way in).
 
 ### Map 4, Tree of Time
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.591, 0.226) | no macro yet |
-| Chest | chest | (0.557, 0.461) | no macro yet |
-| Chest | chest | (0.408, 0.703) | no macro yet |
-| Chest | chest | (0.605, 0.700) | no macro yet |
-| "!" | something to press | (0.501, 0.359) | no macro yet |
-| "!" | something to press | (0.597, 0.475) | no macro yet |
-| "!" | something to press | (0.482, 0.595) | no macro yet |
-| "!" | something to press | (0.493, 0.713) | no macro yet |
-| "!" | something to press | (0.569, 0.713) | no macro yet |
-| Purple star | purple star | (0.335, 0.468) | no macro yet |
-| Exit | double arrow | (0.461, 0.231) | no macro yet |
+| Chest | chest | (0.591, 0.226) | yes, unchecked |
+| Chest | chest | (0.557, 0.461) | yes, unchecked |
+| Chest | chest | (0.408, 0.703) | yes, unchecked |
+| Chest | chest | (0.605, 0.700) | yes, unchecked |
+| "!" | something to press | (0.501, 0.359) | not a stop |
+| "!" | something to press | (0.597, 0.475) | not a stop |
+| "!" | something to press | (0.482, 0.595) | not a stop |
+| "!" | something to press | (0.493, 0.713) | not a stop |
+| "!" | something to press | (0.569, 0.713) | not a stop |
+| Purple star | purple star | (0.335, 0.468) | not a stop |
+| Exit | double arrow | (0.461, 0.231) | yes, unchecked |
 | Party marker | party marker | (0.540, 0.619) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.262 | 0.390-0.583 |
-| 0.382 | 0.390-0.691 |
-| 0.501 | 0.309-0.515, 0.557-0.691 |
-| 0.619 | 0.357-0.675 |
-| 0.737 | 0.417-0.675 |
+| 0.262 | 0.390 to 0.583 |
+| 0.382 | 0.390 to 0.691 |
+| 0.501 | 0.309 to 0.515; 0.557 to 0.691 |
+| 0.619 | 0.357 to 0.675 |
+| 0.737 | 0.417 to 0.675 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -321,20 +322,20 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.432, 0.359) | no macro yet |
-| Chest | chest | (0.585, 0.351) | no macro yet |
-| Chest | chest | (0.474, 0.580) | no macro yet |
-| Chest | chest | (0.545, 0.567) | no macro yet |
-| Chest | chest | (0.615, 0.567) | no macro yet |
-| Horror | facing right | (0.483, 0.501) | no macro yet |
-| Exit | double arrow | (0.619, 0.614) | no macro yet |
+| Chest | chest | (0.432, 0.359) | no: map left out |
+| Chest | chest | (0.585, 0.351) | no: map left out |
+| Chest | chest | (0.474, 0.580) | no: map left out |
+| Chest | chest | (0.545, 0.567) | no: map left out |
+| Chest | chest | (0.615, 0.567) | no: map left out |
+| Horror | facing right | (0.483, 0.501) | no: map left out |
+| Exit | double arrow | (0.619, 0.614) | no: map left out |
 | Party marker | arrival, west end | (0.390, 0.501) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 0.387 | 0.437-0.580 |
-| 0.501 | 0.380-0.612 |
-| 0.612 | 0.405-0.493, 0.549-0.633 |
+| 0.387 | 0.437 to 0.580 |
+| 0.501 | 0.380 to 0.612 |
+| 0.612 | 0.405 to 0.493; 0.549 to 0.633 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -345,13 +346,13 @@ gear = unknown (on another dungeon's maps the user called a gear an active telep
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Exit | double arrow | (0.425, 0.390) | no macro yet |
-| Exit | double arrow | (0.593, 0.356) | no macro yet |
-| Gear | gear | (0.513, 0.367) | no macro yet |
-| Heart | rest | (0.513, 0.477) | no macro yet |
-| "!" | something to press | (0.603, 0.478) | no macro yet |
-| Door | door | (0.481, 0.579) | no macro yet |
-| Door | door | (0.561, 0.579) | no macro yet |
+| Exit | double arrow | (0.425, 0.390) | yes, unchecked |
+| Exit | double arrow | (0.593, 0.356) | yes, unchecked |
+| Gear | gear | (0.513, 0.367) | not a stop |
+| Heart | rest | (0.513, 0.477) | not a stop |
+| "!" | something to press | (0.603, 0.478) | not a stop |
+| Door | door | (0.481, 0.579) | not a stop |
+| Door | door | (0.561, 0.579) | not a stop |
 | Party marker | party marker | (0.433, 0.502) | not a stop |
 
 Streets: not read from the picture.
@@ -361,15 +362,15 @@ Stairs: not read from the picture.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door | door | (0.532, 0.345) | no macro yet |
-| Door | door | (0.485, 0.464) | no macro yet |
-| Door | door | (0.565, 0.581) | no macro yet |
-| Exit | double arrow | (0.596, 0.350) | no macro yet |
-| Exit | double arrow | (0.645, 0.588) | no macro yet |
-| Gear | gear | (0.533, 0.478) | no macro yet |
-| "!" | something to press | (0.633, 0.478) | no macro yet |
-| "!" | something to press, two overlapping | (0.370, 0.585) | no macro yet |
-| "!" | something to press, two overlapping | (0.385, 0.585) | no macro yet |
+| Door | door | (0.532, 0.345) | not a stop |
+| Door | door | (0.485, 0.464) | not a stop |
+| Door | door | (0.565, 0.581) | not a stop |
+| Exit | double arrow | (0.596, 0.350) | yes, unchecked |
+| Exit | double arrow | (0.645, 0.588) | yes, unchecked |
+| Gear | gear | (0.533, 0.478) | not a stop |
+| "!" | something to press | (0.633, 0.478) | not a stop |
+| "!" | something to press, two overlapping | (0.370, 0.585) | not a stop |
+| "!" | something to press, two overlapping | (0.385, 0.585) | not a stop |
 | Party marker | party marker | (0.561, 0.501) | not a stop |
 
 Streets: not read from the picture.
@@ -377,7 +378,7 @@ Stairs: not read from the picture.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

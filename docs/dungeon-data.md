@@ -124,7 +124,7 @@ The trail keeps `door` (the door, the text read, the destination and the answer)
 
 A map with `free: true` can be walked back and forth (a hub, or a map beside it). It is never swept and never cleared
 of enemies. Its stops are taken once (`sparkles`, those that show an icon as for picked maps); then the run searches
-the way to the next map, one door at a time. No macro uses it yet.
+the way to the next map, one door at a time. `omegapolis` and `future-garulea-continent` use it (not tested).
 
 | Key | Where | What it means |
 |---|---|---|
@@ -212,6 +212,12 @@ the progress tables. It never overwrites a macro.
   are drawn than spots are stored). A map's one door on a route's map or a choice map is its arrival.
 - A "Red cross" icon is a chest (a wiki mark).
 - "2 green keys" as the entry cost gives `key_cost: 2`, and `very_hard_key: green` when it has Very Hard.
+- `areas:` in the choices file (a dungeon with a hub): each area has its `boss` and its `maps` (Maps rows by name,
+  the last one its chest map); the first area is the dungeon's own, the others go to `areas:`, and the macro gets the
+  `area` option and no `defeat_all`. The names under `free:` become `free` maps: exit icons are their `doors` (or
+  what `doors` / `door_ends` say there, or in an area's `doors`), "Sparkle point" icons their `sparkles`; a map with
+  no street table has no `segs`. A boss room with no picture is added to each area, named after the boss, then the
+  chest map.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
   `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
 

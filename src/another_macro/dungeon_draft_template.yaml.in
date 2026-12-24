@@ -14,6 +14,7 @@ params:
   runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}
   all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
+@AREA@
 @ROUTE@
 @SPARKLES@
 @HORRORS@
