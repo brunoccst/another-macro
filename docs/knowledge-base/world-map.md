@@ -154,8 +154,10 @@ and [dungeons/README.md](dungeons/README.md).
   the run outcome ("searched the World Map: no fixed path to X yet" / "the fixed path to X didn't reach
   its label"), and learns the path again, so the next trip is direct.
 - The phone's learned paths from before 2026-12-24 are not read (they could start from a view around
-  the party). Not yet confirmed on the phone: the locate-and-pan trips, and that the marker over a
-  selected era tab reads on the World Map as it does on the door map.
+  the party). Seen on the phone 2026-12-24: the locate-and-pan trips arrive with no
+  search (Zarbo, Baruoki, Unigan, Konium, Ratle), and the marker over a selected era tab reads on the World
+  Map as on the door map, also with only two known labels in view. Snake Bone Island's label stays by the map's
+  right edge (x 0.866) however far the view is panned.
 
 ### Short fixed paths (2026-12-14)
 

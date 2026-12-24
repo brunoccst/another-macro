@@ -258,9 +258,9 @@ Position fixes, built 2026-12-24, not tested on the phone: a hold whose finger w
 followed spot; the spot is read once before stairs after any battle; a missed flick walks back to the stairs from the spot read; a
 first run that can't line the map up starts from the marker it read.
 
-Faster World Map trips, built 2026-12-24, not tested on the phone: `teleport` and the door map find where the view is by the
-labels in it and pan straight to the place (no search, no replayed swipe path); the era tabs are read by their marker and tapped by
-their place; a "!" that isn't the door gives up once the field is back.
+Faster World Map trips (2026-12-24): `teleport` and the door map find where the view is by the labels in it and pan
+straight to the place. Phone test the same day: every trip arrived with no search (22-32 s), Konium after a fix for an
+island label at the map's edge; the Toto door opened (stored pan); the Tower of Time door took 24 s with no replayed pans.
 
 ## Read the player's items
 
