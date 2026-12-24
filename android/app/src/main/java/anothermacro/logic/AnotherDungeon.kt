@@ -612,6 +612,9 @@ object AnotherDungeon {
     /** A leg of the dungeon data's `known_legs:`: the party at [from] walks to [to] by [moves] (null = walk to x, true/false = climb up/down at x). */
     data class KnownLeg(val from: Point, val to: Point, val moves: List<Pair<Boolean?, Double>>)
 
+    /** A switch of the running macro: off when this dungeon's macro does not declare it. */
+    private fun option(ctx: Context, name: String) = name in ctx.params && ctx.bool(name)
+
     /** A warp statue of the map: its entry [name] in the statue's list and its street spot [at]. */
     data class Statue(val name: String, val at: Point)
 
@@ -621,7 +624,7 @@ object AnotherDungeon {
         // with the dungeon's own boss skills when set. (Done here, not by running that macro: the run
         // must tell the boss by its name on the first turn and read the White Key off the results.)
         val mobs = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
-        val bossSetup = if (ctx.bool("boss_setup")) Battle.Setup.from(ctx.params, "boss_skill_") else mobs
+        val bossSetup = if (option(ctx, "boss_setup")) Battle.Setup.from(ctx.params, "boss_skill_") else mobs
         var map = -1
         /** A `pick:` dungeon: the map's number in the run ([DoorChoice]), and whether a door was just taken. */
         var place = 1
@@ -1024,7 +1027,7 @@ object AnotherDungeon {
         val spec by r::spec
         // a part run from a later map: the free maps before it count as done
         r.parts?.let { p -> spec.maps.take(p.from).filter { it.free }.forEach { r.freeDone += FreeRoute.name(it) } }
-        MacroLog.i("${spec.name}: key ${r.key}, cat ticket ${ctx.bool("cat_ticket")}, " +
+        MacroLog.i("${spec.name}: key ${r.key}, cat ticket ${option(ctx, "cat_ticket")}, " +
             "mobs ${r.mobs}" + if (spec.maps.any { it.boss }) ", boss ${r.bossSetup}" else "")
         // started on the boss gate's question, or outside: else already inside. A dungeon's first
         // map can be a town also open outside a run (Underworld's Nazrik): inside, the field's bar
@@ -2143,7 +2146,7 @@ object AnotherDungeon {
         val red = r.spec.colour(r.key) == "red"
         if (!waitForField(ctx)) ctx.stop("failed: not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
         val unknown = r.spec.maps.filter { it.chestsUnknown }
-        if (unknown.isNotEmpty() && !ctx.bool("without_chests")) ctx.stop("${r.spec.name}: not entered, no key spent: where its " +
+        if (unknown.isNotEmpty() && !option(ctx, "without_chests")) ctx.stop("${r.spec.name}: not entered, no key spent: where its " +
             "${unknown.sumOf { it.chestsCount }} chests are is not known, so they would be left behind. Switch on \"Without chests\" to run anyway")
         task(r, "Entering ${r.spec.name} ($difficulty)")
         val panel = openPanel(r)
@@ -2155,8 +2158,8 @@ object AnotherDungeon {
             r.outOfKeys = true
             return "out of ${if (red) "red" else "green"} keys" + (if (r.spec.keyCost > 1) " ($keys left, a run takes ${r.spec.keyCost})" else "")
         }
-        val skip = ctx.bool("cat_ticket") && (tickets ?: 0) >= r.spec.ticketCost
-        if (ctx.bool("cat_ticket") && !skip) MacroLog.i("no Cat Express Ticket to use: walking the dungeon instead")
+        val skip = option(ctx, "cat_ticket") && (tickets ?: 0) >= r.spec.ticketCost
+        if (option(ctx, "cat_ticket") && !skip) MacroLog.i("no Cat Express Ticket to use: walking the dungeon instead")
         if (behindIcon(ctx, r.spec.name)) {
             // the dungeon's own tile asks for the key
             val tile = KnownDoors.find(ctx, r.spec.name)?.label ?: r.spec.label ?: r.spec.name

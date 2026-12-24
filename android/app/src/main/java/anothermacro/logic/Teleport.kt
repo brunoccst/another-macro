@@ -1106,6 +1106,10 @@ object KnownPlaces {
 
     fun map(ctx: Context, place: String, era: String): Point? = all(ctx)[key(place, era)]?.map
 
+    /** The continents of [era] with a map spot known. */
+    fun continents(ctx: Context, era: String): List<String> =
+        all(ctx).values.filter { it.era.equals(era, true) && it.map != null }.map { it.continent }.distinct()
+
     /** The places of [continent] in [era] whose map spot is known, to locate a view by. */
     fun labels(ctx: Context, era: String, continent: String): List<MapLocate.Known> =
         all(ctx).entries.filter { it.value.era.equals(era, true) && it.value.continent.equals(continent, true) }

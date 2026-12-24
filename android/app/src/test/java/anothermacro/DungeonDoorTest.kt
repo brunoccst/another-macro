@@ -2,6 +2,8 @@ package anothermacro
 
 import macroforge.Region
 import macroforge.Ocr
+import macroforge.Point
+import macroforge.logic.MapLocate
 import anothermacro.logic.DungeonDoor
 import anothermacro.logic.KnownDoors
 import org.junit.Assert.assertEquals
@@ -34,6 +36,24 @@ class DungeonDoorTest {
         val d = KnownDoors.parseSeed("Sea of Ice: {era: Antiquity, pan: [[0.6, 0.43, 0.25, 0.5]]}").single()
         assertEquals(1, d.pan!!.size)
         assertEquals(0.25, d.pan!![0].to.x, 1e-9)
+    }
+
+    @Test fun aFoundLabelsSpotIsToldByTheOthers() {
+        fun line(text: String, x: Double, y: Double) = Ocr.Line(text, Region(x - 0.05, y - 0.02, 0.1, 0.04))
+        val maps = mapOf(
+            "Migleina Continent" to listOf(MapLocate.Known("baruoki", Point(0.5, 0.5)), MapLocate.Known("unigan", Point(0.3, 0.6))),
+            "Garulea Continent" to listOf(MapLocate.Known("nilva", Point(0.4, 0.4))),
+        )
+        val found = line("Toto Theater World", 0.6, 0.4)
+        // the view shows the Migleina map moved by (-0.2, 0.1)
+        val before = listOf(line("Baruoki", 0.3, 0.6), line("Unigan", 0.1, 0.7), found)
+        val (continent, at) = DungeonDoor.spotOf(before, found, maps)!!
+        assertEquals("Migleina Continent", continent)
+        assertEquals(0.8, at.x, 1e-9)
+        assertEquals(0.3, at.y, 1e-9)
+        // one label in view can't tell the view, and a label that moved since the read is another view
+        assertNull(DungeonDoor.spotOf(listOf(line("Baruoki", 0.3, 0.6), found), found, maps))
+        assertNull(DungeonDoor.spotOf(before.dropLast(1), found, maps))
     }
 
     @Test fun stopReasonIsRead() {

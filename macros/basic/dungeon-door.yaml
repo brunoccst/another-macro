@@ -3,7 +3,8 @@
 # tab (another continent or era first when that tab is greyed out), the continent and the area label
 # when the dungeon's list entry says so, then the dungeon's own label. Where each dungeon sits is
 # stored (templates/another_dungeon/known_doors.yaml) so nothing is searched; a label that isn't
-# where it was stored is searched for, and the stop reason says so.
+# where it was stored is searched for, and the stop reason says so. Where a found label sits on the map
+# is remembered, so the next visit pans straight to it.
 # Every dungeon macro runs it before it reads keys and picks the difficulty
 # (`DungeonDoor.via` from code). Ends with the panel open: `at <dungeon>'s door panel`
 # (+ ` (searched: ...)`), or `white key held` when the "???" tab glows and the check is on.

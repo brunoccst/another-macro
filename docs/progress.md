@@ -134,7 +134,11 @@ Walking accuracy (predicting a walk from the time the finger was down): the firs
 failed (2026-12-24), and so did the hold-time formula. The cause of the short walks is a pause of the game
 while walking; `calibrate-walk` now finds it in the view's scroll over time. Retest in two towns
 (2026-12-24): 81% of normal walks within 0.003 (80 needed), 96% within 0.005 (99 needed), 20 of 25 short
-stops noticed (all needed), no false alarms. Dungeon walking is unchanged
+stops noticed (all needed), no false alarms. The misses were pauses running into the finger lift and
+short walks that never moved; both are now found (2026-12-24). Replayed over the recorded walks: 126 of
+128 normal walks within 0.005 and 25 of 25 short stops noticed, not yet confirmed on the phone. One
+last retest follows; after it dungeon walking takes the prediction and pause check, whatever the score.
+Dungeon walking is unchanged so far
 ([how to run it](writing-scenarios.md#calibrating-walks)).
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
@@ -263,6 +267,16 @@ first run that can't line the map up starts from the marker it read.
 Faster World Map trips (2026-12-24): `teleport` and the door map find where the view is by the labels in it and pan
 straight to the place. Phone test the same day: every trip arrived with no search (22-32 s), Konium after a fix for an
 island label at the map's edge; the Toto door opened (stored pan); the Tower of Time door took 24 s with no replayed pans.
+
+Door labels with no position yet (not run on the phone): the door map now learns a label's spot when it finds it, and
+pans straight there on the next visit. Their positions can't be worked out from the stored door pans, which don't say
+where the label ended up, so each needs one visit: Toto Theater World, Underworld, Dogma Tower, Phantom Crystal
+Dimension (needs a White Key), Mementos, Corridor of Time Layers, Dreamslip Tower of Time, Forgotten Tale, Riftbreaker
+Ark, The Riftbreaker, Ruins of Rucyana, the three Garulea Continent doors, the Mysterious Vortex and Kairos doors,
+Forest of Forgetfulness, Home's Lost Atelier, the three Antiquity Zerberiya doors, City of Lost Paradise and Sapient
+Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a key (not Phantom Crystal). A label
+needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
+only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
 
 ## Read the player's items
 
