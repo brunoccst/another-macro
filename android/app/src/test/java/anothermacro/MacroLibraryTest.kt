@@ -166,7 +166,7 @@ class MacroLibraryTest {
         val m = FlowScenario.parse(File(repo, "macros/daily/shop-ad.yaml").readText(), "shop-ad")
         val sections = MacroDiagram.build(m.spec)
         assertEquals("At the start", sections[0].title)
-        assertEquals("Screen 1: premium thanks", sections[1].title)
+        assertEquals("Screen 1: ad offer", sections[1].title)
         assertEquals("No screen recognised", sections.last().title)
         fun calls(nodes: List<MacroDiagram.Node>): List<String> = nodes.flatMap { n ->
             when (n) {
