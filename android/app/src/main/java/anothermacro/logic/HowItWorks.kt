@@ -132,7 +132,9 @@ object HowItWorks {
                 "one look at the area map: a party standing at a stored way in takes the stored streets as they are, else they are lined up with the live ones; then they are walked " +
                     (if (m.picture) "; this map is stored as the wiki drew it, so it is placed from where the party came in and the middle of the map, and when that does not fit it walks the party's street from end to end, takes a stair and walks that street too until the drawing can be placed, and with no sure line-up stops there, with the live streets in the log"
                     else " (no sure line-up: the stored values, and the run outcome says so)") +
-                    (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
+                    (if (m.searches) "; of the map's ${m.ways.size} ways the one the party came in at is the arrival, the others are tried after the stops (the one learned to lead on first, else the shortest walk): " +
+                        "Yes only to a question that asks to buy, use or give nothing; a way that leads back is taken back again, a map with no other way is left by the way in; at most 8 map changes, then the run stops"
+                    else if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
                     "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"
                 else "no stored streets to line up") +
                 ". At most 3 tries at the exit, 2 empty looks around and 10 minutes without battles; then it stops and says where the party is")
@@ -204,7 +206,9 @@ object HowItWorks {
             if (m.choice.isNotEmpty()) sub += Step("Pick the route (option route: ${spec.route}): go to each choice spot (the one that was right before first), press the \"!\" or sign there and answer Yes only to a question naming that route, No to any other; " +
                 "never more presses than the ${m.choiceCount} choices drawn, then the run stops with a screenshot", note = opt(listOf("route")))
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
-            if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.exit != null || m.ways.isNotEmpty())
+            if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.ways.size >= 2)
+                "Every stop done: look around for the portal out the bosses unlock, and answer Yes only to a question about leaving; when none is found, leave by the other drawn way"
+                else if (m.exit != null || m.ways.isNotEmpty())
                 "Every stop done: leave by the map's way out (the portal the bosses unlock)"
                 else "Every stop done: look around for the portal out the bosses unlock, and answer Yes only to a question about leaving")
             val title = (if (spec.pick > 0) "Map (${m.group ?: "boss"}): " else "Map ${i + 1}: ") + m.names.first() + if (m.boss) " (${boss(spec)})" else ""

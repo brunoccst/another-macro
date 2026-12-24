@@ -13,7 +13,7 @@ KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_sc
 MAP_KEYS = {"chests_unknown", "names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
-            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "units", "bosses",
+            "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
             "group", "exits", "boss_name", "free", "doors", "door_ends",
             "side_rooms", "measure_start"}
 
@@ -86,16 +86,17 @@ def test_side_rooms_belong_to_a_chest():
 
 
 def test_unchecked_maps_only_in_untested_dungeons():
-    """A map no run has confirmed makes its dungeon untested; unlabelled ways come in twos and only on such maps."""
+    """A map no run has confirmed makes its dungeon untested; unlabelled ways come in two or more and only on such maps."""
     for f in dr.dungeon_files():
         for did, data in dr.dungeons(f):
             for m in data["maps"]:
+                assert not m.get("search_ways") or "ways" in m, did
                 if m.get("unchecked"):
                     assert data.get("tested") is False, f"{did}: an unchecked map needs tested: false"
                 if "units" in m:
                     assert m["units"] == "picture" and m.get("unchecked") and "path" not in m, did
                 if "ways" in m:
-                    assert m.get("unchecked") and len(m["ways"]) == 2 and "arrival" not in m and "exit" not in m, did
+                    assert m.get("unchecked") and len(m["ways"]) >= 2 and "arrival" not in m and "exit" not in m, did
 
 
 def test_picked_maps():

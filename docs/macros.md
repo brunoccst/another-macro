@@ -90,6 +90,10 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [transitory-time-space](../macros/dungeon/transitory-time-space.yaml) | Transitory Time Space runs. Not tested yet. |
 | Another Dungeon | [ephemeral-time-space](../macros/dungeon/ephemeral-time-space.yaml) | Ephemeral Time Space runs. Not tested yet. |
 | Another Dungeon | [antiquity-garulea-continent](../macros/dungeon/antiquity-garulea-continent.yaml) | Antiquity Garulea Continent runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-1](../macros/dungeon/otherlands-elzion-area-1.yaml) | Otherlands: Elzion Region. Area 1 runs. Not tested yet. |
+| Another Dungeon | [otherlands-elzion-area-3](../macros/dungeon/otherlands-elzion-area-3.yaml) | Otherlands: Elzion Region. Area 3 runs. Not tested yet. |
+| Another Dungeon | [otherlands-ratle-area-3](../macros/dungeon/otherlands-ratle-area-3.yaml) | Otherlands: Ratle Region. Area 3 runs. Not tested yet. |
+| Another Dungeon | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml) | City of Lost Paradise runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
@@ -221,7 +225,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
 | `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |
 | `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml), not tested |
-| `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | todo |
+| `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | [otherlands-elzion-area-1](../macros/dungeon/otherlands-elzion-area-1.yaml), not tested |
 | `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml), not tested |
 | `mayus_dream_world` | Mayu's Dream World | standard | [mayus-dream-world](../macros/dungeon/mayus-dream-world.yaml), not tested |
 | `the_riftbreaker` | The Riftbreaker | standard | [the-riftbreaker](../macros/dungeon/the-riftbreaker.yaml), not tested |
@@ -232,9 +236,9 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `dogma_tower` | Dogma Tower | standard | [dogma-tower](../macros/dungeon/dogma-tower.yaml) |
 | `otherlands_baruoki_area_3` | Otherlands: Baruoki Region. Area 3 | otherlands | [otherlands-baruoki-area-3](../macros/dungeon/otherlands-baruoki-area-3.yaml), not tested |
 | `otherlands_baruoki_area_4` | Otherlands: Baruoki Region. Area 4 | otherlands | [otherlands-baruoki-area-4](../macros/dungeon/otherlands-baruoki-area-4.yaml), not tested |
-| `otherlands_elzion_area_3` | Otherlands: Elzion Region. Area 3 | otherlands | todo |
+| `otherlands_elzion_area_3` | Otherlands: Elzion Region. Area 3 | otherlands | [otherlands-elzion-area-3](../macros/dungeon/otherlands-elzion-area-3.yaml), not tested |
 | `otherlands_elzion_area_4` | Otherlands: Elzion Region. Area 4 | otherlands | [otherlands-elzion-area-4](../macros/dungeon/otherlands-elzion-area-4.yaml), not tested |
-| `otherlands_ratle_area_3` | Otherlands: Ratle Region. Area 3 | otherlands | todo |
+| `otherlands_ratle_area_3` | Otherlands: Ratle Region. Area 3 | otherlands | [otherlands-ratle-area-3](../macros/dungeon/otherlands-ratle-area-3.yaml), not tested |
 | `otherlands_ratle_area_4` | Otherlands: Ratle Region. Area 4 | otherlands | [otherlands-ratle-area-4](../macros/dungeon/otherlands-ratle-area-4.yaml), not tested |
 | `beast_kings_castle` | Beast King's Castle | standard | [beast-kings-castle](../macros/dungeon/beast-kings-castle.yaml), not tested |
 | `burning_beast_kings_castle` | Burning Beast King's Castle | standard | [burning-beast-kings-castle](../macros/dungeon/burning-beast-kings-castle.yaml) |
@@ -269,7 +273,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `antiquity_zerberiya_continent_crystal` | Antiquity Zerberiya Continent: Crystal | standard | [antiquity-zerberiya-continent-crystal](../macros/dungeon/antiquity-zerberiya-continent-crystal.yaml), not tested |
 | `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |
 | `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml), not tested |
-| `city_of_lost_paradise` | City of Lost Paradise | standard | todo |
+| `city_of_lost_paradise` | City of Lost Paradise | standard | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml), not tested |
 | `iscariot` | Iscariot | standard | todo |
 | `sapient_complex_midnight` | Sapient Complex: Midnight | standard | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml), not tested |
 | `sea_of_ice` | Sea of Ice | standard | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) |

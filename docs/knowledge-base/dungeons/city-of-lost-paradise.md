@@ -1,7 +1,7 @@
 # City of Lost Paradise
 
-What the wiki says about City of Lost Paradise and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about City of Lost Paradise and where everything sits on its area maps. The macro `city-of-lost-paradise` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "City of Lost Paradise (Another Dungeon)", revision 338921, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -89,7 +89,31 @@ collecting amounts of them gives once-only awards (Chronos Stones, weapon-proof 
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+Its label was not found on the door map, so whether it is open is not confirmed.
+
+### Route per map
+
+No run yet.
+
+### What the macro's checks are based on
+
+The wiki data below only.
+
+### Fallbacks left
+
+No run yet.
+
+### Open questions
+
+- Is it open, and where is its label on the door map?
+
+### History
+
+- 2026-12-24: the door map did not show its label (no key spent).
 
 ## Icons on the area maps
 Source: the minimaps (600 x 333) on the wiki page above, read 2026-12-23 with a grid laid over them. No
@@ -108,10 +132,10 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (party beside it) | an exit or the arrival, west end of the top row | (0.396, 0.337) | no macro yet |
-| Chest 1 | east end of the top row | (0.628, 0.381) | no macro yet |
-| Chest 2 | west end of the bottom row | (0.360, 0.612) | no macro yet |
-| Door with an arrow (faint) | not a stop: a see-through background shape | (0.560, 0.421) | no macro yet |
+| Double arrow (party beside it) | an exit or the arrival, west end of the top row | (0.396, 0.337) | yes, unchecked |
+| Chest 1 | east end of the top row | (0.628, 0.381) | yes, unchecked |
+| Chest 2 | west end of the bottom row | (0.360, 0.612) | yes, unchecked |
+| Door with an arrow (faint) | not a stop: a see-through background shape | (0.560, 0.421) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -128,12 +152,12 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon | way to another map, top stub | (0.479, 0.279) | no macro yet |
-| Horror, facing right | over the top stub | (0.481, 0.319) | no macro yet |
-| Stairs icon (party beside it) | way to another map, bottom right | (0.636, 0.633) | no macro yet |
-| Double arrow | way to another map, under the west end of the bottom row | (0.364, 0.702) | no macro yet |
-| Chest 3 | east end of the second row | (0.641, 0.437) | no macro yet |
-| Chest 4 | third row, middle | (0.493, 0.559) | no macro yet |
+| Stairs icon | way to another map, top stub | (0.479, 0.279) | yes, unchecked |
+| Horror, facing right | over the top stub | (0.481, 0.319) | yes, unchecked |
+| Stairs icon (party beside it) | way to another map, bottom right | (0.636, 0.633) | yes, unchecked |
+| Double arrow | way to another map, under the west end of the bottom row | (0.364, 0.702) | yes, unchecked |
+| Chest 3 | east end of the second row | (0.641, 0.437) | yes, unchecked |
+| Chest 4 | third row, middle | (0.493, 0.559) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -152,11 +176,11 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way to another map, west end of the third row | (0.378, 0.555) | no macro yet |
-| Stairs icon (party beside it) | way to another map, under the bottom row | (0.543, 0.702) | no macro yet |
-| Chest 5 | third row, middle | (0.473, 0.553) | no macro yet |
-| Chest 6 | west end of the top row | (0.445, 0.315) | no macro yet |
-| Horror, facing left | second row | (0.511, 0.437) | no macro yet |
+| Double arrow | way to another map, west end of the third row | (0.378, 0.555) | yes, unchecked |
+| Stairs icon (party beside it) | way to another map, under the bottom row | (0.543, 0.702) | yes, unchecked |
+| Chest 5 | third row, middle | (0.473, 0.553) | yes, unchecked |
+| Chest 6 | west end of the top row | (0.445, 0.315) | yes, unchecked |
+| Horror, facing left | second row | (0.511, 0.437) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -173,7 +197,7 @@ Rows are numbered from the top. A street end under a chest is estimated.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

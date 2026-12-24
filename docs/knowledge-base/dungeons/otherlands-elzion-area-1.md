@@ -85,11 +85,11 @@ The party stands mid-map, away from the arrow.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.359, 0.371) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.359, 0.371) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.446, 0.500) | not a stop |
-| Chest | chest | (0.382, 0.598) | no macro yet |
-| Chest | chest | (0.653, 0.496) | no macro yet |
-| Arch icon in a box | the game's own exit icon; where it leads is not said | (0.522, 0.581) | no macro yet |
+| Chest | chest | (0.382, 0.598) | yes, unchecked |
+| Chest | chest | (0.653, 0.496) | yes, unchecked |
+| Arch icon in a box | the game's own exit icon; where it leads is not said | (0.522, 0.581) | not a stop |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -108,12 +108,12 @@ Three arrows and no party marker: which is the arrival is not shown.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.370, 0.371) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.640, 0.371) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.642, 0.576) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.333, 0.492) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.372, 0.496) | no macro yet |
-| Chest | chest | (0.476, 0.586) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.370, 0.371) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.640, 0.371) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.642, 0.576) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.333, 0.492) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.372, 0.496) | yes, unchecked |
+| Chest | chest | (0.476, 0.586) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -132,14 +132,14 @@ Two arrows and no party marker.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Orange star, pointing right | a Horror facing right (our reading of the orange) | (0.394, 0.398) | no macro yet |
-| Chest | chest | (0.527, 0.382) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.650, 0.474) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.346, 0.575) | no macro yet |
-| Chest | chest | (0.415, 0.586) | no macro yet |
-| White "!" in a grey circle | something to press; the page does not say what | (0.470, 0.597) | no macro yet |
-| Orange banner with "!" | boss spot (our reading) | (0.513, 0.592) | no macro yet |
-| Chest | chest | (0.639, 0.586) | no macro yet |
+| Orange star, pointing right | a Horror facing right (our reading of the orange) | (0.394, 0.398) | yes, unchecked |
+| Chest | chest | (0.527, 0.382) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.650, 0.474) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.346, 0.575) | yes, unchecked |
+| Chest | chest | (0.415, 0.586) | yes, unchecked |
+| White "!" in a grey circle | something to press; the page does not say what | (0.470, 0.597) | not a stop |
+| Orange banner with "!" | boss spot (our reading) | (0.513, 0.592) | yes, unchecked |
+| Chest | chest | (0.639, 0.586) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -154,7 +154,7 @@ Two arrows and no party marker.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

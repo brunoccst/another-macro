@@ -45,6 +45,21 @@ otherlands-baruoki-area-2: {ticket_cost: 2}
 otherlands-baruoki-area-3: {ticket_cost: 2}
 otherlands-elzion-area-2: {ticket_cost: 2}
 otherlands-ratle-area-1: {ticket_cost: 2}
+# Three or more `ways` in a map: the run tries them and learns the one that leads on. `search_ways: true` = the same for two
+# ways, one of them a "!" that asks. Elzion 1 map 1: the arch is not used as a way (unknown what it is).
+otherlands-elzion-area-1: {ticket_cost: 2, skip_icons: [Arch icon in a box]}
+# Ratle 3 map 2: the west arrow stands on a street part nothing reaches, so it is not a way.
+otherlands-ratle-area-3:
+  ticket_cost: 2
+  maps:
+    2: {ways: [[0.420, 0.382], [0.452, 0.619]]}
+# Elzion 3 map 2: the second way is the "!" that stands alone, read as an elevator (as on Industrial Ruins map 2).
+otherlands-elzion-area-3:
+  ticket_cost: 2
+  maps:
+    2: {ways: [[0.432, 0.390], [0.396, 0.501]], search_ways: true}
+city-of-lost-paradise:
+  random_sparkles: true
 # Route choice: `route_after: <n>` = the Maps rows every route shares; `routes: {<name>: {boss, words (what names it on
 # screen), maps: [{names, section (its icon heading), count | boss + chests_count}]}}`; the last shared map gets
 # `choice: [[x, y]]` (the drawn spots) and `choice_count` when more choices are drawn than spots are given.
