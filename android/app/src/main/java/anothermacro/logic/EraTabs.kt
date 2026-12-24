@@ -77,6 +77,8 @@ object EraTabs {
         private val selected: (() -> Boolean)? = null,
         /** Tap the tab of the era [other] and tell whether it opened (null: no such step). */
         private val openEra: ((String) -> Boolean)? = null,
+        /** With [selected]: a changed view counts as open too. */
+        private val orMoved: Boolean = false,
     ) : Port {
         /** Wait until the view holds still (a panel or map that is still fading in would read as a changed view). */
         private fun settle() {
@@ -98,7 +100,7 @@ object EraTabs {
             val moved = change >= Teleport.MAP_MOVED
             val sel = selected?.invoke()
             MacroLog.i("the $era tab: view change ${"%.1f".format(change)}" + (sel?.let { ", marker over the tab: $it" } ?: ""))
-            return sel ?: moved
+            return if (orMoved) sel == true || moved else sel ?: moved
         }
         override fun alreadyOnEra() = alreadyOnEra.invoke()
         override fun continents(): List<String> {
