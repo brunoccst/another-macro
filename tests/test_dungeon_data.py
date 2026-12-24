@@ -5,6 +5,7 @@ import pytest
 import yaml
 
 from another_macro import dungeon_routes as dr
+from another_macro.dungeon_draft import PICTURE
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
@@ -186,3 +187,41 @@ def test_sam_tour_is_a_fixed_path_from_the_stair_wall():
                 for s in t["stops"]:
                     assert 50 <= s["hold"] <= 4000 and len(s["at"]) == 2, name
     assert found >= 1
+
+
+# (dungeon id, map index): stops no stored street joins to the others, each said on the dungeon's page
+CUT_OFF = {("antiquity-zerberiya-continent-crystal", 0): {(0.719, 0.614)}}  # behind a slanted street
+
+
+@pytest.mark.parametrize("did, idx, m", [pytest.param(did, i, m, id=f"{did}-{i + 1}")
+                                         for f in dr.dungeon_files() for did, data in dr.dungeons(f)
+                                         for i, m in enumerate(data["maps"]) if m.get("segs")])
+def test_stored_streets_join_every_stop(did, idx, m):
+    """A map without a stored path is planned on the phone only, so a street graph with a hole in it would
+    show after the key is spent: every stair meets two streets and every stored spot is on joined streets."""
+    scale = PICTURE if m.get("units") == "picture" else 1
+    spot = lambda p: (p[0] / scale, p[1] / scale)
+    layout = dr.MapData(m["names"][0], [dr.Seg(y / scale, a / scale, b / scale) for y, a, b in m["segs"]],
+                        [dr.Link(*(v / scale for v in ln)) for ln in m.get("links", [])], [], (0, 0), None)
+    joined = {s: {s} for s in layout.segs}
+    for ln in layout.links:
+        ends = dr._link_segs(layout, ln)
+        assert ends, f"the stair at x {ln.x} between {ln.y1} and {ln.y2} meets no street"
+        both = joined[ends[0]] | joined[ends[1]]
+        for s in both:
+            joined[s] = both
+    stops = [m[k] for k in ("arrival", "exit") if m.get(k)] + [d["at"] for d in m.get("doors", [])]
+    for key in ("ways", "exits", "chests", "sparkles", "fish", "jars", "bosses", "horrors", "choice"):
+        stops += m.get(key, [])
+    groups: list[tuple[set, list]] = []
+    for p in stops:
+        if tuple(p) in CUT_OFF.get((did, idx), ()):
+            continue
+        seg = dr.seg_of(layout, spot(p))
+        assert seg, f"{p} is on no street"
+        group = next((g for g in groups if seg in g[0]), None)
+        if group:
+            group[1].append(p)
+        else:
+            groups.append((joined[seg], [p]))
+    assert len(groups) <= 1, f"no stored way between {[g[1] for g in groups]}"
