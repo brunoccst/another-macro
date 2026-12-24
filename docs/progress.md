@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 64 / 82 |
+| Dungeons with a macro | 66 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 13 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 58 / 64 |
+| Dungeon macros not tested yet | 60 / 66 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -34,6 +34,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 |---|---|---|---|---|
 | Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
 | Industrial Ruins | built, not tested | ✅ | ✅ | ✅ |
+| Transitory Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Edax Unigan | built, not tested | ✅ | ✅ | ✅ |
@@ -41,6 +42,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Jasmond | built, not tested | ✅ | ✅ | ✅ |
 | Omegapolis | built, not tested | ✅ | ✅ | ✅ |
 | Underworld | ✅ | ✅ | ✅ | ✅ |
+| Ephemeral Time Space | built, not tested | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Nadara Volcano | built, not tested | ✅ | - | ✅ |
@@ -93,11 +95,9 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
-| Transitory Time Space | - | ✅ | ✅ | ✅ |
 | Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
-| Ephemeral Time Space | - | ✅ | ✅ | ✅ |
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
@@ -145,6 +145,9 @@ With a hub, where the way between the maps is searched on the first runs:
 [Omegapolis](knowledge-base/dungeons/omegapolis.md), [Edax Unigan](knowledge-base/dungeons/edax-unigan.md),
 [Entrana](knowledge-base/dungeons/entrana.md), [Jasmond](knowledge-base/dungeons/jasmond.md) (none of the four unlocked yet) and
 [Future Garulea Continent](knowledge-base/dungeons/future-garulea-continent.md).
+Sealed Realm, where the enemies are the stops and the boss floor follows:
+[Transitory Time Space](knowledge-base/dungeons/transitory-time-space.md) and
+[Ephemeral Time Space](knowledge-base/dungeons/ephemeral-time-space.md).
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),

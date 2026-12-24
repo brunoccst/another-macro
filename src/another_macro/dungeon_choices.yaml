@@ -261,3 +261,13 @@ mysterious-vortex-warped-cochlea:
   chests_unknown: true
   maps:
     4: {boss: true}
+# Sealed Realm: one map of enemy symbols (the run's stops, so `hunt_horrors` starts on), then the boss floor. The pages
+# name no map: map 1 goes by the dungeon's name; the boss floor by the boss's name or the same title.
+transitory-time-space:
+  hunt_horrors: true
+  maps:
+    2: {names: [Visus Embryo, Transitory Time Space]}
+ephemeral-time-space:
+  hunt_horrors: true
+  maps:
+    2: {names: [Time Layer Distortion, Ephemeral Time Space]}

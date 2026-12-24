@@ -30,7 +30,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Edax Unigan | [edax-unigan.md](edax-unigan.md) | no phone notes yet (macro not tested) |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | no phone notes yet (macro not tested) |
 | Entrana | [entrana.md](entrana.md) | no phone notes yet (macro not tested) |
-| Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
+| Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | no phone notes yet (macro not tested) |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | no phone notes yet (macro not tested) |
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | no phone notes yet (macro not tested) |
 | Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | no phone notes yet (macro not tested) |
@@ -91,7 +91,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Toto Theater World | [toto-theater-world.md](toto-theater-world.md) | - |
 | Tower of Stars | [tower-of-stars.md](tower-of-stars.md) | no phone notes yet (macro not tested) |
 | Tower of Time | [tower-of-time.md](tower-of-time.md) | no phone notes yet (macro not tested) |
-| Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | wiki facts only: no macro or phone notes yet |
+| Transitory Time Space | [transitory-time-space.md](transitory-time-space.md) | no phone notes yet (macro not tested) |
 | Underworld | [underworld.md](underworld.md) | - |
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | no phone notes yet (macro not tested) |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | no phone notes yet (macro not tested) |

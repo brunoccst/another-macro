@@ -599,6 +599,7 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     if taken:
         block["routes"] = taken
     return {"dungeon": block, "difficulties": difficulties, "ticket": eligible,
+            "hunt": bool(choices.get("hunt_horrors")),
             "areas": list(choices["areas"]) if areas else []}
 
 
@@ -701,7 +702,9 @@ def macro_text(dungeon_id: str, data: dict) -> str:
         if any(m.get("sparkle_icons") or m.get("sparkles") for m in _all_maps(d)) else None,
         "@CHESTS@": '  without_chests: {default: false, type: bool, help: "Run although this dungeon\'s chest spots are not known: its chests are left behind.", section: What to collect}'
         if any(m.get("chests_unknown") for m in _all_maps(d)) else None,
-        "@HORRORS@": '  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}'
+        "@HORRORS@": ('  hunt_horrors: {default: true, type: bool, help: "Fight the enemies whose spots are stored: they are what this dungeon is for.", section: What to collect}'
+                      if data.get("hunt") else
+                      '  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}')
         if any(m.get("horrors") for m in _all_maps(d)) else None,
         "@TICKET@": '  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}'
         if data["ticket"] else None,

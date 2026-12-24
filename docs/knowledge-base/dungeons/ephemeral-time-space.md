@@ -1,10 +1,15 @@
 # Ephemeral Time Space
 
 What the wiki says about Ephemeral Time Space (a Sealed Realm dungeon) and where everything sits on its one
-area map. No macro runs it yet: read this page before you plan one.
+area map. The macro `ephemeral-time-space` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Sealed Realm/Ephemeral Time Space (Another Dungeon)", revision 311640, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
+
+Second source: Altema, [https://altema.jp/anaden/utakata](https://altema.jp/anaden/utakata), read 2026-12-24 (a stored copy, no revision given): every
+enemy on the map is a FEAR symbol (a strong enemy), where the party starts changes on every run, and the boss floor
+holds the dungeon's one chest, before the boss. How the boss floor is reached is not said.
 
 ### Overview
 
@@ -22,7 +27,8 @@ Source: anothereden.wiki, page "Sealed Realm/Ephemeral Time Space (Another Dunge
 
 | # | Regular name | Rare name | Chests | Notes |
 |---|---|---|---|---|
-| - | not named | - | - | One minimap |
+| 1 | Ephemeral Time Space | - | 0 | the pages name no map; the enemies are on it |
+| 2 | Time Layer Distortion (boss) | - | 1 | the boss floor, not pictured |
 
 The page has one minimap and no map names. It says the dungeon is meant for earning Git: 20,000 for each
 mob, 100,000 for a Horror and 100,000 for the boss (Very Hard).
@@ -30,7 +36,7 @@ mob, 100,000 for a Horror and 100,000 for the boss (Very Hard).
 ### Every item spot
 
 A Very Hard treasure chest holds a Gold Lump x3, x4 or x5 (rates not given). How many chests there are
-is not said, and the minimap draws none.
+is not said on the wiki, and the minimap draws none; Altema counts one, on the boss floor.
 
 ### Fights
 
@@ -58,8 +64,7 @@ None listed beyond the Git rewards above.
 
 ### Open questions
 
-- Where the chests are and how many there are.
-- Whether there are more maps than the one pictured (the boss room is not shown).
+- How the boss floor is reached (the boss floor is not pictured).
 
 ## Found on the phone
 
@@ -104,19 +109,19 @@ Reading error: +-0.008. This map is taller and wider than usual: six street rows
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | arrival or exit; the page does not say which | (0.283, 0.451) | no macro yet |
-| Red star | Horror, top row | (0.385, 0.243) | no macro yet |
-| Red star | Horror, bottom row | (0.397, 0.756) | no macro yet |
-| Blue stars, row 0.243 | enemy | (0.525, 0.243) | no macro yet |
-| Blue stars, row 0.346 | enemies | (0.460, 0.345) | no macro yet |
-| Blue stars, row 0.346 | enemies | (0.555, 0.345) | no macro yet |
-| Blue stars, row 0.449 | enemies | (0.428, 0.449) | no macro yet |
-| Blue stars, row 0.449 | enemies | (0.572, 0.449) | no macro yet |
-| Blue stars, row 0.551 | enemies | (0.365, 0.550) | no macro yet |
-| Blue stars, row 0.551 | enemies | (0.477, 0.550) | no macro yet |
-| Blue stars, row 0.654 | enemies | (0.444, 0.654) | no macro yet |
-| Blue stars, row 0.654 | enemies | (0.540, 0.654) | no macro yet |
-| Blue star, row 0.757 | enemy | (0.588, 0.756) | no macro yet |
+| Double arrow | exit (our reading: the start changes every run, so this fixed door is the way to the boss floor) | (0.283, 0.451) | yes, unchecked |
+| Red star | Horror, top row | (0.385, 0.243) | yes, unchecked |
+| Red star | Horror, bottom row | (0.397, 0.756) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.243 | (0.525, 0.243) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.346 | (0.460, 0.345) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.346 | (0.555, 0.345) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.449 | (0.428, 0.449) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.449 | (0.572, 0.449) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.551 | (0.365, 0.550) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.551 | (0.477, 0.550) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.654 | (0.444, 0.654) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.654 | (0.540, 0.654) | yes, unchecked |
+| Blue star | Horror or enemy, on row 0.757 | (0.588, 0.756) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -137,7 +142,7 @@ Reading error: +-0.008. This map is taller and wider than usual: six street rows
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

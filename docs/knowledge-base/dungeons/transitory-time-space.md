@@ -1,12 +1,17 @@
 # Transitory Time Space
 
 What the wiki says about Transitory Time Space (a Sealed Realm dungeon) and where everything sits on its one
-area map. No macro runs it yet: read this page before you plan one.
+area map. The macro `transitory-time-space` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
 Source: anothereden.wiki, page "Sealed Realm/Transitory Time Space (Another Dungeon)", revision 311641, read 2026-12-23. Text under CC BY-SA 4.0.
 Facts only; no game art.
+
+Second source: Altema, [https://altema.jp/anaden/huuiki](https://altema.jp/anaden/huuiki), read 2026-12-24 (a stored copy, no revision given): every
+enemy on the map is a FEAR symbol (a strong enemy), where the party starts changes on every run, and the boss floor
+holds the dungeon's one chest, before the boss. How the boss floor is reached is not said.
 
 ### Overview
 
@@ -24,7 +29,8 @@ Facts only; no game art.
 
 | # | Regular name | Rare name | Chests | Notes |
 |---|---|---|---|---|
-| 1 | (no name on the page) | - | - | one minimap |
+| 1 | Transitory Time Space | - | 0 | the pages name no map; the enemies are on it |
+| 2 | Visus Embryo (boss) | - | 1 | the boss floor, not pictured |
 
 The page has one minimap and no map names. EXP per enemy: [Extra: EXP](#extra-exp).
 
@@ -36,7 +42,7 @@ The page has one minimap and no map names. EXP per enemy: [Extra: EXP](#extra-ex
 
 The page gives what a chest holds per difficulty (rates not given).
 
-How many chests there are is not said, and the minimap draws none.
+How many chests there are is not said on the wiki, and the minimap draws none; Altema counts one, on the boss floor.
 
 ### Fights
 
@@ -67,8 +73,7 @@ None listed beyond the EXP above.
 
 ### Open questions
 
-- Where the chests are and how many there are.
-- Whether there are more maps than the one pictured (the boss room is not shown).
+- How the boss floor is reached (the boss floor is not pictured).
 - Which of the drawn stars are the Horrors: the page lists two Horror kinds and draws twelve stars.
 
 ### Extra: EXP
@@ -125,36 +130,28 @@ is saved. Nothing here is checked on the phone yet.
 The picture is a full screenshot: phone x = (picture x * 0.75 + 240) / 2400, phone y = picture y / 1440.
 Reading error: +-0.008. The map is taller and wider than usual: six street rows from y 0.183 to 0.816.
 
-### Against the stored data
-
-There is no macro and no stored data to compare with.
-
-### Open questions
-
-No open questions.
-
-### Extra: The map
+### Map 1, Transitory Time Space
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Box, double arrow | arrival or exit; the page does not say which | (0.500, 0.530) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.439, 0.183) | no macro yet |
-| Blue star | Horror or enemy, facing left | (0.560, 0.183) | no macro yet |
-| Blue star | Horror or enemy, facing left | (0.380, 0.309) | no macro yet |
-| Blue star | Horror or enemy, facing left | (0.515, 0.309) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.394, 0.436) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.604, 0.436) | no macro yet |
-| Blue star | Horror or enemy, triangle tilted | (0.409, 0.561) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.654, 0.561) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.499, 0.689) | no macro yet |
-| Blue star | Horror or enemy, facing right | (0.620, 0.689) | no macro yet |
-| Blue star | Horror or enemy, triangle tilted | (0.439, 0.816) | no macro yet |
-| Blue star | Horror or enemy, facing left | (0.545, 0.816) | no macro yet |
-| Orange double arrow | under the star at (0.380, 0.309), x 0.362 to 0.401: most likely the stretch it walks | (0.382, 0.334) | not a stop |
-| Orange double arrow | under the star at (0.654, 0.561), x 0.636 to 0.674: the same | (0.655, 0.583) | not a stop |
+| Box, double arrow | exit (our reading: the start changes every run, so this fixed door is the way to the boss floor) | (0.500, 0.530) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.439, 0.183) | yes, unchecked |
+| Blue star | Horror or enemy, facing left | (0.560, 0.183) | yes, unchecked |
+| Blue star | Horror or enemy, facing left | (0.380, 0.309) | yes, unchecked |
+| Blue star | Horror or enemy, facing left | (0.515, 0.309) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.394, 0.436) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.604, 0.436) | yes, unchecked |
+| Blue star | Horror or enemy, triangle tilted | (0.409, 0.561) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.654, 0.561) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.499, 0.689) | yes, unchecked |
+| Blue star | Horror or enemy, facing right | (0.620, 0.689) | yes, unchecked |
+| Blue star | Horror or enemy, triangle tilted | (0.439, 0.816) | yes, unchecked |
+| Blue star | Horror or enemy, facing left | (0.545, 0.816) | yes, unchecked |
+| Orange double arrow | not a stop, under the star at (0.380, 0.309), x 0.362 to 0.401: most likely the stretch it walks | (0.382, 0.334) | not a stop |
+| Orange double arrow | not a stop, under the star at (0.654, 0.561), x 0.636 to 0.674: the same | (0.655, 0.583) | not a stop |
 | Party marker | where the party was | (0.644, 0.690) | not a stop |
 
-| Street row (y) | Parts (x from-to) |
+| Street row (y) | Parts (x from to) |
 |---|---|
 | 0.183 | 0.385 to 0.599 |
 | 0.309 | 0.372? to 0.660 |
@@ -163,10 +160,18 @@ No open questions.
 | 0.690 | 0.357 to 0.660 |
 | 0.816 | 0.385 to 0.630 |
 
-| Stairs between rows | x |
+| Between rows (y) | Stairs (x) |
 |---|---|
 | 0.183 and 0.309 | 0.409, 0.470, 0.530, 0.591 |
 | 0.309 and 0.436 | 0.379, 0.440, 0.560, 0.621 |
 | 0.436 and 0.563 | 0.349, 0.470, 0.530, 0.591 |
 | 0.563 and 0.690 | 0.379, 0.440, 0.560, 0.651 |
 | 0.690 and 0.816 | 0.409, 0.470, 0.530, 0.591 |
+
+### Against the stored data
+
+The macro's data was generated from this section; no run has checked it.
+
+### Open questions
+
+No open questions.
