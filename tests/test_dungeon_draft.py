@@ -192,6 +192,27 @@ def test_several_bosses_are_stops_and_very_hard_takes_green_keys(tmp_path):
         draft(tmp_path, page.replace("| Old Bat | Boss |", "| Old Bat | Boss |\n| Third Bat | Boss |"))
 
 
+def test_a_route_choice_adds_each_route_its_own_maps(tmp_path):
+    page = PAGE.replace("| Blue box | arrival, east", "| Double arrow | east").replace(
+        "| Red box | exit, above the west end of the top row | (0.340, 0.355) | no macro yet |\n", "")
+    choices = """made-up-cave:
+  route_after: 1
+  maps:
+    1: {choice: [[0.34, 0.391]], choice_count: 2}
+  routes:
+    bat: {boss: Big Bat, words: [Bat], maps: [{names: [Bat Hall], boss: true, chests_count: 1}]}
+    rat: {boss: Big Rat, words: [Rat], maps: [{names: [Rat Hall], boss: true, chests_count: 1}]}
+"""
+    d = draft(tmp_path, page, choices)["dungeon"]
+    assert "boss" not in d and list(d["routes"]) == ["bat", "rat"]
+    assert [m["names"] for m in d["maps"]] == [["Cave Mouth", "Odd Mouth"]]
+    assert d["maps"][0]["arrival"] == [0.65, 0.61] and "exit" not in d["maps"][0]
+    assert d["routes"]["rat"]["maps"][0]["names"] == ["Rat Hall"]
+    text = dd.macro_text("made-up-cave", {"dungeon": d, "difficulties": ["hard"], "ticket": False})
+    loaded = yaml.safe_load(text)
+    assert loaded["dungeon"] == d and loaded["params"]["route"]["choices"] == ["bat", "rat"]
+
+
 def test_one_difficulty_told_by_its_own_row(tmp_path):
     page = PAGE.replace("| Very Hard 60 |", "| 60 |\n| Difficulties | Hard only |")
     assert draft(tmp_path, page)["difficulties"] == ["hard"]
@@ -209,8 +230,13 @@ def test_unchecked_maps_still_equal_their_page(name):
     """Until a run confirms a map, the page is the truth: a change to one goes with the other."""
     stored = specs()[name]["dungeon"]
     drafted = dd.draft(name)["dungeon"]
-    assert {k: v for k, v in stored.items() if k != "maps"} == {k: v for k, v in drafted.items() if k != "maps"}
-    for have, page in zip(stored["maps"], drafted["maps"], strict=True):
+    own = ("maps", "routes")
+    assert {k: v for k, v in stored.items() if k not in own} == {k: v for k, v in drafted.items() if k not in own}
+    routes, pages = stored.get("routes", {}), drafted.get("routes", {})
+    assert {k: (r["boss"], r["words"]) for k, r in routes.items()} == {k: (r["boss"], r["words"]) for k, r in pages.items()}
+    pairs = list(zip(stored["maps"], drafted["maps"], strict=True))
+    pairs += [p for k, r in routes.items() for p in zip(r["maps"], pages[k]["maps"], strict=True)]
+    for have, page in pairs:
         if have.get("unchecked"):
             assert {k: v for k, v in have.items() if not k.endswith("path") and not k.startswith(("path", "horror_path"))} == page
 

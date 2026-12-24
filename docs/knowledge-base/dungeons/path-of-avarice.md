@@ -1,7 +1,7 @@
 # Path of Avarice
 
-What the wiki says about Path of Avarice and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Path of Avarice and where everything sits on its area maps. The macro `path-of-avarice` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -124,12 +124,12 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the west end of the bottom row, beside the party: likely the arrival | (0.347, 0.584) | no macro yet |
+| Double arrow | walk-through exit icon at the west end of the bottom row, beside the party: likely the arrival | (0.347, 0.584) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.336, 0.615) | not a stop |
-| Star with a triangle | Horror, facing right, middle row | (0.449, 0.497) | no macro yet |
-| Gold chest | west end of the top row | (0.419, 0.379) | no macro yet |
-| Gold chest | east end of the top row | (0.658, 0.381) | no macro yet |
-| Gold chest | bottom row, west part | (0.483, 0.615) | no macro yet |
+| Star with a triangle | Horror, facing right, middle row | (0.449, 0.497) | yes, unchecked |
+| Gold chest | west end of the top row | (0.419, 0.379) | yes, unchecked |
+| Gold chest | east end of the top row | (0.658, 0.381) | yes, unchecked |
+| Gold chest | bottom row, west part | (0.483, 0.615) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -146,13 +146,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | white arrow at the west end of the bottom row, beside the party: likely the arrival | (0.372, 0.667) | no macro yet |
+| Double arrow | white arrow at the west end of the bottom row, beside the party: likely the arrival | (0.372, 0.667) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.382, 0.700) | not a stop |
-| Double arrow | blue arrow at the bottom row's east part: likely the way on | (0.595, 0.734) | no macro yet |
-| Gold chest | west end of the top row | (0.391, 0.304) | no macro yet |
-| Gold chest | east end of the top row | (0.624, 0.300) | no macro yet |
-| Gold chest | third row, east part | (0.534, 0.572) | no macro yet |
-| Star with a triangle | Horror, facing right, second row | (0.465, 0.432) | no macro yet |
+| Double arrow | blue arrow at the bottom row's east part: likely the way on | (0.595, 0.734) | yes, unchecked |
+| Gold chest | west end of the top row | (0.391, 0.304) | yes, unchecked |
+| Gold chest | east end of the top row | (0.624, 0.300) | yes, unchecked |
+| Gold chest | third row, east part | (0.534, 0.572) | yes, unchecked |
+| Star with a triangle | Horror, facing right, second row | (0.465, 0.432) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -171,13 +171,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Red, green and yellow "!" | the three route choices, on the top row (red, green, yellow from the west; a character portrait over each) | (0.492, 0.289) | no macro yet |
+| Red, green and yellow "!" | the three route choices, on the top row (red, green, yellow from the west; a character portrait over each) | (0.492, 0.289) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.489, 0.319) | not a stop |
-| Double arrow | blue arrow at the east end of the second row; the route choices lead on, so likely the arrival | (0.647, 0.480) | no macro yet |
-| Gold chest | second row, middle | (0.516, 0.449) | no macro yet |
-| Gold chest | east end of the third row | (0.624, 0.583) | no macro yet |
-| Gold chest | west end of the bottom row | (0.342, 0.711) | no macro yet |
-| Star with a triangle | Horror, facing right, third row | (0.419, 0.580) | no macro yet |
+| Double arrow | blue arrow at the east end of the second row; the route choices lead on, so likely the arrival | (0.647, 0.480) | yes, unchecked |
+| Gold chest | second row, middle | (0.516, 0.449) | yes, unchecked |
+| Gold chest | east end of the third row | (0.624, 0.583) | yes, unchecked |
+| Gold chest | west end of the bottom row | (0.342, 0.711) | yes, unchecked |
+| Star with a triangle | Horror, facing right, third row | (0.419, 0.580) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -194,7 +194,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

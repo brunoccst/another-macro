@@ -32,6 +32,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | `minimap` | `false`: the party is never read on the minimap in this dungeon; walks go by the hold table and screen anchors (default `true`) |
 | `minimap_jump` | on maps whose area map scrolls, the party is read on the minimap too, but a read farther than this (x, share of the map) from where walking can have put the party is dropped and the area map is read; without it the minimap is not read on such maps. On every map, a read on another floor than the party can be on is dropped too. A flick that did not move the view is always checked on the area map there |
 | `maps` | the maps in the order the run meets them (below) |
+| `routes` | a dungeon where a route is picked: `<name>: {boss, words, maps}`. `maps:` holds the maps every route shares, the route's `maps` follow them; `words` are what names the route on screen. The macro's `route` option picks one (the first listed when unset) |
 | `areas` | a hub dungeon's other chest areas, picked by the macro's `area` option: `<area>: {boss, maps}`; an area's keys replace the dungeon's, the rest stay. An `area` value it doesn't list runs the dungeon's own maps |
 
 ## A map
@@ -56,6 +57,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `units` | `picture`: the map's positions are pixels of the wiki's drawing, not screen fractions (only on an unchecked map; no `path`). The first look places them (below); with no sure line-up the run stops there |
 | `unchecked` | `true`: no run has confirmed this map (needs the dungeon's `tested: false`). See "First run of an unchecked map" |
 | `ways` | `[[x, y], [x, y]]`, instead of `arrival` and `exit` on an unchecked map whose two ways are not told apart |
+| `choice`, `choice_count` | the spots at the end of this map where a route is picked, and how many choices are drawn. The run goes to each (the one that was right before first, then beside the first spot when spots are missing), presses the "!" or sign there and answers Yes only to a question naming the chosen route; never more presses than drawn choices, then it stops with a screenshot |
 | `enemies` | `false` = the run doesn't clear the map's enemies |
 | `steps` | fixed moves for a map without a layout: `bubble` (open the "!" here), `U`/`D` (flick), `L 1000`/`R 1000` (hold), `chest L` (walk until a chest's "!" shows), `boss L` (walk until the boss's question shows), `gate` (a "!" that asks to travel on: Yes), `yes` (Yes to a travel question), `ask` (tap the "!" and leave its menu open; before a `text` step it checks that the destination list shows, else closes the box and asks again), `shop <item>` (the Souvenir Shop: exchange the item for Toto Medals, allowed spend), `sams` (the Lab: press every "!" walking east from the door, up to four Sams), `leave` (at the exit door: press the "!" bubbles in turn, cancel the mission swap box, answer Yes to the door's question), `tap 0.59 0.28` (tap a fixed screen spot, fractions), `text <words>` (tap that on-screen text, e.g. a menu entry), `ok` (tap away a toast or box), `wait <s>`, `mission` (read the mission book; stops the run when it is not the medal search) |
 | `chests_count` | chests on a map without a layout |
@@ -143,6 +145,10 @@ the progress tables. It never overwrites a macro.
   one door is its arrival; the portal out has no stored spot, so after its stops the run looks for it, answers Yes
   only to a question about leaving, and says so. With two ways on the last map it leaves by the other one.
 - A dungeon of one map with one boss: that map is the boss map.
+- A route choice is given in the choices file: `route_after` (how many Maps rows every route shares), `routes` (each one's
+  boss, words and own maps) and, on the last shared map, `choice` (the drawn spots, with `choice_count` when more choices
+  are drawn than spots are stored). A map's one door on a route's map or a choice map is its arrival.
+- A "Red cross" icon is a chest (a wiki mark).
 - "2 green keys" as the entry cost gives `key_cost: 2`, and `very_hard_key: green` when it has Very Hard.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
   `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.

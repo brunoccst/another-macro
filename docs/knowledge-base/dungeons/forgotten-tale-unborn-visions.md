@@ -1,7 +1,7 @@
 # Forgotten Tale: Unborn Visions
 
-What the wiki says about Forgotten Tale: Unborn Visions and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Forgotten Tale: Unborn Visions and where everything sits on its area maps. The macro `forgotten-tale-unborn-visions` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Forgotten Tale: Unborn Visions (Another Dungeon)", revision 327079 (last edited 2025-12-04), read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -117,13 +117,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Big "!" | something to press at the west end of the top row | (0.340, 0.351) | no macro yet |
+| Big "!" | something to press at the west end of the top row | (0.340, 0.351) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.375, 0.381) | not a stop |
-| Sack with "!" | pickup spot, top row | (0.396, 0.383) | no macro yet |
-| Gold chest | top row | (0.442, 0.381) | no macro yet |
-| Star with a triangle | Horror, facing right, middle row | (0.497, 0.499) | no macro yet |
-| Gold chest | bottom row | (0.558, 0.619) | no macro yet |
-| Sack with "!" | pickup spot, bottom row | (0.600, 0.620) | no macro yet |
+| Sack with "!" | pickup spot, top row | (0.396, 0.383) | yes, unchecked |
+| Gold chest | top row | (0.442, 0.381) | yes, unchecked |
+| Star with a triangle | Horror, facing right, middle row | (0.497, 0.499) | yes, unchecked |
+| Gold chest | bottom row | (0.558, 0.619) | yes, unchecked |
+| Sack with "!" | pickup spot, bottom row | (0.600, 0.620) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -140,13 +140,13 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack with "!" | pickup spot, west end of the top row | (0.332, 0.322) | no macro yet |
+| Sack with "!" | pickup spot, west end of the top row | (0.332, 0.322) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.436, 0.323) | not a stop |
-| Big "!" | something to press at the east end of the top row | (0.462, 0.312) | no macro yet |
-| Gold chest | east end of the second row | (0.665, 0.441) | no macro yet |
-| Star with a triangle | Horror, facing right, third row, west part | (0.412, 0.559) | no macro yet |
-| Sack with "!" | pickup spot, third row | (0.508, 0.559) | no macro yet |
-| Big "!" | something to press at the east end of the bottom row | (0.635, 0.706) | no macro yet |
+| Big "!" | something to press at the east end of the top row | (0.462, 0.312) | yes, unchecked |
+| Gold chest | east end of the second row | (0.665, 0.441) | yes, unchecked |
+| Star with a triangle | Horror, facing right, third row, west part | (0.412, 0.559) | yes, unchecked |
+| Sack with "!" | pickup spot, third row | (0.508, 0.559) | yes, unchecked |
+| Big "!" | something to press at the east end of the bottom row | (0.635, 0.706) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -165,16 +165,16 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | route choice, above the top row, west | (0.340, 0.249) | no macro yet |
-| Double arrow | route choice, above the top row, east | (0.372, 0.249) | no macro yet |
-| Double arrow | route choice, between the top two rows, west | (0.340, 0.381) | no macro yet |
-| Double arrow | route choice, between the top two rows, east | (0.372, 0.381) | no macro yet |
+| Double arrow | route choice, above the top row, west | (0.340, 0.249) | yes, unchecked |
+| Double arrow | route choice, above the top row, east | (0.372, 0.249) | yes, unchecked |
+| Double arrow | route choice, between the top two rows, west | (0.340, 0.381) | yes, unchecked |
+| Double arrow | route choice, between the top two rows, east | (0.372, 0.381) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.357, 0.299) | not a stop |
-| Gold chest | second row, east part | (0.542, 0.435) | no macro yet |
-| Gold chest | east end of the third row | (0.665, 0.564) | no macro yet |
-| Gold chest | west end of the bottom row | (0.348, 0.701) | no macro yet |
-| Star with a triangle | Horror, facing right, bottom row | (0.446, 0.701) | no macro yet |
-| Big "!" | something to press at the bottom row's east part | (0.612, 0.725) | no macro yet |
+| Gold chest | second row, east part | (0.542, 0.435) | yes, unchecked |
+| Gold chest | east end of the third row | (0.665, 0.564) | yes, unchecked |
+| Gold chest | west end of the bottom row | (0.348, 0.701) | yes, unchecked |
+| Star with a triangle | Horror, facing right, bottom row | (0.446, 0.701) | yes, unchecked |
+| Big "!" | something to press at the bottom row's east part | (0.612, 0.725) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -191,7 +191,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -26,14 +26,14 @@ needs, and the page layouts: [templates](../../templates.md).
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
 | Dragon Palace | [dragon-palace.md](dragon-palace.md) | no phone notes yet (macro not tested) |
 | Dream Flower | [dream-flower.md](dream-flower.md) | no phone notes yet (macro not tested) |
-| Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | wiki facts only: no macro or phone notes yet |
+| Dreamslip Tower of Time | [dreamslip-tower-of-time.md](dreamslip-tower-of-time.md) | no phone notes yet (macro not tested) |
 | Edax Unigan | [edax-unigan.md](edax-unigan.md) | wiki facts only: no macro or phone notes yet |
 | Edge of Contradiction | [edge-of-contradiction.md](edge-of-contradiction.md) | no phone notes yet (macro not tested) |
 | Entrana | [entrana.md](entrana.md) | wiki facts only: no macro or phone notes yet |
 | Ephemeral Time Space | [ephemeral-time-space.md](ephemeral-time-space.md) | wiki facts only: no macro or phone notes yet |
 | Evil's Nest Arena | [evils-nest-arena.md](evils-nest-arena.md) | no phone notes yet (macro not tested) |
 | Forest of Forgetfulness | [forest-of-forgetfulness.md](forest-of-forgetfulness.md) | no phone notes yet (macro not tested) |
-| Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | wiki facts only: no macro or phone notes yet |
+| Forgotten Tale: Unborn Visions | [forgotten-tale-unborn-visions.md](forgotten-tale-unborn-visions.md) | no phone notes yet (macro not tested) |
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | no phone notes yet (macro not tested) |
 | Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
@@ -71,7 +71,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Otherlands: Ratle Region. Area 2 | [otherlands-ratle-area-2.md](otherlands-ratle-area-2.md) | wiki facts only: no macro or phone notes yet |
 | Otherlands: Ratle Region. Area 3 | [otherlands-ratle-area-3.md](otherlands-ratle-area-3.md) | wiki facts only: no macro or phone notes yet |
 | Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | no phone notes yet (macro not tested) |
-| Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | wiki facts only: no macro or phone notes yet |
+| Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | no phone notes yet (macro not tested) |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
 | Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
 | Proto Eden | [proto-eden.md](proto-eden.md) | no phone notes yet (macro not tested) |
