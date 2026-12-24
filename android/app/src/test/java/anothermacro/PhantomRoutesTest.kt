@@ -177,6 +177,21 @@ class PhantomRoutesTest {
         assertEquals(3, PhantomCrystal.resumeState("", "World III", 2, true).world)
     }
 
+    @Test fun aCutTitlePicksItsBonusWorldOnlyWhenReadExactly() {
+        val dummies = PhantomCrystal.WorldRoute("Ratle shop", listOf("moves_on"), bonus = true, cutTitle = "a")
+        val all = placed + dummies
+        assertEquals("Ratle shop", PhantomCrystal.routeFor(all, "Ks HARD Phantom Crystal Dimension A", 2)?.title)
+        assertNull(PhantomCrystal.routeFor(all, "Phantom Crystal Dimension Somewhere Else", 2))
+        assertEquals("World II", PhantomCrystal.routeFor(all, "", 2)?.title)
+    }
+
+    @Test fun quitIsTappedOnItsOwnWordOfAJoinedLine() {
+        val box = macroforge.Region(0.5, 0.85, 0.2, 0.05)
+        assertEquals(0.54, PhantomCrystal.quitSpot("Quit Other", box)!!.x, 0.001)
+        assertEquals(0.60, PhantomCrystal.quitSpot("Quit", box)!!.x, 0.001)
+        assertNull(PhantomCrystal.quitSpot("Quite", box))
+    }
+
     @Test fun theStoredBonusAndWorldTwoRoutesParse() {
         @Suppress("UNCHECKED_CAST")
         val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>

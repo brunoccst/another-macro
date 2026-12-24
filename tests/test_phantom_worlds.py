@@ -47,15 +47,16 @@ def test_world_places_are_whole_numbers_and_unique():
     assert len(set(places)) == len(places), "two routes for one place in the run"
 
 
-def test_bonus_worlds_have_an_arrival_banner_and_no_place():
+def test_bonus_worlds_are_known_by_a_banner_or_a_cut_title_and_have_no_place():
     for e in worlds():
         if e.get("bonus"):
-            assert e.get("arrival") and all(isinstance(a, str) and a.strip() for a in e["arrival"]), e["title"]
+            assert e.get("arrival") or e.get("cut_title"), e["title"]
+            assert all(isinstance(a, str) and a.strip() for a in e.get("arrival", [])), e["title"]
             assert "world" not in e, f"{e['title']}: a bonus world has no place in the run"
         else:
-            assert "arrival" not in e, f"{e['title']}: only a bonus world is picked by its arrival banner"
+            assert "arrival" not in e and "cut_title" not in e, f"{e['title']}: only a bonus world is picked this way"
 
 
-def test_world_two_is_one_pass_over_its_three_chests_and_cat():
+def test_world_two_takes_three_chests_and_its_cat_before_the_portal():
     two = next(e for e in worlds() if e["title"] == "World II")["route"]
-    assert [s.split()[0] for s in two if s.split()[0] in {"chest", "cat", "portal"}] == ["cat", "chest", "chest", "chest", "portal"]
+    assert [s.split()[0] for s in two if s.split()[0] in {"chest", "cat", "portal"}] == ["chest", "chest", "cat", "chest", "portal"]

@@ -228,14 +228,14 @@ A White Key opens a few of these worlds per run
 | World | State |
 |---|---|
 | World I | Route done, phone-tested |
-| World II | Route stored, holds not confirmed |
+| World II | Route stored from two runs' walks, not yet run as stored |
 | World III | Route stored, last hold is a guess |
 | World IV (Acteul) | To do |
 | World V (Baruoki) | To do |
 | Final World (Elzion) | To do |
 | World's Cape | Route done, phone-tested |
 | Nuaru Uplands (bonus) | Route stored, not tested |
-| Ratle shop (bonus) | To do |
+| Ratle shop (bonus) | Route stored from a hand-played room, not tested (its spots and the title match are guesses) |
 | Izana building (bonus) | To do |
 
 ## Route every Cat Scratchbook cat

@@ -303,14 +303,14 @@ object HowItWorks {
             "only the way out is looked for, and the outcome tells you so"),
         Step("In every world: open every chest, tap the cats for their paw stamps, then take a portal (any \"!\" leading on)"),
         Step("World I has no chests: its king cat and notice board open the paw stamp menu, which is closed (claiming is left to you)"),
-        Step("Bonus worlds move on by themselves once emptied. One with a stored route (the stamp world with many cats) is known by the banner on the black of the fade into it (\"You got 20 stamps\"), walks its cats by the route, and is not counted in the world's number"),
+        Step("Bonus worlds move on by themselves once emptied. One with a stored route is walked by it and is not counted in the world's number: the stamp world with many cats is known by the banner on the black of the fade into it (\"You got 20 stamps\"), the straw dummy room by what is left of its cut title"),
         Step("A route step \"wall\" holds toward an edge until the party stops against it, which resets the route's offset"),
-        Step("Started again inside a world whose title no longer shows, the run uses the world it remembers and counts the chests and cats it already took there as done"),
+        Step("Started again inside a world whose title no longer shows, the run uses the world it remembers and counts the chests and cats it already took there as done; with nothing remembered, a `from` part run takes your word for the world"),
         Step("The outcome lists, per world, the chests and cats taken against the count its route stores (MISSING when fewer)"),
         Step("The last world: its chests, then stop before the character who offers a free Treatise/Codex/Opus, so you choose"),
         Step("The World's Cape: its chests and cat; if that character is there too, stop so you choose, otherwise take the stairs out"),
         Step("If the run stops for any other reason while still inside (e.g. no way on found): close any banner and start again from where the party stands, up to 3 times in 10 minutes; each resume is told in the run's outcome (RESUMED)"),
-        Step("Still stuck after the resumes: open the Menu and tap Quit if it has it (the rest of the dimension is lost and the routine goes on); else end saying the party is still inside"),
+        Step("Still stuck after the resumes: open the Menu and tap Quit if it has it (the rest of the dimension is lost and the routine goes on); the run says it left only after seeing the screen outside, else it says the party is still inside"),
     )
 
     // --- Cat Scratchbook ---------------------------------------------------------------------

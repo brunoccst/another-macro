@@ -135,10 +135,11 @@ object PhantomCrystal {
      * the route is picked by it only when the title wasn't read at all (World I always, being the
      * first room). [arrival] = words of the banner that shows on the black of the fade into the world
      * (a bonus world's "You got 20 stamps"): the route is picked by them before the title, which that
-     * world's banner may cut. [bonus] = a bonus world: it never counts in the world's number.
+     * world's banner may cut. [bonus] = a bonus world: it never counts in the world's number. [cutTitle] = what
+     * is left of the world's name when its banner is cut: the route is picked when the read is exactly that.
      */
     data class WorldRoute(val title: String, val steps: List<String>, val world: Int? = null,
-                          val arrival: List<String> = emptyList(), val bonus: Boolean = false)
+                          val arrival: List<String> = emptyList(), val bonus: Boolean = false, val cutTitle: String = "")
 
     /** Every step word a route may use (also checked by the repository's tests). */
     val STEP_WORDS = setOf("l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on", "wall")
@@ -152,7 +153,8 @@ object PhantomCrystal {
             WorldRoute(t, (m["route"] as? List<*>).orEmpty().map { it.toString().trim() }.filter { it.isNotEmpty() },
                 m["world"]?.toString()?.trim()?.toIntOrNull(),
                 (m["arrival"] as? List<*>).orEmpty().map { it.toString().trim().lowercase() }.filter { it.isNotEmpty() },
-                m["bonus"]?.toString()?.trim()?.lowercase() == "true")
+                m["bonus"]?.toString()?.trim()?.lowercase() == "true",
+                m["cut_title"]?.toString()?.let { Ocr.norm(it) }.orEmpty())
         }
 
     private fun loadRoutes(ctx: Context): List<WorldRoute> =
@@ -181,6 +183,7 @@ object PhantomCrystal {
      */
     internal fun routeFor(routes: List<WorldRoute>, title: String, world: Int = 0): WorldRoute? {
         val t = worldName(title)
+        if (t.isNotEmpty()) routes.firstOrNull { it.cutTitle == t }?.let { return it }
         val byTitle = if (t.isEmpty()) null else
             routes.firstOrNull { val w = worldName(it.title); w.isNotEmpty() && Regex("(^| )${Regex.escape(w)}( |$)").containsMatchIn(t) }
                 ?: routes.map { it to Ocr.similarity(worldName(it.title), t) }.filter { it.second >= 0.8 }.maxByOrNull { it.second }?.first
@@ -325,28 +328,52 @@ object PhantomCrystal {
     private fun lastResort(r: Run, why: String): String {
         val ctx = r.ctx
         MacroLog.i("LAST RESORT: still stuck inside after ${r.resumed.size} resumes ('$why'): Menu -> Quit")
-        val result = try { quitDimension(r) } catch (e: Exception) { "quit failed: ${e.message}" }
-        r.quit = result
-        return if (result.startsWith("quit")) "stuck in world ${r.world} ('$why'): left the dimension with Menu → Quit; the rest of it is lost"
-        else "$why; still inside the dimension, finish it by hand ($result)"
+        // only a proven way out counts: an error or a stop on the way is never "left"
+        val result = try { quitDimension(r) } catch (e: Exception) { Quit(false, "Quit did not finish: ${e.message}") }
+        r.quit = result.note
+        return if (result.left) "stuck in world ${r.world} ('$why'): left the dimension with Menu → Quit; the rest of it is lost"
+        else "$why; still inside the dimension, finish it by hand (${result.note})"
+    }
+
+    /** How the last resort ended: [left] only when the screen outside the dimension was seen. */
+    private data class Quit(val left: Boolean, val note: String)
+
+    /**
+     * Where to tap the "Quit" word of a text line: the middle of the line when it is the whole line, else
+     * the middle of that word's share of the line (the reader joins two buttons into one line: "Quit Other").
+     * Null when the line has no such word.
+     */
+    internal fun quitSpot(text: String, box: Region): Point? {
+        val t = text.trim()
+        val m = Regex("(?i)(^|\\s)(quit)(?=\\s|$)").find(t) ?: return null
+        val word = m.groups[2]!!.range
+        return Point(box.x + box.w * (word.first + word.last + 1) / 2.0 / t.length, box.center.y)
+    }
+
+    /** The field outside the dimension: its bottom bar has more than Menu and Rewards. */
+    private fun outside(ctx: Context): Boolean {
+        ctx.refresh()
+        if (dark(ctx) || ctx.find("field_menu_button") == null) return false
+        val words = ctx.readText(Region(0.0, 0.82, 0.6, 0.18)).flatMap { Ocr.norm(it.text).split(' ') }
+        return words.any { "quests" in it || "diary" in it || it == "map" }
     }
 
     /** Open the Menu, log its options, and tap Quit (and its confirmation) when there is such an option. */
-    private fun quitDimension(r: Run): String {
+    private fun quitDimension(r: Run): Quit {
         val ctx = r.ctx
         ctx.refresh()
         if (bannerOpen(ctx)) dismiss(ctx)
-        val menu = ctx.find("field_menu_button") ?: return "no Menu button in view"
+        val menu = ctx.find("field_menu_button") ?: return Quit(false, "no Menu button in view")
         ctx.tapExact(menu.center); ctx.wait(2.0)
         val lines = ctx.readText().filter { Ocr.norm(it.text) != "am" }
         MacroLog.i("the dimension's Menu shows: ${lines.joinToString(" | ") { "${it.text} (${"%.2f".format(it.center.x)}, ${"%.2f".format(it.center.y)})" }.take(400)}")
-        val quit = lines.firstOrNull { val t = Ocr.norm(it.text); t == "quit" }
+        val quit = lines.firstNotNullOfOrNull { quitSpot(it.text, it.box) }
         if (quit == null) {
             // close the Menu again, so the party isn't left in it
             ctx.tapExact(Point(0.95, 0.08)); ctx.wait(1.0)
-            return "the Menu has no Quit option; its words are in the log"
+            return Quit(false, "the Menu has no Quit option; its words are in the log")
         }
-        ctx.tapExact(quit.center); ctx.wait(2.0)
+        ctx.tapExact(quit); ctx.wait(2.0)
         // a confirmation box: the answer that goes ahead (never a purchase: every tap goes through the guard)
         val after = ctx.readText()
         MacroLog.i("after Quit: ${after.joinToString(" | ") { it.text }.take(200)}")
@@ -356,15 +383,14 @@ object PhantomCrystal {
         while (System.currentTimeMillis() < end) {
             val l = ctx.readText()
             val all = l.joinToString(" ") { Ocr.norm(it.text) }
-            if ("congratulations" in all || "obtained dungeon items" in all) { finish(r); return "quit: left the dimension" }
-            if (l.any { Ocr.norm(it.text) == "another dungeon" }) { ctx.tapExact(AD_CLOSE); ctx.wait(2.0); return "quit: left the dimension" }
-            ctx.refresh()
-            if (!dark(ctx) && ctx.find("field_menu_button") != null && !inside(ctx)) return "quit: left the dimension"
+            if ("congratulations" in all || "obtained dungeon items" in all) { finish(r); return Quit(true, "quit: left the dimension") }
+            if (l.any { Ocr.norm(it.text) == "another dungeon" }) { ctx.tapExact(AD_CLOSE); ctx.wait(2.0); return Quit(true, "quit: left the dimension") }
+            if (outside(ctx)) return Quit(true, "quit: left the dimension")
             // yes/ok again when a second box shows
             l.firstOrNull { val t = Ocr.norm(it.text); t == "yes" || t == "ok" }?.let { ctx.tapExact(it.center) }
             ctx.wait(1.0)
         }
-        return if (inside(ctx)) "Quit was tapped but the party is still inside" else "quit: left the dimension"
+        return Quit(false, if (inside(ctx)) "Quit was tapped but the party is still inside" else "Quit was tapped but the way out was never seen")
     }
 
     private fun inner(r: Run): String {
@@ -496,11 +522,15 @@ object PhantomCrystal {
             if (!rem.bonus) rem.world?.let { r.world = it }
             MacroLog.i("World ${r.world}: title not read, using the last world identified: '${rem.title}' (${(System.currentTimeMillis() - k.at) / 60_000} min ago, the party stayed inside)")
             if (k.endSteps != null && !walkBack(r, k.endSteps)) MacroLog.i("World ${r.world}: the last stop's walk cannot be undone (wall step): the route starts from where the party stands")
-        } else if (identified == null && !r.entered && worldName(r.title).isEmpty() && r.parts?.fromGiven == true) {
-            // a part run with `from` must not look around blind: nothing identifies the world, so stop with no tap
-            ctx.stop("failed: part run: the world is not known (its title no longer shows and no earlier run identified it); start it from its arrival or run the whole dimension")
         }
-        val route = identified ?: rem
+        // started inside, the title gone and nothing remembered: `from` says which world the party is in
+        val told = if (identified == null && rem == null && !r.entered && !r.partChecked && worldName(r.title).isEmpty())
+            r.parts?.takeIf { it.fromGiven }?.let { partRoutes(r.routes).getOrNull(it.from) } else null
+        if (told != null) {
+            if (!told.bonus) told.world?.let { r.world = it }
+            MacroLog.i("World ${r.world}: title not read: taken to be '${told.title}' because `from` says so (not checked on screen); the route starts where the party stands")
+        }
+        val route = identified ?: rem ?: told
         // only a run that knows the world from memory is coming back to it: what it already gave there stays done
         val taken = if (rem != null) known?.taken.orEmpty() else emptySet()
         if (route != null) known = KnownWorld(route.title, System.currentTimeMillis(), taken = known?.takeIf { it.title == route.title }?.taken.orEmpty())
@@ -620,7 +650,7 @@ object PhantomCrystal {
                     MacroLog.status("World's Cape: is the Sensationalist here?")
                     var seen = false
                     for (look in 0 until 3) {
-                        seen = personSeen(r, notStairs(ctx, ctx.refresh()))
+                        seen = personSeen(r, notStairs(r, ctx.refresh()))
                         if (seen) break
                         ctx.wait(0.5)
                     }
@@ -712,7 +742,7 @@ object PhantomCrystal {
         var seen: List<Point> = emptyList()
         fun pick(reach: Double): Point? {
             val f = ctx.refresh()
-            val all = bubbles(ctx, f).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
+            val all = bubbles(ctx, f, r.bubbleTop).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
             val ups = if (r.cape) stairsArrows(ctx, f) else emptyList()
             val fit = when {
                 !r.cape -> all
@@ -807,7 +837,8 @@ object PhantomCrystal {
     private fun sweptNote(r: Run, why: String) {
         val name = worldName(r.title).ifEmpty { "title not read" }
         r.fell = true
-        r.swept += "world ${r.world} '$name' ($why)"
+        val entry = "world ${r.world} '$name' ($why)"
+        if (entry !in r.swept) r.swept += entry
         Trail.fallback(r.ctx, "Phantom Crystal world ${r.world} looked around (no fixed route)", mapOf("world" to r.world, "title" to name, "why" to why))
         MacroLog.i("LOOKING AROUND: world ${r.world} '$name': $why")
         MacroLog.status("World ${r.world}: $why, looking around (you'll be told at the end)")
@@ -822,7 +853,7 @@ object PhantomCrystal {
     private fun takeNearby(r: Run): Taken {
         val ctx = r.ctx
         val frame = ctx.refresh()
-        val bubbles = bubbles(ctx, frame)
+        val bubbles = bubbles(ctx, frame, r.bubbleTop)
         val chests = closedChests(ctx)
         // a bubble above a closed chest
         val overChest = bubbles.firstOrNull { b -> chests.any { abs(it.x - b.x) < 0.04 && it.y > b.y && it.y - b.y < 0.32 } }
@@ -832,7 +863,7 @@ object PhantomCrystal {
         if (others.isNotEmpty()) {
             // one second look for all of them (one per bubble cost ~2 s each)
             Thread.sleep(500)
-            val again = bubbles(ctx, ctx.refresh())
+            val again = bubbles(ctx, ctx.refresh(), r.bubbleTop)
             for (b in others) {
                 val moved = again.none { abs(it.x - b.x) < 0.006 && abs(it.y - b.y) < 0.01 } && again.any { abs(it.x - b.x) < 0.08 && abs(it.y - b.y) < 0.05 }
                 if (moved) return tapBubble(r, again.minByOrNull { abs(it.x - b.x) }!!)
@@ -868,15 +899,7 @@ object PhantomCrystal {
             "obtained" in all -> {
                 noteItem(r, lines); r.chests++; ctx.count("chests"); note(r, "chest", b); dismiss(ctx); return Taken.SOME
             }
-            "trained" in all -> {
-                note(r, "chest", b)
-                // a bonus world's straw dummy: "You trained using the straw dummy." on black, then the item
-                dismissBanner(ctx)
-                val got = ctx.readText()
-                if (got.any { "obtained" in Ocr.norm(it.text) }) { noteItem(r, got); r.chests++; ctx.count("chests") }
-                dismissBanner(ctx)
-                return Taken.SOME
-            }
+            "trained" in all -> return trained(r, b)
             "what would you like to do" in all || lines.any { Ocr.norm(it.text) == "cancel" } -> {
                 // the paw stamp menu (king cat / notice board): leave it, and don't tap here again
                 lines.firstOrNull { Ocr.norm(it.text) == "cancel" }?.let { ctx.tapExact(it.center) }
@@ -885,7 +908,7 @@ object PhantomCrystal {
                 return Taken.SOME
             }
         }
-        val out = afterLeaving(r)
+        val out = afterLeaving(r, b)
         when (out) {
             Taken.LEFT -> note(r, if (r.cape) "stairs" else "portal", b)
             Taken.END -> note(r, "stairs", b)
@@ -907,7 +930,7 @@ object PhantomCrystal {
         var ends = 0
         for (step in 0 until 30) {
             val f = ctx.refresh()
-            val still = notStairs(ctx, f)
+            val still = notStairs(r, f)
             // two "!"s off the stairs: the cat and a person (the Sensationalist), whose "!" sits higher: never tap them
             val top = if (still.size >= 2) still.minByOrNull { it.y }!!.y else -1.0
             val cats = still.filter { b ->
@@ -927,9 +950,9 @@ object PhantomCrystal {
     }
 
     /** The "!"s on [f] that aren't over the stairs out. */
-    private fun notStairs(ctx: Context, f: Frame): List<Point> {
-        val ups = stairsArrows(ctx, f)
-        return bubbles(ctx, f).filter { b -> !isStairs(b, ups) }
+    private fun notStairs(r: Run, f: Frame): List<Point> {
+        val ups = stairsArrows(r.ctx, f)
+        return bubbles(r.ctx, f, r.bubbleTop).filter { b -> !isStairs(b, ups) }
     }
 
     /**
@@ -955,7 +978,7 @@ object PhantomCrystal {
         var dir = 1.0
         var ends = 0
         for (step in 0 until 30) {
-            if (personSeen(r, notStairs(ctx, ctx.refresh()))) return true
+            if (personSeen(r, notStairs(r, ctx.refresh()))) return true
             if (!stride(r, dir, 500)) { if (++ends > 1) break; dir = -dir }
         }
         MacroLog.i("World's Cape: no Sensationalist")
@@ -989,7 +1012,7 @@ object PhantomCrystal {
         for (step in 0 until 30) {
             val f = ctx.refresh()
             val ups = stairsArrows(ctx, f)
-            val stairs = bubbles(ctx, f).filter { b -> isStairs(b, ups) }.minByOrNull { abs(it.x - 0.5) }
+            val stairs = bubbles(ctx, f, r.bubbleTop).filter { b -> isStairs(b, ups) }.minByOrNull { abs(it.x - 0.5) }
             if (stairs != null) {
                 when (tapBubble(r, stairs)) {
                     // the Cape's stairs end the dimension: the game autosaves before Congratulations, which read as
@@ -1029,7 +1052,7 @@ object PhantomCrystal {
         var ends = 0
         for (step in 0 until 40) {
             fadeCheck(r)?.let { return it }
-            val left = bubbles(ctx, ctx.refresh()).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
+            val left = bubbles(ctx, ctx.refresh(), r.bubbleTop).filter { b -> r.skip.none { abs(it.x - b.x) < 0.03 && abs(it.y - b.y) < 0.05 } }
             for (b in left.sortedBy { abs(it.x - 0.5) }) {
                 MacroLog.status("World ${r.world}: taking the way on")
                 when (tapBubble(r, b)) {
@@ -1044,16 +1067,29 @@ object PhantomCrystal {
         ctx.stop("failed: no way out of world ${r.world} found")
     }
 
+    /** A bonus world's straw dummy: its notice on black, then the item's banner. */
+    private fun trained(r: Run, b: Point): Taken {
+        val ctx = r.ctx
+        note(r, "chest", b)
+        dismissBanner(ctx)
+        var got = ctx.readText()
+        val until = System.currentTimeMillis() + 3000
+        while (got.none { "obtained" in Ocr.norm(it.text) } && System.currentTimeMillis() < until) { ctx.wait(0.5); got = ctx.readText() }
+        if (got.any { "obtained" in Ocr.norm(it.text) }) { noteItem(r, got); r.chests++; ctx.count("chests") }
+        dismissBanner(ctx)
+        return Taken.SOME
+    }
+
     /** After a tap that wasn't an item/stamp/menu: did we leave the world (or the dimension)? */
-    private fun afterLeaving(r: Run): Taken {
-        val out = watchLeaving(r)
+    private fun afterLeaving(r: Run, tapped: Point? = null): Taken {
+        val out = watchLeaving(r, tapped)
         // the memory moves on as soon as the party does, also when this run stops before it reads the new world
         if (out == Taken.LEFT) known = knownAfter(r.routes, r.nextArrival, r.nextTitle, System.currentTimeMillis())
         if (out == Taken.END) known = null
         return out
     }
 
-    private fun watchLeaving(r: Run): Taken {
+    private fun watchLeaving(r: Run, tapped: Point?): Taken {
         val ctx = r.ctx
         MacroLog.i("World ${r.world}: not an item, stamp or menu: watching for a new world")
         r.nextTitle = ""
@@ -1066,6 +1102,7 @@ object PhantomCrystal {
             val all = lines.joinToString(" ") { Ocr.norm(it.text) }
             if ("congratulations" in all || "obtained dungeon items" in all) return Taken.END
             if ("autosaving" in all) { MacroLog.i("autosave: a new world"); ctx.wait(1.5); return Taken.LEFT }
+            if ("trained" in all && tapped != null) return trained(r, tapped)
             if (lines.any { Ocr.norm(it.text) == "another dungeon" }) return Taken.END
             // a late item or stamp banner (it hides the field's buttons, so no new world would ever be seen)
             val banner = bannerIn(all)
@@ -1318,8 +1355,14 @@ object PhantomCrystal {
     private const val STAIRS_MAX_Y = 0.248
 
     /** The "!" bubbles on screen (not under the app's own buttons on the right, not in the top row of item icons). */
-    private fun bubbles(ctx: Context, f: Frame): List<Point> =
-        findAll(f.gray, icon(ctx, "field_interact_bubble"), listOf(0.8, 0.9, 1.0, 1.2, 1.35), 0.7).filter { it.x < 0.92 && it.y >= 0.15 }
+    private fun bubbles(ctx: Context, f: Frame, top: Double): List<Point> =
+        findAll(f.gray, icon(ctx, "field_interact_bubble"), listOf(0.8, 0.9, 1.0, 1.2, 1.35), 0.7).filter { it.x < 0.92 && it.y >= top }
+
+    /**
+     * How high a "!" may sit. A numbered world on its route keeps clear of the top edge; a bonus world or a
+     * world being looked around has "!"s right up there.
+     */
+    private val Run.bubbleTop: Double get() = if (current == null || current?.bonus == true || fell) 0.04 else 0.15
 
     /**
      * Closed treasure chests in view: the red and gold kind and the blue-grey metal kind (the red
