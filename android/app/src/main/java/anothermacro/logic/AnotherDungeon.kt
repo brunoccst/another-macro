@@ -257,6 +257,8 @@ object AnotherDungeon {
     private const val PLACE_STAIRS = 6
     private const val PLACE_LOOKS = 3
     private const val DRAFTED_END = 0.016
+    /** An exit this close to a drawn end is pushed on into the wall when its sign does not show at its spot. */
+    private const val DRAFTED_EXIT_END = 0.036
     private const val BOSS_STEPS = 48
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
@@ -575,8 +577,10 @@ object AnotherDungeon {
         var chestsDone = 0
         /** Following a path: how many of its legs (chests, sparkles) are done. */
         var legsDone = 0
-        /** A stop just before was left out (its collect option is off): the next leg is walked by the area map, not its fixed steps. */
-        var offPlan = false
+        /** Why the party is not at the stop the next leg's fixed steps start from (null: it is): that leg is planned from one read of its spot. */
+        var offPlan: String? = null
+        /** The last spot read off a map (not followed by hold times): see [measured]. */
+        var readAt: Point? = null
         var cleared = false
         /** Chests on this map not found on the way: tried once more (by the area map) before the exit. */
         val retryLater = ArrayList<Point>()
@@ -1125,7 +1129,7 @@ object AnotherDungeon {
                         (leg.jar != null && !collects(ctx, "jars"))
                     val opened = ctx.stats["chests"] ?: 0
                     ctx.timed(leg.target) { when {
-                        off -> { MacroLog.i("${leg.target}: left out (its option is off)"); r.offPlan = true }
+                        off -> { MacroLog.i("${leg.target}: left out (its option is off)"); r.offPlan = "the stop before is switched off" }
                         leg.chest != null && leg.chest < ms.chests.size -> takeChest(r, ms, ms.chests[leg.chest])
                         leg.sparkle != null && leg.sparkle < ms.sparkles.size -> takeSparkle(r, ms, leg, ms.sparkles[leg.sparkle])
                         leg.fish != null && leg.fish < ms.fish.size -> takeFish(r, ms, leg, ms.fish[leg.fish])
@@ -1136,7 +1140,7 @@ object AnotherDungeon {
                     } }
                     if (ms.unchecked) Trail.event(ctx, "stop", "dungeon" to spec.name, "map" to idx + 1, "target" to leg.target,
                         "stored" to leg.chest?.let { ms.chests.getOrNull(it) }?.let { listOf(it.x, it.y) },
-                        "party" to r.pos?.let { listOf(it.x, it.y) }, "opened" to ((ctx.stats["chests"] ?: 0) > opened))
+                        "party" to r.pos?.let { listOf(it.x, it.y) }, "party_from" to source(r, r.pos), "opened" to ((ctx.stats["chests"] ?: 0) > opened))
                     r.legsDone++
                 }
                 r.chestsDone < ms.chests.size -> ctx.timed("chest ${r.chestsDone + 1}") { takeChest(r, ms, ms.chests[r.order.getOrElse(r.chestsDone) { r.chestsDone }]) }
@@ -1432,6 +1436,11 @@ object AnotherDungeon {
         var parties: List<Point> = emptyList()
         var aspect = 0.0
         var icons: List<Point> = emptyList()
+        // the spots the party can have come in at (none to hold it to on a run that began here)
+        val doors = stored.arrival?.let { listOf(it) } ?: stored.ways
+        val ways = if (!fresh) emptyList() else doors
+        // (a drawing's ways are picture pixels: nothing on the screen can be at one)
+        fun atDoor() = if (stored.picture) null else CarefulRun.atDoor(parties, ways)
         for (attempt in 0..1) {
             val view = AreaNav.look(ctx, why = "first run of this map: line the stored layout up") { f ->
                 val spots = (r.spec.pick > 0 || stored.free) && stored.sparkleIcons && stored.sparkles.isNotEmpty()
@@ -1441,13 +1450,13 @@ object AnotherDungeon {
             live = view.streets()
             if (view.h > 0) aspect = view.w.toDouble() / view.h
             parties = view.candidates
-            if (live != null && parties.isNotEmpty()) break
+            if ((live != null && parties.isNotEmpty()) || atDoor() != null) break
             ctx.wait(1.5)
         }
-        // the spots the party can have come in at (none to hold it to on a run that began here)
-        val doors = stored.arrival?.let { listOf(it) } ?: stored.ways
-        val ways = if (!fresh) emptyList() else doors
-        var found = live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
+        // the party at a stored way in: the stored values are right, no streets needed
+        val there = atDoor()
+        if (there != null) MacroLog.i("map ${idx + 1}: the party is at the stored way in ${fmt(there.party)}: the stored layout is taken as it is")
+        var found = there ?: live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
         // a drawing that can't be placed from what shows on arrival: walk streets until it can ([placeByWalking])
         var walkedTo: Point? = null
         if (stored.picture) {
@@ -1456,6 +1465,17 @@ object AnotherDungeon {
             val kept = if (fresh) null else runCatching { ctx.store.get(key)?.split(",")?.let { Point(it[0].toDouble(), it[1].toDouble()) } }.getOrNull()
             val spot = kept ?: parties.firstOrNull()
             if (fresh && spot != null) runCatching { ctx.store.put(key, "${spot.x},${spot.y}") }
+            // a drawing sits in the middle of the area map: the way in alone can give its scale
+            if (found == null && spot != null && (fresh || kept != null)) {
+                val c = CarefulRun.fitCentred(layout, live, spot, doors, aspect)
+                if (c != null) {
+                    found = c
+                    // (on a run that began here the party has moved since it came in)
+                    if (!fresh) walkedTo = parties.firstOrNull { Route.segOf(c.fit.layout(layout), it) != null }
+                    MacroLog.i("map ${idx + 1}: drawing placed from the way in ${fmt(spot)} and the middle of the map " +
+                        "(scale ${"%.7f".format(c.fit.scale)}, x ${"%+.4f".format(c.fit.dx)}, y ${"%+.4f".format(c.fit.dy)}): not confirmed by any walked street")
+                }
+            }
             if (found == null && spot != null) {
                 val walked = placeByWalking(r, idx, layout, spot, if (fresh || kept != null) doors else emptyList(), aspect)
                 found = walked.found
@@ -1481,7 +1501,9 @@ object AnotherDungeon {
             Trail.missing(ctx, what, r.trailFields())
             ctx.stop("${r.spec.name}: stopped, $what (live streets in the log); " + (if (r.entered) "key spent, " else "") + "party still inside")
         }
-        if (found == null) r.searched += "map ${idx + 1}: the stored layout could not be lined up with the area map: stored values kept"
+        if (found == null) r.searched += "map ${idx + 1}: " + (if (ways.isEmpty() || stored.picture) "" else
+            (parties.firstOrNull()?.let { "the party arrived at ${fmt(it)}, not at the stored way in ${ways.joinToString(" or ") { w -> fmt(w) }}; " }
+                ?: "the party was not seen on arrival; ")) + "the stored layout could not be lined up with the area map: stored values kept"
         // two unlabelled ways: the one the party came in at is the arrival (remembered for a run that begins on this map)
         if (stored.ways.size == 2) {
             val known = if (fresh) null else runCatching { ctx.store.get(wayKey(r, idx))?.toIntOrNull() }.getOrNull()?.takeIf { it in 0..1 }
@@ -1545,7 +1567,7 @@ object AnotherDungeon {
         val leg = plannedLeg(r, ms, arrival, "arrival") ?: ctx.stop("failed: part run: no way back to the arrival spot (the party's spot is not known)")
         walkLeg(r, ms, leg, arrival)
         r.pass++
-        r.chestsDone = 0; r.bossesDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = false; r.unsure = false
+        r.chestsDone = 0; r.bossesDone = 0; r.legsDone = 0; r.exitTries = 0; r.offPlan = null; r.unsure = false
         r.retryLater.clear(); r.retried.clear(); r.walkOpened.clear(); r.cleared = !ms.enemies
         r.pos = arrival; r.planPos = arrival
         r.order = ms.path?.mapNotNull { it.chest } ?: r.order
@@ -2559,7 +2581,7 @@ object AnotherDungeon {
             .minByOrNull { abs(it.x - near.x) + 2 * abs(it.y - near.y) }
         val seen = (if (minimapFirst) Route.seen(r.ctx, l, listOf(near), why) { areaMap() } else areaMap()) ?: return null
         val seg = Route.segOf(l, seen) ?: return null
-        return Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y)
+        return Point(seen.x.coerceIn(seg.x1, seg.x2), seg.y).also { r.readAt = it }
     }
 
     private fun takeChest(r: Run, ms: MapSpec, chest: Point) {
@@ -2662,7 +2684,8 @@ object AnotherDungeon {
         r.unsure = r.pos != null
         // forward first (the way the party was walking: the chest is usually just ahead), then back past the spot
         val fwd = if (r.pos != null && r.lastDir != 0.0) r.lastDir else dir
-        val steps = listOf(1, 1, 1, -1, -1, -1, -1, -1, -1)
+        // (a chest behind a door is not found by stepping along the street: the map reads above were the look)
+        val steps = if (room != null) emptyList() else listOf(1, 1, 1, -1, -1, -1, -1, -1, -1)
         for (sgn in steps) {
             val side = fwd * sgn
             val p = r.pos
@@ -2741,29 +2764,41 @@ object AnotherDungeon {
         }
         task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, at its side room's door")
         street(doorX - chest.x)
+        // the party can stand a little off after the walk (and the stairs before it): one minimap read, no area map
+        r.pos?.let { p ->
+            try {
+                MiniMap.locate(ctx, layout, listOf(p))?.takeIf { Route.segOf(layout, it.at) == Route.segOf(layout, chest) }?.let { m ->
+                    r.pos = m.at; r.readAt = m.at
+                    MacroLog.i("at the side room's door: the minimap shows x ${"%.3f".format(m.at.x)}, followed ${"%.3f".format(p.x)}")
+                    street(doorX - m.at.x)
+                }
+            } catch (e: Exception) { MacroLog.i("minimap: ${e.message}") }
+        }
         var door = roomSign(r, inside = false, seconds = 2.5)
-        var off = 0.0
         if (door == null) {
             r.searched += "map ${r.map + 1}: looked for the side room's door by the chest at $spot"
-            for (step in listOf(0.012, -0.024)) {
-                street(step); off += step
-                fight(r)
-                door = roomSign(r, inside = false, seconds = 1.5)
-                if (door != null) break
+            fight(r)
+            val at = readSpot(r, layout, r.pos ?: from, "no door sign at the side room")
+            if (at != null) {
+                r.pos = at
+                if (Route.segOf(layout, at) == Route.segOf(layout, chest)) street(doorX - at.x)
+                else searchWalk(r, layout, Point(doorX, chest.y), "the side room's door (off its street)").also { r.pos = Point(doorX, chest.y) }
+                door = roomSign(r, inside = false, seconds = 2.5)
             }
         }
         if (door == null) {
             MacroLog.i("no side room door by the chest at $spot: looking for the chest on the street")
-            street(chest.x - doorX - off)
+            r.pos?.let { street(chest.x - it.x) }
             return false
         }
+        val tappedAt = r.pos?.x ?: doorX
         task(r, "Map ${r.map + 1}: chest ${r.chestsDone + 1}/${ms.chests.size}, entering the side room")
         useRoomDoor(r, door)
         roomSign(r, inside = false, seconds = 1.0)?.let { useRoomDoor(r, it) }
         if (roomSign(r, inside = false, seconds = 0.5) != null) {
             r.missed += "map ${r.map + 1} chest at $spot: the side room's door did not open"
             Trail.missing(ctx, "map ${r.map + 1}: the side room's door did not open (chest at $spot)", r.trailFields())
-            street(from.x - doorX - off)
+            street(from.x - tappedAt)
             r.planPos = planFrom
             r.chestsDone++
             return true
@@ -2808,8 +2843,8 @@ object AnotherDungeon {
         useRoomDoor(r, back)
         roomSign(r, inside = true, seconds = 0.5)?.let { useRoomDoor(r, it) }
         // out again at the door: back to the stop the next leg starts from
-        r.pos = Point(doorX + off, chest.y)
-        street(from.x - doorX - off)
+        r.pos = Point(tappedAt, chest.y)
+        street(from.x - tappedAt)
         r.planPos = planFrom
         r.lastDir = 0.0
         when {
@@ -2839,8 +2874,8 @@ object AnotherDungeon {
         searchWalk(r, l, chest, "second try at the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})")
         val seg = Route.segOf(l, chest)
         if (r.pos != null) { r.pos = Point(chest.x, seg?.y ?: chest.y); r.planPos = r.pos; r.lastDir = 0.0 }
-        // the path's fixed steps start at the stop before them, not here: the next leg (the exit) goes by the area map
-        r.offPlan = true
+        // the path's fixed steps start at the stop before them, not here
+        r.offPlan = "the party was walked here for a second try at a chest"
         if (chestOpened(r, chest, 3.0)) { ctx.count("chests"); ctx.count("chests_second_try"); r.unsure = r.pos != null; return }
         // the same careful look as the first try (reads the spot, walks the rest, looks either side;
         // its walk there is by the area map too, as the party already stands by the spot)
@@ -2850,7 +2885,7 @@ object AnotherDungeon {
         if ((ctx.stats["chests"] ?: 0) > found) ctx.count("chests_second_try")
         // takeChest counts every chest it was given; this one was counted on the first try
         r.chestsDone = before
-        r.offPlan = true
+        r.offPlan = "the party comes from a second try at a chest"
     }
 
     /**
@@ -4320,12 +4355,23 @@ object AnotherDungeon {
         if (r.searched.size + r.discovered.size == before) Trail.fixed(r.ctx, "map ${r.map + 1}: ${leg.target}")
     }
 
+    /** Whether [p] is still the spot last read off a map: nothing has walked the party since. */
+    private fun measured(r: Run, p: Point?) = p != null && r.readAt?.let { it.x == p.x && it.y == p.y } == true
+
+    private fun source(r: Run, p: Point?) = if (measured(r, p)) "read" else "followed"
+
+    /** A stair taken off its stored x: only a spot read off a map is a value to store. */
+    private fun noteStairs(st: Route.Step, x: Double, stored: Double, read: Boolean) = MacroLog.i(
+        "stairs $st taken at ${if (read) "x" else "followed x"}≈${"%.3f".format(x)} (data ${"%.3f".format(stored)}): " +
+            if (read) "read off the map: fix the link in the dungeon data" else "worked out from hold times, not measured: no value to store")
+
     private fun walkLegInner(r: Run, ms: MapSpec, leg: Route.Leg, goal: Point) {
         val ctx = r.ctx
         val l = ms.layout!!
         val t = table(ctx, ms)
         var p = r.pos!!
         var plan = r.planPos ?: p
+        var steps = leg.steps
         MacroLog.i("path to ${leg.target}: ${leg.steps.joinToString(", ")}")
         fun offPath(why: String) {
             MacroLog.i("$why: walking to ${leg.target} by the area map instead")
@@ -4333,8 +4379,15 @@ object AnotherDungeon {
             r.pos = Point(goal.x, Route.segOf(l, goal)?.y ?: goal.y)
             r.planPos = r.pos
         }
-        // the fixed steps start at the stop before, which was left out: walk there by the area map
-        if (r.offPlan) { r.offPlan = false; offPath("the stop before is switched off"); return }
+        // the fixed steps start at another spot: read this one once and plan the steps from it
+        r.offPlan?.let { why ->
+            r.offPlan = null
+            val at = readSpot(r, l, p, "$why: the party's spot before the walk to ${leg.target}")
+            val anew = at?.let { Route.plan(l, t, it, goal, leg.target) }
+            if (at == null || anew == null) { offPath(why); return }
+            MacroLog.i("$why: steps planned from ${fmt(at)}: ${anew.steps.joinToString(", ")}")
+            p = at; plan = at; steps = anew.steps; r.pos = at; r.unsure = false; Route.disturbed = false
+        }
         /**
          * Read where the party is on the area map (once, after a battle or a chest search) and
          * follow from there. False if it isn't on the street the plan has it on.
@@ -4359,6 +4412,7 @@ object AnotherDungeon {
             val to = target ?: plan.x
             if (r.lastDir != 0.0 && seg == Route.segOf(l, plan) && (x - to) * r.lastDir > 0 && abs(x - to) <= 0.01) x = to
             p = Point(x, seg.y)
+            if (x == seen.x.coerceIn(seg.x1, seg.x2)) r.readAt = p
             return seg == Route.segOf(l, plan)
         }
         /** Hold toward [x] on this street (into the wall when [x] is the street's end). */
@@ -4387,10 +4441,10 @@ object AnotherDungeon {
         // a leg to a sparkle with no stairs on the way needs no exact spot: the sparkle is found on screen,
         // and its pickup puts the party on its spot. The unsure spot is read later only if the sparkle
         // doesn't show (saves an area-map look)
-        val roughOk = leg.sparkle != null && leg.steps.none { it is Route.Step.Flick }
+        val roughOk = leg.sparkle != null && steps.none { it is Route.Step.Flick }
         if (r.unsure && roughOk) MacroLog.i("path to ${leg.target}: no stairs, no map look for the spot")
         if (r.unsure && !roughOk && !resync("before the leg (the spot is unsure)")) { r.pos = p; offPath("not on the street the path expects"); return }
-        for (st in leg.steps) {
+        for (st in steps) {
             if (Route.segOf(l, p) != Route.segOf(l, plan)) { r.pos = p; offPath("not on the street the path expects"); return }
             when (st) {
                 is Route.Step.Hold -> {
@@ -4406,6 +4460,7 @@ object AnotherDungeon {
                             if (Route.segOf(l, m.at) == Route.segOf(l, plan) && abs(m.at.x - p.x) >= 0.003) {
                                 MacroLog.i("before the stairs: the minimap shows x ${"%.3f".format(m.at.x)}, followed ${"%.3f".format(p.x)}")
                                 p = m.at
+                                r.readAt = p
                             }
                         }
                     } catch (e: Exception) { MacroLog.i("minimap: ${e.message}") }
@@ -4437,6 +4492,7 @@ object AnotherDungeon {
                             }
                             if (offTarget) MacroLog.i("stairs ${st} (try $attempt): the party stopped at x≈${"%.3f".format(p.x)}, off the aimed ${"%.3f".format(at)}: the offset ${offsets[offsetIdx]} counts as not used")
                             else if (offsetIdx < offsets.size - 1) offsetIdx++
+                            val fromRead = measured(r, p)
                             val flickAt = System.currentTimeMillis()
                             val before = ctx.refresh().gray.clone()
                             AreaNav.flickSettled(ctx, st.up)
@@ -4448,7 +4504,7 @@ object AnotherDungeon {
                             MacroLog.i("flick ${st} (try $attempt) at ${Battle.clock(flickAt)}: settled in ${settledMs}ms, screen change ${"%.1f".format(change)}${if (battle) " (a battle came)" else ""}")
                             if (!battle && change >= t.flickChange) {
                                 took = true
-                                if (attempt > 1) MacroLog.i("stairs ${st} taken at x≈${"%.3f".format(p.x)} (data ${"%.3f".format(plan.x)}): fix the link in the dungeon data")
+                                if (attempt > 1) noteStairs(st, p.x, plan.x, fromRead)
                                 break
                             }
                             // the view hardly moved: a missed flick. Twice it is flicked again a little to the side before the area map is opened
@@ -4470,7 +4526,8 @@ object AnotherDungeon {
                             Route.disturbed = false
                             if (seen != null && abs(seen.y - next.y) < AreaNav.ROW_TOL) {
                                 took = true
-                                if (attempt > 1) MacroLog.i("stairs ${st} taken at x≈${"%.3f".format(p.x)} (data ${"%.3f".format(plan.x)}): fix the link in the dungeon data")
+                                // (the read at the far end of the stairs is where they are)
+                                if (attempt > 1) noteStairs(st, seen.x, plan.x, read = true)
                                 break
                             }
                             // a marker on neither row of these stairs is a misread (a stray icon), not the party's spot
@@ -4484,6 +4541,7 @@ object AnotherDungeon {
                                 // still at the stairs (a battle came first, or the flick missed them): flick again from here
                                 MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, a little to the side")
                                 p = Point(seen.x, plan.y)
+                                r.readAt = p
                                 Route.unseen = false
                                 continue
                             }
@@ -5809,17 +5867,19 @@ object AnotherDungeon {
         val toward = if (exit.x > 0.5) 1.0 else -1.0
         // a drafted map's streets end a little early (as for the chests): on into the wall before the first look
         val exitSeg = ms.layout?.let { Route.segOf(it, exit) }
+        fun push(wall: Double) {
+            Stick.walk(ctx, wall, table(ctx, ms).holdMs(WALL_PUSH).toLong())
+            ctx.wait(0.4)
+            fight(r)
+        }
+        // further from the end (still on a drawn street's last stretch): a look first, the push when no sign shows
+        var laterPush = 0.0
         if (r.spec.drafted && exitSeg != null && r.pos != null) {
-            val wall = when {
-                abs(exit.x - exitSeg.x2) < DRAFTED_END -> 1.0
-                abs(exit.x - exitSeg.x1) < DRAFTED_END -> -1.0
-                else -> 0.0
-            }
-            if (wall != 0.0) {
-                Stick.walk(ctx, wall, table(ctx, ms).holdMs(WALL_PUSH).toLong())
-                ctx.wait(0.4)
-                fight(r)
-            }
+            val right = exitSeg.x2 - exit.x
+            val left = exit.x - exitSeg.x1
+            val wall = if (right <= left) 1.0 else -1.0
+            val gap = minOf(abs(right), abs(left))
+            if (gap < DRAFTED_END) push(wall) else if (gap <= DRAFTED_EXIT_END) laterPush = wall
         }
         var noted = false
         for (attempt in 0..7) {
@@ -5834,7 +5894,7 @@ object AnotherDungeon {
             if (arrow != null) {
                 MacroLog.i("taking the ground arrow at (${"%.2f".format(arrow.center.x)}, ${"%.2f".format(arrow.center.y)})")
                 if (ms.unchecked) Trail.event(ctx, "exit_taken", "dungeon" to r.spec.name, "map" to idx + 1,
-                    "party" to r.pos?.let { listOf(it.x, it.y) }, "stored" to listOf(exit.x, exit.y), "sign" to listOf(arrow.center.x, arrow.center.y))
+                    "party" to r.pos?.let { listOf(it.x, it.y) }, "party_from" to source(r, r.pos), "stored" to listOf(exit.x, exit.y), "sign" to listOf(arrow.center.x, arrow.center.y))
                 ctx.tap(arrow); ctx.wait(1.5)
                 r.expect = idx + 1
                 // a travel question at the exit ("Go to <map>? ..."): Yes
@@ -5861,6 +5921,12 @@ object AnotherDungeon {
                 AreaNav.hold(ctx, if (exit.x > at0.x) 1.0 else -1.0, abs(exit.x - at0.x))
                 fight(r)
                 r.pos = Point(exit.x, at0.y)
+                continue
+            }
+            if (arrow == null && laterPush != 0.0) {
+                MacroLog.i("no exit sign yet: on into the street's end, then another look")
+                push(laterPush)
+                laterPush = 0.0
                 continue
             }
             // the sign didn't show (or didn't take the party on) where the path ends: looking for it nearby

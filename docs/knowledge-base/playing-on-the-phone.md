@@ -79,6 +79,12 @@ testing macros. Per-dungeon notes: [dungeons/](dungeons/README.md); the cat rout
   on 20 s later came back by itself. A blind Back after the commercials once reached the field
   and left "Close the app?" open for the next macro.
 
+### Where the area map draws a map
+
+The game centres each dungeon map on the screen: the middle of the box around all its streets sits at x 0.500,
+y 0.499 (2026-12-24, on the three Man-eating Marsh maps the walks placed; 144 of 170 drafted maps have their x within
+0.01). The party's arrival marker is within 0.002 (x) of the stored arrival on the four maps checked.
+
 ## Commercials: the "Google Play" chip and the end screen
 
 Seen on the phone 2026-12-14 (daily-ads), told by the user:
