@@ -10,7 +10,7 @@ from another_macro.dungeon_draft import PICTURE
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
 KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost", "routes", "pick", "currency", "portal", "ship", "decline_boxes", "layouts", "clock", "trader"}
-MAP_KEYS = {"chests_unknown", "names", "segs", "links", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
+MAP_KEYS = {"chests_unknown", "names", "segs", "links", "slopes", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
@@ -191,7 +191,7 @@ def test_sam_tour_is_a_fixed_path_from_the_stair_wall():
 
 
 # (dungeon id, map index): stops no stored street joins to the others, each said on the dungeon's page
-CUT_OFF = {("antiquity-zerberiya-continent-crystal", 0): {(0.719, 0.614)}}  # behind a slanted street
+CUT_OFF: dict[tuple[str, int], set] = {}
 
 
 @pytest.mark.parametrize("did, idx, m", [pytest.param(did, i, m, id=f"{did}-{i + 1}")
@@ -203,11 +203,19 @@ def test_stored_streets_join_every_stop(did, idx, m):
     scale = PICTURE if m.get("units") == "picture" else 1
     spot = lambda p: (p[0] / scale, p[1] / scale)
     layout = dr.MapData(m["names"][0], [dr.Seg(y / scale, a / scale, b / scale) for y, a, b in m["segs"]],
-                        [dr.Link(*(v / scale for v in ln)) for ln in m.get("links", [])], [], (0, 0), None)
+                        [dr.Link(*(v / scale for v in ln)) for ln in m.get("links", [])], [], (0, 0), None,
+                        slopes=[dr.Slope(*(v / scale for v in k)) for k in m.get("slopes", [])])
     joined = {s: {s} for s in layout.segs}
     for ln in layout.links:
         ends = dr._link_segs(layout, ln)
         assert ends, f"the stair at x {ln.x} between {ln.y1} and {ln.y2} meets no street"
+        both = joined[ends[0]] | joined[ends[1]]
+        for s in both:
+            joined[s] = both
+    for k in layout.slopes:
+        ends = [s for s in layout.segs if (abs(s.y - k.y1) < dr.LINK_TOL and abs(s.x2 - k.x1) < dr.LINK_TOL)
+                or (abs(s.y - k.y2) < dr.LINK_TOL and abs(s.x1 - k.x2) < dr.LINK_TOL)]
+        assert len(ends) == 2, f"the slope from x {k.x1} to {k.x2} does not join two streets' ends"
         both = joined[ends[0]] | joined[ends[1]]
         for s in both:
             joined[s] = both

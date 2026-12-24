@@ -1,7 +1,7 @@
 # Otherlands: Ratle Region. Area 2
 
-What the wiki says about Otherlands: Ratle Region. Area 2 and where everything sits on its area maps. No macro runs it yet: read this
-page and [the shared Otherlands page](otherlands.md) before you plan one.
+What the wiki says about Otherlands: Ratle Region. Area 2 and where everything sits on its area maps. The macro `otherlands-ratle-area-2` was drafted
+from this page and has not run on the phone; read [the shared Otherlands page](otherlands.md) too.
 
 ## From the wiki
 
@@ -86,9 +86,9 @@ Streets slope in places. The party stands at the south-east, the arrow is at the
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.356, 0.301) | no macro yet |
-| Chest | chest | (0.593, 0.371) | no macro yet |
-| Chest | chest | (0.364, 0.486) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.356, 0.301) | yes, unchecked |
+| Chest | chest | (0.593, 0.371) | yes, unchecked |
+| Chest | chest | (0.364, 0.486) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.645, 0.657) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -104,6 +104,9 @@ Streets slope in places. The party stands at the south-east, the arrow is at the
 | 0.379 and 0.497 | 0.452, 0.548 |
 | 0.497 and 0.616 | 0.500 |
 
+Sloped streets (read from the gaps between the street parts): from (0.379, 0.335) to (0.412, 0.379) and from
+(0.570, 0.616) to (0.604, 0.659).
+
 ### Map 2, Vasu Mountains - A Rigid Path
 
 Streets slope in places. The party stands beside the bottom arrow (probably the arrival); two arrows are at the top.
@@ -111,13 +114,13 @@ Streets slope in places. The party stands beside the bottom arrow (probably the 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Letter "B" | a label on the picture; the page does not explain it | (0.390, 0.238) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.389, 0.306) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.500, 0.264) | no macro yet |
-| Pale banner with "!" under an enemy picture | boss spot: the picture is raptors, so Pack Raptors | (0.547, 0.328) | no macro yet |
-| Red star, pointing left | a Horror facing left | (0.612, 0.616) | no macro yet |
-| Chest | chest | (0.494, 0.695) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.389, 0.306) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.500, 0.264) | yes, unchecked |
+| Pale banner with "!" under an enemy picture | boss spot: the picture is raptors, so Pack Raptors | (0.547, 0.328) | yes, unchecked |
+| Red star, pointing left | a Horror facing left | (0.612, 0.616) | yes, unchecked |
+| Chest | chest | (0.494, 0.695) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.384, 0.696) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.373, 0.729) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.373, 0.729) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -134,20 +137,23 @@ Streets slope in places. The party stands beside the bottom arrow (probably the 
 | 0.458 and 0.578 | 0.516 |
 | 0.578 and 0.695 | 0.420 |
 
+Sloped streets: from (0.444, 0.340) to (0.481, 0.299), from (0.509, 0.299) to (0.547, 0.340) and from
+(0.540, 0.578) to (0.575, 0.617).
+
 ### Map 3, Vasu Mountains - Scarlet Trail
 
 Streets slope in places. The party stands beside the south-west arrow (probably the arrival); a second arrow is mid-bottom.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Chest | chest | (0.478, 0.279) | no macro yet |
-| Pale banner with "!" under an enemy picture | boss spot: the picture is a large dinosaur, so Engorging T-Rex | (0.372, 0.431) | no macro yet |
-| Pale banner with "!" under an enemy picture | boss spot: the picture is a teal creature, so Lord Ukulele (by elimination) | (0.534, 0.518) | no macro yet |
-| Chest | chest | (0.451, 0.561) | no macro yet |
-| Chest | chest | (0.625, 0.631) | no macro yet |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.501, 0.686) | no macro yet |
+| Chest | chest | (0.478, 0.279) | yes, unchecked |
+| Pale banner with "!" under an enemy picture | boss spot: the picture is a large dinosaur, so Engorging T-Rex | (0.372, 0.431) | yes, unchecked |
+| Pale banner with "!" under an enemy picture | boss spot: the picture is a teal creature, so Lord Ukulele (by elimination) | (0.534, 0.518) | yes, unchecked |
+| Chest | chest | (0.451, 0.561) | yes, unchecked |
+| Chest | chest | (0.625, 0.631) | yes, unchecked |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.501, 0.686) | yes, unchecked |
 | Gold teardrop | the party's own marker when the picture was taken | (0.392, 0.696) | not a stop |
-| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.389, 0.724) | no macro yet |
+| Double arrow in a box | walk-through exit (or the door the party came in by) | (0.389, 0.724) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -167,10 +173,12 @@ Streets slope in places. The party stands beside the south-west arrow (probably 
 | 0.533 and 0.652 | 0.582 |
 | 0.574 and 0.692 | 0.373 |
 
+Sloped street: from (0.461, 0.454) to (0.495, 0.416).
+
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- Whether a sideways hold walks the sloped streets, and how long it takes on them.

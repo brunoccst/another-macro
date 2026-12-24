@@ -84,6 +84,7 @@ object MiniMap {
             org.opencv.core.Point(Math.round(x2).toDouble(), Math.round(y2).toDouble()), Scalar(1.0), -1)
         for (s in l.segs) box(s.x1 * sx + pad, s.y * sy + pad - th / 2, s.x2 * sx + pad, s.y * sy + pad + th / 2)
         for (k in l.links) box(k.x * sx + pad - th / 2, k.y1 * sy + pad, k.x * sx + pad + th / 2, k.y2 * sy + pad)
+        for (k in l.slopes) Imgproc.line(big, org.opencv.core.Point(k.x1 * sx + pad, k.y1 * sy + pad), org.opencv.core.Point(k.x2 * sx + pad, k.y2 * sy + pad), Scalar(1.0), Math.round(th).toInt())
         cacheKey = l; cacheSize = w to h; cached = big
         return big
     }
@@ -172,7 +173,7 @@ object MiniMap {
             val seg = Route.segOf(l, Point(bx, by)) ?: return none("the best fit is on no street")
             // the fit's height is loose enough to land between two floors: the street taken must be a floor the party can be on
             if (!onFloor(seg.y, near)) return none("it is on another floor, y ${"%.3f".format(seg.y)}, than the party can be on")
-            return Read(Point(bx.coerceIn(seg.x1, seg.x2), seg.y), sc, ot)
+            return Read(l.snap(seg, bx), sc, ot)
         } finally { barU.release(); marker.release() }
     }
 

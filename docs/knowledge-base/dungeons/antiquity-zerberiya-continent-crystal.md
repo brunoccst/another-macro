@@ -181,5 +181,4 @@ The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-- Whether a sideways hold walks the slanted street on map 1. The macro's stored streets cannot hold it, so
-  the first run walks to the chests and then searches for the way on by the area map.
+- Whether a sideways hold walks the slanted street on map 1 (stored as `slopes:`, not walked on the phone).

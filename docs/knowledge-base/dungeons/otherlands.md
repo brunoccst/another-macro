@@ -48,9 +48,9 @@ Different per dungeon: see its page.
 
 ### Extra: Running one
 
-- Macros exist for Areas 1 to 3 of Baruoki and Elzion, Areas 1 and 3 of Ratle and each Area 4 (not tested).
-  None for Ratle Area 2 (its map 2 has streets joined by slopes).
-- Elzion 1, Ratle 3 and City of Lost Paradise have maps with three drawn exits, and Elzion 3 map 2 has one
+- Macros exist for Areas 1 to 4 of all three regions (not tested). Ratle Area 2 has streets joined by slopes
+  (`slopes:`), not walked on the phone yet.
+- Elzion 1, Ratle 2, Ratle 3 and City of Lost Paradise have maps with three drawn exits, and Elzion 3 map 2 has one
   beside a lone "!": the run tries them ([Several ways](../../dungeon-data.md#several-ways)). Our reading of the
   drawn doors, not seen: two exits of the middle map may both lead on, as only that pairs them up.
 - Entry costs 2 green keys, on Hard and on Very Hard (the page's key icon 564000001, read as the green key).

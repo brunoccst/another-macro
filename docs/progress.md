@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 77 / 82 |
+| Dungeons with a macro | 78 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 18 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 71 / 77 |
+| Dungeon macros not tested yet | 72 / 78 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -72,6 +72,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Tower of Stars | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 2 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 2 | built, not tested | ✅ | - | ✅ |
+| Otherlands: Ratle Region. Area 2 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 3 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 3 | built, not tested | ✅ | - | ✅ |
@@ -112,7 +113,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Mementos | - | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
 | Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
-| Otherlands: Ratle Region. Area 2 | - | ✅ | - | ✅ |
 | Iscariot | - | ✅ | - | ✅ |
 <!-- /generated:dungeons -->
 
@@ -165,10 +165,11 @@ Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](kno
 (chests 7/7; its door exits in bright rooms were missed and have their own sign template now, not run on the phone).
 
 Checked without the phone (2026-12-24), all macros marked not tested: every stair meets two streets, and every chest,
-way and sparkle of a map sits on joined streets (a test keeps it; the one exception is map 1 of
-[Zerberiya Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md), whose way at the east end is
-behind a slanted street). Only the phone can tell:
+way and sparkle of a map sits on joined streets (a test keeps it). Only the phone can tell:
 
+- Whether a sideways hold walks a sloped street (`slopes:`), on
+  [Zerberiya Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md) map 1 and all maps of
+  [Ratle 2](knowledge-base/dungeons/otherlands-ratle-area-2.md).
 - Whether a door exit in a bright room shows one of the default signs. Only Xeno-Domain's two doors have their own sign.
 - Whether the maps whose stored streets sit more than 0.01 off the middle of the screen are really there, among them
   [Toto Dreamland](knowledge-base/dungeons/toto-dreamland.md) maps 1-3 and
@@ -227,8 +228,8 @@ stops):
 [Dream Flower](knowledge-base/dungeons/dream-flower.md)
 (now tried from the arrival spot first);
 Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
-[Elzion 1](knowledge-base/dungeons/otherlands-elzion-area-1.md), [2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [3](knowledge-base/dungeons/otherlands-elzion-area-3.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [3](knowledge-base/dungeons/otherlands-ratle-area-3.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
-And with maps of three ways or a way that asks, tried until one leads on (Elzion 1 and 3, Ratle 3 above, and
+[Elzion 1](knowledge-base/dungeons/otherlands-elzion-area-1.md), [2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [3](knowledge-base/dungeons/otherlands-elzion-area-3.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [2](knowledge-base/dungeons/otherlands-ratle-area-2.md), [3](knowledge-base/dungeons/otherlands-ratle-area-3.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
+And with maps of three ways or a way that asks, tried until one leads on (Elzion 1 and 3, Ratle 2 and 3 above, and
 [City of Lost Paradise](knowledge-base/dungeons/city-of-lost-paradise.md), whose sparkles are read on arrival).
 And with maps picked at random, each read at its door:
 [Present Garulea Continent](knowledge-base/dungeons/present-garulea-continent.md).
@@ -277,9 +278,6 @@ Forest of Forgetfulness, Home's Lost Atelier, the three Antiquity Zerberiya door
 Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a key (not Phantom Crystal). A label
 needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
 only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
-
-New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
-yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.
 
 New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
 yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.

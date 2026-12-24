@@ -57,6 +57,15 @@ class Link:
     y2: float
 
 
+@dataclass(frozen=True)
+class Slope:
+    """A sloped street from (x1, y1), the end of one street, to (x2, y2), the start of another: walked by one sideways hold."""
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
 @dataclass
 class MapData:
     name: str
@@ -76,6 +85,7 @@ class MapData:
     bosses: list[tuple[float, float]] = field(default_factory=list)
     # this area map's zoom against walk.yaml's: the same hold walks walk_scale times the table's distance on it
     walk_scale: float = 1.0
+    slopes: list[Slope] = field(default_factory=list)
 
 
 class WalkTable:
@@ -163,6 +173,7 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
                         horrors=[tuple(c) for c in m.get("horrors", [])],
                         bosses=[tuple(c) for c in m.get("bosses", [])],
                         walk_scale=float(m.get("walk_scale") or 1.0),
+                        slopes=[Slope(*s) for s in m.get("slopes", [])],
                     )
                 out.append((did, i, layout, m))
     return out
@@ -173,6 +184,40 @@ def seg_of(m: MapData, p: tuple[float, float]) -> Seg | None:
     """The street a point is on (same rule as AreaNav.segOf)."""
     near = [s for s in m.segs if abs(s.y - p[1]) < ROW_TOL * 1.5 and s.x1 - 0.04 < p[0] < s.x2 + 0.04]
     return min(near, key=lambda s: abs(s.y - p[1]) + max(0.0, s.x1 - p[0], p[0] - s.x2), default=None)
+
+
+def road(m: MapData, s: Seg) -> list[Seg]:
+    """[s] and every street joined to it by slopes, west to east (AreaNav.Layout.road)."""
+    out = [s]
+    for a in out:  # grows while it is read
+        for k in m.slopes:
+            for end, other in (((k.x1, k.y1), (k.x2, k.y2)), ((k.x2, k.y2), (k.x1, k.y1))):
+                here = a.x2 if end == (k.x1, k.y1) else a.x1
+                if abs(a.y - end[1]) >= LINK_TOL or abs(here - end[0]) >= LINK_TOL:
+                    continue
+                for b in m.segs:
+                    there = b.x1 if end == (k.x1, k.y1) else b.x2
+                    if b not in out and abs(b.y - other[1]) < LINK_TOL and abs(there - other[0]) < LINK_TOL:
+                        out.append(b)
+    return sorted(out, key=lambda b: b.x1)
+
+
+def span(m: MapData, s: Seg) -> tuple[float, float]:
+    """How far west and east a hold on [s] can walk."""
+    r = road(m, s)
+    return min(b.x1 for b in r), max(b.x2 for b in r)
+
+
+def y_at(m: MapData, s: Seg, x: float) -> float:
+    """The height of [s]'s road at [x]: a street's row, or along a slope between two."""
+    r = road(m, s)
+    for b in r:
+        if b.x1 <= x <= b.x2:
+            return b.y
+    for a, b in zip(r, r[1:]):
+        if a.x2 < x < b.x1:
+            return a.y + (b.y - a.y) * (x - a.x2) / (b.x1 - a.x2)
+    return s.y
 
 
 def _link_segs(m: MapData, ln: Link) -> tuple[Seg, Seg] | None:
@@ -188,7 +233,8 @@ def _route(m: MapData, t: WalkTable, a: tuple[float, float], b: tuple[float, flo
     sa, sb = seg_of(m, a), seg_of(m, b)
     if sa is None or sb is None:
         raise ValueError(f"{m.name}: {a if sa is None else b} is on no street")
-    nodes = [(sa, min(max(a[0], sa.x1), sa.x2)), (sb, min(max(b[0], sb.x1), sb.x2))]
+    clamp = lambda s, x: min(max(x, span(m, s)[0]), span(m, s)[1])
+    nodes = [(sa, clamp(sa, a[0])), (sb, clamp(sb, b[0]))]
     climbs: dict[tuple[int, int], bool] = {}
     for ln in m.links:
         ends = _link_segs(m, ln)
@@ -212,7 +258,7 @@ def _route(m: MapData, t: WalkTable, a: tuple[float, float], b: tuple[float, flo
                 continue
             if (u, v) in climbs:
                 w = t.flick_ms
-            elif nodes[u][0] == nodes[v][0]:
+            elif nodes[v][0] in road(m, nodes[u][0]):
                 w = t.hold_ms(abs(nodes[u][1] - nodes[v][1]))
             else:
                 continue
@@ -242,8 +288,9 @@ def walk(m: MapData, t: WalkTable, pos: tuple[float, float], right: bool, ms: fl
     s = seg_of(m, pos)
     if s is None:
         raise ValueError(f"{m.name}: {pos} is on no street")
-    x = pos[0] + (1 if right else -1) * t.distance(ms)
-    return (min(max(x, s.x1), s.x2), s.y)
+    lo, hi = span(m, s)
+    x = min(max(pos[0] + (1 if right else -1) * t.distance(ms), lo), hi)
+    return (x, y_at(m, s, x))
 
 
 def flick(m: MapData, pos: tuple[float, float], up: bool) -> tuple[float, float]:
@@ -285,7 +332,7 @@ def _leg_steps(m: MapData, t: WalkTable, pos, target, moves) -> tuple[list[str],
         d = x - pos[0]
         if last and s is not None:
             # the stop is by the street's end: hold into the wall, which leaves the party exactly there
-            end = s.x2 if d > 0 else s.x1
+            end = span(m, s)[1 if d > 0 else 0]
             if abs(end - x) <= t.wall_snap and abs(end - pos[0]) > t.min_walk:
                 d = end - pos[0] + (t.wall_margin if d > 0 else -t.wall_margin)
         if abs(d) < t.min_walk:
