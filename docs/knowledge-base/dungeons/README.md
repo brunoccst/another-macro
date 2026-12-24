@@ -49,13 +49,13 @@ needs, and the page layouts: [templates](../../templates.md).
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | no phone notes yet (macro not tested) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |
 | Mysterious Vortex (shared rules) | [mysterious-vortex.md](mysterious-vortex.md) | wiki facts only: what the seven share |
-| Mysterious Vortex - Dust City | [mysterious-vortex-dust-city.md](mysterious-vortex-dust-city.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - Isle of Gospel | [mysterious-vortex-isle-of-gospel.md](mysterious-vortex-isle-of-gospel.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - Land of Ro | [mysterious-vortex-land-of-ro.md](mysterious-vortex-land-of-ro.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - The Tower Argentauri | [mysterious-vortex-the-tower-argentauri.md](mysterious-vortex-the-tower-argentauri.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - Thundering Fortress | [mysterious-vortex-thundering-fortress.md](mysterious-vortex-thundering-fortress.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - Tower of Selection | [mysterious-vortex-tower-of-selection.md](mysterious-vortex-tower-of-selection.md) | wiki facts only: no macro or phone notes yet |
-| Mysterious Vortex - Warped Cochlea | [mysterious-vortex-warped-cochlea.md](mysterious-vortex-warped-cochlea.md) | wiki facts only: no macro or phone notes yet |
+| Mysterious Vortex - Dust City | [mysterious-vortex-dust-city.md](mysterious-vortex-dust-city.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - Isle of Gospel | [mysterious-vortex-isle-of-gospel.md](mysterious-vortex-isle-of-gospel.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - Land of Ro | [mysterious-vortex-land-of-ro.md](mysterious-vortex-land-of-ro.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - The Tower Argentauri | [mysterious-vortex-the-tower-argentauri.md](mysterious-vortex-the-tower-argentauri.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - Thundering Fortress | [mysterious-vortex-thundering-fortress.md](mysterious-vortex-thundering-fortress.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - Tower of Selection | [mysterious-vortex-tower-of-selection.md](mysterious-vortex-tower-of-selection.md) | no phone notes yet (macro not tested) |
+| Mysterious Vortex - Warped Cochlea | [mysterious-vortex-warped-cochlea.md](mysterious-vortex-warped-cochlea.md) | no phone notes yet (macro not tested) |
 | Nadara Volcano | [nadara-volcano.md](nadara-volcano.md) | no phone notes yet (macro not tested) |
 | Omegapolis | [omegapolis.md](omegapolis.md) | no phone notes yet (macro not tested) |
 | Otherlands (shared rules) | [otherlands.md](otherlands.md) | wiki facts only: what the areas share |

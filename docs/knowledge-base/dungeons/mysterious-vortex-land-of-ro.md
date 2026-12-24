@@ -96,9 +96,9 @@ The pictures are cut-out, odd-sized shots (1316 x 793, 1418 x 760 and 1473 x 757
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stairs icon, bars rising | the game's own stairs icon | (320, 378) | no macro yet |
-| Sack with "!" | a sparkling point | (322, 511) | no macro yet |
-| Sack with "!" | a sparkling point | (667, 633) | no macro yet |
+| Stairs icon, bars rising | the game's own stairs icon | (320, 378) | yes, unchecked |
+| Sack with "!" | a sparkling point | (322, 511) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (667, 633) | no: read off the area map each run |
 | Party marker | where the party stood; not a stop | (941, 657) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -118,15 +118,15 @@ The see-through stairs icon above the top row is a leftover of the previous door
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack with "!" | a sparkling point | (385, 391) | no macro yet |
-| Sack with "!" | a sparkling point | (730, 391) | no macro yet |
-| Stairs icon, steps falling | the game's own stairs icon | (923, 385) | no macro yet |
+| Sack with "!" | a sparkling point | (385, 391) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (730, 391) | no: read off the area map each run |
+| Stairs icon, steps falling | the game's own stairs icon | (923, 385) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (926, 422) | not a stop |
-| Stairs icon, bars rising | the game's own stairs icon | (308, 514) | no macro yet |
-| Sack with "!" | a sparkling point | (539, 514) | no macro yet |
-| Sack with "!" | a sparkling point | (1075, 514) | no macro yet |
-| Sack with "!" | a sparkling point | (424, 633) | no macro yet |
-| Orange star, facing left | a Horror | (741, 657) | no macro yet |
+| Stairs icon, bars rising | the game's own stairs icon | (308, 514) | yes, unchecked |
+| Sack with "!" | a sparkling point | (539, 514) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (1075, 514) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (424, 633) | no: read off the area map each run |
+| Orange star, facing left | a Horror | (741, 657) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -145,15 +145,15 @@ The see-through stairs icon above the top row is a leftover of the previous door
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Sack with "!" | a sparkling point | (444, 394) | no macro yet |
-| Sack with "!" | a sparkling point | (751, 394) | no macro yet |
-| Stairs icon, steps falling | the game's own stairs icon | (1054, 391) | no macro yet |
+| Sack with "!" | a sparkling point | (444, 394) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (751, 394) | no: read off the area map each run |
+| Stairs icon, steps falling | the game's own stairs icon | (1054, 391) | yes, unchecked |
 | Party marker | where the party stood; not a stop | (1054, 419) | not a stop |
-| Orange star, facing right | a Horror | (835, 539) | no macro yet |
-| Sack with "!" | a sparkling point | (1056, 514) | no macro yet |
-| Stairs icon, bars rising | the game's own stairs icon | (366, 629) | no macro yet |
-| Sack with "!" | a sparkling point | (328, 633) | no macro yet |
-| Sack with "!" | a sparkling point | (753, 633) | no macro yet |
+| Orange star, facing right | a Horror | (835, 539) | yes, unchecked |
+| Sack with "!" | a sparkling point | (1056, 514) | no: read off the area map each run |
+| Stairs icon, bars rising | the game's own stairs icon | (366, 629) | yes, unchecked |
+| Sack with "!" | a sparkling point | (328, 633) | no: read off the area map each run |
+| Sack with "!" | a sparkling point | (753, 633) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -168,7 +168,7 @@ The see-through stairs icon above the top row is a leftover of the previous door
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

@@ -78,6 +78,13 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [entrana](../macros/dungeon/entrana.yaml) | Entrana runs. Not tested yet. |
 | Another Dungeon | [edax-unigan](../macros/dungeon/edax-unigan.yaml) | Edax Unigan runs. Not tested yet. |
 | Another Dungeon | [jasmond](../macros/dungeon/jasmond.yaml) | Jasmond runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-thundering-fortress](../macros/dungeon/mysterious-vortex-thundering-fortress.yaml) | Mysterious Vortex - Thundering Fortress runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-the-tower-argentauri](../macros/dungeon/mysterious-vortex-the-tower-argentauri.yaml) | Mysterious Vortex - The Tower Argentauri runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-tower-of-selection](../macros/dungeon/mysterious-vortex-tower-of-selection.yaml) | Mysterious Vortex - Tower of Selection runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-land-of-ro](../macros/dungeon/mysterious-vortex-land-of-ro.yaml) | Mysterious Vortex - Land of Ro runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-isle-of-gospel](../macros/dungeon/mysterious-vortex-isle-of-gospel.yaml) | Mysterious Vortex - Isle of Gospel runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-dust-city](../macros/dungeon/mysterious-vortex-dust-city.yaml) | Mysterious Vortex - Dust City runs. Not tested yet. |
+| Another Dungeon | [mysterious-vortex-warped-cochlea](../macros/dungeon/mysterious-vortex-warped-cochlea.yaml) | Mysterious Vortex - Warped Cochlea runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -266,13 +273,13 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `omegapolis` | Omegapolis | standard | [omegapolis](../macros/dungeon/omegapolis.yaml), not tested |
 | `present_garulea_continent` | Present Garulea Continent | standard | [present-garulea-continent](../macros/dungeon/present-garulea-continent.yaml), not tested |
 | `underworld` | Underworld | standard | [underworld](../macros/dungeon/underworld.yaml) |
-| `mysterious_vortex_warped_cochlea` | Mysterious Vortex - Warped Cochlea | mysterious_vortex | todo |
-| `mysterious_vortex_dust_city` | Mysterious Vortex - Dust City | mysterious_vortex | todo |
-| `mysterious_vortex_isle_of_gospel` | Mysterious Vortex - Isle of Gospel | mysterious_vortex | todo |
-| `mysterious_vortex_land_of_ro` | Mysterious Vortex - Land of Ro | mysterious_vortex | todo |
-| `mysterious_vortex_the_tower_argentauri` | Mysterious Vortex - The Tower Argentauri | mysterious_vortex | todo |
-| `mysterious_vortex_thundering_fortress` | Mysterious Vortex - Thundering Fortress | mysterious_vortex | todo |
-| `mysterious_vortex_tower_of_selection` | Mysterious Vortex - Tower of Selection | mysterious_vortex | todo |
+| `mysterious_vortex_warped_cochlea` | Mysterious Vortex - Warped Cochlea | mysterious_vortex | [mysterious-vortex-warped-cochlea](../macros/dungeon/mysterious-vortex-warped-cochlea.yaml), not tested |
+| `mysterious_vortex_dust_city` | Mysterious Vortex - Dust City | mysterious_vortex | [mysterious-vortex-dust-city](../macros/dungeon/mysterious-vortex-dust-city.yaml), not tested |
+| `mysterious_vortex_isle_of_gospel` | Mysterious Vortex - Isle of Gospel | mysterious_vortex | [mysterious-vortex-isle-of-gospel](../macros/dungeon/mysterious-vortex-isle-of-gospel.yaml), not tested |
+| `mysterious_vortex_land_of_ro` | Mysterious Vortex - Land of Ro | mysterious_vortex | [mysterious-vortex-land-of-ro](../macros/dungeon/mysterious-vortex-land-of-ro.yaml), not tested |
+| `mysterious_vortex_the_tower_argentauri` | Mysterious Vortex - The Tower Argentauri | mysterious_vortex | [mysterious-vortex-the-tower-argentauri](../macros/dungeon/mysterious-vortex-the-tower-argentauri.yaml), not tested |
+| `mysterious_vortex_thundering_fortress` | Mysterious Vortex - Thundering Fortress | mysterious_vortex | [mysterious-vortex-thundering-fortress](../macros/dungeon/mysterious-vortex-thundering-fortress.yaml), not tested |
+| `mysterious_vortex_tower_of_selection` | Mysterious Vortex - Tower of Selection | mysterious_vortex | [mysterious-vortex-tower-of-selection](../macros/dungeon/mysterious-vortex-tower-of-selection.yaml), not tested |
 | `forest_of_forgetfulness` | Forest of Forgetfulness | standard | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml), not tested |
 | `hanging_garden` | Hanging Garden | standard | [hanging-garden](../macros/dungeon/hanging-garden.yaml), not tested |
 | `astral_ruins` | Astral Ruins | standard | [astral-ruins](../macros/dungeon/astral-ruins.yaml), not tested |

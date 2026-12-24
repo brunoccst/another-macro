@@ -75,7 +75,49 @@ Different per dungeon: see its page.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+The seven dungeons have not been entered on the phone yet.
+
+### How it is entered
+
+The door survey (2026-12-24) found the label "Mysterious Vortex" under Antiquity > Migleina Continent, and a Very
+Hard entry there that asks for a red key. Nothing behind that door has been seen.
+
+### Route per map
+
+Different per dungeon: see its page.
+
+### What the macro's checks are based on
+
+The wiki facts and the door survey only.
+
+### Fallbacks left
+
+No run yet.
+
+### Open questions
+
+Listed under "What the macros assume" below.
+
+### History
+
+- 2026-12-24: door survey.
+
+### Extra: What the macros assume, not checked
+
+The seven macros (`mysterious-vortex-*`) were built without a phone look. The first one must confirm:
+
+- The door's box names "Vortex", "Arat" or the dungeon. If it does not, the run backs out before a key is spent and
+  logs the box's text.
+- Whether Move at that box takes the key before the selection map shows (assumed), and whether a portal asks for
+  one of its own.
+- What the selection map looks like, and what names each portal there. The run taps or answers Yes only to what
+  holds the dungeon's name (for example "Tower Argentauri"), and presses one "!" to see what it is. Else it stops
+  with a screenshot; taking the portal by hand and starting again goes on from map 1 with no new key.
+- The map titles on the area map.
+- Where the chests are on the five dungeons whose pictures draw none (The Tower Argentauri, Tower of Selection,
+  Land of Ro, Dust City, Warped Cochlea). Those macros do not enter unless the option "Without chests" is on. A wiki
+  map with the chests marked, or a look on the phone, would fill them in.
+- No Cat Express Ticket option: it is not known whether the door's Skip is for one dungeon.
 
 ## Icons on the area maps
 

@@ -19,6 +19,7 @@ params:
 @ROUTE@
 @SPARKLES@
 @HORRORS@
+@CHESTS@
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
 @TICKET@
   use_fireworks: {default: false, type: bool, help: "Use up a Firework when guards or rubble block the way. Sabre and Handy Fan are free.", section: Items it may use}
