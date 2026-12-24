@@ -23,6 +23,10 @@ what-the-planet-dreamt:
   random_sparkles: true
 wyrmrest-isle-dragons-depths:
   random_sparkles: true
+# Industrial Ruins: map 2's way on is an elevator's "!" that asks first (seen 2026-12-24).
+industrial-ruins:
+  maps:
+    2: {exit_steps: [ask, "yes"]}
 # Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
 dream-flower:
   skip_icons: ['Bag with "!"']

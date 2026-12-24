@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 54 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 12 / 82 |
+| Dungeons with phone notes | 13 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 48 / 54 |
 | Cats with a stored route | 32 / 73 |
@@ -33,13 +33,13 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Dungeon | Macro | Wiki facts | Phone notes | Icon maps |
 |---|---|---|---|---|
 | Moonlight Forest | ✅ | ✅ | ✅ | ✅ |
+| Industrial Ruins | built, not tested | ✅ | ✅ | ✅ |
 | Dogma Tower | ✅ | ✅ | ✅ | ✅ |
 | Burning Beast King's Castle | ✅ | ✅ | ✅ | ✅ |
 | Omegapolis | built, not tested | ✅ | ✅ | ✅ |
 | Underworld | ✅ | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
-| Industrial Ruins | built, not tested | ✅ | - | ✅ |
 | Nadara Volcano | built, not tested | ✅ | - | ✅ |
 | Man-eating Marsh | built, not tested | ✅ | - | ✅ |
 | Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
