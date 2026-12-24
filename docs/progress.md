@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 51 / 82 |
+| Dungeons with a macro | 52 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 6 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 45 / 51 |
+| Dungeon macros not tested yet | 46 / 52 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -70,6 +70,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Snake Liver Damaku | built, not tested | ✅ | - | ✅ |
 | Proto Eden | built, not tested | ✅ | - | ✅ |
 | Toto Dreamland | built, not tested | ✅ | - | ✅ |
+| Present Garulea Continent | built, not tested | ✅ | - | ✅ |
 | Forest of Forgetfulness | built, not tested | ✅ | - | ✅ |
 | Hanging Garden | built, not tested | ✅ | - | ✅ |
 | Astral Ruins | built, not tested | ✅ | - | ✅ |
@@ -98,7 +99,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Future Garulea Continent | - | ✅ | - | ✅ |
 | Jasmond | - | ✅ | - | ✅ |
 | Omegapolis | - | ✅ | - | ✅ |
-| Present Garulea Continent | - | ✅ | - | ✅ |
 | Mysterious Vortex - Warped Cochlea | - | ✅ | - | ✅ |
 | Mysterious Vortex - Dust City | - | ✅ | - | ✅ |
 | Mysterious Vortex - Isle of Gospel | - | ✅ | - | ✅ |
@@ -171,6 +171,8 @@ stops):
 [Dream Flower](knowledge-base/dungeons/dream-flower.md);
 Otherlands [Baruoki 1](knowledge-base/dungeons/otherlands-baruoki-area-1.md), [2](knowledge-base/dungeons/otherlands-baruoki-area-2.md), [3](knowledge-base/dungeons/otherlands-baruoki-area-3.md), [4](knowledge-base/dungeons/otherlands-baruoki-area-4.md),
 [Elzion 2](knowledge-base/dungeons/otherlands-elzion-area-2.md), [4](knowledge-base/dungeons/otherlands-elzion-area-4.md), [Ratle 1](knowledge-base/dungeons/otherlands-ratle-area-1.md), [4](knowledge-base/dungeons/otherlands-ratle-area-4.md).
+And with maps picked at random, each read at its door:
+[Present Garulea Continent](knowledge-base/dungeons/present-garulea-continent.md).
 
 No macro yet, their pages lack something a run needs (the first look in the game can answer it):
 Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map), City of Lost

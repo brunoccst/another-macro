@@ -185,23 +185,19 @@ object CarefulRun {
         return order.reversed()
     }
 
-    /**
-     * The fixed walk from [start] through every stop (leg target like "chest 1" to its spot) to [exit], in the
-     * shortest order over [layout]. Null when the layout has no way to one of the stops. An exit it has no way to
-     * (a slanted street) is left out, and the walk ends at the last stop.
-     */
-    fun path(layout: AreaNav.Layout, table: Route.Table, start: Point, stops: List<Pair<String, Point>>, exit: Point?): List<Route.Leg>? {
-        val out = exit?.takeIf { AreaNav.moves(layout, start, it) != null }
-        fun cost(order: List<Pair<String, Point>>): Double {
-            var at = start
-            var sum = 0.0
-            for ((_, p) in order) { sum += AreaNav.pathCost(layout, at, p); at = p }
-            return sum + (out?.let { AreaNav.pathCost(layout, at, it) } ?: 0.0)
-        }
+    private fun cost(layout: AreaNav.Layout, start: Point, order: List<Pair<String, Point>>, out: Point?): Double {
+        var at = start
+        var sum = 0.0
+        for ((_, p) in order) { sum += AreaNav.pathCost(layout, at, p); at = p }
+        return sum + (out?.let { AreaNav.pathCost(layout, at, it) } ?: 0.0)
+    }
+
+    /** The order [stops] are walked in from [start], ending toward [out]. */
+    private fun order(layout: AreaNav.Layout, start: Point, stops: List<Pair<String, Point>>, out: Point?): List<Pair<String, Point>> {
         fun orders(l: List<Pair<String, Point>>): List<List<Pair<String, Point>>> =
             if (l.size <= 1) listOf(l) else l.indices.flatMap { i -> orders(l.filterIndexed { j, _ -> j != i }).map { listOf(l[i]) + it } }
-        val order = when {
-            stops.size <= ALL_ORDERS -> orders(stops).minByOrNull { cost(it) } ?: stops
+        return when {
+            stops.size <= ALL_ORDERS -> orders(stops).minByOrNull { cost(layout, start, it, out) } ?: stops
             stops.size <= SUBSET_STOPS -> shortest(layout, start, stops, out)
             else -> {
                 val left = stops.toMutableList()
@@ -209,6 +205,20 @@ object CarefulRun {
                 buildList { while (left.isNotEmpty()) { val n = left.minByOrNull { AreaNav.pathCost(layout, at, it.second) }!!; add(n); left.remove(n); at = n.second } }
             }
         }
+    }
+
+    /** The length of the walk [path] would plan from [start] through [stops] to [exit]. */
+    fun walk(layout: AreaNav.Layout, start: Point, stops: List<Pair<String, Point>>, exit: Point): Double =
+        cost(layout, start, order(layout, start, stops, exit), exit)
+
+    /**
+     * The fixed walk from [start] through every stop (leg target like "chest 1" to its spot) to [exit], in the
+     * shortest order over [layout]. Null when the layout has no way to one of the stops. An exit it has no way to
+     * (a slanted street) is left out, and the walk ends at the last stop.
+     */
+    fun path(layout: AreaNav.Layout, table: Route.Table, start: Point, stops: List<Pair<String, Point>>, exit: Point?): List<Route.Leg>? {
+        val out = exit?.takeIf { AreaNav.moves(layout, start, it) != null }
+        val order = order(layout, start, stops, out)
         var at = start
         return (order + listOfNotNull(out?.let { "exit" to it })).map { (target, p) ->
             val leg = Route.plan(layout, table, at, p, target) ?: return null

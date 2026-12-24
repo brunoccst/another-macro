@@ -68,6 +68,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [path-of-avarice](../macros/dungeon/path-of-avarice.yaml) | Path of Avarice runs. Not tested yet. |
 | Another Dungeon | [forgotten-tale-unborn-visions](../macros/dungeon/forgotten-tale-unborn-visions.yaml) | Forgotten Tale: Unborn Visions runs. Not tested yet. |
 | Another Dungeon | [dreamslip-tower-of-time](../macros/dungeon/dreamslip-tower-of-time.yaml) | Dreamslip Tower of Time runs. Not tested yet. |
+| Another Dungeon | [present-garulea-continent](../macros/dungeon/present-garulea-continent.yaml) | Present Garulea Continent runs. Not tested yet. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
@@ -254,7 +255,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `future_garulea_continent` | Future Garulea Continent | standard | todo |
 | `jasmond` | Jasmond | standard | todo |
 | `omegapolis` | Omegapolis | standard | todo |
-| `present_garulea_continent` | Present Garulea Continent | standard | todo |
+| `present_garulea_continent` | Present Garulea Continent | standard | [present-garulea-continent](../macros/dungeon/present-garulea-continent.yaml), not tested |
 | `underworld` | Underworld | standard | [underworld](../macros/dungeon/underworld.yaml) |
 | `mysterious_vortex_warped_cochlea` | Mysterious Vortex - Warped Cochlea | mysterious_vortex | todo |
 | `mysterious_vortex_dust_city` | Mysterious Vortex - Dust City | mysterious_vortex | todo |

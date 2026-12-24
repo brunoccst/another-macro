@@ -104,6 +104,8 @@ object HowItWorks {
         val clear = AnotherDungeon.defeatAll(o)
         val cap = o["clear_max_battles"]?.let { MacroSteps.shown(it) }?.takeIf { it != "0" }
         if (!spec.tested) out += Step("Not tested yet: one run per start, whatever the Runs and All keys options say")
+        if (spec.pick > 0) out += Step("Maps picked at random: the start, ${spec.pick} of the maps below chosen at their doors, then a boss room. " +
+            "Each map is known by its title; the parts of from and to are the places in the run (1 = the start, ${spec.pick + 2} = the boss)")
         for ((i, m) in spec.maps.withIndex()) {
             val sub = ArrayList<Step>()
             if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
@@ -127,6 +129,13 @@ object HowItWorks {
             when {
                 m.steps != null -> m.steps.forEach { sub += fixedStep(it, spec) }
                 m.layout == null -> sub += Step("Look around the map and tap each \"!\": its chest, then ${boss(spec)}")
+                spec.pick > 0 -> {
+                    sub += Step("One look at the area map on arrival: the walk is planned from where the party stands" +
+                        (if (m.sparkleIcons) ", through the stored sparkle spots that show an icon (all of them when none does)" else "") +
+                        (if (m.chests.isNotEmpty()) ", through its ${m.chests.size} chest(s)" else "") + " to the nearer door")
+                    if (m.exits.isNotEmpty()) sub += Step("Read where the doors lead (at most 3 presses): a chest map is taken before a sparkle map before a safe one, bosses in the order listed. " +
+                        "Yes only to a question that asks to buy, use or give nothing; unknown names: the door the party stands at, told in the outcome")
+                }
                 m.path != null -> {
                     if (m.barePath != null) sub += Step("The route has the sparkle stops unless sparkles are switched off, or an earlier run saw none at any of them: then the route planned without them is walked", note = opt(listOf("sparkles", "sparkles_recheck")))
                     // the option hunt_horrors walks the path planned with the Horrors
@@ -167,7 +176,7 @@ object HowItWorks {
             if (spec.bossStops > 0 && i == spec.maps.lastIndex) sub += Step(if (m.exit != null || m.ways.isNotEmpty())
                 "Every stop done: leave by the map's way out (the portal the bosses unlock)"
                 else "Every stop done: look around for the portal out the bosses unlock, and answer Yes only to a question about leaving")
-            val title = "Map ${i + 1}: ${m.names.first()}" + if (m.boss) " (${boss(spec)})" else ""
+            val title = (if (spec.pick > 0) "Map (${m.group ?: "boss"}): " else "Map ${i + 1}: ") + m.names.first() + if (m.boss) " (${boss(spec)})" else ""
             out += Step(title, sub)
         }
         out += Step("After the boss: read the rewards, tap through the result screens, and on \"Continue to skip?\" tap End")

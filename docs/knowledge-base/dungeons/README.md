@@ -73,7 +73,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Otherlands: Ratle Region. Area 4 | [otherlands-ratle-area-4.md](otherlands-ratle-area-4.md) | no phone notes yet (macro not tested) |
 | Path of Avarice | [path-of-avarice.md](path-of-avarice.md) | no phone notes yet (macro not tested) |
 | Phantom Crystal Dimension | [phantom-crystal.md](phantom-crystal.md) | - |
-| Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | wiki facts only: no macro or phone notes yet |
+| Present Garulea Continent | [present-garulea-continent.md](present-garulea-continent.md) | no phone notes yet (macro not tested) |
 | Proto Eden | [proto-eden.md](proto-eden.md) | no phone notes yet (macro not tested) |
 | Riftbreaker Ark | [riftbreaker-ark.md](riftbreaker-ark.md) | no phone notes yet (macro not tested) |
 | Ruins of Rucyana | [ruins-of-rucyana.md](ruins-of-rucyana.md) | wiki facts only: no macro or phone notes yet |
