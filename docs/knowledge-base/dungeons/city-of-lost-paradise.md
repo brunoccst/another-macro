@@ -89,7 +89,31 @@ collecting amounts of them gives once-only awards (Chronos Stones, weapon-proof 
 
 ## Found on the phone
 
-2026-12-24: its label was not found on the door map, so whether it is open is not confirmed. No run yet.
+Last phone check: 2026-12-24.
+
+### How it is entered
+
+Its label was not found on the door map, so whether it is open is not confirmed.
+
+### Route per map
+
+No run yet.
+
+### What the macro's checks are based on
+
+The wiki data below only.
+
+### Fallbacks left
+
+No run yet.
+
+### Open questions
+
+- Is it open, and where is its label on the door map?
+
+### History
+
+- 2026-12-24: the door map did not show its label (no key spent).
 
 ## Icons on the area maps
 Source: the minimaps (600 x 333) on the wiki page above, read 2026-12-23 with a grid laid over them. No

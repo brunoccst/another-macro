@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 77 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 17 / 82 |
+| Dungeons with phone notes | 18 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 71 / 77 |
 | Cats with a stored route | 32 / 73 |
@@ -47,6 +47,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Omegapolis | built, not tested | ✅ | ✅ | ✅ |
 | Underworld | ✅ | ✅ | ✅ | ✅ |
 | Ephemeral Time Space | built, not tested | ✅ | ✅ | ✅ |
+| City of Lost Paradise | built, not tested | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
 | Toto Theater World | ✅ | ✅ | ✅ | ✅ |
 | Miglance Labyrinth | built, not tested | ✅ | - | ✅ |
@@ -100,7 +101,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
-| City of Lost Paradise | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Holy Meadow | built, not tested | ✅ | - | ✅ |
@@ -277,6 +277,9 @@ Forest of Forgetfulness, Home's Lost Atelier, the three Antiquity Zerberiya door
 Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a key (not Phantom Crystal). A label
 needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
 only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
+
+New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
+yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.
 
 New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
 yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.
