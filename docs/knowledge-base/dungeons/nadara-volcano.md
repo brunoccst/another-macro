@@ -102,7 +102,7 @@ The Antiquity tab of the door map, label "Nadara Volcano". Hard takes a green ke
 |---|---|---|---|---|
 | 1 | Chest 1 | (0.590, 0.382) | 2026-12-24 | Opened at the stored spot; its "!" showed late |
 | 1 | Chest 2 | (0.457, 0.619) | 2026-12-24 | Opened at the stored spot |
-| 2 | Chest 3 | (0.593, 0.501) | 2026-12-24 | Dinosaur Scapula x3, after one more short step |
+| 2 | Chest 3 | (0.600, 0.501) | 2026-12-24 | Dinosaur Scapula x3, one short step right of where it is drawn (0.593) |
 | 3 | Chest 4 | (0.433, 0.382) | 2026-12-24 | Opened at the stored spot; its "!" showed late |
 | 3 | Chest 5 | (0.653, 0.501) | 2026-12-24 | Opened at the stored spot |
 | 3 | Chest 6 | (0.354, 0.619) | 2026-12-24 | Dinosaur Scapula x3, after one short step into the wall |
@@ -118,10 +118,12 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 - Maps 1 to 3 are confirmed, so they are no longer lined up with the area map on arrival (on the first run the
   line-up failed: the map shows only the walked part).
-- A chest "!" can show after the 3 second watch, so the macro looks around once before it opens it. On map 3 the
-  screenshots of chests 4 and 6 show the party still short of the chest, at the end of its street: the macro now
-  walks further into that wall before it looks around (not run on the phone yet).
-- Map 4: no layout, so the macro sweeps it.
+- Chests 1 and 3 to 6 showed no "!" where the drawing puts them: the screenshots show the party still short of the
+  chest, and the game's streets go on a little past their drawn ends. The macro now walks into the wall at a street's
+  end before it looks (not run on the phone yet).
+- Stairs: the two of map 1 drawn at 0.548 and 0.500 were taken at 0.542 and 0.494. The data holds the taken spots
+  (not run on the phone yet).
+- Map 4: no layout. The macro walks left to the chest and on to the boss (not run on the phone yet).
 
 ### Open questions
 

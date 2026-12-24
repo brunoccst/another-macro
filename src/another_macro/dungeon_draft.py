@@ -844,7 +844,8 @@ def mark_tested(dungeon_id: str) -> None:
         raise DraftError(f"{dungeon_id}: already marked tested")
     if "units: picture" in text:
         raise DraftError(f"{dungeon_id}: a map is still in picture pixels: store what fix-from-trail prints first")
-    text = text.replace("\n  tested: false\n", "\n")
+    # (the key stays, set: it tells the app the data was drafted)
+    text = text.replace("\n  tested: false\n", "\n  tested: true\n")
     text = re.sub(r"\n +unchecked: true(?=\n)", "", text)
     text = text.replace(NOT_TESTED, "")
     text = text.replace(" and not checked on the phone\n# (tested: false, unchecked maps)", "")
