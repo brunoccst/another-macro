@@ -138,8 +138,12 @@ Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledg
 [Industrial Ruins](knowledge-base/dungeons/industrial-ruins.md) (boss beaten; chests behind side-room doors are
 now taken through the door, seen working on the phone).
 
-Stopped on map 1, the drawing could not be placed on the unwalked area map:
-[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md).
+Run on the phone (2026-12-24), boss beaten with one chest left, not marked tested:
+[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md) (maps 1-3 now store the positions the walks placed;
+not run on the phone with them).
+
+The drafted macros no longer stretch their walks by a zoom guessed from the street rows; their paths are planned
+again (not run on the phone yet).
 
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
@@ -186,7 +190,6 @@ And the four Kairos dungeons, which pick the dungeon and level on a ship nobody 
 [Kairos - Blood Ritual Site](knowledge-base/dungeons/temporal-surveillance-ship-kairos-blood-ritual-site.md).
 And from wiki drawings in picture pixels, placed on the area map by the first look (no sure placing: the run
 stops):
-[Man-eating Marsh](knowledge-base/dungeons/man-eating-marsh.md),
 [Miglance Labyrinth](knowledge-base/dungeons/miglance-labyrinth.md),
 [Tower of Stars](knowledge-base/dungeons/tower-of-stars.md) and
 [Dream Flower](knowledge-base/dungeons/dream-flower.md);

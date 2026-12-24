@@ -40,8 +40,6 @@ import kotlin.math.abs
  * never tapped, and any purchase offer stops the run.
  */
 object AnotherDungeon {
-    /** The street rows' distance on the maps walk.yaml was measured on. */
-    private const val BASE_ROW_GAP = 0.109
     data class MapSpec(val names: List<String>, val layout: AreaNav.Layout?, val chests: List<Point>, val exit: Point?, val boss: Boolean, val arrival: Point? = null, val chestsCount: Int = 0,
                        /** The fixed walk: one leg per chest (in order), then the exit. */
                        val path: List<Route.Leg>? = null,
@@ -162,14 +160,10 @@ object AnotherDungeon {
             statues = statues.map { Statue(it.name, f.at(it.at)) },
             portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
             sideRooms = sideRooms.map { it.copy(chest = f.at(it.chest), doorX = f.x(it.doorX)) },
-            walkScale = if (picture) rowScale(layout, f) else walkScale * f.scale,
+            // a drawing's own scale says nothing about how far a hold walks: only a stored, measured walk_scale does
+            walkScale = if (picture) walkScale else walkScale * f.scale,
             picture = false,
         )
-        /** The zoom of a placed drawing against walk.yaml's, read off its street rows. */
-        private fun rowScale(l: AreaNav.Layout?, f: CarefulRun.Fit): Double {
-            val gaps = l?.segs?.map { f.y(it.y) }?.distinct()?.sorted()?.zipWithNext { a, b -> b - a }?.sorted().orEmpty()
-            return if (gaps.isEmpty()) walkScale else gaps[gaps.size / 2] / BASE_ROW_GAP
-        }
     }
     /** A chest behind a door: its stored spot [chest] (one of `chests`) and the door's x [doorX] on the same street. */
     data class SideRoom(val chest: Point, val doorX: Double, val dir: Int = -1)

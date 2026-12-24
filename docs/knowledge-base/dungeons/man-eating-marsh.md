@@ -103,21 +103,18 @@ The Antiquity tab of the door map, label "Man-eating Marsh". Very Hard takes a r
 
 ### What the macro's checks are based on
 
-The wiki data below. The 2026-12-24 run placed maps 1 to 3 by walking their streets and beat the boss with 3 of 4
-chests.
+The wiki data below. The 2026-12-24 runs placed maps 1 to 3 by walking their streets (those positions are stored
+now, not run on the phone yet) and beat the boss with 3 of the last part's 4 chests; the run trails show 3 of 3 on
+map 3, so the one left behind is most likely map 4's.
 
 ### Fallbacks left
 
-- Every map: the drawing's layout cannot be placed on arrival. The macro walks streets first to place it
-  ([dungeon data](../../dungeon-data.md)); that worked on maps 1 to 3.
-- One chest on map 3 was missed: the party stopped a little short of it. The macro now walks into the wall at a
-  street's end for drawn chests near it (not run on the phone yet).
-- Map 4: no layout, swept.
+- Maps 1 to 3: stored phone positions from the 2026-12-24 walks, still checked against the area map on arrival.
+- Map 4: no layout, swept. Its chest is the one most likely missed.
 
 ### Open questions
 
-- The maps' phone positions are not stored yet: the area map shows only the streets the party has walked, so they
-  have to come from walked runs.
+- Where map 4 sits on the phone's screen.
 
 ### History
 
@@ -128,16 +125,20 @@ chests.
 ## Icons on the area maps
 
 Source: the four minimaps (692 x 399) on the wiki page above, read 2026-12-23 with a pixel grid laid over
-them. No image is saved. Nothing here is checked on the phone yet.
+them. No image is saved. Maps 1 to 3 were then placed on the phone's screen (below).
 
-The street rows' y are the y of the chest and Horror icons drawn on each row: the distances between rows
-hold, the absolute height may be off by the icons' own offset (the first phone look places the drawing).
+The street rows' y are read off the chest and Horror icons drawn on each row.
 
 ### Conversion
 
-None. These pictures are drawn street plans on a flat grey background, not pictures of the phone's screen,
-so where they sit on the phone's area map is unknown. Every position below is in picture pixels (x from
-the left, y from the top). The first phone look at a map fixes its scale and offset. Reading error: +-3 px.
+These pictures are drawn street plans on a flat grey background, not pictures of the phone's screen. On
+2026-12-24 runs walked the streets of maps 1 to 3 and placed each drawing on the area map: phone x = s * px + dx,
+phone y = 2.2222 * s * py + dy (px, py the picture pixels). Maps 1 to 3 below are phone positions.
+
+Map 1: s 0.0006338165, dx 0.2808, dy 0.2180. Map 2: s 0.0005910697, dx 0.2820, dy 0.2368. Map 3: s 0.0007288082,
+dx 0.2309, dy 0.1756.
+
+Map 4 was not placed: it stays in picture pixels (x from the left, y from the top). Reading error: +-3 px.
 
 Icon kinds:
 
@@ -150,65 +151,65 @@ Icon kinds:
 
 ### Map 1, Man-eating Marsh Cave Entrance
 
-| Icon | Meaning | Picture x, y | Stored in the yaml? |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Stone arch | door, below the east end of the bottom row; likely the arrival | (524, 301) | yes, unchecked |
-| Double arrow | door, above the west end of the top row; likely the exit | (218, 94) | yes, unchecked |
-| Chest | east end of the top row | (361, 115) | yes, unchecked |
-| Chest | east end of the bottom row's west part | (309, 284) | yes, unchecked |
-| Horror, facing right | west end of the middle row | (158, 200) | yes, unchecked (Horror hunt) |
+| Stone arch | door, below the east end of the bottom row; likely the arrival | (0.613, 0.642) | yes, unchecked |
+| Double arrow | door, above the west end of the top row; likely the exit | (0.419, 0.350) | yes, unchecked |
+| Chest | east end of the top row | (0.510, 0.380) | yes, unchecked |
+| Chest | east end of the bottom row's west part | (0.477, 0.618) | yes, unchecked |
+| Horror, facing right | west end of the middle row | (0.381, 0.500) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 115 | 179 to 375 |
-| 200 | 128 to 486 |
-| 284 | 154 to 325; 359 to 566 |
+| 0.380 | 0.394 to 0.518 |
+| 0.500 | 0.362 to 0.589 |
+| 0.618 | 0.378 to 0.487; 0.508 to 0.640 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| 115 and 200 | 320 |
-| 200 and 284 | 192, 269, 372, 449 |
+| 0.380 and 0.500 | 0.484 |
+| 0.500 and 0.618 | 0.402, 0.451, 0.517, 0.565 |
 
 ### Map 2, Man-eating Marsh Hero's Path
 
-| Icon | Meaning | Picture x, y | Stored in the yaml? |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the west end of the lower left street | (179, 264) | yes, unchecked |
-| Double arrow | door, below the bottom row's east part | (493, 298) | yes, unchecked |
-| Chest | west end of the middle row's east part | (458, 200) | yes, unchecked |
-| Horror, facing right | west end of the top row, dots to x 494 | (327, 113) | yes, unchecked (Horror hunt) |
+| Double arrow | door, above the west end of the lower left street | (0.388, 0.584) | yes, unchecked |
+| Double arrow | door, below the bottom row's east part | (0.573, 0.628) | yes, unchecked |
+| Chest | west end of the middle row's east part | (0.553, 0.500) | yes, unchecked |
+| Horror, facing right | west end of the top row, dots to x 494 | (0.475, 0.385) | yes, unchecked (Horror hunt) |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 115 | 304 to 513 |
-| 200 | 279 to 409; 443 to 590 |
-| 284 | 149 to 331; 383 to 538 |
+| 0.388 | 0.462 to 0.585 |
+| 0.500 | 0.447 to 0.524; 0.544 to 0.631 |
+| 0.610 | 0.370 to 0.478; 0.508 to 0.600 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| 115 and 200 | 343, 472 |
-| 200 and 284 | 292, 396, 525 |
+| 0.388 and 0.500 | 0.485, 0.561 |
+| 0.500 and 0.610 | 0.455, 0.516, 0.592 |
 
 ### Map 3, Man-eating Marsh Chaotic Site
 
-| Icon | Meaning | Picture x, y | Stored in the yaml? |
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | door, above the top row's west part | (228, 100) | yes, unchecked |
-| Double arrow | door, below the east end of the middle row | (551, 213) | yes, unchecked |
-| Chest | west end of the top row's east part | (406, 113) | yes, unchecked |
-| Chest | west end of the middle row's west part | (173, 198) | yes, unchecked |
-| Chest | east end of the bottom row | (406, 284) | yes, unchecked |
+| Double arrow | door, above the top row's west part | (0.397, 0.338) | yes, unchecked |
+| Double arrow | door, below the east end of the middle row | (0.632, 0.521) | yes, unchecked |
+| Chest | west end of the top row's east part | (0.527, 0.359) | yes, unchecked |
+| Chest | west end of the middle row's west part | (0.357, 0.496) | yes, unchecked |
+| Chest | east end of the bottom row | (0.527, 0.636) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
-| 115 | 149 to 356; 391 to 486 |
-| 200 | 158 to 279; 331 to 589 |
-| 284 | 201 to 425 |
+| 0.362 | 0.339 to 0.490; 0.516 to 0.585 |
+| 0.500 | 0.346 to 0.434; 0.472 to 0.660 |
+| 0.636 | 0.377 to 0.541 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
-| 115 and 200 | 188, 344, 447 |
-| 200 and 284 | 240, 369 |
+| 0.362 and 0.500 | 0.368, 0.482, 0.557 |
+| 0.500 and 0.636 | 0.406, 0.500 |
 
 ### Map 4, Man-eating Marsh Hermitage (boss)
 
@@ -226,7 +227,7 @@ Stairs: the picture has one street row, so none.
 
 ### Against the stored data
 
-The macro's data was generated from this section; no run has checked it.
+The macro's data was generated from this section; maps 1 to 3 hold the phone positions above, not marked confirmed.
 
 ### Open questions
 
@@ -234,9 +235,9 @@ The macro's data was generated from this section; no run has checked it.
 
 ### Extra: What this means for a path
 
-Each street part is given as the picture x it is drawn from and to. The party stops a little before the drawn end.
+Each street part is given as the x it is drawn from and to. The party stops a little before the drawn end.
 
-- Map 1: one stair (x 320) leads to the top row, where the likely exit is. The Horror is at the far west of the middle row.
-- Map 2: the middle row has a gap from x 409 to 443. The chest is in its east part, reached by the stairs at x 525 from below or x 472 from above.
+- Map 1: one stair (x 0.484) leads to the top row, where the likely exit is. The Horror is at the far west of the middle row.
+- Map 2: the middle row has a gap from x 0.524 to 0.544. The chest is in its east part, reached by the stairs at x 0.592 from below or x 0.561 from above.
 - Map 3: the three chests sit in three separate dead ends, one in each row.
 - Map 4: the chest is east of the likely arrival and the boss west of it, so take the chest first.

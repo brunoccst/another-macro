@@ -78,7 +78,6 @@ dungeon:
       links: [[0.356, 0.378, 0.499], [0.468, 0.378, 0.499], [0.579, 0.378, 0.499], [0.404, 0.499, 0.617], [0.468, 0.499, 0.617], [0.532, 0.499, 0.617], [0.643, 0.499, 0.617]]
       chests: [[0.622, 0.378], [0.381, 0.617]]
       exit: [0.404, 0.378]
-      walk_scale: 1.110
       unchecked: true
     - names: [Proto Eden - Migration Division, Proto Eden - Time Layer Division]
       segs: [[0.378, 0.381, 0.491], [0.378, 0.525, 0.666], [0.499, 0.381, 0.666], [0.617, 0.333, 0.427], [0.617, 0.479, 0.619]]
@@ -86,7 +85,6 @@ dungeon:
       chests: [[0.652, 0.378], [0.479, 0.617]]
       horrors: [[0.432, 0.378]]
       ways: [[0.356, 0.617], [0.548, 0.617]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Proto Eden - Calculation Division, Proto Eden - Comet Calculation]
       segs: [[0.378, 0.342, 0.498], [0.378, 0.517, 0.658], [0.499, 0.326, 0.658], [0.617, 0.358, 0.485], [0.617, 0.550, 0.674]]
@@ -94,7 +92,6 @@ dungeon:
       chests: [[0.342, 0.378], [0.485, 0.617]]
       horrors: [[0.542, 0.378]]
       ways: [[0.412, 0.378], [0.651, 0.617]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Proto Eden - Calculation Centralization]
       boss: true

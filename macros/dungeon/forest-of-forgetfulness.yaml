@@ -78,7 +78,6 @@ dungeon:
       chests: [[0.576, 0.378], [0.630, 0.617]]
       horrors: [[0.352, 0.499]]
       exit: [0.420, 0.378]
-      walk_scale: 1.110
       unchecked: true
     - names: [Forest of Forgetfulness - Lost Path, Forest of Forgetfulness - Secret Path]
       segs: [[0.378, 0.361, 0.575], [0.499, 0.345, 0.447], [0.499, 0.504, 0.655], [0.617, 0.414, 0.639]]
@@ -86,14 +85,12 @@ dungeon:
       chests: [[0.424, 0.617]]
       horrors: [[0.624, 0.499]]
       ways: [[0.499, 0.378], [0.563, 0.617]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Forest of Forgetfulness - Noisy Woodlands, Forest of Forgetfulness - Guiding Woodlands]
       segs: [[0.378, 0.463, 0.625], [0.499, 0.412, 0.653], [0.617, 0.348, 0.444], [0.617, 0.524, 0.610]]
       links: [[0.486, 0.378, 0.499], [0.614, 0.378, 0.499], [0.422, 0.499, 0.617], [0.534, 0.499, 0.617]]
       chests: [[0.473, 0.378], [0.642, 0.499], [0.434, 0.617]]
       ways: [[0.358, 0.617], [0.582, 0.617]]
-      walk_scale: 1.110
       unchecked: true
     - names: [Forest of Forgetfulness - Forest's Heart]
       boss: true

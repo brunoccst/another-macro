@@ -98,7 +98,6 @@ dungeon:
       horrors: [[0.596, 0.560]]
       exits: [[0.519, 0.323], [0.359, 0.441]]
       enemies: false
-      walk_scale: 1.080
       unchecked: true
     - names: [Inanari Plateau]
       group: sparkle
@@ -110,7 +109,6 @@ dungeon:
       horrors: [[0.437, 0.441]]
       exits: [[0.389, 0.323], [0.580, 0.323]]
       enemies: false
-      walk_scale: 1.080
       unchecked: true
     - names: [Kunlun Mountains]
       group: sparkle
@@ -133,7 +131,6 @@ dungeon:
       horrors: [[0.525, 0.441]]
       exits: [[0.413, 0.205], [0.620, 0.323]]
       enemies: false
-      walk_scale: 1.080
       unchecked: true
     - names: [Izana]
       group: start
@@ -159,7 +156,6 @@ dungeon:
       exits: [[0.449, 0.390], [0.551, 0.390]]
       enemies: false
       unchecked: true
-      walk_scale: 1.000
     - names: [Ghastly Mizuchi]
       boss: true
       group: boss

@@ -27,8 +27,6 @@ ROUTINE = ROOT / "macros/daily/daily-routine.yaml"
 
 NOT_TESTED = "Not tested yet. "
 ROW_MARK = ", not tested"
-BASE_ROW_GAP = 0.109  # the street rows' distance on the maps walk.yaml was measured on
-EVEN_ROWS = 0.01  # rows whose gaps differ by no more than this are evenly spaced
 
 
 class DraftError(Exception):
@@ -202,29 +200,6 @@ def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: b
         at = (float(press.group(1)), float(press.group(2))) if press else _point(row.get("Phone x, y") or row.get("Picture x, y", ""), line)
         out[kind].append(_snap(at, meaning, segs, line))
     return out
-
-
-def _row_scale(segs: list) -> float | None:
-    """The map's zoom read off its street rows; None when they are not evenly spaced (half levels)."""
-    rows = sorted({s[0] for s in segs})
-    gaps = sorted(b - a for a, b in zip(rows, rows[1:]))
-    if not gaps or gaps[-1] - gaps[0] > EVEN_ROWS:
-        return None
-    return gaps[len(gaps) // 2] / BASE_ROW_GAP
-
-
-def _walk_scales(maps: list[dict]) -> None:
-    """Each map's `walk_scale`: from its own rows, else the middle one of the dungeon's other maps."""
-    # a map in picture pixels gets its zoom from the run, once placed
-    maps = [m for m in maps if m.get("units") != "picture"]
-    own = [_row_scale(m.get("segs", [])) for m in maps]
-    known = sorted(s for s in own if s)
-    for m, scale in zip(maps, own):
-        scale = scale or (known[len(known) // 2] if known else 1.0)
-        if m.get("segs") and "walk_scale" not in m and abs(scale - 1) >= 0.04:
-            keys = list(m)
-            tail = {k: m.pop(k) for k in keys[keys.index("unchecked"):]}
-            m.update(walk_scale=round(scale, 2), **tail)
 
 
 def _value(rows: list[dict], fact: str) -> str:
@@ -558,7 +533,6 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
             raise DraftError(f"{where}, route {key}: its last map, and only it, must be the boss map")
         taken[key] = {"boss": r["boss"], "words": r["words"], "maps": own}
     others = {k: a for k, a in built.items() if k != first_area} if areas else {}
-    _walk_scales(maps + [m for r in [*taken.values(), *others.values()] for m in r["maps"]])
     if areas:
         pass  # checked as they were built
     elif pick:

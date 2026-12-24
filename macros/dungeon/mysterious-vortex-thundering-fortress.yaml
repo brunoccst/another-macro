@@ -80,7 +80,6 @@ dungeon:
       chests: [[0.641, 0.499], [0.400, 0.617]]
       sparkle_icons: true
       exit: [0.406, 0.381]
-      walk_scale: 1.080
       unchecked: true
     - names: [Thundering Fortress - Outer Base, Thundering Fortress - Front Base]
       segs: [[0.381, 0.373, 0.507], [0.381, 0.604, 0.640], [0.499, 0.338, 0.396], [0.499, 0.429, 0.639], [0.617, 0.381, 0.572]]
@@ -89,7 +88,6 @@ dungeon:
       horrors: [[0.354, 0.499]]
       sparkle_icons: true
       ways: [[0.640, 0.381], [0.381, 0.617]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Thundering Fortress - Main Base, Thundering Fortress - Citadel]
       segs: [[0.381, 0.419, 0.603], [0.499, 0.331, 0.491], [0.499, 0.523, 0.666], [0.617, 0.363, 0.540], [0.617, 0.619, 0.673]]
@@ -98,7 +96,6 @@ dungeon:
       horrors: [[0.548, 0.499]]
       sparkle_icons: true
       ways: [[0.347, 0.499], [0.673, 0.617]]
-      walk_scale: 1.080
       unchecked: true
     - names: [Thundering Fortress - Rooftop]
       boss: true

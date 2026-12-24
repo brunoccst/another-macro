@@ -79,7 +79,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_steps` | steps run at `exit` instead of looking for a ground arrow (for an exit that is a thing on the field, such as a warp statue); same words as `steps` |
 | `area_map_scrolls` | this map's area map scrolls with the party |
 | `camera_edge` | the view stops before a street's end while the party walks on: a hold into that end that stands still is walked on with no area-map look |
-| `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it |
+| `walk_scale` | this area map's zoom against `walk.yaml`'s (default 1): the same hold walks this many times the table's distance on it; the path and the run's walk both use it. Store a measured value only, never one guessed from the drawing |
 | `walk_fit` | start value of how far the party really walks against the hold table (default 1; only dungeons with `minimap: false`); the run learns it further |
 | `par` | seconds one run of this map should take, from a recording of a run played by hand (`another-macro`'s `docs/dungeon-data.md`). The run outcome has an "Over par:" line naming each map that took more than 1.5 times its par, and Statistics lists them. Without it the map has no par |
 | `portal` | a side trip open only some runs: `{sign: [x, y], at: [x, y], what: <name>}`. When the area map (read on arrival with the sparkles) shows a door icon near `sign`, the run plans `at` as one more stop, taps the field's door sign there, taps the "!" on the trip's map, comes back and goes on; the report says `<what>: taken` (or what went wrong) |
@@ -201,8 +201,8 @@ only what was walked, so on arrival there is usually too little. Then the run wa
 3. The drawing is placed on both streets by the same rule as above.
 
 No stored position is walked to before the drawing is placed, except to look for a stair. Where the party came
-in is remembered on the phone, so a run that begins again on the map can still use it. `walk_scale` comes from
-the placed rows. With no sure line-up the run stops with a screenshot and the live streets in the log (and the
+in is remembered on the phone, so a run that begins again on the map can still use it. Placing a drawing does not
+set `walk_scale`. With no sure line-up the run stops with a screenshot and the live streets in the log (and the
 trail's `placing` events). `fix-from-trail` prints the placed values as screen fractions; store those without
 `units`.
 
@@ -235,11 +235,11 @@ the progress tables. It never overwrites a macro.
   first map a single one is its exit (nothing comes before that map); a boss map's single one is its
   arrival. A blue arrow beside two others is left out.
 - A boss map whose rows or stairs are not given as y values is treated as one with no picture.
-- `walk_scale` comes from evenly spaced street rows; a map with half levels takes the dungeon's other maps'.
+- No `walk_scale` is drafted: the gaps between a drawing's street rows don't tell how far a hold walks.
 - A boss map drawn without streets is treated as one with no picture.
 - An icon sits on the street row its words name ("... of the top row"), else the nearest row; a chest with
   `the "!" is at (x, y)` is stored there.
-- Street rows given as picture pixels make the map `units: picture`, without `walk_scale` or `path`. A drawn boss map
+- Street rows given as picture pixels make the map `units: picture`, without `path`. A drawn boss map
   with one street row is swept. A stone arch or arch counts as a door; a cooking pot and the icons named in the
   choices file's `skip_icons` are not stops.
 - A boss map with no picture is `boss: true, chests_count: 1`: the run sweeps it and says so.
