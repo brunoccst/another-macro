@@ -158,51 +158,22 @@ dungeon shares, so a fix to the shared flow reaches every dungeon at once:
   green (a colour that runs out ends its runs). No colour on = only the party is picked (a safe test). Keys are never bought. A
   dungeon whose run takes more than one key sets `key_cost` (Underworld: 2) in its `dungeon:` block.
 
-So a new dungeon needs **data, not code**: one macro file, copied from
-`macros/dungeon/burning-beast-kings-castle.yaml` with the new name (in its `another_dungeon`
-steps too) and its own `dungeon:` block (era, area/label, map names, each map's layout,
-chests, arrival, exit, boss map; see [dungeon-data.md](dungeon-data.md)). Code changes are
-only needed for a family with its own rules (below).
+So a new dungeon needs **data, not code**: one macro file with its own `dungeon:` block (see
+[dungeon-data.md](dungeon-data.md)), usually written by `another-macro dungeon-draft` from the dungeon's page. Code
+changes are only needed for a family with its own rules.
 
 ### Per dungeon (skill `map-dungeon`)
 
-1. **Interview the user** (step 0 of the skill): anything the dungeon's
-   knowledge base page leaves open, how to reach it (era, continent, location, sub-location, label), key cost,
-   required characters, own currency or special rules.
-2. **Read the dungeon's page** in the knowledge base, or the wiki page when it has none yet
-   ([how](knowledge-base/README.md#rules)): map names (regular/rare), chests per map, minimaps → layouts.
-3. **Line it up on the phone** (the user's OK first; only one thread drives the phone): arrival
-   offsets, stairs, exits. Or the user records the path by hand and Claude turns it into the route.
-4. **Write** the macro YAML with its `dungeon:` block, `dungeon-routes --write`, tests,
-   link it in [All dungeons](#all-dungeons) and [All macros](#all-macros), the wiki's facts in
-   `docs/knowledge-base/dungeons/<dungeon>.md` with the mapping notes.
-   Open a PR; merge once phone-tested.
-
-For a standard dungeon whose page has its area maps, `another-macro dungeon-draft <id>` does step 4 from the
-page and marks the macro **not tested** ([how](dungeon-data.md#drafting-a-macro-from-its-dungeon-page));
-such a macro is merged before its phone test.
+The steps, the questions asked of the user and how to read a map are in the skill:
+[map-dungeon](../.claude/skills/map-dungeon/SKILL.md).
 
 ### Order
 
-1. **Standard dungeons with an era tab** (48 left): same entry as the castle, so only
-   data. Start with the ones that drop tomes or that the user farms; easy low-level ones
-   (Moonlight Forest, Industrial Ruins, Nadara Volcano, Man-eating Marsh) are good first
-   checks that the generic flow holds on a new map style.
-2. **Standard dungeons without an era icon** (Edax Unigan, Entrana, Jasmond, Omegapolis,
-   Underworld, Home's Lost Atelier): ask the user where they are on the Another Dungeon map;
-   may need a new `tab:` field instead of `era:`.
-3. **Families** (one code change each, then data per dungeon):
-   - **Otherlands** (Baruoki / Elzion / Ratle, areas 1-4: 12 dungeons): regions with
-     areas; likely a region pick then an area pick.
-   - **Mysterious Vortex** (7, Very Hard only): chapters 1-3 / 4-6 grouping.
-   - **Temporal Surveillance Ship Kairos** (4 sites, Very Hard).
-   - **Sealed Realm** (Transitory / Ephemeral Time Space).
-4. **Dungeons with a 2x key or a different fight limit** (all 2x green key dungeons, Home's
-   Lost Atelier, Toto Theater World): the until-cleared mode already copes with any limit;
-   check the key-cost box text.
+What is built and tested is in [progress.md](progress.md#map-all-another-dungeons).
 
-Done: Dogma Tower, Burning Beast King's Castle, Sea of Ice, Moonlight Forest, Underworld (Demon's Den and
-the Dimensional Cathedral), and the White Key's Phantom Crystal Dimension.
+1. First runs of the not tested macros whose pages have every map, lowest level first, Hard before Very Hard.
+2. Dungeons that require a particular character wait until the user says so.
+3. Last, the dungeons without map pictures or with no macro yet: mapped on the phone.
 
 ### Idea: an explore mode before a dungeon is mapped
 
