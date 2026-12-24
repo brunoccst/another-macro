@@ -161,6 +161,16 @@ arrival match took maps 2 and 3 as stored.
 Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
 (chests 7/7; its door exits in bright rooms were missed and have their own sign template now, not run on the phone).
 
+Checked without the phone (2026-12-24), all macros marked not tested: every stair meets two streets, and every chest,
+way and sparkle of a map sits on joined streets (a test keeps it; the one exception is map 1 of
+[Zerberiya Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md), whose way at the east end is
+behind a slanted street). Only the phone can tell:
+
+- Whether a door exit in a bright room shows one of the default signs. Only Xeno-Domain's two doors have their own sign.
+- Whether the maps whose stored streets sit more than 0.01 off the middle of the screen are really there, among them
+  [Toto Dreamland](knowledge-base/dungeons/toto-dreamland.md) maps 1-3 and
+  [Former KMS HQ](knowledge-base/dungeons/former-kms-hq.md) maps 1-3.
+
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
