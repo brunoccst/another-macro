@@ -53,6 +53,13 @@ object WalkCalibration {
     private const val SUSPECT = 0.007
     /** The minimap corrects the prediction only when it differs by more than this. */
     private const val CORRECT = 0.008
+    /** Two blobs this close are the same spot. */
+    private const val SAME = 0.003
+    /** The short walk that shows which blob is the party, and the most it can move it. */
+    private const val FIRST_WALK_MS = 700L
+    private const val FIRST_WALK_MAX = 0.05
+    /** An icon's spot is believed to be the party only when nothing else is this close to the prediction. */
+    private const val ICON_DOUBT = 0.02
     /** A party this close to its street's end stands at the wall. */
     private const val WALL = 0.004
 
@@ -93,7 +100,26 @@ object WalkCalibration {
     }
 
     /** The marker nearest the [predicted] spot (fixed gold icons lie along the street too). */
-    fun pick(candidates: List<Point>, predicted: Double): Point? = candidates.minByOrNull { abs(it.x - predicted) }
+    fun pick(candidates: List<Point>, predicted: Double, icons: List<Point> = emptyList()): Point? {
+        val free = candidates.filter { c -> icons.none { same(it, c) } }.minByOrNull { abs(it.x - predicted) }
+        if (free != null && abs(free.x - predicted) < ICON_DOUBT) return free
+        return candidates.minByOrNull { abs(it.x - predicted) }
+    }
+
+    /**
+     * The party among the gold blobs of two looks with a short walk toward [dir] between them: the one that moved that
+     * way along its street. Blobs that stayed where they were are map icons. Null when none moved.
+     */
+    fun walker(before: List<Point>, after: List<Point>, dir: Int): Point? =
+        after.filter { a -> before.none { same(it, a) } }.mapNotNull { a ->
+            before.filter { abs(it.y - a.y) < AreaNav.ROW_TOL && (a.x - it.x) * dir in SAME..FIRST_WALK_MAX }
+                .minOfOrNull { (a.x - it.x) * dir }?.let { a to it }
+        }.minByOrNull { it.second }?.first
+
+    /** The blobs found at the same spot in both looks. */
+    fun icons(before: List<Point>, after: List<Point>): List<Point> = after.filter { a -> before.any { same(it, a) } }
+
+    private fun same(a: Point, b: Point) = abs(a.x - b.x) < SAME && abs(a.y - b.y) < SAME
 
     /** Whether the party stands at the end of its street from [x1] to [x2], walking [dir]. */
     fun atWall(x: Double, x1: Double, x2: Double, dir: Int): Boolean = if (dir > 0) x >= x2 - WALL else x <= x1 + WALL
@@ -173,10 +199,27 @@ object WalkCalibration {
         private var skipped = 0
         private var unclear = 0
 
+        /** Gold blobs that don't move with the party. */
+        private var fixed = emptyList<Point>()
+
         fun go(parts: IntRange, reps: Int, goalCount: Int): String {
             val first = look() ?: return "failed: the area map is blocked"
-            val party = first.party ?: return "failed: the party marker was not read on the area map (start on the field, on a long street of a town)"
             layout = first.streets()
+            // gold map icons look like the party marker: walk a little and see which blob moved
+            var seen = first.candidates
+            var party: Point? = null
+            for (dir in listOf(1, -1)) {
+                Stick.walk(ctx, dir.toDouble(), FIRST_WALK_MS)
+                ctx.wait(0.5)
+                stopOnBattle()
+                val now = look()?.candidates ?: return "failed: the area map is blocked"
+                party = walker(seen, now, dir)
+                fixed = icons(seen, now)
+                MacroLog.i("calibration: markers ${list(seen)} -> ${list(now)}; party ${f3(party?.x)}, ${f3(party?.y)}")
+                if (party != null) break
+                seen = now
+            }
+            if (party == null) return "failed: no marker moved with the party (start on the field, on a long street of a town)"
             x = party.x; rowY = party.y; fresh = true
             street = layout?.let { Route.segOf(it, party) }
             lo = max(0.02, x - span); hi = min(0.98, x + span)
@@ -410,16 +453,18 @@ object WalkCalibration {
         /** The gold blobs of the last look, for the trail. */
         private var markers = ""
 
+        private fun list(points: List<Point>) = points.joinToString(" ") { "${f3(it.x)},${f3(it.y)}" }
+
         private fun look(): AreaNav.View? =
             AreaNav.look(ctx, why = "calibration: where the party is") { emptyList() }.takeIf { !it.blocked }
 
         /** The party on the area map, on the street's row, nearest the spot it is [expected] at. */
         private fun read(expected: Double): Double? {
             val v = look() ?: return null
-            markers = v.candidates.joinToString(" ") { "${f3(it.x)},${f3(it.y)}" }
+            markers = list(v.candidates)
             val onRow = v.candidates.filter { abs(it.y - rowY) < AreaNav.ROW_TOL }
             if (onRow.isEmpty() && v.party != null) ctx.stop("failed: the party left the street it started on (map y ${f3(v.party?.y)}, not ${f3(rowY)})")
-            return pick(onRow, expected)?.x
+            return pick(onRow, expected, fixed)?.x
         }
 
         /**
