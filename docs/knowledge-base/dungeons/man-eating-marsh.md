@@ -99,23 +99,30 @@ The Antiquity tab of the door map, label "Man-eating Marsh". Very Hard takes a r
 
 | Map | Spot | Phone x, y | Seen | Note |
 |---|---|---|---|---|
+| 3 | A chest | (0.527, 0.636) | 2026-12-24 | The chest showed a little further east than the party stopped |
 
 ### What the macro's checks are based on
 
-The wiki data below. No map has been confirmed on the phone.
+The wiki data below. The 2026-12-24 run placed maps 1 to 3 by walking their streets and beat the boss with 3 of 4
+chests.
 
 ### Fallbacks left
 
-- Every map: the drawing's layout cannot be placed on arrival. The macro now walks streets first to place it
-  ([dungeon data](../../dungeon-data.md)); not run on the phone yet.
+- Every map: the drawing's layout cannot be placed on arrival. The macro walks streets first to place it
+  ([dungeon data](../../dungeon-data.md)); that worked on maps 1 to 3.
+- One chest on map 3 was missed: the party stopped a little short of it. The macro now walks into the wall at a
+  street's end for drawn chests near it (not run on the phone yet).
+- Map 4: no layout, swept.
 
 ### Open questions
 
-- The maps' phone positions: the area map shows only the streets the party has walked (on arrival in map 1, a short
-  piece of one street), so they have to come from a walked run.
+- The maps' phone positions are not stored yet: the area map shows only the streets the party has walked, so they
+  have to come from walked runs.
 
 ### History
 
+- 2026-12-24, Very Hard: finished the run that was left inside. A battle starting during a map look stopped it three
+  times until the look was taken again.
 - 2026-12-24, Very Hard: entered, stopped on map 1 before walking. The key is spent and the party was left inside.
 
 ## Icons on the area maps

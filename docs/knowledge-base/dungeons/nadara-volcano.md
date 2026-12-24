@@ -108,7 +108,8 @@ The Antiquity tab of the door map, label "Nadara Volcano". Hard takes a green ke
 | 3 | Chest 6 | (0.354, 0.619) | 2026-12-24 | Dinosaur Scapula x3, after one short step into the wall |
 | 4 | Chest 7 | - | 2026-12-24 | Prayer Script x1, found by the sweep |
 
-The exits of maps 1 to 3 took their ground arrow at the stored spots.
+The exits of maps 1 to 3 took their ground arrow at the stored spots. Map 1's arrow once showed only after a walk a
+little further west (2026-12-24).
 
 ### What the macro's checks are based on
 
@@ -123,7 +124,9 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
   end before it looks (not run on the phone yet).
 - Stairs: the two of map 1 drawn at 0.548 and 0.500 were taken at 0.542 and 0.494. The data holds the taken spots
   (not run on the phone yet).
-- Map 4: no layout. The macro walks left to the chest and on to the boss (not run on the phone yet).
+- Map 4: no layout. The macro walks left to the chest and on to the boss. Run on 2026-12-24.
+- Map 1's exit sign was missed once. The macro now walks into the wall at the street's end before it looks (not run
+  on the phone yet).
 
 ### Open questions
 

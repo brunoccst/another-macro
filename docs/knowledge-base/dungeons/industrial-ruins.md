@@ -106,6 +106,7 @@ The Future tab of the door map, label "Industrial Ruins". Hard takes a green key
 | 3 | Chest 5 | (0.498, 0.499) | 2026-12-24 | In a side room behind the door, to the right of the way in |
 | 3 | Exit | (0.637, 0.610) | 2026-12-24 | A door bubble to press, not a ground arrow. Taken by the macro |
 | 4 | Chest 7 | - | 2026-12-24 | West of the arrival, before the boss: Murmur Script x1 |
+| 4 | Boss | - | 2026-12-24 | West of the chest, short of the west end: a "!" at the broken pod asks "A major trial awaits you" |
 
 ### What the macro's checks are based on
 
@@ -113,7 +114,8 @@ The wiki data below. From the 2026-12-24 runs: maps 1 to 3 walked as stored, map
 
 ### Fallbacks left
 
-- Map 4: no layout. The macro walks left to the chest and on to the boss (not run on the phone yet).
+- Map 4: no layout. The macro walks left to the chest and on to the boss. It walked past the boss's "!" once; the
+  step now presses it (not run on the phone yet).
 - After a side room the next stored walk started a little off (the stairs after map 1's room were missed once). The
   macro now returns to where its walk to the room ended, and walks out of a room in the same short holds it walked in
   (not run on the phone yet).
