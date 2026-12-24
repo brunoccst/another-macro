@@ -147,15 +147,17 @@ WAY_ICON = re.compile(r"double arrow|stairs icon|^(stone )?arch$", re.I)
 SPARKLE_ICON = re.compile(r'(sack|bag) with (a )?"!"', re.I)
 
 
+# a `pick:` dungeon's Maps table: what its Notes cell calls each kind of map
+GROUPS = {"chest maps": "chest", "junk maps": "sparkle", "safe maps": "safe", "boss rooms": "boss"}
 # icon meanings that are no stop of a dungeon with several bosses
 NOT_STOPS = ("something to press", "the page does not say what it means", "left over", "a label")
 
 
 def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: bool = False, skip: tuple = (),
-           several: bool = False) -> dict:
+           several: bool = False, points: bool = False) -> dict:
     """arrival/exit/ways/chests/horrors (and boss spots, with [several] bosses) from the icon table; kinds in [given]
     come from the choices file."""
-    out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": [], "bosses": []}
+    out: dict = {"chests": [], "horrors": [], "ways": [], "arrival": [], "exit": [], "bosses": [], "sparkles": []}
     rows = _table(part, "Icon", where)
     # a blue arrow "most likely to the rare map" is a way only when the map draws no two others
     plain = sum(1 for r in rows if WAY_ICON.search(r["Icon"]) and not r["Icon"].startswith(("Blue", "Red")))
@@ -182,6 +184,8 @@ def _icons(part: list[str], segs: list, where: str, given: set[str], sparkles: b
             kind = "ways"
         elif way:
             kind = "arrival" if first.startswith("arrival") else "exit"
+        elif points and icon == "Sparkle point":
+            kind = "sparkles"  # fixed spots, each drawn: stored, and filtered by the run's arrival look
         elif icon == "Red cross" or re.match(r"(gold )?chest\b", icon, re.I) or re.match(r"chest\b", first):
             kind = "chests"
         elif icon.startswith("Horror") or first.startswith(("horror", "a horror")):
@@ -316,6 +320,38 @@ def _map(row: dict, part: list[str] | None, over: dict, where: str, first: bool 
     return out
 
 
+def _picked_map(row: dict, sections: dict, over: dict, where: str) -> dict:
+    """One map of a `pick:` dungeon (a set of maps, not an order): its group from the Notes cell, its two doors
+    from the icon section headed by its name. Where the party comes in is not stored: the run reads it."""
+    regular = re.sub(r"\s*\(.*\)$", "", row["Regular name"])
+    group = GROUPS.get(row["Notes"].strip().lower())
+    if not group:
+        raise DraftError(f"{where}: the Maps table's Notes cell '{row['Notes']}' names no group of maps")
+    if "(start)" in row["Regular name"]:
+        group = "start"
+    count = int(row["Chests"]) if re.fullmatch(r"\d+", row["Chests"]) else 0
+    if group == "boss":
+        return {"names": [regular], "boss": True, "group": group, "boss_name": regular,
+                "chests_count": count, "unchecked": True, **over}
+    part = next((body for head, body in sections.items() if re.fullmatch(rf"Map \d+, {re.escape(regular)}", head)), None)
+    if part is None:
+        raise DraftError(f"{where}: no '### Map <n>, {regular}' section under the icons")
+    segs, links = (over["segs"], over.get("links", [])) if "segs" in over else _streets(part, where)
+    icons = _icons(part, segs, where, set(over), several=True, points=True)
+    if len(icons["exit"]) != 2:
+        raise DraftError(f"{where}: {len(icons['exit'])} 'exit' icons, need the two doors")
+    out: dict = {"names": [regular], "group": group, "segs": segs, "links": links, "chests": icons["chests"]}
+    if icons["sparkles"]:
+        out.update(sparkles=icons["sparkles"], sparkle_icons=True)
+    if icons["horrors"]:
+        out["horrors"] = icons["horrors"]
+    out.update(exits=icons["exit"], enemies=False, unchecked=True)
+    out.update(over)
+    if len(out["chests"]) != count:
+        raise DraftError(f"{where}: {len(out['chests'])} chest icons, the Maps table says {count}")
+    return out
+
+
 def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, doors_file: Path = DOORS) -> dict:
     """What the page says: {"dungeon": the macro's block, "difficulties": [...], "ticket": bool}."""
     page = pages / f"{dungeon_id}.md"
@@ -368,16 +404,17 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
 
     rows = _table(wiki.get("Maps", []), "Regular name", f"{where}, Maps")
     routes = choices.get("routes")
+    pick = choices.get("pick")  # maps picked at random: the Maps table is a set
     if routes:
         # the maps every route shares; each route's own maps come from the choices file
         rows = rows[:choices["route_after"]]
     boss = choices.get("boss")
     found = []
-    if boss is None and not routes:
+    if boss is None and not routes and not pick:
         found = [r["Enemy"] for r in _table(wiki.get("Fights", []), "Enemy", f"{where}, Fights") if r["Type"] == "Boss"]
     # several bosses and no map marked (boss): each is fought at its spot on the way, then a portal leads out
     several = len(found) > 1 and not any("(boss)" in r["Regular name"] for r in rows)
-    if boss is None and not several and not routes:
+    if boss is None and not several and not routes and not pick:
         if len(found) != 1:
             raise DraftError(f"{where}, Fights: {len(found)} rows of type Boss, need one")
         boss = found[0]
@@ -385,6 +422,10 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     maps = []
     flags = {"sparkles": bool(choices.get("random_sparkles")), "skip": tuple(choices.get("skip_icons") or ())}
     for n, row in enumerate(rows, 1):
+        if pick:
+            over = (choices.get("maps") or {}).get(n) or {}
+            maps.append(_picked_map(row, icons, over, f"{where}, map {n} ({row['Regular name']})"))
+            continue
         part = next((body for head, body in icons.items() if head.startswith((f"Map {n},", f"Map {n} picture"))), None)
         over = (choices.get("maps") or {}).get(n) or {}
         # a dungeon of one map with its one boss: that map is the boss map
@@ -409,7 +450,10 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
             raise DraftError(f"{where}, route {key}: its last map, and only it, must be the boss map")
         taken[key] = {"boss": r["boss"], "words": r["words"], "maps": own}
     _walk_scales(maps + [m for r in taken.values() for m in r["maps"]])
-    if routes:
+    if pick:
+        if not any(m.get("group") == "start" for m in maps) or not any(m.get("boss") for m in maps):
+            raise DraftError(f"{where}, Maps: a picked dungeon needs a start map and a boss room")
+    elif routes:
         if not maps[-1].get("choice"):
             raise DraftError(f"{where}: the last shared map has no `choice` spots in the choices file")
     elif several:
@@ -423,6 +467,10 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
     block.update({k: door[k] for k in ("area", "label") if door.get(k)})
     if requires:
         block["requires"] = requires
+    if pick:
+        block["pick"] = pick
+    if choices.get("currency"):
+        block["currency"] = choices["currency"]
     if boss is not None:
         block["boss"] = boss
     # "2 green keys": the run takes that many, on Very Hard too
@@ -450,6 +498,8 @@ def _scalar(v) -> str:
 
 
 def _flow(v) -> str:
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{k}: {_flow(x)}" for k, x in v.items()) + "}"
     return "[" + ", ".join(_flow(x) for x in v) + "]" if isinstance(v, list) else _scalar(v)
 
 
@@ -465,9 +515,39 @@ def _map_lines(maps: list[dict], pad: str) -> list[str]:
     return out
 
 
+DEFEAT = """  defeat_all: {global: defeat_all, choices: ["on", "off"], help: "After each map's chests, fight the remaining enemies before leaving. Off is faster."}
+  clear_max_battles: {default: 15, show_if: defeat_all, type: number, help: "Most fights for one map, in case the banner is missed (0 = no limit)."}"""
+
+
+def _wording(d: dict) -> dict[str, str]:
+    """The template's sentences that differ for a dungeon with maps picked at random."""
+    if not d.get("pick"):
+        return {
+            "@RUN@": "every chest by the map's fixed path, fighting the\n# battles on the way "
+                     "(defeat_all on: then the enemies left, until they disappear), then the boss.",
+            "@DOES@": "All chests (battles on the way), then the boss.",
+            "@FROM@": "First map to run (number or name). Past map 1 no key is spent.",
+            "@TO@": "Last map to run (number or name).",
+            "@LAYOUT@": "each map's layout and fixed walk.",
+            "@PATHS@": "(tested: false, unchecked maps). Paths are generated by `another-macro dungeon-routes --write`.",
+        }
+    n = d["pick"]["maps"]
+    last = n + 2
+    return {
+        "@RUN@": f"{n} maps picked at random at their doors (every chest or sparkle\n# spot on "
+                 "each, fighting the battles on the way), then one of the bosses.",
+        "@DOES@": f"{n} maps picked at their doors (chest maps first), then a boss.",
+        "@FROM@": f"First part: 1 = start map, 2 to {last - 1} = picked maps, {last} = boss. Past 1 no key is spent.",
+        "@TO@": f"Last part to run (1 to {last}).",
+        "@LAYOUT@": "each map's layout; the maps are a set, not an order, and each walk is planned on arrival.",
+        "@PATHS@": "(tested: false, unchecked maps).",
+    }
+
+
 def macro_text(dungeon_id: str, data: dict) -> str:
     """The new macro file, without its paths."""
     d = data["dungeon"]
+    pick = d.get("pick")
     keys = []
     if "hard" in data["difficulties"]:
         keys.append('  green_key: {default: true, type: bool, help: "use green keys (Hard)"}')
@@ -486,11 +566,15 @@ def macro_text(dungeon_id: str, data: dict) -> str:
         if data["ticket"] else None,
         "@ROUTE@": f'  route: {{default: {next(iter(d["routes"]))}, choices: [{", ".join(d["routes"])}], help: "Which route to take at the route choice. A locked route stops the run."}}'
         if d.get("routes") else None,
+        # the fights of a picked map never run out, so there is nothing to defeat
+        "@DEFEAT@": None if pick else DEFEAT,
     }
     text = TEMPLATE.read_text(encoding="utf-8")
     text = text.replace("@KEYS@", "\n".join(keys))
     for mark, line in optional.items():
         text = text.replace(mark + "\n", line + "\n" if line else "")
+    for mark, line in _wording(d).items():
+        text = text.replace(mark, line)
     text = text.replace("@ID@", dungeon_id).replace("@NAME@", d["name"]).replace("@ERA@", d["era"])
 
     out = ["dungeon:"]

@@ -88,7 +88,12 @@ Positions are fractions of the screen as the opened area map shows them.
 
 With `pick: {maps: 3}` the `maps:` list is a set, not an order: the run is the start map, then that many maps
 picked at random at their doors, then one boss room. Each map is known by its title, and may come again later.
-No macro uses it yet.
+`present-garulea-continent` uses it (not tested).
+
+`dungeon-draft` writes such a macro when the choices file has `pick` (and `currency`) for the dungeon: each row of
+the Maps table is one map, its group read from the Notes cell ("Chest maps", "Junk maps", "Safe maps",
+"Boss rooms"; "(start)" after the name), its two doors from the two exit icons of the "Map n, <name>" section.
+The macro has no `defeat_all` option, and `from` and `to` count places in the run.
 
 | Key | Where | What it means |
 |---|---|---|

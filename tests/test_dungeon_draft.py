@@ -218,6 +218,79 @@ def test_one_difficulty_told_by_its_own_row(tmp_path):
     assert draft(tmp_path, page)["difficulties"] == ["hard"]
 
 
+PICKED = """# Made Up Cave
+
+## From the wiki
+
+### Overview
+
+| Fact | Value |
+|---|---|
+| Recommended level | Hard 80 |
+| Required character | none listed |
+| Entry cost | 2 green keys |
+| Cat Express Ticket | no |
+
+### Maps
+
+| # | Regular name | Rare name | Chests | Notes |
+|---|---|---|---|---|
+| - | Gull Rock | - | - | Junk maps |
+| - | Harbour (start) | - | - | Safe maps |
+| - | Big Bat | - | 1 | Boss rooms |
+
+## Icons on the area maps
+
+### Map 1, Gull Rock
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit (double arrow) | exit | (0.340, 0.355) | no macro yet |
+| Exit (double arrow) | exit | (0.650, 0.355) | no macro yet |
+| Sparkle point | sparkle point | (0.450, 0.364) | no macro yet |
+
+| Street row (y) | Parts (x from to) |
+|---|---|
+| 0.391 | 0.335 to 0.660 |
+| 0.502 | 0.335 to 0.660 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 0.391 and 0.502 | 0.450 |
+"""
+
+
+def test_maps_picked_at_random(tmp_path):
+    choices = """made-up-cave:
+  pick: {maps: 2}
+  currency: [Shell]
+  maps:
+    2: {segs: [[0.391, 0.335, 0.66]], links: [], exits: [[0.34, 0.391], [0.65, 0.391]]}
+"""
+    harbour = PICKED + """
+### Map 2, Harbour
+
+| Icon | Meaning | Phone x, y | Stored in the yaml? |
+|---|---|---|---|
+| Exit (double arrow) | exit | (0.340, 0.391) | no macro yet |
+| Exit (double arrow) | exit | (0.650, 0.391) | no macro yet |
+"""
+    data = draft(tmp_path, harbour, choices)
+    d = data["dungeon"]
+    assert d["pick"] == {"maps": 2} and d["currency"] == ["Shell"] and "boss" not in d
+    rock, start, bat = d["maps"]
+    assert rock["group"] == "sparkle" and rock["sparkles"] == [[0.45, 0.391]] and rock["sparkle_icons"]
+    assert rock["exits"] == [[0.34, 0.391], [0.65, 0.391]] and rock["enemies"] is False and "exit" not in rock
+    assert start["group"] == "start" and start["names"] == ["Harbour"]
+    assert bat["boss_name"] == "Big Bat" and bat["chests_count"] == 1
+    text = dd.macro_text("made-up-cave", data)
+    spec = yaml.safe_load(text)
+    assert spec["dungeon"] == d and "defeat_all" not in spec["params"] and "sparkles" in spec["params"]
+    assert "2 maps picked" in spec["description"]
+    with pytest.raises(dd.DraftError, match="two doors"):
+        draft(tmp_path, harbour.replace("| Exit (double arrow) | exit | (0.650, 0.355) | no macro yet |\n", ""), choices)
+
+
 def specs():
     return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(MACROS.glob("*.yaml"))}
 
