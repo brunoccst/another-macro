@@ -32,6 +32,10 @@ industrial-ruins:
     2: {exit_steps: [ask, "yes"]}
     3: {side_rooms: [[0.426, 0.610, 0.426], [0.498, 0.499, 0.498, 1]]}
     4: {steps: ["chest L 2000", "boss L"]}
+# Tower of Time: map 4's walk to the chest and the boss, as the 2026-12-24 run walked it.
+tower-of-time:
+  maps:
+    4: {steps: [bubble, boss L]}
 # Dream Flower: the bag icons are most likely the ingredient points (the page's reading, not confirmed): not stops yet.
 dream-flower:
   skip_icons: ['Bag with "!"']

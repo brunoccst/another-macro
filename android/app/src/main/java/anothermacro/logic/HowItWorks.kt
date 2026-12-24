@@ -333,7 +333,7 @@ object HowItWorks {
             Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds and flicks first"),
             Step("Walk to the cat's spot by its stored path, with no area map look before or during the walk (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only paces that short range after the approach"),
             Step("If the cat isn't at its spot: pace a few steps each side, growing back and forth, starting on the side it was last found; only when that finds nothing, open the area map once and steer by it (listed as LOOKED AROUND)"),
-            Step("Tap the cat's feather bubble and wait for the book; a cat found a few steps from its spot has the party's spot saved for the next route import"),
+            Step("Tap the cat's feather bubble and tap its talk along until the book shows (no walk meanwhile); a cat found a few steps from its spot has the party's spot saved for the next route import"),
             Step("Battles met on the way: the battle macro with this macro's Battle options " +
                 "(${skills(battle(env.options), "skill_")})", macro = "battle", label = "macro battle"),
         )),

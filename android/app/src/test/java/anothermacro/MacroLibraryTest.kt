@@ -167,6 +167,7 @@ class MacroLibraryTest {
         val sections = MacroDiagram.build(m.spec)
         assertEquals("At the start", sections[0].title)
         assertEquals("Screen 1: ad offer", sections[1].title)
+        assertEquals("Screen 2: premium thanks", sections[2].title)
         assertEquals("No screen recognised", sections.last().title)
         fun calls(nodes: List<MacroDiagram.Node>): List<String> = nodes.flatMap { n ->
             when (n) {
