@@ -170,6 +170,12 @@ and [dungeons/README.md](dungeons/README.md).
 - First run (2026-12-24, about 28 minutes): 129 labels on 9 maps, each with its way replayed, except
   Temporal Surveillance Ship Kairos. Hollow was skipped because OCR reads its tab "OHollow" (the "new" mark
   in front). Snake Bone Island sat by the buttons and was read once only; such a place is now dragged clear.
+- Second run the same day: Hollow mapped (14 labels, all checked). Only the Vaporia map shows there, with
+  no Expand button. Snake Bone Island is at the south-east edge and can't be dragged clear, so it has no
+  stored way. The stored ways are in `known_places.yaml`.
+- Places the wiki marks as fast travel, listed on their own, that neither run saw are marked
+  `unlocked: false`. They may be locked or missed. Places inside a town or an island are not marked,
+  because no panel was checked for them.
 
 ## From the wiki: places
 
