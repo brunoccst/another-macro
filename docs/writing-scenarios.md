@@ -175,7 +175,10 @@ truth; the marker nearest the predicted spot is taken. Gold map icons look like 
 run first walks a little and takes the blob that moved; blobs that did not move are icons. A walk that ends at a street's end is left out.
 The game sometimes pauses for a second or two while the finger is down (about every 60 s), so the
 walk ends short. The macro reads the view's scroll over time: a walk was paused when the view starts to
-move later than 0.9 s, or stands still for more than 0.9 s on the way. The paused time's distance is
+move later than 0.9 s, or stands still for more than 0.9 s on the way. A view that walks scrolls on for
+a moment after the finger lifts, so a pause that runs into the lift shows too: the view already stood
+for 0.15 s or more and does not scroll on. A short walk whose view never moved, also after the lift, was
+paused all of it. The paused time's distance is
 taken off the predicted spot (no map is read for that), and a goal walk that ended short is closed with
 a short walk. A walk with a gap of over 0.5 s between frames is reported as unsure. Part `freezes` starts
 walks just before the next expected pause and saves a screenshot during one (that walk is not scored).
