@@ -89,7 +89,9 @@ None listed on the page beyond what the other sections say.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+- 2026-12-24, first run, map 1 on arrival: the area map showed no readable street (only a stub by the party marker
+  on the minimap), so the drawn map could not be placed and nothing was walked. The area map draws only what was
+  walked; the run now walks streets first to place the drawing ([dungeon data](../../dungeon-data.md)).
 
 ## Icons on the area maps
 

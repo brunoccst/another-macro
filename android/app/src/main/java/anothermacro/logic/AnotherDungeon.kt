@@ -253,6 +253,10 @@ object AnotherDungeon {
     private const val JAR_BUBBLE = "field_jar_bubble"
     /** How far the party walks each way while clearing a map's enemies (area-map units). */
     private const val GRIND_SPAN = 0.09
+    /** Placing a drawing by walking: one hold (map units), the most holds to one end, and the most stairs tried. */
+    private const val PLACE_STEP = 0.06
+    private const val PLACE_STEPS = 10
+    private const val PLACE_STAIRS = 6
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -1307,6 +1311,97 @@ object AnotherDungeon {
         return false
     }
 
+    /** What walking to place a drawing gave: the line-up (null when still unsure), where the party now stands and the last streets read. */
+    private class Walked(val found: CarefulRun.Found?, val party: Point?, val live: AreaNav.Layout?)
+
+    /** One look at the area map while placing a drawing: the party (the marker nearest [last]) and the streets shown. */
+    private fun placingLook(r: Run, last: Point): Pair<Point?, AreaNav.Layout?> {
+        val view = AreaNav.look(r.ctx, why = "first run of this map: walking its streets to place the drawing") { emptyList() }
+        return view.candidates.minByOrNull { abs(it.x - last.x) + 3 * abs(it.y - last.y) } to view.streets()
+    }
+
+    /**
+     * Walks the party's street to one end, to the other, and back to the middle (so the marker covers neither end), so
+     * that the area map shows the whole of it. Null when an end was not reached. No stored number is used.
+     */
+    private fun wholeStreet(r: Run, from: Point): Pair<Point, AreaNav.Layout>? {
+        var at = from
+        val ends = ArrayList<Double>()
+        for (dir in listOf(-1.0, 1.0)) {
+            var still = 0
+            for (step in 0 until PLACE_STEPS) {
+                AreaNav.hold(r.ctx, dir, PLACE_STEP)
+                // a battle cuts the hold short: it says nothing about the street's end
+                val fought = fight(r)
+                val now = placingLook(r, at).first ?: continue
+                still = if (!fought && abs(now.x - at.x) < 0.004) still + 1 else 0
+                at = now
+                if (still >= 2) break
+            }
+            if (still < 2) { MacroLog.i("placing the drawing: no end of the street found walking ${if (dir < 0) "left" else "right"}"); return null }
+            ends += at.x
+        }
+        AreaNav.hold(r.ctx, -1.0, (ends[1] - ends[0]) / 2)
+        fight(r)
+        val (party, live) = placingLook(r, at)
+        return if (party == null || live == null) null else party to live
+    }
+
+    /** Walks under the stair predicted at [stair] and takes it; the party's new spot, or null when there was none to take. */
+    private fun tryStair(r: Run, stair: CarefulRun.Stair, from: Point): Point? {
+        var at = from
+        for (step in 0 until PLACE_STEPS) {
+            val d = stair.x - at.x
+            if (abs(d) < 0.008) break
+            AreaNav.hold(r.ctx, if (d > 0) 1.0 else -1.0, abs(d))
+            fight(r)
+            at = placingLook(r, at).first ?: at
+        }
+        for (nudge in listOf(0.0, 0.008, -0.016)) {
+            if (nudge != 0.0) { AreaNav.hold(r.ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); fight(r); at = placingLook(r, at).first ?: at }
+            AreaNav.flick(r.ctx, stair.up)
+            fight(r)
+            val now = placingLook(r, at).first ?: continue
+            if (abs(now.y - at.y) > 0.05) return now
+            at = now
+        }
+        return null
+    }
+
+    /**
+     * A drawing (`units: picture`) that the streets shown on arrival can't place (the area map draws only what was
+     * walked): the party's street is walked from end to end, which tells what stairs it may have; one of them is taken
+     * and that street walked too; then the drawing is placed on both ([CarefulRun.fitPicture]). No stored position is
+     * walked to before that, except to look for a stair, which either takes the party to another street or does nothing.
+     */
+    private fun placeByWalking(r: Run, idx: Int, layout: AreaNav.Layout, spot: Point, doors: List<Point>, aspect: Double): Walked {
+        val ctx = r.ctx
+        task(r, "Map ${idx + 1}: walking the street to place the map")
+        fun fit(live: AreaNav.Layout) = CarefulRun.fitPicture(layout, live, listOf(spot), doors, aspect)
+        fun note(what: String, live: AreaNav.Layout) {
+            val seen = live.segs.joinToString { "[%.3f, %.3f, %.3f]".format(it.y, it.x1, it.x2) }
+            MacroLog.i("placing the drawing, $what: streets $seen")
+            Trail.event(ctx, "placing", "map" to idx + 1, "what" to what, "spot" to listOf(spot.x, spot.y),
+                "live_segs" to live.segs.map { listOf(it.y, it.x1, it.x2) }, "live_links" to live.links.map { listOf(it.x, it.y1, it.y2) })
+        }
+        val here = placingLook(r, spot).first ?: return Walked(null, null, null)
+        val (at, live) = wholeStreet(r, here) ?: return Walked(null, null, null)
+        note("first street walked", live)
+        fit(live)?.let { return Walked(it, at, live) }
+        val street = CarefulRun.streetAt(live, at) ?: return Walked(null, at, live)
+        var party = at
+        for (stair in CarefulRun.stairsOn(layout, street, CarefulRun.streetFits(layout, street, spot, doors, aspect)).take(PLACE_STAIRS)) {
+            task(r, "Map ${idx + 1}: looking for stairs ${if (stair.up) "up" else "down"} to place the map")
+            val up = tryStair(r, stair, party)
+            if (up == null) { party = placingLook(r, party).first ?: party; continue }
+            task(r, "Map ${idx + 1}: walking the second street to place the map")
+            val (end, both) = wholeStreet(r, up) ?: return Walked(null, up, null)
+            note("second street walked", both)
+            return Walked(fit(both), end, both)
+        }
+        return Walked(null, party, live)
+    }
+
     /**
      * The arrival on an unchecked map with a layout: one look at the area map, the stored layout lined up with it, and the
      * walk planned over the result. When the line-up is unsure the stored values are kept and the run outcome says so.
@@ -1335,8 +1430,24 @@ object AnotherDungeon {
             ctx.wait(1.5)
         }
         // the spots the party can have come in at (none to hold it to on a run that began here)
-        val ways = if (!fresh) emptyList() else stored.arrival?.let { listOf(it) } ?: stored.ways
-        val found = live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
+        val doors = stored.arrival?.let { listOf(it) } ?: stored.ways
+        val ways = if (!fresh) emptyList() else doors
+        var found = live?.let { if (stored.picture) CarefulRun.fitPicture(layout, it, parties, ways, aspect) else CarefulRun.fit(layout, it, parties, ways) }
+        // a drawing that can't be placed from what shows on arrival: walk streets until it can ([placeByWalking])
+        var walkedTo: Point? = null
+        if (stored.picture) {
+            // where the party came in, kept for a later run that begins on this map after it has moved
+            val key = "spot.${r.spec.id}.${idx + 1}"
+            val kept = if (fresh) null else runCatching { ctx.store.get(key)?.split(",")?.let { Point(it[0].toDouble(), it[1].toDouble()) } }.getOrNull()
+            val spot = kept ?: parties.firstOrNull()
+            if (fresh && spot != null) runCatching { ctx.store.put(key, "${spot.x},${spot.y}") }
+            if (found == null && spot != null) {
+                val walked = placeByWalking(r, idx, layout, spot, if (fresh || kept != null) doors else emptyList(), aspect)
+                found = walked.found
+                walkedTo = walked.party
+                live = walked.live ?: live
+            }
+        }
         var ms = found?.let { stored.fitted(it.fit) } ?: stored
         val party = found?.party ?: parties.firstOrNull { !stored.picture && Route.segOf(ms.layout!!, it) != null }
         Trail.event(ctx, "fit", "dungeon" to r.spec.name, "route" to r.spec.route, "map" to idx + 1, "title" to r.rawTitle, "fresh" to fresh,
@@ -1364,7 +1475,7 @@ object AnotherDungeon {
             else if (known == null) r.searched += "map ${idx + 1}: which way is the exit is a guess (no arrival seen)"
             ms = ms.copy(arrival = ms.ways[way], exit = ms.ways[1 - way])
         }
-        val start = if (fresh) ms.arrival ?: party else party ?: ms.arrival
+        val start = walkedTo ?: if (fresh) ms.arrival ?: party else party ?: ms.arrival
         val picked = r.spec.pick > 0 || stored.free
         if (picked) {
             // where the party comes in is not stored: this look is it

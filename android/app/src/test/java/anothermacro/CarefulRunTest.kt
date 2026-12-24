@@ -174,4 +174,35 @@ class CarefulRunTest {
         val other = AreaNav.Layout(listOf(AreaNav.Seg(0.30, 0.10, 0.20), AreaNav.Seg(0.75, 0.70, 0.90)), emptyList())
         assertNull(CarefulRun.fitPicture(drawn, other, listOf(Point(0.15, 0.30)), emptyList(), aspect))
     }
+
+    // a drawing in picture pixels, and where a phone might draw it
+    private val drawn = AreaNav.Layout(
+        listOf(AreaNav.Seg(115.0, 179.0, 375.0), AreaNav.Seg(200.0, 128.0, 486.0), AreaNav.Seg(284.0, 154.0, 325.0), AreaNav.Seg(284.0, 359.0, 566.0)),
+        listOf(AreaNav.Link(320.0, 115.0, 200.0), AreaNav.Link(192.0, 200.0, 284.0), AreaNav.Link(269.0, 200.0, 284.0),
+            AreaNav.Link(372.0, 200.0, 284.0), AreaNav.Link(449.0, 200.0, 284.0)),
+    )
+    private val doors = listOf(Point(524.0, 284.0), Point(218.0, 115.0))
+    private val aspect = 2340.0 / 1080.0
+    private val placed = CarefulRun.Fit(0.00062, 0.29, 0.10, aspect, 0.0)
+
+    @Test fun oneWalkedStreetSaysWhereTheStairsAre() {
+        val street = placed.layout(drawn).segs[3]
+        val spot = placed.at(doors[0])
+        val fits = CarefulRun.streetFits(drawn, street, spot, doors, aspect)
+        assertTrue(fits.isNotEmpty())
+        val stairs = CarefulRun.stairsOn(drawn, street, fits)
+        for (x in listOf(372.0, 449.0)) assertTrue(stairs.any { it.up && kotlin.math.abs(it.x - placed.x(x)) < 0.006 })
+        assertFalse(stairs.any { !it.up })
+    }
+
+    @Test fun aDrawingIsPlacedOnceASecondStreetShows() {
+        val all = placed.layout(drawn)
+        val live = AreaNav.Layout(listOf(all.segs[3], all.segs[1]), listOf(all.links[3], all.links[4]))
+        val got = CarefulRun.fitPicture(drawn, live, listOf(placed.at(doors[0])), doors, aspect)
+        assertNotNull(got)
+        for (p in listOf(Point(179.0, 115.0), Point(486.0, 200.0), Point(154.0, 284.0))) {
+            assertEquals(placed.x(p.x), got!!.fit.x(p.x), 0.008)
+            assertEquals(placed.y(p.y), got.fit.y(p.y), 0.018)
+        }
+    }
 }

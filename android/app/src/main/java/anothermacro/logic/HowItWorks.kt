@@ -121,7 +121,7 @@ object HowItWorks {
             val sub = ArrayList<Step>()
             if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
                 "one look at the area map lines the stored streets and stops up with the live ones, then they are walked " +
-                    (if (m.picture) "; this map is stored as the wiki drew it, so with no sure line-up the run stops there, with the live streets in the log"
+                    (if (m.picture) "; this map is stored as the wiki drew it, so it walks the party's street from end to end, takes a stair and walks that street too until the drawing can be placed, and with no sure line-up stops there, with the live streets in the log"
                     else " (no sure line-up: the stored values, and the run outcome says so)") +
                     (if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
                     "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"

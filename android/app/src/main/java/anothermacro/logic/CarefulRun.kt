@@ -114,6 +114,48 @@ object CarefulRun {
         return Found(best.fit, best.party)
     }
 
+    /** A stair a placement predicts on a walked street: at [x], leading up or down. */
+    data class Stair(val x: Double, val up: Boolean)
+
+    /** The street of [live] that [spot] stands on; null when it stands on none. */
+    fun streetAt(live: AreaNav.Layout, spot: Point): AreaNav.Seg? =
+        live.segs.filter { abs(it.y - spot.y) < AreaNav.ROW_TOL && spot.x >= it.x1 - SLACK && spot.x <= it.x2 + SLACK }
+            .minByOrNull { abs(it.y - spot.y) }
+
+    /**
+     * Every way one street of a drawing ([units: picture]), walked from end to end ([street] on the area map), can be
+     * one of the stored streets: the lengths give the scale. [spot] is where the party came in: placements that put one
+     * of [ways] there are the only ones kept, when there are any. These only say where to look for a stair; a map is
+     * placed by [fitPicture], once a second street shows.
+     */
+    fun streetFits(stored: AreaNav.Layout, street: AreaNav.Seg, spot: Point, ways: List<Point>, aspect: Double): List<Fit> {
+        val rows = stored.segs.map { it.y }.distinct().sorted()
+        val gap = rows.zipWithNext { a, b -> b - a }.minOrNull() ?: return emptyList()
+        if (aspect <= 0) return emptyList()
+        val all = stored.segs.mapNotNull { s ->
+            val k = (street.x2 - street.x1) / (s.x2 - s.x1)
+            if (k * aspect * gap < MIN_ROW_GAP || k * aspect * gap > MAX_ROW_GAP) null
+            else Fit(k, street.x1 - k * s.x1, street.y - k * aspect * s.y, aspect, 0.0)
+        }
+        val at = all.filter { f -> ways.any { w -> abs(f.x(w.x) - spot.x) < NEAR_WAY && abs(f.y(w.y) - spot.y) < AreaNav.ROW_TOL } }
+        return at.ifEmpty { all }
+    }
+
+    /** The stairs that [fits] put on [street], each once: the ones to try for reaching a second street. */
+    fun stairsOn(stored: AreaNav.Layout, street: AreaNav.Seg, fits: List<Fit>): List<Stair> {
+        val out = ArrayList<Stair>()
+        for (f in fits) for (k in f.layout(stored).links) {
+            if (k.x < street.x1 - SLACK || k.x > street.x2 + SLACK) continue
+            val up = when {
+                abs(k.y2 - street.y) < AreaNav.ROW_TOL -> true
+                abs(k.y1 - street.y) < AreaNav.ROW_TOL -> false
+                else -> continue
+            }
+            if (out.none { it.up == up && abs(it.x - k.x) < NEAR_WAY / 2 }) out += Stair(k.x, up)
+        }
+        return out
+    }
+
     /** The distance of two street rows of a drawing, on the phone (fraction of the screen's height). */
     private const val MIN_ROW_GAP = 0.095
     private const val MAX_ROW_GAP = 0.14
