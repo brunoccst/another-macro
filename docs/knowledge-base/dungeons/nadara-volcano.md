@@ -118,7 +118,9 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 - Maps 1 to 3 are confirmed, so they are no longer lined up with the area map on arrival (on the first run the
   line-up failed: the map shows only the walked part).
-- A chest "!" can show after the 3 second watch, so the macro looks around once before it opens it.
+- A chest "!" can show after the 3 second watch, so the macro looks around once before it opens it. On map 3 the
+  screenshots of chests 4 and 6 show the party still short of the chest, at the end of its street: the macro now
+  walks further into that wall before it looks around (not run on the phone yet).
 - Map 4: no layout, so the macro sweeps it.
 
 ### Open questions
@@ -127,6 +129,7 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 ### History
 
+- 2026-12-24, Hard, second run: chests 7 of 7, 12 battles, boss beaten in 10m 39s. No line-up fallback.
 - 2026-12-24, Hard, first run: chests 7 of 7, 11 battles, boss Dark Salamander beaten in 10m 32s.
 
 ## Icons on the area maps
