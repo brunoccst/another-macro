@@ -23,11 +23,11 @@ class TotoStairTest {
     }
 
     @Test fun theRestOfACutHoldIsWhatWasNotSeenWalking() {
-        // walking seen to 550 ms, 150 ms of it the battle lag: 0.04 of the table's distance at fit 0.5 is 0.02
-        assertEquals(0.02, Route.cutRest(table, 0.5, 0.04, 100, 550), 1e-9)
+        // walking seen to 550 ms, 150 ms of it the battle lag: 400 ms of a slide planned over 400 ms, at fit 0.5
+        assertEquals(0.04 - 0.5 * (0.0292 * 0.4 - 0.0050 * 0.4 - 0.0023), Route.cutRest(table, 0.5, 0.04, 100, 550, 400), 1e-9)
         // stopped at once: all of it is left
-        assertEquals(0.04, Route.cutRest(table, 0.5, 0.04, 0, 0), 1e-9)
+        assertEquals(0.04, Route.cutRest(table, 0.5, 0.04, 0, 0, 2000), 1e-9)
         // walked to the end: nothing (never negative)
-        assertTrue(Route.cutRest(table, 1.0, 0.04, 100, 900) == 0.0)
+        assertTrue(Route.cutRest(table, 1.0, 0.04, 100, 2000, 1900) == 0.0)
     }
 }

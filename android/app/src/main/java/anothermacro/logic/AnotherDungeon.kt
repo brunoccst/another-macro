@@ -2909,7 +2909,7 @@ object AnotherDungeon {
     private fun readSpot(r: Run, l: AreaNav.Layout, near: Point, why: String, minimapFirst: Boolean = false): Point? {
         fun areaMap() = AreaNav.look(r.ctx, why = why) { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
             .minByOrNull { abs(it.x - near.x) + 2 * abs(it.y - near.y) }
-        val seen = (if (minimapFirst) Route.seen(r.ctx, l, listOf(near), why) { areaMap() } else areaMap()) ?: return null
+        val seen = (if (minimapFirst) Route.seen(r.ctx, l, listOf(near), why) { areaMap() } else areaMap().also { Route.logRead(r.ctx, it) }) ?: return null
         val seg = Route.segOf(l, seen) ?: return null
         return l.snap(seg, seen.x).also { r.readAt = it; r.foughtSinceRead = false }
     }

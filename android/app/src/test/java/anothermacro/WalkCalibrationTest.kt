@@ -2,6 +2,7 @@ package anothermacro
 
 import anothermacro.logic.ScrollMeter
 import anothermacro.logic.WalkCalibration
+import anothermacro.logic.WalkModel
 import macroforge.Point
 import macroforge.logic.ViewShift
 import org.junit.Assert.assertEquals
@@ -78,17 +79,17 @@ class WalkCalibrationTest {
     }
 
     @Test fun theFormulaUsesTheRealHeldTimeAndThePlannedSlide() {
-        assertEquals(0.0292 * 2.3 - 0.0050 * 2.0 - 0.0023, WalkCalibration.walked(2300, 2000), 1e-9)
+        assertEquals(0.0292 * 2.3 - 0.0050 * 2.0 - 0.0023, WalkModel.walked(2300, 2000), 1e-9)
         // lifting early on a long planned slide walks less; a longer swipe loses less
-        assertTrue(WalkCalibration.walked(1000, 4000) < WalkCalibration.walked(1000, 1000))
-        assertTrue(WalkCalibration.walked(2000, 2000, 0.2) > WalkCalibration.walked(2000, 2000, 0.1))
-        assertEquals(0.0, WalkCalibration.walked(50, 2000), 1e-9)
+        assertTrue(WalkModel.walked(1000, 4000) < WalkModel.walked(1000, 1000))
+        assertTrue(WalkModel.walked(2000, 2000, 0.2) > WalkModel.walked(2000, 2000, 0.1))
+        assertEquals(0.0, WalkModel.walked(50, 2000), 1e-9)
     }
 
     @Test fun theAskedTimeGivesTheDistanceBack() {
-        val ask = WalkCalibration.askMs(0.05, 300, 1.04)
-        assertEquals(0.05, WalkCalibration.walked(ask + 300, ask) * 1.04, 1e-4)
-        assertEquals(100L, WalkCalibration.askMs(0.001, 300, 1.0))
+        val ask = WalkModel.askMs(0.05, 300, 1.04)
+        assertEquals(0.05, WalkModel.walked(ask + 300, ask) * 1.04, 1e-4)
+        assertEquals(100L, WalkModel.askMs(0.001, 300, 1.0))
     }
 
     private fun sample(dir: Int, scroll: Double?, moved: Double, raw: Double = 0.0) =
@@ -142,11 +143,11 @@ class WalkCalibrationTest {
     }
 
     private fun check(r: Recorded, paused: Boolean) {
-        val still = WalkCalibration.pauses(r.track, r.dir, r.held)
+        val still = WalkModel.pauses(r.track, r.dir, r.held)
         assertEquals("${r.name}: $still", paused, still.isNotEmpty())
-        assertFalse(r.name, WalkCalibration.unsure(r.track, r.held, 1.0))
-        val scale = (r.predicted - r.before) * r.dir / WalkCalibration.walked(r.held, r.slide)
-        val end = WalkCalibration.corrected(r.before, r.predicted, r.dir, still, r.slide, scale)
+        assertFalse(r.name, WalkModel.unsure(r.track, r.held, 1.0))
+        val scale = (r.predicted - r.before) * r.dir / WalkModel.walked(r.held, r.slide)
+        val end = WalkModel.corrected(r.before, r.predicted, r.dir, still, r.slide, scale)
         assertEquals("${r.name}: $still", r.after, end, 0.005)
     }
 
@@ -159,7 +160,7 @@ class WalkCalibrationTest {
     }
 
     @Test fun withNoFrameAfterTheLiftAPauseAtTheEndIsNotClaimed() {
-        for (r in END_STOPS) assertTrue(r.name, WalkCalibration.pauses(r.track.filter { it.first <= r.held }, r.dir, r.held).isEmpty())
+        for (r in END_STOPS) assertTrue(r.name, WalkModel.pauses(r.track.filter { it.first <= r.held }, r.dir, r.held).isEmpty())
     }
 
     @Test fun recordedNormalWalksAreNotTakenAsPaused() {
@@ -168,17 +169,17 @@ class WalkCalibrationTest {
 
     @Test fun framesTooFarApartOrUnclearSayNothing() {
         val track = listOf(0L to 0.0, 100L to 0.0, 200L to 0.1, 900L to 0.5)
-        assertTrue(WalkCalibration.unsure(track, 900, 1.0))
-        assertTrue(WalkCalibration.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 1000, 1.0))
-        assertTrue(WalkCalibration.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 200, 0.1))
-        assertFalse(WalkCalibration.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 200, 1.0))
+        assertTrue(WalkModel.unsure(track, 900, 1.0))
+        assertTrue(WalkModel.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 1000, 1.0))
+        assertTrue(WalkModel.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 200, 0.1))
+        assertFalse(WalkModel.unsure(listOf(0L to 0.0, 100L to 0.1, 200L to 0.2), 200, 1.0))
     }
 
     @Test fun theCorrectionNeverGoesBehindTheStart() {
-        val all = listOf(WalkCalibration.Still(0, 5000))
-        assertEquals(0.5, WalkCalibration.corrected(0.5, 0.53, 1, all, 1000, 1.0), 1e-9)
-        assertEquals(0.5, WalkCalibration.corrected(0.5, 0.47, -1, all, 1000, 1.0), 1e-9)
-        assertEquals(0.53, WalkCalibration.corrected(0.5, 0.53, 1, emptyList(), 1000, 1.0), 1e-9)
+        val all = listOf(WalkModel.Still(0, 5000))
+        assertEquals(0.5, WalkModel.corrected(0.5, 0.53, 1, all, 1000, 1.0), 1e-9)
+        assertEquals(0.5, WalkModel.corrected(0.5, 0.47, -1, all, 1000, 1.0), 1e-9)
+        assertEquals(0.53, WalkModel.corrected(0.5, 0.53, 1, emptyList(), 1000, 1.0), 1e-9)
     }
 
     @Test fun aTimedWalkStartsJustBeforeTheNextPause() {
