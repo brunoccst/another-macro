@@ -377,7 +377,12 @@ object PhantomCrystal {
         // a confirmation box: the answer that goes ahead (never a purchase: every tap goes through the guard)
         val after = ctx.readText()
         MacroLog.i("after Quit: ${after.joinToString(" | ") { it.text }.take(200)}")
-        after.firstOrNull { val t = Ocr.norm(it.text); t == "yes" || t == "ok" }?.let { ctx.tapExact(it.center); ctx.wait(2.0) }
+        fun agree(lines: List<Ocr.Line>) {
+            val button = lines.firstOrNull { val t = Ocr.norm(it.text); t == "yes" || t == "ok" } ?: return
+            if (Price.refuses(lines.joinToString(" ") { it.text })) ctx.stop("safety stop: leaving the dimension asks for a cost, not answered")
+            ctx.tapExact(button.center)
+        }
+        agree(after); ctx.wait(2.0)
         // wait for the way out of the dimension: the field outside, or the Another Dungeon screen
         val end = System.currentTimeMillis() + 40_000
         while (System.currentTimeMillis() < end) {
@@ -387,7 +392,7 @@ object PhantomCrystal {
             if (l.any { Ocr.norm(it.text) == "another dungeon" }) { ctx.tapExact(AD_CLOSE); ctx.wait(2.0); return Quit(true, "quit: left the dimension") }
             if (outside(ctx)) return Quit(true, "quit: left the dimension")
             // yes/ok again when a second box shows
-            l.firstOrNull { val t = Ocr.norm(it.text); t == "yes" || t == "ok" }?.let { ctx.tapExact(it.center) }
+            agree(l)
             ctx.wait(1.0)
         }
         return Quit(false, if (inside(ctx)) "Quit was tapped but the party is still inside" else "Quit was tapped but the way out was never seen")

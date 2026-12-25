@@ -51,6 +51,7 @@ object DoorChoice {
 
     /** Whether Yes may be answered to a door's question: nothing in [text] spends one of [currency] or anything else held. */
     fun mayAnswerYes(text: String, currency: List<String>): Boolean {
+        if (Price.named(text)) return false
         val all = " ${Ocr.norm(text)} "
         return (SPENDS + currency).map { Ocr.norm(it) }.none { it.isNotEmpty() && " $it" in all && (it.length > 4 || " $it " in all) }
     }

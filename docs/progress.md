@@ -199,7 +199,7 @@ on the phone yet. The Picture Room and the Darkness of Treasure are not built.
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow or Graveyard of Tears painting (red
 keys; Tears costs 200 Rust-colored Magic Stones); Shadowed Hall and Horror Hall are not built, and Purgatory is locked until its
 story is cleared. Sorrow's first phone run (2026-12-25, with help) led to the fixed walk to the painting, the way out by the back
-door and the sparkle search, not run on the phone yet. Tears has never run.
+door and the sparkle search, not run on the phone yet. Tears' first run (2026-12-25) was lost at the boss; its other faults are still to fix.
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),

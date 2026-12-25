@@ -141,7 +141,12 @@ At the doors the question or list is read (at most 3 presses a map). The destina
 names. A chest map is taken before a sparkle map, then a safe one; bosses in their listed order. The first door is
 taken at once only when nothing can beat it; else the other is read and the better one taken, a tie keeping the
 door the party stands at. Yes is answered only when the question has no purchase or premium word, none of
-`currency` and none of use, give, trade, exchange, pay, hand over or ticket. More than `pick.maps` + 2 maps
+`currency`, none of use, give, trade, exchange, pay, hand over or ticket, and names no cost.
+
+**Costs, in every dungeon and macro step** (`Price.kt`): a question that names a cost (cost, price, fee, pay, spend,
+an amount of stones, medals, keys, tickets, Git, coins or gems) is never answered Yes, unless it is exactly the price
+the macro expects (a painting's `entry:`; `asked_as:` lists the other names the question uses for the currency).
+Chronos Stones and paid stones are never answered Yes. More than `pick.maps` + 2 maps
 stops the run. At the last place a room whose title matches no map is the boss room the question named. A map
 without a layout is never swept, except a boss room.
 

@@ -967,6 +967,12 @@ object Teleport {
             MacroLog.i("$place: no travel dialog (already here, or not a travel point)")
             return Outcome.NO_DIALOG
         }
+        // only the box's own words: the map behind it has labels of its own
+        val asked = lines.filter { it.center.x in 0.2..0.8 && it.center.y in 0.25..0.75 }.joinToString(" ") { it.text }
+        if (Price.refuses(asked)) {
+            lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tap(it.center) }
+            ctx.stop("safety stop: the trip to $place asks for a cost, answered No: '${asked.take(120)}'")
+        }
         ctx.tap(yes.center)
         ctx.count("trips")
         step("travelling to $place${if (sub.isNotEmpty()) " ($sub)" else ""}")
