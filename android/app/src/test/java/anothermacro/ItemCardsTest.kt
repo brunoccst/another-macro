@@ -109,6 +109,12 @@ class ItemCardsTest {
         assertEquals(emptyList<Card>(), ItemCards.cards(listOf(t("A title", 600, 60), t("Some words", 600, 120), t("More words", 600, 300)), Detail.GEAR, 0.181))
     }
 
+    @Test fun dropsTheIconBeforeAShortCapitalWord() {
+        val names = listOf("O MP Badge", "OMP Badge", "MP Badge", "OHP/SPD Badge", "Orb Badge")
+        val texts = names.flatMapIndexed { i, n -> listOf(t(n, 570, 60 + i * 83), t("Increase MP by 20", 570, 96 + i * 83)) }
+        assertEquals(listOf("MP Badge", "MP Badge", "MP Badge", "HP/SPD Badge", "Orb Badge"), ItemCards.cards(texts, Detail.TEXT).map { it.name })
+    }
+
     @Test fun aSecondReadFillsWhatTheFirstMissed() {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
     }
