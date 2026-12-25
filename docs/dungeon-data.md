@@ -1,13 +1,13 @@
 # Dungeon data: the `dungeon:` block of a dungeon macro
 
-Every Another Dungeon macro carries the dungeon it runs in a top-level `dungeon:` block, kept in
-`dungeons/<macro>.yaml`. The macro file (`macros/dungeon/<macro>.yaml`) is short: it names the shared
-base (`macro-bases/another-dungeon.yaml`) and only what differs, and the macro pack writes the two and
-the data file out as one macro (`core/docs/writing-macros.md`, "Short macros"). Its steps are all one action,
+Every Another Dungeon macro carries the dungeon it runs in a top-level `dungeon:` block, in the same file as the rest
+of the macro, `macros/dungeon/<macro>.yaml`. That file is short: it names what every dungeon shares
+(`shared: another-dungeon`, the file `macros/shared/another-dungeon.yaml`) and only what differs, and the macro pack
+writes each one out in full (`core/docs/writing-macros.md`, "Short macros"). Its steps are all one action,
 `{another_dungeon: <macro>}`, which names the macro itself: the shared engine
 (`android/app/src/main/java/anothermacro/logic/AnotherDungeon.kt`) reads that macro's `dungeon:`
 block and runs it. The flow every dungeon shares (keys, party, walking, battles, chests,
-clearing, rewards) is code, written once; a dungeon is its macro file and its data file. The app's macro runner
+clearing, rewards) is code, written once; a dungeon is its macro file. The app's macro runner
 ignores the block (it only reads the keys it knows), so a dungeon macro is still an ordinary
 macro: it can be saved as a draft through the phone connector and run with its data at once.
 
@@ -324,7 +324,7 @@ a run confirmed a map, its `unchecked` and then the dungeon's `tested: false` ar
 
 `another-macro dungeon-draft <id>` reads `docs/knowledge-base/dungeons/<id>.md` (the standard tables of
 [docs/templates.md](templates.md)) and writes `macros/dungeon/<id>.yaml` (from
-`src/another_macro/dungeon_draft_template.yaml.in`) and `dungeons/<id>.yaml` with its paths, plus its rows in [macros.md](macros.md) and
+`src/another_macro/dungeon_draft_template.yaml.in`) with its `dungeon:` block and paths, plus its rows in [macros.md](macros.md) and
 the progress tables. It never overwrites a macro.
 
 - Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key

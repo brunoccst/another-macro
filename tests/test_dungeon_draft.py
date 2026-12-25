@@ -15,13 +15,12 @@ MACROS = ROOT / "macros/dungeon"
 
 
 def full(tmp_path, data, dungeon_id="made-up-cave"):
-    """The drafted macro as the phone gets it: its two files written and expanded."""
-    for d in ("macros/dungeon", "dungeons", "macro-bases"):
+    """The drafted macro as the phone gets it: its file written and expanded."""
+    for d in ("macros/dungeon", "macros/shared"):
         (tmp_path / d).mkdir(parents=True, exist_ok=True)
-    shutil.copy(dd.BASE, tmp_path / "macro-bases")
+    shutil.copy(dd.BASE, tmp_path / "macros/shared")
     f = tmp_path / "macros/dungeon" / f"{dungeon_id}.yaml"
-    f.write_text(dd.macro_text(dungeon_id, data), encoding="utf-8")
-    (tmp_path / "dungeons" / f"{dungeon_id}.yaml").write_text(dd.data_text(dungeon_id, data), encoding="utf-8")
+    f.write_text(dd.macro_text(dungeon_id, data) + dd.data_text(dungeon_id, data), encoding="utf-8")
     return macro_pack.full(f, tmp_path)
 
 PAGE = """# Made Up Cave
@@ -357,19 +356,19 @@ def test_not_tested_marks_agree():
 def test_marking_tested_removes_every_mark(tmp_path, monkeypatch):
     assert UNTESTED, "nothing to try it on"
     name = UNTESTED[0]
-    for attr, path in (("MACROS", MACROS), ("DUNGEONS", dd.DUNGEONS), ("LIST", dd.LIST), ("ROUTINE", dd.ROUTINE)):
+    for attr, path in (("MACROS", MACROS), ("LIST", dd.LIST), ("ROUTINE", dd.ROUTINE)):
         copy = tmp_path / path.relative_to(ROOT)
         copy.parent.mkdir(parents=True, exist_ok=True)
         (shutil.copytree if path.is_dir() else shutil.copy)(path, copy)
         monkeypatch.setattr(dd, attr, copy)
-    shutil.copytree(ROOT / "macro-bases", tmp_path / "macro-bases")
+    shutil.copytree(ROOT / "macros/shared", tmp_path / "macros/shared")
     monkeypatch.setattr(dd.progress, "main", lambda write: 0)
     dd.mark_tested(name)
-    path, block = tmp_path / "macros/dungeon" / f"{name}.yaml", tmp_path / "dungeons" / f"{name}.yaml"
-    text = path.read_text(encoding="utf-8") + block.read_text(encoding="utf-8")
+    path = tmp_path / "macros/dungeon" / f"{name}.yaml"
+    text = path.read_text(encoding="utf-8")
     assert "tested: false" not in text and "unchecked" not in text and "not tested" not in text.lower()
     spec = macro_pack.full(path, tmp_path)
-    assert dr.load_maps(block)
+    assert dr.load_maps(path)
     assert f"{name}.yaml), not tested" not in (tmp_path / "docs/macros.md").read_text(encoding="utf-8")
     routine = yaml.safe_load((tmp_path / "macros/daily/daily-routine.yaml").read_text(encoding="utf-8"))["params"]
     colours = [c for c in ("red", "green") if f"{c}_key" in spec["params"]]

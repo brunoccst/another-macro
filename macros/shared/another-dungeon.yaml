@@ -1,5 +1,5 @@
 # What every Another Dungeon macro shares (macros/dungeon/): the pack tool writes each one out in full
-# (core/docs/writing-macros.md, "Short macros"). $name is the macro's name; its dungeon: block is dungeons/$name.yaml.
+# (core/docs/writing-macros.md, "Short macros"). $name is the macro's name; each macro's file has its own dungeon: block.
 group: dungeon
 icon: chest
 picture_folders: [another_dungeon, menu]
@@ -56,7 +56,6 @@ params:
   discover_sparkles: {optional: true, type: bool, section: Test runs}
 screens: [field, battle_command, battle, battle_result]
 unknown_timeout_s: 120
-load: dungeons/$name.yaml
 
 # the whole run is one action (AnotherDungeon.kt); it starts from the field or inside the dungeon
 handlers:

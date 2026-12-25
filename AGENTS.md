@@ -49,9 +49,8 @@ Run these from the repository root.
 |---|---|
 | `game.yaml` | Game-specific values: package, safety words, macro groups, repo (see `core/docs/game-profile.md`) |
 | `macros/<group>/<name>.yaml` | The macro library, one folder per app tab. Index: `docs/macros.md` |
-| `macros/dungeon/<macro>.yaml` | One short macro per Another Dungeon: its description and what differs from the shared base (`core/docs/writing-macros.md`, "Short macros") |
-| `macro-bases/another-dungeon.yaml` | What every dungeon macro shares: options, handlers, templates. A change for all dungeons goes here |
-| `dungeons/<macro>.yaml` | That dungeon's `dungeon:` block: maps and routes (`docs/dungeon-data.md`) |
+| `macros/dungeon/<macro>.yaml` | One file per Another Dungeon: its description, what differs from the shared part, and its `dungeon:` block with the maps and routes (`docs/dungeon-data.md`) |
+| `macros/shared/another-dungeon.yaml` | What every dungeon macro shares: options, handlers, templates. A change for all dungeons goes here. Not a macro itself (`core/docs/writing-macros.md`, "Short macros") |
 | `android/app/src/main/java/anothermacro/logic/` | The game's own steps in Kotlin (`AnotherEdenPlugin.kt`, `AnotherDungeon.kt`, `PhantomCrystal.kt`, `Teleport.kt`, ...) |
 | `src/another_macro/` | Python data tools and the template libraries |
 | `docs/knowledge-base/` | ALL game knowledge (section 5.2) |
@@ -90,7 +89,7 @@ Examples:
 |---|---|
 | A new macro step that any game could use (e.g. "wait until a template disappears") | macro-forge |
 | A fix in how the runner reads `params:` | macro-forge |
-| A new route in `dungeons/sea-of-ice.yaml` | another-macro |
+| A new route in `macros/dungeon/sea-of-ice.yaml` | another-macro |
 | A template crop of a game button | another-macro |
 | A game fact from the wiki | another-macro, the "From the wiki" section of the page in `docs/knowledge-base/` |
 
@@ -196,8 +195,11 @@ These hold for macros you write and for any phone work you do.
    dungeon data's `boss_skills:` (why, on the dungeon's knowledge base page); `boss_setup` still wins.
 8. **Every new macro is listed.** Add it to `docs/macros.md`. Its
    `group:` must match its folder. Tests check this.
+8b. **Everything macro-related goes under `macros/`, one file per macro (user, 2026-12-25).** A dungeon's options,
+   coordinates and paths are one file; never split a macro's data into a second folder. What a family shares goes
+   in `macros/shared/`. (The template crops and data files still under `src/another_macro/` move there next.)
 9. **New dungeon** → use the `map-dungeon` procedure (section 8). Maps and routes go in the
-   `dungeons/<macro>.yaml` (`docs/dungeon-data.md`).
+   `macros/dungeon/<macro>.yaml` (`docs/dungeon-data.md`).
 
 9a. **A map the user shares is read in full (user, 2026-12-14).** When the user shares a map of a dungeon
     (a wiki page or a screenshot of the game's area map), read the whole map, note every icon and

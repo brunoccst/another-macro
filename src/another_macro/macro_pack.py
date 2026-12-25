@@ -38,8 +38,13 @@ def macros(root: Path = ROOT) -> dict[str, tuple[Path, dict]]:
     return tool.macros(root)
 
 
+def macro_files(root: Path = ROOT) -> list[Path]:
+    """Every macro file of macros/ (macros/shared/ holds no macros)."""
+    return tool.macro_files(root)
+
+
 def full(path: Path, root: Path = ROOT) -> dict:
-    """One macro file as the phone gets it: a short one (base:, load:) written out in full."""
+    """One macro file as the phone gets it: a short one (shared:) written out in full."""
     spec = tool.expand(root, path)
     return yaml.safe_load(path.read_text(encoding="utf-8")) if spec is None else spec
 

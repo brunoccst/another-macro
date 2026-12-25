@@ -4,7 +4,55 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Mysterious Vortex - Land of Ro.
 name: mysterious-vortex-land-of-ro
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Land of Ro. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
 options: [sparkles, without_chests]
 without: [cat_ticket]
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/mysterious-vortex-land-of-ro.md and not checked on the phone
+# (tested: false, unchecked maps). The portal step is unchecked too.
+dungeon:
+  name: Mysterious Vortex - Land of Ro
+  era: Antiquity
+  tested: false
+  label: Mysterious Vortex
+  portal: {words: [Land of Ro]}
+  boss: Ancestor Gaishin
+  maps:
+    - names: [Cradle Tower - Dream Room]
+      units: picture
+      segs: [[419, 266, 1028], [538, 306, 991], [657, 266, 492], [657, 650, 1067]]
+      links: [[551, 419, 538], [860, 419, 538], [397, 538, 657], [774, 538, 657]]
+      chests: []
+      sparkle_icons: true
+      exit: [320, 419]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Mercy Keep - Dragon Room, Mercy Keep - Tiger Room]
+      units: picture
+      segs: [[420, 378, 1123], [539, 301, 1084], [657, 416, 970]]
+      links: [[462, 420, 539], [614, 420, 539], [846, 420, 539], [1000, 420, 539], [539, 539, 657], [730, 539, 657]]
+      chests: []
+      horrors: [[741, 657]]
+      sparkle_icons: true
+      ways: [[923, 420], [308, 539]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Mercy Keep - Dawn Room, Mercy Keep - Moonless Room]
+      units: picture
+      segs: [[419, 436, 1105], [539, 474, 720], [539, 833, 1067], [657, 320, 1105]]
+      links: [[655, 419, 539], [907, 419, 539], [558, 539, 657], [981, 539, 657]]
+      chests: []
+      horrors: [[835, 539]]
+      sparkle_icons: true
+      ways: [[1054, 419], [366, 657]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Land of Ro - Wailing Room]
+      boss: true
+      chests_count: 1
+      unchecked: true

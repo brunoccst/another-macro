@@ -4,7 +4,55 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Mysterious Vortex - The Tower Argentauri.
 name: mysterious-vortex-the-tower-argentauri
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - The Tower Argentauri. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
 options: [sparkles, without_chests]
 without: [cat_ticket]
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/mysterious-vortex-the-tower-argentauri.md and not checked on the phone
+# (tested: false, unchecked maps). The portal step is unchecked too.
+dungeon:
+  name: Mysterious Vortex - The Tower Argentauri
+  era: Antiquity
+  tested: false
+  label: Mysterious Vortex
+  portal: {words: [Tower Argentauri]}
+  boss: Alma Eterna
+  maps:
+    - names: [Tower Argentauri - Sapphire]
+      units: picture
+      segs: [[393, 205, 396], [393, 704, 934], [538, 244, 780], [538, 857, 973], [683, 205, 512], [683, 589, 666]]
+      links: [[358, 393, 538], [741, 393, 538], [896, 393, 538], [282, 538, 683], [473, 538, 683], [627, 538, 683]]
+      chests: []
+      sparkle_icons: true
+      exit: [244, 393]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower Argentauri - Emerald, Tower Argentauri - Jade]
+      units: picture
+      segs: [[393, 289, 557], [539, 173, 404], [539, 481, 941], [684, 213, 709], [684, 780, 941]]
+      links: [[364, 393, 539], [517, 393, 539], [249, 539, 684], [634, 539, 684], [823, 539, 684]]
+      chests: []
+      horrors: [[813, 684]]
+      sparkle_icons: true
+      ways: [[211, 539], [902, 539]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower Argentauri - Ruby, Tower Argentauri - Bloodstone]
+      units: picture
+      segs: [[394, 557, 696], [394, 824, 940], [538, 212, 518], [538, 630, 940], [684, 173, 863]]
+      links: [[671, 394, 538], [902, 394, 538], [288, 538, 684], [480, 538, 684], [786, 538, 684]]
+      chests: []
+      horrors: [[688, 394]]
+      sparkle_icons: true
+      ways: [[863, 394], [212, 684]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower Argentauri - Basement Lab]
+      boss: true
+      chests_count: 1
+      unchecked: true
