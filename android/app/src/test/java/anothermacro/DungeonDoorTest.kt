@@ -46,6 +46,19 @@ class DungeonDoorTest {
         assertEquals("Area 1", DungeonDoor.partOf(listOf(line("Area 1")), listOf("area"), arrayOf("Area 1"), listOf("Area 1", "Area 2"))?.text)
     }
 
+    @Test fun aWordSharedWithAnotherKindOfNameStillTellsSiblingsApart() {
+        fun line(text: String) = Ocr.Line(text, Region(0.3, 0.5, 0.2, 0.04))
+        val crystal = "Antiquity Zerberiya Continent: Crystal"
+        val others = listOf(crystal, "Antiquity Zerberiya Continent: Thunder", "Antiquity Zerberiya Continent: Shade", "Phantom Crystal Dimension")
+        val words = listOf("antiquity", "zerberiya", "continent", "crystal")
+        assertEquals(listOf("crystal"), DungeonDoor.ownWords(words, arrayOf(crystal), others))
+        assertNull(DungeonDoor.partOf(listOf(line("Antiquity Zerberiya")), words, arrayOf(crystal), others))
+        assertFalse(DungeonDoor.hasOwnWord("Antiquity Zerberiya Continent", arrayOf(crystal), others))
+        assertTrue(DungeonDoor.hasOwnWord("Antiquity Zerberiya Continent: Crysta1", arrayOf(crystal), others))
+        // a shorter map label of its own is never held to the dungeon's words
+        assertTrue(DungeonDoor.hasOwnWord("Ephemeral", arrayOf("Ephemeral Time Space", "Ephemeral"), listOf("Transitory Time Space")))
+    }
+
     @Test fun seedPanIsReadAsDrags() {
         val d = KnownDoors.parseSeed("Sea of Ice: {era: Antiquity, pan: [[0.6, 0.43, 0.25, 0.5]]}").single()
         assertEquals(1, d.pan!!.size)
@@ -128,11 +141,12 @@ class DungeonDoorTest {
     @Test fun aTripToAStoredDoorSpotTakesNoMoreDragsThanNeededFromAnyOpeningView() {
         val seed = java.io.File(root(), "src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml").readText()
         val doors = KnownDoors.parseSeed(seed).filter { it.map != null }
-        assertEquals(3, doors.size)
+        assertEquals(9, doors.size)
         val places = places()
         for (door in doors) {
             val labels = places.entries.filter { it.value.era == door.era && it.value.continent == door.continent && it.value.map != null }
-                .map { MapLocate.Known(it.key.substringBefore('|'), it.value.map!!) }
+                .map { MapLocate.Known(it.key.substringBefore('|'), it.value.map!!) } +
+                KnownDoors.spots(doors, door.era, door.mapContinent!!)
             tripsAreStraight(door.dungeon, door.map!!, door.area ?: door.label ?: door.dungeon, labels)
         }
     }

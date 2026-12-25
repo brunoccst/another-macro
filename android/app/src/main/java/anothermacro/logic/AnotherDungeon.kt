@@ -8476,7 +8476,7 @@ object AnotherDungeon {
     /** [tapText] outside a run (DungeonDoor.kt): the same purchase guard. */
     internal fun tapText(
         ctx: Context, vararg wants: String, exact: Boolean = false, tries: Int = 3,
-        minY: Double = 0.0, minX: Double = 0.0, maxX: Double = 1.0,
+        minY: Double = 0.0, minX: Double = 0.0, maxX: Double = 1.0, accept: (Ocr.Line) -> Boolean = { true },
     ): Ocr.Line? {
         repeat(tries) {
             val lines = ctx.readText()
@@ -8489,7 +8489,7 @@ object AnotherDungeon {
                 val n = Ocr.norm(want)
                 val hit = lines.firstOrNull { l ->
                     val t = Ocr.norm(l.text)
-                    l.center.y >= minY && l.center.x in minX..maxX && t.isNotEmpty() &&
+                    l.center.y >= minY && l.center.x in minX..maxX && t.isNotEmpty() && accept(l) &&
                         (if (exact) t == n else t == n || t.contains(n) || Ocr.similarity(l.text, want) >= 0.8)
                 }
                 if (hit != null) {

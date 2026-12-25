@@ -290,11 +290,15 @@ dragged sideways, Ephemeral needing Very Hard). Fixed the same day and run again
 Riftbreaker, Dreamslip and the wait for the door "!" passed too. Searched, not at the stored way: Ruins of Rucyana,
 Dreamslip, the three Zerberiya and City of Lost Paradise (the phone now keeps their pan).
 
-No needless map drags (2026-12-25), not run on the phone yet: a search reads the nearest parts first and never a part
-twice, the view's position is followed through a whole trip (from any opening view: it depends on the last dungeon
-or on where the party is), and a found door label's spot is kept instead of a list of drags. Spots for Ruins of
-Rucyana, Dogma Tower and Dreamslip are stored from the recorded runs; the four Zerberiya doors learn theirs on the phone. Pans learned on the phone before are no longer read. To check: `mode: map_doors` 63 of 63
-with no search, about 11 drags or fewer on the nine doors that took 62, and one made-up missing spot.
+No needless map drags (2026-12-25): a search reads the nearest parts first and never a part twice, the view's
+position is followed through a whole trip (from any opening view: it depends on the last dungeon or on where the party
+is), and a found door label's spot is kept instead of a list of drags. Run on the phone 2026-12-25: `mode: map_doors`
+63 of 63 in 25 minutes, the nine slow doors about 41 drags (62 before; about 19 without one Zerberiya door), and all
+six World Map places tried were reached (one on the second try). Searched once: the Zerberiya doors, City of Lost
+Paradise and Future Garulea, and Port Arinto's first try failed on the Antiquity tab. Fixed the same day, not run on
+the phone yet: those doors have stored spots and the door spots also locate the door map's view; a search no longer
+drags toward a sibling name's shared words or takes the continent's banner for a door; an era tab that is open already
+is not tapped, and a label under a tab that takes the tap is moved off it. To check: the five doors and Port Arinto.
 
 ## Read the player's items
 

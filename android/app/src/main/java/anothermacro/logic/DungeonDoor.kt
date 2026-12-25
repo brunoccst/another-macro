@@ -270,10 +270,41 @@ object DungeonDoor {
     private fun doorNames(ctx: Context) = KnownDoors.names(ctx).flatMap { listOf(it.key, it.value) }
 
     /** Tap one of [wants]' label, written on one line or two. */
-    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int, near: Point? = null): Ocr.Line? =
-        if (!readable(wants)) symbolLabel(ctx.readText(), wants, maxX, near)?.also { ctx.tapExact(it.center) }
-        else AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
-            ?: wrappedLabel(ctx.readText(), wants, minY, maxX, doorNames(ctx))?.also { ctx.tapExact(it.center) }
+    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int, near: Point? = null): Ocr.Line? {
+        if (!readable(wants)) return symbolLabel(ctx.readText(), wants, maxX, near)?.also { ctx.tapExact(it.center) }
+        val others = doorNames(ctx)
+        // the continent's banner reads almost like a label named after the continent: it lacks the door's own word
+        val own = { l: Ocr.Line -> hasOwnWord(l.text, wants, others) }
+        return AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries, accept = own)
+            ?: wrappedLabel(ctx.readText(), wants, minY, maxX, others)?.takeIf(own)?.also { ctx.tapExact(it.center) }
+    }
+
+    /**
+     * The words of the wanted label ([words]) that none of its sibling names has. Siblings: the [others]
+     * with at least half of those words (a name that only shares one, like another dungeon's "Crystal", is none).
+     * All of [words] when there is no sibling.
+     */
+    internal fun ownWords(words: List<String>, wants: Array<String>, others: List<String>): List<String> {
+        val wanted = wants.map { Ocr.norm(it) }
+        val siblings = others.map { Ocr.norm(it) }.filter { it !in wanted }.map { it.split(" ") }
+            .filter { theirs -> words.count { it in theirs } >= (words.size + 1) / 2 }
+        return words.filter { w -> siblings.none { w in it } }
+    }
+
+    /**
+     * Whether [text] has one of the words that tell the wanted label from its siblings (read roughly).
+     * True for a door with a shorter map label, and when no word tells it apart.
+     */
+    internal fun hasOwnWord(text: String, wants: Array<String>, others: List<String>): Boolean {
+        if (wants.map { Ocr.norm(it) }.distinct().size != 1) return true
+        val words = longWords(wants.first())
+        val own = ownWords(words, wants, others)
+        if (own.isEmpty() || own.size == words.size) return true
+        val read = Ocr.norm(text).split(" ")
+        return own.any { w -> read.any { w in it || Ocr.similarity(it, w) >= 0.7 } }
+    }
+
+    private fun longWords(name: String) = Ocr.norm(name).split(" ").filter { it.length >= 4 }
 
     private fun expand(ctx: Context) {
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
@@ -373,7 +404,9 @@ object DungeonDoor {
         val worldSpot = place?.takeIf { readable(arrayOf(target)) }?.let { KnownPlaces.map(ctx, target, it.era) }
         val at = worldSpot ?: place?.map
         val continent = place?.let { it.continent ?: KnownPlaces.continent(ctx, target, it.era) ?: it.mapContinent }
-        val labels = if (place == null || continent == null) emptyList() else KnownPlaces.labels(ctx, place.era, continent)
+        // the door map may show door labels only: the doors' own stored spots locate its view too
+        val labels = if (place == null || continent == null) emptyList()
+            else KnownPlaces.labels(ctx, place.era, continent) + KnownDoors.spots(KnownDoors.doors(ctx), place.era, continent)
         val shifts = ArrayList<Point?>()
         // the last view read, to learn the spots of other doors it shows
         var seen: List<Ocr.Line> = emptyList()
@@ -435,7 +468,7 @@ object DungeonDoor {
             tap(1)?.let { return done(it, false) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
-        val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
+        val words = longWords(wants.first())
         val others = doorNames(ctx)
         // the nearest parts first; when part of the label reads, it is dragged to the middle, and once the
         // view is located the spot is gone to straight
@@ -493,7 +526,7 @@ object DungeonDoor {
         val wanted = wants.map { Ocr.norm(it) }
         val foreign = others.filter { Ocr.norm(it) !in wanted }
         // names that start alike: only a line with a word of this one alone is dragged to
-        val own = words.filter { w -> foreign.none { w in Ocr.norm(it).split(" ") } }
+        val own = ownWords(words, wants, others)
         // a line of another dungeon's two-line label reads as part of the wanted one too
         val theirs = DoorSurvey.labels(lines, 0.0, continents = true)
             .filter { b -> lines.none { it.text == b.text } && anothers(b.text, wants, others) &&
@@ -761,6 +794,11 @@ object KnownDoors {
 
     /** The stored door of [dungeon], or null. */
     fun find(ctx: Context, dungeon: String): DungeonDoor.Door? = all(ctx)[key(dungeon)]
+
+    /** The [doors] of [continent]'s map in [era] whose label's spot is known, each as a label to locate the view by. */
+    internal fun spots(doors: List<DungeonDoor.Door>, era: String, continent: String): List<MapLocate.Known> =
+        doors.filter { it.era == era && it.mapContinent == continent }
+            .mapNotNull { d -> d.map?.let { MapLocate.Known(d.area ?: d.label ?: d.dungeon, it) } }
 
     /** Every stored door, in the seed's order. */
     fun doors(ctx: Context): List<DungeonDoor.Door> = all(ctx).values.toList()

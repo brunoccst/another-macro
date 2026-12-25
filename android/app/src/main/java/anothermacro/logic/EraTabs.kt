@@ -79,6 +79,11 @@ object EraTabs {
         private val openEra: ((String) -> Boolean)? = null,
         /** With [selected]: a changed view counts as open too. */
         private val orMoved: Boolean = false,
+        /**
+         * After the tap: whether something under the tab took it. It must clear that up (close what
+         * opened, move the map) before answering true; the tab is then tapped again.
+         */
+        private val taken: (() -> Boolean)? = null,
     ) : Port {
         /** Wait until the view holds still (a panel or map that is still fading in would read as a changed view). */
         private fun settle() {
@@ -93,8 +98,17 @@ object EraTabs {
 
         override fun tapTab(): Boolean {
             settle()
-            val before = ctx.refresh().gray.clone()
+            // open already: no tap, which a label under the tab could take
+            if (selected?.invoke() == true) { MacroLog.i("the $era tab is open already"); return true }
+            var before = ctx.refresh().gray.clone()
             tapTab.invoke()
+            if (taken?.invoke() == true) {
+                before.release()
+                settle()
+                before = ctx.refresh().gray.clone()
+                tapTab.invoke()
+                taken.invoke()
+            }
             val change = Route.change(before, ctx.refresh().gray)
             before.release()
             val moved = change >= Teleport.MAP_MOVED

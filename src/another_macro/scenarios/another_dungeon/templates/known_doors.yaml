@@ -65,10 +65,10 @@ Toto Dreamland: {era: Future, continent: Migleina Continent}
 Antiquity Garulea Continent: {era: Antiquity, continent: Garulea Continent}
 Edax Unigan: {era: Hollow, unchecked: true, locked: true}
 Entrana: {era: Hollow, unchecked: true, locked: true}
-Future Garulea Continent: {era: Future, continent: Garulea Continent, label: Fut. Garulea Continent}
+Future Garulea Continent: {era: Future, continent: Garulea Continent, label: Fut. Garulea Continent, map: [0.75, 0.86]}
 Jasmond: {era: Hollow, unchecked: true, locked: true}
 Omegapolis: {era: Hollow, unchecked: true, locked: true}
-Present Garulea Continent: {era: Present, continent: Garulea Continent}
+Present Garulea Continent: {era: Present, continent: Garulea Continent, map: [0.35, 0.74]}
 Mysterious Vortex - Warped Cochlea: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}
 Mysterious Vortex - Dust City: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}
 Mysterious Vortex - Isle of Gospel: {era: Antiquity, continent: Migleina Continent, label: Mysterious Vortex}
@@ -84,10 +84,10 @@ Meigoku: {era: Present, unchecked: true, locked: true}
 What the Planet Dreamt: {era: Present, unchecked: true, locked: true}
 Home's Lost Atelier: {era: Antiquity, continent: Migleina Continent}
 Ephemeral Time Space: {era: Antiquity, icon: Sealed Realm, label: Ephemeral, difficulty: Very Hard}
-"Antiquity Zerberiya Continent: Crystal": {era: Antiquity, continent: Zerberiya Continent}
-"Antiquity Zerberiya Continent: Shade": {era: Antiquity, continent: Zerberiya Continent}
-"Antiquity Zerberiya Continent: Thunder": {era: Antiquity, continent: Zerberiya Continent}
-City of Lost Paradise: {era: Antiquity, continent: Zerberiya Continent}
+"Antiquity Zerberiya Continent: Crystal": {era: Antiquity, continent: Zerberiya Continent, map: [0.41, 0.09]}
+"Antiquity Zerberiya Continent: Shade": {era: Antiquity, continent: Zerberiya Continent, map: [1.10, 0.38]}
+"Antiquity Zerberiya Continent: Thunder": {era: Antiquity, continent: Zerberiya Continent, map: [0.58, 0.92]}
+City of Lost Paradise: {era: Antiquity, continent: Zerberiya Continent, map: [0.90, -0.40]}
 Iscariot: {era: Future, unchecked: true, locked: true}
 "Sapient Complex: Midnight": {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
 Temporal Surveillance Ship Kairos - Blood Ritual Site: {era: Present, continent: Migleina Continent, label: Temporal Surveillance Ship Kairos, pan: [[0.68, 0.87, 0.34, 0.54]]}
