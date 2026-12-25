@@ -273,10 +273,11 @@ def g_stop(n):
     return m
 
 
-def g_home(n):
-    roof = poly(n, [(0.50, 0.24), (0.77, 0.50), (0.69, 0.50), (0.69, 0.74), (0.56, 0.74), (0.56, 0.60),
-                    (0.44, 0.60), (0.44, 0.74), (0.31, 0.74), (0.31, 0.50), (0.23, 0.50)])
-    return roof
+def g_swap(n):
+    """Two arrows going opposite ways: the button swaps between the game and the app."""
+    top = poly(n, [(0.25, 0.345), (0.56, 0.345), (0.56, 0.25), (0.77, 0.39), (0.56, 0.53), (0.56, 0.435), (0.25, 0.435)])
+    bottom = poly(n, [(0.75, 0.565), (0.44, 0.565), (0.44, 0.47), (0.23, 0.61), (0.44, 0.75), (0.44, 0.655), (0.75, 0.655)])
+    return ImageChops.lighter(top, bottom)
 
 
 def g_restart(n):
@@ -379,7 +380,7 @@ def legacy_launcher(px: int, style: str = "words") -> Image.Image:
 # ---------------------------------------------------------------- main
 
 DENSITIES = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-OVERLAY = {"bubble": g_am, "play": g_play, "pause": g_pause, "stop": g_stop, "home": g_home, "restart": g_restart,
+OVERLAY = {"bubble": g_am, "play": g_play, "pause": g_pause, "stop": g_stop, "home": g_swap, "restart": g_restart,
            "record": g_record, "record_stop": g_record_stop}
 
 
