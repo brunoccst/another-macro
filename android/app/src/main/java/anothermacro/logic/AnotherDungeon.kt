@@ -2943,7 +2943,7 @@ object AnotherDungeon {
     private fun table(ctx: Context, ms: MapSpec): Route.Table = if (ms.walkScale == 1.0) Route.table(ctx) else CatRoute.table(ctx, ms.walkScale)
 
     /** A walk by the area map (a look after every move) instead of fixed steps: noted for the run's report. */
-    private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String): Boolean {
+    private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String, planned: Boolean = false): Boolean {
         val spot = "${r.map}:${"%.2f".format(goal.x)},${"%.2f".format(goal.y)}"
         if ((r.failedWalks[spot] ?: 0) >= WALK_TRIES) {
             val line = "map ${r.map + 1}: gave up walking to ${fmt(goal)} ($what): $WALK_TRIES walks did not get there"
@@ -2951,10 +2951,16 @@ object AnotherDungeon {
             return false
         }
         FieldCheck.clear(r.ctx, "before a walk by the area map", deep = true)
-        r.searched += "map ${r.map + 1}: $what"
+        // [planned]: a walk the dungeon data itself asks for (step `to`) is not a fallback unless it fails
+        if (!planned) r.searched += "map ${r.map + 1}: $what"
         r.ctx.count("area_map_walks")
-        val got = r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, usable(r, l, r.pos, goal), goal, onStep(r)) }
-        if (!got) r.failedWalks[spot] = (r.failedWalks[spot] ?: 0) + 1
+        val got = r.ctx.timed(if (planned) "walk by the area map" else "off path: walk by the area map") {
+            AreaNav.walkLayout(r.ctx, usable(r, l, r.pos, goal), goal, onStep(r))
+        }
+        if (!got) {
+            r.failedWalks[spot] = (r.failedWalks[spot] ?: 0) + 1
+            if (planned) r.searched += "map ${r.map + 1}: $what did not get there"
+        }
         return got
     }
 
@@ -4326,14 +4332,17 @@ object AnotherDungeon {
         return sweepSparkle(r, ms, at, lights)
     }
 
-    /** Waits up to [waitMs] for the "Obtained" banner; when it shows, counts it, taps it away and takes the party to be on [at]. */
+    /** A banner line that says something was picked up: "Obtained ..." (OCR reads "Obtalned" at times) or "You picked up ...". */
+    internal fun pickupBanner(text: String): Boolean =
+        Ocr.norm(text).let { "obtain" in it || "obtalned" in it || "picked up" in it }
+
+    /** Waits up to [waitMs] for that banner; when it shows, counts it, taps it away and takes the party to be on [at]. */
     private fun sparkleBanner(r: Run, ms: MapSpec, at: Point, waitMs: Long): Boolean {
         val ctx = r.ctx
         val until = System.currentTimeMillis() + waitMs
         while (System.currentTimeMillis() < until) {
             val read = ctx.readText(POPUP)
-            // ("obtain": OCR reads the banner as "Obtalned" at times)
-            if (read.any { val t = Ocr.norm(it.text); "obtain" in t || "obtalned" in t }) {
+            if (read.any { pickupBanner(it.text) }) {
                 MacroLog.i("sparkle: ${read.joinToString(" ") { it.text }.take(120)}")
                 noteItems(r, read)
                 ctx.count("sparkles")
@@ -5135,11 +5144,13 @@ object AnotherDungeon {
         if (!obtainedIn(banner) && "obtained" !in res.text) return false
         noteItems(r, banner)
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6)
-        // (a map without a layout has no chest stops to count it at)
-        if (r.spec.maps.getOrNull(r.map)?.layout == null) ctx.count("chests") else r.walkOpened += at
+        if (countsChestsAsFound(r)) ctx.count("chests") else r.walkOpened += at
         if (r.aimChest?.let { abs(it.x - at.x) <= WALK_CHEST_X && abs(it.y - at.y) < AreaNav.ROW_TOL } == true) Route.stopHere = true
         return true
     }
+
+    /** A map with no chest stops to count a chest at (no layout, or walked by fixed `steps`): counted where it is opened. */
+    private fun countsChestsAsFound(r: Run): Boolean = r.spec.maps.getOrNull(r.map).let { it?.layout == null || it.steps != null }
 
     /** True once if the walk already opened the chest at [chest] (its "!" is gone then). */
     private fun openedOnWalk(r: Run, chest: Point): Boolean {
@@ -5195,8 +5206,7 @@ object AnotherDungeon {
         val text = read.joinToString(" ") { it.text }
         MacroLog.i("\"!\": ${text.take(120)} (tapped ${Battle.clock(tapAt)}, read +${System.currentTimeMillis() - tapAt}ms)")
         noteItems(r, read)
-        // a chest found while looking around a map without a layout
-        if (Ocr.norm(text).contains("obtained") && r.spec.maps.getOrNull(r.map)?.layout == null) ctx.count("chests")
+        if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) ctx.count("chests")
         if (bossGate(r)) { fight(r); return true }
         // a chest's "Obtained ...": close it and go on as soon as the field is back (a battle check
         // on the banner itself waits ~5 s for a battle that isn't coming)
@@ -6956,7 +6966,7 @@ object AnotherDungeon {
                     val x = parts.getOrNull(1)?.toDoubleOrNull()
                     val y = parts.getOrNull(2)?.toDoubleOrNull()
                     val l = ms.layout
-                    if (x != null && y != null && l != null) searchWalk(r, l, Point(x, y), "walking to the step's spot ${fmt(Point(x, y))}")
+                    if (x != null && y != null && l != null) searchWalk(r, l, Point(x, y), "walking to the step's spot ${fmt(Point(x, y))}", planned = true)
                     else MacroLog.i("step to: no spot or no streets")
                 }
                 // "gate": a "!" that asks to travel on and uses up an item ("Go to <map>? ... *Uses 1 <item>."
