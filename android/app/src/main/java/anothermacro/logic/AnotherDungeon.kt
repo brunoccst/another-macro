@@ -82,6 +82,8 @@ object AnotherDungeon {
                        val missionSparkles: Boolean = false,
                        /** Street gaps the area map draws as one street: (row y, from x, to x), cut out of every layout of this map (the dungeon data's `gaps:`). */
                        val gaps: List<Triple<Double, Double, Double>> = emptyList(),
+                       /** A map the party comes into at one of several starts (`starts:`), each a whole map of its own; the arrival look picks one ([pickStart]). */
+                       val starts: List<MapSpec> = emptyList(),
                        /** Lone "!" icons of the area map answered in earlier runs: (x, y, answer kind), the dungeon data's `lone_icons:`. The hologram search tries unknown icons first. */
                        val loneIcons: List<Triple<Double, Double, String>> = emptyList(),
                        /** The map's warp statues (the dungeon data's `statues:`): each one's entry name in the statue's list and its street spot. A target nearer another statue is reached by it. */
@@ -234,12 +236,19 @@ object AnotherDungeon {
         /** The taken route's walk from the arrival spot to its painting (`enter:`) and its level (`level:`), for the step "painting". */
         val enter: List<String> = emptyList(),
         val paintingLevel: String = "",
+        /** The short walks tried around the painting's spot, in ms, + right (`search:`); null = the usual ones. */
+        val paintingSearch: List<Long>? = null,
+        /** What the taken route's painting asks to pay (`entry:`); null = nothing. Paid only with the option `pay_entry`. */
+        val entryFee: Fee? = null,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
         /** The colour of the keys a run of plan entry [key] ("green" = Hard, "red" = Very Hard) spends. */
         fun colour(key: String) = if (key == "red") veryHardKey else "green"
     }
+
+    /** An entry price: [amount] of [currency]. */
+    data class Fee(val currency: String, val amount: Int)
 
     /** Where a dungeon is picked after the door: the ship's title banner and the words that name the dungeon there. */
     data class Ship(val title: String, val words: List<String>)
@@ -476,6 +485,7 @@ object AnotherDungeon {
                 exitMoves = parseMoves(m["exit_moves"]),
                 missionSparkles = m["mission_sparkles"] == true,
                 gaps = lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) },
+                starts = (m["starts"] as? List<*>)?.map { @Suppress("UNCHECKED_CAST") parseMap(it as Map<String, Any?>) } ?: emptyList(),
                 loneIcons = (m["lone_icons"] as? List<*>)?.mapNotNull { e ->
                     val l = e as? List<*> ?: return@mapNotNull null
                     if (l.size < 3) return@mapNotNull null
@@ -565,7 +575,9 @@ object AnotherDungeon {
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
             }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true,
-            enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "")
+            enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
+            paintingSearch = (routes[taken]?.get("search") as? List<*>)?.map { (it as Number).toLong() },
+            entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt()) })
     }
 
     /**
@@ -713,6 +725,8 @@ object AnotherDungeon {
         val points = LinkedHashSet<String>()
         /** What each Souvenir Sam gave (the screen's text). */
         val sams = mutableListOf<String>()
+        /** What this run paid to enter (the report names it). */
+        val paid = ArrayList<String>()
         /** Toto Medals spent in the shop this run (the report names them). */
         val shopSpent = mutableListOf<String>()
         var chestsTotal = 0
@@ -929,6 +943,10 @@ object AnotherDungeon {
             if (spec.layouts.isNotEmpty() && parts.repeat > 1) ctx.stop("failed: part run: this dungeon's parts cannot be repeated")
             MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
         }
+        spec.entryFee?.let { fee ->
+            if (parts?.neverEnters != true && !collects(ctx, "pay_entry")) ctx.stop("${spec.name}: not entered, no key spent: this painting costs " +
+                "${fee.amount} ${fee.currency}s: switch on \"Pay entry\" or pick another painting")
+        }
         // a part run is one pass with the first switched-on key (it enters only from the first map, where the key is spent)
         val plan = keyPlan(ctx.params).let { k ->
             if (parts == null) k else KeyPlan(listOf(k.keys.firstOrNull() ?: "green"), 1)
@@ -1137,6 +1155,7 @@ object AnotherDungeon {
                 r.newPlace = false
                 noteClock(r, "map ${idx + 1}")
                 if (spec.pick > 0) runCatching { ctx.store.put(placeKey(r), DoorChoice.Saved(r.place, idx).toString()) }
+                if (spec.maps[idx].starts.isNotEmpty()) pickStart(r, idx)
                 AreaNav.align = if (spec.areaMapScrolls || spec.maps[idx].scrolls) spec.maps[idx].layout else null
                 Route.cameraEdge = spec.maps[idx].cameraEdge
                 r.live = null; r.expect = null; r.portalAt = null
@@ -1327,6 +1346,32 @@ object AnotherDungeon {
             if (r.bossBeaten || r.leftDungeon) return finish(r)
         }
         return "${spec.name}: gave up after 300 steps"
+    }
+
+    /**
+     * A map with several starts ([MapSpec.starts]): one look tells which the party is at (by its marker, else by the
+     * streets shown), and that start's map takes this map's place for the run. None fits: stop with a screenshot.
+     */
+    private fun pickStart(r: Run, idx: Int) {
+        val ctx = r.ctx
+        val starts = r.spec.maps[idx].starts
+        AreaNav.align = null
+        var got: Int? = null
+        for (attempt in 0..1) {
+            val view = AreaNav.look(ctx, why = "which of this map's starts the party is at") { emptyList() }
+            got = StartPick.byMarker(starts.map { it.arrival }, view.candidates)
+                ?: SameTitle.byStreets(starts.mapIndexedNotNull { i, s -> s.layout?.let { i to it } }, view.candidates, view.streets())
+            if (got != null) break
+            ctx.wait(1.5)
+        }
+        val start = got ?: run {
+            val what = "map ${idx + 1}: none of its ${starts.size} stored starts fits where the party stands"
+            Trail.missing(ctx, what, r.trailFields())
+            ctx.stop("${r.spec.name}: stopped, $what; " + (if (r.entered) "key spent, " else "") + "party still inside")
+        }
+        MacroLog.i("map ${idx + 1}: start ${start + 1} of ${starts.size}, at ${starts[start].arrival?.let { fmt(it) }}")
+        Trail.event(ctx, "start", "dungeon" to r.spec.name, "map" to idx + 1, "start" to start + 1)
+        r.spec = r.spec.copy(maps = r.spec.maps.mapIndexed { i, m -> if (i == idx) starts[start] else m })
     }
 
     /** [sweep], counted on an unchecked map: it stops instead of looking around for ever. */
@@ -2090,6 +2135,7 @@ object AnotherDungeon {
             (if (r.discovered.isNotEmpty()) "discovery used (no fixed path; positions on the area map): ${r.discovered.joinToString("; ")}; " else "") +
             AreaNav.looksReport()?.let { "area map looks: $it; " }.orEmpty() +
             (if (r.unblocked.isNotEmpty()) "unblocked: ${r.unblocked.groupingBy { it }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }}; " else "") +
+            (if (r.paid.isNotEmpty()) "spent: ${r.paid.joinToString("; ")}; " else "") +
             (if (r.shopSpent.isNotEmpty()) "Toto Medals spent: ${r.shopSpent.joinToString("; ")}; " else "") +
             (if (r.sams.isNotEmpty()) "Souvenir Sams: ${r.sams.joinToString(" | ")}; " else "") +
             (if (r.points.isNotEmpty()) "Light/Shadow: ${r.points.joinToString("; ")}; " else "") +
@@ -4227,6 +4273,12 @@ object AnotherDungeon {
                     ctx.tap(b)
                     if (sparkleBanner(r, ms, at, 2000)) return true
                     lights[0]++
+                    // words with no "Obtained" banner can stay up and block the walks
+                    ctx.refresh()
+                    if (ctx.find("field_menu_button") == null && !Battle.inBattle(ctx)) {
+                        MacroLog.i("the \"!\" opened: ${ctx.readText().joinToString(" ") { it.text }.take(120)}: tapped away")
+                        ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+                    }
                 }
             }
             var seen = twinkles(ctx)
@@ -6820,6 +6872,7 @@ object AnotherDungeon {
             "l", "r", "u", "d" -> "walking ${mapOf("l" to "left", "r" to "right", "u" to "up", "d" to "down")[parts[0].lowercase()]}${if (rest.isNotEmpty()) " $rest ms" else ""}"
             "bubble" -> "looking for a \"!\" here"
             "boss" -> "walking to the boss"
+            "to" -> "walking to the boss's stair"
             "chest" -> "walking to a chest"
             "gate" -> "taking the gate (uses an item)"
             "mission" -> "reading the active mission"
@@ -6893,6 +6946,14 @@ object AnotherDungeon {
                         Stick.walk(ctx, dir, 400)
                         ctx.wait(0.6)
                     }
+                }
+                // "to x y": walk to a spot of this map's stored streets by the area map (stairs included)
+                "TO" -> {
+                    val x = parts.getOrNull(1)?.toDoubleOrNull()
+                    val y = parts.getOrNull(2)?.toDoubleOrNull()
+                    val l = ms.layout
+                    if (x != null && y != null && l != null) searchWalk(r, l, Point(x, y), "walking to the step's spot ${fmt(Point(x, y))}")
+                    else MacroLog.i("step to: no spot or no streets")
                 }
                 // "gate": a "!" that asks to travel on and uses up an item ("Go to <map>? ... *Uses 1 <item>."
                 // Yes). Without the item ("Not enough <item>" | Cancel) the box is closed with Back (never a
@@ -7881,7 +7942,8 @@ object AnotherDungeon {
             }
         }
         // a wrong painting stands further on, so the look goes a little back and forth around the stored spot
-        val nudges = longArrayOf(0, 150, -300, -150, 450)
+        val nudges = r.spec.paintingSearch ?: listOf(0L, 150L, -300L, -150L, 450L)
+        val fee = r.spec.entryFee
         for (nudge in nudges) {
             if (nudge != 0L) { Stick.walk(ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); ctx.wait(0.4) }
             var bubble: Match? = null
@@ -7894,18 +7956,25 @@ object AnotherDungeon {
             if (bubble == null) continue
             ctx.tap(bubble); ctx.wait(1.0)
             var named = false
+            var asked = false
             for (box in 0 until TALK_BOXES) {
                 val text = stableText(ctx)
                 val lines = ctx.readText()
                 val all = Ocr.norm(text)
                 MacroLog.i("painting: ${text.take(160)}")
-                if (purchaseHit(ctx, all) != null || buyWords(ctx).any { it in all }) ctx.stop("${r.spec.name}: safety stop at the painting, something is asked to be bought: '${text.take(120)}'; nothing bought")
+                paintingGuard(r, text)
                 if (words.isNotEmpty() && words.all { it in all }) named = true
+                if (fee != null && Trial.asksFee(text, fee.currency, fee.amount)) asked = true
                 val take = lines.filter { Ocr.norm(it.text) == "take on the trial" }.maxByOrNull { it.center.y }
                 if (take != null && lines.any { "check the trial" in Ocr.norm(it.text) }) {
-                    if (named && r.spec.paintingLevel in all && DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                    // the painting's price is the only thing that may be spent
+                    val free = DoorChoice.mayAnswerYes(text, r.spec.currency)
+                    if (named && r.spec.paintingLevel in all && (free || asked && "ticket" !in all)) {
                         MacroLog.i("painting: taking on the trial")
                         ctx.tapExact(take.center); ctx.wait(2.0)
+                        asked = confirmPainting(r) || asked
+                        if (fee != null) r.paid += "the painting's entry, ${fee.amount} ${fee.currency}s" +
+                            (if (asked) "" else " (its question did not name them)")
                         waitForField(ctx, 15)
                         r.expect = r.map + 1; r.moved = true
                         return
@@ -7923,6 +7992,42 @@ object AnotherDungeon {
         Trail.missing(ctx, "map ${r.map + 1}: the painting's \"!\" was not found", r.trailFields())
         ctx.stop("${r.spec.name}: stopped, the painting was not found; " + (if (r.entered) "key spent, " else "") +
             "party still inside. Take on the painting by hand, then start again with from = ${r.map + 2} (no key is spent)")
+    }
+
+    /** Words at the painting that stop the run: a price the party can't pay, or anything asked to be bought. */
+    private fun paintingGuard(r: Run, text: String) {
+        val ctx = r.ctx
+        val all = Ocr.norm(text)
+        val fee = r.spec.entryFee
+        if (fee != null && ("not enough" in all || "insufficient" in all)) ctx.stop("${r.spec.name}: stopped, not enough ${fee.currency}s " +
+            "for the painting (${fee.amount}); nothing bought: '${text.take(120)}'; key spent, party still inside")
+        if (purchaseHit(ctx, all) != null || buyWords(ctx).any { it in all })
+            ctx.stop("${r.spec.name}: safety stop at the painting, something is asked to be bought: '${text.take(120)}'; nothing bought")
+    }
+
+    /**
+     * A Yes / No box after "Take on the trial": Yes to the painting's own price (option `pay_entry`) or to a question that
+     * spends nothing, else No and stop. True when the box named the price.
+     */
+    private fun confirmPainting(r: Run): Boolean {
+        val ctx = r.ctx
+        val fee = r.spec.entryFee
+        var named = false
+        for (box in 0 until 3) {
+            val lines = ctx.readText()
+            val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" } ?: return named
+            val text = lines.joinToString(" ") { it.text }
+            MacroLog.i("painting: ${text.take(160)}")
+            paintingGuard(r, text)
+            val price = fee != null && Trial.asksFee(text, fee.currency, fee.amount) && "ticket" !in Ocr.norm(text)
+            if (!price && !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center); ctx.wait(1.5) }
+                ctx.stop("${r.spec.name}: stopped, the painting asks to spend something else: '${text.take(120)}'; answered No; key spent, party still inside")
+            }
+            named = named || price
+            ctx.tapExact(yes.center); ctx.wait(2.0)
+        }
+        return named
     }
 
     /** Tap through the completion screens, noting a White Key / Phantom Crystal Dimension. */

@@ -155,11 +155,12 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
     out = []
     for f in [path] if path else dungeon_files():
         for did, d in dungeons(f):
-            for i, m in enumerate(d["maps"]):
+            # (a map with `starts:` is followed by its starts, as the file lists them)
+            for i, m in ((i, x) for i, m in enumerate(d["maps"]) for x in (m, *m.get("starts", []))):
                 layout = None
                 # (a layout without an arrival is walked by area-map looks: no fixed path)
-                # (nor is one in picture pixels: the run places it first and plans the walk itself)
-                if m.get("segs") and m.get("arrival") and m.get("units") != "picture":
+                # (nor is one in picture pixels: the run places it first and plans the walk itself, or one done by fixed steps)
+                if m.get("segs") and m.get("arrival") and m.get("units") != "picture" and not m.get("steps"):
                     layout = MapData(
                         name=m["names"][0],
                         segs=[Seg(*s) for s in m["segs"]],
@@ -416,7 +417,8 @@ def render(path: Path, table: WalkTable | None = None) -> str:
         pad = " " * (len(_MAP_START.match(lines[starts[k]]).group(1)) + 2)  # the map's keys
         # the map's block: its first line and every line indented further than its "- "
         end = starts[k] + 1
-        while end < len(lines) and (lines[end].startswith(pad) or lines[end].strip() == ""):
+        nxt = starts[k + 1] if k + 1 < len(starts) else len(lines)
+        while end < nxt and (lines[end].startswith(pad) or lines[end].strip() == ""):
             end += 1
         # keep the blank lines that trail it with what follows
         while end > starts[k] + 1 and lines[end - 1].strip() == "":
@@ -440,7 +442,6 @@ def render(path: Path, table: WalkTable | None = None) -> str:
                 kept += _format_path(plan(m, mt, sparkles=False), mt, m, pad, "path_no_sparkles")
                 if m.horrors:
                     kept += _format_path(plan(m, mt, horrors=True, sparkles=False), mt, m, pad, "horror_path_no_sparkles")
-        nxt = starts[k + 1] if k + 1 < len(starts) else len(lines)
         out += kept + lines[end:nxt]
     return "".join(out)
 
