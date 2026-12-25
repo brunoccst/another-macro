@@ -9,12 +9,59 @@ The list of macros and the basic macros to reuse are in [The macro library](#the
 
 The short version, for reading a macro file. Each part links to the page with the details.
 
+How the files point to each other:
+
+```mermaid
+flowchart LR
+    macro["macros/&lt;group&gt;/&lt;name&gt;.yaml<br/>screens, handlers, options,<br/>dungeon block"]
+    templates["templates<br/>library.yaml and PNG crops"]
+    other["other macros"]
+    game["game.yaml"]
+    plugin["AnotherEdenPlugin.kt"]
+    steps["AnotherDungeon.kt,<br/>Teleport.kt, ..."]
+    macro -- "templates:" --> templates
+    macro -- "run:" --> other
+    game -- "plugin:" --> plugin
+    macro -- "game step, by name" --> plugin
+    plugin --> steps
+    steps -- "reads the dungeon block" --> macro
+```
+
+How they reach the phone:
+
+```mermaid
+flowchart LR
+    subgraph repo["Repositories"]
+        yaml["Macros and templates"]
+        kt["Kotlin steps (.kt)"]
+    end
+    subgraph phone["On the phone (app)"]
+        runner["Runner: runs any macro"]
+        game["Game steps"]
+    end
+    yaml -- "CI: macro pack" --> runner
+    kt -- "CI: logic pack" --> game
+    runner -- "calls a step" --> game
+```
+
 ### Screens and handlers
 
 A macro is a YAML file in `macros/<group>/`. The app takes a screenshot, finds the first screen in `screens:` that
 matches it, runs that screen's `handlers:`, and repeats until a handler stops the run. A screen is recognised by
 **templates**: small crops of buttons or icons, kept in the folders the macro lists. A handler does one small step
 (tap, wait, run another macro), and the next screenshot decides what comes after. If nothing matches, `unknown:` runs.
+
+```mermaid
+flowchart TD
+    start["setup:"] --> shot["Take a screenshot"]
+    shot --> match{"First screen in screens:<br/>whose templates are visible?"}
+    match -- "one matches" --> handler["Run its handlers:"]
+    match -- "none" --> unknown["Run unknown:"]
+    handler --> done{"stop:, a safety rule<br/>or the stop button?"}
+    unknown --> done
+    done -- "no" --> shot
+    done -- "yes" --> over["Run ends"]
+```
 
 A macro also has **options** (`params:`, shown in the app), and it can reuse other macros with `run:`, whose options
 come along. A routine such as `daily-routine` has only `steps:`, a list of macros run one after another. The format:
@@ -55,6 +102,15 @@ where the party arrives and where the exit is. Some maps are done by fixed moves
 maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#a-map).
 
 ### Where the walk comes from
+
+```mermaid
+flowchart TD
+    source["Wiki page or recording"] -- "dungeon-draft,<br/>dungeon-from-recording" --> data["Map data in the macro's dungeon block<br/>segs, links, chests, arrival, exit"]
+    data -- "dungeon-routes --write<br/>(once, on a computer)" --> path["Stored path:"]
+    path --> usable{"Can the phone use<br/>the stored path?"}
+    usable -- "yes" --> follow["Follow the holds and flicks"]
+    usable -- "no, or there is none" --> plan["Plan the walk on the phone<br/>from the map data and the area map"]
+```
 
 A map's `path:` is a walk calculated once from that data (`another-macro dungeon-routes --write`) and stored in the
 file: hold right or left for so many milliseconds, flick up or down. On a confirmed map the app follows it without
