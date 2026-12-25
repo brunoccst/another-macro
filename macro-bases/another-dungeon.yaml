@@ -1,0 +1,76 @@
+# What every Another Dungeon macro shares (macros/dungeon/): the pack tool writes each one out in full
+# (core/docs/writing-macros.md, "Short macros"). $name is the macro's name; its dungeon: block is dungeons/$name.yaml.
+group: dungeon
+icon: chest
+templates: [another_dungeon, daily_ads]
+# the options, in the order of the app's options page; an `optional: true` one only for macros that list it
+params:
+  # the keys to use (runs with each, red first, then green); keys are never bought
+  green_key: {default: true, type: bool, help: use green keys (Hard)}
+  red_key: {default: false, type: bool, help: use red keys (Very Hard)}
+  very_hard: {optional: true, default: false, type: bool, help: run Very Hard (it takes green keys too)}
+  # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops
+  runs: {default: 1, type: number, help: How many runs in a row. All keys runs until the keys run out.}
+  all_keys: {default: false, type: bool, beside: runs, help: Run until the switched-on keys run out. Runs is then ignored.}
+  white_key: {default: phantom, choices: [phantom, stop, keep_going], help: 'Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore.'}
+  route: {optional: true}
+  area: {optional: true}
+  level: {optional: true, default: 1, choices: [1, 2, 3, 4], help: 'The dungeon level, picked on the ship. A locked level stops the run.'}
+  pay_entry: {optional: true, default: true, type: bool, help: 'Pay the painting''s entry in stones (Tears: 200). Off = that painting is not run, no key spent.'}
+  glow_open: {optional: true, default: false, type: bool, help: 'Where Light Does Not Fall is finished, so Glow is open. Off = Glow not run, no key spent.'}
+  buy_pass: {optional: true, default: true, type: bool, help: Buy the Souvenir Pass for 10 Toto Medals. Without it the Sams give nothing., section: What to collect}
+  world: {optional: true, default: Secret Factory, choices: [Secret Factory, Magical Forest], help: 'Movie world to enter. Magical Forest: not tested yet, one run a start.'}
+  all_chests: {optional: true, default: false, type: bool, help: Also open every chest of the chosen world. Needs the Pro Toto Watch., section: What to collect}
+  sparkles: {optional: true, default: true, type: bool, help: Pick up the sparkles the area map shows on arrival., section: What to collect}
+  hunt_horrors: {default: false, type: bool, help: Also fight the Horrors whose spots are stored., section: What to collect}
+  without_chests: {optional: true, default: false, type: bool, help: 'Do not look for the chests whose spots are not known: leave them behind.', section: What to collect}
+  party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: Party number from the game's party list. Current = the party in front now.}
+  cat_ticket: {default: false, type: bool, help: 'Skip the dungeon with a Cat Express Ticket, if you have one.', section: Items it may use}
+  own_smashy_hammer: {optional: true, default: false, type: bool, help: 'You own the Smashy Hammer: the chest route goes through the cracked walls. Never bought for you.', section: Items it may use}
+  use_fireworks: {default: false, type: bool, help: Use up a Firework when guards or rubble block the way. Sabre and Handy Fan are free., section: Items it may use}
+  defeat_all: {global: defeat_all, choices: ['on', 'off'], help: 'After each map''s chests, fight the remaining enemies before leaving. Off is faster.'}
+  sparkles_recheck: {optional: true, default: false, type: bool, show_if: sparkles, help: 'Walk the sparkle spots again, even if an earlier run saw none.', section: What to collect}
+  fish: {optional: true, default: true, type: bool, help: Throw the harpoon at each fish. It can miss., section: What to collect}
+  jars: {optional: true, default: true, type: bool, help: Empty full bait jars. It never sets or buys bait., section: What to collect}
+  clear_max_battles: {default: 15, show_if: defeat_all, type: number, help: 'Most fights for one map, in case the banner is missed (0 = no limit).'}
+  # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
+  # battle by the app (not declared here; they start as the battle macro's own skills)
+  boss_setup: {default: false, type: bool, help: Give the boss its own skills instead of the Battle options., section: Boss fight}
+  boss_skill_1: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 1: auto or skill 1-4.', section: Boss fight}
+  boss_skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 2: auto or skill 1-4.', section: Boss fight}
+  boss_skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 3: auto or skill 1-4.', section: Boss fight}
+  boss_skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 4: auto or skill 1-4.', section: Boss fight}
+  go_to_door: {default: true, type: bool, help: Travel to the dungeon door from anywhere. Off = start next to the door or inside., section: Test runs}
+  # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
+  from: {default: '', help: First map to run (number or name). Past map 1 no key is spent., section: Test runs}
+  to: {default: '', help: Last map to run (number or name)., section: Test runs}
+  repeat: {default: 1, type: number, help: Passes over one map (From = To). Needs Dry run., section: Test runs}
+  dry_run: {default: false, type: bool, help: Walk the route without tapping anything. Battles still happen., section: Test runs}
+  minimap_compare: {default: false, type: bool, help: 'Log the minimap position beside the area map''s, to check it.', section: Test runs}
+  discover_sparkles: {optional: true, type: bool, section: Test runs}
+screens: [field, battle_command, battle, battle_result]
+unknown_timeout_s: 120
+load: dungeons/$name.yaml
+
+# the whole run is one action (AnotherDungeon.kt); it starts from the field or inside the dungeon
+handlers:
+  field: [{another_dungeon: $name}]
+  battle_command: [{another_dungeon: $name}]
+  battle: [{another_dungeon: $name}]
+  battle_result: [{another_dungeon: $name}]
+
+# nothing recognised for a few seconds (the boss gate's question, the area map left open):
+# the run itself looks at the screen's text; the area map closes with a tap at the bottom
+setup:
+  - set: {unknown_ticks: 0}
+  # the run never opens the game: that is the daily routine's or the user's step
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front: open it first"}]
+unknown:
+  - set: {unknown_ticks: unknown_ticks + 1}
+  - if: unknown_ticks >= 8
+    then:
+      - set: {unknown_ticks: 0}
+      - if: text_has('Proceed') or text_has('major trial')
+        then: [{another_dungeon: $name}]
+        else: [{tap: [0.5, 0.93]}, {wait: 1.5}]
