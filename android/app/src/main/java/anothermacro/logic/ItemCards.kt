@@ -51,7 +51,8 @@ object ItemCards {
     /**
      * The whole cards among [texts]. A card is known by the line under its name; with a [pitch], a
      * name whose line under it was missed is still a card when it stands a whole number of rows from
-     * one that was found.
+     * one that was found. A screen where no name has a line under it is read as cards when three or
+     * more names stand whole rows apart.
      */
     fun cards(texts: List<Text>, detail: Detail, pitch: Double? = null): List<Card> {
         val grouped = ArrayList<MutableList<Text>>()
@@ -87,7 +88,8 @@ object ItemCards {
             val name = named(top)
             if (name == null || under.y - top.y !in UNDER) null else card(top, name, under)
         }
-        if (pitch == null || found.isEmpty()) return found
+        if (pitch == null) return found
+        if (found.isEmpty()) return bare(lines.filter { named(it) != null }, pitch).map { card(it, named(it)!!, null) }
         val missed = lines.mapNotNull { line ->
             val name = named(line) ?: return@mapNotNull null
             val onRow = found.any { c ->
@@ -98,6 +100,14 @@ object ItemCards {
         }
         return (found + missed).sortedBy { it.y }
     }
+
+    /** [lines] when there are at least three and each stands a whole number of rows below the one before. */
+    private fun bare(lines: List<Line>, pitch: Double): List<Line> = lines.takeIf { names ->
+        names.size >= 3 && names.zipWithNext().all { (a, b) ->
+            val rows = Math.round((b.y - a.y) / pitch)
+            rows >= 1 && abs(b.y - a.y - rows * pitch) <= SAME_LINE
+        }
+    }.orEmpty()
 
     private fun detailOf(kind: Detail, line: Line): String = when (kind) {
         Detail.NONE, Detail.NAME -> ""

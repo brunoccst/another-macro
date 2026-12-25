@@ -138,6 +138,7 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Alchemy Item and Cat Equipment cards show the name only (Alchemy Item about 0.12 of the screen's
   height apart, Cat Equipment 0.16). Cat Equipment has 6 side tabs of icons.
 - A holder's tag covers the end of a long Grasta name.
+- Some Grasta cards show no line under the name; a whole screen can be such cards (seen 2026-12-25).
 - Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
   letter and length. Element cards show the whole effect text, so their heights differ.
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.
