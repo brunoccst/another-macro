@@ -1932,9 +1932,14 @@ object AnotherDungeon {
             val stops = stopsOf(ctx, ms)
             ms = ms.copy(exit = start?.let { s -> ms.exits.minByOrNull { CarefulRun.walk(ms.layout!!, s, stops, it) } } ?: ms.exits.first())
         }
+        // no line-up, but the party was seen a little off the stored way in: the first walk starts from the seen spot
+        // (a sparkle icon looks like the marker too)
+        val marker = if (found == null && fresh && !picked && !stored.picture && start != null && start == ms.arrival)
+            Route.markerStart(ms.layout!!, start, parties, ms.chests + bags) else null
         if (start != null && (picked || mixes(ms) || ms.path == null || !fresh || (found != null && !found.fit.identity))) {
             val spec = if (mixes(ms)) ms.copy(sparkles = bags) else ms
-            val path = CarefulRun.path(spec.layout!!, table(ctx, spec), start, stopsOf(ctx, spec), spec.exit)
+            // a map planned from this look is planned from the seen spot; a stored path keeps its aims (planned from the way in)
+            val path = CarefulRun.path(spec.layout!!, table(ctx, spec), if (mixes(ms)) marker ?: start else start, stopsOf(ctx, spec), spec.exit)
             if (path == null) r.searched += "map ${idx + 1}: no walk could be planned over the stored streets to every stop"
             ms = spec.copy(path = path)
         }
@@ -1951,12 +1956,9 @@ object AnotherDungeon {
         }
         r.fitted = ms
         r.shift = 0.0
-        // no line-up, but the party was seen a little off the stored way in: the stored path is walked from the seen spot
-        // (the holds still aim at the spots the path plans from the way in)
-        val marker = if (found == null && fresh && !picked && !stored.picture && !mixes(ms) && ms.path != null && start != null && start == ms.arrival)
-            Route.markerStart(ms.layout!!, start, parties, ms.chests) else null
-        if (marker != null) MacroLog.i("map ${idx + 1}: the first walk starts from the marker ${fmt(marker)}, not the stored way in ${fmt(start!!)}")
-        r.pos = marker ?: start; r.planPos = start
+        val from = marker?.takeIf { ms.path != null }
+        if (from != null) MacroLog.i("map ${idx + 1}: the first walk starts from the marker ${fmt(from)}, not the stored way in ${fmt(start!!)}")
+        r.pos = from ?: start; r.planPos = if (mixes(ms)) from ?: start else start
         r.order = ms.path?.mapNotNull { it.chest } ?: chestOrder(ms, start)
         AreaNav.align = if (r.spec.areaMapScrolls || ms.scrolls) ms.layout else null
         MacroLog.i("chest order: ${r.order.map { it + 1 }}")
