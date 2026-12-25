@@ -1,22 +1,23 @@
 # One run of the Home's Lost Atelier Another Dungeon (Antiquity era, red keys): across the Collection Room to a painting,
 # that painting's maps (every sparkle or Sword Fragment by a fixed walk, fighting the battles on the way), then the boss
 # room (the chest, then the boss). Graveyard of Tears has one painting map, one of four starts. The Shadowed Hall is one trap
-# room: its sacks, then the waves and the boss (no traps are used). The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
+# room: its sacks, then the waves and the boss (no traps are used). Glow is two combat areas round an entrance, then the boss. The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
 # maps are read off the wiki's pictures (docs/knowledge-base/dungeons/homes-lost-atelier.md).
 # Never buys keys and never trades with the Bard; the only stones spent are a painting's entry (option pay_entry).
 # Start it anywhere on the field (go_to_door walks to the door) or inside the dungeon.
 name: homes-lost-atelier
 group: dungeon
 icon: chest
-description: "Not tested yet. Another Dungeon: Home's Lost Atelier. A painting: Graveyard of Sorrow or Tears (every sparkle or Sword Fragment, the chest, the boss) or the Shadowed Hall (sacks, waves, boss)."
+description: "Not tested yet. Another Dungeon: Home's Lost Atelier. A painting: Graveyard of Sorrow or Tears (every sparkle or Sword Fragment, the chest, the boss), the Shadowed Hall (sacks, waves, boss) or Glow (two areas, boss)."
 templates: [another_dungeon, daily_ads]
 params:
   red_key: {default: true, type: bool, help: "use red keys (Very Hard)"}
   runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}
   all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
-  route: {default: graveyard_of_sorrow, choices: [graveyard_of_sorrow, graveyard_of_tears, shadowed_hall], help: "Painting: Graveyard of Sorrow (72), of Tears (80, costs 200 Rust stones) or Shadowed Hall (72)."}
+  route: {default: graveyard_of_sorrow, choices: [graveyard_of_sorrow, graveyard_of_tears, shadowed_hall, glow], help: "Painting: Sorrow (72), Tears (80, 200 Rust stones), Shadowed Hall (72) or Glow (72, story-locked)."}
   pay_entry: {default: true, type: bool, help: "Pay the painting's entry in stones (Tears: 200). Off = that painting is not run, no key spent."}
+  glow_open: {default: false, type: bool, help: "Where Light Does Not Fall is finished, so Glow is open. Off = Glow not run, no key spent."}
   sparkles: {default: true, type: bool, help: "Pick up the stones on the ground (in Tears: the Sword Fragments, which weaken the boss).", section: What to collect}
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
   # the mobs: this macro's own Battle options (battle.skill_1..4), taken over from the basic macro
@@ -263,3 +264,35 @@ dungeon:
             fixtures: [[0.436, 0.381], [0.499, 0.5], [0.563, 0.5], [0.372, 0.381], [0.563, 0.381], [0.628, 0.5], [0.372, 0.618]]
             ways_in: [[0.332, 0.5], [0.668, 0.618], [0.332, 0.618], [0.668, 0.5]]
           steps: [sacks, waves]
+    glow:
+      boss: Lucidium
+      words: [Glow]
+      level: 72
+      # not seen on the phone, and the painting is on no drawing: the top street is searched to the right end, then the left
+      enter: [R 300, UP]
+      search: [0, 600, 600, 600, 600, 600, 600, 600, 600, -5400, -600, -600, -600]
+      needs: {option: glow_open, story: Where Light Does Not Fall}
+      score: {mob: [50, 125], horror: [90, 225], boss: [300, 300, 2000]}
+      maps:
+        # the combat areas, each entered from the entrance by its `door:` (the hold from the middle) and lined up with the
+        # area map on arrival. The entrance between them has no layout: its title sends the run to a door
+        - names: ["Painting Trial - Glow: Combat Area A"]
+          steps: [sector]
+          door: L 1100
+          segs: [[0.442, 0.417, 0.539], [0.561, 0.417, 0.579]]
+          links: [[0.45, 0.442, 0.561], [0.514, 0.442, 0.561]]
+          arrival: [0.579, 0.561]
+          horrors: [[0.417, 0.442]]
+          unchecked: true
+        - names: ["Painting Trial - Glow: Combat Area B"]
+          steps: [sector]
+          door: R 1100
+          segs: [[0.382, 0.578, 0.632], [0.503, 0.384, 0.609], [0.621, 0.368, 0.497]]
+          links: [[0.416, 0.503, 0.621], [0.48, 0.503, 0.621], [0.593, 0.382, 0.503]]
+          arrival: [0.385, 0.621]
+          horrors: [[0.632, 0.382]]
+          unchecked: true
+        - names: ["Painting Trial - Glow: The Dungeon Depths"]
+          boss: true
+          steps: [sector]
+          unchecked: true

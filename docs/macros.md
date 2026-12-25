@@ -43,7 +43,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [proto-eden](../macros/dungeon/proto-eden.yaml) | Proto Eden runs. Not tested yet. |
 | Another Dungeon | [toto-dreamland](../macros/dungeon/toto-dreamland.yaml) | Toto Dreamland runs. Not tested yet. |
 | Another Dungeon | [ruins-of-rucyana](../macros/dungeon/ruins-of-rucyana.yaml) | Ruins of Rucyana: the entrance room, the outer chests, the exit's condition, the Treasure Room and the exit (not the Picture Room). Not tested yet. |
-| Another Dungeon | [homes-lost-atelier](../macros/dungeon/homes-lost-atelier.yaml) | Home's Lost Atelier: the Graveyard of Sorrow or Tears painting (every sparkle or Sword Fragment, the chest, the boss) or the Shadowed Hall (sacks, waves, boss). Not tested yet. |
+| Another Dungeon | [homes-lost-atelier](../macros/dungeon/homes-lost-atelier.yaml) | Home's Lost Atelier: the Graveyard of Sorrow or Tears painting (every sparkle or Sword Fragment, the chest, the boss), the Shadowed Hall (sacks, waves, boss) or Glow (two areas, boss; locked until its story). Not tested yet. |
 | Another Dungeon | [forest-of-forgetfulness](../macros/dungeon/forest-of-forgetfulness.yaml) | Forest of Forgetfulness runs. Not tested yet. |
 | Another Dungeon | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml) | Sapient Complex: Midnight runs. Not tested yet. |
 | Another Dungeon | [another-grave](../macros/dungeon/another-grave.yaml) | Another Grave runs. Not tested yet. |

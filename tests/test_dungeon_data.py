@@ -15,7 +15,7 @@ MAP_KEYS = {"chests_unknown", "starts", "names", "segs", "links", "slopes", "che
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
             "group", "exits", "boss_name", "free", "doors", "door_ends",
-            "side_rooms", "measure_start", "trap_room"}
+            "side_rooms", "measure_start", "trap_room", "door"}
 
 
 def specs():
@@ -73,7 +73,7 @@ def test_dungeon_block_keys(name):
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps", "tested"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
-        assert set(route) - {"enter", "level", "search", "entry"} == {"boss", "words", "maps"}, (name, r)
+        assert set(route) - {"enter", "level", "search", "entry", "needs", "score"} == {"boss", "words", "maps"}, (name, r)
 
 
 def test_side_rooms_belong_to_a_chest():

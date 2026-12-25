@@ -197,8 +197,8 @@ pots and the Treasure Room and leaves (2 green keys a run). Its first phone run 
 stopped, finished by hand) led to the rebuilt start and layout finding and to the Treasure Room and exit steps, none run
 on the phone yet. The Picture Room and the Darkness of Treasure are not built.
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow or Graveyard of Tears painting (red
-keys; Tears costs 200 Rust-colored Magic Stones) or the Shadowed Hall painting (sacks, waves and boss, no traps; not run on the
-phone); Horror Hall is not built, and Purgatory is locked until its
+keys; Tears costs 200 Rust-colored Magic Stones), the Shadowed Hall painting (sacks, waves and boss, no traps; not run on the
+phone) or the Glow painting (two areas and the boss; locked until its side story is finished, so never run); Horror Hall is not built, and Purgatory is locked until its
 story is cleared. Sorrow's first phone run (2026-12-25, with help) led to the fixed walk to the painting, the way out by the back
 door and the sparkle search, not run on the phone yet. Tears' first run (2026-12-25) was lost at the boss (party 10, auto skills); the faults it showed are fixed, not run on the phone yet.
 Also drafted, from maps whose two ways the run tells apart:

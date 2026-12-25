@@ -2,7 +2,7 @@
 
 What the wiki says about Home's Lost Atelier (an Another Dungeon with a hub room and eight painting
 trials) and where the icons sit on its pictures. The macro `homes-lost-atelier` runs the Graveyard of Sorrow (level 72)
-or Graveyard of Tears (level 80) painting or the Shadowed Hall (level 72) and is not tested on the phone yet: read this page before you plan or change it.
+or Graveyard of Tears (level 80) painting, the Shadowed Hall (level 72) or Glow (level 72) and is not tested on the phone yet: read this page before you plan or change it.
 
 ## From the wiki
 Source: anothereden.wiki, page "Home's Lost Atelier (Another Dungeon)", revision 344825, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -183,6 +183,7 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-25: Glow built from the pictures; locked, so never run.
 - 2026-12-25, red key, Graveyard of Tears: after Take on the trial the painting asked "it will cost 200 Rust Color
   Stone. Is that okay?" (the game's short name for Rust-colored Magic Stone). A picked-up fragment's banner reads "You
   picked up a sword fragment.". The run was lost at the boss, which asked "Do you wish to continue?" (Quit / Continue).
@@ -207,6 +208,29 @@ middle and bottom streets are walked in turn. The run tells its battles, turns a
 
 Not found in any source, so the first run has to show it: whether touching an enemy starts a battle, what counts as a
 turn, how a wave starts, what a sack holds, what an enemy looks like on the area map, and where the boss is fought.
+
+### Extra: Glow, as the macro runs it
+
+Locked on 2026-12-24: Records > Story > Ensemble showed "Where Light Does Not Fall" as not cleared (needs main chapter 44
+and one earlier side story, per anothereden.game-info.wiki, read 2026-12-25). So it was never run. The option `glow_open`
+says the story is finished; with it off the macro stops before a key is spent.
+
+The painting is not on the wiki's room drawing, so the top street is searched from the stair to the right end, then to the
+left, and taken only when the talk names Glow and level 72. In the entrance the door of area A is about 1.1 s left of the
+middle and area B's about 1.1 s right; in each area the walk goes straight to the Horror, meeting about 2 of the 3 mobs.
+Then the boss's door in the middle and the boss. Both Horrors and the boss alone give 2,315 points, already the top tier.
+
+| Kill | Level 0 | Level 1 | Level 2 |
+|---|---|---|---|
+| Mob | 50 | 125 | - |
+| Horror | 90 | 225 | - |
+| Boss | 300 | 300 | 2000 |
+
+Source: w.atwiki.jp/anadenenemywiki/pages/57.html and altema.jp/anaden/senseki (read 2026-12-25 through a summary: check
+before relying on a number). The level is the number of areas cleared. The clock is drawn "05m 00s".
+
+The first run has to show: where the painting hangs and what it says, whether an area door asks a question, where the
+party stands after an area, whether the stored streets line up, where the mobs stand, the time per area and the boss.
 
 ## Icons on the area maps
 Source: the seven pictures on the wiki page above, read 2026-12-23 with a grid laid over them. No image
