@@ -22,7 +22,7 @@ class RucyanaTest {
         for (v in spec.layouts) {
             assertEquals(4, v.map.ways.size)
             assertFalse(v.map.picture)
-            assertEquals(10, v.blockers.size)
+            assertEquals(9, v.blockers.size)
             assertEquals(3, v.switches.size)
             assertEquals(3, v.rollers.size)
             assertEquals(4, v.tours.size)

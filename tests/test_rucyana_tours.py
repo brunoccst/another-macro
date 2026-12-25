@@ -39,8 +39,15 @@ def test_every_stop_stands_on_a_street():
         m = rt.layout_map(lay)
         assert len(lay["chests"]) == chests and len(lay["gears"]) == 4
         assert len(lay["switches"]) == 3 and len(lay["rollers"]) == 3
-        for p in lay["chests"] + lay["gears"] + lay["switches"] + lay["rollers"] + [lay["teleporter"], lay["door"]]:
+        for p in lay["chests"] + lay["gears"] + lay["blockers"] + lay["switches"] + lay["rollers"] + [lay["teleporter"], lay["door"]]:
             assert seg_of(m, tuple(p)) is not None, (lay["id"], p)
+
+
+def test_the_picture_rooms_boss_is_no_blocker():
+    """Each layout has 9 Ruins Undead; the burst beside the Picture Room's pot is not one (the dungeon's page)."""
+    for lay, boss in zip(rt.layouts(), ([0.452, 0.467], [0.446, 0.414], [0.459, 0.402])):
+        assert len(lay["blockers"]) == 9 and boss not in lay["blockers"], lay["id"]
+        assert not any(abs(y - boss[1]) < 0.02 and x1 <= boss[0] <= x2 for y, x1, x2 in lay["segs"]), lay["id"]
 
 
 def test_every_order_takes_every_chest_once():
