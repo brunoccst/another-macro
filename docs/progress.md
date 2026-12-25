@@ -290,6 +290,12 @@ dragged sideways, Ephemeral needing Very Hard). Fixed the same day and run again
 Riftbreaker, Dreamslip and the wait for the door "!" passed too. Searched, not at the stored way: Ruins of Rucyana,
 Dreamslip, the three Zerberiya and City of Lost Paradise (the phone now keeps their pan).
 
+No needless map drags (2026-12-25), not run on the phone yet: a search reads the nearest parts first and never a part
+twice, the view's position is followed through a whole trip (from any opening view: it depends on the last dungeon
+or on where the party is), and a found door label's spot is kept instead of a list of drags. Spots for Ruins of
+Rucyana, Dogma Tower and Dreamslip are stored from the recorded runs; the four Zerberiya doors learn theirs on the phone. Pans learned on the phone before are no longer read. To check: `mode: map_doors` 63 of 63
+with no search, about 11 drags or fewer on the nine doors that took 62, and one made-up missing spot.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone

@@ -161,6 +161,10 @@ These hold for macros you write and for any phone work you do.
    If a place isn't found, map it (run `teleport` with `mode: map_places`) and update its place
    list. If it is still not found, tell the user, and say whether you need their help or can find
    it by investigating yourself.
+3b. **No needless map drags (user, 2026-12-25).** On the World Map and the door map a macro goes straight to a
+   label: never left, up, right, down to look for one whose place is known. Keep a label's spot (not a list of
+   drags), search only as a reported fallback, nearest parts first and never a part twice, and report a trip
+   that takes more drags than needed. Only `map_places` and the door survey read a whole map.
 4. **Dungeons follow fixed paths.** Every dungeon macro MUST follow fixed, pre-mapped paths that
    collect all items (chests, sparkles, fish, cats). Discovery ("looking around") is only a
    fallback when something that should be there isn't found. Whenever a macro falls back to

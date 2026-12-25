@@ -100,7 +100,7 @@ object HowItWorks {
         out += toDoor(env, "inside ${spec.name}")
         val era = if (spec.era == "???") "\"???\"" else spec.era
         out += Step("Open the door's panel for ${spec.name}: the \"!\" over the door, the $era tab (a tab that ignores the tap: another continent first, Migleina, then the next ones, then the tab again)" + (spec.area?.let { ", $it" } ?: "") +
-            ", the label (stored door list; a label that isn't where it was stored is searched for and the outcome says so)",
+            ", the label (the view is located by its labels and panned straight to the label's stored spot; a label not found that way is searched for, nearest parts first, and the outcome says so)",
             env.steps(DungeonDoor.MACRO, DungeonDoor.Door(spec.name, spec.era, null, spec.area, spec.label).params(DungeonDoor.enabled(o), true)).orEmpty(),
             macro = DungeonDoor.MACRO, label = "macro ${DungeonDoor.MACRO}")
         out += Step("Pick the difficulty of the key (green: Hard, red: Very Hard)")
@@ -298,7 +298,7 @@ object HowItWorks {
         return listOf(
             Step("From the field: open the World Map and pick the ${t.era.ifEmpty { "era's" }} tab (when the tab doesn't open from the " +
                 "continent in view: another continent first (Migleina, then up to two others), then the tab; not when the labels in view are known places of that era)", note = MacroSteps.optionsIn("era", o)),
-            Step((t.continent?.let { "Find where the view is by the known labels in it and pan straight to the place (no Expand when the view is already on $it); else Expand → $it and do the same, else follow the fixed path learned for the label (only from the view the continent opens on by itself)" } ?: "Look") + ". Only when that doesn't reach the label, search for $place's label, panning the map from its top-left corner row by row until it stops moving (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path, shortened to the net movement measured from the screenshots (a longer stored path is shortened on its next trip; if the short one misses, the longer one is tried before searching, and it is said in the log)" +
+            Step((t.continent?.let { "Find where the view is by the known labels in it and pan straight to the place (no Expand when the view is already on $it); else Expand → $it and do the same, else follow the fixed path learned for the label (only from the view the continent opens on by itself)" } ?: "Look") + ". Only when that doesn't reach the label, search for $place's label, the nearest parts of the map not seen yet first, never a part twice (drags start below the top bar, off the labels); the search is said in the log and the run outcome (\"searched the World Map\") and its pans are remembered as the fixed path, shortened to the net movement measured from the screenshots (a longer stored path is shortened on its next trip; if the short one misses, the longer one is tried before searching, and it is said in the log)" +
                 (t.area?.let { " (inside $it's panel or mini map: that label first)" } ?: "") + "; not there: the map the tab " +
                 "shows, then every entry of the Expand list (the continent found is remembered)", note = MacroSteps.optionsIn("continent area place", o)),
             Step("Tap the label" + (if (t.destination.isNotEmpty()) ", pick ${t.destination} in its panel" else "") +
