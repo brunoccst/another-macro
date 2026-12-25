@@ -126,7 +126,8 @@ object HowItWorks {
         if (!spec.tested) out += Step("Not tested yet: one run per start, whatever the Runs and All keys options say")
         if (spec.pick > 0) out += Step("Maps picked at random: the start, ${spec.pick} of the maps below chosen at their doors, then a boss room. " +
             "Each map is known by its title; the parts of from and to are the places in the run (1 = the start, ${spec.pick + 2} = the boss)")
-        for ((i, m) in spec.maps.withIndex()) {
+        // (a map with several starts is told by its first one)
+        for ((i, m) in spec.maps.map { it.starts.firstOrNull() ?: it }.withIndex()) {
             val sub = ArrayList<Step>()
             if (m.unchecked) sub += Step("First run of this map: " + (if (m.layout != null && m.steps == null)
                 "one look at the area map: a party standing at a stored way in takes the stored streets as they are, else they are lined up with the live ones; then they are walked " +
@@ -214,6 +215,8 @@ object HowItWorks {
             val title = (if (spec.pick > 0) "Map (${m.group ?: "boss"}): " else "Map ${i + 1}: ") + m.names.first() + if (m.boss) " (${boss(spec)})" else ""
             out += Step(title, sub)
         }
+        val starts = spec.maps.sumOf { it.starts.size }
+        if (starts > 0) out += Step("A map the party can come into at several places: one look at the area map on arrival picks the stored start (by the party's marker); none fitting stops the run with a screenshot")
         if (spec.trader) out += Step("The trader's offer or exchange list is always closed (No, Cancel, Close or its X): nothing is exchanged. " +
             "Party still inside after the boss: a \"!\" or way out that shows is pressed, and only a question about leaving is answered Yes. " +
             "In the room with no field menu the trader's talk is closed, then a flick up to the back door" +
@@ -255,7 +258,10 @@ object HowItWorks {
         fun dir() = if (p.getOrNull(1)?.uppercase() == "R") "right" else "left"
         return Step(when (p[0].uppercase()) {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
-            "PAINTING" -> "From where the party arrives, walk to the chosen painting (${spec.enter.joinToString()}), press its \"!\" and take on the trial only when the talk named that painting and nothing is spent; any other box is closed. Not found: the run stops with a screenshot"
+            "PAINTING" -> "From where the party arrives, walk to the chosen painting (${spec.enter.joinToString()}), press its \"!\" and take on the trial only when the talk named that painting and " +
+                (spec.entryFee?.let { "nothing but its price (${it.amount} ${it.currency}s, option pay_entry) is spent; with too few the run stops" } ?: "nothing is spent") +
+                "; any other box is closed. Not found: the run stops with a screenshot"
+            "TO" -> "Walk to the stored spot by the area map (stairs included)"
             "RUCYANA_ENTRANCE" -> "In the entrance room, walk both ways and read every \"!\"; Yes only to the door's question that there is no return, anything else is closed (the trader included)"
             "RUCYANA" -> "In the one large map: read the exit's inscription; up the stair to the middle teleporter and pick a corner (never Current or Unknown Location, never Cancel); the layout is told by where the party lands, and where two layouts share a corner by walking to both walls; every outer chest in the stored order, each enemy standing in a street walked to and fought first; then what the inscription asks for (more Ruins Undead, the Armored Rollers, the switches, or the Mimics by the teleporters); back through the corner teleporter to the middle (Center); down to the exit door, the two Ingot pots, the Treasure Room's chests, and out by the exit door (\"Leave the dungeon?\" Yes). The Picture Room is not built: an exit that stays locked stops the run inside. Anything that does not match stops the run with a screenshot"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"
