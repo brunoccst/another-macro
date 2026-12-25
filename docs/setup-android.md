@@ -50,7 +50,10 @@ The Home page shows what is still missing.
    that fights uses them.
 4. Open the game. While screen capture is on, the **floating buttons** show over it: the
    selected macro's name (tap it to pick another), ▶ start, ❚❚ pause, ■ stop, ↻ restart and
-   ⌂ (switch between the app and the game). Drag ≡ to move them, tap it to fold them.
+   ⇄ (swap between the app and the game). Drag ≡ to move them, tap it to fold them.
+   A ring round the round handle says what is going on: blue spinning = a macro is running, amber = paused,
+   red spinning = recording, orange spinning = Claude is controlling the game. The buttons fold away by themselves while a
+   macro runs or Claude controls the game; tap the round handle to get them back, for example to press ■.
    Closing the app (swiping it away in recents) closes the buttons too, and with them any
    running macro, the connector and screen capture. Sending it to the background doesn't.
 
