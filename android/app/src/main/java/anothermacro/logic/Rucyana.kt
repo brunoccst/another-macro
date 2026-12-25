@@ -1,5 +1,8 @@
 package anothermacro.logic
 
+import macroforge.Context
+import macroforge.MacroLog
+import macroforge.Match
 import macroforge.Ocr
 import macroforge.Point
 import kotlin.math.abs
@@ -11,14 +14,22 @@ import kotlin.math.abs
  */
 object Rucyana {
     /** The parts `from` / `to` name. */
-    val PARTS = listOf(listOf("entrance"), listOf("teleporter"), listOf("chests"), listOf("back"), listOf("inscription"))
+    val PARTS = listOf(listOf("entrance"), listOf("teleporter"), listOf("chests"), listOf("back"), listOf("inscription"), listOf("treasure"), listOf("exit"))
 
     /**
      * One layout of the map (`layouts:`): its streets and outer chests as [map] holds them, in area-map screen fractions
      * (`arrival` is the middle teleporter, `exit` the exit door, `ways` the four corner teleporters); per corner the
-     * stored order of the chests (numbers from 1); and the spots where an enemy stands in a street until fought.
+     * stored order of the chests (numbers from 1); the spots where an enemy stands in a street until fought; and the
+     * spots some exit conditions take the party to (`switches:`, `rollers:`).
      */
-    data class Variant(val id: Int, val map: AnotherDungeon.MapSpec, val tours: List<List<Int>>, val blockers: List<Point> = emptyList())
+    data class Variant(val id: Int, val map: AnotherDungeon.MapSpec, val tours: List<List<Int>>, val blockers: List<Point> = emptyList(),
+                       val switches: List<Point> = emptyList(), val rollers: List<Point> = emptyList())
+
+    /** What the exit's inscription asks for; [OPEN] once it reads as unlocked. */
+    enum class Condition { OPEN, UNDEAD, SWITCHES, CHESTS, MIMICS, ROLLERS, DARKNESS, UNKNOWN }
+
+    /** How many Ruins Undead the inscription's condition takes. */
+    const val UNDEAD_NEEDED = 3
 
     /** A corner of a layout: [layout] is its place in the list, [corner] its place in the layout's `gears:`. */
     data class Corner(val layout: Int, val corner: Int)
@@ -30,7 +41,7 @@ object Rucyana {
     enum class Box { ENTRANCE, DESTINATION, CONDITION, OTHER }
 
     private val CONDITION_WORDS = listOf("switch", "chest", "treasure", "mimic", "roller", "darkness", "open the", "defeat", "activate",
-        "eliminate", "unlock the exit", "undead")
+        "eliminate", "unlock the exit", "unlocked", "undead")
     private val CORNER_NAMES = setOf("northwest", "northeast", "southwest", "southeast")
     private val CENTRE_NAMES = setOf("center", "centre")
 
@@ -46,6 +57,30 @@ object Rucyana {
     /** A seen street's two ends fit a stored street within this much in all, and the next best fits worse by this much. */
     private const val WALLS_FIT = 0.025
     private const val WALLS_GAP = 0.012
+
+    /** The condition the inscription's [text] states. Only [Condition.OPEN] and [Condition.UNDEAD] were seen on the phone. */
+    fun condition(text: String): Condition {
+        val t = Ocr.norm(text)
+        return when {
+            "unlocked" in t -> Condition.OPEN
+            "darkness" in t -> Condition.DARKNESS
+            "undead" in t -> Condition.UNDEAD
+            "roller" in t -> Condition.ROLLERS
+            "mimic" in t -> Condition.MIMICS
+            "switch" in t -> Condition.SWITCHES
+            "chest" in t -> Condition.CHESTS
+            else -> Condition.UNKNOWN
+        }
+    }
+
+    /** The spots of [v] the party goes to, one by one, to meet [condition] (the Ruins Undead are the `blockers:`). */
+    fun stops(v: Variant, condition: Condition): List<Point> = when (condition) {
+        Condition.SWITCHES -> v.switches
+        Condition.ROLLERS -> v.rollers
+        // a Mimic (a wooden box) was seen beside corner teleporters
+        Condition.MIMICS -> v.map.ways
+        else -> emptyList()
+    }
 
     /** [text] read from a box; [currency] = the box names the dungeon's own currency (a trader). */
     fun box(text: String, currency: Boolean): Box {
@@ -124,4 +159,133 @@ object Rucyana {
         }
         return found
     }
+
+    // --- the Treasure Room and the exit (the central room) ----------------------------
+
+    /** What the steps below need of the run; [AnotherDungeon] gives it. */
+    interface Host {
+        val ctx: Context
+        fun task(text: String)
+        /** Told in the run outcome. */
+        fun note(text: String)
+        /** Something expected is not on screen: reported with a screenshot. */
+        fun missing(what: String)
+        fun stuck(what: String): Nothing
+        /** Holds the stick [dir] (-1 west, 1 east) for [ms], then fights what came. */
+        fun walk(dir: Double, ms: Long)
+        /** A flick up or down the stairs; false when the party's marker is not a street higher or lower after it. */
+        fun flick(up: Boolean): Boolean
+        /** Presses the "!" on screen, if any: the words of what opened. A box that gave an item is noted and closed. */
+        fun press(): String?
+        /** Closes a box without agreeing to anything. */
+        fun close()
+        /** The door sign on screen, below the party ([below], the way out of a room) or above it. */
+        fun sign(below: Boolean, seconds: Double): Match?
+        fun waitForField(seconds: Int)
+        /** Answers the question about leaving the dungeon Yes; false when none shows. Any other question is answered No. */
+        fun confirmLeave(): Boolean
+    }
+
+    /**
+     * From the exit door: the two Ingot pots at the right end of the street, then the Treasure Room (its stair up, its door,
+     * the chests and the pot inside) and back down to the exit door. A door or stair that does not show is reported and
+     * the Treasure Room is left out.
+     */
+    fun treasure(h: Host) {
+        h.task("Taking the Ingot pots by the exit")
+        h.walk(1.0, END_HOLD)
+        val pots = takeAll(h)
+        if (pots < POTS) h.note("$pots of $POTS Ingot pots taken by the exit")
+        h.task("Going to the Treasure Room")
+        h.walk(1.0, END_HOLD)
+        h.walk(-1.0, END_TO_STAIR)
+        if (!stairs(h, up = true)) {
+            h.missing("no stair up to the Treasure Room at the end of the exit's street")
+            return
+        }
+        h.walk(1.0, STAIR_TO_ROOM)
+        val door = seek(h, below = false)
+        if (door != null) room(h, door) else h.missing("the Treasure Room's door did not show")
+        h.task("Going back down to the exit door")
+        h.walk(-1.0, STAIR_TO_ROOM)
+        if (!stairs(h, up = false)) h.stuck("no stair down from the Treasure Room's street")
+        h.walk(-1.0, DOOR_STEP)
+    }
+
+    /** The exit door's sign, walking a little to either side; then "Leave the dungeon?" Yes. */
+    fun leave(h: Host) {
+        h.task("Leaving by the exit door")
+        val door = seek(h, below = false) ?: h.stuck("the exit's door sign did not show")
+        h.ctx.tap(door)
+        h.ctx.wait(1.5)
+        repeat(LEAVE_BOXES) {
+            if (h.confirmLeave()) return
+            // the line before the question ("You can return ... from here") is tapped past
+            h.ctx.tap(Point(0.5, 0.85))
+            h.ctx.wait(1.0)
+        }
+        h.stuck("the question about leaving did not show")
+    }
+
+    private fun room(h: Host, door: Match) {
+        h.task("Opening the Treasure Room")
+        h.ctx.tap(door)
+        h.ctx.wait(1.5)
+        val said = h.ctx.readText().joinToString(" ") { it.text }
+        MacroLog.i("the Treasure Room's door: ${said.take(120)}")
+        if (said.isNotBlank() && "used" !in Ocr.norm(said)) {
+            h.close()
+            h.note("the Treasure Room stayed shut: \"${said.take(100)}\" (its key is in an outer chest)")
+            return
+        }
+        h.ctx.tap(Point(0.5, 0.85))
+        h.ctx.wait(ROOM_FADE_S)
+        h.waitForField(10)
+        if (h.sign(below = true, seconds = 4.0) == null) {
+            h.missing("the Treasure Room did not open (no way out shows below the party)")
+            return
+        }
+        h.task("Taking the Treasure Room's chests")
+        val taken = takeAll(h)
+        MacroLog.i("Treasure Room: $taken of $ROOM_STOPS taken")
+        if (taken < ROOM_STOPS) h.missing("$taken of the Treasure Room's $ROOM_STOPS chests and pot were taken")
+        val out = h.sign(below = true, seconds = 3.0) ?: h.stuck("the Treasure Room's way out did not show")
+        h.ctx.tap(out)
+        h.ctx.wait(ROOM_FADE_S)
+        h.waitForField(10)
+    }
+
+    /** Every "!" in reach, one by one: how many gave an item. A box that gave none is closed. */
+    private fun takeAll(h: Host): Int {
+        var taken = 0
+        for (i in 0 until PRESSES) {
+            val words = h.press() ?: break
+            if ("obtained" in Ocr.norm(words)) taken++ else h.close()
+            h.ctx.wait(1.0)
+        }
+        return taken
+    }
+
+    private fun stairs(h: Host, up: Boolean): Boolean = NUDGES.any { nudge ->
+        if (nudge != 0L) h.walk(if (nudge > 0) 1.0 else -1.0, abs(nudge))
+        h.flick(up)
+    }
+
+    private fun seek(h: Host, below: Boolean): Match? = NUDGES.firstNotNullOfOrNull { nudge ->
+        if (nudge != 0L) h.walk(if (nudge > 0) 1.0 else -1.0, abs(nudge))
+        h.sign(below, 2.0)
+    }
+
+    /** A walk that ends against the street's right end wherever on the central street it starts. */
+    private const val END_HOLD = 4500L
+    private const val END_TO_STAIR = 700L
+    private const val STAIR_TO_ROOM = 1200L
+    private const val DOOR_STEP = 800L
+    private val NUDGES = listOf(0L, 250L, -500L, 750L)
+    private const val POTS = 2
+    /** The Treasure Room's three chests and its pot. */
+    private const val ROOM_STOPS = 4
+    private const val PRESSES = 8
+    private const val ROOM_FADE_S = 6.0
+    private const val LEAVE_BOXES = 6
 }

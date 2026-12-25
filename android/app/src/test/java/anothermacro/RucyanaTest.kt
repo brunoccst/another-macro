@@ -23,6 +23,8 @@ class RucyanaTest {
             assertEquals(4, v.map.ways.size)
             assertFalse(v.map.picture)
             assertEquals(10, v.blockers.size)
+            assertEquals(3, v.switches.size)
+            assertEquals(3, v.rollers.size)
             assertEquals(4, v.tours.size)
             for (t in v.tours) assertEquals((1..v.map.chests.size).toList(), t.sorted())
         }
@@ -68,6 +70,27 @@ class RucyanaTest {
         assertEquals(Rucyana.Box.OTHER, Rucyana.box("It seems like the door won't open.", false))
         assertEquals(Rucyana.Box.OTHER, Rucyana.box("Smashy Hammer: 5 Rucyanan Ingots", true))
         assertEquals(Rucyana.Box.OTHER, Rucyana.box("Nothing happens.", false))
+    }
+
+    @Test fun theExitsCondition() {
+        fun c(t: String) = Rucyana.condition(t)
+        assertEquals(Rucyana.Condition.UNDEAD, c("To unlock the exit: Eliminate 3 Ruins Undead standing in the way."))
+        assertEquals(Rucyana.Condition.OPEN, c("To unlock the exit: --Unlocked--"))
+        assertEquals(Rucyana.Condition.DARKNESS, c("To unlock the exit: defeat the Darkness of Treasure"))
+        assertEquals(Rucyana.Condition.ROLLERS, c("Defeat 3 Armored Rollers"))
+        assertEquals(Rucyana.Condition.MIMICS, c("Defeat the Mimics"))
+        assertEquals(Rucyana.Condition.SWITCHES, c("Flip the switches"))
+        assertEquals(Rucyana.Condition.CHESTS, c("Open 10 treasure chests"))
+        assertEquals(Rucyana.Condition.UNKNOWN, c("To unlock the exit: sing."))
+        assertEquals(Rucyana.Box.CONDITION, Rucyana.box("--Unlocked--", false))
+    }
+
+    @Test fun whereAConditionTakesTheParty() {
+        val v = spec.layouts[1]
+        assertEquals(v.switches, Rucyana.stops(v, Rucyana.Condition.SWITCHES))
+        assertEquals(v.rollers, Rucyana.stops(v, Rucyana.Condition.ROLLERS))
+        assertEquals(v.map.ways, Rucyana.stops(v, Rucyana.Condition.MIMICS))
+        assertTrue(Rucyana.stops(v, Rucyana.Condition.CHESTS).isEmpty())
     }
 
     @Test fun theDestinationPicked() {
