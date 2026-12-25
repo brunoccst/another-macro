@@ -25,15 +25,20 @@ object ItemCards {
     /** Names and details start left of this; the holder's tag and the right half of a detail are beyond. */
     private const val RIGHT = 0.76
 
+    /** A level whose number could not be read. */
+    const val UNKNOWN_LEVEL = "Lv ?"
+    private val LV = Regex("""\bL[vV]\b""")
     private val LEVEL = Regex("""\bL[vV]\.?\s*(\d{1,3})""")
     private val PLUS = Regex("""\+\s?(\d{1,2})\b""")
     private val SIZE = Regex("""^\s*Size\s*""", RegexOption.IGNORE_CASE)
-    /** The icon before a name, read as a digit, a sign or a lone round letter. */
-    private val ICON = Regex("""^(?:[^\p{L}\s]+\s*|[OQG@]\s+)+(?=\p{Lu})""")
+    /** The icon before a name, read as a digit ("9", "P9"), a sign or a round letter, at times stuck to it. */
+    private val ICON = Regex("""^(?:\p{L}?[^\p{L}\s]+\s*|[OQG]\s+|O(?=\p{Lu}\p{Ll}))+(?=\p{Lu})""")
+    /** Where the level is written ends here; the numbers beyond are the stats. */
+    private const val LEVEL_END = 0.70
     /** The style marks under a holder's tag. */
     private val STYLES = Regex("""^[\sNAES|.]*$""")
 
-    private class Line(val y: Double, val left: String, val all: String)
+    private class Line(val y: Double, val left: String, val level: String, val all: String)
 
     fun cards(texts: List<Text>, detail: Detail): List<Card> {
         val grouped = ArrayList<MutableList<Text>>()
@@ -46,6 +51,7 @@ object ItemCards {
             Line(
                 y,
                 line.sortedBy { it.x }.joinToString(" ") { it.text },
+                line.filter { it.x < LEVEL_END }.sortedBy { it.x }.joinToString(" ") { it.text },
                 texts.filter { abs(it.y - y) <= SAME_LINE }.sortedBy { it.x }.joinToString(" ") { it.text },
             )
         }
@@ -63,16 +69,21 @@ object ItemCards {
         Detail.TEXT -> line.all.replace(SIZE, "").trim()
         // an upgraded weapon's ribbon reads as a level too: the card's own level is the last one
         Detail.GEAR -> listOfNotNull(
-            LEVEL.findAll(line.left).lastOrNull()?.let { "Lv ${it.groupValues[1]}" },
-            PLUS.find(line.left)?.let { "+${it.groupValues[1]}" },
+            LEVEL.findAll(line.level).lastOrNull()?.let { "Lv ${it.groupValues[1]}" } ?: UNKNOWN_LEVEL.takeIf { LV.containsMatchIn(line.level) },
+            PLUS.find(line.level)?.let { "+${it.groupValues[1]}" },
         ).joinToString(", ")
     }
 
+    /** The number [LEVEL] reads in [text], for a second look at a level that was not read. */
+    fun level(text: String): String? = LEVEL.findAll(text).lastOrNull()?.let { "Lv ${it.groupValues[1]}" }
+
     /** A second read of a card fills in what the first one missed. */
     fun merge(a: Card, b: Card): Card = a.copy(
-        detail = if (b.detail.length > a.detail.length) b.detail else a.detail,
+        detail = if (rank(b.detail) > rank(a.detail)) b.detail else a.detail,
         wearer = a.wearer.ifEmpty { b.wearer },
     )
+
+    private fun rank(detail: String) = detail.length + if (detail.isNotEmpty() && UNKNOWN_LEVEL !in detail) 100 else 0
 
     /** How an entry is called in the saved list: the name, with what tells its copies apart. */
     fun label(card: Card): String {

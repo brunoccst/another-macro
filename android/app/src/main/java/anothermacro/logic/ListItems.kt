@@ -46,6 +46,11 @@ object ListItems {
     private const val FINGER_X = 0.635
     private const val FINGER_Y = 0.85
     private const val SHORT_MS = 800L
+    /** The level of a card, from its name's height. */
+    private const val LEVEL_X = 0.61
+    private const val LEVEL_DOWN = 0.05
+    private const val LEVEL_W = 0.085
+    private const val LEVEL_H = 0.06
     private const val DEFAULT_PITCH = 0.17
 
     private class Currency(val name: String, val y: Double)
@@ -165,7 +170,13 @@ object ListItems {
     private fun cardsOnScreen(ctx: Context, detail: ItemCards.Detail): List<ItemCards.Card> {
         ctx.refresh()
         val screen = ctx.colorBitmap() ?: return emptyList()
-        return ItemCards.cards(read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }, detail)
+        return ItemCards.cards(read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }, detail).map { card ->
+            if (ItemCards.UNKNOWN_LEVEL !in card.detail) card else {
+                // a lone "1" is often missed: look at the level again, enlarged
+                val cell = read(screen, Region(LEVEL_X, card.y + LEVEL_DOWN, LEVEL_W, LEVEL_H), 3).sortedBy { it.center.x }.joinToString(" ") { it.text }
+                ItemCards.level(cell)?.let { card.copy(detail = card.detail.replace(ItemCards.UNKNOWN_LEVEL, it)) } ?: card
+            }
+        }
     }
 
     /** The open card list, every copy counted; null when it could not be read whole. */
