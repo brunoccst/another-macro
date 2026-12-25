@@ -582,8 +582,7 @@ Newest first.
 #### Ways into the cat spots without one (2026-12-25)
 
 Walked by hand on the phone from the travel point; each ended on the map the clue names (area map
-title). `cat_spots.yaml` holds them as `approach` (not yet run by the app; the next trip check
-confirms the hold times). "door" is a tap on the door bubble, "!" a tap on the "!" bubble.
+title). `cat_spots.yaml` holds them as `approach`; the app's trip check arrived at each (2026-12-25). "door" is a tap on the door bubble, "!" a tap on the "!" bubble.
 
 - **Inanari Plateau**: from Cat Shrine, `[R 4000, L 1100, D]`.
 - **Valley of the Ancients**: from Pador, `[R 1250, D, L 1350, D, R 10000, L 1000, D]`. The 2026-12-06
