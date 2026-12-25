@@ -162,6 +162,29 @@ object ItemCards {
         }.groupingBy { label(it) }.eachCount().toList()
     }
 
+    /** The scroll bar's thumb is brighter than this, its track darker but not dark. */
+    private const val THUMB = 232
+    private const val TRACK = 170
+
+    /**
+     * Where the list's scroll bar stands, from the brightness of the pixels down the middle of its
+     * track, top to bottom: 0 with the thumb at the top, 1 at the bottom; null when no thumb on a
+     * track is seen there.
+     */
+    fun bar(column: IntArray): Double? {
+        var start = 0
+        var length = 0
+        var run = 0
+        column.forEachIndexed { i, light ->
+            run = if (light > THUMB) run + 1 else 0
+            if (run > length) { length = run; start = i - run + 1 }
+        }
+        if (length < column.size / 100 || length > column.size * 3 / 4) return null
+        val rest = column.filterIndexed { i, _ -> i < start || i >= start + length }
+        if (rest.count { it in TRACK..THUMB } < rest.size * 9 / 10) return null
+        return start.toDouble() / (column.size - length)
+    }
+
     /** The height of one row, from the names on the first screen; null when it shows fewer than two. */
     fun pitch(cards: List<Card>): Double? = cards.zipWithNext { a, b -> b.y - a.y }.sorted().let { if (it.isEmpty()) null else it[it.size / 2] }
 }

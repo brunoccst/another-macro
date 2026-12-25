@@ -155,6 +155,12 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Weapons has 8 side tabs of icons (staff, sword, katana, axe, lance, bow, fist, hammer), Armor 3
   (bracelet, necklace, ring), Grasta 4 (attack, life, support, special; names by the icons); none
   shows everything.
+- A card list has a thin scroll bar at its right (about 0.87 of the screen's width, from 0.10 to 0.95 of its
+  height) with a light thumb that says how far down the list is (seen 2026-12-25).
+- A slow drag moves a card list 1.2 times the finger's way, to within a few thousandths of the screen's
+  height (measured in a run's trail 2026-12-25).
+- Page Down and Page Up do nothing on a list: Page Down was sent to the Grasta list and it did not move
+  (2026-12-25). The mouse wheel is untried: the command sent did not point at the list.
 - Gear and Grasta cards are 0.181 of the screen's height apart. A card shows the name, who has it (a
   tag at the right, when anyone does), and a line with the level and, for some, "+n"; an upgraded
   one can show a second "Lv" ribbon.

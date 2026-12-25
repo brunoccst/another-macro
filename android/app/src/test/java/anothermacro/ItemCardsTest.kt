@@ -5,6 +5,7 @@ import anothermacro.logic.ItemCards.Card
 import anothermacro.logic.ItemCards.Detail
 import anothermacro.logic.ItemCards.Text
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ItemCardsTest {
@@ -117,5 +118,16 @@ class ItemCardsTest {
 
     @Test fun aSecondReadFillsWhatTheFirstMissed() {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
+    }
+
+    @Test fun theScrollBarsThumbSaysWhereTheListStands() {
+        fun column(at: Int, thumb: Int = 24) = IntArray(400) { if (it in at until at + thumb) 243 else 218 }
+        assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)
+        assertEquals(0.5, ItemCards.bar(column(188))!!, 1e-9)
+        assertEquals(1.0, ItemCards.bar(column(376))!!, 1e-9)
+        // no thumb, a bright panel where the track should be, and something drawn over the track
+        assertNull(ItemCards.bar(IntArray(400) { 218 }))
+        assertNull(ItemCards.bar(IntArray(400) { 250 }))
+        assertNull(ItemCards.bar(IntArray(400) { if (it in 100..180) 90 else if (it in 10..33) 243 else 218 }))
     }
 }
