@@ -1,5 +1,12 @@
 # Templates for cat-scratchbook. Captured on a 2400x1080 phone.
 templates:
+  field_door_bubble:
+    file: field_door_bubble.png
+    ref: [2400, 1080]
+    region: [0.05, 0.15, 0.9, 0.55]
+    threshold: 0.8
+    scales: [0.9, 1.0, 1.1, 1.2]
+    notes: The door bubble over a door or escalator the party stands by. Looked for below y 0.15 only.
   scratchbook_header:
     file: scratchbook_header.png
     ref:

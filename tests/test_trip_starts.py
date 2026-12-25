@@ -11,9 +11,7 @@ KNOWN = cr.SPOTS.parent / "known_places.yaml"
 
 # Cat spots whose place has no World Map label (yet): each needs a walk-in mapped on the phone
 # (`enter`, `approach` or `walk_to` in cat_spots.yaml), then leaves this list. Never add to it.
-UNMAPPED = {
-    "Xeno-Domain 2F Research Sector (1F below Xianhua's Lab)",
-}
+UNMAPPED = set()
 
 # Cat spots whose trip still goes to a field's name (`travel: false` in known_places.yaml: not a travel point), which
 # has no travel dialog: each needs a neighbouring place and a walk-in mapped on the phone, then

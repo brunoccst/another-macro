@@ -257,7 +257,7 @@ object CatDaily {
             if (!CatRoute.approach(ctx, spot, fight)) MacroLog.i("${clue.location}: the field isn't showing after the approach")
             val title = mapTitle(ctx)
             MacroLog.i("${clue.location}: after the approach on '${title.ifEmpty { "?" }}'")
-            if (title.isNotEmpty() && !names(title, clue.location)) {
+            if (title.isNotEmpty() && !Teleport.sameMap(title, clue.location)) {
                 looked += "${clue.location} (approach ended on '$title')"
             }
         }
