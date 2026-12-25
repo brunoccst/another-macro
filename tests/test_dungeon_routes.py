@@ -2,6 +2,7 @@
 import re
 
 import pytest
+import yaml
 
 from another_macro import dungeon_routes as dr
 
@@ -154,3 +155,24 @@ def test_without_the_slope_the_streets_do_not_meet(table):
     m.slopes = []
     with pytest.raises(ValueError):
         dr.plan(m, table)
+
+
+def test_item_stairs_get_a_path_of_their_own(tmp_path):
+    """A map with `item_links:` gets `path_<item>:` through them beside the ordinary `path:`."""
+    f = tmp_path / "x.yaml"
+    f.write_text("""dungeon:
+  maps:
+    - names: [A]
+      segs: [[0.3, 0.2, 0.8], [0.5, 0.2, 0.8]]
+      links: [[0.75, 0.3, 0.5]]
+      item_links:
+        hammer: [[0.25, 0.3, 0.5]]
+      arrival: [0.2, 0.3]
+      chests: [[0.2, 0.5]]
+""", encoding="utf-8")
+    text = dr.render(f)
+    maps = yaml.safe_load(text)["dungeon"]["maps"][0]
+    walked = lambda key: sum(float(s.split()[1]) for leg in maps[key] for s in leg[1:] if s[0] in "RL")
+    assert walked("path_hammer") < walked("path")
+    f.write_text(text, encoding="utf-8")
+    assert dr.render(f) == text

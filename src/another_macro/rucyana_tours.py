@@ -7,7 +7,8 @@ can land in, the fastest order over every chest that ends at any corner's telepo
 the party then stands: each leads back to the middle) and prints it as the layout's
 `tours:` (chest numbers from 1, one list per gear). A leg costs its walk and climbs, plus FIGHT_MS for each enemy the
 shortest way runs into: the app walks the shortest way and fights what is on it, so the order is chosen with that cost.
-An enemy fought on an earlier leg is counted again (the order of the fights is not followed).
+An enemy fought on an earlier leg is counted again (the order of the fights is not followed). `item_links:` are
+stairs that need an item the player owns; each item gets a second set of orders, `tours_<item>:`, planned with them.
 """
 from __future__ import annotations
 
@@ -25,8 +26,9 @@ def layouts(text: str | None = None) -> list[dict]:
     return yaml.safe_load(text or FILE.read_text(encoding="utf-8"))["dungeon"]["layouts"]
 
 
-def layout_map(lay: dict) -> MapData:
-    return MapData(name=f"layout {lay['id']}", segs=[Seg(*s) for s in lay["segs"]], links=[Link(*ln) for ln in lay["links"]],
+def layout_map(lay: dict, item: str | None = None) -> MapData:
+    links = lay["links"] + (lay["item_links"][item] if item else [])
+    return MapData(name=f"layout {lay['id']}", segs=[Seg(*s) for s in lay["segs"]], links=[Link(*ln) for ln in links],
                    chests=[], arrival=(0.5, 0.5), exit=None)
 
 
@@ -59,9 +61,9 @@ def _climbed(m: MapData, pos: tuple[float, float], up: bool) -> tuple[float, flo
     raise ValueError(f"{m.name}: no stairs at {pos}")
 
 
-def distances(lay: dict, table: WalkTable) -> tuple[list[list[float]], list[list[float]], list[list[float]]]:
+def distances(lay: dict, table: WalkTable, item: str | None = None) -> tuple[list[list[float]], list[list[float]], list[list[float]]]:
     """(chest to chest, gear to chest, chest to gear) walking times in ms."""
-    m, t = layout_map(lay), table.scaled(lay["walk_scale"])
+    m, t = layout_map(lay, item), table.scaled(lay["walk_scale"])
     chests, gears = lay["chests"], lay["gears"]
     def way(a, b):
         ms, moves = _route(m, t, tuple(a), tuple(b))
@@ -92,17 +94,26 @@ def best_order(between: list[list[float]], out: list[float], back: list[float]) 
     return total, order
 
 
-def tours(lay: dict, table: WalkTable) -> list[list[int]]:
-    between, out, back = distances(lay, table)
+def tours(lay: dict, table: WalkTable, item: str | None = None) -> list[list[int]]:
+    between, out, back = distances(lay, table, item)
     nearest = [min(b) for b in back]  # the tour may end at any corner's teleporter
     return [[c + 1 for c in best_order(between, out[g], nearest)[1]] for g in range(len(lay["gears"]))]
 
 
 def render(text: str) -> str:
-    """The macro file with every layout's `tours:` filled in again."""
+    """The macro file with every layout's `tours:` and `tours_<item>:` filled in again."""
     table = WalkTable.load()
-    lines = iter(f"tours: [{', '.join(str(o) for o in tours(lay, table))}]" for lay in layouts(text))
-    return re.sub(r"tours: \[.*\]$", lambda _: next(lines), text, flags=re.M)
+    lays = layouts(text)
+
+    def line(key: str, lay: dict, item: str | None) -> str:
+        return f"{key}: [{', '.join(str(o) for o in tours(lay, table, item))}]"
+
+    plain = iter(lays)
+    text = re.sub(r"\btours: \[.*\]$", lambda _: line("tours", next(plain), None), text, flags=re.M)
+    for item in sorted({i for lay in lays for i in lay.get("item_links", {})}):
+        with_item = iter(lay for lay in lays if item in lay.get("item_links", {}))
+        text = re.sub(rf"\btours_{item}: \[.*\]$", lambda _: line(f"tours_{item}", next(with_item), item), text, flags=re.M)
+    return text
 
 
 def main(argv: list[str]) -> int:
@@ -111,7 +122,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         FILE.write_text(new, encoding="utf-8")
     else:
-        sys.stdout.write("\n".join(ln for ln in new.splitlines() if "tours: [" in ln) + "\n")
+        sys.stdout.write("\n".join(ln for ln in new.splitlines() if re.match(r"\s*tours\w*: \[", ln)) + "\n")
     return 0
 
 

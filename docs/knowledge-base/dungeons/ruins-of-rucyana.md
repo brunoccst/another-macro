@@ -150,7 +150,9 @@ show is left out and told.
 
 - Hold times from the arrival in the central room to the stair and the exit door.
 - Layouts 1 and 3 were not seen on the phone; their positions and walking speed are taken to match layout 2's.
-- Whether fire hazards or cracked walls block a street of the chest route.
+- Whether fire hazards block a street of the chest route.
+- The cracked walls with the Smashy Hammer: how one looks, whether it breaks on a flick, on a tap or after a question
+  (and its words), whether it stays open in later runs, and whether the trader's list shows the hammer as owned.
 - Whether the corner is random each run.
 - Whether a second corner's teleporter offers "Center" right after its first use. The macro ends its chest tour at the nearest corner and, if it offers none, walks to the starting corner and says so.
 - The central area's teleporter and door positions of layouts 1 and 3.
@@ -194,7 +196,9 @@ Phone x = 0.8 x fx + 0.1, phone y = fy, where fx and fy are the fractions of the
 ### Against the stored data
 
 The macro's `layouts:` hold these street rows, streets, stairs, teleporters and the Ruins Undead (`blockers:`); each chest
-stands on its street's row.
+stands on its street's row. The six breakable passages of each variation are stored as stairs between the rows above and
+below (`item_links:`), walked only with the option `own_smashy_hammer`. That a broken passage is a stair is our reading
+of the drawing, not seen on the phone.
 
 ### Open questions
 

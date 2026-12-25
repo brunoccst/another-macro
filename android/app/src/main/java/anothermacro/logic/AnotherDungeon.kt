@@ -43,6 +43,11 @@ object AnotherDungeon {
     data class MapSpec(val names: List<String>, val layout: AreaNav.Layout?, val chests: List<Point>, val exit: Point?, val boss: Boolean, val arrival: Point? = null, val chestsCount: Int = 0,
                        /** The fixed walk: one leg per chest (in order), then the exit. */
                        val path: List<Route.Leg>? = null,
+                       /** Stairs that need an item the player owns (`item_links:`, by item), and the path planned with each item's (`path_<item>:`). */
+                       val shortcuts: Map<String, List<AreaNav.Link>> = emptyMap(),
+                       val shortcutPaths: Map<String, List<Route.Leg>> = emptyMap(),
+                       /** The item stairs that are part of [layout]: those of the items owned ([owning]). */
+                       val itemLinks: List<AreaNav.Link> = emptyList(),
                        /** False: the map is never cleared (the dungeon data's `enemies: false`). */
                        val enemies: Boolean = true,
                        /** A small map done by fixed steps instead of a layout: "bubble", "gate" (a "!" that travels on, Yes), "yes" (Yes to the travel question a flick opened), "U"/"D", "L 1000"/"R 1000", "chest L" (walk until the chest's "!"), "boss L" (walk to the boss). */
@@ -150,6 +155,16 @@ object AnotherDungeon {
                        val door: String? = null) {
         /** The way on is found by trying ([WaySearch]). */
         val searches get() = ways.size >= 3 || searchWays && ways.size == 2
+        /** The same map with the stairs of the [owned] items, and the path planned with them. */
+        fun owning(owned: Set<String>): MapSpec {
+            val started = copy(starts = starts.map { it.owning(owned) })
+            val got = shortcuts.filterKeys { it in owned }
+            val l = layout
+            if (got.isEmpty() || l == null) return started
+            val extra = got.values.flatten()
+            return started.copy(layout = l.with(links = l.links + extra), itemLinks = extra,
+                path = got.keys.firstNotNullOfOrNull { shortcutPaths[it] } ?: path)
+        }
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
             layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }, l.slopes.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.warps.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }) },
@@ -385,7 +400,7 @@ object AnotherDungeon {
         val file = ctx.findMacro(macro) as? FlowScenario ?: throw IllegalArgumentException("no macro '$macro' to read the dungeon from")
         val data = dungeonOf(file.spec, macro)
         if (area != null && !ctx.params["area"].isNullOrBlank() && (data["areas"] as? Map<*, *>)?.containsKey(area) != true) MacroLog.i("area '$area': the dungeon's own data")
-        val dungeon = spec(data, macro, area, route(ctx.params))
+        val dungeon = owning(spec(data, macro, area, route(ctx.params)), ownedItems(ctx.params))
         // the option `hunt_horrors`: the maps that have Horrors walk the path planned with them (off: the path without them, unchanged)
         val horrors = huntsHorrors(ctx)
         // sparkles not collected: the maps that have a path planned without their stops walk it
@@ -395,6 +410,23 @@ object AnotherDungeon {
                 else if (bare) m.barePath ?: m.path else m.path
             if (path === m.path) m else m.copy(path = path)
         })
+    }
+
+    /** The items the player says they own: the options `own_<item>` that are on. */
+    internal fun ownedItems(params: Map<String, String>): Set<String> =
+        params.filter { (k, v) -> k.startsWith(OWN) && v.trim() == "true" }.keys.map { it.removePrefix(OWN) }.toSet()
+
+    /** [spec] with the stairs and routes of the [owned] items. */
+    internal fun owning(spec: Spec, owned: Set<String>): Spec =
+        if (owned.isEmpty()) spec else spec.copy(maps = spec.maps.map { it.owning(owned) }, layouts = spec.layouts.map { it.owning(owned) })
+
+    private const val OWN = "own_"
+
+    /** Whether the box at a shortcut asks about opening it (nothing named to be paid or used up). */
+    internal fun opensShortcut(words: String): Boolean {
+        val t = Ocr.norm(words)
+        return !Price.refuses(words) && !AreaNav.spends(words) && "firework" !in t &&
+            listOf("hammer", "smash", "break", "crack", "wall").any { it in t }
     }
 
     private fun goneKey(dungeon: String) = "sparkles.gone.$dungeon"
@@ -469,6 +501,8 @@ object AnotherDungeon {
             val segs = lists(m["segs"]).map { AreaNav.Seg(it[0], it[1], it[2]) }
             val links = lists(m["links"]).map { AreaNav.Link(it[0], it[1], it[2]) }
             val slopes = lists(m["slopes"]).map { AreaNav.Slope(it[0], it[1], it[2], it[3]) }
+            val shortcuts = (m["item_links"] as? Map<String, Any?>)?.mapValues { (_, v) -> lists(v).map { AreaNav.Link(it[0], it[1], it[2]) } } ?: emptyMap()
+            fun legs(v: Any?) = (v as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() }
             val warps = lists(m["warps"]).map { AreaNav.Warp(it[0], it[1], it[2], it[3]) }
             return MapSpec(
                 (m["names"] as List<*>).map { it.toString() },
@@ -478,7 +512,10 @@ object AnotherDungeon {
                 m["boss"] == true,
                 nums(m["arrival"])?.let { Point(it[0], it[1]) },
                 (m["chests_count"] as? Number)?.toInt() ?: 0,
-                (m["path"] as? List<*>)?.mapNotNull { (it as? List<*>)?.let { leg -> Route.parseLeg(leg) } }?.takeIf { it.isNotEmpty() },
+                legs(m["path"]),
+                shortcuts = shortcuts,
+                shortcutPaths = shortcuts.keys.mapNotNull { item -> legs(m["path_$item"])?.let { item to it } }.toMap(),
+                itemLinks = emptyList(),
                 m["enemies"] != false,
                 (m["steps"] as? List<*>)?.map { it.toString() },
                 lists(m["sparkles"]).map { Point(it[0], it[1]) },
@@ -579,11 +616,13 @@ object AnotherDungeon {
         val maps = (d["maps"] as List<Map<String, Any?>>).map(::parseMap)
         val layouts = (d["layouts"] as? List<Map<String, Any?>>)?.map { l ->
             val stored = l + mapOf("names" to maps.last().names, "arrival" to l["teleporter"], "exit" to l["door"], "ways" to l["gears"])
-            Rucyana.Variant((l["id"] as Number).toInt(), parseMap(stored),
-                (l["tours"] as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } } ?: emptyList(),
+            fun orders(v: Any?) = (v as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } }
+            val map = parseMap(stored)
+            Rucyana.Variant((l["id"] as Number).toInt(), map, orders(l["tours"]) ?: emptyList(),
                 lists(l["blockers"]).map { Point(it[0], it[1]) },
                 lists(l["switches"]).map { Point(it[0], it[1]) },
-                lists(l["rollers"]).map { Point(it[0], it[1]) })
+                lists(l["rollers"]).map { Point(it[0], it[1]) },
+                map.shortcuts.keys.mapNotNull { item -> orders(l["tours_$item"])?.let { item to it } }.toMap())
         } ?: emptyList()
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
@@ -799,6 +838,8 @@ object AnotherDungeon {
         val walls = mutableListOf<Triple<Double, Double, Double>>()
         /** Stairs (x, y of the street they leave from) the party could not reach although the street was cut at its wall: left out of every live map. */
         val deadStairs = mutableListOf<Pair<Double, Double>>()
+        /** The item stairs left out for the rest of the run, after one stayed shut. */
+        val shutLinks = mutableSetOf<AreaNav.Link>()
         /** Walks by the area map that did not arrive, by map and spot. */
         val failedWalks = HashMap<String, Int>()
         /** The clock as read along the run (`clock:` dungeons): "map 2 14:56". */
@@ -3634,16 +3675,27 @@ object AnotherDungeon {
         Trail.missing(r.ctx, line, r.trailFields())
     }
 
+    /** A shortcut at [at] stayed shut: no item stairs are walked any more in this run (told once). */
+    private fun shutShortcuts(r: Run, ms: MapSpec, at: Point) {
+        if (r.shutLinks.isNotEmpty()) return
+        r.shutLinks += ms.itemLinks
+        r.shutLinks += r.spec.maps.flatMap { it.itemLinks }
+        val line = "map ${r.map + 1}: the shortcut at ${fmt(at)} did not open (is the item really owned?): ordinary streets for the rest of the run"
+        MacroLog.i(line); r.searched += line
+        Trail.missing(r.ctx, line, r.trailFields())
+    }
+
     /** [l] without what this map's walks proved wrong ([cutKnown]), unless that leaves no way from the party to [goal]. */
     private fun usable(r: Run, l: AreaNav.Layout, from: Point?, goal: Point): AreaNav.Layout {
-        if (r.deadStairs.isEmpty() && r.walls.isEmpty()) return l
+        if (r.deadStairs.isEmpty() && r.walls.isEmpty() && r.shutLinks.isEmpty()) return l
         val cut = cutKnown(r, l)
         return if (from != null && AreaNav.moves(cut, from, goal) != null) cut else l
     }
 
     /** The live map [l] without the learned walls and the listed gaps of the map the run is on. */
     private fun cutKnown(r: Run, l: AreaNav.Layout): AreaNav.Layout {
-        val cut = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
+        val gapped = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
+        val cut = if (r.shutLinks.isEmpty()) gapped else gapped.with(links = gapped.links.filterNot { it in r.shutLinks })
         if (r.deadStairs.isEmpty()) return cut
         return cut.with(links = cut.links.filterNot { k -> r.deadStairs.any { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } })
     }
@@ -5052,6 +5104,35 @@ object AnotherDungeon {
                 p = Route.hold(ctx, l, t, p, rest > 0, t.holdMs(abs(rest) + if (s != null && (abs(x - l.lo(s)) < 1e-6 || abs(x - l.hi(s)) < 1e-6)) t.wallMargin else 0.0).toLong()) { fight(r) }
             }
         }
+        /**
+         * Takes item stairs from [plan] to [next]: a flick, and when the party does not move, the "!" there (only a question
+         * about opening it is answered Yes) and a flick again, then the same a little to either side.
+         */
+        fun openShortcut(up: Boolean, next: Point): Boolean {
+            fun took(): Boolean {
+                val before = ctx.refresh().gray.clone()
+                AreaNav.flickSettled(ctx, up)
+                val after = ctx.refresh().gray.clone()
+                val change = Route.change(before, after)
+                before.release(); after.release()
+                if (!fight(r) && change >= t.flickChange) return true
+                val seen = AreaNav.look(ctx, why = "after a shortcut's flick: did it take the stairs") { emptyList() }.candidates
+                    .filter { Route.segOf(l, it) != null }.minByOrNull { abs(it.x - next.x) + 2 * abs(it.y - next.y) }
+                return seen != null && abs(seen.y - next.y) < AreaNav.ROW_TOL
+            }
+            for (nudge in listOf(0.0, -0.006, 0.006)) {
+                val at = plan.x + nudge
+                if (abs(p.x - at) >= t.minWalk) walkTo(at)
+                fight(r)
+                if (took()) return true
+                val words = pressForWords(r) ?: continue
+                if (opensShortcut(words)) tapText(r, "Yes", exact = true, tries = 2)
+                closeBox(r, AreaNav.spends(words))
+                fight(r)
+                if (took()) return true
+            }
+            return false
+        }
         Route.disturbed = false
         // a leg to a sparkle with no stairs on the way needs no exact spot: the sparkle is found on screen,
         // and its pickup puts the party on its spot. The unsure spot is read later only if the sparkle
@@ -5076,6 +5157,18 @@ object AnotherDungeon {
                     if (!resync("after a \"!\" pair")) { r.pos = p; offPath("the \"!\" pair did not lead where it is drawn"); return }
                 }
                 is Route.Step.Flick -> {
+                    // stairs that need an item: opened first; one that stays shut ends the shortcuts for the run
+                    val over = Route.climbed(l, plan, st.up)
+                    if (over != null && ms.itemLinks.any { Route.isLink(it, plan, over) }) {
+                        if (r.shutLinks.isNotEmpty() || !openShortcut(st.up, over)) {
+                            shutShortcuts(r, ms, plan)
+                            r.pos = p; offPath("the shortcut's stairs are shut"); return
+                        }
+                        plan = over
+                        p = Point(p.x, over.y)
+                        r.pos = p
+                        continue
+                    }
                     // stairs that already failed on this map are not tried again while there is another way to the goal
                     if (r.deadStairs.any { abs(it.first - plan.x) < 0.012 && abs(it.second - plan.y) < AreaNav.ROW_TOL } && AreaNav.moves(cutKnown(r, l), p, goal) != null) {
                         r.pos = p; offPath("those stairs failed before"); return
@@ -7606,7 +7699,7 @@ object AnotherDungeon {
         if (condition == Rucyana.Condition.UNDEAD) {
             while (r.blockersFought < Rucyana.UNDEAD_NEEDED) {
                 val here = partySeen(r, "where the hunt for Ruins Undead starts") ?: return
-                val at = placed.alive.minByOrNull { AreaNav.pathCost(placed.map.layout!!, here, it) } ?: return
+                val at = placed.alive.minByOrNull { AreaNav.pathCost(cutKnown(r, placed.map.layout!!), here, it) } ?: return
                 placed.alive.remove(at)
                 r.pos = here; r.planPos = here
                 engage(r, placed, Rucyana.Blocker(at, if (at.x >= here.x) 1.0 else -1.0))
@@ -7837,7 +7930,7 @@ object AnotherDungeon {
         var tries = 0
         while (tries++ < placed.variant.blockers.size) {
             val at = r.pos ?: return
-            val b = Rucyana.blocking(layout, at, goal, placed.alive).firstOrNull() ?: return
+            val b = Rucyana.blocking(usable(r, layout, at, goal), at, goal, placed.alive).firstOrNull() ?: return
             placed.alive.remove(b.at)
             engage(r, placed, b)
         }
@@ -7873,17 +7966,28 @@ object AnotherDungeon {
     private fun outerChests(r: Run, placed: Placed) {
         val ctx = r.ctx
         val order = placed.variant.tours.getOrNull(placed.corner) ?: rucyanaStuck(r, "layout ${placed.variant.id} has no stored tour")
-        val chests = order.map { placed.map.chests[it - 1] }
+        var chests = order.map { placed.map.chests[it - 1] }
         r.chestsTotal = chests.size
         r.chestsDone = 0
         val start = partySeen(r, "where the chest tour starts") ?: rucyanaStuck(r, "the party is not on the area map")
         r.pos = start; r.planPos = start
         val layout = placed.map.layout!!
-        for ((i, chest) in chests.withIndex()) {
+        var reordered = false
+        var i = 0
+        while (i < chests.size) {
+            // a shortcut stayed shut: the chests left are taken in the order planned for the ordinary streets
+            if (!reordered && r.shutLinks.isNotEmpty()) {
+                reordered = true
+                val left = chests.drop(i)
+                val ordinary = placed.variant.ordinaryTours.getOrNull(placed.corner).orEmpty().map { placed.map.chests[it - 1] }
+                chests = chests.take(i) + ordinary.filter { it in left }
+            }
+            val chest = chests[i]
             clearWay(r, placed, chest)
             // each leg is planned from where the party stands now (a fight or a search can have moved it)
             val leg = r.pos?.let { Route.plan(usable(r, layout, it, chest), table(ctx, placed.map), it, chest, "chest ${i + 1}")?.copy(chest = i) }
             takeChest(r, placed.map.copy(chests = chests, path = listOfNotNull(leg)), chest)
+            i++
         }
         val ms = placed.map.copy(chests = chests, path = emptyList())
         while (r.retryLater.isNotEmpty()) retryChest(r, ms, r.retryLater.removeAt(0))
@@ -7895,7 +7999,7 @@ object AnotherDungeon {
         val layout = placed.map.layout!!
         val here = partySeen(r, "where the walk back starts") ?: rucyanaStuck(r, "the party is not on the area map")
         r.pos = here; r.planPos = here
-        val near = Rucyana.nearestGear(layout, here, placed.map.ways, placed.alive)
+        val near = Rucyana.nearestGear(cutKnown(r, layout), here, placed.map.ways, placed.alive)
         MacroLog.i("back to the middle by corner ${near + 1}'s teleporter (the party started at corner ${placed.corner + 1}'s)")
         walkToGear(r, placed, near)
         if (takeTeleporter(r, fromCentre = false, orNull = near != placed.corner) != null) return

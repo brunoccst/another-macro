@@ -23,7 +23,13 @@ object Rucyana {
      * spots some exit conditions take the party to (`switches:`, `rollers:`).
      */
     data class Variant(val id: Int, val map: AnotherDungeon.MapSpec, val tours: List<List<Int>>, val blockers: List<Point> = emptyList(),
-                       val switches: List<Point> = emptyList(), val rollers: List<Point> = emptyList())
+                       val switches: List<Point> = emptyList(), val rollers: List<Point> = emptyList(),
+                       /** The orders planned with each item's stairs (`tours_<item>:`), and the ones without any. */
+                       val shortcutTours: Map<String, List<List<Int>>> = emptyMap(), val ordinaryTours: List<List<Int>> = tours) {
+        /** The layout with the stairs of the [owned] items and the orders planned with them. */
+        fun owning(owned: Set<String>): Variant =
+            copy(map = map.owning(owned), tours = shortcutTours.entries.firstOrNull { it.key in owned }?.value ?: tours)
+    }
 
     /** What the exit's inscription asks for; [OPEN] once it reads as unlocked. */
     enum class Condition { OPEN, UNDEAD, SWITCHES, CHESTS, MIMICS, ROLLERS, DARKNESS, UNKNOWN }

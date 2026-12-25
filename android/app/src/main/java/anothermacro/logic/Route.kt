@@ -169,6 +169,10 @@ object Route {
         l.segs.firstOrNull { abs(it.y - y) < 0.02 && x in it.x1 - 0.02..it.x2 + 0.02 }
 
     /** The far end of the stairs nearest [p] going up/down (within [tol]), or null. */
+    /** Whether [k] is the stair between the spots [a] and [b]. */
+    fun isLink(k: AreaNav.Link, a: Point, b: Point): Boolean = abs(k.x - a.x) < 0.012 &&
+        (abs(k.y1 - a.y) < AreaNav.ROW_TOL && abs(k.y2 - b.y) < AreaNav.ROW_TOL || abs(k.y2 - a.y) < AreaNav.ROW_TOL && abs(k.y1 - b.y) < AreaNav.ROW_TOL)
+
     fun climbed(l: AreaNav.Layout, p: Point, up: Boolean, tol: Double = 0.02): Point? {
         val here = segOf(l, p) ?: return null
         var best: Pair<Double, Point>? = null
