@@ -17,9 +17,9 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  * door's "!" shows near the middle. Off: the run must start next to the door. Then the door map:
  * the era tab ([EraTabs]), the continent and the area label when the dungeon's entry in the stored
  * door list ([KnownDoors]) says so, then the dungeon's own label. A label that isn't in the clear is
- * brought there by a pan straight to its map spot ([KnownPlaces], else learned here when the label
- * was found before) or by the pan stored for it; only a label not found that way is searched for, and the
- * stop reason ([SEARCHED]) and the run outcome say so. The places: docs/knowledge-base/dungeons/README.md.
+ * brought there by a pan straight to its map spot ([KnownPlaces], else the stored door's `map`, learned
+ * when the label was found) or by the pan stored for it; only a label not found that way is searched for,
+ * nearest parts first, and the stop reason ([SEARCHED]) and the run outcome say so. The places: docs/knowledge-base/dungeons/README.md.
  */
 object DungeonDoor {
     /** The basic macro that runs [go]. */
@@ -40,8 +40,6 @@ object DungeonDoor {
     /** A "!" higher than this is over an NPC's head, not the door. */
     private const val DOOR_MIN_Y = 0.13
     private const val RIFT_STEP_MS = 350L
-    /** How far a label may sit from where it was read a moment before for the view to count as the same. */
-    private const val SAME_VIEW = 0.03
     /** A label of symbols higher than this is the era tab of the same name. */
     private const val SYMBOL_MIN_Y = 0.3
     /** How alike a line and another dungeon's label must read to be taken for that one. */
@@ -63,7 +61,7 @@ object DungeonDoor {
                     val unchecked: Boolean = false, val icon: String? = null, val locked: Boolean = false,
                     /** Behind an [icon] only: "Hard" or "Very Hard", set on the icon's switch (null: as it is). */
                     val difficulty: String? = null,
-                    /** Where the label sits on [mapContinent]'s map, learned when it was found (null: not yet; see [spotOf]). */
+                    /** Where the label (the [area]'s, where there is one) sits on [mapContinent]'s map (null: not known yet). */
                     val map: Point? = null, val mapContinent: String? = null) {
         /** The options of the macro: the entries after `era` are only read when the stored list lacks the dungeon. */
         fun params(goToDoor: Boolean, whiteKeyCheck: Boolean) = mapOf(
@@ -156,7 +154,7 @@ object DungeonDoor {
             if (a.line == null) return "failed: ${door.area} not on the ${door.era} map: ${seen(ctx)}"
             if (a.searched) {
                 notes += "door map searched for ${door.area}"
-                KnownDoors.learnPan(ctx, door, a.net ?: ((door.pan ?: emptyList()) + a.drags))
+                if (a.keepPan) KnownDoors.learnPan(ctx, door, a.net ?: ((door.pan ?: emptyList()) + a.drags))
             }
             ctx.wait(1.5)
         }
@@ -170,7 +168,7 @@ object DungeonDoor {
         }
         if (f.searched) {
             notes += "door map searched for ${wants.last()}"
-            if (door.area == null) KnownDoors.learnPan(ctx, door, f.net ?: ((door.pan ?: emptyList()) + f.drags))
+            if (door.area == null && f.keepPan) KnownDoors.learnPan(ctx, door, f.net ?: ((door.pan ?: emptyList()) + f.drags))
         }
         ctx.wait(2.0)
         return "$ARRIVED${door.dungeon}$PANEL" + (if (notes.isEmpty()) "" else "$SEARCHED${notes.joinToString("; ")})")
@@ -272,8 +270,8 @@ object DungeonDoor {
     private fun doorNames(ctx: Context) = KnownDoors.names(ctx).flatMap { listOf(it.key, it.value) }
 
     /** Tap one of [wants]' label, written on one line or two. */
-    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int): Ocr.Line? =
-        if (!readable(wants)) symbolLabel(ctx.readText(), wants, maxX)?.also { ctx.tapExact(it.center) }
+    private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int, near: Point? = null): Ocr.Line? =
+        if (!readable(wants)) symbolLabel(ctx.readText(), wants, maxX, near)?.also { ctx.tapExact(it.center) }
         else AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
             ?: wrappedLabel(ctx.readText(), wants, minY, maxX, doorNames(ctx))?.also { ctx.tapExact(it.center) }
 
@@ -287,8 +285,9 @@ object DungeonDoor {
         ctx.readText().firstOrNull { Ocr.norm(it.text) == Ocr.norm(continent) }?.let { ctx.tapExact(it.center); ctx.wait(2.0) }
     }
 
-    /** A label found ([line], null: not found); [searched]: it took the blind sweep; [drags]: the sweep's pans. */
-    private class Found(val line: Ocr.Line?, val searched: Boolean, val drags: List<MapSweep.Drag>, val net: List<MapSweep.Drag>? = null)
+    /** A label found ([line], null: not found); [searched]: it took the search; [drags]: the search's pans, to be kept when [keepPan]. */
+    private class Found(val line: Ocr.Line?, val searched: Boolean, val drags: List<MapSweep.Drag>, val net: List<MapSweep.Drag>? = null,
+                        val keepPan: Boolean = false)
 
     /** A drag on the door map, its measured content shift added to [shifts] (null: not measured). */
     private fun measuredDrag(ctx: Context, from: Point, to: Point, shifts: MutableList<Point?>) {
@@ -298,9 +297,10 @@ object DungeonDoor {
         val moved = Route.change(before, after) >= Teleport.MAP_MOVED
         val shift = if (moved) runCatching { ViewShift.measure(before, after, Teleport.MAP_SAFE, Point(to.x - from.x, to.y - from.y)) }.getOrNull() else Point(0.0, 0.0)
         before.release()
-        shifts += shift
+        val checked = MapLocate.plausible(shift, Point(to.x - from.x, to.y - from.y))
+        shifts += checked
         macroforge.RunTrail.event("pan", mapOf("from" to listOf(from.x, from.y), "to" to listOf(to.x, to.y),
-            "shift" to shift?.let { listOf("%.3f".format(it.x), "%.3f".format(it.y)) }))
+            "shift" to checked?.let { listOf("%.3f".format(it.x), "%.3f".format(it.y)) }))
     }
 
     /** The stored pan and the search's drags as one net pan (the same view in the fewest drags), else all of them in order. */
@@ -339,80 +339,116 @@ object DungeonDoor {
             log = { MacroLog.i(it) }) { l -> Unit.takeIf { there(l) } } != null
     }
 
-    private fun noteSpot(ctx: Context, door: Door, before: List<Ocr.Line>, found: Ocr.Line) {
-        val maps = KnownPlaces.continents(ctx, door.era).filter { door.continent == null || it.equals(door.continent, true) }
-            .associateWith { KnownPlaces.labels(ctx, door.era, it) }
-        spotOf(before, found, maps)?.let { (continent, at) -> KnownDoors.learnMap(ctx, door, continent, at) }
-    }
-
     /**
      * Whether [wants] can be matched as words. A label of symbols only ("???") has none: read as words
      * it matches every line.
      */
     internal fun readable(wants: Array<String>) = wants.all { Ocr.norm(it).isNotEmpty() }
 
-    /** A label of symbols only, as written, below the era tabs (the "???" tab reads the same). */
-    internal fun symbolLabel(lines: List<Ocr.Line>, wants: Array<String>, maxX: Double): Ocr.Line? = lines.firstOrNull { l ->
-        l.center.y >= SYMBOL_MIN_Y && l.center.x <= maxX && wants.any { l.text.trim() == it }
-    }
-
     /**
-     * Where [found]'s label sits, told by the other labels in [before] (the view it was tapped on): the
-     * continent of [maps] most of them agree on and the spot on its map. Null when [before] doesn't hold
-     * the label at the same place (the view changed), or no single map has two labels that agree.
+     * A label of symbols only, as written, below the era tabs (the "???" tab reads the same). The reader
+     * misses on such a label, so where its spot is known ([near], on screen) a short reading with a
+     * "?" there counts too: it is still found on screen before the tap.
      */
-    internal fun spotOf(before: List<Ocr.Line>, found: Ocr.Line, maps: Map<String, List<MapLocate.Known>>): Pair<String, Point>? {
-        val at = found.center
-        if (before.none { Math.abs(it.center.x - at.x) <= SAME_VIEW && Math.abs(it.center.y - at.y) <= SAME_VIEW }) return null
-        val fixes = maps.mapNotNull { (continent, labels) -> MapLocate.locate(before, labels)?.let { continent to it } }
-        val most = fixes.maxOfOrNull { it.second.names.size } ?: return null
-        val (continent, fix) = fixes.singleOrNull { it.second.names.size == most } ?: return null
-        return continent to Point(at.x - fix.offset.x, at.y - fix.offset.y)
+    internal fun symbolLabel(lines: List<Ocr.Line>, wants: Array<String>, maxX: Double, near: Point? = null): Ocr.Line? {
+        val seen = lines.filter { it.center.y >= SYMBOL_MIN_Y && it.center.x <= maxX }
+        seen.firstOrNull { l -> wants.any { l.text.trim() == it } }?.let { return it }
+        val at = near ?: return null
+        return seen.firstOrNull { l ->
+            val t = l.text.trim()
+            t.length in 1..4 && '?' in t && Math.abs(l.center.x - at.x) <= MapLocate.TOLERANCE && Math.abs(l.center.y - at.y) <= MapLocate.TOLERANCE
+        }
     }
 
     /**
      * Tap a place's label on the Another Dungeon map. The map keeps its last pan, so a label can sit
-     * half hidden under the era icons at the top right or cut by the left edge: then the label's stored
-     * [pan] brings it into the clear; with none (or one that doesn't work) the map is searched: drag what
-     * shows of the label (else the map) toward the middle and look again.
+     * half hidden under the era icons at the top right or off the screen. With its spot on the map known,
+     * the view is located by the labels in view and panned straight there; else the label's stored [pan]
+     * brings it into the clear; only then is the map looked through, the nearest parts first.
+     * Where it was found, its spot is remembered, so it isn't looked for again.
      */
     private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2,
                          place: Door? = null, target: String = wants.first()): Found {
-        // a label the World Map has no spot for: remember where it is when found, to pan straight next time
-        val learn = place?.takeIf { readable(arrayOf(target)) && KnownPlaces.map(ctx, target, it.era) == null }
-        fun tap(tries: Int): Ocr.Line? {
-            val before = if (learn == null) emptyList() else Teleport.withWrapped(ctx.readText())
-            return tapLabel(ctx, wants, minY, maxX, tries)?.also { found -> learn?.let { noteSpot(ctx, it, before, found) } }
-        }
-        tap(2)?.let { return Found(it, false, emptyList()) }
-        if (place != null && approach(ctx, place, target, wants, minY, maxX))
-            tap(1)?.let { return Found(it, false, emptyList()) }
+        // the World Map's spot for this label, else the one stored for the door map (both draw the same places)
+        val worldSpot = place?.takeIf { readable(arrayOf(target)) }?.let { KnownPlaces.map(ctx, target, it.era) }
+        val at = worldSpot ?: place?.map
+        val continent = place?.let { it.continent ?: KnownPlaces.continent(ctx, target, it.era) ?: it.mapContinent }
+        val labels = if (place == null || continent == null) emptyList() else KnownPlaces.labels(ctx, place.era, continent)
         val shifts = ArrayList<Point?>()
+        // the last view read, to learn the spots of other doors it shows
+        var seen: List<Ocr.Line> = emptyList()
+        var seenAt: Point? = null
+        lateinit var view: MapLocate.Tracked
+        view = MapLocate.Tracked(object : MapSweep.View {
+            override fun read() = Teleport.withWrapped(ctx.readText()).also { seen = it; seenAt = view.moved }
+            override fun shift() = shifts.lastOrNull()
+            override fun drag(from: Point, to: Point): Boolean {
+                measuredDrag(ctx, from, to, shifts)
+                return shifts.last()?.let { it.x != 0.0 || it.y != 0.0 } ?: true
+            }
+        }, labels, log = { MacroLog.i(it) })
+        fun spotOnScreen() = view.offset?.let { o -> at?.let { Point(it.x + o.x, it.y + o.y) } }
+        fun tap(tries: Int): Ocr.Line? = tapLabel(ctx, wants, minY, maxX, tries, spotOnScreen())
+        fun there(lines: List<Ocr.Line>) =
+            if (!readable(wants)) symbolLabel(lines, wants, maxX, spotOnScreen()) != null
+            else lines.any { l -> l.center.y >= minY && l.center.x <= maxX && wants.any { Ocr.similarity(l.text, it) >= 0.8 } }
+
+        /** A label found: its spot is kept for next time, and a trip that took more drags than needed is reported. */
+        fun done(line: Ocr.Line, searched: Boolean, drags: List<MapSweep.Drag> = emptyList(), net: List<MapSweep.Drag>? = null): Found {
+            val offset = view.offset ?: view.run { read(); offset }
+            if (place != null && continent != null && worldSpot == null && offset != null)
+                KnownDoors.learnMap(ctx, place, continent, spotAt(line.center, offset))
+            val shown = seenAt
+            val there = view.offset
+            if (place != null && continent != null && shown != null && there != null && shown == view.moved)
+                learnOthers(ctx, place, continent, seen, there)
+            val from = view.startOffset
+            if (at != null && from != null) {
+                val needed = MapLocate.pans(from, at)
+                if (view.drags > maxOf(needed, 1)) {
+                    MacroLog.i("door map: ${view.drags} drags to ${wants.first()} where $needed are enough")
+                    Trail.fallback(ctx, "door map took more drags than needed", mapOf("label" to wants.first(), "drags" to view.drags, "needed" to needed))
+                }
+            }
+            // no spot could be told: the pan is kept then, so the next trip doesn't search again
+            return Found(line, searched, drags, net, keepPan = searched && offset == null)
+        }
+
+        if (place != null) view.read()
+        tap(2)?.let { return done(it, false) }
+        // from where the last straight pan was tried, so a better reading of the view is tried again
+        var triedFrom: Point? = null
+        fun goStraight(): Boolean {
+            if (at == null) return false
+            val from = view.startOffset ?: return false
+            triedFrom?.let { if (Math.abs(it.x - from.x) <= MapLocate.TOLERANCE && Math.abs(it.y - from.y) <= MapLocate.TOLERANCE) return false }
+            triedFrom = from
+            return MapLocate.approach(view, labels, at, safe = Teleport.MAP_SAFE, log = { MacroLog.i(it) }, start = view.offset) { l ->
+                Unit.takeIf { there(l) }
+            } != null
+        }
+        if (goStraight()) tap(1)?.let { return done(it, false) }
         val replayed = pan.orEmpty()
-        if (!pan.isNullOrEmpty()) {
+        if (!pan.isNullOrEmpty() && at == null) {
             MacroLog.i("${wants.first()} label not in the clear: the stored pan (${pan.size} drags)")
-            for (d in pan) measuredDrag(ctx, d.from, d.to, shifts)
-            tap(1)?.let { return Found(it, false, emptyList()) }
+            for (d in pan) view.drag(d.from, d.to)
+            tap(1)?.let { return done(it, false) }
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
         val others = doorNames(ctx)
-        // the whole map, row by row from its top-left corner (MapSweep.sweep): the map keeps its last
-        // pan, and a label can be off any side. When part of the label reads, it is dragged to the middle
-        val done = ArrayList<MapSweep.Drag>()
-        val view = object : MapSweep.View {
-            override fun read() = Teleport.withWrapped(ctx.readText())
-            override fun drag(from: Point, to: Point): Boolean {
-                measuredDrag(ctx, from, to, shifts)
-                done += MapSweep.Drag(from, to)
-                return shifts.last()?.let { it.x != 0.0 || it.y != 0.0 } ?: true
-            }
+        // the nearest parts first; when part of the label reads, it is dragged to the middle, and once the
+        // view is located the spot is gone to straight
+        val swept = ArrayList<MapSweep.Drag>()
+        val search = object : MapSweep.View by view {
+            override fun drag(from: Point, to: Point) = view.drag(from, to).also { swept += MapSweep.Drag(from, to) }
         }
         var found: Ocr.Line? = null
         var chases = 0
-        MacroLog.i("${wants.first()} label not in the clear: sweeping the map")
-        MapSweep.sweep(view, Teleport.MAP_SAFE, log = { MacroLog.i(it) }) { lines ->
+        MacroLog.i("${wants.first()} label not in the clear: searching the map")
+        MapSweep.explore(search, Teleport.MAP_SAFE, log = { MacroLog.i(it) }, hidden = { view.offset?.let { MapLocate.boxes(labels, it, at) } ?: emptyList() }) { lines ->
             found = tap(1)
+            if (found == null && goStraight()) found = tap(1)
             val part = if (found == null && chases < MAX_CHASES) partOf(lines, words, wants, others) else null
             if (part != null) {
                 chases++
@@ -420,13 +456,33 @@ object DungeonDoor {
                 // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
                 val dx = (0.45 - part.center.x).coerceIn(-0.4, 0.4)
                 val dy = (0.5 - part.center.y).coerceIn(-0.3, 0.3)
-                if (MapSweep.pan(view, dx, dy, lines, Teleport.MAP_SAFE) { MacroLog.i(it) }) found = tap(1)
+                if (MapSweep.pan(search, dx, dy, lines, Teleport.MAP_SAFE) { MacroLog.i(it) }) found = tap(1)
             }
             found != null
         }
-        found?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
-        return Found(null, true, done, netPan(replayed, done, shifts))
+        val net = netPan(replayed, swept, shifts)
+        found?.let { return done(it, true, swept, net) }
+        return Found(null, true, swept, net)
     }
+
+    /**
+     * The other doors of [place]'s map whose label is in [lines] and whose spot isn't known yet: learned
+     * with it (the view's [offset] is known), so they aren't searched for one by one.
+     */
+    private fun learnOthers(ctx: Context, place: Door, continent: String, lines: List<Ocr.Line>, offset: Point) {
+        for (door in KnownDoors.doors(ctx)) {
+            if (door.dungeon == place.dungeon || door.map != null || door.area != null || door.icon != null || door.locked) continue
+            if (door.era != place.era || door.continent != continent) continue
+            val name = Ocr.norm(door.label ?: door.dungeon)
+            if (name.isEmpty() || KnownPlaces.map(ctx, door.label ?: door.dungeon, door.era) != null) continue
+            // the whole name as read, so a name that starts alike isn't taken
+            val line = lines.firstOrNull { Ocr.norm(it.text) == name } ?: continue
+            KnownDoors.learnMap(ctx, door, continent, spotAt(line.center, offset))
+        }
+    }
+
+    /** Where a label seen at [on] sits on the map, when the map's offset (screen = map + offset) is [offset]. */
+    internal fun spotAt(on: Point, offset: Point) = Point(on.x - offset.x, on.y - offset.y)
 
     /**
      * The line that reads as part of the wanted label: most of its [words] are in it, and it is not the label of
@@ -436,6 +492,8 @@ object DungeonDoor {
         if (words.isEmpty()) return null
         val wanted = wants.map { Ocr.norm(it) }
         val foreign = others.filter { Ocr.norm(it) !in wanted }
+        // names that start alike: only a line with a word of this one alone is dragged to
+        val own = words.filter { w -> foreign.none { w in Ocr.norm(it).split(" ") } }
         // a line of another dungeon's two-line label reads as part of the wanted one too
         val theirs = DoorSurvey.labels(lines, 0.0, continents = true)
             .filter { b -> lines.none { it.text == b.text } && anothers(b.text, wants, others) &&
@@ -444,7 +502,7 @@ object DungeonDoor {
             if (theirs.any { b -> l.text in b.text && l.center.x in b.box.x..(b.box.x + b.box.w) && l.center.y in b.box.y..(b.box.y + b.box.h) })
                 return@firstOrNull false
             val t = Ocr.norm(l.text)
-            words.count { it in t } >= (words.size + 1) / 2 && foreign.none { Ocr.similarity(l.text, it) >= OTHER_LABEL }
+            words.count { it in t } >= (words.size + 1) / 2 && (own.isEmpty() || own.any { it in t }) && foreign.none { Ocr.similarity(l.text, it) >= OTHER_LABEL }
         }
     }
 
@@ -628,9 +686,9 @@ object DungeonDoor {
 /**
  * Where each Another Dungeon sits on the door map (era, continent, area, label), so a run doesn't
  * search for it. Seeded from the pack (templates/another_dungeon/known_doors.yaml:
- * `<dungeon>: {era, continent, area, label, max_x}`); the pan that brings a label into the clear,
- * learned when the label had to be searched for, goes to the app's own storage (files/known_doors.json)
- * and wins over the seed.
+ * `<dungeon>: {era, continent, area, label, max_x, map}`); what the phone learns goes to the app's own
+ * storage (files/known_doors.json) and wins over the seed: a label's spot when it was found, or, for a
+ * view no label could locate, the pan that brought it into the clear.
  */
 object KnownDoors {
     private var cache: MutableMap<String, DungeonDoor.Door>? = null
@@ -640,6 +698,9 @@ object KnownDoors {
 
     private fun key(dungeon: String) = Ocr.norm(dungeon)
 
+    /** The version of the learned pans in the phone's file. */
+    private const val VERSION = 2
+
     /** The seed's doors, by dungeon name as written. */
     internal fun parseSeed(text: String): List<DungeonDoor.Door> {
         val out = ArrayList<DungeonDoor.Door>()
@@ -648,9 +709,10 @@ object KnownDoors {
             fun s(n: String) = e[n]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             // a locked dungeon's era may be unknown
             val era = s("era") ?: if (e["locked"] == true) "" else return@forEach
+            val map = KnownPlaces.pointOf(e["map"])
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
                 (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true,
-                s("icon"), e["locked"] == true, s("difficulty"))
+                s("icon"), e["locked"] == true, s("difficulty"), map, s("continent").takeIf { map != null })
         }
         return out
     }
@@ -683,13 +745,14 @@ object KnownDoors {
                 val o = org.json.JSONObject(f.readText())
                 for (k in o.keys()) {
                     val j = o.getJSONObject(k)
-                    val pan = j.optJSONArray("pan")?.let { a ->
+                    // pans learned before the drags were checked against each other are not read
+                    val pan = j.optJSONArray("pan")?.takeIf { j.optInt("v") >= VERSION }?.let { a ->
                         KnownPlaces.pathOf((0 until a.length()).map { i -> a.getJSONArray(i).let { r -> (0 until r.length()).map { r.getDouble(it) } } })
                     }
                     val map = j.optJSONArray("map")?.takeIf { it.length() == 2 }?.let { Point(it.getDouble(0), it.getDouble(1)) }
                     m[k]?.let {
-                        m[k] = it.copy(pan = pan ?: it.pan, map = map,
-                            mapContinent = j.optString("continent").takeIf { c -> map != null && c.isNotEmpty() })
+                        m[k] = it.copy(pan = pan ?: it.pan, map = map ?: it.map,
+                            mapContinent = if (map == null) it.mapContinent else j.optString("continent").takeIf { c -> c.isNotEmpty() })
                     }
                 }
             }
@@ -729,7 +792,7 @@ object KnownDoors {
         m.forEach { (name, d) ->
             if (d.pan == null && d.map == null) return@forEach
             val j = org.json.JSONObject()
-            d.pan?.let { p -> j.put("pan", org.json.JSONArray(p.map { x -> org.json.JSONArray(listOf(x.from.x, x.from.y, x.to.x, x.to.y)) })) }
+            d.pan?.let { p -> j.put("v", VERSION).put("pan", org.json.JSONArray(p.map { x -> org.json.JSONArray(listOf(x.from.x, x.from.y, x.to.x, x.to.y)) })) }
             d.map?.let { j.put("map", org.json.JSONArray(listOf(it.x, it.y))).put("continent", d.mapContinent) }
             o.put(name, j)
         }

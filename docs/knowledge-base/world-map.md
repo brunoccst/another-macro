@@ -69,8 +69,11 @@ and [dungeons/README.md](dungeons/README.md).
   Migleina Continent's south-east corner was missed): the sweep goes to the top-left corner,
   pans along each row until the view stops moving, steps down, and ends when stepping down no
   longer moves the view.
-- One stalled drag is not an edge: it can also have started on a label. Three different
-  starts are tried before the view counts as at an edge.
+- One stalled drag is not an edge: it can also have started on a label, also one the text reader
+  missed. Two different starts clear of every known label (or three starts) must not move the view
+  before it counts as at an edge.
+- A search for one label reads the nearest parts first and never a part twice (2026-12-25); only
+  `map_places` and the door survey read the whole map from its top-left corner.
 - A drag moves the map wherever it starts, so moving a label to the middle doesn't need the drag
   to start on the label (the label itself never moves under the finger).
 - Short labels read with a swapped letter: "Izana" is read "lzana" (similarity 0.8, below the

@@ -6,6 +6,8 @@ import macroforge.Point
 import macroforge.logic.MapLocate
 import anothermacro.logic.DungeonDoor
 import anothermacro.logic.KnownDoors
+import anothermacro.logic.Teleport
+import macroforge.logic.MapSweep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,23 +52,100 @@ class DungeonDoorTest {
         assertEquals(0.25, d.pan!![0].to.x, 1e-9)
     }
 
-    @Test fun aFoundLabelsSpotIsToldByTheOthers() {
-        fun line(text: String, x: Double, y: Double) = Ocr.Line(text, Region(x - 0.05, y - 0.02, 0.1, 0.04))
-        val maps = mapOf(
-            "Migleina Continent" to listOf(MapLocate.Known("baruoki", Point(0.5, 0.5)), MapLocate.Known("unigan", Point(0.3, 0.6))),
-            "Garulea Continent" to listOf(MapLocate.Known("nilva", Point(0.4, 0.4))),
-        )
-        val found = line("Toto Theater World", 0.6, 0.4)
-        // the view shows the Migleina map moved by (-0.2, 0.1)
-        val before = listOf(line("Baruoki", 0.3, 0.6), line("Unigan", 0.1, 0.7), found)
-        val (continent, at) = DungeonDoor.spotOf(before, found, maps)!!
-        assertEquals("Migleina Continent", continent)
+    @Test fun aFoundLabelsSpotIsItsPlaceOnScreenLessTheOffset() {
+        val at = DungeonDoor.spotAt(Point(0.6, 0.4), Point(-0.2, 0.1))
         assertEquals(0.8, at.x, 1e-9)
         assertEquals(0.3, at.y, 1e-9)
-        // one label in view can't tell the view, and a label that moved since the read is another view
-        assertNull(DungeonDoor.spotOf(listOf(line("Baruoki", 0.3, 0.6), found), found, maps))
-        assertNull(DungeonDoor.spotOf(before.dropLast(1), found, maps))
     }
+
+    @Test fun aSeedSpotBelongsToTheDoorsContinent() {
+        val d = KnownDoors.parseSeed("Dogma Tower: {era: Present, continent: Migleina Continent, map: [1.04, -0.05]}").single()
+        assertEquals(Point(1.04, -0.05), d.map)
+        assertEquals("Migleina Continent", d.mapContinent)
+    }
+
+    @Test fun aMisreadSymbolLabelCountsOnlyAtItsStoredSpot() {
+        fun line(text: String, x: Double) = Ocr.Line(text, Region(x - 0.05, 0.58, 0.1, 0.04))
+        val wants = arrayOf("???")
+        assertNull(DungeonDoor.symbolLabel(listOf(line("??", 0.4)), wants, 0.8))
+        assertNull(DungeonDoor.symbolLabel(listOf(line("??", 0.4)), wants, 0.8, Point(0.7, 0.6)))
+        assertEquals("??", DungeonDoor.symbolLabel(listOf(line("??", 0.4)), wants, 0.8, Point(0.42, 0.6))?.text)
+    }
+
+    @Test fun namesThatStartAlikeAreDraggedToOnlyByTheirOwnWord() {
+        fun line(text: String, y: Double) = Ocr.Line(text, Region(0.3, y, 0.2, 0.04))
+        val crystal = "Antiquity Zerberiya Continent: Crystal"
+        val others = listOf(crystal, "Antiquity Zerberiya Continent: Thunder", "Antiquity Zerberiya Continent: Shade")
+        val words = listOf("antiquity", "zerberiya", "continent", "crystal")
+        val shared = listOf(line("Antiquity Zerberiya", 0.5))
+        assertNull(DungeonDoor.partOf(shared, words, arrayOf(crystal), others))
+        val own = shared + line("Continent: Crystal", 0.55)
+        assertEquals("Continent: Crystal", DungeonDoor.partOf(own, words, arrayOf(crystal), others)?.text)
+    }
+
+    /** The door map as recorded: labels at their spots, a drag that starts on one does nothing, edges stop it. */
+    private class Sim(var off: Point, val labels: List<MapLocate.Known>, val minX: Double, val maxX: Double,
+                      val minY: Double, val maxY: Double) : MapSweep.View {
+        var tries = 0
+        private var last: Point? = null
+        override fun read() = labels.map { Ocr.Line(it.name, Region(it.at.x + off.x - 0.07, it.at.y + off.y - 0.025, 0.14, 0.05)) }
+            .filter { it.center.x in 0.05..0.95 && it.center.y in 0.2..0.95 }
+        override fun shift() = last
+        override fun drag(from: Point, to: Point): Boolean {
+            tries++
+            if (read().any { it.box.contains(from) }) return false
+            val nx = (off.x + (to.x - from.x) * MapLocate.GAIN).coerceIn(minX, maxX)
+            val ny = (off.y + (to.y - from.y) * MapLocate.GAIN).coerceIn(minY, maxY)
+            last = Point(nx - off.x, ny - off.y)
+            if (nx == off.x && ny == off.y) return false
+            off = Point(nx, ny)
+            return true
+        }
+    }
+
+    /** Opening views of one map: the usual one, one around the target, half way and the far side. */
+    private fun openings(at: Point): List<Point> {
+        val around = Point(0.5 - at.x, 0.6 - at.y)
+        return listOf(Point(0.0, 0.0), around, Point(around.x / 2, around.y / 2), Point(-around.x / 2, -around.y / 2))
+    }
+
+    private fun places() = anothermacro.logic.KnownPlaces.parseSeed(
+        java.io.File(root(), "src/another_macro/scenarios/cat_scratchbook/templates/known_places.yaml").readText())
+
+    /** From every opening view that shows a known label, the drags to [at] are no more than the distance needs. */
+    private fun tripsAreStraight(what: String, at: Point, name: String, labels: List<MapLocate.Known>) {
+        for (from in openings(at)) {
+            val sim = Sim(from, labels.filterNot { it.name == name } + MapLocate.Known(name, at), -1.6, 1.2, -1.2, 1.5)
+            if (MapLocate.locate(sim.read(), labels, 1) == null) continue
+            val view = MapLocate.Tracked(sim, labels)
+            fun there(lines: List<Ocr.Line>) = Unit.takeIf { lines.any { it.text == name && it.center.x in 0.1..0.85 && it.center.y in 0.3..0.9 } }
+            assertTrue("$what from $from: not reached", MapLocate.approach(view, labels, at, safe = Teleport.MAP_SAFE, maxPans = 6) { there(it) } != null)
+            val needed = MapLocate.pans(from, at)
+            assertTrue("$what from $from: ${view.drags} drags, $needed needed", view.drags <= needed)
+        }
+    }
+
+    @Test fun aTripToAStoredDoorSpotTakesNoMoreDragsThanNeededFromAnyOpeningView() {
+        val seed = java.io.File(root(), "src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml").readText()
+        val doors = KnownDoors.parseSeed(seed).filter { it.map != null }
+        assertEquals(3, doors.size)
+        val places = places()
+        for (door in doors) {
+            val labels = places.entries.filter { it.value.era == door.era && it.value.continent == door.continent && it.value.map != null }
+                .map { MapLocate.Known(it.key.substringBefore('|'), it.value.map!!) }
+            tripsAreStraight(door.dungeon, door.map!!, door.area ?: door.label ?: door.dungeon, labels)
+        }
+    }
+
+    @Test fun aTripToAnyKnownPlaceTakesNoMoreDragsThanNeededFromAnyOpeningView() {
+        val maps = places().entries.filter { it.value.map != null }.groupBy { it.value.era to it.value.continent }
+        for ((map, entries) in maps) {
+            val labels = entries.map { MapLocate.Known(it.key.substringBefore('|'), it.value.map!!) }
+            for (l in labels) tripsAreStraight("${l.name} $map", l.at, l.name, labels)
+        }
+    }
+
+    private fun root() = generateSequence(java.io.File(".").absoluteFile) { it.parentFile }.first { java.io.File(it, "game.yaml").exists() }
 
     @Test fun aLabelOfSymbolsIsNotTakenForEveryLine() {
         fun line(text: String, y: Double) = Ocr.Line(text, Region(0.35, y - 0.02, 0.1, 0.04))

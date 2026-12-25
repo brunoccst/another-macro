@@ -3,16 +3,17 @@
 # area: the label whose map holds the dungeon (with `icon`: the region tile under that icon),
 # icon: the door map icon the dungeon is behind (Sealed Realm, Otherlands), locked: not unlocked when surveyed, label: the dungeon's label when it isn't its name,
 # max_x: how far right the label may sit (the app's own buttons cover the right edge),
-# difficulty: Hard or Very Hard, set on an icon's screen when only that one offers the tile and none is asked for}.
+# difficulty: Hard or Very Hard, set on an icon's screen when only that one offers the tile and none is asked for,
+# map: where the label (the area's, where there is one) sits on the continent's map, in World Map coordinates
+# (templates/cat_scratchbook/known_places.yaml)}.
 # Behind an `icon` the difficulty is a switch on the icon's screen (dungeon-door's option `difficulty`), and the
 # dungeon's own tile (`label`) is what asks for the key.
-# The pan that brings a label into the clear is learned on the phone (files/known_doors.json) and wins over
-# this seed. This list wins over the `dungeon:` block's era/area/label, which are the fallback for a dungeon not listed here (docs/dungeon-data.md).
+# A label's spot is learned on the phone when it is found (files/known_doors.json) and wins over this seed. This list wins over the `dungeon:` block's era/area/label, which are the fallback for a dungeon not listed here (docs/dungeon-data.md).
 Sea of Ice: {era: Antiquity, area: Glacial Place}
 Toto Theater World: {era: Future}
 Underworld: {era: "???"}
 Moonlight Forest: {era: Present, continent: Migleina Continent}
-Dogma Tower: {era: Present, continent: Migleina Continent, pan: [[0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65], [0.68, 0.26, 0.29, 0.65]]}
+Dogma Tower: {era: Present, continent: Migleina Continent, map: [1.04, -0.05]}
 Burning Beast King's Castle: {era: Present, area: Parallel Time Layer, label: Burning Beast King's}
 Phantom Crystal Dimension: {era: "???", continent: Illusion World, label: Phantom Crystal, max_x: 0.9}
 # `locked: true`: not on the map when surveyed (2026-12-24), most likely not unlocked yet: the era is from the wiki and the way is not checked.
@@ -32,7 +33,7 @@ Corridor of Time Layers: {era: Future, continent: Migleina Continent}
 Another Grave: {era: Present, unchecked: true, locked: true}
 Darkrealm - Wyrmking's Domain: {era: Antiquity, unchecked: true, locked: true}
 Dream Flower: {era: Antiquity, unchecked: true, locked: true}
-Dreamslip Tower of Time: {era: Present, continent: Migleina Continent, area: "???", pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82]]}
+Dreamslip Tower of Time: {era: Present, continent: Migleina Continent, area: "???", map: [0.24, 0.27]}
 Edge of Contradiction: {era: Present, unchecked: true, locked: true}
 Evil's Nest Arena: {era: Future, unchecked: true, locked: true}
 "Forgotten Tale: Unborn Visions": {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.47, 0.79, 0.47, 0.44], [0.27, 0.62, 0.67, 0.62], [0.27, 0.62, 0.67, 0.62]]}
@@ -57,7 +58,7 @@ Tower of Stars: {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.6
 "Otherlands: Ratle Region. Area 4": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 4}
 Beast King's Castle: {era: Present, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62]]}
 Former KMS HQ: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44], [0.27, 0.62, 0.67, 0.62]]}
-Ruins of Rucyana: {era: Present, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.67, 0.75, 0.27, 0.75]], max_x: 0.85}
+Ruins of Rucyana: {era: Present, continent: Migleina Continent, max_x: 0.85, map: [1.00, 0.05]}
 Snake Liver Damaku: {era: Present, unchecked: true, locked: true}
 Proto Eden: {era: Future, unchecked: true, locked: true}
 Toto Dreamland: {era: Future, continent: Migleina Continent}

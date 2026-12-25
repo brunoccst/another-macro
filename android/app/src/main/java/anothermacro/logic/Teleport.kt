@@ -270,11 +270,18 @@ object Teleport {
             // an island at the map's edge stays by the side buttons however far the view is panned: only Expand's corner is out
             else regionLabel(lines, region)?.takeIf { !(it.center.x > 0.7 && it.center.y > 0.75) } != null
         val view = MapView(ctx)
-        val wrapped = object : MapSweep.View by view {
+        val wrapped = MapLocate.Tracked(object : MapSweep.View by view {
             override fun read() = withWrapped(view.read())
-        }
+        }, labels, minNames, log = { MacroLog.i(it) })
         MapLocate.approach(wrapped, labels, target, safe = MAP_SAFE, minNames = minNames, log = { MacroLog.i(it) }) { l -> Unit.takeIf { there(l) } }
             ?: return null.also { MacroLog.i("${region ?: place}: not reached by the view's labels") }
+        wrapped.startOffset?.let { from ->
+            val needed = MapLocate.pans(from, target)
+            if (wrapped.drags > maxOf(needed, 1)) {
+                MacroLog.i("world map: ${wrapped.drags} drags to ${region ?: place} where $needed are enough")
+                Trail.fallback(ctx, "World Map trip took more drags than needed", mapOf("place" to place, "drags" to wrapped.drags, "needed" to needed))
+            }
+        }
         return reach(ctx, null, place, sub, region) { noteSpot(ctx, trip.era, continent, region ?: place, it) }
     }
 
@@ -555,7 +562,8 @@ object Teleport {
             ctx.drag(from, to, 700); ctx.wait(1.0)
             val after = ctx.refresh().gray
             val change = Route.change(before, after)
-            last = if (change >= MAP_MOVED) runCatching { ViewShift.measure(before, after, MAP_SAFE, Point(to.x - from.x, to.y - from.y)) }.getOrNull() else null
+            val finger = Point(to.x - from.x, to.y - from.y)
+            last = if (change >= MAP_MOVED) MapLocate.plausible(runCatching { ViewShift.measure(before, after, MAP_SAFE, finger) }.getOrNull(), finger) else null
             before.release()
             return change >= MAP_MOVED
         }
@@ -655,16 +663,32 @@ object Teleport {
             (Ocr.norm(it.text).length >= 8 && Ocr.norm(region).startsWith(Ocr.norm(it.text))))
     }
 
-    /** Pan around the visible map looking for [place]'s label; tap it and confirm the trip. */
+    /** Look through the map, nearest parts first, for [place]'s label; tap it and confirm the trip. */
     internal fun searchAndGo(ctx: Context, place: String, sub: String, region: String? = null, record: Rec? = null): Outcome? {
         var went: Outcome? = null
         val rec = MapSweep.Recording(MapView(ctx))
-        sweep(ctx, rec) { first ->
+        // once known labels are in view the place's stored spot is gone to straight
+        val at = record?.let { KnownPlaces.map(ctx, region ?: place, it.era) }
+        val labels = record?.let { KnownPlaces.labels(ctx, it.era, it.continent) } ?: emptyList()
+        val view = MapLocate.Tracked(object : MapSweep.View by rec {
+            override fun read() = withWrapped(rec.read())
+        }, labels, log = { MacroLog.i(it) })
+        var straight = false
+        MapSweep.explore(view, MAP_SAFE, log = { MacroLog.i(it) }) { first ->
             var read = first
             var inPanel = false
             MacroLog.i("map labels: " + read.filter { it.center.y > 0.12 }.joinToString { it.text }.take(300))
             fun placeLabel() = withWrapped(read).firstOrNull { it.center.y > 0.12 && isPlace(it, place) }
             var label = placeLabel()
+            val from = view.offset
+            if (label == null && !straight && at != null && from != null && (region == null || regionLabel(read, region) == null)) {
+                straight = true
+                MapLocate.approach(view, labels, at, safe = MAP_SAFE, log = { MacroLog.i(it) }, start = from) { l ->
+                    Unit.takeIf { l.any { it.center.y > 0.12 && isPlace(it, place) } || (region != null && regionLabel(l, region) != null) }
+                }
+                read = ctx.readText()
+                label = placeLabel()
+            }
             if (label == null && region != null) {
                 // an area (an island) is one label on the map: it opens a panel or mini map of its places
                 val island = regionLabel(read, region)
@@ -683,7 +707,7 @@ object Teleport {
                     if (label == null) { MacroLog.i("$place not in the $region panel: ${read.joinToString { it.text }.take(200)}"); ctx.tap(PANEL_CLOSE); ctx.wait(1.5); panelOpen = false; inPanel = false }
                 }
             }
-            if (label == null) return@sweep false
+            if (label == null) return@explore false
             if (needsDrag(label.center, inPanel)) {
                 // too close to Expand / the era icons / the side buttons: drag it to the middle first
                 // (the drag starts in the safe area beside the labels, never on this label: the map moves wherever it starts)
@@ -693,10 +717,10 @@ object Teleport {
                     val dy = (0.55 - label.center.y).coerceIn(-0.45, 0.45)
                     MapSweep.pan(map, dx, dy, read, MAP_SAFE) { MacroLog.i(it) }
                     read = ctx.readText()
-                    label = placeLabel() ?: return@sweep false
+                    label = placeLabel() ?: return@explore false
                     if (!nearButtons(label.center)) break
                 }
-                if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@sweep false }
+                if (nearButtons(label!!.center)) { MacroLog.i("$place: the label stays near the map's buttons"); return@explore false }
             }
             if (!inPanel) record?.let {
                 if (it.fromDefault) KnownPlaces.learnPath(ctx, place, it.era, it.continent, netPath(rec), label!!.center, region)
@@ -1046,7 +1070,7 @@ object KnownPlaces {
     }
 
     /** `[x, y]` as a point, or null. */
-    private fun pointOf(v: Any?): Point? {
+    internal fun pointOf(v: Any?): Point? {
         val l = (v as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() ?: it?.toString()?.toDoubleOrNull() } ?: return null
         return if (l.size == 2) Point(l[0], l[1]) else null
     }
