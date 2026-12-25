@@ -135,6 +135,8 @@ The wiki data below. The 2026-12-24 run found every chest and exit where it is s
 
 ### History
 
+- 2026-12-25, Hard: chests 7 of 7 in 6m 52s, no fallback. The view can stop mid-map while the party walks on (map 3, on the
+  way to chest 6): a still view alone does not show that the party stood, so the spot is read on the map.
 - 2026-12-24, Very Hard, on the planned-path fixes: chests 7 of 7, 12 battles, boss beaten in 9m 43s. No fallback; every chest
   "!" found at its stored spot and the map 1 exit taken at once. Area map looks: 2 (one stair needed a second flick).
 - 2026-12-24, Very Hard, first run: chests 7 of 7, 12 battles, 11m 28s. The map 1 exit sign took about 2 minutes.

@@ -138,7 +138,8 @@ stops noticed, 2 false alarms. 13 of the 25 ended within 0.005 after the closing
 because the closing walk's time assumes the finger stays down longer than it does. No further retest.
 Dungeon, Toto and cat walking now hold and follow by the hold-time formula (not tested on the phone).
 Those walks now also notice a
-pause in the view's scroll and walk what it took with no map look (built 2026-12-25, not tested on the phone;
+still view in the view's scroll; because a stopped camera looks like a pause (it walked a party too far on
+2026-12-25), the spot is read on the minimap before walking more (built 2026-12-25, not tested on the phone;
 see [calibrating walks](writing-scenarios.md#calibrating-walks)). Next: one phone batch with Nadara Volcano,
 a Toto run and a cat round.
 
