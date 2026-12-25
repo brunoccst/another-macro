@@ -2,7 +2,7 @@
 
 What the wiki says about Ruins of Rucyana and where everything sits on its area maps. Read it before you change
 [ruins-of-rucyana](../../../macros/dungeon/ruins-of-rucyana.yaml), which takes the outer chests, meets the exit's
-condition, takes the Ingot pots and the Treasure Room and leaves. The Picture Room is left out.
+condition, takes the Ingot pots and the Treasure Room, opens the Picture Room when asked to, and leaves.
 
 ## From the wiki
 
@@ -173,6 +173,22 @@ show is left out and told.
   from the wall; it does about 0.005 from the chest. Area map streets are 23 px thick, a walking scale of 0.64.
 - 2026-12-25: the same run finished by hand (condition, pots, Treasure Room, exit).
 - 2026-12-24: first run by hand. The first macro stopped in the entrance room and could not tell the layout.
+
+### Extra: The Picture Room
+
+Seen on 2026-12-25 (layout 2, by hand):
+
+- An outer statue's "!" says "There's a statue of a Pot. You memorized the statue's appearance and location." One press.
+- On the middle teleporter's street: left 6000 ms is the wall; right 1100 ms from it shows the room's door icon and the two
+  left portraits' "!"; 900 ms more shows the two right ones.
+- A portrait's "!": "The protruding part can be adjusted. What do you want to set it to?" with Cat, Fish, Pot, Shield,
+  Sword and Cancel; the current choice is dim. Only the portrait a memorized statue belongs to shows a star beside one
+  picture. One tap sets it, with no confirmation.
+- With the portraits not set the door says "The door is locked."
+
+The macro sets each portrait to its starred picture and leaves the room out when one shows no star. The star is found by
+the picture `picture_star`, so far saved on the phone only. Guessed, never seen: the door once all four are set, the room
+behind it, how the fight starts and where its Ingot pot stands. The macro stops with a screenshot when these differ.
 
 ### Extra: The Treasure Room and the exit
 

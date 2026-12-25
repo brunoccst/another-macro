@@ -1,6 +1,5 @@
 package anothermacro.logic
 
-import macroforge.Context
 import macroforge.MacroLog
 import macroforge.Match
 import macroforge.Ocr
@@ -14,7 +13,7 @@ import kotlin.math.abs
  */
 object Rucyana {
     /** The parts `from` / `to` name. */
-    val PARTS = listOf(listOf("entrance"), listOf("teleporter"), listOf("chests"), listOf("back"), listOf("inscription"), listOf("treasure"), listOf("exit"))
+    val PARTS = listOf(listOf("entrance"), listOf("teleporter"), listOf("chests"), listOf("back"), listOf("inscription"), listOf("treasure"), listOf("picture"), listOf("exit"))
 
     /**
      * One layout of the map (`layouts:`): its streets and outer chests as [map] holds them, in area-map screen fractions
@@ -25,11 +24,31 @@ object Rucyana {
     data class Variant(val id: Int, val map: AnotherDungeon.MapSpec, val tours: List<List<Int>>, val blockers: List<Point> = emptyList(),
                        val switches: List<Point> = emptyList(), val rollers: List<Point> = emptyList(),
                        /** The orders planned with each item's stairs (`tours_<item>:`), and the ones without any. */
-                       val shortcutTours: Map<String, List<List<Int>>> = emptyMap(), val ordinaryTours: List<List<Int>> = tours) {
+                       val shortcutTours: Map<String, List<List<Int>>> = emptyMap(), val ordinaryTours: List<List<Int>> = tours,
+                       /**
+                        * The statues the Picture Room's portraits take their pictures from (`statues:`), and the orders over
+                        * chests and statues together (`picture_tours:`): a number past the last chest is a statue.
+                        */
+                       val statues: List<Point> = emptyList(), val pictureTours: List<List<Int>> = emptyList(),
+                       val shortcutPictureTours: Map<String, List<List<Int>>> = emptyMap(), val ordinaryPictureTours: List<List<Int>> = pictureTours) {
         /** The layout with the stairs of the [owned] items and the orders planned with them. */
         fun owning(owned: Set<String>): Variant =
-            copy(map = map.owning(owned), tours = shortcutTours.entries.firstOrNull { it.key in owned }?.value ?: tours)
+            copy(map = map.owning(owned), tours = shortcutTours.entries.firstOrNull { it.key in owned }?.value ?: tours,
+                pictureTours = shortcutPictureTours.entries.firstOrNull { it.key in owned }?.value ?: pictureTours)
+
+        /**
+         * The stops of the outer tour from [corner] in walking order, with the statues when [withStatues]; [ordinary] =
+         * the order planned without any item's stairs. Null when no order is stored.
+         */
+        fun tour(corner: Int, withStatues: Boolean, ordinary: Boolean = false): List<Stop>? {
+            val orders = if (withStatues) (if (ordinary) ordinaryPictureTours else pictureTours) else (if (ordinary) ordinaryTours else tours)
+            val n = map.chests.size
+            return orders.getOrNull(corner)?.map { if (it <= n) Stop(map.chests[it - 1], false) else Stop(statues[it - n - 1], true) }
+        }
     }
+
+    /** A stop of the outer tour: a chest to open, or a statue to memorize. */
+    data class Stop(val at: Point, val statue: Boolean)
 
     /** What the exit's inscription asks for; [OPEN] once it reads as unlocked. */
     enum class Condition { OPEN, UNDEAD, SWITCHES, CHESTS, MIMICS, ROLLERS, DARKNESS, UNKNOWN }
@@ -180,7 +199,6 @@ object Rucyana {
 
     /** What the steps below need of the run; [AnotherDungeon] gives it. */
     interface Host {
-        val ctx: Context
         fun task(text: String)
         /** Told in the run outcome. */
         fun note(text: String)
@@ -200,12 +218,32 @@ object Rucyana {
         fun waitForField(seconds: Int)
         /** Answers the question about leaving the dungeon Yes; false when none shows. Any other question is answered No. */
         fun confirmLeave(): Boolean
+        /** Every "!" on screen, left to right. */
+        fun bubbles(): List<Match>
+        /** Taps [mark] (a "!" or a door sign): the words of what opened. */
+        fun open(mark: Match): String
+        /** The words on screen now. */
+        fun read(): String
+        fun tap(p: Point)
+        fun pause(seconds: Double)
+        /** Closes a box by its Cancel button; false when it shows none. */
+        fun cancel(): Boolean
+        /** Whether the picture of the star is there to look for. */
+        fun knowsStar(): Boolean
+        /** The star on screen, beside one of a portrait box's pictures. */
+        fun star(): Match?
+        /** The next battle is the boss. */
+        fun bossNext()
+        /** Fights the battle on screen, if one is (a lost one stops the run); true when one was won. */
+        fun fight(): Boolean
+        /** Answers Yes to a question before a fight that names no cost; false when [words] are no such question. */
+        fun confirmBoss(words: String): Boolean
     }
 
     /**
      * From the exit door: the two Ingot pots at the right end of the street, then the Treasure Room (its stair up, its door,
-     * the chests and the pot inside) and back down to the exit door. A door or stair that does not show is reported and
-     * the Treasure Room is left out.
+     * the chests and the pot inside); the party ends on the middle teleporter's street, or on the exit's when the stair was
+     * not found. A door or stair that does not show is reported and the Treasure Room is left out.
      */
     fun treasure(h: Host) {
         h.task("Taking the Ingot pots by the exit")
@@ -222,40 +260,148 @@ object Rucyana {
         h.walk(1.0, STAIR_TO_ROOM)
         val door = seek(h, below = false)
         if (door != null) room(h, door) else h.missing("the Treasure Room's door did not show")
-        h.task("Going back down to the exit door")
-        h.walk(-1.0, STAIR_TO_ROOM)
-        if (!stairs(h, up = false)) h.stuck("no stair down from the Treasure Room's street")
-        h.walk(-1.0, DOOR_STEP)
+    }
+
+    // --- the Picture Room ---------------------------------------------------------------
+
+    /** Whether the run goes to the Picture Room: by the option (`picture_room`), what the exit [asked], or a part run from it. */
+    fun wantsPicture(option: String, asked: Condition?, startsThere: Boolean = false): Boolean =
+        option != "off" && (option == "always" || startsThere || asked == Condition.DARKNESS)
+
+    /** Whether [text] is the box a portrait's "!" opens. */
+    fun portraitBox(text: String): Boolean = Ocr.norm(text).let { "protruding" in it || "set it to" in it }
+
+    /** What the Picture Room's door did when tapped. */
+    private enum class Door { OPENED, LOCKED, NOT_SEEN }
+
+    /**
+     * On the middle teleporter's street: the Picture Room's door when it opens by itself (an owned key), else its four
+     * portraits are set by their stars, then the door, the boss, the pot and out. A portrait without a star, or fewer
+     * than four, leaves the room out. The door with all four set and the room behind it were never seen on the phone:
+     * anything unexpected there stops the run.
+     */
+    fun picture(h: Host) {
+        h.task("Walking to the Picture Room's door")
+        h.walk(-1.0, GEAR_WALL)
+        h.walk(1.0, WALL_TO_DOOR)
+        when (tryDoor(h)) {
+            Door.OPENED -> return boss(h)
+            Door.NOT_SEEN -> h.missing("the Picture Room's door did not show left of the middle teleporter")
+            Door.LOCKED -> {}
+        }
+        if (!h.knowsStar()) {
+            h.missing("the star's picture (picture_star) is not on this phone: the Picture Room is left out")
+            return
+        }
+        h.task("Setting the Picture Room's portraits")
+        val left = portraits(h) ?: return
+        h.walk(1.0, DOOR_TO_RIGHT)
+        val right = portraits(h)
+        h.walk(-1.0, DOOR_TO_RIGHT)
+        if (right == null) return
+        if (left + right < PORTRAITS) {
+            h.missing("${left + right} of the $PORTRAITS portraits showed: the Picture Room is left out")
+            return
+        }
+        if (tryDoor(h) != Door.OPENED) h.stuck("all $PORTRAITS portraits are set but the Picture Room's door did not open")
+        boss(h)
+    }
+
+    private fun tryDoor(h: Host): Door {
+        val sign = h.sign(below = false, seconds = 3.0) ?: return Door.NOT_SEEN
+        val words = h.open(sign)
+        if ("locked" in Ocr.norm(words)) {
+            h.close()
+            return Door.LOCKED
+        }
+        // a line before the room ("You used ...") is tapped past
+        h.tap(Point(0.5, 0.85))
+        h.pause(ROOM_FADE_S)
+        h.waitForField(10)
+        if (h.sign(below = true, seconds = 4.0) == null)
+            h.stuck("the Picture Room's door did not lead into the room (it said \"${words.take(80)}\")")
+        return Door.OPENED
+    }
+
+    /** Sets every portrait whose "!" is in view to its starred picture: how many. Null = one shows no star. */
+    private fun portraits(h: Host): Int? {
+        var set = 0
+        for (spot in h.bubbles()) {
+            // found again each time: nothing is tapped where no "!" shows
+            val mark = h.bubbles().firstOrNull { abs(it.center.x - spot.center.x) < SAME_MARK && abs(it.center.y - spot.center.y) < SAME_MARK } ?: continue
+            if (!portraitBox(h.open(mark))) {
+                h.close()
+                continue
+            }
+            val star = h.star()
+            if (star == null) {
+                if (!h.cancel()) h.stuck("a portrait's box shows no Cancel")
+                h.missing("a portrait shows no star (its statue was not memorized): the Picture Room is left out")
+                return null
+            }
+            h.tap(star.center)
+            h.pause(1.0)
+            // the picture already set cannot be picked again: the box stays
+            if (portraitBox(h.read()) && !h.cancel()) h.stuck("a portrait's box did not close")
+            set++
+        }
+        return set
+    }
+
+    /** Inside the Picture Room (never seen on the phone): the Darkness of Treasure, the pot, and out by the way in. */
+    private fun boss(h: Host) {
+        h.task("Fighting the Darkness of Treasure")
+        h.note("the Darkness of Treasure was taken on in the Picture Room")
+        h.bossNext()
+        var won = h.fight()
+        var pots = 0
+        for (i in 0 until BOSS_TRIES) {
+            if (won) break
+            val words = h.press()
+            if (words != null) {
+                if ("obtained" in Ocr.norm(words)) pots++
+                else if (h.confirmBoss(words)) h.pause(BOSS_FADE_S)
+                else h.close()
+            } else h.pause(1.0)
+            won = h.fight()
+        }
+        if (!won) h.stuck("no boss fight came in the Picture Room")
+        pots += takeAll(h)
+        if (pots < 1) h.missing("the Picture Room's pot was not taken")
+        val out = h.sign(below = true, seconds = 4.0) ?: h.stuck("the Picture Room's way out did not show")
+        h.tap(out.center)
+        h.pause(ROOM_FADE_S)
+        h.waitForField(10)
     }
 
     /** The exit door's sign, walking a little to either side; then "Leave the dungeon?" Yes. */
     fun leave(h: Host) {
         h.task("Leaving by the exit door")
         val door = seek(h, below = false) ?: h.stuck("the exit's door sign did not show")
-        h.ctx.tap(door)
-        h.ctx.wait(1.5)
+        h.tap(door)
+        h.pause(1.5)
         repeat(LEAVE_BOXES) {
             if (h.confirmLeave()) return
             // the line before the question ("You can return ... from here") is tapped past
-            h.ctx.tap(Point(0.5, 0.85))
-            h.ctx.wait(1.0)
+            h.tap(Point(0.5, 0.85))
+            h.pause(1.0)
         }
         h.stuck("the question about leaving did not show")
     }
 
     private fun room(h: Host, door: Match) {
         h.task("Opening the Treasure Room")
-        h.ctx.tap(door)
-        h.ctx.wait(1.5)
-        val said = h.ctx.readText().joinToString(" ") { it.text }
+        h.tap(door)
+        h.pause(1.5)
+        val said = h.read()
         MacroLog.i("the Treasure Room's door: ${said.take(120)}")
         if (said.isNotBlank() && "used" !in Ocr.norm(said)) {
             h.close()
             h.note("the Treasure Room stayed shut: \"${said.take(100)}\" (its key is in an outer chest)")
             return
         }
-        h.ctx.tap(Point(0.5, 0.85))
-        h.ctx.wait(ROOM_FADE_S)
+        h.tap(Point(0.5, 0.85))
+        h.pause(ROOM_FADE_S)
         h.waitForField(10)
         if (h.sign(below = true, seconds = 4.0) == null) {
             h.missing("the Treasure Room did not open (no way out shows below the party)")
@@ -266,8 +412,8 @@ object Rucyana {
         MacroLog.i("Treasure Room: $taken of $ROOM_STOPS taken")
         if (taken < ROOM_STOPS) h.missing("$taken of the Treasure Room's $ROOM_STOPS chests and pot were taken")
         val out = h.sign(below = true, seconds = 3.0) ?: h.stuck("the Treasure Room's way out did not show")
-        h.ctx.tap(out)
-        h.ctx.wait(ROOM_FADE_S)
+        h.tap(out)
+        h.pause(ROOM_FADE_S)
         h.waitForField(10)
     }
 
@@ -277,7 +423,7 @@ object Rucyana {
         for (i in 0 until PRESSES) {
             val words = h.press() ?: break
             if ("obtained" in Ocr.norm(words)) taken++ else h.close()
-            h.ctx.wait(1.0)
+            h.pause(1.0)
         }
         return taken
     }
@@ -304,4 +450,12 @@ object Rucyana {
     private const val PRESSES = 8
     private const val ROOM_FADE_S = 6.0
     private const val LEAVE_BOXES = 6
+    /** Holds on the middle teleporter's street: to its left wall, from the wall to the door, from the door to the right portraits. */
+    private const val GEAR_WALL = 6000L
+    private const val WALL_TO_DOOR = 1100L
+    private const val DOOR_TO_RIGHT = 900L
+    private const val PORTRAITS = 4
+    private const val SAME_MARK = 0.03
+    private const val BOSS_TRIES = 6
+    private const val BOSS_FADE_S = 4.0
 }
