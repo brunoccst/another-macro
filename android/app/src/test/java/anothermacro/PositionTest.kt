@@ -44,6 +44,12 @@ class PositionTest {
         assertEquals(0.619, at!!.x, 1e-9)
     }
 
+    @Test fun aSparkleIconIsSkippedForTheMarkerBesideIt() {
+        // on a map with chests and sparkles the icons seen on arrival are given along with the chests
+        val at = Route.markerStart(layout, Point(0.635, 0.5), listOf(Point(0.63, 0.5), Point(0.619, 0.5)), listOf(Point(0.63, 0.5)))
+        assertEquals(0.619, at!!.x, 1e-9)
+    }
+
     @Test fun aMarkerOnAChestFarOffOrOnAnotherStreetIsNotTheStart() {
         val arrival = Point(0.635, 0.5)
         assertNull(Route.markerStart(layout, arrival, listOf(Point(0.619, 0.5)), listOf(Point(0.62, 0.5))))

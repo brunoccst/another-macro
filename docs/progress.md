@@ -159,6 +159,9 @@ zoom guessed from the street rows. Phone run (2026-12-24): Nadara Volcano Very H
 with no fallbacks (11m 28s before). That run has no unchecked map, side room or picture map, so the arrival match, the
 door check and the picture placing are still not run on the phone.
 
+2026-12-25: a map with both chests and moving sparkles that can't be lined up on arrival is now planned from the spot
+the party is read at, as the other maps already were (not run on the phone).
+
 Run on the phone (2026-12-25), boss beaten, not marked tested: [Tower of Time](knowledge-base/dungeons/tower-of-time.md)
 (chests 7/7 in 7m 20s; one fallback, map 3's exit, whose stored spot moved, not run on the phone with it).
 
