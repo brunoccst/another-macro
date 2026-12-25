@@ -84,6 +84,10 @@ object PhantomCrystal {
         var chestsAtStart = 0
         /** Chest steps of the current world left out because an earlier run already took them. */
         var takenEarlier = 0
+        /** The stamp count when the current world began. */
+        var stampsAtStart = 0
+        /** An earlier run already took the current world's cat stamp. */
+        var catEarlier = false
         /** The current world is walked by its fixed route (not swept). */
         var routed = false
         /** The current world was looked around after all (no route, or the route lost its way). */
@@ -115,7 +119,7 @@ object PhantomCrystal {
         var perMs: Double? = null
         /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
         var fadeSeen = false
-        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
+        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; stampsAtStart = stamps; catEarlier = false; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     private val Run.dry: Boolean get() = parts?.dryRun == true
@@ -666,7 +670,7 @@ object PhantomCrystal {
                 }
                 "chest", "cat", "portal", "stairs" -> {
                     if ((word == "chest" || word == "cat") && i in taken) {
-                        if (word == "chest") r.takenEarlier++
+                        if (word == "chest") r.takenEarlier++ else r.catEarlier = true
                         MacroLog.i("World ${r.world}: route step ${i + 1} '$step': already taken by an earlier run, counted as done")
                         continue
                     }
@@ -1267,15 +1271,18 @@ object PhantomCrystal {
      * What the world just left gave against what its route stores: chests (and, in a bonus world, cats: each
      * gives an item). A route-less or looked-around world has no stored count.
      */
-    internal fun worldItemsNote(name: String, taken: Int, route: WorldRoute?): String {
+    internal fun worldItemsNote(name: String, taken: Int, route: WorldRoute?, stamped: Boolean = true): String {
         val expected = route?.steps?.count { val w = it.substringBefore(' ').lowercase(); w == "chest" || (route?.bonus == true && w == "cat") }
-        return if (expected == null) "$name $taken (no stored count)"
+        val items = if (expected == null) "$name $taken (no stored count)"
         else "$name $taken/$expected${if (taken < expected) " MISSING ${expected - taken}" else ""}"
+        // a numbered world whose route has a cat gives one stamp; a bonus world's cats are counted as items above
+        val cat = route != null && !route.bonus && route.steps.any { it.substringBefore(' ').lowercase() == "cat" }
+        return if (cat && !stamped) "$items NO CAT STAMP" else items
     }
 
     private fun noteWorldItems(r: Run) {
         val name = if (r.bonus) (r.current?.title ?: "bonus world") else "world ${r.world}"
-        val note = worldItemsNote(name, r.chests - r.chestsAtStart + r.takenEarlier, r.current)
+        val note = worldItemsNote(name, r.chests - r.chestsAtStart + r.takenEarlier, r.current, r.stamps > r.stampsAtStart || r.catEarlier)
         r.worldItems += note
         MacroLog.i("Items taken: $note")
     }

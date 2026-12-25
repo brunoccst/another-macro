@@ -91,6 +91,8 @@ None: the dimension has no enemies.
   "!" over him; tapping him gives a sure warp to the Final World (Elzion).
 - **Sensationalist**: always in the Final World; a 1% chance in the Cape. He offers one free Treatise,
   Codex or Opus of the player's choice.
+- **Which worlds have a cat**: one stamp each in World II, III, IV and the Cape; 20 at once in Nuaru Uplands.
+  No other world is listed, so V and Final have none. Varuo gives none.
 - **Paw stamps**: since v3.14.2 tapping the cat's "!" skips the stamp animation; tapping the cat
   itself plays it. When the album is close to full, the cat gives the rest with "You have filled out
   your stamp book with N stamps. Stamps collected: N". A full album gives no more stamps, and Nuaru

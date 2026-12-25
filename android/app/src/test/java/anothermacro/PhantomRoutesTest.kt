@@ -202,6 +202,9 @@ class PhantomRoutesTest {
         assertEquals("Nuaru Uplands", PhantomCrystal.routeByArrival(all, "you got 20 stamps")?.title)
         assertEquals(3, all.first { it.title == "World II" }.steps.count { it.startsWith("chest") })
         assertEquals(1, all.first { it.title == "World II" }.steps.count { it.startsWith("cat") })
+        // the wiki lists one cat in World II, III, IV and the Cape, none elsewhere
+        for (t in listOf("World III", "World IV", "World's Cape")) assertEquals(t, 1, all.first { it.title == t }.steps.count { it.startsWith("cat") })
+        for (t in listOf("World I", "World V")) assertEquals(t, 0, all.first { it.title == t }.steps.count { it.startsWith("cat") })
     }
 
     @Test fun theStoredRoutesAreTakenByTheTitlesAsRead() {
@@ -217,6 +220,8 @@ class PhantomRoutesTest {
         val two = PhantomCrystal.WorldRoute("World II", listOf("R 350", "cat 0.67 0.37", "chest 0.54 0.36", "chest 0.5 0.36", "chest 0.56 0.36", "portal 0.44 0.37"))
         assertEquals("world 2 3/3", PhantomCrystal.worldItemsNote("world 2", 3, two))
         assertEquals("world 2 2/3 MISSING 1", PhantomCrystal.worldItemsNote("world 2", 2, two))
+        // the route has a cat: a world that gave no stamp says so
+        assertEquals("world 2 3/3 NO CAT STAMP", PhantomCrystal.worldItemsNote("world 2", 3, two, stamped = false))
         // a bonus world's cats each give an item
         assertEquals("Nuaru Uplands 1/1", PhantomCrystal.worldItemsNote("Nuaru Uplands", 1, bonus))
         assertEquals("world 4 3 (no stored count)", PhantomCrystal.worldItemsNote("world 4", 3, null))
