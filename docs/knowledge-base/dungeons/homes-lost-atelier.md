@@ -216,8 +216,8 @@ both Sword Fragments, fought by hand, it went from about 290 M to 140 M HP and w
 
 The stored street at y 0.561 of map 1 has a gap in the game between the two Sword Fragments (about x 0.50 to 0.52);
 the second is reached from the first by the stairs at x 0.452 down, right, up at x 0.563, then left. A "!" at
-(0.436, 0.208) on map 1 refills the Another Force gauge. It is not on the macro's route yet: the macro does not use
-Another Force, and the detour costs about 20 s. In the boss room the party comes in at the right end, the chest is to
+(0.436, 0.208) on map 1 refills the Another Force gauge. It is not on the macro's route yet (a detour of about
+20 s), also not when the boss is fought with Another Force. In the boss room the party comes in at the right end, the chest is to
 the left, and the boss is the "!" up from the centre junction.
 
 ### Extra: Shadowed Hall, as the macro runs it
