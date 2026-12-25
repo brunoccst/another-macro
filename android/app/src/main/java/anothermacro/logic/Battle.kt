@@ -17,7 +17,7 @@ import macroforge.*
  */
 object Battle {
     /** The stop reason of a lost battle: a problem, so the run counts as failed. */
-    const val DEFEATED = "failed: party was defeated"
+    const val DEFEATED = "failed: party lost"
 
     /** The four front-row portraits on the command screen (2400x1080, 20:9). */
     val PORTRAIT_X = listOf(0.161, 0.267, 0.373, 0.479)
@@ -49,6 +49,21 @@ object Battle {
         ctx.find("result_banner") != null
 
     /**
+     * The Quit button of the box a lost battle asks with ("Do you wish to continue?", Quit / Continue). Null when [lines]
+     * are no such box. Continue is never pressed: it is paid for with premium currency.
+     */
+    fun quitButton(lines: List<Ocr.Line>): Ocr.Line? =
+        if (lines.none { "wish to continue" in Ocr.norm(it.text) }) null else lines.firstOrNull { Ocr.norm(it.text) == "quit" }
+
+    /** True when the lost battle's box is on screen: it is closed with Quit. */
+    private fun quitLost(ctx: Context): Boolean {
+        val quit = quitButton(ctx.readText()) ?: return false
+        MacroLog.i("the battle is lost: the box asks to continue, answered Quit")
+        ctx.tapExact(quit.center); ctx.wait(2.0)
+        return true
+    }
+
+    /**
      * Fight the battle on screen until the field is back (or [over] says a won battle ended somewhere without it). [pick] chooses the setup on the
      * first command screen (so a caller can tell a boss from the mobs by looking at it).
      * NONE when no battle was on screen.
@@ -59,6 +74,7 @@ object Battle {
         var setup: Setup? = null
         var skillsSet = false
         var quiet = 0
+        var unknown = 0
         // what the live log said before the battle: shown again once it is over
         val before = MacroLog.status
         val t0 = System.currentTimeMillis()
@@ -72,7 +88,11 @@ object Battle {
             // usual "no battle" answer after a walk costs one match, not the six battle screens'
             if (!seen && ctx.find("field_menu_button") != null) return Outcome.NONE
             when {
-                ctx.find("defeat_banner") != null -> return Outcome.LOST
+                ctx.find("defeat_banner") != null -> {
+                    // the box to quit at can follow the banner
+                    for (i in 0 until 8) { if (quitLost(ctx)) break; ctx.wait(1.0) }
+                    return Outcome.LOST
+                }
                 ctx.find("result_banner") != null -> {
                     mark("result")
                     seen = true; won = true; quiet = 0
@@ -103,6 +123,8 @@ object Battle {
                     return Outcome.WON
                 }
                 else -> {
+                    // the box a lost battle asks with (read now and then only: most such screens are not it)
+                    if (!won && ++unknown % 8 == 4 && quitLost(ctx)) return Outcome.LOST
                     // the battle's intro, or the screens after the results (level up, drops)
                     if (!seen && ++quiet > 7) return Outcome.NONE
                     // a place the run knows with no field menu: the battle is over there
