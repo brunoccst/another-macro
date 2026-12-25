@@ -109,13 +109,14 @@ templates:
     scales: [0.9, 0.95, 1.0, 1.05, 1.1]   # sharp: 0.91 at 1.0, 0.76 at 0.9
   door_sign_light:
     notes: >-
-      The door_sign icon over a door in a bright room, where its see-through ring blends into the white wall (used by
-      a map's `exit_sign:`). Cut from a 1024x461 connector screenshot, upscaled: 0.90-0.99 by three such doors, under
-      0.65 elsewhere.
+      The door_sign icon over a door in a bright room, where its see-through ring blends into the white wall (tried
+      at every exit and side-room door; a map's `exit_sign:` narrows the exit to it). Cut from a 1024x461 connector
+      screenshot, upscaled: 0.90-0.99 by three such doors. The small door icons of a map drawn over the field score
+      up to 0.80, hence the threshold.
     file: door_sign_light.png
     ref: [2400, 1080]
     region: [0.05, 0.1, 0.8, 0.9]
-    threshold: 0.8
+    threshold: 0.85
     scales: [0.9, 1.0, 1.1]
   ladder_sign:
     notes: >-
