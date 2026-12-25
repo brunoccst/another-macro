@@ -27,6 +27,13 @@ class TrapRoomTest {
     }
 
     @Test
+    fun theStairsIconIsNoEnemyAndMovesWithItsMap() {
+        val withStair = room.copy(stair = Point(0.5, 0.4))
+        assertTrue(TrapRoom.enemies(listOf(Point(0.5, 0.39)), party, layout, withStair, emptyList()).isEmpty())
+        assertEquals(Point(0.5, 0.5), withStair.map { Point(it.x, it.y + 0.1) }.stair)
+    }
+
+    @Test
     fun iconsAreTheSizeOfIconsNotOfStreets() {
         assertTrue(TrapRoom.iconSized(0.023, 0.05, 0.6))
         assertFalse(TrapRoom.iconSized(0.35, 0.03, 0.9))
