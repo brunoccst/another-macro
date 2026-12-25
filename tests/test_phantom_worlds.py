@@ -60,3 +60,12 @@ def test_bonus_worlds_are_known_by_a_banner_or_a_cut_title_and_have_no_place():
 def test_world_two_takes_three_chests_and_its_cat_before_the_portal():
     two = next(e for e in worlds() if e["title"] == "World II")["route"]
     assert [s.split()[0] for s in two if s.split()[0] in {"chest", "cat", "portal"}] == ["chest", "chest", "cat", "chest", "portal"]
+
+
+def test_every_route_takes_as_many_rewards_as_its_world_holds():
+    rewards = {r["world"]: r for r in yaml.safe_load(MACRO.read_text(encoding="utf-8"))["rewards"]}
+    for e in worlds():
+        r = rewards[e["title"]]
+        words = [str(s).split()[0] for s in e["route"]]
+        taken = words.count("chest") + (words.count("cat") if e.get("bonus") else 0)
+        assert taken == r.get("count", len(r.get("items", []))), e["title"]

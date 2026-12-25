@@ -23,6 +23,20 @@ handlers:
   field: [{phantom_crystal: true}]
 unknown:
   - wait: 2
+# What each world holds (docs/knowledge-base/dungeons/phantom-crystal.md, "Every item spot"): the run's outcome says
+# MISSING when a world gave fewer. `items`: the name each chest's banner reads ('|' = one of these), so a missed one
+# can be named; `count`: how many, when the names can't be told apart. Worlds with no route yet are listed too.
+rewards:
+  - {world: "World I", items: []}
+  - {world: "World II", items: [Git, High Class Scroll, Murmur Script]}
+  - {world: "World III", items: [Git, High Class Scroll, Prayer Script]}
+  - {world: "World IV", items: [Git, High Class Scroll, "Murmur Script|Prayer Script"]}
+  - {world: "World V", items: [Git, High Class Scroll, Chant Script]}
+  - {world: "Last World", items: [Git, High Class Scroll, Chant Script, Cat Express Ticket]}
+  - {world: "World's Cape", items: [Git, Medium Class Scroll, Broken Club, Cat Express Ticket]}
+  - {world: "Nuaru Uplands", count: 3}
+  - {world: "Ratle shop", count: 3}
+  - {world: "Izana", count: 3}
 # Fixed routes, one per world, picked by the world's title banner (`title`: its words after
 # "Phantom Crystal Dimension"); each `route` starts where the party arrives. Steps: `L 1200` /
 # `R 1200` hold left/right that many ms from rest, `U` / `D` flick up/down, `wait 1.5`,

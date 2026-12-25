@@ -224,6 +224,24 @@ class PhantomRoutesTest {
         assertEquals("world 2 3/3 NO CAT STAMP", PhantomCrystal.worldItemsNote("world 2", 3, two, stamped = false))
         // a bonus world's cats each give an item
         assertEquals("Nuaru Uplands 1/1", PhantomCrystal.worldItemsNote("Nuaru Uplands", 1, bonus))
-        assertEquals("world 4 3 (no stored count)", PhantomCrystal.worldItemsNote("world 4", 3, null))
+        assertEquals("world 4 3 (world not identified: count unknown)", PhantomCrystal.worldItemsNote("world 4", 3, null))
+    }
+
+    @Test fun aMissedRewardIsNamedOnlyWhenTheBannersMakeItCertain() {
+        val items = listOf("Git", "High Class Scroll", "Murmur Script|Prayer Script")
+        val reward = PhantomCrystal.WorldReward("World IV", items, 3)
+        val git = "100 000 git obtained"
+        val scroll = "obtained high class scroll x5"
+        assertEquals("world 4 2/3 MISSING 1 (Murmur Script or Prayer Script)",
+            PhantomCrystal.worldItemsNote("world 4", 2, null, reward = reward, loot = listOf(git, scroll)))
+        // a banner that read badly, or a chest without one: the count only
+        assertEquals("world 4 2/3 MISSING 1",
+            PhantomCrystal.worldItemsNote("world 4", 2, null, reward = reward, loot = listOf(git, "obtained h gh c ass")))
+        assertEquals(null, PhantomCrystal.missingNames(items, listOf(git), 2))
+        // a world with no route still has its count
+        val last = PhantomCrystal.WorldReward("Last World", listOf("Git", "Chant Script"), 2)
+        assertEquals(last, PhantomCrystal.rewardFor(listOf(reward, last), null, "", last = true))
+        assertEquals(reward, PhantomCrystal.rewardFor(listOf(reward, last), null, "Phantom Crystal Dimension World IV"))
+        assertEquals(null, PhantomCrystal.rewardFor(listOf(reward, last), null, "Phantom Crystal Dimension World I"))
     }
 }

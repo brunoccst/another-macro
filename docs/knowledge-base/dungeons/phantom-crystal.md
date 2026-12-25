@@ -200,6 +200,11 @@ bubbles are drawn at different sizes per world (scales 0.8-1.35 of the template)
   by its title banner (the macro's `worlds:` data); looking around is only the fallback for a
   world with no route yet.
 
+- The run's outcome counts each world's rewards against the macro's `rewards:` data, taken from
+  [Every item spot](#every-item-spot), also for a world with no route and when the run stops inside it. A world is
+  known by its route, the Last World, the Cape or the words of its title; otherwise the outcome says the count is
+  unknown. The Izana building's title has not been seen, so it matches only if the title says "Izana".
+
 ### Fallbacks left
 
 A world with no route yet is looked at by
