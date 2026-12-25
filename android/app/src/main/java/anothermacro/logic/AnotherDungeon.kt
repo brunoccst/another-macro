@@ -364,6 +364,8 @@ object AnotherDungeon {
     private const val OUT_TRIES = 3
     /** Most talk boxes tapped through at a painting or with the trader. */
     private const val TALK_BOXES = 8
+    /** How much longer a chest's banner is waited for. */
+    private const val BANNER_MS = 3000L
     /** Walks by the area map toward one spot that may fail before it is given up. */
     private const val WALK_TRIES = 2
     /** Before stairs the minimap's spot replaces the followed one when this far off; on a map with a measured scale, the second. */
@@ -1157,6 +1159,9 @@ object AnotherDungeon {
         return summary
     }
 
+    /** Whether a part run from part [from] starts at a sector's entrance. A part is not always a map: a dungeon of one large map has more parts than maps. */
+    internal fun sectorStart(maps: List<MapSpec>, from: Int): Boolean = maps.getOrNull(from)?.steps?.contains("sector") == true
+
     /** The Phantom Crystal Dimension, from next to the door; back to the loop afterwards. */
     private fun phantom(ctx: Context, lines: MutableList<String>): Boolean {
         MacroLog.status("White Key: on to the Phantom Crystal Dimension")
@@ -1180,7 +1185,7 @@ object AnotherDungeon {
         if (parts != null && parts.neverEnters) {
             // a part run past the first map never enters: the party must already be on that map (no key spent)
             // (a sector's entrance has no map's title: the step `sector` reads where the party is)
-            val sector = spec.maps[parts.from].steps?.contains("sector") == true
+            val sector = sectorStart(spec.maps, parts.from)
             val at = if (!PhantomCrystal.inside(ctx)) null else if (sector) parts.from.also { r.nextMap = it }
                 else (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } }
             // (a picked map's place can't be seen: `from` is trusted for it)
@@ -3213,15 +3218,22 @@ object AnotherDungeon {
             else -> 0.0
         }
         val pushFirst = r.spec.drafted && toWall != 0.0
+        // (a chosen layout's chests stand where they are stored, inside the end: the walk into the wall leaves the party at
+        // the end itself, so the step back below starts from a known spot)
+        val atStored = pushFirst && r.spec.layouts.isNotEmpty()
         if (pushFirst) {
             Stick.walk(ctx, toWall, table(ctx, ms).holdMs(WALL_PUSH).toLong())
             ctx.wait(0.4)
             fight(r)
         }
+        if (atStored) r.pos?.let { p ->
+            val l = ms.layout!!
+            if (l.sameRoad(Route.segOf(l, p), endSeg)) r.pos = l.snap(endSeg!!, if (toWall > 0) l.hi(endSeg) else l.lo(endSeg))
+        }
         // on a zoomed-out map the wall stops the party short of a chest near the end: a step back to it
         // (a drawn map's chest icon sits inside the end its chest stands at: no step there)
         val wallAt = r.pos
-        if (!r.spec.drafted && ms.layout != null && wallAt != null) {
+        if ((!r.spec.drafted || atStored) && ms.layout != null && wallAt != null) {
             val t = table(ctx, ms)
             if (Route.chestOffWall(ms.layout, t, wallAt, chest)) {
                 MacroLog.i("the chest is further from the wall than its \"!\" reaches: a step back to it")
@@ -3265,7 +3277,7 @@ object AnotherDungeon {
                 if (!l0.sameRoad(Route.segOf(l0, at), Route.segOf(l0, chest))) {
                     // on another street (stairs missed): walk there by the area map, then look again
                     MacroLog.i("not on the chest's street: walking there by the area map")
-                    searchWalk(r, l0, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (off its street)")
+                    if (!searchWalk(r, l0, chest, "chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (off its street)")) break
                     r.pos = Point(chest.x, Route.segOf(l0, chest)?.y ?: chest.y)
                     if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); r.unsure = true; return }
                     continue
@@ -3482,6 +3494,7 @@ object AnotherDungeon {
         // its walk there is by the area map too, as the party already stands by the spot)
         val before = r.chestsDone
         val found = ctx.stats["chests"] ?: 0
+        r.chestsDone = before - 1
         takeChest(r, ms, chest)
         if ((ctx.stats["chests"] ?: 0) > found) ctx.count("chests_second_try")
         // takeChest counts every chest it was given; this one was counted on the first try
@@ -5397,8 +5410,9 @@ object AnotherDungeon {
         return true
     }
 
-    /** A map with no chest stops to count a chest at (no layout, or walked by fixed `steps`): counted where it is opened. */
-    private fun countsChestsAsFound(r: Run): Boolean = r.spec.maps.getOrNull(r.map).let { it?.layout == null || it.steps != null }
+    /** A map with no chest stops to count a chest at (no layout, or walked by fixed `steps`): counted where it is opened. Chosen layouts have chest stops. */
+    private fun countsChestsAsFound(r: Run): Boolean =
+        r.spec.layouts.isEmpty() && r.spec.maps.getOrNull(r.map).let { it?.layout == null || it.steps != null }
 
     /** True once if the walk already opened the chest at [chest] (its "!" is gone then). */
     private fun openedOnWalk(r: Run, chest: Point): Boolean {
@@ -7667,7 +7681,7 @@ object AnotherDungeon {
 
     /**
      * The step "rucyana_entrance": the room before the map. Its streets are not stored: the party walks one way, then the
-     * other, and every "!" is read. Only the door's question (no way back) is answered Yes; the rest is closed.
+     * other, taps the door sign when it shows and reads what opened (else a "!", until one is the trader's). Only the door's question (no way back) is answered Yes; the rest is closed.
      */
     private fun rucyanaEntrance(r: Run) {
         val ctx = r.ctx
@@ -7675,9 +7689,13 @@ object AnotherDungeon {
         if (r.doorAnswered) rucyanaStuck(r, "the entrance door was answered but the map did not follow")
         task(r, "Looking for the entrance door")
         var dir = -1.0
+        var trader = false
         for (step in 0 until ENTRANCE_STEPS) {
             fight(r)
-            val words = pressForWords(r)
+            ctx.refresh()
+            // the door shows a door sign; the trader's "!" is pressed once at most
+            val sign = ROOM_SIGNS.firstNotNullOfOrNull { ctx.find(it) }
+            val words = if (sign != null) wordsAfter(r, sign) else if (!trader) pressForWords(r) else null
             if (words != null) {
                 if (Rucyana.box(words, AreaNav.spends(words)) == Rucyana.Box.ENTRANCE) {
                     if (tapText(r, "Yes", exact = true, tries = 3) == null) rucyanaStuck(r, "the door's question shows no Yes")
@@ -7690,13 +7708,14 @@ object AnotherDungeon {
                     }
                     return
                 }
+                if (AreaNav.spends(words)) trader = true
                 closeBox(r, AreaNav.spends(words))
             }
             if (step == ENTRANCE_STEPS / 3) dir = 1.0
             Stick.walk(ctx, dir, TELEPORT_HOLD)
             ctx.wait(0.4)
         }
-        rucyanaStuck(r, "the entrance door's \"!\" was not found")
+        rucyanaStuck(r, "the entrance door's sign was not found")
     }
 
     /**
@@ -7814,7 +7833,13 @@ object AnotherDungeon {
             return if (up) now.y < before.y - 0.04 else now.y > before.y + 0.04
         }
         override fun press(): String? {
-            val words = pressForWords(r) ?: return null
+            var words = pressForWords(r) ?: return null
+            // the banner can come later than the first steady read, which then holds only the field's own words
+            val until = System.currentTimeMillis() + BANNER_MS
+            while (Ocr.norm(words).let { it.isBlank() || "menu" in it && "obtained" !in it } && System.currentTimeMillis() < until) {
+                ctx.wait(0.3)
+                words = ctx.readText().joinToString(" ") { it.text }
+            }
             if ("obtained" in Ocr.norm(words)) {
                 noteItems(r, ctx.readText())
                 ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5)
@@ -7843,9 +7868,15 @@ object AnotherDungeon {
         val ctx = r.ctx
         ctx.refresh()
         val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: return null
-        ctx.tap(b); ctx.wait(1.0)
+        return wordsAfter(r, b)
+    }
+
+    /** Taps [mark] (a "!" or a door sign) and returns the words of what opened. */
+    private fun wordsAfter(r: Run, mark: Match): String {
+        val ctx = r.ctx
+        ctx.tap(mark); ctx.wait(1.0)
         val words = stableText(ctx)
-        MacroLog.i("\"!\": ${words.take(200)}")
+        MacroLog.i("box: ${words.take(200)}")
         Trail.event(ctx, "box", "dungeon" to r.spec.name, "text" to words.take(400))
         return words
     }

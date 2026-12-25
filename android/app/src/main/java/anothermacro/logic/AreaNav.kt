@@ -780,11 +780,16 @@ object AreaNav {
         return true
     }
 
+    private const val WALK_LOOKS = 24
+
+    /** Map looks a walk of [moves] moves gets: each move and some to spare, never fewer than the usual. */
+    internal fun walkLooks(moves: Int): Int = maxOf(WALK_LOOKS, moves + moves / 2 + 4)
+
     /**
      * Walk to [goal] over a known [layout]: read the party marker, plan, do the first move,
      * look again. [onStep] runs after every move and says whether a battle interrupted it.
      */
-    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int = 24, tolerance: Double = 0.012, verifyEnd: Boolean = false): Boolean {
+    fun walkLayout(ctx: Context, layout: Layout, goal: Point, onStep: () -> Boolean, tries: Int? = null, tolerance: Double = 0.012, verifyEnd: Boolean = false): Boolean {
         var stuck = 0
         var nudge = 0
         var climbedAt: Point? = null
@@ -795,7 +800,11 @@ object AreaNav {
         var known: Point? = null
         var expect: Point? = null
         var lastParty: Point? = null
-        repeat(tries) {
+        // one look a move: a long route (many stairs) gets more than the usual looks, set from its first plan
+        var limit = tries ?: WALK_LOOKS
+        var done = 0
+        var sized = tries != null
+        while (done++ < limit) {
             // where we are: worked out from the last undisturbed walk (no map needed), else read on the map
             val reckoned = known
             known = null
@@ -807,9 +816,9 @@ object AreaNav {
             if (party == null) {
                 MacroLog.i("party marker not on the known streets (saw ${view?.candidates?.take(3)})")
                 // (a battle that started is fought first: the map can't open over it)
-                if (onStep()) return@repeat
+                if (onStep()) continue
                 if (++stuck >= 5) return false
-                return@repeat
+                continue
             }
             if (reckoned == null) pendingSpeed?.let { (x0, ms, d) ->
                 // learn this map's walking speed from an undisturbed walk (a wall stops it early)
@@ -818,6 +827,7 @@ object AreaNav {
                 pendingSpeed = null
             }
             val moves = route(layout, party, goal) ?: return false.also { MacroLog.i("no route from $party to $goal") }
+            if (!sized) { limit = walkLooks(moves.size); sized = true }
             MacroLog.i("at (${"%.3f".format(party.x)}, ${"%.3f".format(party.y)}) → (${"%.3f".format(goal.x)}, ${"%.3f".format(goal.y)}): ${moves.joinToString(" ")}")
             // a walk can be skipped when we're nearly there, but stairs only take the party standing on them
             val first = moves.withIndex().firstOrNull { (i, m) ->
@@ -878,7 +888,7 @@ object AreaNav {
                 }
             }
         }
-        MacroLog.i("gave up walking to $goal after $tries looks (the last move may have been a climb: the next walk plans from where the party stands)")
+        MacroLog.i("gave up walking to $goal after $limit looks (the last move may have been a climb: the next walk plans from where the party stands)")
         return false
     }
 

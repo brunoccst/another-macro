@@ -30,6 +30,15 @@ class RucyanaTest {
         }
     }
 
+    @Test fun aPartRunFromAnyOfTheSevenPartsNeedsNoMapOfItsNumber() {
+        for (from in Rucyana.PARTS.indices) assertFalse(AnotherDungeon.sectorStart(spec.maps, from))
+    }
+
+    @Test fun aLongAreaMapWalkGetsMoreLooksThanItsMoves() {
+        assertEquals(24, AreaNav.walkLooks(3))
+        assertTrue(AreaNav.walkLooks(20) >= 30)
+    }
+
     @Test fun theOwnedHammerAddsItsStairsAndOrders() {
         assertTrue(spec.layouts.all { it.map.itemLinks.isEmpty() && it.shortcutTours.keys == setOf("smashy_hammer") })
         assertEquals(spec, AnotherDungeon.owning(spec, emptySet()))
