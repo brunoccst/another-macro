@@ -132,7 +132,7 @@ is in [the dungeon pages](knowledge-base/dungeons/README.md).
 
 Every dungeon macro is the same YAML steps plus its own dungeon: the whole run is the
 `{another_dungeon: <macro>}` action (`AnotherDungeon.kt`), which reads the dungeon from the
-macro's `dungeon:` block, kept in `dungeons/<macro>.yaml` ([fields](dungeon-data.md)) and already does the parts every
+macro's `dungeon:` block, in its `macros/dungeon/<macro>.yaml` ([fields](dungeon-data.md)) and already does the parts every
 dungeon shares, so a fix to the shared flow reaches every dungeon at once:
 
 - **To the door** (`go_to_door`, on by default, on every dungeon macro including the Phantom
@@ -170,7 +170,7 @@ dungeon shares, so a fix to the shared flow reaches every dungeon at once:
   green (a colour that runs out ends its runs). No colour on = only the party is picked (a safe test). Keys are never bought. A
   dungeon whose run takes more than one key sets `key_cost` (Underworld: 2) in its `dungeon:` block.
 
-So a new dungeon needs **data, not code**: a short macro file and its data file (see
+So a new dungeon needs **data, not code**: one short macro file (see
 [dungeon-data.md](dungeon-data.md)), usually written by `another-macro dungeon-draft` from the dungeon's page. Code
 changes are only needed for a family with its own rules.
 

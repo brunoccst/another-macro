@@ -4,7 +4,55 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Mysterious Vortex - Tower of Selection.
 name: mysterious-vortex-tower-of-selection
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Tower of Selection. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
 options: [sparkles, without_chests]
 without: [cat_ticket]
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/mysterious-vortex-tower-of-selection.md and not checked on the phone
+# (tested: false, unchecked maps). The portal step is unchecked too.
+dungeon:
+  name: Mysterious Vortex - Tower of Selection
+  era: Antiquity
+  tested: false
+  label: Mysterious Vortex
+  portal: {words: [Tower of Selection]}
+  boss: Ancestral Dragon Kelkale
+  maps:
+    - names: [Tower of Selection - Reflection]
+      units: picture
+      segs: [[412, 136, 578], [412, 674, 886], [540, 213, 924], [668, 290, 693], [668, 751, 924]]
+      links: [[280, 412, 540], [511, 412, 540], [741, 412, 540], [396, 540, 668], [650, 540, 668], [856, 540, 668]]
+      chests: []
+      sparkle_icons: true
+      exit: [202, 412]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower of Selection - Burning, Tower of Selection - Bright]
+      units: picture
+      segs: [[348, 329, 541], [476, 214, 539], [476, 675, 886], [604, 175, 886], [731, 368, 808]]
+      links: [[473, 348, 476], [319, 476, 604], [549, 476, 604], [822, 476, 604], [434, 604, 731], [704, 604, 731]]
+      chests: []
+      horrors: [[494, 348]]
+      sparkle_icons: true
+      ways: [[742, 476], [242, 604]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower of Selection - Blaze, Tower of Selection - Blinding]
+      units: picture
+      segs: [[348, 136, 309], [348, 407, 847], [475, 176, 541], [475, 597, 925], [603, 214, 578], [603, 675, 925], [731, 443, 685]]
+      links: [[243, 348, 475], [474, 348, 475], [743, 348, 475], [358, 475, 603], [856, 475, 603], [512, 603, 731]]
+      chests: []
+      horrors: [[628, 475]]
+      sparkle_icons: true
+      ways: [[704, 603], [664, 731]]
+      unchecked: true
+      chests_count: 2
+      chests_unknown: true
+    - names: [Tower of Selection - Dawn]
+      boss: true
+      chests_count: 1
+      unchecked: true

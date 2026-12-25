@@ -1,7 +1,7 @@
 """Stored chest orders of Ruins of Rucyana (`python -m another_macro.rucyana_tours`).
 
 The dungeon is one large map with three layouts (docs/knowledge-base/dungeons/ruins-of-rucyana.md). Each layout in
-dungeons/ruins-of-rucyana.yaml lists its streets, its four corner teleporters (`gears:`) and its outer chests
+macros/dungeon/ruins-of-rucyana.yaml lists its streets, its four corner teleporters (`gears:`) and its outer chests
 (`chests:`) and the enemies standing in a street until fought (`blockers:`). This module finds, for each corner the party
 can land in, the fastest order over every chest that ends at any corner's teleporter (the app walks to the one nearest to where
 the party then stands: each leads back to the middle) and prints it as the layout's

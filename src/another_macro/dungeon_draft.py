@@ -1,7 +1,7 @@
 """Drafts a dungeon macro from its knowledge base page (`another-macro dungeon-draft <id>`).
 
 The page's standard tables (docs/templates.md) give the maps, streets, stairs, chests and ways; this
-writes `macros/dungeon/<id>.yaml` (from `dungeon_draft_template.yaml.in`) and `dungeons/<id>.yaml`, marked as not tested, adds its
+writes `macros/dungeon/<id>.yaml` (from `dungeon_draft_template.yaml.in`, its `dungeon:` block below), marked as not tested, adds its
 rows to docs/macros.md, and plans the paths. It never overwrites a macro and never guesses: a row it
 can't read stops it with the page, map and row, and the answer goes into `dungeon_choices.yaml`.
 
@@ -19,8 +19,7 @@ from . import dungeon_routes, macro_pack, progress
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = ROOT / "docs/knowledge-base/dungeons"
 MACROS = ROOT / "macros/dungeon"
-DUNGEONS = ROOT / "dungeons"
-BASE = ROOT / "macro-bases/another-dungeon.yaml"
+BASE = ROOT / "macros/shared/another-dungeon.yaml"
 CHOICES = Path(__file__).resolve().parent / "dungeon_choices.yaml"
 TEMPLATE = Path(__file__).resolve().parent / "dungeon_draft_template.yaml.in"
 DOORS = dungeon_routes.DATA_DIR / "known_doors.yaml"
@@ -764,7 +763,7 @@ setup:
     then: [{stop: "failed: the game is not in front: open it first"}]
 """
 
-# the comment above a new data file's dungeon: block
+# the comment above a new macro's dungeon: block
 DATA_HEAD = """# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
 # @LAYOUT@ The fields: docs/dungeon-data.md. Drafted by
 # `another-macro dungeon-draft` from docs/knowledge-base/dungeons/@ID@.md and not checked on the phone
@@ -835,7 +834,7 @@ def _wording(d: dict, by_hand: bool = False) -> dict[str, str]:
 
 
 def _options(dungeon_id: str, data: dict, words: dict[str, str]) -> tuple[list[str], list[str], dict]:
-    """The short macro's options:, without: and params:, against macro-bases/another-dungeon.yaml."""
+    """The short macro's options:, without: and params:, against macros/shared/another-dungeon.yaml."""
     d = data["dungeon"]
     base = yaml.safe_load(BASE.read_text(encoding="utf-8").replace("$name", dungeon_id))["params"]
     maps = _all_maps(d)
@@ -880,7 +879,7 @@ def _one_line(v) -> str:
 
 
 def macro_text(dungeon_id: str, data: dict) -> str:
-    """The new macro file: short, the rest comes from the base and from [data_text]."""
+    """The head of the new macro file: short, the rest comes from the shared file; [data_text] follows it."""
     d = data["dungeon"]
     words = _wording(d, data.get("by_hand", False))
     options, without, params = _options(dungeon_id, data, words)
@@ -903,7 +902,7 @@ def macro_text(dungeon_id: str, data: dict) -> str:
 
 
 def data_text(dungeon_id: str, data: dict) -> str:
-    """The new data file (dungeons/<id>.yaml), without its paths."""
+    """The `dungeon:` block of the new macro file, without its paths."""
     d = data["dungeon"]
     words = _wording(d, data.get("by_hand", False))
     head = DATA_HEAD.replace("@LAYOUT@", words["@LAYOUT@"]).replace("@PATHS@", words["@PATHS@"]).replace("@ID@", dungeon_id)
@@ -999,19 +998,16 @@ def _update_page(dungeon_id: str, sparkles: bool = False) -> None:
 
 
 def write(dungeon_id: str) -> Path:
-    path, block = MACROS / f"{dungeon_id}.yaml", DUNGEONS / f"{dungeon_id}.yaml"
-    for f in (path, block):
-        if f.exists():
-            raise DraftError(f"{f.parent.name}/{f.name} exists: a macro is never overwritten")
+    path = MACROS / f"{dungeon_id}.yaml"
+    if path.exists():
+        raise DraftError(f"{path.parent.name}/{path.name} exists: a macro is never overwritten")
     data = draft(dungeon_id)
-    path.write_text(macro_text(dungeon_id, data), encoding="utf-8")
+    path.write_text(macro_text(dungeon_id, data) + data_text(dungeon_id, data), encoding="utf-8")
     try:
-        block.write_text(data_text(dungeon_id, data), encoding="utf-8")
-        block.write_text(_planned(dungeon_id, block), encoding="utf-8")
+        path.write_text(_planned(dungeon_id, path), encoding="utf-8")
         _list_it(dungeon_id, data["dungeon"]["name"])
     except Exception:
         path.unlink()
-        block.unlink(missing_ok=True)
         raise
     _update_page(dungeon_id, any(m.get("sparkle_icons") for m in _all_maps(data["dungeon"])))
     progress.main(write=True)
@@ -1021,8 +1017,8 @@ def write(dungeon_id: str) -> Path:
 # --- after the runs -------------------------------------------------------------------------
 def mark_tested(dungeon_id: str) -> None:
     """Every not-tested mark of one macro off, and the macro into the daily routine's lists."""
-    path, block = MACROS / f"{dungeon_id}.yaml", DUNGEONS / f"{dungeon_id}.yaml"
-    text = block.read_text(encoding="utf-8")
+    path = MACROS / f"{dungeon_id}.yaml"
+    text = path.read_text(encoding="utf-8")
     if "\n  tested: false\n" not in text:
         raise DraftError(f"{dungeon_id}: already marked tested")
     if "units: picture" in text:
@@ -1031,9 +1027,7 @@ def mark_tested(dungeon_id: str) -> None:
     text = text.replace("\n  tested: false\n", "\n  tested: true\n")
     text = re.sub(r"\n +unchecked: true(?=\n)", "", text)
     text = text.replace(" and not checked on the phone\n# (tested: false, unchecked maps)", "")
-    block.write_text(text, encoding="utf-8")
-    macro = path.read_text(encoding="utf-8").replace(NOT_TESTED, "")
-    path.write_text(macro, encoding="utf-8")
+    path.write_text(text.replace(NOT_TESTED, ""), encoding="utf-8")
 
     _replace(LIST, f"{dungeon_id}.yaml){ROW_MARK} |", f"{dungeon_id}.yaml) |")
     loaded = yaml.safe_load(text)

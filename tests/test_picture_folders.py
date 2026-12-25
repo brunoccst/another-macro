@@ -29,7 +29,7 @@ def test_macros_load_the_folders_they_name():
     pictures = {n: f for f, lib in libs.items() for n in (lib.get("templates") or {})}
     screens = {n: (f, d) for f, lib in libs.items() for n, d in (lib.get("screens") or {}).items()}
     missing = []
-    for path in sorted((ROOT / "macros").glob("*/*.yaml")):
+    for path in macro_pack.macro_files():
         spec = macro_pack.full(path)
         loaded = {"common", *(spec.get("picture_folders") or [])}
         code = yaml.safe_dump(spec)  # no comments
