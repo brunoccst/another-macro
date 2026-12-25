@@ -59,6 +59,16 @@ class DungeonDoorTest {
         assertTrue(DungeonDoor.hasOwnWord("Ephemeral", arrayOf("Ephemeral Time Space", "Ephemeral"), listOf("Transitory Time Space")))
     }
 
+    @Test fun aSiblingsLabelIsNotTheWantedOne() {
+        val crystal = "Antiquity Zerberiya Continent: Crystal"
+        val thunder = "Antiquity Zerberiya Continent: Thunder"
+        val shade = "Antiquity Zerberiya Continent: Shade"
+        val others = listOf(crystal, thunder, shade)
+        assertFalse(DungeonDoor.isLabelOf(thunder, arrayOf(crystal), others))
+        assertFalse(DungeonDoor.isLabelOf(thunder, arrayOf(shade), others))
+        assertTrue(DungeonDoor.isLabelOf(crystal, arrayOf(crystal), others))
+    }
+
     @Test fun seedPanIsReadAsDrags() {
         val d = KnownDoors.parseSeed("Sea of Ice: {era: Antiquity, pan: [[0.6, 0.43, 0.25, 0.5]]}").single()
         assertEquals(1, d.pan!!.size)
