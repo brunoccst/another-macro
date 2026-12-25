@@ -14,7 +14,7 @@ object ChestSearch {
     const val DOOR_GAP = 0.035
 
     /** True if [p] is within the gap kept around one of the [doors]. */
-    fun nearDoor(p: Point, doors: List<Point>): Boolean = doors.any { abs(it.y - p.y) < AreaNav.ROW_TOL && abs(it.x - p.x) < DOOR_GAP }
+    fun nearDoor(p: Point, doors: List<Point>): Boolean = doors.any { abs(it.y - p.y) < AreaNav.ROW_TOL && abs(it.x - p.x) < DOOR_GAP - 1e-9 }
 
     /** A street cut back so that none of the [doors] on it is reached: the part on the door's side of the middle goes. */
     private fun cut(s: AreaNav.Seg, doors: List<Point>): Pair<Double, Double>? {
