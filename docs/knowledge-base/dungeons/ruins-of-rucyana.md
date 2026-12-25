@@ -156,6 +156,8 @@ show is left out and told.
 
 ### History
 
+- 2026-12-25: first macro run of the chest tour (layout 2, resumed). A chest about 0.01 from a street's end shows no "!"
+  from the wall; it does about 0.005 from the chest. Area map streets are 23 px thick, a walking scale of 0.64.
 - 2026-12-25: the same run finished by hand (condition, pots, Treasure Room, exit).
 - 2026-12-24: first run by hand. The first macro stopped in the entrance room and could not tell the layout.
 

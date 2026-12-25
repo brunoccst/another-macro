@@ -371,6 +371,9 @@ chest at a street's end is walked to into the wall before the first look for its
 shows at a chest is not looked up again. An exit within 0.016 of a drawn end is walked into the wall the same way;
 one up to 0.036 from it is looked for first, and walked on into the wall when its sign does not show.
 
+On a zoomed-out map (`walk_scale` under 1) the "!" reaches less far, so a chest near a street's end that the walk
+into the wall leaves out of reach is stepped back to from the wall (not in a drafted macro).
+
 At a side room's door the spot is corrected by one minimap read before the sign is looked for. No sign: one area map
 read and a walk to the door from there, then the chest's "!" is looked for on the street with no stepping about.
 

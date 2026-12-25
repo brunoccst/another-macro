@@ -3072,6 +3072,18 @@ object AnotherDungeon {
             ctx.wait(0.4)
             fight(r)
         }
+        // on a zoomed-out map the wall stops the party short of a chest near the end: a step back to it
+        // (a drawn map's chest icon sits inside the end its chest stands at: no step there)
+        val wallAt = r.pos
+        if (!r.spec.drafted && ms.layout != null && wallAt != null) {
+            val t = table(ctx, ms)
+            if (Route.chestOffWall(ms.layout, t, wallAt, chest)) {
+                MacroLog.i("the chest is further from the wall than its \"!\" reaches: a step back to it")
+                r.lastDir = if (chest.x > wallAt.x) 1.0 else -1.0
+                r.pos = Route.hold(ctx, ms.layout, t, wallAt, r.lastDir > 0, t.holdMs(abs(chest.x - wallAt.x)).toLong()) { fight(r) }
+                r.unsure = true
+            }
+        }
         // the "!" pops up a while after the party stops: watch for it before looking around
         if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
         // one short extra walk into the wall and another look is still the fixed path; only then the
@@ -3114,7 +3126,7 @@ object AnotherDungeon {
                 }
                 // the party reads at the chest (a read a little behind the way it walked is a wobbly marker: don't
                 // turn back for it). Drafted data: looking at the map again tells nothing new, so step on to look around
-                if (abs(d) < 0.004 || (r.lastDir != 0.0 && d * r.lastDir < 0 && abs(d) <= 0.01)) {
+                if (Route.readAtChest(d, r.lastDir, t.scale, Route.atEnd(l0, at, r.lastDir))) {
                     if (r.spec.drafted) break else continue
                 }
                 r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
@@ -3124,7 +3136,9 @@ object AnotherDungeon {
         // looking around moves the party off the chest's spot: read it on the map before the next leg
         r.unsure = r.pos != null
         // forward first (the way the party was walking: the chest is usually just ahead), then back past the spot
-        val fwd = if (r.pos != null && r.lastDir != 0.0) r.lastDir else dir
+        var fwd = if (r.pos != null && r.lastDir != 0.0) r.lastDir else dir
+        // against the wall there is no "ahead": the chest is behind
+        if (ms.layout != null && r.pos?.let { Route.atEnd(ms.layout, it, fwd) } == true) fwd = -fwd
         // (a chest behind a door is not found by stepping along the street: the map reads above were the look)
         val steps = if (room != null) emptyList() else listOf(1, 1, 1, -1, -1, -1, -1, -1, -1)
         for (sgn in steps) {
