@@ -49,11 +49,11 @@ object Battle {
         ctx.find("result_banner") != null
 
     /**
-     * Fight the battle on screen until the field is back. [pick] chooses the setup on the
+     * Fight the battle on screen until the field is back (or [over] says a won battle ended somewhere without it). [pick] chooses the setup on the
      * first command screen (so a caller can tell a boss from the mobs by looking at it).
      * NONE when no battle was on screen.
      */
-    fun fight(ctx: Context, afterWin: ((Context) -> Unit)? = null, pick: (Context) -> Setup): Outcome {
+    fun fight(ctx: Context, afterWin: ((Context) -> Unit)? = null, over: ((Context) -> Boolean)? = null, pick: (Context) -> Setup): Outcome {
         var seen = false
         var won = false
         var setup: Setup? = null
@@ -105,6 +105,13 @@ object Battle {
                 else -> {
                     // the battle's intro, or the screens after the results (level up, drops)
                     if (!seen && ++quiet > 7) return Outcome.NONE
+                    // a place the run knows with no field menu: the battle is over there
+                    if (won && over?.invoke(ctx) == true) {
+                        ctx.count("battles_won")
+                        MacroLog.i("battle won (the screens after it ended where the field's menu does not show)")
+                        if (before.isNotEmpty()) MacroLog.show(before)
+                        return Outcome.WON
+                    }
                     if (won) {
                         // e.g. an Another Dungeon's completion screens: let the caller read them first
                         afterWin?.invoke(ctx)

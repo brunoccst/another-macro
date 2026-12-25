@@ -215,7 +215,8 @@ object HowItWorks {
             out += Step(title, sub)
         }
         if (spec.trader) out += Step("The trader's offer or exchange list is always closed (No, Cancel, Close or its X): nothing is exchanged. " +
-            "Party still inside after the boss: a \"!\" or way out that shows is pressed, and only a question about leaving is answered Yes" +
+            "Party still inside after the boss: a \"!\" or way out that shows is pressed, and only a question about leaving is answered Yes. " +
+            "In the room with no field menu the trader's talk is closed, then a flick up to the back door" +
             (if (spec.clock) ". The clock is noted at each map and told in the run outcome" else ""))
         out += Step("After the boss: read the rewards, tap through the result screens, and on \"Continue to skip?\" tap End")
         out += when (o["white_key"]?.trim()?.lowercase() ?: "phantom") {
@@ -254,6 +255,7 @@ object HowItWorks {
         fun dir() = if (p.getOrNull(1)?.uppercase() == "R") "right" else "left"
         return Step(when (p[0].uppercase()) {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
+            "PAINTING" -> "From where the party arrives, walk to the chosen painting (${spec.enter.joinToString()}), press its \"!\" and take on the trial only when the talk named that painting and nothing is spent; any other box is closed. Not found: the run stops with a screenshot"
             "RUCYANA_ENTRANCE" -> "In the entrance room, walk both ways and read every \"!\"; Yes only to the door's question that there is no return, anything else is closed (the trader included)"
             "RUCYANA" -> "In the one large map: up the stair to the middle teleporter and pick a corner (never Current or Unknown Location, never Cancel); the layout is told by where the party lands, and where two layouts share a corner by walking to both walls; every outer chest in the stored order, each enemy standing in a street walked to and fought first; back through the corner teleporter to the middle (Center); down to the exit door and read its inscription. The run stops there, party inside: the Treasure Room and the exit are not built. Anything that does not match stops the run with a screenshot"
             "BOSS" -> "Walk ${dir()} to the boss, say Yes to \"Proceed?\" and fight ${boss(spec)}"

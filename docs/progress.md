@@ -13,7 +13,7 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 |---|---|
 | Dungeons with a macro | 78 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
-| Dungeons with phone notes | 19 / 82 |
+| Dungeons with phone notes | 20 / 82 |
 | Dungeons with icon maps | 79 / 82 |
 | Dungeon macros not tested yet | 72 / 78 |
 | Cats with a stored route | 32 / 73 |
@@ -47,6 +47,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Jasmond | built, not tested | ✅ | ✅ | ✅ |
 | Omegapolis | built, not tested | ✅ | ✅ | ✅ |
 | Underworld | ✅ | ✅ | ✅ | ✅ |
+| Home's Lost Atelier | built, not tested | ✅ | ✅ | ✅ |
 | Ephemeral Time Space | built, not tested | ✅ | ✅ | ✅ |
 | City of Lost Paradise | built, not tested | ✅ | ✅ | ✅ |
 | Sea of Ice | ✅ | ✅ | ✅ | ✅ |
@@ -98,7 +99,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Burning Kurosagi Castle | built, not tested | ✅ | - | ✅ |
 | Meigoku | built, not tested | ✅ | - | ✅ |
 | What the Planet Dreamt | built, not tested | ✅ | - | ✅ |
-| Home's Lost Atelier | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
@@ -195,7 +195,8 @@ chests of whichever layout comes up (fighting the Ruins Undead in the way), read
 green keys a run). Its first phone run (2026-12-24, by hand after the macro stopped) led to the rebuilt start and layout
 finding, not run on the phone yet. The Treasure Room, the exit's condition and the exit are the next step.
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow painting (red keys);
-the other paintings are not built, and Purgatory is locked until its story is cleared.
+the other paintings are not built, and Purgatory is locked until its story is cleared. Its first phone run (2026-12-25, with
+help) led to the fixed walk to the painting, the way out by the back door and the sparkle search, not run on the phone yet.
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),
