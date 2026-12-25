@@ -45,8 +45,8 @@ object ListItems {
     private val CARDS = Region(0.48, 0.095, 0.39, 0.86)
     /** The middle of a card list's scroll bar, and where its track starts and ends. */
     private const val BAR_X = 0.8735
-    private const val BAR_TOP = 0.105
-    private const val BAR_BOTTOM = 0.95
+    private const val BAR_TOP = 0.088
+    private const val BAR_BOTTOM = 0.962
 
     /** How far the list moves for one drag, as a multiple of the finger's way. */
     private const val GAIN = 1.2
@@ -186,11 +186,12 @@ object ListItems {
     private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, bar: (Double?) -> Unit = {}): List<ItemCards.Card> {
         ctx.refresh()
         val screen = ctx.colorBitmap() ?: return emptyList()
-        bar(barOf(screen))
+        val at = barOf(screen)
+        bar(at)
         val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
         val cards = ItemCards.cards(texts, detail, pitch)
         // every read goes into the run's trail as it was, so a list that fails can be replayed without the phone
-        RunTrail.event("cards", mapOf("list" to title, "cards" to cards.size, "texts" to ItemCards.dump(texts)))
+        RunTrail.event("cards", mapOf("list" to title, "cards" to cards.size, "bar" to at, "texts" to ItemCards.dump(texts)))
         return cards.map { card ->
             if (ItemCards.UNKNOWN_LEVEL !in card.detail) card else {
                 // a lone "1" is often missed: look at the level again, enlarged
