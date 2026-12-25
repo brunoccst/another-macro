@@ -358,7 +358,7 @@ object HowItWorks {
         Step("Open Diary → Cat Scratchbook and read today's clues"),
         Step("For each cat not found yet:", listOf(
             Step("Travel to the clue's place on the World Map (the spot's era, continent and place where cat_spots has it, else the clue's place)", env.steps(Teleport.MACRO).orEmpty(), macro = Teleport.MACRO, label = "macro ${Teleport.MACRO}"),
-            Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds, flicks and bubble presses first"),
+            Step("Where the way to the cat's map crosses maps with no area map (cat_spots `approach`), walk its fixed holds, flicks, bubble presses and choices first"),
             Step("Walk to the cat's spot by its stored path, with no area map look before or during the walk (a fixed path where known, else toward the feather on the area map); a spot with no area map but an approach and `sweep_ms` only paces that short range after the approach"),
             Step("If the cat isn't at its spot: pace a few steps each side, growing back and forth, starting on the side it was last found; only when that finds nothing, open the area map once and steer by it (listed as LOOKED AROUND)"),
             Step("Tap the cat's feather bubble and tap its talk along until the book shows (no walk meanwhile); a cat found a few steps from its spot has the party's spot saved for the next route import"),

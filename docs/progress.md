@@ -326,8 +326,8 @@ Valley of the Ancients, Inanari Plateau, Temple Ruins - Main Hall Front.
 Re-check the same day on the fix: Last Island, Purgatory and Temple Ruins - Main Hall Front each reached the right map.
 
 Cat ways in, 2026-12-25: walked by hand and stored for Inanari Plateau, Valley of the Ancients, Vermillion Road, Kunlun
-Mountains, Corinda Plains, Hokishi Forest and Xeno-Domain 2F; not yet run by the app. Elzion Airport and Zero Point -
-East still have none.
+Mountains, Corinda Plains, Hokishi Forest, Xeno-Domain 2F, Elzion Airport and Zero Point - East; not yet run by the
+app.
 
 Cat round, 2026-12-25 (6 of 6, 10 min 42 s): Nagsham and Ratle needed 4 and 5 taps on the cat's bubble, and about 30 s
 at Last Island went on tapping through what was likely a battle. Fix built, not tested on the phone: the second look at

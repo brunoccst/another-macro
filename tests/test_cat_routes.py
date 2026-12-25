@@ -168,7 +168,7 @@ def test_approach_steps_are_holds_flicks_and_bubbles():
     # the app's CatRoute.parseMove reads these: "R 2000" / "L 1000" (ms), "U" / "D", "!" and "door"
     for name, s in cr.load_spots().items():
         for step in s.get("approach") or []:
-            assert step in ("U", "D", "!", "door") or (step.split()[0] in ("R", "L") and step.split()[1].isdigit()), (name, step)
+            assert step in ("U", "D", "!", "door") or step.startswith("pick ") or (step.split()[0] in ("R", "L") and step.split()[1].isdigit()), (name, step)
 
 
 def test_approach_leaves_the_area_and_path_alone(table):

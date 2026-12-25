@@ -16,9 +16,7 @@ UNMAPPED = set()
 # Cat spots whose trip still goes to a field's name (`travel: false` in known_places.yaml: not a travel point), which
 # has no travel dialog: each needs a neighbouring place and a walk-in mapped on the phone, then
 # leaves this list. Never add to it.
-TO_FIELD = {
-    "Zero Point - East",
-}
+TO_FIELD = set()
 
 
 def known():

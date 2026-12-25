@@ -599,10 +599,13 @@ confirms the hold times). "door" is a tap on the door bubble, "!" a tap on the "
   nothing). The 1F Research Sector has battles; a battle redoes the hold, which may run past a
   stair.
 
-Still open (the user may know the way): **Elzion Airport** (Elzion Gamma District's east side did not
-lead out by walking: the left exit is blocked, the right end is dead, and the top-right door goes to
-the Cargo Port, which has no other exit) and **Zero Point - East** (west of Nazrik's arrival the map
-runs off the left edge; the way was not walked). Both are plain-text field names on the World Map.
+The last two, from the user's hints (2026-12-25), walked by hand the same night:
+
+- **Elzion Airport**: from Elzion's arrival, `[R 800, "!", pick Elzion Airport]`: the "!" is the map
+  board in the plaza, which after one line of text offers Theta District - Center, Front of the
+  Auction House, Elzion Airport and Cargo Station.
+- **Zero Point - East**: from Nazrik, `[R 6000, R 6000]`: walking east out of the city arrives on
+  the map titled "Zero Point" (its lower right exit goes on to Demon's Den).
 
 #### Cat spot trip check (seen 2026-12-05)
 

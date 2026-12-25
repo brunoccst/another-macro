@@ -29,12 +29,18 @@ object CatRoute {
         object Bang : Move() { override fun toString() = "!" }
         /** "door": the door bubble (stairs and doors that a flick does not take) */
         object Door : Move() { override fun toString() = "door" }
+        /** "pick <choice>": the button of that name in the box a "!" opened (its text is tapped on first) */
+        data class Pick(val choice: String) : Move() { override fun toString() = "pick $choice" }
     }
 
-    internal fun parseMove(raw: Any?): Move = when (raw.toString().trim()) {
-        "!" -> Move.Bang
-        "door" -> Move.Door
-        else -> Move.Go(Route.parseLeg(listOf("approach", raw)).steps.single())
+    internal fun parseMove(raw: Any?): Move {
+        val t = raw.toString().trim()
+        return when {
+            t == "!" -> Move.Bang
+            t == "door" -> Move.Door
+            t.startsWith("pick ") -> Move.Pick(t.removePrefix("pick ").trim())
+            else -> Move.Go(Route.parseLeg(listOf("approach", raw)).steps.single())
+        }
     }
 
     data class Spot(
@@ -116,7 +122,7 @@ object CatRoute {
 
     // --- 2b. maps without an area map ------------------------------------------------------
     /**
-     * Walk the spot's `approach`: plain holds, flicks and bubble presses across the maps between the
+     * Walk the spot's `approach`: plain holds, flicks, bubble presses and choices across the maps between the
      * travel point and the cat's map (no area map to walk by, so no position is read). A battle during a
      * hold is fought and that hold made again. True when the screen shows the field after the last move.
      */
@@ -134,6 +140,7 @@ object CatRoute {
                     settle(ctx)
                 }
                 is Move.Door -> { if (!takeDoor(ctx, s)) return false; settle(ctx) }
+                is Move.Pick -> { if (!pick(ctx, s, move.choice)) return false; settle(ctx) }
                 is Move.Go -> when (val st = move.step) {
                     is Route.Step.Flick -> { AreaNav.flick(ctx, st.up); settle(ctx) }
                     is Route.Step.Warp -> AreaNav.takeWarp(ctx)
@@ -143,6 +150,19 @@ object CatRoute {
         }
         settle(ctx)
         return ctx.find("field_menu_button") != null
+    }
+
+    /** Tap the button named [choice], first tapping on the box's own text while it shows; false (reported) when it never shows. */
+    private fun pick(ctx: Context, s: Spot, choice: String): Boolean {
+        repeat(5) {
+            val lines = ctx.readText()
+            val button = lines.firstOrNull { Ocr.norm(it.text) == Ocr.norm(choice) }
+            if (button != null) { ctx.tapExact(button.center); ctx.wait(5.0); return true }
+            lines.firstOrNull { it.center.y < 0.2 && it.center.x in 0.25..0.75 }?.let { ctx.tapExact(it.center) }
+            ctx.wait(1.5)
+        }
+        Trail.missing(ctx, "cat at ${s.location}: no '$choice' button on the approach", mapOf("spot" to s.location))
+        return false
     }
 
     /** Press the door bubble over the party; false (reported, with a screenshot) when none shows. */

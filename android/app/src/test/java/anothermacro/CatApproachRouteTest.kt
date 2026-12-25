@@ -38,7 +38,7 @@ class CatApproachRouteTest {
     }
 
     @Test fun approachReadsHoldsFlicksAndBubblePresses() {
-        val s = spot(mapOf("approach" to listOf("R 2000", "D", "!", "door")))
-        assertEquals("R 2000, D, !, door", s.approach.joinToString(", "))
+        val s = spot(mapOf("approach" to listOf("R 2000", "D", "!", "door", "pick Elzion Airport")))
+        assertEquals("R 2000, D, !, door, pick Elzion Airport", s.approach.joinToString(", "))
     }
 }
