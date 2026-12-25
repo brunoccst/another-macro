@@ -124,6 +124,35 @@ object Route {
     }
     private const val WALL_SNAP = 0.012
 
+    /** How near a followed spot is to a street's end to be standing against it. */
+    private const val AT_END = 0.003
+    /** A map read this far (map x, on a map of scale 1) past a chest is the marker wobbling, not the party. */
+    private const val WOBBLE = 0.01
+
+    /** Whether [p] stands against the end of its street that lies [dir] (1 right, -1 left). */
+    fun atEnd(l: AreaNav.Layout, p: Point, dir: Double): Boolean {
+        val s = segOf(l, p) ?: return false
+        return if (dir > 0) l.hi(s) - p.x <= AT_END else dir < 0 && p.x - l.lo(s) <= AT_END
+    }
+
+    /**
+     * Whether a walk that snapped into the wall left [chest] out of reach: the party stands against a street's end and
+     * the chest is further from it than its "!" reaches on a map of [t]'s scale (the reach at scale 1 is [WALL_SNAP]).
+     * The step back to it starts from the wall, so it is exact.
+     */
+    fun chestOffWall(l: AreaNav.Layout, t: Table, party: Point, chest: Point): Boolean {
+        if (!l.sameRoad(segOf(l, party), segOf(l, chest))) return false
+        val d = chest.x - party.x
+        return abs(d) > WALL_SNAP * t.scale && abs(d) <= WALL_SNAP + t.wallMargin && atEnd(l, party, -d)
+    }
+
+    /**
+     * Whether a map read [d] short of or past a chest needs no walk: on it, or a little behind the way the party walked
+     * ([lastDir]), which is the marker wobbling. Never the latter with the party against the end it walked into.
+     */
+    fun readAtChest(d: Double, lastDir: Double, scale: Double, againstEnd: Boolean): Boolean =
+        abs(d) < 0.004 || (!againstEnd && lastDir != 0.0 && d * lastDir < 0 && abs(d) <= WOBBLE * scale)
+
     /** Where a walk of [d] right/left from [p] ends: stopped by the street's end. */
     fun walked(l: AreaNav.Layout, p: Point, right: Boolean, d: Double): Point {
         val s = segOf(l, p) ?: return Point(p.x + (if (right) d else -d), p.y)
