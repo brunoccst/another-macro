@@ -1,6 +1,7 @@
 package anothermacro
 
 import anothermacro.logic.EraTabs
+import anothermacro.logic.markedTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -73,5 +74,18 @@ class EraTabsTest {
         val f = Fake(emptyList(), emptySet())
         assertFalse(EraTabs.switch(f, "Future"))
         assertEquals(0, f.picks.size)
+    }
+
+    private val tabs = listOf(0.1525, 0.2283, 0.3029, 0.378, 0.46)
+
+    @Test fun theOneBrightTabIsTheSelectedOne() {
+        assertEquals(true, markedTab(0.2283, tabs) { it == 0.2283 })
+        assertEquals(false, markedTab(0.1525, tabs) { it == 0.2283 })
+    }
+
+    @Test fun brightMapBehindAnotherTabMakesTheMarkerUnsure() {
+        // the map behind the Antiquity tab is bright while Present is selected
+        val bright = setOf(0.1525, 0.2283)
+        assertEquals(null, markedTab(0.1525, tabs) { it in bright })
     }
 }

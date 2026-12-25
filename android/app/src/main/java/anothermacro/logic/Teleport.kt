@@ -443,9 +443,14 @@ object Teleport {
      */
     internal fun tapEra(ctx: Context, era: String): Boolean {
         // the marker over the tab says it is open even when the view looks the same (Hollow has none read)
-        val marker: (() -> Boolean)? = if (era == "Hollow") null else ({ tabMarkerShows(ctx, ERA[era]?.x ?: ERA.getValue("???").x) })
+        val marker: (() -> Boolean?)? = if (era == "Hollow") null else ({ tabSelected(ctx, ERA[era]?.x ?: ERA.getValue("???").x) })
         val port = EraTabs.WorldMapPort(ctx, era, selected = marker, orMoved = true, tapTab = {
             ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
+        }, openEra = { other ->
+            // from a view with no continent to hop through (the "???" map), another era's tab opens first
+            ctx.tap(ERA.getValue(other)); ctx.wait(2.0)
+            sayNo(ctx)
+            tabSelected(ctx, ERA.getValue(other).x) == true
         }, taken = {
             // a label under the tab took the tap: No to the trip it offers, and move it off the tab
             sayNo(ctx).also {
@@ -827,7 +832,7 @@ object Teleport {
     private fun openEraTab(ctx: Context, era: String): Boolean {
         // Hollow only shows once unlocked; its label can read with the "new" mark in front ("OHollow")
         if (era == "Hollow" && ctx.readText().none { it.center.y < 0.28 && "hollow" in Ocr.norm(it.text) }) return false
-        return tapEra(ctx, era) || tabMarkerShows(ctx, ERA.getValue(era).x)
+        return tapEra(ctx, era) || tabSelected(ctx, ERA.getValue(era).x) == true
     }
 
     /** Every entry of the Expand list, scrolled both ways when it is longer than the screen. The list is closed again. */
@@ -982,6 +987,18 @@ object Teleport {
     internal fun dragStarts(dx: Double, dy: Double, labels: List<Ocr.Line>): List<Point> = MapSweep.dragStarts(dx, dy, labels, MAP_SAFE)
 
     /**
+     * The entry of a panel of destinations to tap: the one that names [sub] (an entry can carry the place's
+     * name in front: "<place> - <sub>"), else the one that reads like [sub], else like [place].
+     */
+    internal fun destinationEntry(entries: List<Ocr.Line>, sub: String, place: String): Ocr.Line? {
+        fun best(want: String) = entries.maxByOrNull { Ocr.similarity(it.text, want) }?.takeIf { Ocr.similarity(it.text, want) > 0.7 }
+        val named = Ocr.norm(sub).takeIf { it.isNotEmpty() }?.let { want ->
+            entries.filter { " ${Ocr.norm(it.text)}".endsWith(" $want") }.minByOrNull { it.text.length }
+        }
+        return named ?: (if (sub.isNotEmpty()) best(sub) else null) ?: best(place)
+    }
+
+    /**
      * Tap a place's [label] on the world map, pick [sub] in its destinations panel if one opens, confirm the trip.
      * With no travel dialog the map stays open ([Outcome.NO_DIALOG]) for the caller to hop.
      */
@@ -992,8 +1009,7 @@ object Teleport {
         if (lines.none { isYes(it) } && lines.none { it.text.startsWith("Moving to") }) {
             // some places open a panel of destinations
             val entries = lines.filter { it.center.x > 0.55 && it.center.y in 0.25..0.75 }
-            val entry = (if (sub.isNotEmpty()) entries.maxByOrNull { Ocr.similarity(it.text, sub) }?.takeIf { Ocr.similarity(it.text, sub) > 0.7 } else null)
-                ?: entries.maxByOrNull { Ocr.similarity(it.text, place) }?.takeIf { Ocr.similarity(it.text, place) > 0.7 }
+            val entry = destinationEntry(entries, sub, place)
             if (entry != null) { ctx.tap(entry.center); ctx.wait(2.0); lines = ctx.readText() }
         }
         val yes = lines.firstOrNull { isYes(it) }

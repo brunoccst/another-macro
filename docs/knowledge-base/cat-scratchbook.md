@@ -659,6 +659,14 @@ Still open (need more mapping, or the user's help):
 - **Lake Tiilen**: Ratle's arrival street runs out west into Lake Tiilen. `approach: [L 6000,
   L 6000]`. (Man-eating Marsh's arrival end doesn't lead to it.)
 
+##### Trip check again (seen 2026-12-25)
+
+64 of 73 arrived in 1 h 07 m with no World Map search. Failed: Last Island (the Future tab tap did not register from
+the "???" view), Purgatory (the Present map taken for Antiquity), Corinda Plains, Elzion Airport, Hokishi Forest, Zero
+Point - East (plain-text field names on the World Map: no travel dialog), Xeno-Domain 2F Research Sector, Vermillion
+Road, Kunlun Mountains. Ended on another map: Valley of the Ancients (on "Pador"), Inanari Plateau (on "Cat Shrine"),
+Temple Ruins - Main Hall Front (on "Temple Ruins - Main Gate").
+
 ##### start-game on a dark map (2026-12-06)
 
 The 2026-12-05 fix read the field's bar only after Continue. A game that was already running on a

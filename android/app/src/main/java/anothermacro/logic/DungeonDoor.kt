@@ -229,10 +229,10 @@ object DungeonDoor {
         return EraTabs.switch(EraTabs.WorldMapPort(ctx, era, tapTab = {
             tapTabAt(ctx, era)
             ctx.wait(1.5)
-        }, selected = if (era == "Hollow") null else ({ tabMarkerShows(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) }),
+        }, selected = if (era == "Hollow") null else ({ tabSelected(ctx, Teleport.ERA[era]?.x ?: AnotherDungeon.AD_OTHER_TAB.x) }),
             openEra = { other ->
                 tapTabAt(ctx, other); ctx.wait(1.5)
-                tabMarkerShows(ctx, Teleport.ERA.getValue(other).x)
+                tabSelected(ctx, Teleport.ERA.getValue(other).x) == true
             }), era)
     }
 
