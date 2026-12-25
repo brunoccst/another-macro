@@ -2,7 +2,8 @@
 # <dungeon>: {era: the door map's era tab, continent: the Expand entry (only where the tab doesn't open on it),
 # area: the label whose map holds the dungeon (with `icon`: the region tile under that icon),
 # icon: the door map icon the dungeon is behind (Sealed Realm, Otherlands), locked: not unlocked when surveyed, label: the dungeon's label when it isn't its name,
-# max_x: how far right the label may sit (the app's own buttons cover the right edge)}.
+# max_x: how far right the label may sit (the app's own buttons cover the right edge),
+# difficulty: Hard or Very Hard, set on an icon's screen when only that one offers the tile and none is asked for}.
 # Behind an `icon` the difficulty is a switch on the icon's screen (dungeon-door's option `difficulty`), and the
 # dungeon's own tile (`label`) is what asks for the key.
 # The pan that brings a label into the clear is learned on the phone (files/known_doors.json) and wins over
@@ -56,7 +57,7 @@ Tower of Stars: {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.6
 "Otherlands: Ratle Region. Area 4": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 4}
 Beast King's Castle: {era: Present, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62]]}
 Former KMS HQ: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44], [0.27, 0.62, 0.67, 0.62]]}
-Ruins of Rucyana: {era: Present, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.67, 0.75, 0.27, 0.75]]}
+Ruins of Rucyana: {era: Present, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82], [0.67, 0.62, 0.27, 0.62], [0.67, 0.62, 0.27, 0.62], [0.67, 0.75, 0.27, 0.75]], max_x: 0.85}
 Snake Liver Damaku: {era: Present, unchecked: true, locked: true}
 Proto Eden: {era: Future, unchecked: true, locked: true}
 Toto Dreamland: {era: Future, continent: Migleina Continent}
@@ -81,7 +82,7 @@ Burning Kurosagi Castle: {era: Present, unchecked: true, locked: true}
 Meigoku: {era: Present, unchecked: true, locked: true}
 What the Planet Dreamt: {era: Present, unchecked: true, locked: true}
 Home's Lost Atelier: {era: Antiquity, continent: Migleina Continent}
-Ephemeral Time Space: {era: Antiquity, icon: Sealed Realm, label: Ephemeral}
+Ephemeral Time Space: {era: Antiquity, icon: Sealed Realm, label: Ephemeral, difficulty: Very Hard}
 "Antiquity Zerberiya Continent: Crystal": {era: Antiquity, continent: Zerberiya Continent}
 "Antiquity Zerberiya Continent: Shade": {era: Antiquity, continent: Zerberiya Continent}
 "Antiquity Zerberiya Continent: Thunder": {era: Antiquity, continent: Zerberiya Continent}

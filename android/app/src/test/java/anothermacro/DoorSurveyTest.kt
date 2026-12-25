@@ -121,6 +121,21 @@ class DoorSurveyTest {
         assertEquals("Temporal Surveillance Ship Kairos", got?.text)
     }
 
+    @Test fun travelFindsADungeonNamedAfterAContinent() {
+        val lines = listOf(line("Antiquity Garulea", 0.45, 0.50), line("Continent", 0.45, 0.54))
+        val got = DungeonDoor.wrappedLabel(lines, arrayOf("Antiquity Garulea Continent"), 0.2, 0.62)
+        assertEquals("Antiquity Garulea Continent", got?.text)
+        assertEquals(emptyList<String>(), DoorSurvey.labels(lines).map { it.text })
+    }
+
+    @Test fun aLabelOneWordOffIsAnotherDungeons() {
+        val wants = arrayOf("Antiquity Zerberiya Continent: Crystal")
+        val others = listOf("Antiquity Zerberiya Continent: Crystal", "Antiquity Zerberiya Continent: Thunder")
+        val lines = listOf(line("Antiquity Zerberiya", 0.45, 0.50), line("Continent: Thunder", 0.45, 0.54))
+        assertEquals(null, DungeonDoor.wrappedLabel(lines, wants, 0.2, 0.62, others))
+        assertEquals(null, DungeonDoor.partOf(lines, listOf("antiquity", "zerberiya", "continent", "crystal"), wants, others))
+    }
+
     @Test fun namesIncludeEntriesWithNoEra() {
         val n = KnownDoors.parseNames("Edax Unigan: {unchecked: true}\nVortex: {era: Present, label: Mysterious Vortex}\n")
         assertEquals(mapOf("Edax Unigan" to "Edax Unigan", "Vortex" to "Mysterious Vortex"), n)

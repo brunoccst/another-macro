@@ -48,7 +48,7 @@ object DoorSurvey {
     fun mayTap(text: String): Boolean = '+' !in text && Ocr.norm(text).split(' ').none { it in FORBIDDEN }
 
     /** A text on the map that may be a place's label. */
-    fun isLabel(l: Ocr.Line, top: Double = TOP_ROW): Boolean {
+    fun isLabel(l: Ocr.Line, top: Double = TOP_ROW, continents: Boolean = false): Boolean {
         val c = l.center
         val t = Ocr.norm(l.text)
         if (c.y !in minOf(top, 0.2)..0.92 || c.x !in 0.02..0.9 || (c.x > 0.7 && c.y > 0.85)) return false
@@ -60,11 +60,14 @@ object DoorSurvey {
         // cut off by the screen's edge: read in full after a pan
         if (l.box.x <= 0.004 || l.box.x + l.box.w >= 0.996) return false
         if (t.count { it.isLetter() } < 4 || t in NOT_LABELS || !mayTap(l.text)) return false
-        return "continent" !in t && "phantom" !in t && " key" !in " $t"
+        return (continents || "continent" !in t) && "phantom" !in t && " key" !in " $t"
     }
 
-    /** The map's labels: a label written on two lines is one, tapped in its middle. */
-    fun labels(lines: List<Ocr.Line>, top: Double = TOP_ROW): List<Ocr.Line> {
+    /**
+     * The map's labels: a label written on two lines is one, tapped in its middle. A "continent" label is
+     * the continent's banner, left out unless [continents] (some dungeons are named after a continent).
+     */
+    fun labels(lines: List<Ocr.Line>, top: Double = TOP_ROW, continents: Boolean = false): List<Ocr.Line> {
         val groups = ArrayList<MutableList<Ocr.Line>>()
         for (l in lines.filter { it.center.y in minOf(top, 0.2)..0.95 && Ocr.norm(it.text) !in NOT_LABELS }.sortedBy { it.center.y }) {
             val above = groups.firstOrNull { g ->
@@ -78,7 +81,7 @@ object DoorSurvey {
             val x = g.minOf { it.box.x }
             val y = g.minOf { it.box.y }
             Ocr.Line(g.joinToString(" ") { it.text }, Region(x, y, g.maxOf { it.box.x + it.box.w } - x, g.maxOf { it.box.y + it.box.h } - y))
-        }.filter { isLabel(it, top) }
+        }.filter { isLabel(it, top, continents) }
     }
 
     /** The dungeons of [names] (name to label) a map label stands for: the same text, or the label cut short. */

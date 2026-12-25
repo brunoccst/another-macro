@@ -175,6 +175,11 @@ most likely locked behind a quest (the user, 2026-12-23).
 The Hollow tab is greyed out and ignores taps from every view, so none of the Hollow dungeons (Edax Unigan,
 Entrana, Jasmond, Omegapolis) is unlocked. The World Map's Hollow tab is a different thing and does open.
 
+**Where the missed labels were** (seen 2026-12-25, `map_doors` found 55 of 63): a continent dungeon's label is two
+lines ("Antiquity Zerberiya / Continent: Crystal") and each sits far from the others: Crystal north, Thunder south,
+Shade east; City of Lost Paradise is at the north-east of the same map. Ruins of Rucyana is at the north-east end of
+the Present Migleina map, under Dogma Tower. The Ephemeral tile shows on Very Hard only.
+
 **Behind the icons** (Sealed Realm, Otherlands): the difficulty is a switch at the top right of the icon's
 screen, not two entries on a panel. Set it, then (Otherlands) tap the region, then tap the dungeon's tile:
 that opens the usual box with "Using <colour> Key×<n> to move to ...", Back, Skip and Move.

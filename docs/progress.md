@@ -284,6 +284,11 @@ visit every door. Fixed since, not run on the phone: it looks for the "!" for a 
 when there is none; The Riftbreaker's label may sit further right and a search no longer drags toward "Riftbreaker Ark";
 Dreamslip Tower of Time's "???" label no longer matches any line.
 
+Run on the phone 2026-12-25: 55 of 63 doors found. The 8 misses: a label with "continent" in it was taken for the
+continent's banner, the search only dragged sideways, and Ephemeral Time Space needs Very Hard. Fixed since, not run
+on the phone: the search sweeps the whole door map, a label one word off is another dungeon's, and Ephemeral's entry
+sets Very Hard.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
