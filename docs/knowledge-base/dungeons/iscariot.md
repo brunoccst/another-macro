@@ -85,9 +85,7 @@ them gives once-only awards. 48,000 buys every limited item.
 
 ## Found on the phone
 
-Not checked on the phone yet. It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map.
-
-The first run must check: which way of map 3 leads on (the arrow or the "!" at x 0.525, snapped to the street below it), what the other "!" and the dark box are, the map titles, and the boss map.
+Not checked on the phone yet.
 
 ## Icons on the area maps
 Source: the minimaps (1242 x 702 and 1247 x 704) on the wiki page above, read 2026-12-23 with a grid laid over them. No
@@ -171,4 +169,5 @@ The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map.
+- The first run must check: which way of map 3 leads on (the arrow or the "!" at x 0.525, snapped to the street below it), what the other "!" and the dark box are, the map titles, and the boss map.

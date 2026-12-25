@@ -88,9 +88,7 @@ Horror is listed.
 
 ## Found on the phone
 
-Not checked on the phone yet. It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
-
-The first run must check: where the six chests of maps 1 to 3 are (the run looks for them and says where each was), whether map 1's two sacks are sparkle points or chests, the layouts of the normal maps 2 and 3 (the pictures show the rare maps), which way on each map leads on, and the boss map.
+Not checked on the phone yet.
 
 ## Icons on the area maps
 
@@ -191,7 +189,8 @@ The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
+- The first run must check: where the six chests of maps 1 to 3 are (the run looks for them and says where each was), whether map 1's two sacks are sparkle points or chests, the layouts of the normal maps 2 and 3 (the pictures show the rare maps), which way on each map leads on, and the boss map.
 
 ### Extra: What this means for a path
 

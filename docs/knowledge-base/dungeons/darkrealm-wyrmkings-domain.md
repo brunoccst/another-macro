@@ -92,9 +92,7 @@ Drops: the mobs give their material (Underworld Hide or Fur, Triple Mane, Bone I
 
 ## Found on the phone
 
-Not checked on the phone yet. It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
-
-The first run must check: the map titles and the layouts of the normal maps 2 and 3 (the pictures show the rare maps), where map 3's two chests are (the run looks for them and says where each was), which way on each map leads on, and the boss map.
+Not checked on the phone yet.
 
 ## Icons on the area maps
 Source: the three minimaps (1920 x 1080, map 2 1915 x 1062) on the wiki page above, read 2026-12-23 with a pixel grid laid over them. No image is saved. Nothing here is
@@ -203,4 +201,5 @@ The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
+- The first run must check: the map titles and the layouts of the normal maps 2 and 3 (the pictures show the rare maps), where map 3's two chests are (the run looks for them and says where each was), which way on each map leads on, and the boss map.
