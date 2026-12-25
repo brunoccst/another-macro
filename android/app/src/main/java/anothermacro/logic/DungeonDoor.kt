@@ -279,6 +279,10 @@ object DungeonDoor {
             ?: wrappedLabel(ctx.readText(), wants, minY, maxX, others)?.takeIf(own)?.also { ctx.tapExact(it.center) }
     }
 
+    /** Whether [text] reads as one of [wants], and not as a sibling's label or a banner that reads almost like it. */
+    internal fun isLabelOf(text: String, wants: Array<String>, others: List<String>) =
+        wants.any { Ocr.similarity(text, it) >= 0.8 } && !anothers(text, wants, others) && hasOwnWord(text, wants, others)
+
     /**
      * The words of the wanted label ([words]) that none of its sibling names has. Siblings: the [others]
      * with at least half of those words (a name that only shares one, like another dungeon's "Crystal", is none).
@@ -420,11 +424,13 @@ object DungeonDoor {
                 return shifts.last()?.let { it.x != 0.0 || it.y != 0.0 } ?: true
             }
         }, labels, log = { MacroLog.i(it) })
+        val doorOthers = doorNames(ctx)
         fun spotOnScreen() = view.offset?.let { o -> at?.let { Point(it.x + o.x, it.y + o.y) } }
         fun tap(tries: Int): Ocr.Line? = tapLabel(ctx, wants, minY, maxX, tries, spotOnScreen())
         fun there(lines: List<Ocr.Line>) =
             if (!readable(wants)) symbolLabel(lines, wants, maxX, spotOnScreen()) != null
-            else lines.any { l -> l.center.y >= minY && l.center.x <= maxX && wants.any { Ocr.similarity(l.text, it) >= 0.8 } }
+            // a sibling's label reads almost like the wanted one: taking it for the wanted one stops the pan to it
+            else doorOthers.let { others -> lines.any { l -> l.center.y >= minY && l.center.x <= maxX && isLabelOf(l.text, wants, others) } }
 
         /** A label found: its spot is kept for next time, and a trip that took more drags than needed is reported. */
         fun done(line: Ocr.Line, searched: Boolean, drags: List<MapSweep.Drag> = emptyList(), net: List<MapSweep.Drag>? = null): Found {
