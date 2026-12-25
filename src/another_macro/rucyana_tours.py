@@ -3,7 +3,8 @@
 The dungeon is one large map with three layouts (docs/knowledge-base/dungeons/ruins-of-rucyana.md). Each layout in
 macros/dungeon/ruins-of-rucyana.yaml lists its streets, its four corner teleporters (`gears:`) and its outer chests
 (`chests:`) and the enemies standing in a street until fought (`blockers:`). This module finds, for each corner the party
-can land in, the fastest order over every chest that ends at that corner's teleporter again and prints it as the layout's
+can land in, the fastest order over every chest that ends at any corner's teleporter (the app walks to the one nearest to where
+the party then stands: each leads back to the middle) and prints it as the layout's
 `tours:` (chest numbers from 1, one list per gear). A leg costs its walk and climbs, plus FIGHT_MS for each enemy the
 shortest way runs into: the app walks the shortest way and fights what is on it, so the order is chosen with that cost.
 An enemy fought on an earlier leg is counted again (the order of the fights is not followed).
@@ -71,7 +72,7 @@ def distances(lay: dict, table: WalkTable) -> tuple[list[list[float]], list[list
 
 
 def best_order(between: list[list[float]], out: list[float], back: list[float]) -> tuple[float, list[int]]:
-    """The fastest order over every stop, from the start (`out`: start to stop) back to it (`back`: stop to start)."""
+    """The fastest order over every stop, from the start (`out`: start to stop) to the end (`back`: stop to the end)."""
     n = len(out)
     full = (1 << n) - 1
     rest = [[0.0] * n for _ in range(full + 1)]
@@ -93,7 +94,8 @@ def best_order(between: list[list[float]], out: list[float], back: list[float]) 
 
 def tours(lay: dict, table: WalkTable) -> list[list[int]]:
     between, out, back = distances(lay, table)
-    return [[c + 1 for c in best_order(between, out[g], [b[g] for b in back])[1]] for g in range(len(lay["gears"]))]
+    nearest = [min(b) for b in back]  # the tour may end at any corner's teleporter
+    return [[c + 1 for c in best_order(between, out[g], nearest)[1]] for g in range(len(lay["gears"]))]
 
 
 def render(text: str) -> str:

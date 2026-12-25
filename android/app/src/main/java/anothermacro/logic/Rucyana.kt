@@ -137,6 +137,16 @@ object Rucyana {
         return best.first.takeIf { second == null || second.second - best.second >= WALLS_GAP }
     }
 
+    /** An enemy in the way costs about what walking this far does (the same choice as rucyana_tours.FIGHT_MS). */
+    private const val ENEMY_COST = 12 * SPEED
+
+    /**
+     * Which of [gears] (by its place in the list) is the quickest to get to from [from]: the walk, and the enemies of
+     * [alive] it runs into. Every corner teleporter leads back to the middle.
+     */
+    fun nearestGear(layout: AreaNav.Layout, from: Point, gears: List<Point>, alive: List<Point>): Int =
+        gears.indices.minByOrNull { AreaNav.pathCost(layout, from, gears[it]) + ENEMY_COST * blocking(layout, from, gears[it], alive).size } ?: 0
+
     /**
      * The enemies of [alive] the shortest walk from [from] to [to] over [layout] runs into, in walking order: those on a
      * street the walk goes along, between where it comes onto it and where it leaves it (the goal included).

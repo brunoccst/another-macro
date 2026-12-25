@@ -152,6 +152,7 @@ show is left out and told.
 - Layouts 1 and 3 were not seen on the phone; their positions and walking speed are taken to match layout 2's.
 - Whether fire hazards or cracked walls block a street of the chest route.
 - Whether the corner is random each run.
+- Whether a second corner's teleporter offers "Center" right after its first use. The macro ends its chest tour at the nearest corner and, if it offers none, walks to the starting corner and says so.
 - The central area's teleporter and door positions of layouts 1 and 3.
 
 ### History

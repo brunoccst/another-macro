@@ -63,6 +63,14 @@ class RucyanaTest {
         assertEquals(listOf(Rucyana.Blocker(Point(0.4, 0.3), -1.0)), up)
     }
 
+    @Test fun theWayBackIsByTheNearestCorner() {
+        val layout = AreaNav.Layout(listOf(AreaNav.Seg(0.5, 0.1, 0.9)), emptyList())
+        val gears = listOf(Point(0.1, 0.5), Point(0.8, 0.5))
+        assertEquals(1, Rucyana.nearestGear(layout, Point(0.5, 0.5), gears, emptyList()))
+        // an enemy in the way of the near one costs more than the longer walk
+        assertEquals(0, Rucyana.nearestGear(layout, Point(0.5, 0.5), gears, listOf(Point(0.6, 0.5))))
+    }
+
     @Test fun boxes() {
         assertEquals(Rucyana.Box.ENTRANCE, Rucyana.box("If you go through the door, you won't be able to return. Do you wish to proceed? No Yes", false))
         assertEquals(Rucyana.Box.DESTINATION, Rucyana.box("Choose a destination. Unknown Location Southeast Current Location Cancel", false))
