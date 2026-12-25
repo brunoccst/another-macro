@@ -1,12 +1,13 @@
 # Reads the game's Items menu and saves every name and amount on the phone (the macro's page in the
 # app shows the list with a search box; the connector's read_list reads it). Start it on the field
-# with the game open. It only taps category names, scrolls and goes back: never an item.
+# with the game open. It only taps category names and side tabs, scrolls and goes back: never an item.
 name: list-items
 group: items
 icon: chest
 description: "Read the Items menu and save every name and amount on the phone."
-templates: [daily_ads]
+templates: [daily_ads, items]
 params:
+  lists: {default: "all", help: "all, amounts or gear (counted copy by copy)"}
   from: {default: "", help: "part run: start at this list (its number or name; empty = the first). The first is Currencies"}
   to: {default: "", help: "part run: stop after this list (empty = the last)"}
 screens: [menu_open, field]
@@ -42,26 +43,44 @@ items:
     - {name: Pink orbs, y: 0.575}
     - {name: Cat medals, y: 0.675}
     - {name: Blue flames, y: 0.777}
-  # the categories read, in the menu's order; one whose rows show no amount is skipped and said so
+  # the categories read, in the menu's order. A name alone is a list of amounts. The others are lists
+  # of cards: detail = what of the line under a name is kept (gear: level and "+n"; text: the whole
+  # line; none), pitch = one row's height (fraction of the screen's height; left out: measured),
+  # long = a long scroll in rows (0: short ones only), tallest = the biggest row in pitches, tabs =
+  # side tab title and its template.
   categories:
     - Key Item
     - Materials
-    - Cooling Box (Harpoon Fishing)
+    - name: Weapons
+      detail: gear
+      pitch: 0.181
+      tabs: {Staff: tab_weapon_staff, Sword: tab_weapon_sword, Katana: tab_weapon_katana, Axe: tab_weapon_axe, Lance: tab_weapon_lance, Bow: tab_weapon_bow, Fist: tab_weapon_fist, Hammer: tab_weapon_hammer}
+    - name: Armor
+      detail: gear
+      pitch: 0.181
+      tabs: {Bracelet: tab_armor_bracelet, Necklace: tab_armor_necklace, Ring: tab_armor_ring}
+    - {name: Badge, detail: text, pitch: 0.181}
+    - {name: Fish Cooling Box, detail: text, pitch: 0.16}
+    - {name: Cooling Box (Harpoon Fishing), detail: text}
     - Fishing Goods
     - Fishing Gear
     - Memoirs
     - Enhancement Items
     - Coal Mining Item
     - Construct Item
-    - Alchemy Item
+    - {name: Alchemy Item, detail: none}
     - Sidekick Item
+    - name: Grasta
+      detail: gear
+      pitch: 0.181
+      tabs: {Attack: tab_grasta_attack, Life: tab_grasta_life, Support: tab_grasta_support, Special: tab_grasta_special}
     - Grasta Piece
-    - Cat Equipment
+    - {name: Cat Equipment, detail: text}
     - Cat Materials
     - Straw Dummy Items
     - Grasta Upgrade Item
     - Cooking Ingredients
-    - Element
+    - {name: Element, detail: none, pitch: 0.2, tallest: 3, long: 0}
     - OOPArt
     - Charm
-    - Spt Abl Gear
+    - {name: Spt Abl Gear, detail: text, pitch: 0.157}

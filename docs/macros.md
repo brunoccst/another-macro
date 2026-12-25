@@ -100,7 +100,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [wyrmrest-isle-quadra-wastes](../macros/dungeon/wyrmrest-isle-quadra-wastes.yaml) | Wyrmrest Isle - Quadra Wastes runs. Not tested yet. |
 | Another Dungeon | [iscariot](../macros/dungeon/iscariot.yaml) | Iscariot runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
-| Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
+| Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals, every list with amounts, and weapons, armor, grasta, badges and the other card lists with every copy counted) and saves it on the phone, searchable on the macro's page. Option `lists`: all, amounts or gear. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
 | Basic | [battle](../macros/basic/battle.yaml) | Fights the battle on screen to its end, with a skill per party slot. Every fight uses it. |

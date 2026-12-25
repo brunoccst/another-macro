@@ -1,0 +1,58 @@
+package anothermacro
+
+import anothermacro.logic.ItemCards
+import anothermacro.logic.ItemCards.Card
+import anothermacro.logic.ItemCards.Detail
+import anothermacro.logic.ItemCards.Text
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ItemCardsTest {
+    private fun t(text: String, x: Int, y: Int) = Text(text, x / 1024.0, y / 461.0)
+
+    @Test fun readsGearCardsWithLevelHolderAndUpgrade() {
+        val cards = ItemCards.cards(
+            listOf(
+                t("Lv 60", 663, 49), t("18", 765, 49),
+                t("9 Old Staff III", 637, 97), t("Holder", 822, 97), t("NS AS ES", 822, 111), t("Lv 60", 663, 133), t("19", 765, 133),
+                t("9Plain Rod", 628, 180), t("+8 Lv 60", 637, 215),
+                t("Magic Cane", 633, 264), t("Lv10 Lv 1", 650, 300),
+                t("9Cut Off", 624, 430),
+            ),
+            Detail.GEAR,
+        )
+        assertEquals(listOf("Old Staff III (Lv 60, Holder)", "Plain Rod (Lv 60, +8)", "Magic Cane (Lv 1)"), cards.map(ItemCards::label))
+    }
+
+    @Test fun readsTextCardsAndCountsTheirCopies() {
+        val screen = ArrayList<Text>()
+        listOf(60 to "Bandana", 133 to "Bandana", 205 to "Twist Band", 277 to "Bandana").forEach { (y, name) ->
+            screen += t(name, 562, y)
+            screen += t("PWR +10", 540, y + 27)
+        }
+        val cards = ItemCards.cards(screen, Detail.TEXT)
+        assertEquals(listOf("Bandana (PWR +10)" to 3, "Twist Band (PWR +10)" to 1), ItemCards.copies(cards))
+        assertEquals(73 / 461.0, ItemCards.pitch(cards)!!, 0.005)
+    }
+
+    @Test fun readsASizeAcrossTheCard() {
+        val card = ItemCards.cards(listOf(t("Igoma Tuna", 608, 137), t("Size", 642, 164), t("M", 713, 164), t("135.0cm", 826, 164)), Detail.TEXT).single()
+        assertEquals("Igoma Tuna (M 135.0cm)", ItemCards.label(card))
+    }
+
+    @Test fun takesOnlyTheNameOfACardWithALongText() {
+        val cards = ItemCards.cards(
+            listOf(
+                t("Purify", 552, 61), t("Restore all statuses of all party members", 667, 93), t("and remove all buffs", 600, 112),
+                t("Reduce MP consumption", 640, 130), t("of stacked levels", 600, 149), t("only max -20", 560, 167),
+                t("Healing Wind", 583, 211), t("Holder", 818, 211), t("Restore all HP", 660, 243),
+            ),
+            Detail.NONE,
+        )
+        assertEquals(listOf("Purify", "Healing Wind (Holder)"), cards.map(ItemCards::label))
+    }
+
+    @Test fun aSecondReadFillsWhatTheFirstMissed() {
+        assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
+    }
+}

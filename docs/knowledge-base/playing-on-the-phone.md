@@ -126,10 +126,17 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Key Item, Materials and Enhancement Items: name and "Held: n", 7 whole rows a screen.
 - A count the game caps shows as "999+" (the user about Key Item, and seen in Coal Mining Item); it is saved as "999 or more". The totals
   beside the category list are not capped: Gold shows in full, with "," between groups of three.
-- No amounts: Badge (name and effect), Fish Cooling Box (name and size), Weapons and Grasta (side
-  tabs of icons). Armor is likely like Weapons. These four and Weapons' kind are not read yet.
-- Also no amounts: Alchemy Item (formulas), Element (ability cards), Cat Equipment, Spt Abl Gear,
-  Cooling Box (Harpoon Fishing).
+- No amounts, one card per copy (two of the same item are two cards): Weapons, Armor, Badge, Fish
+  Cooling Box, Grasta, Element, Spt Abl Gear, and Alchemy Item, Cat Equipment and Cooling Box
+  (Harpoon Fishing). `list-items` counts the copies.
+- Weapons has 8 side tabs of icons (staff, sword, katana, axe, lance, bow, fist, hammer), Armor 3
+  (bracelet, necklace, ring), Grasta 4 (attack, life, support, special; names by the icons); none
+  shows everything.
+- Gear and Grasta cards are 0.181 of the screen's height apart. A card shows the name, who has it (a
+  tag at the right, when anyone does), and a line with the level and, for some, "+n"; an upgraded
+  one can show a second "Lv" ribbon.
+- Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
+  letter and length. Element cards show the whole effect text, so their heights differ.
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.
 - In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
   the button's own area.
@@ -138,12 +145,14 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 - A slow swipe (400 to 120 px of 461, 2.5 s) moves 6 rows exactly, so one row repeats. A quick one
   flings past a full screen.
+- A list moves about 1.2 times the finger's way, on short slow drags too (measured on 40 to 250 px).
 - On-device text recognition misses single digits ("1", "9") of some rows and can merge a long name
   with "Held:". The macro reads the columns apart, looks again at a missed number enlarged and marks
   what it is not sure of.
 
 ### History
 
+- 2026-12-25: the card lists and their side tabs looked at on the phone.
 - 2026-12-23: Grasta Upgrade Item read on its own gave all 31 rows, so the skip is not every time. The likely
   cause is one row read wrong at the end of the list; an unmoved screen may now differ in one row.
 - 2026-12-23: a full run read every count of 16 lists, "999+" and Gold included, with none unsure. Grasta
