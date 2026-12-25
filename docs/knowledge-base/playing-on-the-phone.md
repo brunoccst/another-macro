@@ -137,6 +137,8 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
   one can show a second "Lv" ribbon.
 - Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
   letter and length. Element cards show the whole effect text, so their heights differ.
+- Alchemy Item and Cat Equipment cards are a name only (seen 2026-12-25): Alchemy cards are 0.121 of the
+  screen's height apart, Cat Equipment cards 0.161, with 6 side tabs of icons.
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.
 - In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
   the button's own area.
