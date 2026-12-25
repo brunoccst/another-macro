@@ -230,10 +230,10 @@ object Route {
     private fun reached(): Boolean = stopHere.also { stopHere = false }
 
     // --- the time the finger was really down ------------------------------------------
-    /** How much longer than asked the finger stayed down, on the latest watched holds that ran their full time. */
+    /** How much longer than asked the finger stayed down, on the latest few watched holds that ran their full time: it drifts during a run. */
     private val lateBy = ArrayDeque<Long>()
-    private const val LATE_KEPT = 20
-    private const val LATE_NEEDED = 5
+    private const val LATE_KEPT = 5
+    private const val LATE_NEEDED = 3
     /** Taken for [lateMs] until [LATE_NEEDED] holds were timed (the delay walk.yaml matches). */
     private const val USUAL_LATE_MS = 100L
     private const val LATE_MOST_MS = 600L
