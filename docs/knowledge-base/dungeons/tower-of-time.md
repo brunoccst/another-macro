@@ -116,15 +116,18 @@ worked out from the 2026-12-24 and 2026-12-25 runs.
 
 ### Fallbacks left
 
-- Map 3's exit: the walk ended west of it and the search found it, in both runs. The stored spot moved east (not run on
-  the phone yet).
+- Map 3's exit: searched in all three runs. In the last one (stored spot 0.368) the picture kept at the report is a
+  battle's: a battle starting at the exit was taken for a missing sign. The macro now fights it first and looks again
+  (not run on the phone yet).
 
 ### Open questions
 
-- Whether map 3's exit is found without a search from the new spot.
+- Whether map 3's exit is found without a search, with and without a battle at it.
 
 ### History
 
+- 2026-12-25, second run (20:43), Hard: chests 7 of 7, boss beaten in 7m 36s. One fallback: map 3's exit sign, reported
+  as a battle came. Each chest took 5.2 to 6.1 s from the "!" tap until the party could walk again.
 - 2026-12-25, Hard: chests 7 of 7, 5 battles, boss beaten in 7m 20s. One fallback: map 3's exit sign. Map 1's arrival
   and map 4's stored steps worked. No White Key.
 - 2026-12-24, Hard, first run: chests 7 of 7, 5 battles, boss beaten in 9m 13s. Fallbacks: map 1's arrival, map 3's
