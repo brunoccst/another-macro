@@ -135,10 +135,11 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Gear and Grasta cards are 0.181 of the screen's height apart. A card shows the name, who has it (a
   tag at the right, when anyone does), and a line with the level and, for some, "+n"; an upgraded
   one can show a second "Lv" ribbon.
+- Alchemy Item and Cat Equipment cards show the name only (Alchemy Item about 0.12 of the screen's
+  height apart, Cat Equipment 0.16). Cat Equipment has 6 side tabs of icons.
+- A holder's tag covers the end of a long Grasta name.
 - Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
   letter and length. Element cards show the whole effect text, so their heights differ.
-- Alchemy Item and Cat Equipment cards are a name only (seen 2026-12-25): Alchemy cards are 0.121 of the
-  screen's height apart, Cat Equipment cards 0.161, with 6 side tabs of icons.
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.
 - In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
   the button's own area.
@@ -154,6 +155,9 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 ### History
 
+- 2026-12-25: first `list-items` run on the card lists: 13 saved (440 items; Weapons about 1 to 2
+  minutes a tab). Badge ran 13 minutes and did not finish. In Grasta, Badge and Spt Abl Gear screens
+  did not join, or were read as empty.
 - 2026-12-25: the card lists and their side tabs looked at on the phone.
 - 2026-12-23: Grasta Upgrade Item read on its own gave all 31 rows, so the skip is not every time. The likely
   cause is one row read wrong at the end of the list; an unmoved screen may now differ in one row.
