@@ -264,6 +264,7 @@ is confirmed on the phone yet.
 |---|---|
 | "Find Toto Medals" mission | Done, phone-tested; the 6th medal spot (from the wiki) is stored, not tested on the phone |
 | Souvenir Sams and exit | Done, phone-tested |
+| Souvenir Shop: buys only the Souvenir Pass at 10 Toto Medals | Built, not tested on the phone |
 | "Open 2 chests" mission | Route stored, not tested on the phone |
 | Hologram search | Route stored, not tested on the phone |
 | Mimic hunt | Route stored, not tested on the phone |

@@ -126,6 +126,52 @@ Every dungeon's level, era and drops: [another-dungeon-list.md](another-dungeon-
 - No completion rewards in areas 1-3; area 4 (one chest and a boss) gives them with the higher
   Light/Shadow thresholds above.
 
+## Dungeon shops
+
+Which shops a macro buys in (the user, 2026-12-25; rule in [AGENTS.md](../../AGENTS.md) 5.3): items that can be
+bought again and again, when basically every player wants them or the run needs them, or when the shop can be reached
+only during a run, by luck. Optional rewards in a shop that can always be reached are the player's. Items and prices
+are from each dungeon's page; only the Souvenir Pass has been bought on the phone.
+
+### Bought by a macro
+
+| Dungeon | Item | Price | Why | State |
+|---|---|---|---|---|
+| [Toto Theater World](dungeons/toto-theater-world.md) | Souvenir Pass (this run only) | 10 Toto Medals | every player wants what the Sams give | built (`buy_pass`) |
+| [Home's Lost Atelier](dungeons/homes-lost-atelier.md) | the orbs and the Magic Key (this run only) | 50 Rust-colored Magic Stones each | they help the run being played | not built: needs a phone look |
+| [Present Garulea](dungeons/present-garulea-continent.md) | Nagsham inn grastas or jadeites (restocks each visit) | 10 Junk | area opens by chance | not built: needs a first look inside |
+| [Antiquity Garulea](dungeons/antiquity-garulea-continent.md) | Zami grastas and jadeites (stock changes each visit) | 5, 10 or 20 Monster Femurs | area opens by chance | not built: needs a first look inside |
+
+### Left to the player
+
+| Dungeon | What | Why |
+|---|---|---|
+| Toto Theater World | both Passes for chest rewards, both Watches, Sabres, Handy Fans, Fireworks and Mimi Incenses | kept for good |
+| Ruins of Rucyana | the eight power-ups | kept for good |
+| Ruins of Rucyana | Treasure Room key and whole map | sold only after all eight power-ups; the run finds the key in a chest and the layouts are stored |
+| [Underworld](dungeons/underworld.md) | the Nazrik merchants, ores included | optional rewards on the initial map (the user, 2026-12-25) |
+| Edax Unigan, Entrana, Jasmond | fast travel: Air Scooter Key, Bus Ticket, Gate Pass | kept for good |
+| Omegapolis | Old Key | kept for good |
+| Any dungeon | items that open a new area or move its story on | kept for good |
+
+### Unknown
+
+Nothing here is built until the phone or a wiki page settles it. The pages do not say whether these areas can be reached
+without a run, or whether every player wants the item, so whether a macro buys there is open.
+
+| Dungeon | Item | Also open |
+|---|---|---|
+| Edax Unigan, Entrana, Jasmond, Omegapolis | Space and Time Stabilizers or Phase Shift upgrades (25, 30, 50) | whether they are permanent levels |
+| Edax Unigan, Entrana, Jasmond, Omegapolis, Future Garulea | jadeites, grastas and materials from hub merchants | which have a limit |
+| Edax Unigan, Entrana, Jasmond, Omegapolis, Future Garulea | shortcut tools | whether they are used up |
+| Future Garulea | Offering, Live Concert Ticket, Cat Deity's Beads | which are used up |
+| Omegapolis | Owl Bell, Shore Runner ticket | whether they are used up |
+| Kairos dungeons, City of Lost Paradise, Iscariot | exchange shops | whether anything is unlimited |
+| Dogma Tower, Proto Eden, Former KMS HQ, Mayu's Dream World | their currency shops | what they sell and where |
+
+The Present Garulea town square merchant (grastas, 5 or 20 Junk) is reached only during a run; whether it has a limit is not
+said.
+
 ## From the wiki: rare maps
 
 Source: anothereden.wiki, page "Another Dungeon" (saved 2026-11-27, revision 342027), the "Rare

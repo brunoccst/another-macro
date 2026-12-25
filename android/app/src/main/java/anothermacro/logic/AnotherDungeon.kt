@@ -7313,14 +7313,20 @@ object AnotherDungeon {
                     // fewer than that is not bought (the game would refuse too); a count that could not be read leaves the game's own check
                     val medals = Regex("held:?\\s*(\\d+)").find(all.substringAfter("required materials", ""))?.groupValues?.get(1)?.toIntOrNull()
                     medals?.let { MacroLog.i("shop: Toto Medals held: $it (the Pass costs 10)") }
+                    // the item's name and its exact price, or nothing is bought: the shop may show another item (AGENTS.md 5.3)
+                    val wrong = ShopOffer.refusal(all, item, 10)
                     // the item's own "Held" count stands above "Required materials"; the "Held" below it is the Toto Medals
                     val held = Regex("held:?\\s*(\\d+)").find(all.substringBefore("required materials"))?.groupValues?.get(1)?.toIntOrNull()
                     when {
-                        "toto medal" !in all || buyWords(ctx).any { it in all } || Game.of(ctx).premiumWords.any { it in all } -> {
+                        buyWords(ctx).any { it in all } || Game.of(ctx).premiumWords.any { it in all } -> {
                             MacroLog.i("shop: the price is not Toto Medals only, nothing bought")
                             r.searched += "map ${r.map + 1}: $item not bought (the shop's price was not Toto Medals only)"
                         }
-                        held != null && held > 0 -> MacroLog.i("shop: $item already held ($held)")
+                        held != null && held > 0 && Ocr.norm(item) in all -> MacroLog.i("shop: $item already held ($held)")
+                        wrong != null -> {
+                            MacroLog.i("shop: $wrong: nothing bought, the shop is closed")
+                            r.searched += "map ${r.map + 1}: $item not bought ($wrong)"
+                        }
                         medals != null && medals < 10 -> {
                             MacroLog.i("shop: only $medals Toto Medals held, the $item costs 10: not bought")
                             r.searched += "map ${r.map + 1}: $item not bought (only $medals Toto Medals held, it costs 10)"
@@ -7336,8 +7342,10 @@ object AnotherDungeon {
                             val confirm = q.filter { Ocr.norm(it.text) == "exchange" && it.center.y < 0.8 && it.center.x > 0.5 }.maxByOrNull { it.center.x }
                             val okToPay = Game.of(ctx).premiumWords.none { it in qt } && buyWords(ctx).none { it in qt }
                             var paid = false
-                            if (okToPay && "confirm exchange" in qt && Ocr.norm(item).substringBefore(" ") in qt && confirm != null) { ctx.tapExact(confirm.center); ctx.wait(1.5); paid = true }
-                            else if (okToPay && yes != null && "toto medal" in qt) { ctx.tapExact(yes.center); ctx.wait(1.5); paid = true }
+                            // the box must name the whole item (the shop's own title behind it shares its first word)
+                            val named = Ocr.norm(item) in qt
+                            if (okToPay && named && "confirm exchange" in qt && confirm != null) { ctx.tapExact(confirm.center); ctx.wait(1.5); paid = true }
+                            else if (okToPay && named && yes != null && "toto medal" in qt) { ctx.tapExact(yes.center); ctx.wait(1.5); paid = true }
                             if (paid) {
                                 r.shopSpent += "$item for 10 Toto Medals"
                                 MacroLog.i("shop: $item exchanged for Toto Medals")

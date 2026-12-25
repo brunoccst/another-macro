@@ -400,7 +400,9 @@ the end (History); a note a later one replaced was cut on 2026-12-20.
   Required Materials Toto Medal x 10, Exchange at about x 0.26, y 0.88; the X at the top right closes).
   The Pass disappears on Quit or Clear, so it is bought once per run. A "!" that asks something else
   (portal, guide) is cancelled. The user (2026-12-02): Toto Medals are not real currency, so the macro
-  may buy the Pass (AGENTS.md 5.3). The phone connector's own Exchange tap still asks the user.
+  may buy the Pass (AGENTS.md 5.3). It exchanges only when the shop names the Souvenir Pass and the price reads 10
+  Toto Medals; a shop that shows an upgrade instead (the Pass is offered once everything else is bought) is closed and
+  reported. The phone connector's own Exchange tap still asks the user.
 - Portal: Secret Factory, Yes.
 
 #### Toto's Research Lab (Factory safe zone)
