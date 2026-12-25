@@ -652,8 +652,8 @@ object Route {
                 }
                 return p
             }
-            // no battle and not at a map's edge: taken as a pause, and the rest is held again with no map look (a
-            // second stop is something in the way: read the map as below)
+            // only a rough position is needed: a still view is taken as a pause once and the rest is held again with no
+            // map look (else the map is read below, since a stopped camera looks the same)
             if (!battle && why == "view stood still" && spans != null && loose && !walkedAgain && left >= t.minWalk) {
                 walkedAgain = true
                 MacroLog.i("walk ${if (right) "right" else "left"} stood still after ${walkedMs}ms of $holdMs with no battle: " +
