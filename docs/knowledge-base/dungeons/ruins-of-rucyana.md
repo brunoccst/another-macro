@@ -84,7 +84,7 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 ### Open questions
 
 - How the chest numbers 1 to 5 map to the drawn sacks, and what replaced chest 5.
-- Which drawn sacks are the central ones. Our reading, not confirmed: the 4 sacks right of the middle teleporter are the Treasure Room's 3 coloured chests and its Ingot pot, the sack left of it is the Picture Room's pot, and the 2 near the exit door (variation 3) are the Ingot pots there. The burst icon by the Picture Room's pot would then be the Darkness of Treasure fight.
+- Which drawn sacks are the central ones. Our reading, not confirmed: the 4 sacks right of the middle teleporter are the Treasure Room's 3 coloured chests and its Ingot pot, the sack left of it is the Picture Room's pot, and the 2 near the exit door (variation 3) are the Ingot pots there. 
 - Whether the exit's chest count includes a Mimic (the page suggests only chests with treasure count).
 - Where the outer pots with Ingots are.
 - Which of the three variations comes up, and how to tell them apart on the phone.
@@ -210,7 +210,8 @@ No open questions.
 | Lone "!" in a brown ring | statue for the Picture Room door | (0.419, 0.380); (0.542, 0.380); (0.349, 0.642); (0.627, 0.642) |
 | Lone "!", no ring | breakable passage | (0.388, 0.239); (0.442, 0.370); (0.589, 0.370); (0.612, 0.500); (0.365, 0.695); (0.488, 0.760) |
 | Triangle "!" | fire hazard | (0.411, 0.207); (0.620, 0.336); (0.519, 0.402); (0.403, 0.597); (0.558, 0.662); (0.465, 0.727) |
-| Burst "!" | Ruins Undead | (0.511, 0.272); (0.419, 0.337); (0.612, 0.402); (0.388, 0.467); (0.452, 0.467); (0.566, 0.532); (0.558, 0.597); (0.419, 0.791); (0.535, 0.791); (0.504, 0.858) |
+| Burst "!" | Ruins Undead | (0.511, 0.272); (0.419, 0.337); (0.612, 0.402); (0.388, 0.467); (0.566, 0.532); (0.558, 0.597); (0.419, 0.791); (0.535, 0.791); (0.504, 0.858) |
+| Burst "!" beside the Picture Room's pot | Darkness of Treasure (our reading, not seen on the phone); off every street | (0.452, 0.467) |
 | Gear | a teleporter (our reading; the legend doesn't draw it) | (0.365, 0.258); (0.635, 0.258); (0.604, 0.713); (0.403, 0.778) |
 | Gear in the middle | central teleporter (our reading) | (0.481, 0.515) |
 | Door | the three locked doors of the central area | (0.457, 0.515); (0.504, 0.515); (0.481, 0.580) |
@@ -226,7 +227,7 @@ Streets and stairs:
 | 0.272 | 0.357 to 0.419; 0.442 to 0.550; 0.598 to 0.644 | 0.403, 0.473, 0.604 |
 | 0.337 | 0.372 to 0.527; 0.558 to 0.659 | 0.388, 0.504, 0.635 |
 | 0.402 | 0.357 to 0.450; 0.488 to 0.643 | 0.372, 0.573 |
-| 0.467 | 0.349 to 0.458; 0.535 to 0.636 | 0.403, 0.550 |
+| 0.467 | 0.349 to 0.419; 0.535 to 0.636 | 0.403, 0.550 |
 | 0.532 | 0.388 to 0.426; 0.442 to 0.512; 0.535 to 0.628 | 0.419, 0.488, 0.581 |
 | 0.597 | 0.372 to 0.434; 0.458 to 0.496; 0.527 to 0.612 | 0.388, 0.542, 0.597 |
 | 0.663 | 0.341 to 0.465; 0.496 to 0.636 | 0.411, 0.512, 0.574 |
@@ -252,7 +253,8 @@ of variation 3 (x 0.497) are inferred from variation 1's shape. Check them on th
 | Lone "!" in a brown ring | statue for the Picture Room door | (0.382, 0.302); (0.598, 0.302); (0.311, 0.646); (0.669, 0.646) |
 | Lone "!", no ring | breakable passage | (0.566, 0.199); (0.402, 0.285); (0.587, 0.456); (0.331, 0.628); (0.443, 0.714); (0.587, 0.800) |
 | Triangle "!" | fire hazard | (0.475, 0.242); (0.638, 0.327); (0.352, 0.500); (0.576, 0.584); (0.403, 0.757); (0.607, 0.841) |
-| Burst "!" | Ruins Undead | (0.393, 0.155); (0.597, 0.155); (0.474, 0.327); (0.372, 0.413); (0.446, 0.413); (0.617, 0.500); (0.352, 0.586); (0.628, 0.671); (0.434, 0.843); (0.525, 0.844) |
+| Burst "!" | Ruins Undead | (0.393, 0.155); (0.597, 0.155); (0.474, 0.327); (0.372, 0.413); (0.617, 0.500); (0.352, 0.586); (0.628, 0.671); (0.434, 0.843); (0.525, 0.844) |
+| Burst "!" beside the Picture Room's pot | Darkness of Treasure (our reading, not seen on the phone); off every street | (0.446, 0.413) |
 | Gear | a teleporter (our reading; the legend doesn't draw it) | (0.331, 0.135); (0.658, 0.222); (0.321, 0.738); (0.658, 0.738) |
 | Gear in the middle | central teleporter (our reading) | (0.484, 0.481) |
 | Door | the three locked doors of the central area | (0.453, 0.479); (0.515, 0.479); (0.484, 0.564) |
@@ -284,7 +286,8 @@ Streets and stairs:
 | Lone "!" in a brown ring | statue for the Picture Room door | (0.411, 0.318); (0.566, 0.316); (0.357, 0.640); (0.635, 0.640) |
 | Lone "!", no ring | breakable passage | (0.527, 0.174); (0.627, 0.370); (0.403, 0.434); (0.372, 0.630); (0.620, 0.630); (0.434, 0.760) |
 | Triangle "!" | fire hazard | (0.566, 0.207); (0.480, 0.337); (0.566, 0.402); (0.419, 0.597); (0.573, 0.597); (0.465, 0.791) |
-| Burst "!" | Ruins Undead | (0.597, 0.207); (0.450, 0.271); (0.372, 0.337); (0.459, 0.402); (0.627, 0.467); (0.581, 0.532); (0.388, 0.597); (0.473, 0.597); (0.457, 0.728); (0.566, 0.728) |
+| Burst "!" | Ruins Undead | (0.597, 0.207); (0.450, 0.271); (0.372, 0.337); (0.627, 0.467); (0.581, 0.532); (0.388, 0.597); (0.473, 0.597); (0.457, 0.728); (0.566, 0.728) |
+| Burst "!" beside the Picture Room's pot | Darkness of Treasure (our reading, not seen on the phone); off every street | (0.459, 0.402) |
 | Gear | a teleporter (our reading; the legend doesn't draw it) | (0.627, 0.192); (0.372, 0.257); (0.635, 0.581); (0.403, 0.778) |
 | Gear in the middle | central teleporter (our reading) | (0.488, 0.450) |
 | Door | the three locked doors of the central area | (0.465, 0.450); (0.511, 0.450); (0.488, 0.515) |
