@@ -1,7 +1,7 @@
 # Mementos
 
-What the wiki says about Mementos and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Mementos and where everything sits on its area maps. The macro `mementos` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -93,7 +93,8 @@ The missions are listed in [Extra: Missions](#extra-missions).
 
 ### Open questions
 
-- How a road is chosen at the end of map 2, and whether the choice is a box on screen.
+- How a road is chosen at the end of map 2, and whether the choice is a box on screen (the macro tries the four
+  exits and takes only the road the option `route` names).
 - Map 4's layout, and where its chest is.
 
 ### Extra: Missions
@@ -138,8 +139,8 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | below the west part of the bottom row | (0.421, 0.653) | no macro yet |
-| Chest | west end of the top row | (0.363, 0.353) | no macro yet |
+| Double arrow | below the west part of the bottom row | (0.421, 0.653) | yes, unchecked |
+| Chest | west end of the top row | (0.363, 0.353) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -159,28 +160,28 @@ are picture px.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | above the top row, far west | (442, 174) | no macro yet |
-| Double arrow | above the top row, on a short stub | (496, 134) | no macro yet |
-| Double arrow | beside the one above | (530, 134) | no macro yet |
-| Double arrow | above the top row, right of the stub | (583, 174) | no macro yet |
-| Stairs | above the top row, east end | (883, 174) | no macro yet |
-| Chest | west end of the third row | (596, 368) | no macro yet |
-| Chest | west end of the fourth row | (599, 449) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (513, 223) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (513, 348) | no macro yet |
-| "!" pair with a red double arrow | links the second and fourth rows | (644, 304) | no macro yet |
-| "!" pair with a red double arrow | links the second and fourth rows | (644, 430) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (752, 223) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (752, 348) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (840, 223) | no macro yet |
-| "!" pair with a red double arrow | links the top and third rows | (840, 348) | no macro yet |
+| Double arrow | above the top row, far west | (442, 174) | yes, unchecked |
+| Double arrow | above the top row, on a short stub | (496, 134) | yes, unchecked |
+| Double arrow | beside the one above | (530, 134) | yes, unchecked |
+| Double arrow | above the top row, right of the stub | (583, 174) | yes, unchecked |
+| Stairs | above the top row, east end | (883, 174) | yes, unchecked |
+| Chest | west end of the third row | (596, 368) | yes, unchecked |
+| Chest | west end of the fourth row | (599, 449) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (513, 223) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (513, 348) | yes, unchecked |
+| "!" pair with a red double arrow | links the second and fourth rows | (644, 304) | yes, unchecked |
+| "!" pair with a red double arrow | links the second and fourth rows | (644, 430) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (752, 223) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (752, 348) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (840, 223) | yes, unchecked |
+| "!" pair with a red double arrow | links the top and third rows | (840, 348) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
 | 204 | 434-590, 654-765, 827-896 |
 | 286 | 390-457, 566-698 |
 | 368 | 370-596, 740-852 |
-| 451 | 621-805 |
+| 451 | 599-805 |
 
 | Between rows (y) | Stairs (x) |
 |---|---|
@@ -192,18 +193,18 @@ are picture px.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way in or out, bottom left | (0.332, 0.720) | no macro yet |
-| Chest | east end of the top row | (0.647, 0.276) | no macro yet |
-| Chest | west end of the second row | (0.428, 0.408) | no macro yet |
-| Chest | fourth row, west part | (0.383, 0.676) | no macro yet |
-| "!" pair | links the top and fourth rows | (0.361, 0.306) | no macro yet |
-| "!" pair | its other end | (0.361, 0.646) | no macro yet |
-| "!" pair | links the top and fourth rows | (0.461, 0.306) | no macro yet |
-| "!" pair | its other end | (0.461, 0.646) | no macro yet |
-| "!" pair | links the third and fourth rows | (0.523, 0.437) | no macro yet |
-| "!" pair | its other end | (0.523, 0.646) | no macro yet |
-| "!" pair | links the top and third rows | (0.587, 0.306) | no macro yet |
-| "!" pair | its other end | (0.587, 0.509) | no macro yet |
+| Double arrow | way in or out, bottom left | (0.332, 0.720) | yes, unchecked |
+| Chest | east end of the top row | (0.647, 0.276) | yes, unchecked |
+| Chest | west end of the second row | (0.428, 0.408) | yes, unchecked |
+| Chest | fourth row, west part | (0.383, 0.676) | yes, unchecked |
+| "!" pair | links the top and fourth rows | (0.361, 0.306) | yes, unchecked |
+| "!" pair | its other end | (0.361, 0.646) | yes, unchecked |
+| "!" pair | links the top and fourth rows | (0.461, 0.306) | yes, unchecked |
+| "!" pair | its other end | (0.461, 0.646) | yes, unchecked |
+| "!" pair | links the second and fourth rows | (0.523, 0.437) | yes, unchecked |
+| "!" pair | its other end | (0.523, 0.646) | yes, unchecked |
+| "!" pair | links the top and third rows | (0.587, 0.306) | yes, unchecked |
+| "!" pair | its other end | (0.587, 0.509) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -222,10 +223,10 @@ are picture px.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way in or out, bottom left | (0.358, 0.518) | no macro yet |
-| Chest | middle row, west | (0.426, 0.479) | no macro yet |
-| Chest | middle row, east | (0.576, 0.476) | no macro yet |
-| Chest | bottom row, east | (0.541, 0.609) | no macro yet |
+| Double arrow | way in or out, bottom left | (0.358, 0.518) | yes, unchecked |
+| Chest | middle row, west | (0.426, 0.479) | yes, unchecked |
+| Chest | middle row, east | (0.576, 0.476) | yes, unchecked |
+| Chest | bottom row, east | (0.541, 0.609) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -242,10 +243,10 @@ are picture px.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way in or out, bottom left | (0.373, 0.651) | no macro yet |
-| Chest | west end of the top row | (0.394, 0.339) | no macro yet |
-| Chest | top row, east | (0.557, 0.339) | no macro yet |
-| Chest | east end of the bottom row | (0.577, 0.609) | no macro yet |
+| Double arrow | way in or out, bottom left | (0.373, 0.651) | yes, unchecked |
+| Chest | west end of the top row | (0.394, 0.339) | yes, unchecked |
+| Chest | top row, east | (0.557, 0.339) | yes, unchecked |
+| Chest | east end of the bottom row | (0.577, 0.609) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -262,16 +263,16 @@ are picture px.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way in or out, bottom left | (0.374, 0.718) | no macro yet |
-| Chest | west end of the top row's east part | (0.547, 0.273) | no macro yet |
-| Chest | second row, west | (0.404, 0.409) | no macro yet |
-| Chest | east end of the bottom row | (0.590, 0.671) | no macro yet |
+| Double arrow | way in or out, bottom left | (0.374, 0.718) | yes, unchecked |
+| Chest | west end of the top row's east part | (0.547, 0.273) | yes, unchecked |
+| Chest | second row, west | (0.404, 0.409) | yes, unchecked |
+| Chest | east end of the bottom row | (0.590, 0.671) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
 | 0.273 | 0.563-0.638 |
 | 0.407 | 0.383-0.418, 0.447-0.607 |
-| 0.540 | 0.399-0.493, 0.544-0.607 |
+| 0.540 | 0.390-0.493, 0.544-0.607 |
 | 0.674 | 0.364-0.427, 0.481-0.584 |
 
 | Between rows (y) | Stairs (x) |
@@ -282,18 +283,24 @@ are picture px.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro `mementos` stores the streets, stairs, chests and "!" pairs as read above, none checked on the phone.
+
+- A "!" pair is stored at the row each icon is drawn beside (the icon sits about 0.03, or 20 picture px, toward its
+  other end). By that the third pair of the Road to Oppression links its second and fourth rows.
+- Two street parts are stretched to what the picture draws at their end: map 2's fourth row starts at x 599 (its
+  chest), the Road to Vengeance's third row at x 0.390 (its stairs).
+- Map 2's four double arrows are the four spots where a road is asked for. Its two middle arrows stand on a short
+  stub above the top row; they are stored on the row.
+- Maps 1 and 2 have no stored arrival: the stairs on map 2 may be it (not confirmed).
 
 ### Open questions
 
-- No macro yet: parts of map 2 and of the Road to Oppression are reached only by "!" pairs, which the run cannot
-  walk, and which of map 2's exits leads where is not drawn.
-- Which way in or out is the arrival and which the exit on maps 1 and 3.
-- Which of map 2's four double arrows leads to which road, and what its stairs icon is.
+- What a "!" of a pair does when pressed: the run presses it and reads where the party came out.
+- Which of map 2's four double arrows leads to which road, whether it asks first, and what the question says.
+- The way on of each road is not drawn, and neither is map 4: the run looks for them.
+- Which characters the door really asks for (the door survey showed Joker, Morgana and Violet).
 
 ### Extra: What this means for a path
 
-Each street part is given as the x it is drawn from and to (map 2 in picture px). Rows run from top to bottom.
-
-- Map 2 and the Road to Oppression have street parts that only a "!" pair reaches, so a path there has to
-  press them.
+- Map 2 and the Road to Oppression have street parts that only a "!" pair reaches, so the walk presses them.
+- The default road is Destruction: always open by the page, and no "!" pairs.

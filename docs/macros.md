@@ -95,6 +95,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [otherlands-ratle-area-3](../macros/dungeon/otherlands-ratle-area-3.yaml) | Otherlands: Ratle Region. Area 3 runs. Not tested yet. |
 | Another Dungeon | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml) | City of Lost Paradise runs. Not tested yet. |
 | Another Dungeon | [otherlands-ratle-area-2](../macros/dungeon/otherlands-ratle-area-2.yaml) | Otherlands: Ratle Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [mementos](../macros/dungeon/mementos.yaml) | Mementos runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
@@ -212,7 +213,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `dragon_palace` | Dragon Palace | standard | [dragon-palace](../macros/dungeon/dragon-palace.yaml), not tested |
 | `miglance_castle` | Miglance Castle | standard | [miglance-castle](../macros/dungeon/miglance-castle.yaml), not tested |
 | `xeno_domain` | Xeno-Domain | standard | [xeno-domain](../macros/dungeon/xeno-domain.yaml), not tested |
-| `mementos` | Mementos | standard | todo |
+| `mementos` | Mementos | standard | [mementos](../macros/dungeon/mementos.yaml), not tested |
 | `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
 | `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |

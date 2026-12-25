@@ -112,6 +112,7 @@ object CatRoute {
         for (st in s.approach) {
             when (st) {
                 is Route.Step.Flick -> { AreaNav.flick(ctx, st.up); settle(ctx) }
+                is Route.Step.Warp -> AreaNav.takeWarp(ctx)
                 is Route.Step.Hold -> holdMs(ctx, s, st.right, st.ms, fight)
             }
         }
@@ -255,6 +256,7 @@ object CatRoute {
                     walkTo(ctx, w, w.plan.x, fight)
                 }
                 is Route.Step.Flick -> if (!flick(ctx, w, st.up, fight)) return null
+                is Route.Step.Warp -> AreaNav.takeWarp(ctx)
             }
         }
         // a battle on the way moved the party off the plan: walk on from where the hold stopped (no map look when blind)

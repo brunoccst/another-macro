@@ -44,7 +44,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | no phone notes yet (macro not tested) |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
 | Meigoku | [meigoku.md](meigoku.md) | no phone notes yet (macro not tested) |
-| Mementos | [mementos.md](mementos.md) | wiki facts only: no macro or phone notes yet |
+| Mementos | [mementos.md](mementos.md) | no phone notes yet (macro not tested) |
 | Miglance Castle | [miglance-castle.md](miglance-castle.md) | no phone notes yet (macro not tested) |
 | Miglance Labyrinth | [miglance-labyrinth.md](miglance-labyrinth.md) | no phone notes yet (macro not tested) |
 | Moonlight Forest | [moonlight-forest.md](moonlight-forest.md) | - |

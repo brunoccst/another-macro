@@ -204,6 +204,7 @@ object HowItWorks {
                     m.exitSteps?.forEach { sub += fixedStep(it, spec) }
                 }
             }
+            if (m.layout?.warps?.isNotEmpty() == true) sub += Step("Some streets are reached only by a \"!\" pair: the walk presses the \"!\" at one end, then reads on the area map that the party came out at the other; reported in the run outcome")
             if (m.choice.isNotEmpty()) sub += Step("Pick the route (option route: ${spec.route}): go to each choice spot (the one that was right before first), press the \"!\" or sign there and answer Yes only to a question naming that route, No to any other; " +
                 "never more presses than the ${m.choiceCount} choices drawn, then the run stops with a screenshot", note = opt(listOf("route")))
             if (m.boss && m.steps == null && m.layout != null) sub += Step("Fight ${boss(spec)}")
