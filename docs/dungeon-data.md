@@ -256,11 +256,17 @@ with a screenshot and says the map, the party's spot and that the party is still
 goes on from there with no key. A title that matches no map, read after the exit of an unchecked
 map, is taken as the next map and reported with the text read.
 
-The followed spot comes from the hold times. A hold whose finger was down unusually long or short (against the latest
-holds of the run) counts the difference; after a battle the spot is read once before the next stairs (minimap first); a
+A stored hold (`R 1180`) names a distance by `walk.yaml`. The finger is held for the time the hold-time formula
+(`WalkModel.kt`; see [calibrating walks](writing-scenarios.md#calibrating-walks)) gives for that distance, scaled by the
+map's `walk_scale`, allowing for how late the latest holds of the run lifted. The followed spot comes from the time the
+finger was really down, also for a hold a battle cut short (the slide was planned for the whole hold, so a cut one walked
+less than `walk.yaml` says). Toto's stored legs use the same formula times the learned fit. Phantom Crystal, the Toto
+Lab `stickHold` and cat approaches without an area map keep their stored times. After a battle the spot is read once before the next stairs (minimap first); a
 flick that did nothing walks back to the stairs when the read spot shows the party off them; and a first run that can't
 line the map up starts its first walk from the marker read a little off the stored way in. Each hold logs the ms held and
 the first and last moving frame.
+The first map read after a hold is logged and saved in the trail as `position_read`: the followed spot, the spot
+`walk.yaml` alone would have followed, the read, and whether a battle came.
 
 The trail keeps `fit` (stored and live streets, the line-up, the raw title), `stop` (each stop and
 whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. A party spot in

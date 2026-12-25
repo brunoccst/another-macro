@@ -12,16 +12,14 @@ import org.junit.Test
 class PositionTest {
     private val layout = AreaNav.Layout(listOf(AreaNav.Seg(0.5, 0.2, 0.8), AreaNav.Seg(0.3, 0.2, 0.8)), emptyList())
 
-    @Test fun onlyAnUnusualLatenessIsCounted() {
-        val usual = listOf(180L, 200L, 210L, 220L, 190L)
-        assertEquals(0L, Route.extraMs(1000, 1230, usual))
-        assertEquals(400L, Route.extraMs(1000, 1600, usual))
-        assertEquals(-200L, Route.extraMs(1000, 1000, usual))
-        assertEquals(1000L, Route.extraMs(1000, 5000, usual))
+    @Test fun theUsualLatenessIsTheMedianOfEnoughHolds() {
+        assertEquals(200L, Route.usualLate(listOf(180L, 200L, 210L, 220L, 190L)))
+        assertEquals(600L, Route.usualLate(listOf(900L, 900L, 900L, 900L, 900L)))
+        assertEquals(0L, Route.usualLate(listOf(-50L, -50L, -50L, -50L, -50L)))
     }
 
-    @Test fun nothingIsCountedBeforeEnoughHolds() {
-        assertEquals(0L, Route.extraMs(1000, 2000, listOf(200L, 200L)))
+    @Test fun beforeEnoughHoldsTheTableDelayIsTaken() {
+        assertEquals(100L, Route.usualLate(listOf(400L, 400L)))
     }
 
     @Test fun aMissedFlickIsExplainedByAReadOffTheStairs() {
