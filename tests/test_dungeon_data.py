@@ -15,7 +15,7 @@ MAP_KEYS = {"chests_unknown", "starts", "names", "segs", "links", "slopes", "che
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
             "group", "exits", "boss_name", "free", "doors", "door_ends",
-            "side_rooms", "measure_start"}
+            "side_rooms", "measure_start", "trap_room"}
 
 
 def specs():

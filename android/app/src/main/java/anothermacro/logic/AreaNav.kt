@@ -81,6 +81,22 @@ object AreaNav {
             return streetsOf(bytes, w, h, iconBytes, if (relaxed) 0.45 else 0.7)
         }
 
+        /** The centres of the icon-sized marks on the map ([TrapRoom.iconSized]). */
+        fun iconSpots(): List<Point> {
+            val m = icons ?: return emptyList()
+            if (w == 0 || h == 0) return emptyList()
+            val labels = Mat(); val stats = Mat(); val cents = Mat()
+            val n = Imgproc.connectedComponentsWithStats(m, labels, stats, cents)
+            val found = (1 until n).mapNotNull { k ->
+                val bw = stats.get(k, Imgproc.CC_STAT_WIDTH)[0]
+                val bh = stats.get(k, Imgproc.CC_STAT_HEIGHT)[0]
+                val fill = stats.get(k, Imgproc.CC_STAT_AREA)[0] / (bw * bh)
+                if (TrapRoom.iconSized(bw / w, bh / h, fill)) Point(cents.get(k, 0)[0] / w, cents.get(k, 1)[0] / h) else null
+            }
+            listOf(labels, stats, cents).forEach { it.release() }
+            return found
+        }
+
         fun release() { paths?.release(); icons?.release() }
     }
 

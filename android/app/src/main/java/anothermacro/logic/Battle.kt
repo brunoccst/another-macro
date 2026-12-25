@@ -45,6 +45,9 @@ object Battle {
 
     enum class Outcome { WON, LOST, NONE }
 
+    /** Turns attacked since the app started: a dungeon that counts them takes the difference. */
+    @Volatile var turnsPressed = 0
+
     fun inBattle(ctx: Context) = ctx.find("battle_attack_button") != null || ctx.find("battle_hud") != null ||
         ctx.find("result_banner") != null
 
@@ -110,6 +113,7 @@ object Battle {
                     val s = setup ?: pick(ctx).also { setup = it; MacroLog.i("battle: skills $it"); MacroLog.status("Battle: ${if (it.allAuto) "Attack" else "skills $it"}") }
                     if (!s.allAuto && !skillsSet) { setSkills(ctx, s); skillsSet = true }
                     ctx.count("turns")
+                    turnsPressed++
                     ctx.tap("battle_attack_button")
                     mark("attack")
                 }

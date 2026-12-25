@@ -143,7 +143,9 @@ object AnotherDungeon {
                        /** Chests behind a door on their street (`side_rooms:`), taken through the room ([takeRoomChest]). */
                        val sideRooms: List<SideRoom> = emptyList(),
                        /** The statues' stored starts were never measured (`measure_start: true`): each is checked by one look ([measuredStart]). */
-                       val measureStart: Boolean = false) {
+                       val measureStart: Boolean = false,
+                       /** A room of waves (`trap_room:`), worked by the steps "sacks" and "waves" ([TrapRoom]). */
+                       val trap: TrapRoom.Room? = null) {
         /** The way on is found by trying ([WaySearch]). */
         val searches get() = ways.size >= 3 || searchWays && ways.size == 2
         /** The same map drawn [dx] further right. */
@@ -161,6 +163,7 @@ object AnotherDungeon {
             exits = exits.map { Point(it.x + dx, it.y) },
             doors = doors.map { it.copy(at = Point(it.at.x + dx, it.at.y)) },
             sideRooms = sideRooms.map { it.copy(chest = Point(it.chest.x + dx, it.chest.y), doorX = it.doorX + dx) },
+            trap = trap?.map { Point(it.x + dx, it.y) },
         )
         /** The same map drawn where [f] puts it (a first run's line-up with the area map). */
         fun fitted(f: CarefulRun.Fit) = copy(
@@ -174,6 +177,7 @@ object AnotherDungeon {
             statues = statues.map { Statue(it.name, f.at(it.at)) },
             portal = portal?.let { it.copy(sign = f.at(it.sign), at = f.at(it.at)) },
             sideRooms = sideRooms.map { it.copy(chest = f.at(it.chest), doorX = f.x(it.doorX)) },
+            trap = trap?.map { f.at(it) },
             // a drawing's own scale says nothing about how far a hold walks: only a stored, measured walk_scale does
             walkScale = if (picture) walkScale else walkScale * f.scale,
             picture = false,
@@ -325,6 +329,8 @@ object AnotherDungeon {
     /** An exit this close to a drawn end is pushed on into the wall when its sign does not show at its spot. */
     private const val DRAFTED_EXIT_END = 0.036
     private const val BOSS_STEPS = 48
+    /** A room of waves: walks with no battle before the run stops. */
+    private const val QUIET_WALKS = 16
     private const val OUT_TRIES = 3
     /** Most talk boxes tapped through at a painting or with the trader. */
     private const val TALK_BOXES = 8
@@ -553,6 +559,10 @@ object AnotherDungeon {
                 doorEnds = m["door_ends"]?.toString(),
                 sideRooms = lists(m["side_rooms"]).map { SideRoom(Point(it[0], it[1]), it[2], if ((it.getOrNull(3) ?: -1.0) > 0) 1 else -1) },
                 measureStart = m["measure_start"] == true,
+                trap = (m["trap_room"] as? Map<*, *>)?.let { t ->
+                    fun spots(k: String) = lists(t[k]).map { Point(it[0], it[1]) }
+                    TrapRoom.Room(spots("sacks"), spots("fixtures"), spots("ways_in"))
+                },
             )
         }
         val maps = (d["maps"] as List<Map<String, Any?>>).map(::parseMap)
@@ -697,6 +707,8 @@ object AnotherDungeon {
         /** This map's chests already tried a second time (each gets one retry only). */
         val retried = HashSet<Point>()
         var onBossMap = false
+        var sacksOpened = 0
+        var trapReport: String? = null
         var bossNext = false
         /** Since when the field's menu button has been missing without a battle (the unknown-screen watchdog in [fight]); 0 = it is there. */
         var noMenuSince = 0L
@@ -2131,6 +2143,7 @@ object AnotherDungeon {
             sparkleReport(r) +
             (if (r.clock.isNotEmpty()) "clock left: ${r.clock.joinToString(", ")}; " else "") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
+            (r.trapReport?.let { "$it; " } ?: "") +
             (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
@@ -6891,6 +6904,8 @@ object AnotherDungeon {
             "mission" -> "reading the active mission"
             "settle" -> "waiting for the next map to show"
             "painting" -> "walking to the painting and taking on its trial"
+            "sacks" -> "opening the room's sacks"
+            "waves" -> "fighting the enemies as they come, then the boss"
             "rucyana_entrance" -> "the entrance room's door"
             "rucyana" -> "the teleporter, the outer chests and the exit's inscription"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
@@ -7299,6 +7314,9 @@ object AnotherDungeon {
                 "DOWN" -> AreaNav.flickSettled(ctx, up = false)
                 // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
                 "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
+                // "sacks" / "waves": the trap room's sacks in their stored order, then its enemies until the boss is beaten
+                "SACKS" -> openSacks(r, trapRoom(r, ms))
+                "WAVES" -> fightWaves(r, trapRoom(r, ms))
                 // "painting": walk to the chosen painting and take on its trial
                 "PAINTING" -> { painting(r); return }
                 // "rucyana_entrance": the room before the one large map: its door asks, Yes, and the map follows
@@ -7942,6 +7960,90 @@ object AnotherDungeon {
      * The step "painting": the walk to the chosen painting (the route's `enter:` steps, from where the party arrives),
      * then its "!". The trial is taken only when the talk named this painting and the question spends nothing.
      */
+    // --- a room of waves -------------------------------------------------------------
+    /** The trap room's map, lined up with the area map once per run (the stored spots are read off a drawing). */
+    private fun trapRoom(r: Run, ms: MapSpec): MapSpec {
+        r.fitted?.takeIf { it.trap != null }?.let { return it }
+        val layout = ms.layout
+        val view = AreaNav.look(r.ctx, why = "line the trap room's stored streets up") { emptyList() }
+        val found = layout?.let { l -> view.streets()?.let { CarefulRun.fit(l, it, view.candidates) } }
+        val got = found?.let { ms.fitted(it.fit) } ?: ms
+        if (found == null) r.searched += "map ${r.map + 1}: the stored streets could not be lined up with the area map: stored values kept"
+        else MacroLog.i("trap room lined up (zoom ${"%.3f".format(found.fit.scale)}, x ${"%+.3f".format(found.fit.dx)}, y ${"%+.3f".format(found.fit.dy)})")
+        r.fitted = got
+        return got
+    }
+
+    private fun openSacks(r: Run, ms: MapSpec) {
+        val ctx = r.ctx
+        val layout = ms.layout
+        val room = ms.trap
+        if (layout == null || room == null) { ctx.stop("${r.spec.name}: step sacks: the map has no stored streets or trap room"); return }
+        for ((i, sack) in room.sacks.withIndex()) {
+            if (r.bossBeaten || r.leftDungeon) return
+            task(r, "Map ${r.map + 1}: sack ${i + 1}/${room.sacks.size}")
+            searchWalk(r, layout, sack, "walking to a sack at ${fmt(sack)}", planned = true)
+            fight(r)
+            if (waitBubble(r, 2.5)) {
+                r.sacksOpened++
+                closeBox(r)
+            } else {
+                val what = "map ${r.map + 1}: no \"!\" at the sack at ${fmt(sack)}"
+                Trail.missing(ctx, what, r.trailFields())
+                r.searched += what
+            }
+            fight(r)
+        }
+    }
+
+    /**
+     * The waves and the boss: the area map is read for an enemy ([TrapRoom.enemies]) and the nearest walked to; with none
+     * to be seen the stored ways in are walked in turn. Stops after [QUIET_WALKS] walks with no battle.
+     */
+    private fun fightWaves(r: Run, ms: MapSpec) {
+        val ctx = r.ctx
+        val layout = ms.layout
+        val room = ms.trap
+        if (layout == null || room == null || room.waysIn.isEmpty()) { ctx.stop("${r.spec.name}: step waves: the map has no stored streets or ways in"); return }
+        val t0 = System.currentTimeMillis()
+        val turns0 = Battle.turnsPressed
+        val fights0 = r.fightsWon
+        val ruledOut = mutableListOf<Point>()
+        var quiet = 0
+        var way = 0
+        var fights = r.fightsWon
+        fun told() = "trap room: ${r.sacksOpened} sacks opened, ${r.fightsWon - fights0} battles, ${Battle.turnsPressed - turns0} turns, ${(System.currentTimeMillis() - t0) / 1000}s"
+        while (!r.bossBeaten && !r.leftDungeon) {
+            if (r.fightsWon != fights) { fights = r.fightsWon; quiet = 0; ruledOut.clear() }
+            r.trapReport = told()
+            FieldCheck.clear(ctx, "trap room")
+            if (fight(r)) continue
+            if (bossGate(r)) { fight(r); continue }
+            if (quiet >= QUIET_WALKS) {
+                Trail.missing(ctx, "map ${r.map + 1}: no battle in $quiet walks and no boss", r.trailFields())
+                ctx.stop("${r.spec.name}: stopped in the trap room, no battle in $quiet walks and no boss (${told()}); key spent, party still inside")
+            }
+            val view = AreaNav.look(ctx, why = "trap room: where the enemies are") { emptyList() }
+            val icons = view.iconSpots()
+            val seen = TrapRoom.enemies(icons, view.party, layout, room, ruledOut)
+            Trail.event(ctx, "trap_room", "party" to view.party?.let { listOf(it.x, it.y) }, "icons" to icons.map { listOf(it.x, it.y) },
+                "enemies" to seen.map { listOf(it.x, it.y) })
+            val enemy = seen.firstOrNull()
+            val to = enemy ?: room.waysIn[way++ % room.waysIn.size]
+            task(r, "Map ${r.map + 1}: " + if (enemy != null) "walking to the enemy at ${fmt(to)}" else "no enemy on the map: walking to the way in at ${fmt(to)}")
+            searchWalk(r, layout, to, if (enemy != null) "walking to an enemy at ${fmt(to)}" else "walking to a way in at ${fmt(to)}", planned = true)
+            var came = fight(r)
+            // an enemy can ask with a "!" instead of starting by itself
+            if (!came && waitBubble(r, 1.5)) { fight(r); came = r.fightsWon != fights }
+            if (!came && r.fightsWon == fights) {
+                quiet++
+                if (enemy != null) { ruledOut += enemy; MacroLog.i("nothing at ${fmt(enemy)}: not taken as an enemy until the next battle") }
+                else ctx.wait(2.0)
+            }
+        }
+        r.trapReport = told()
+    }
+
     private fun painting(r: Run) {
         val ctx = r.ctx
         if (r.dry) ctx.stop("failed: dry run: the painting's question would be answered: run without Dry run, or from = ${r.map + 2}")

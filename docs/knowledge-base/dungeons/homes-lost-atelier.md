@@ -2,7 +2,7 @@
 
 What the wiki says about Home's Lost Atelier (an Another Dungeon with a hub room and eight painting
 trials) and where the icons sit on its pictures. The macro `homes-lost-atelier` runs the Graveyard of Sorrow (level 72)
-or Graveyard of Tears (level 80) painting and is not tested on the phone yet: read this page before you plan or change it.
+or Graveyard of Tears (level 80) painting or the Shadowed Hall (level 72) and is not tested on the phone yet: read this page before you plan or change it.
 
 ## From the wiki
 Source: anothereden.wiki, page "Home's Lost Atelier (Another Dungeon)", revision 344825, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -198,6 +198,16 @@ stair; the look goes back and forth around that. The fragments are stops like sp
 room's way in is told by where the party arrives. The painting's price (200 Rust-colored Magic Stones) is paid when the
 option `pay_entry` is on; the rewards list says a clear gives 200.
 
+### Extra: Shadowed Hall, as the macro runs it
+
+Not seen on the phone. The painting is taken to be further right than both Graveyards, about 3 s from the stair, and
+to name the "Shadowed Hall" and level 72. No trap is used. The six sacks are opened in one round from the arrival spot
+(about 31 s of walking), then the nearest enemy on the area map is walked to; with none to be seen the four ends of the
+middle and bottom streets are walked in turn. The run tells its battles, turns and time.
+
+Not found in any source, so the first run has to show it: whether touching an enemy starts a battle, what counts as a
+turn, how a wave starts, what a sack holds, what an enemy looks like on the area map, and where the boss is fought.
+
 ## Icons on the area maps
 Source: the seven pictures on the wiki page above, read 2026-12-23 with a grid laid over them. No image
 is saved. Nothing here is checked on the phone yet.
@@ -221,7 +231,7 @@ Bard (1007, 601), attack (1070, 601), defense (1138, 601), speed (1203, 601) and
 | Painting | Purgatory lv. 72 | (865, 345) | no macro yet |
 | Painting | Graveyard lv. 72 | (1068, 345) | yes, unchecked |
 | Painting | Graveyard lv. 80 | (1259, 345) | yes, unchecked |
-| Painting | Wulfpack Manor lv. 72 | (1445, 345) | no macro yet |
+| Painting | Wulfpack Manor lv. 72 | (1445, 345) | yes, unchecked |
 | Painting | Wulfpack Manor lv. 80 | (1606, 345) | no macro yet |
 | Orb or Bard | Gathering Orb | (851, 601) | no macro yet |
 | Orb or Bard | Magic Key | (914, 601) | no macro yet |
@@ -735,28 +745,28 @@ Picture size 1027 x 685.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Gimmick spots | empty | (244, 250) | no macro yet |
-| Gimmick spots | empty | (670, 250) | no macro yet |
-| Gimmick spots | empty | (815, 369) | no macro yet |
-| Gimmick spots | empty | (244, 487) | no macro yet |
-| Heat Trap lever (C) | - | (386, 250) | no macro yet |
-| Spike Floor lever (B) | - | (527, 371) | no macro yet |
-| Chandelier lever (D) | - | (670, 371) | no macro yet |
-| Sack "!" | - | (458, 225) | no macro yet |
-| Sack "!" | - | (814, 225) | no macro yet |
-| Sack "!" | - | (244, 344) | no macro yet |
-| Sack "!" | - | (386, 462) | no macro yet |
-| Sack "!" | - | (635, 462) | no macro yet |
-| Sack "!" | - | (814, 462) | no macro yet |
-| Star "!" | read as enemy spawn points | (139, 369) | no macro yet |
-| Star "!" | read as enemy spawn points | (920, 369) | no macro yet |
-| Star "!" | read as enemy spawn points | (139, 488) | no macro yet |
-| Star "!" | read as enemy spawn points | (920, 488) | no macro yet |
-| Star "!" | read as enemy spawn points | (165, 488) | no macro yet |
-| Party | - | (528, 488) | no macro yet |
+| Gimmick spots | empty | (244, 250) | yes, unchecked |
+| Gimmick spots | empty | (670, 250) | yes, unchecked |
+| Gimmick spots | empty | (815, 369) | yes, unchecked |
+| Gimmick spots | empty | (244, 487) | yes, unchecked |
+| Heat Trap lever (C) | - | (386, 250) | yes, unchecked |
+| Spike Floor lever (B) | - | (527, 371) | yes, unchecked |
+| Chandelier lever (D) | - | (670, 371) | yes, unchecked |
+| Sack "!" | - | (458, 225) | yes, unchecked |
+| Sack "!" | - | (814, 225) | yes, unchecked |
+| Sack "!" | - | (244, 344) | yes, unchecked |
+| Sack "!" | - | (386, 462) | yes, unchecked |
+| Sack "!" | - | (635, 462) | yes, unchecked |
+| Sack "!" | - | (814, 462) | yes, unchecked |
+| Star "!" | read as enemy spawn points | (139, 369) | yes, unchecked |
+| Star "!" | read as enemy spawn points | (920, 369) | yes, unchecked |
+| Star "!" | read as enemy spawn points | (139, 488) | yes, unchecked |
+| Star "!" | read as enemy spawn points | (920, 488) | yes, unchecked |
+| Star "!" | read as enemy spawn points | (165, 488) | yes, unchecked |
+| Party | - | (528, 488) | yes, unchecked |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+Streets: see the Extra section at the end.
+Stairs: see the Extra section at the end.
 
 Traps A, E, F and G are in a box at the top left (items to place), two of each. The blue star at (165, 489)
 sits on the bottom-left spawn point.
@@ -862,3 +872,19 @@ stored streets are cut there.
 
 The boss map's ways in are at x 207 and 332 on the bottom row (which map leads to which is not said); the chest is at
 (287, 754) and the boss at (266, 704).
+
+### Extra: Shadowed Hall, streets and stairs
+
+Read off the drawn picture, scaled to 400 pixels wide.
+
+| Street row (y) | From x to x |
+|---|---|
+| 97 | 53.5 to 359 |
+| 143.5 | 60 to 352 |
+| 189.5 | 60 to 352 |
+
+| Between rows (y) | Stairs (x) |
+|---|---|
+| 97 and 143.5 | 67, 122.5, 178, 233.7, 289.7, 345 |
+| 143.5 and 189.5 | 67, 122.5, 178, 233.7, 289.7, 345 |
+

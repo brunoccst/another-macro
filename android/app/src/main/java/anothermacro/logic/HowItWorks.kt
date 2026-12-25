@@ -258,6 +258,8 @@ object HowItWorks {
         fun dir() = if (p.getOrNull(1)?.uppercase() == "R") "right" else "left"
         return Step(when (p[0].uppercase()) {
             "BUBBLE" -> "Tap the \"!\" here (a chest or the way on)"
+            "SACKS" -> "Trap room: walk to each sack in its stored order (the stored streets are lined up with the area map first) and press its \"!\""
+            "WAVES" -> "Trap room: read the area map for an enemy and walk to the nearest; with none to be seen, walk the ways they come in by; fight until the boss is beaten. Stops after 16 walks with no battle"
             "PAINTING" -> "From where the party arrives, walk to the chosen painting (${spec.enter.joinToString()}), press its \"!\" and take on the trial only when the talk named that painting and " +
                 (spec.entryFee?.let { "nothing but its price (${it.amount} ${it.currency}s, option pay_entry) is spent; with too few the run stops" } ?: "nothing is spent") +
                 "; any other box is closed. Not found: the run stops with a screenshot"

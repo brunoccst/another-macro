@@ -1,20 +1,21 @@
 # One run of the Home's Lost Atelier Another Dungeon (Antiquity era, red keys): across the Collection Room to a painting,
 # that painting's maps (every sparkle or Sword Fragment by a fixed walk, fighting the battles on the way), then the boss
-# room (the chest, then the boss). Graveyard of Tears has one painting map, one of four starts. The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
+# room (the chest, then the boss). Graveyard of Tears has one painting map, one of four starts. The Shadowed Hall is one trap
+# room: its sacks, then the waves and the boss (no traps are used). The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
 # maps are read off the wiki's pictures (docs/knowledge-base/dungeons/homes-lost-atelier.md).
 # Never buys keys and never trades with the Bard; the only stones spent are a painting's entry (option pay_entry).
 # Start it anywhere on the field (go_to_door walks to the door) or inside the dungeon.
 name: homes-lost-atelier
 group: dungeon
 icon: chest
-description: "Not tested yet. Another Dungeon: Home's Lost Atelier. A Graveyard painting (Sorrow or Tears): every sparkle or Sword Fragment, the chest, then the boss."
+description: "Not tested yet. Another Dungeon: Home's Lost Atelier. A painting: Graveyard of Sorrow or Tears (every sparkle or Sword Fragment, the chest, the boss) or the Shadowed Hall (sacks, waves, boss)."
 templates: [another_dungeon, daily_ads]
 params:
   red_key: {default: true, type: bool, help: "use red keys (Very Hard)"}
   runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}
   all_keys: {default: false, type: bool, beside: runs, help: "Run until the switched-on keys run out. Runs is then ignored."}
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
-  route: {default: graveyard_of_sorrow, choices: [graveyard_of_sorrow, graveyard_of_tears], help: "Which painting: Graveyard of Sorrow (level 72) or of Tears (level 80, 200 Rust stones to enter)."}
+  route: {default: graveyard_of_sorrow, choices: [graveyard_of_sorrow, graveyard_of_tears, shadowed_hall], help: "Painting: Graveyard of Sorrow (72), of Tears (80, costs 200 Rust stones) or Shadowed Hall (72)."}
   pay_entry: {default: true, type: bool, help: "Pay the painting's entry in stones (Tears: 200). Off = that painting is not run, no key spent."}
   sparkles: {default: true, type: bool, help: "Pick up the stones on the ground (in Tears: the Sword Fragments, which weaken the boss).", section: What to collect}
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
@@ -240,3 +241,25 @@ dungeon:
               chests_count: 1
               steps: [chest L, to 0.5 0.501, boss L]
               unchecked: true
+    shadowed_hall:
+      boss: Deluded Beast
+      words: [Shadowed Hall]
+      level: 72
+      # not seen on the phone: estimated from the drawing, further right than both Graveyards
+      enter: [R 300, UP, R 3050]
+      search: [0, 300, -600, 900, -1200]
+      maps:
+        # one trap room; the sacks are listed in the order of the shortest round from the arrival spot
+        - names: [Painting Trial - Shadowed Hall, Painting Trial - The Shadowed Hall]
+          boss: true
+          segs: [[0.381, 0.324, 0.676], [0.5, 0.332, 0.668], [0.618, 0.332, 0.668]]
+          links: [[0.34, 0.381, 0.5], [0.34, 0.5, 0.618], [0.404, 0.381, 0.5], [0.404, 0.5, 0.618], [0.468, 0.381, 0.5], [0.468, 0.5, 0.618], [0.532, 0.381, 0.5], [0.532, 0.5, 0.618], [0.596, 0.381, 0.5], [0.596, 0.5, 0.618], [0.66, 0.381, 0.5], [0.66, 0.5, 0.618]]
+          arrival: [0.5, 0.618]
+          enemies: false
+          unchecked: true
+          trap_room:
+            sacks: [[0.548, 0.618], [0.628, 0.618], [0.436, 0.618], [0.372, 0.5], [0.468, 0.381], [0.628, 0.381]]
+            # the three levers and the four empty trap spots
+            fixtures: [[0.436, 0.381], [0.499, 0.5], [0.563, 0.5], [0.372, 0.381], [0.563, 0.381], [0.628, 0.5], [0.372, 0.618]]
+            ways_in: [[0.332, 0.5], [0.668, 0.618], [0.332, 0.618], [0.668, 0.5]]
+          steps: [sacks, waves]
