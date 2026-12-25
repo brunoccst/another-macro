@@ -40,7 +40,12 @@ object ItemCards {
 
     private class Line(val y: Double, val left: String, val level: String, val all: String)
 
-    fun cards(texts: List<Text>, detail: Detail): List<Card> {
+    /**
+     * The whole cards among [texts]. A card is known by the line under its name; with a [pitch], a
+     * name whose line under it was missed is still a card when it stands a whole number of rows from
+     * one that was found.
+     */
+    fun cards(texts: List<Text>, detail: Detail, pitch: Double? = null): List<Card> {
         val grouped = ArrayList<MutableList<Text>>()
         for (t in texts.filter { it.x < RIGHT }.sortedBy { it.y }) {
             val last = grouped.lastOrNull()
@@ -55,13 +60,29 @@ object ItemCards {
                 texts.filter { abs(it.y - y) <= SAME_LINE }.sortedBy { it.x }.joinToString(" ") { it.text },
             )
         }
-        return lines.zipWithNext().mapNotNull { (top, under) ->
-            val name = top.left.replace(ICON, "").trim()
-            if (top.y !in WHOLE || under.y - top.y !in UNDER || Ocr.norm(name).length < 2) return@mapNotNull null
+        fun named(line: Line): String? =
+            line.left.replace(ICON, "").trim().takeIf { line.y in WHOLE && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
+
+        fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
                 .sortedBy { it.x }.joinToString(" ") { it.text.trim() }
-            Card(name, detailOf(detail, under), wearer, top.y)
+            return Card(name, under?.let { detailOf(detail, it) }.orEmpty(), wearer, top.y)
         }
+
+        val found = lines.zipWithNext().mapNotNull { (top, under) ->
+            val name = named(top)
+            if (name == null || under.y - top.y !in UNDER) null else card(top, name, under)
+        }
+        if (pitch == null || found.isEmpty()) return found
+        val missed = lines.mapNotNull { line ->
+            val name = named(line) ?: return@mapNotNull null
+            val onRow = found.any { c ->
+                val rows = Math.round((line.y - c.y) / pitch)
+                rows != 0L && abs(line.y - c.y - rows * pitch) <= SAME_LINE
+            }
+            if (!onRow || found.any { abs(it.y - line.y) < pitch / 2 }) null else card(line, name, null)
+        }
+        return (found + missed).sortedBy { it.y }
     }
 
     private fun detailOf(kind: Detail, line: Line): String = when (kind) {
