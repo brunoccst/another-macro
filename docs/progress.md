@@ -202,7 +202,8 @@ Sealed Realm, where the enemies are the stops and the boss floor follows:
 [Transitory Time Space](knowledge-base/dungeons/transitory-time-space.md) and
 [Ephemeral Time Space](knowledge-base/dungeons/ephemeral-time-space.md).
 Built by hand: [Ruins of Rucyana](knowledge-base/dungeons/ruins-of-rucyana.md) passes the entrance room, takes the outer
-chests of whichever layout comes up (fighting the Ruins Undead in the way), meets the exit's condition, takes the Ingot
+chests of whichever layout comes up (fighting the Ruins Undead in the way), meets the exit's condition, goes back by the
+nearest corner teleporter (not run on the phone yet), takes the Ingot
 pots and the Treasure Room and leaves (2 green keys a run). Its first phone run (2026-12-24, by hand after the macro
 stopped, finished by hand) led to the rebuilt start and layout finding and to the Treasure Room and exit steps, none run
 on the phone yet. The Picture Room and the Darkness of Treasure are not built.

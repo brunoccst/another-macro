@@ -7743,8 +7743,11 @@ object AnotherDungeon {
     /**
      * Uses the teleporter near the party: walks its street, presses each "!" and, at the one that offers destinations,
      * the button for [fromCentre] ([Rucyana.destination]). Returns where it came out, only when that is by a stored teleporter.
+     * With [orNull] a teleporter that is not found or offers no such button gives null; else it stops the run.
      */
-    private fun takeTeleporter(r: Run, fromCentre: Boolean): Point {
+    private fun takeTeleporter(r: Run, fromCentre: Boolean): Point = takeTeleporter(r, fromCentre, orNull = false)!!
+
+    private fun takeTeleporter(r: Run, fromCentre: Boolean, orNull: Boolean): Point? {
         val ctx = r.ctx
         val what = if (fromCentre) "to a corner" else "back to the middle"
         task(r, "Looking for the teleporter $what")
@@ -7756,7 +7759,7 @@ object AnotherDungeon {
                 val spends = AreaNav.spends(words)
                 if (Rucyana.box(words, spends) == Rucyana.Box.DESTINATION) {
                     val button = Rucyana.destination(ctx.readText().map { it.text }, fromCentre)
-                    if (button == null) { closeBox(r); rucyanaStuck(r, "the teleporter offers no destination $what") }
+                    if (button == null) { closeBox(r); if (orNull) return null; rucyanaStuck(r, "the teleporter offers no destination $what") }
                     MacroLog.i("teleporter $what: \"$button\"")
                     if (tapText(r, button, exact = true, tries = 3) == null) rucyanaStuck(r, "the destination \"$button\" could not be pressed")
                     ctx.wait(2.0)
@@ -7776,6 +7779,7 @@ object AnotherDungeon {
             Stick.walk(ctx, dir, TELEPORT_HOLD)
             ctx.wait(0.4)
         }
+        if (orNull) return null
         rucyanaStuck(r, "no teleporter $what was found on the party's street")
     }
 
@@ -7888,15 +7892,29 @@ object AnotherDungeon {
 
     /** Back to the corner's teleporter, and through it to the middle. */
     private fun backToMiddle(r: Run, placed: Placed) {
-        val gear = placed.map.ways[placed.corner]
-        task(r, "Walking back to the corner teleporter")
+        val layout = placed.map.layout!!
         val here = partySeen(r, "where the walk back starts") ?: rucyanaStuck(r, "the party is not on the area map")
         r.pos = here; r.planPos = here
+        val near = Rucyana.nearestGear(layout, here, placed.map.ways, placed.alive)
+        MacroLog.i("back to the middle by corner ${near + 1}'s teleporter (the party started at corner ${placed.corner + 1}'s)")
+        walkToGear(r, placed, near)
+        if (takeTeleporter(r, fromCentre = false, orNull = near != placed.corner) != null) return
+        val what = "map ${r.map + 1}: corner ${near + 1}'s teleporter gave no way to the middle: walked to the starting corner's"
+        r.searched += what
+        Trail.fallback(r.ctx, what, r.trailFields())
+        val now = partySeen(r, "where the walk to the starting corner starts") ?: rucyanaStuck(r, "the party is not on the area map")
+        r.pos = now; r.planPos = now
+        walkToGear(r, placed, placed.corner)
+        takeTeleporter(r, fromCentre = false)
+    }
+
+    private fun walkToGear(r: Run, placed: Placed, corner: Int) {
+        val gear = placed.map.ways[corner]
+        task(r, "Walking to a corner teleporter to go back to the middle")
         clearWay(r, placed, gear)
         val leg = plannedLeg(r, placed.map, gear, "teleporter")
         if (leg != null) walkLeg(r, placed.map, leg, gear) else searchWalk(r, placed.map.layout!!, gear, "the corner teleporter (no stored way)")
         fight(r)
-        takeTeleporter(r, fromCentre = false)
     }
 
     /** From the middle teleporter down to the exit door's street: a short step right, the stairs, a short step left. */
