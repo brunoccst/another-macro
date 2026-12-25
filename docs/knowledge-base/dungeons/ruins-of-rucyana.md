@@ -125,6 +125,11 @@ when it is the day's. Southeast corner: the upper street (row 0.671) ends at 0.6
 one, a stair goes up from it to the fish statue on row 0.586. A lever on the lower street's wall says "Nothing happens.".
 A battle can start on a stair flick.
 
+Layout 2's stairs, read off the fully revealed area map on 2026-12-25, match the stored ones but for three: there is no
+stair at x 0.411 between rows 0.671 and 0.757 (the macro walked at it for minutes), the one between 0.586 and 0.671 is at
+x 0.412 (not 0.423), and there is one at x 0.566 between 0.327 and 0.414. The table under Extra: Map variation 2 holds the
+corrected values.
+
 ### What the macro's checks are based on
 
 The box's words: "won't be able to return" and "proceed" (the entrance door, answered Yes), "destination" (the teleporter),
@@ -236,11 +241,11 @@ Streets and stairs:
 |---|---|---|
 | 0.156 | 0.320 to 0.443; 0.475 to 0.659 | 0.361, 0.423, 0.505, 0.638 |
 | 0.242 | 0.300 to 0.525; 0.557 to 0.668 | 0.331, 0.617 |
-| 0.327 | 0.290 to 0.680 | 0.352, 0.659 |
+| 0.327 | 0.290 to 0.680 | 0.352, 0.566, 0.659 |
 | 0.414 | 0.311 to 0.412; 0.557 to 0.710 | 0.331, 0.392, 0.690 |
 | 0.500 | 0.300 to 0.402; 0.434 to 0.525; 0.547 to 0.699 | 0.371, 0.496, 0.556, 0.648 |
-| 0.586 | 0.290 to 0.436; 0.454 to 0.505; 0.547 to 0.669 | 0.423, 0.597 |
-| 0.671 | 0.300 to 0.464; 0.496 to 0.689 | 0.352, 0.411, 0.525, 0.648 |
+| 0.586 | 0.290 to 0.436; 0.454 to 0.505; 0.547 to 0.669 | 0.412, 0.597 |
+| 0.671 | 0.300 to 0.464; 0.496 to 0.689 | 0.352, 0.525, 0.648 |
 | 0.757 | 0.311 to 0.546; 0.566 to 0.680 | 0.383, 0.494, 0.627 |
 | 0.844 | 0.331 to 0.659 | - |
 

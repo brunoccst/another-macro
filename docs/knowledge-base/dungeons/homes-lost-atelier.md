@@ -138,7 +138,48 @@ subpage, read 2026-12-23.)
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Last phone check: 2026-12-25.
+
+### How it is entered
+
+Red keys. The first visit plays the Bard's story talk (about 2 minutes) before the Collection Room, the only room with
+the Bard and the paintings. Its title is "Home's Lost Atelier".
+
+From where the party arrives (beside the Bard): right for 300 ms, up the stair, right for about 600 ms stands by the
+Graveyard of Sorrow painting; the Graveyard of Tears painting (level 80) is further right. The painting says "It's a
+painting of the Graveyard of Sorrow.", then "You can't return here if you take on the painting trial. Take on the trial?
+Recommended Lvl: 72." with Take on the trial / Check the trial's contents / Cancel. No stones are asked.
+
+### Route per map
+
+| Map | Spot | Phone x, y | Seen | Note |
+|---|---|---|---|---|
+| Collection Room | Graveyard of Sorrow painting | - | 2026-12-25 | by the holds above |
+
+After the boss the party is back in the Collection Room by the Bard, who has a "!" (menu: Exchange for an item / Check
+records / Confirm rewards / Cancel). The room then shows no field menu. Up from the Bard's side is the back door: "You can
+return to the Spacetime Rift through here.", then "Leave the dungeon?" Yes.
+
+### What the macro's checks are based on
+
+The painting's words above ("Graveyard of Sorrow", "72", "Take on the trial", "Check the trial's contents"); the room
+after the boss is told by the Bard's name or his "!" with no field menu.
+
+### Fallbacks left
+
+- The macro's painting walk, its way out by the back door and the sparkle search were written after the run, not run on
+  the phone yet.
+- Sparkles: none of the 6 was picked up on 2026-12-25 (the party stopped about 0.007 of the map short, and the stars
+  were looked for only by the party).
+
+### Open questions
+
+- Whether the sparkles' positions drawn on the wiki are right once the party reaches them.
+
+### History
+
+- 2026-12-25, red key: cleared with help (painting picked by hand, stopped by hand after the boss). Map 1 clock 15:00,
+  map 5 chest Prayer Script x1.
 
 ## Icons on the area maps
 Source: the seven pictures on the wiki page above, read 2026-12-23 with a grid laid over them. No image

@@ -229,6 +229,9 @@ object AnotherDungeon {
         val clock: Boolean = false,
         /** `trader: true`: someone offers an exchange for the dungeon's currency; it is closed, never taken. */
         val trader: Boolean = false,
+        /** The taken route's walk from the arrival spot to its painting (`enter:`) and its level (`level:`), for the step "painting". */
+        val enter: List<String> = emptyList(),
+        val paintingLevel: String = "",
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -310,6 +313,10 @@ object AnotherDungeon {
     private const val DRAFTED_EXIT_END = 0.036
     private const val BOSS_STEPS = 48
     private const val OUT_TRIES = 3
+    /** Most talk boxes tapped through at a painting or with the trader. */
+    private const val TALK_BOXES = 8
+    /** Walks by the area map toward one spot that may fail before it is given up. */
+    private const val WALK_TRIES = 2
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -547,7 +554,8 @@ object AnotherDungeon {
             area?.takeIf { it in areas }, areas.keys.toList(),
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
-            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true)
+            }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true,
+            enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "")
     }
 
     /**
@@ -731,6 +739,8 @@ object AnotherDungeon {
         val walls = mutableListOf<Triple<Double, Double, Double>>()
         /** Stairs (x, y of the street they leave from) the party could not reach although the street was cut at its wall: left out of every live map. */
         val deadStairs = mutableListOf<Pair<Double, Double>>()
+        /** Walks by the area map that did not arrive, by map and spot. */
+        val failedWalks = HashMap<String, Int>()
         /** The clock as read along the run (`clock:` dungeons): "map 2 14:56". */
         val clock = ArrayList<String>()
         /** Presses on a way out after the last map (`trader:` dungeons). */
@@ -2875,10 +2885,18 @@ object AnotherDungeon {
 
     /** A walk by the area map (a look after every move) instead of fixed steps: noted for the run's report. */
     private fun searchWalk(r: Run, l: AreaNav.Layout, goal: Point, what: String): Boolean {
+        val spot = "${r.map}:${"%.2f".format(goal.x)},${"%.2f".format(goal.y)}"
+        if ((r.failedWalks[spot] ?: 0) >= WALK_TRIES) {
+            val line = "map ${r.map + 1}: gave up walking to ${fmt(goal)} ($what): $WALK_TRIES walks did not get there"
+            MacroLog.i(line); if (line !in r.discovered) r.discovered += line
+            return false
+        }
         FieldCheck.clear(r.ctx, "before a walk by the area map", deep = true)
         r.searched += "map ${r.map + 1}: $what"
         r.ctx.count("area_map_walks")
-        return r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, l, goal, onStep(r)) }
+        val got = r.ctx.timed("off path: walk by the area map") { AreaNav.walkLayout(r.ctx, usable(r, l, r.pos, goal), goal, onStep(r)) }
+        if (!got) r.failedWalks[spot] = (r.failedWalks[spot] ?: 0) + 1
+        return got
     }
 
     /**
@@ -3417,6 +3435,22 @@ object AnotherDungeon {
             out = out.filter { it !in hit } + joined
         }
         return AreaNav.Layout(out, l.links, l.slopes)
+    }
+
+    /** Stairs that no flick took ([x] on the row [y]): told in the report, and no later walk on this map plans them. */
+    private fun noteDeadStairs(r: Run, x: Double, y: Double) {
+        if (r.deadStairs.any { abs(it.first - x) < 0.012 && abs(it.second - y) < AreaNav.ROW_TOL }) return
+        r.deadStairs += x to y
+        val line = "map ${r.map + 1}: no flick took the stairs at x ${"%.3f".format(x)} (row ${"%.3f".format(y)}): left out for the rest of this map; check the stored stairs"
+        MacroLog.i(line); r.discovered += line
+        Trail.missing(r.ctx, line, r.trailFields())
+    }
+
+    /** [l] without what this map's walks proved wrong ([cutKnown]), unless that leaves no way from the party to [goal]. */
+    private fun usable(r: Run, l: AreaNav.Layout, from: Point?, goal: Point): AreaNav.Layout {
+        if (r.deadStairs.isEmpty() && r.walls.isEmpty()) return l
+        val cut = cutKnown(r, l)
+        return if (from != null && AreaNav.moves(cut, from, goal) != null) cut else l
     }
 
     /** The live map [l] without the learned walls and the listed gaps of the map the run is on. */
@@ -4110,10 +4144,10 @@ object AnotherDungeon {
      * The stars of a sparkle where the one under a party standing on its spot shows: the screen is watched for a few
      * frames (the stars come and go) and every one seen there is kept. Empty when none showed.
      */
-    private fun twinkles(ctx: Context): List<Point> {
+    private fun twinkles(ctx: Context, wide: Boolean = false): List<Point> {
         val seen = mutableListOf<Point>()
         for (frame in 0 until TWINKLE_FRAMES) {
-            seen += twinkleStars(ctx)
+            seen += twinkleStars(ctx, wide)
             // nothing after half the frames: there is no sparkle here
             if (seen.isEmpty() && frame >= TWINKLE_FRAMES / 2) break
             ctx.wait(0.2)
@@ -4122,10 +4156,11 @@ object AnotherDungeon {
     }
 
     /** The stars in the sparkle's part of the screen right now (a fresh capture), as fractions of the screen. */
-    private fun twinkleStars(ctx: Context): List<Point> {
+    private fun twinkleStars(ctx: Context, wide: Boolean = false): List<Point> {
         val bgr = ctx.colorMat() ?: return emptyList()
         val w = bgr.cols(); val h = bgr.rows()
-        val x0 = (TWINKLE_X.start * w).toInt(); val x1 = (TWINKLE_X.endInclusive * w).toInt()
+        val xs = if (wide) WIDE_TWINKLE_X else TWINKLE_X
+        val x0 = (xs.start * w).toInt(); val x1 = (xs.endInclusive * w).toInt()
         val y0 = (TWINKLE_Y.start * h).toInt(); val y1 = (TWINKLE_Y.endInclusive * h).toInt()
         val part = bgr.submat(y0, y1, x0, x1)
         val small = org.opencv.core.Mat()
@@ -4135,9 +4170,30 @@ object AnotherDungeon {
         small.get(0, 0, pixels)
         val found = Twinkle.find(pixels, small.cols(), small.rows())
             .map { Point((x0 + it.x / scale) / w, (y0 + it.y / scale) / h) }
-            .filter { it.x in STAR_X && it.y in STAR_Y }
+            .filter { it.x in (if (wide) WIDE_STAR_X else STAR_X) && it.y in STAR_Y }
         listOf(bgr, part, small).forEach { it.release() }
         return found
+    }
+
+    /**
+     * No light by the party: one seen elsewhere on the ground is walked to, until it shows by the party. A light that
+     * never gets there (scenery) is given up and the walk taken back. True when the party now stands by a light.
+     */
+    private fun walkToLight(r: Run): Boolean {
+        val ctx = r.ctx
+        var walked = 0L
+        for (step in 0 until LIGHT_STEPS) {
+            val x = twinkles(ctx, wide = true).map { it.x }.filter { it !in STAR_X }.minByOrNull { abs(it - 0.5) } ?: break
+            val hold = (abs(x - 0.5) * LIGHT_MS_PER_SCREEN).toLong().coerceIn(150L, 1200L) * (if (x < 0.5) -1 else 1)
+            MacroLog.i("a sparkle light at screen x ${"%.3f".format(x)}: walking to it")
+            r.unsure = true
+            Stick.walk(ctx, if (hold < 0) -1.0 else 1.0, abs(hold)); ctx.wait(0.4)
+            walked += hold
+            fight(r)
+            if (twinkles(ctx).isNotEmpty()) return true
+        }
+        if (abs(walked) >= 150) { Stick.walk(ctx, if (walked < 0) 1.0 else -1.0, abs(walked)); ctx.wait(0.4); fight(r) }
+        return false
     }
 
     /**
@@ -4163,7 +4219,8 @@ object AnotherDungeon {
                     lights[0]++
                 }
             }
-            val seen = twinkles(ctx)
+            var seen = twinkles(ctx)
+            if (seen.isEmpty() && walkToLight(r)) seen = twinkles(ctx)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
             lights[0]++
             MacroLog.i("sparkle lights seen at ${seen.map { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }.distinct().take(8).joinToString()}")
@@ -4813,6 +4870,10 @@ object AnotherDungeon {
                     walkTo(plan.x)
                 }
                 is Route.Step.Flick -> {
+                    // stairs that already failed on this map are not tried again while there is another way to the goal
+                    if (r.deadStairs.any { abs(it.first - plan.x) < 0.012 && abs(it.second - plan.y) < AreaNav.ROW_TOL } && AreaNav.moves(cutKnown(r, l), p, goal) != null) {
+                        r.pos = p; offPath("those stairs failed before"); return
+                    }
                     // a battle since the last read (on this walk or at a stop before it): read the real spot once, stairs need it
                     val fought = Route.disturbed || r.foughtSinceRead
                     if (fought && !resync("before the stairs after a battle")) { r.pos = p; offPath("not on the street the path expects"); return }
@@ -4872,8 +4933,9 @@ object AnotherDungeon {
                                 if (attempt > 1) noteStairs(st, p.x, plan.x, fromRead)
                                 break
                             }
-                            // the view hardly moved: a missed flick. Twice it is flicked again a little to the side before the area map is opened
-                            // (the minimap still tells when the party did change row; where the camera lags, a still view proves nothing)
+                            // the view hardly moved: a missed flick. The minimap tells when the party did change row, or how far from the stairs it
+                            // stands; with neither, the area map is read below, never a flick to the side from a spot only followed by hold times
+                            // (where the camera lags, a still view proves nothing)
                             if (!battle && change < t.flickChange && attempt <= 2 && !Route.cameraLags) {
                                 val mini = if (MiniMap.compare) null else
                                     try { MiniMap.locate(ctx, l, listOf(next, Point(p.x, plan.y))) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null }
@@ -4884,9 +4946,10 @@ object AnotherDungeon {
                                 if (off != null) {
                                     MacroLog.i("flick ${st} (try $attempt) did not move the view: the minimap shows x ${"%.3f".format(off.x)}, walking to the stairs ${"%.3f".format(at)}")
                                     p = off; r.readAt = off; offsetIdx = usedIdx
-                                } else MacroLog.i("flick ${st} (try $attempt) did not move the view: again, a little to the side")
-                                Route.unseen = false
-                                continue
+                                    Route.unseen = false
+                                    continue
+                                }
+                                MacroLog.i("flick ${st} (try $attempt) did not move the view: reading the map before flicking again")
                             }
                             // check on the map: on the far end of the stairs, or still at their foot?
                             fun flickSpot() = AreaNav.look(ctx, why = "after the flick ${st}: did it take the stairs") { emptyList() }.candidates.filter { Route.segOf(l, it) != null }
@@ -4923,7 +4986,7 @@ object AnotherDungeon {
                             return
                         } finally { ctx.timings.end(stairsPart) }
                     }
-                    if (!took) { r.pos = p; offPath("the flick ${st} didn't take the stairs in $STAIRS_TRIES tries"); return }
+                    if (!took) { r.pos = p; noteDeadStairs(r, plan.x, p.y); offPath("the flick ${st} didn't take the stairs in $STAIRS_TRIES tries"); return }
                     plan = next
                     // the party comes off the stairs where it went on (the data can be a little off)
                     p = Point(p.x, next.y)
@@ -5174,7 +5237,7 @@ object AnotherDungeon {
     private fun plannedLeg(r: Run, ms: MapSpec, goal: Point, target: String): Route.Leg? {
         val l = ms.layout ?: return null
         val from = r.pos ?: return null
-        return Route.plan(l, table(r.ctx, ms), from, goal, target)
+        return Route.plan(usable(r, l, from, goal), table(r.ctx, ms), from, goal, target)
     }
 
 
@@ -6447,6 +6510,12 @@ object AnotherDungeon {
     private val TWINKLE_X = 0.37..0.65
     private val TWINKLE_Y = 0.45..0.60
     private const val TWINKLE_FRAMES = 8
+    /** The same for a light away from the party: the whole ground beside the screen's buttons. */
+    private val WIDE_STAR_X = 0.08..0.88
+    private val WIDE_TWINKLE_X = 0.06..0.90
+    /** Hold for one screen width of walking, a first guess that each new look corrects; and the most walks toward a light. */
+    private const val LIGHT_MS_PER_SCREEN = 1600.0
+    private const val LIGHT_STEPS = 3
     private const val SPARKLE_TAP_Y = 0.527
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
@@ -6741,6 +6810,7 @@ object AnotherDungeon {
             "gate" -> "taking the gate (uses an item)"
             "mission" -> "reading the active mission"
             "settle" -> "waiting for the next map to show"
+            "painting" -> "walking to the painting and taking on its trial"
             "rucyana_entrance" -> "the entrance room's door"
             "rucyana" -> "the teleporter, the outer chests and the exit's inscription"
             "up", "down" -> "taking the stairs ${parts[0].lowercase()}"
@@ -7141,6 +7211,8 @@ object AnotherDungeon {
                 "DOWN" -> AreaNav.flickSettled(ctx, up = false)
                 // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
                 "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
+                // "painting": walk to the chosen painting and take on its trial
+                "PAINTING" -> { painting(r); return }
                 // "rucyana_entrance": the room before the one large map: its door asks, Yes, and the map follows
                 "RUCYANA_ENTRANCE" -> {
                     rucyanaEntrance(r)
@@ -7466,7 +7538,7 @@ object AnotherDungeon {
         for ((i, chest) in chests.withIndex()) {
             clearWay(r, placed, chest)
             // each leg is planned from where the party stands now (a fight or a search can have moved it)
-            val leg = r.pos?.let { Route.plan(layout, table(ctx, placed.map), it, chest, "chest ${i + 1}")?.copy(chest = i) }
+            val leg = r.pos?.let { Route.plan(usable(r, layout, it, chest), table(ctx, placed.map), it, chest, "chest ${i + 1}")?.copy(chest = i) }
             takeChest(r, placed.map.copy(chests = chests, path = listOfNotNull(leg)), chest)
         }
         val ms = placed.map.copy(chests = chests, path = emptyList())
@@ -7538,7 +7610,7 @@ object AnotherDungeon {
             resultsMs += System.currentTimeMillis() - r0
             // (for tuning how long the boss's result screens take)
             if (wasBoss) MacroLog.i("boss results ${Battle.clock()}: ${seen.take(70)}")
-        }) { c ->
+        }, over = { c -> r.spec.trader && (wasBoss || r.onBossMap) && inTraderRoom(c) }) { c ->
             // the enemies' names show while a skill list is open: look on the boss's map
             // (a dungeon with several boss maps names each one's boss on the map; which room it is may not be known)
             val bosses = r.spec.maps.mapNotNull { it.bossName }.ifEmpty { listOfNotNull(r.spec.boss.takeIf { it.isNotEmpty() }) }
@@ -7643,6 +7715,103 @@ object AnotherDungeon {
     }
 
     // --- 6. the end ------------------------------------------------------------------
+    /** The room a `trader:` dungeon ends in, which has no field menu: its trader's talk or "!" shows. */
+    private fun inTraderRoom(ctx: Context): Boolean {
+        if (ctx.find("field_menu_button") != null || Battle.inBattle(ctx)) return false
+        if (ctx.find(BUBBLE) != null || ctx.find(BUBBLE_CORE) != null) return true
+        return ctx.readText().any { "mysterious bard" in Ocr.norm(it.text) }
+    }
+
+    /**
+     * One try at leaving that room: the trader's talk and menu are closed (nothing exchanged), then a flick up to the
+     * back door, its sign tapped, and its question answered by [answerPortal].
+     */
+    private fun leaveTraderRoom(r: Run) {
+        val ctx = r.ctx
+        task(r, "Leaving by the back door")
+        for (box in 0 until TALK_BOXES) {
+            val lines = ctx.readText()
+            if (answerPortal(r, lines)) return
+            if (closeTrader(r, lines)) continue
+            if (lines.none { "mysterious bard" in Ocr.norm(it.text) }) break
+            ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+        }
+        AreaNav.flickSettled(ctx, up = true)
+        ctx.wait(1.0)
+        for (step in 0 until 5) {
+            val lines = ctx.readText()
+            if (answerPortal(r, lines)) return
+            if (closeTrader(r, lines)) return
+            if (lines.any { "spacetime rift" in Ocr.norm(it.text) }) { ctx.tap(Point(0.5, 0.85)); ctx.wait(1.5); continue }
+            ctx.refresh()
+            val door = ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) } ?: break
+            ctx.tap(door); ctx.wait(1.5)
+        }
+    }
+
+    /**
+     * The step "painting": the walk to the chosen painting (the route's `enter:` steps, from where the party arrives),
+     * then its "!". The trial is taken only when the talk named this painting and the question spends nothing.
+     */
+    private fun painting(r: Run) {
+        val ctx = r.ctx
+        if (r.dry) ctx.stop("failed: dry run: the painting's question would be answered: run without Dry run, or from = ${r.map + 2}")
+        val words = r.spec.routes[r.spec.route]?.map { Ocr.norm(it) } ?: emptyList()
+        task(r, "Walking to the painting")
+        for (step in r.spec.enter) {
+            val p = step.trim().uppercase().split(Regex("\\s+"))
+            when (p[0]) {
+                "UP" -> AreaNav.flickSettled(ctx, up = true)
+                "DOWN" -> AreaNav.flickSettled(ctx, up = false)
+                "L", "R" -> { Stick.walk(ctx, if (p[0] == "L") -1.0 else 1.0, p.getOrNull(1)?.toLongOrNull() ?: 500); ctx.wait(0.5) }
+                else -> MacroLog.i("unknown painting step '$step'")
+            }
+        }
+        // a wrong painting stands further on, so the look goes a little back and forth around the stored spot
+        val nudges = longArrayOf(0, 150, -300, -150, 450)
+        for (nudge in nudges) {
+            if (nudge != 0L) { Stick.walk(ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); ctx.wait(0.4) }
+            var bubble: Match? = null
+            val until = System.currentTimeMillis() + 2500
+            while (bubble == null && System.currentTimeMillis() < until) {
+                ctx.refresh()
+                bubble = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE)
+                if (bubble == null) ctx.wait(0.3)
+            }
+            if (bubble == null) continue
+            ctx.tap(bubble); ctx.wait(1.0)
+            var named = false
+            for (box in 0 until TALK_BOXES) {
+                val text = stableText(ctx)
+                val lines = ctx.readText()
+                val all = Ocr.norm(text)
+                MacroLog.i("painting: ${text.take(160)}")
+                if (purchaseHit(ctx, all) != null || buyWords(ctx).any { it in all }) ctx.stop("${r.spec.name}: safety stop at the painting, something is asked to be bought: '${text.take(120)}'; nothing bought")
+                if (words.isNotEmpty() && words.all { it in all }) named = true
+                val take = lines.filter { Ocr.norm(it.text) == "take on the trial" }.maxByOrNull { it.center.y }
+                if (take != null && lines.any { "check the trial" in Ocr.norm(it.text) }) {
+                    if (named && r.spec.paintingLevel in all && DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                        MacroLog.i("painting: taking on the trial")
+                        ctx.tapExact(take.center); ctx.wait(2.0)
+                        waitForField(ctx, 15)
+                        r.expect = r.map + 1; r.moved = true
+                        return
+                    }
+                    break
+                }
+                // another painting, or the trader beside it: closed
+                if (closeTrader(r, lines) || ("painting of" in all && !named)) break
+                ctx.refresh()
+                if (ctx.find("field_menu_button") != null) break
+                ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+            }
+            closeBox(r)
+        }
+        Trail.missing(ctx, "map ${r.map + 1}: the painting's \"!\" was not found", r.trailFields())
+        ctx.stop("${r.spec.name}: stopped, the painting was not found; " + (if (r.entered) "key spent, " else "") +
+            "party still inside. Take on the painting by hand, then start again with from = ${r.map + 2} (no key is spent)")
+    }
+
     /** Tap through the completion screens, noting a White Key / Phantom Crystal Dimension. */
     private fun finish(r: Run): String = r.ctx.timed("after the last map") { finishInner(r) }
 
@@ -7667,6 +7836,7 @@ object AnotherDungeon {
                 return if (r.phantom) phantomDone(r) else "${r.spec.name} done"
             }
             if (Battle.inBattle(ctx)) { fight(r); return@repeat }
+            if (r.spec.trader && !r.leftDungeon && r.outTries < OUT_TRIES && inTraderRoom(ctx)) { r.outTries++; leaveTraderRoom(r); return@repeat }
             val lines = ctx.readText()
             // (for tuning how long the screens after the last map take)
             MacroLog.i("after the last map ${Battle.clock()}: ${lines.joinToString(" | ") { it.text }.take(70)}")

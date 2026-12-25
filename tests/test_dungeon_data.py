@@ -70,7 +70,7 @@ def test_dungeon_block_keys(name):
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps", "tested"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
-        assert set(route) == {"boss", "words", "maps"}, (name, r)
+        assert set(route) - {"enter", "level"} == {"boss", "words", "maps"}, (name, r)
 
 
 def test_side_rooms_belong_to_a_chest():
