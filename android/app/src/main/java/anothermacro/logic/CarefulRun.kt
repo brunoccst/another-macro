@@ -25,7 +25,8 @@ object CarefulRun {
         fun at(p: Point) = Point(x(p.x), y(p.y))
         fun layout(l: AreaNav.Layout) = AreaNav.Layout(
             l.segs.map { AreaNav.Seg(y(it.y), x(it.x1), x(it.x2)) }, l.links.map { AreaNav.Link(x(it.x), y(it.y1), y(it.y2)) },
-            l.slopes.map { AreaNav.Slope(x(it.x1), y(it.y1), x(it.x2), y(it.y2)) })
+            l.slopes.map { AreaNav.Slope(x(it.x1), y(it.y1), x(it.x2), y(it.y2)) },
+            l.warps.map { AreaNav.Warp(x(it.x1), y(it.y1), x(it.x2), y(it.y2)) })
         val identity get() = scale == 1.0 && dx == 0.0 && dy == 0.0
     }
 

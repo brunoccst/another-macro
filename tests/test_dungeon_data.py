@@ -10,7 +10,7 @@ from another_macro.dungeon_draft import PICTURE
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
 KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost", "routes", "pick", "currency", "portal", "ship", "decline_boxes", "layouts", "clock", "trader"}
-MAP_KEYS = {"chests_unknown", "starts", "names", "segs", "links", "slopes", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
+MAP_KEYS = {"warps", "chests_unknown", "starts", "names", "segs", "links", "slopes", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
@@ -219,6 +219,12 @@ def test_stored_streets_join_every_stop(did, idx, m):
         ends = [s for s in layout.segs if (abs(s.y - k.y1) < dr.LINK_TOL and abs(s.x2 - k.x1) < dr.LINK_TOL)
                 or (abs(s.y - k.y2) < dr.LINK_TOL and abs(s.x1 - k.x2) < dr.LINK_TOL)]
         assert len(ends) == 2, f"the slope from x {k.x1} to {k.x2} does not join two streets' ends"
+        both = joined[ends[0]] | joined[ends[1]]
+        for s in both:
+            joined[s] = both
+    for w in m.get("warps", []):
+        ends = [dr.seg_of(layout, spot(p)) for p in (w[:2], w[2:])]
+        assert all(ends), f"the \"!\" pair {w} stands on no street"
         both = joined[ends[0]] | joined[ends[1]]
         for s in both:
             joined[s] = both

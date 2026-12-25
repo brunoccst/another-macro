@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 81 / 82 |
+| Dungeons with a macro | 82 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 20 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 75 / 81 |
+| Dungeon macros not tested yet | 76 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -56,6 +56,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Saki's Dream World | built, not tested | ✅ | - | ✅ |
 | Dragon Palace | built, not tested | ✅ | - | ✅ |
 | Miglance Castle | built, not tested | ✅ | - | ✅ |
+| Mementos | built, not tested | ✅ | - | ✅ |
 | Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
 | Another Grave | built, not tested | ✅ | - | ✅ |
 | Darkrealm - Wyrmking's Domain | built, not tested | ✅ | - | ✅ |
@@ -113,7 +114,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
-| Mementos | - | ✅ | - | ✅ |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
@@ -180,6 +180,7 @@ Drafted from their pages and not run on the phone yet (first runs line each map 
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),
 [Corridor of Time Layers](knowledge-base/dungeons/corridor-of-time-layers.md),
+[Mementos](knowledge-base/dungeons/mementos.md),
 [Hanging Garden](knowledge-base/dungeons/hanging-garden.md) and Antiquity Zerberiya Continent:
 [Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md),
 [Shade](knowledge-base/dungeons/antiquity-zerberiya-continent-shade.md) and

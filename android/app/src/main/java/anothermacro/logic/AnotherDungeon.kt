@@ -152,7 +152,7 @@ object AnotherDungeon {
         val searches get() = ways.size >= 3 || searchWays && ways.size == 2
         /** The same map drawn [dx] further right. */
         fun shifted(dx: Double) = copy(
-            layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }, l.slopes.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }) },
+            layout = layout?.let { l -> AreaNav.Layout(l.segs.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.links.map { it.copy(x = it.x + dx) }, l.slopes.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }, l.warps.map { it.copy(x1 = it.x1 + dx, x2 = it.x2 + dx) }) },
             gaps = gaps.map { Triple(it.first, it.second + dx, it.third + dx) },
             chests = chests.map { Point(it.x + dx, it.y) }, exit = exit?.let { Point(it.x + dx, it.y) },
             sparkles = sparkles.map { Point(it.x + dx, it.y) },
@@ -469,9 +469,10 @@ object AnotherDungeon {
             val segs = lists(m["segs"]).map { AreaNav.Seg(it[0], it[1], it[2]) }
             val links = lists(m["links"]).map { AreaNav.Link(it[0], it[1], it[2]) }
             val slopes = lists(m["slopes"]).map { AreaNav.Slope(it[0], it[1], it[2], it[3]) }
+            val warps = lists(m["warps"]).map { AreaNav.Warp(it[0], it[1], it[2], it[3]) }
             return MapSpec(
                 (m["names"] as List<*>).map { it.toString() },
-                if (segs.isEmpty()) null else cutGaps(AreaNav.Layout(segs, links, slopes), lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) }),
+                if (segs.isEmpty()) null else cutGaps(AreaNav.Layout(segs, links, slopes, warps), lists(m["gaps"]).map { Triple(it[0], it[1], it[2]) }),
                 lists(m["chests"]).map { Point(it[0], it[1]) },
                 nums(m["exit"])?.let { Point(it[0], it[1]) },
                 m["boss"] == true,
@@ -1613,8 +1614,15 @@ object AnotherDungeon {
             }
             if (mark == null) { MacroLog.i("route choice: no \"!\" or sign at ${fmt(target)}"); continue }
             ctx.tap(mark); ctx.wait(1.5)
+            val before = answered.size
             val taken = readChoice(r, idx, chosen, answered)
-            if (taken == null) continue
+            // on a map with "!" pairs a press can have moved the party: its spot is read before the next walk
+            if (taken == null) { if (ms.layout?.warps?.isNotEmpty() == true) r.unsure = true; continue }
+            // a question that named another route: its spot is kept, for a run that picks that one
+            if (!taken && answered.size > before) RouteChoice.named(answered.last(), r.spec.routes).singleOrNull()?.takeIf { it != chosen }?.let { other ->
+                ms.choice.indices.minByOrNull { abs(ms.choice[it].x - target.x) + abs(ms.choice[it].y - target.y) }
+                    ?.let { runCatching { ctx.store.put("route.${r.spec.id}.$other", "$it") } }
+            }
             if (taken) {
                 val spot = ms.choice.indices.minByOrNull { abs(ms.choice[it].x - target.x) + abs(ms.choice[it].y - target.y) }
                 runCatching { ctx.store.put(key, "$spot") }
@@ -3612,7 +3620,7 @@ object AnotherDungeon {
             val joined = AreaNav.Seg(st.y, minOf(st.x1, hit.minOfOrNull { it.x1 } ?: st.x1), maxOf(st.x2, hit.maxOfOrNull { it.x2 } ?: st.x2))
             out = out.filter { it !in hit } + joined
         }
-        return AreaNav.Layout(out, l.links, l.slopes)
+        return l.with(segs = out)
     }
 
     /** Stairs that no flick took ([x] on the row [y]): told in the report, and no later walk on this map plans them. */
@@ -3635,7 +3643,7 @@ object AnotherDungeon {
     private fun cutKnown(r: Run, l: AreaNav.Layout): AreaNav.Layout {
         val cut = cutGaps(cutWalls(l, r.walls), r.spec.maps.getOrNull(r.map)?.gaps ?: emptyList())
         if (r.deadStairs.isEmpty()) return cut
-        return AreaNav.Layout(cut.segs, cut.links.filterNot { k -> r.deadStairs.any { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } }, cut.slopes)
+        return cut.with(links = cut.links.filterNot { k -> r.deadStairs.any { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } })
     }
 
     /** The live map without the street ends discovery learned: each wall splits its street (the picture draws the two pieces as one). */
@@ -3648,7 +3656,7 @@ object AnotherDungeon {
                 else listOfNotNull(if (sg.x1 < x - 0.015) AreaNav.Seg(sg.y, sg.x1, x - 0.015) else null, AreaNav.Seg(sg.y, x - 0.003, sg.x2))
             }
         }
-        return AreaNav.Layout(segs, l.links, l.slopes)
+        return l.with(segs = segs)
     }
 
     /**
@@ -3663,7 +3671,7 @@ object AnotherDungeon {
         val segs = if (near != null && gap < 0.06)
             l.segs.map { if (it === near) AreaNav.Seg(it.y, minOf(it.x1, party.x - 0.004), maxOf(it.x2, party.x + 0.004)) else it }
         else l.segs + AreaNav.Seg(party.y, party.x - 0.03, party.x + 0.03)
-        return AreaNav.Layout(segs, l.links, l.slopes)
+        return l.with(segs = segs)
     }
 
     /** The live map's streets and stairs in the log (for working out why a plan found no route). */
@@ -3684,7 +3692,7 @@ object AnotherDungeon {
                 r.deadStairs.none { (x, y) -> abs(k.x - x) < 0.012 && (abs(k.y1 - y) < AreaNav.ROW_TOL || abs(k.y2 - y) < AreaNav.ROW_TOL) } &&
                 live.links.none { abs(it.x - k.x) < 0.03 && abs(it.y1 - k.y1) < 0.02 && abs(it.y2 - k.y2) < 0.02 }
         }
-        return AreaNav.Layout(live.segs, live.links + added, live.slopes) to added
+        return live.with(links = live.links + added) to added
     }
 
     /** Which way the plan's first walk goes from [party]: +1 right, -1 left, 0 if it starts with stairs or has no walk. */
@@ -5046,7 +5054,7 @@ object AnotherDungeon {
         // a leg to a sparkle with no stairs on the way needs no exact spot: the sparkle is found on screen,
         // and its pickup puts the party on its spot. The unsure spot is read later only if the sparkle
         // doesn't show (saves an area-map look)
-        val roughOk = leg.sparkle != null && steps.none { it is Route.Step.Flick }
+        val roughOk = leg.sparkle != null && steps.none { it is Route.Step.Flick || it is Route.Step.Warp }
         if (r.unsure && roughOk) MacroLog.i("path to ${leg.target}: no stairs, no map look for the spot")
         if (r.unsure && !roughOk && !resync("before the leg (the spot is unsure)")) { r.pos = p; offPath("not on the street the path expects"); return }
         for (st in steps) {
@@ -5055,6 +5063,15 @@ object AnotherDungeon {
                 is Route.Step.Hold -> {
                     plan = Route.walked(l, plan, st.right, t.distance(st.ms.toDouble()))
                     walkTo(plan.x)
+                }
+                is Route.Step.Warp -> {
+                    val told = "map ${r.map + 1}: moved by a \"!\" pair (not checked on the phone)"
+                    if (ms.unchecked && told !in r.searched) r.searched += told
+                    AreaNav.takeWarp(ctx)
+                    if (fight(r)) Route.disturbed = true
+                    p = st.to; plan = st.to
+                    // where the party came out is read: a "!" that did nothing leaves it on the other street
+                    if (!resync("after a \"!\" pair")) { r.pos = p; offPath("the \"!\" pair did not lead where it is drawn"); return }
                 }
                 is Route.Step.Flick -> {
                     // stairs that already failed on this map are not tried again while there is another way to the goal

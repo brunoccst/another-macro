@@ -29,6 +29,8 @@ object Route {
     sealed class Step {
         data class Hold(val right: Boolean, val ms: Long) : Step() { override fun toString() = "${if (right) "R" else "L"} $ms" }
         data class Flick(val up: Boolean) : Step() { override fun toString() = if (up) "U" else "D" }
+        /** Press the "!" here: the party is moved to [to]. Only planned at run time, never written in a macro file. */
+        data class Warp(val to: Point) : Step() { override fun toString() = "!" }
     }
 
     /** One stop of a path: a chest ([chest], 0-based), a sparkle, a fish, a bait jar, a Horror (each 0-based) or the exit, and the steps to it. */
@@ -99,26 +101,30 @@ object Route {
      * street's end held into the wall. Null when the layout has no way there.
      */
     fun plan(l: AreaNav.Layout, t: Table, from: Point, to: Point, target: String): Leg? {
-        val moves = AreaNav.moves(l, from, to) ?: return null
+        val moves = AreaNav.route(l, from, to) ?: return null
         val steps = ArrayList<Step>()
         var pos = from
         for ((k, mv) in moves.withIndex()) {
-            val (up, x) = mv
-            if (up != null) {
-                steps += Step.Flick(up)
-                pos = climbed(l, Point(x, pos.y), up) ?: return null
-                continue
+            when (mv) {
+                is AreaNav.Move.Climb -> {
+                    steps += Step.Flick(mv.up)
+                    pos = climbed(l, pos, mv.up) ?: return null
+                }
+                is AreaNav.Move.Warp -> { steps += Step.Warp(mv.to); pos = mv.to }
+                is AreaNav.Move.Walk -> {
+                    val x = mv.x
+                    val s = segOf(l, pos)
+                    var d = x - pos.x
+                    if (k == moves.size - 1 && s != null) {
+                        val end = if (d > 0) l.hi(s) else l.lo(s)
+                        if (abs(end - x) <= WALL_SNAP && abs(end - pos.x) > t.minWalk) d = end - pos.x + (if (d > 0) t.wallMargin else -t.wallMargin)
+                    }
+                    if (abs(d) < t.minWalk) continue
+                    val ms = (Math.round(t.holdMs(abs(d)) / 10.0) * 10)
+                    steps += Step.Hold(d > 0, ms)
+                    pos = walked(l, pos, d > 0, t.distance(ms.toDouble()))
+                }
             }
-            val s = segOf(l, pos)
-            var d = x - pos.x
-            if (k == moves.size - 1 && s != null) {
-                val end = if (d > 0) l.hi(s) else l.lo(s)
-                if (abs(end - x) <= WALL_SNAP && abs(end - pos.x) > t.minWalk) d = end - pos.x + (if (d > 0) t.wallMargin else -t.wallMargin)
-            }
-            if (abs(d) < t.minWalk) continue
-            val ms = (Math.round(t.holdMs(abs(d)) / 10.0) * 10)
-            steps += Step.Hold(d > 0, ms)
-            pos = walked(l, pos, d > 0, t.distance(ms.toDouble()))
         }
         return Leg(target, null, steps)
     }

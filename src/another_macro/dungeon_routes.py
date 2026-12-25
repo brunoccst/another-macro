@@ -159,8 +159,9 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
             for i, m in ((i, x) for i, m in enumerate(d["maps"]) for x in (m, *m.get("starts", []))):
                 layout = None
                 # (a layout without an arrival is walked by area-map looks: no fixed path)
-                # (nor is one in picture pixels: the run places it first and plans the walk itself, or one done by fixed steps)
-                if m.get("segs") and m.get("arrival") and m.get("units") != "picture" and not m.get("steps"):
+                # (nor is one in picture pixels: the run places it first and plans the walk itself, or one done by fixed steps,
+                # or one with "!" pairs, which only the phone's planner walks)
+                if m.get("segs") and m.get("arrival") and m.get("units") != "picture" and not m.get("steps") and not m.get("warps"):
                     layout = MapData(
                         name=m["names"][0],
                         segs=[Seg(*s) for s in m["segs"]],

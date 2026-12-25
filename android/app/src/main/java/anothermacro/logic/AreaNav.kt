@@ -599,7 +599,9 @@ object AreaNav {
     data class Link(val x: Double, val y1: Double, val y2: Double)
     /** A sloped street from (x1, y1), the end of one street, to (x2, y2), the start of another: walked by one sideways hold. */
     data class Slope(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
-    class Layout(val segs: List<Seg>, val links: List<Link>, val slopes: List<Slope> = emptyList()) {
+    class Layout(val segs: List<Seg>, val links: List<Link>, val slopes: List<Slope> = emptyList(), val warps: List<Warp> = emptyList()) {
+        /** The same map with other streets and stairs: the slopes and "!" pairs stay. */
+        fun with(segs: List<Seg> = this.segs, links: List<Link> = this.links) = Layout(segs, links, slopes, warps)
         /** [s] and every street joined to it by slopes, west to east (dungeon_routes.road). */
         fun road(s: Seg): List<Seg> {
             if (slopes.isEmpty()) return listOf(s)
@@ -641,22 +643,26 @@ object AreaNav {
             return Point(at, yAt(s, at))
         }
     }
+    /** Two "!" spots that move the party from one to the other, both ways ([takeWarp]). */
+    data class Warp(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
     /** A slope's end is on a street's end within this much (dungeon_routes.LINK_TOL). */
     private const val SLOPE_TOL = 0.02
 
     /** Map units walked per second of holding; re-measured after every undisturbed walk. */
     var speed = WALK_PER_S
 
-    private sealed class Move {
+    internal sealed class Move {
         data class Walk(val x: Double) : Move()
         data class Climb(val up: Boolean) : Move()
+        /** Press the "!" here: the party is moved to [to]. */
+        data class Warp(val to: Point) : Move()
     }
 
     private fun segOf(l: Layout, p: Point): Seg? = l.segs.filter { abs(it.y - p.y) < ROW_TOL * 1.5 && p.x > it.x1 - 0.04 && p.x < it.x2 + 0.04 }
         .minByOrNull { abs(it.y - p.y) + maxOf(0.0, it.x1 - p.x, p.x - it.x2) }
 
     /** Shortest way from [from] to [to] over the layout's streets and stairs (Dijkstra on a small graph). */
-    private fun route(l: Layout, from: Point, to: Point): List<Move>? {
+    internal fun route(l: Layout, from: Point, to: Point): List<Move>? {
         val a = segOf(l, from) ?: return null
         val b = segOf(l, to) ?: return null
         data class Node(val seg: Seg, val x: Double)
@@ -672,6 +678,13 @@ object AreaNav {
             nodes += Node(s1, ln.x); nodes += Node(s2, ln.x)
             linkEnds[k] = (nodes.size - 2) to (nodes.size - 1)
         }
+        val warpEnds = HashSet<Pair<Int, Int>>()
+        for (w in l.warps) {
+            val s1 = segOf(l, Point(w.x1, w.y1)) ?: continue
+            val s2 = segOf(l, Point(w.x2, w.y2)) ?: continue
+            nodes += Node(s1, w.x1.coerceIn(l.lo(s1), l.hi(s1))); nodes += Node(s2, w.x2.coerceIn(l.lo(s2), l.hi(s2)))
+            warpEnds += (nodes.size - 2) to (nodes.size - 1); warpEnds += (nodes.size - 1) to (nodes.size - 2)
+        }
         val n = nodes.size
         val dist = DoubleArray(n) { Double.MAX_VALUE }
         val prev = IntArray(n) { -1 }
@@ -686,7 +699,7 @@ object AreaNav {
             for (v in 0 until n) {
                 if (done[v]) continue
                 val w = when {
-                    (u to v) in climbs -> 0.06
+                    (u to v) in climbs || (u to v) in warpEnds -> 0.06
                     l.sameRoad(nodes[u].seg, nodes[v].seg) -> abs(nodes[u].x - nodes[v].x)
                     else -> continue
                 }
@@ -701,7 +714,9 @@ object AreaNav {
         val moves = ArrayList<Move>()
         for (i in 1 until path.size) {
             val u = nodes[path[i - 1]]; val v = nodes[path[i]]
-            if ((path[i - 1] to path[i]) in climbs) moves += Move.Climb(v.seg.y < u.seg.y) else moves += Move.Walk(v.x)
+            if ((path[i - 1] to path[i]) in warpEnds) moves += Move.Warp(Point(v.x, l.yAt(v.seg, v.x)))
+            else if ((path[i - 1] to path[i]) in climbs) moves += Move.Climb(v.seg.y < u.seg.y)
+            else moves += Move.Walk(v.x)
         }
         return moves
     }
@@ -709,10 +724,12 @@ object AreaNav {
     /** The walk [a] → [b] over the layout's streets as (null, x) = walk to x, (true/false, x) = climb up/down at x; null when unreachable. */
     fun moves(layout: Layout, a: Point, b: Point): List<Pair<Boolean?, Double>>? {
         var x = a.x
-        return route(layout, a, b)?.map { m ->
+        // (a "!" pair has no word here: these moves are for reachability and maps without one; [Route.plan] reads [route])
+        return route(layout, a, b)?.mapNotNull { m ->
             when (m) {
                 is Move.Walk -> { x = m.x; null to m.x }
                 is Move.Climb -> m.up to x
+                is Move.Warp -> { x = m.to.x; null }
             }
         }
     }
@@ -725,8 +742,42 @@ object AreaNav {
         for (m in moves) when (m) {
             is Move.Walk -> { cost += abs(m.x - x); x = m.x }
             is Move.Climb -> cost += 0.06
+            is Move.Warp -> { cost += 0.06; x = m.to.x }
         }
         return cost
+    }
+
+    /** How close the party must stand to a "!" of a pair. */
+    private const val WARP_REACH = 0.01
+
+    /**
+     * Press the "!" of a pair ([Warp]) where the party stands. A question is answered Yes only when it names no cost and
+     * is not about leaving. False when no "!" shows or the question is turned down; the caller reads where the party is.
+     */
+    fun takeWarp(ctx: Context): Boolean {
+        var mark: Match? = null
+        val until = System.currentTimeMillis() + 3000
+        while (mark == null && System.currentTimeMillis() < until) {
+            ctx.refresh()
+            mark = ctx.find("field_interact_bubble") ?: ctx.find("field_interact_bubble_core")
+            if (mark == null) ctx.wait(0.3)
+        }
+        if (mark == null) { MacroLog.i("\"!\" pair: no \"!\" shows where the party stands"); return false }
+        ctx.tap(mark); ctx.wait(1.5)
+        val lines = ctx.readText()
+        val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
+        val no = lines.firstOrNull { Ocr.norm(it.text) == "no" }
+        if (yes != null && no != null) {
+            val text = lines.joinToString(" ") { it.text }
+            val words = Ocr.norm(text)
+            if (Price.refuses(text) || "leave" in words || "exit" in words) {
+                MacroLog.i("\"!\" pair: '${text.take(120)}' → No"); ctx.tapExact(no.center); ctx.wait(1.0)
+                return false
+            }
+            MacroLog.i("\"!\" pair: '${text.take(120)}' → Yes"); ctx.tapExact(yes.center)
+        }
+        ctx.wait(2.0)
+        return true
     }
 
     /**
@@ -771,7 +822,11 @@ object AreaNav {
             // a walk can be skipped when we're nearly there, but stairs only take the party standing on them
             val first = moves.withIndex().firstOrNull { (i, m) ->
                 // (the shortest step moves ~0.01: once a step overshot the stairs, take them from here)
-                val tol = if (moves.getOrNull(i + 1) is Move.Climb) (if (overshot) 0.012 else 0.005) else tolerance
+                val tol = when (moves.getOrNull(i + 1)) {
+                    is Move.Climb -> if (overshot) 0.012 else 0.005
+                    is Move.Warp -> minOf(tolerance, WARP_REACH)
+                    else -> tolerance
+                }
                 !(m is Move.Walk && abs(m.x - party.x) < tol)
             }?.value ?: return true
             if (lastParty != null && abs(lastParty!!.x - party.x) < 0.005 && abs(lastParty!!.y - party.y) < 0.01) stuck++ else stuck = 0
@@ -802,6 +857,12 @@ object AreaNav {
                             if (idx == moves.size - 1) return true
                         }
                     }
+                }
+                is Move.Warp -> {
+                    lastWalk = null; overshot = false; gain = 1.0
+                    expect = first.to
+                    takeWarp(ctx)
+                    onStep()
                 }
                 is Move.Climb -> {
                     lastWalk = null; overshot = false; gain = 1.0

@@ -359,6 +359,54 @@ ephemeral-time-space:
   hunt_horrors: true
   maps:
     2: {names: [Time Layer Distortion, Ephemeral Time Space]}
+# Mementos: map 2 is in picture pixels. Its "!" pairs are `warps: [x1, y1, x2, y2]` on the streets each icon is drawn
+# beside. Which of its four double arrows leads to which road is not drawn: all four are choice spots, the two outer
+# ones first (the two middle ones are on a stub the street table does not have, snapped to the top row, next to a "!").
+# The stairs icon's role is unknown, so no arrival is stored for maps 1 and 2.
+mementos:
+  requires: [Joker, Morgana, Violet]
+  skip_icons: ['"!" pair', '"!" pair with a red double arrow', 'Stairs']
+  route_after: 2
+  maps:
+    2:
+      warps: [[513, 204, 513, 368], [644, 286, 644, 451], [752, 204, 752, 368], [840, 204, 840, 368]]
+      ways: null
+      choice: [[442, 204], [583, 204], [530, 204], [496, 204]]
+      choice_count: 4
+  routes:
+    destruction:
+      boss: Wicked Bug
+      words: [Destruction, Creation, Morgana]
+      maps:
+        - names: [Road to Destruction]
+          section: Map 3, Road to Destruction (Morgana)
+          chests_count: 3
+        - {names: [Test of Creation], boss: true, chests_count: 1}
+    oppression:
+      boss: Wicked Bug
+      words: [Oppression, Freedom, Joker]
+      maps:
+        - names: [Road to Oppression]
+          section: Map 3, Road to Oppression (Joker)
+          chests_count: 3
+          warps: [[0.361, 0.276, 0.361, 0.676], [0.461, 0.276, 0.461, 0.676], [0.523, 0.408, 0.523, 0.676], [0.587, 0.276, 0.587, 0.542]]
+        - {names: [Test of Freedom], boss: true, chests_count: 1}
+    weakness:
+      boss: Ungranted Wish
+      words: [Weakness, Courage, Violet]
+      maps:
+        - names: [Road to Weakness]
+          section: Map 3, Road to Weakness (Violet)
+          chests_count: 3
+        - {names: [Test of Courage], boss: true, chests_count: 1}
+    vengeance:
+      boss: Ungranted Wish
+      words: [Vengeance, Liberation, Skull]
+      maps:
+        - names: [Road to Vengeance]
+          section: Map 3, Road to Vengeance (Skull)
+          chests_count: 3
+        - {names: [Test of Liberation], boss: true, chests_count: 1}
 # Darkrealm and Quadra Wastes: map 3, or every map, draws no chest: the run looks for them (`chests_unknown`).
 darkrealm-wyrmkings-domain:
   random_sparkles: true

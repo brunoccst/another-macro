@@ -95,6 +95,7 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [otherlands-ratle-area-3](../macros/dungeon/otherlands-ratle-area-3.yaml) | Otherlands: Ratle Region. Area 3 runs. Not tested yet. |
 | Another Dungeon | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml) | City of Lost Paradise runs. Not tested yet. |
 | Another Dungeon | [otherlands-ratle-area-2](../macros/dungeon/otherlands-ratle-area-2.yaml) | Otherlands: Ratle Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [mementos](../macros/dungeon/mementos.yaml) | Mementos runs. Not tested yet. |
 | Another Dungeon | [darkrealm-wyrmkings-domain](../macros/dungeon/darkrealm-wyrmkings-domain.yaml) | Darkrealm - Wyrmking's Domain runs. Not tested yet. |
 | Another Dungeon | [wyrmrest-isle-quadra-wastes](../macros/dungeon/wyrmrest-isle-quadra-wastes.yaml) | Wyrmrest Isle - Quadra Wastes runs. Not tested yet. |
 | Another Dungeon | [iscariot](../macros/dungeon/iscariot.yaml) | Iscariot runs. Not tested yet. |
@@ -215,7 +216,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `dragon_palace` | Dragon Palace | standard | [dragon-palace](../macros/dungeon/dragon-palace.yaml), not tested |
 | `miglance_castle` | Miglance Castle | standard | [miglance-castle](../macros/dungeon/miglance-castle.yaml), not tested |
 | `xeno_domain` | Xeno-Domain | standard | [xeno-domain](../macros/dungeon/xeno-domain.yaml), not tested |
-| `mementos` | Mementos | standard | todo |
+| `mementos` | Mementos | standard | [mementos](../macros/dungeon/mementos.yaml), not tested |
 | `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
 | `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
 | `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | [darkrealm-wyrmkings-domain](../macros/dungeon/darkrealm-wyrmkings-domain.yaml), not tested |
