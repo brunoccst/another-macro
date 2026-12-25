@@ -263,8 +263,14 @@ object Route {
      */
     @Volatile var stallHook: ((Point) -> Boolean)? = null
 
+    /** Set by [hold] when two holds in a row walked nothing though street is left: where the party stands (else null). */
+    @Volatile var stuck: Point? = null
+
     /** Set by [stallHook] when what it opened is where the walk was going (the leg's chest): the walk ends there. */
     @Volatile var stopHere = false
+
+    /** Less than this still to walk can't be told from standing still on the area map. */
+    private const val STUCK_LEFT = 0.012
 
     /** True once if [stallHook] said the walk's goal is reached. */
     private fun reached(): Boolean = stopHere.also { stopHere = false }
@@ -524,6 +530,11 @@ object Route {
                     // it didn't: something may block the street (weeds), else wait, press a little higher, hold again
                     if (stallHook?.invoke(seen) == true) { if (reached()) return seen; return@repeat }
                     noEffect++
+                    if (noEffect >= 2 && left >= STUCK_LEFT) {
+                        MacroLog.i("hold ${if (right) "R" else "L"} $holdMs walked nothing twice at map x ${"%.3f".format(seen.x)}: something is in the way")
+                        stuck = segOf(l, seen)?.let { l.snap(it, seen.x) } ?: seen
+                        return stuck!!
+                    }
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs walked nothing (view change ${"%.1f".format(moved)}, map x ${"%.3f".format(seen.x)}): again from (0.5, 0.55)")
                     press = Point(0.5, 0.55)
                     ctx.wait(1.0)

@@ -86,7 +86,7 @@ object HowItWorks {
         // 3. the battles
         val bossOwn = on(o["boss_setup"])
         out += Step("Every battle: the battle macro with this macro's Battle options (${skills(battle(o), "skill_")})" +
-            (if (bossOwn) "; the boss with the Boss skill options (${skills(o, "boss_skill_")})" else "; the boss too"),
+            (if (bossOwn) "; the boss with the Boss skill options (${skills(o, "boss_skill_")})" else spec.bossSkills.takeIf { it.isNotEmpty() }?.let { own -> "; the boss with skill " + own.entries.joinToString(", skill ") { "${it.value} for party slot ${it.key}" } + " and the same otherwise" } ?: "; the boss too"),
             macro = "battle", note = opt(listOf("boss_setup")), label = "macro battle")
         // 4. the end
         out += Step("Stop with a report: runs done, time, chests and items found. Keys are never bought: the runs also end when the keys run out, " +

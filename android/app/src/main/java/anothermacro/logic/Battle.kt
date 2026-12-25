@@ -31,6 +31,8 @@ object Battle {
 
     data class Setup(val skills: List<String>) {
         val allAuto get() = skills.all { it == "auto" }
+        /** This setup with [own] skills (party slot 1-4 to "1".."4") in place of its own. */
+        fun with(own: Map<Int, String>) = Setup(skills.mapIndexed { i, s -> own[i + 1]?.takeIf { it in SKILL_CHOICES } ?: s })
         override fun toString() = skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" }
 
         companion object {
