@@ -53,6 +53,16 @@ object AnotherEdenPlugin : GamePlugin {
     private class Steps : GamePlugin.Run {
         private var feather: FeatherFinder? = null
 
+        /** The area map left open covers the field and its menu: closed, so the macro finds the field. */
+        override fun start(ctx: Context) {
+            ctx.refresh()
+            // (the map's title mark, with no field menu and no battle: never a tap on another screen)
+            val open = runCatching { ctx.find("area_map_title_mark") != null }.getOrDefault(false)
+            if (!open || ctx.find("field_menu_button") != null || Battle.inBattle(ctx)) return
+            MacroLog.i("the area map is open: closing it")
+            ctx.tap(AreaNav.MAP_CLOSE); ctx.wait(1.0)
+        }
+
         override fun run(macro: GamePlugin.Macro, action: String, step: Map<String, Any?>) {
             val ctx = macro.ctx
             when (action) {

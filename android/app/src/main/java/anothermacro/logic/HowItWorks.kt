@@ -224,7 +224,7 @@ object HowItWorks {
         if (starts > 0) out += Step("A map the party can come into at several places: one look at the area map on arrival picks the stored start (by the party's marker); none fitting stops the run with a screenshot")
         if (spec.trader) out += Step("The trader's offer or exchange list is always closed (No, Cancel, Close or its X): nothing is exchanged. " +
             "Party still inside after the boss: a \"!\" or way out that shows is pressed, and only a question about leaving is answered Yes. " +
-            "In the room with no field menu the trader's talk is closed, then a flick up to the back door" +
+            "In the room with no field menu (the tries start over while end screens still show) the trader's talk is closed, then a flick up to the back door" +
             (if (spec.clock) ". The clock is noted at each map and told in the run outcome" else ""))
         out += Step("After the boss: read the rewards, tap through the result screens, and on \"Continue to skip?\" tap End")
         out += when (o["white_key"]?.trim()?.lowercase() ?: "phantom") {

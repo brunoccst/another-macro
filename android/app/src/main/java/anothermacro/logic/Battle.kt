@@ -38,7 +38,7 @@ object Battle {
     private val AF_BUTTON = Point(0.855, 0.098)
     private const val AF_BAR_Y = 0.052
     /** Points of the bar that are all filled from half a bar, and from a full one. */
-    private val AF_HALF_X = listOf(0.672, 0.80)
+    private val AF_HALF_X = listOf(0.664, 0.80)
     private val AF_FULL_X = listOf(0.515, 0.672, 0.80)
     /** The marked portrait's frame: points left and right of its centre ([PORTRAIT_X]), at these heights. */
     private val FRAME_DX = listOf(-0.048, 0.048)
@@ -48,6 +48,12 @@ object Battle {
     /** The same character marked this long while its skill is tapped: the skill isn't taken. */
     private const val AF_STUCK_MS = 4_000L
     private const val AF_CAP_MS = 45_000L
+    /** The wait after a skill tap in Another Force. */
+    private const val AF_TAP_GAP_MS = 100L
+    /** How often the end screens are matched while a character is marked. */
+    private const val AF_END_CHECK_MS = 2_000L
+    /** How often a battle tries to start Another Force without it opening, before it leaves it off. */
+    private const val AF_TRIES = 3
 
     data class Rgb(val r: Int, val g: Int, val b: Int)
 
@@ -140,7 +146,9 @@ object Battle {
         var won = false
         var setup: Setup? = null
         var skillsSet = false
-        var noForce = false
+        var forceFails = 0
+        // the turn Another Force did not open in: that turn attacks, a later one tries again
+        var forceTurn = -1
         var quiet = 0
         var unknown = 0
         // what the live log said before the battle: shown again once it is over
@@ -182,8 +190,8 @@ object Battle {
                         if (!waitFor(ctx, 2.0) { ctx.find("battle_attack_button") != null }) continue
                     }
                     // Another Force comes before a normal attack, on every turn the bar is far enough
-                    if (s.anotherForce != null && !noForce && read(ctx) { forceReady(s.anotherForce.full, it) } == true) {
-                        if (!useForce(ctx, s)) noForce = true
+                    if (s.anotherForce != null && forceFails < AF_TRIES && forceTurn != turnsPressed && read(ctx) { forceReady(s.anotherForce.full, it) } == true) {
+                        if (!useForce(ctx, s)) { forceFails++; forceTurn = turnsPressed }
                         continue
                     }
                     ctx.count("turns")
@@ -238,7 +246,7 @@ object Battle {
 
     /**
      * Start Another Force and tap the marked character's skill ([Setup.forceSkills]) until it is over.
-     * False when no character was ever marked: it did not start, and is not tried again in this battle.
+     * False when no character was ever marked: it did not start (tried again a turn later, [AF_TRIES] times in all).
      */
     private fun useForce(ctx: Context, s: Setup): Boolean {
         MacroLog.status("Battle: Another Force")
@@ -248,14 +256,20 @@ object Battle {
         var slot = -1
         var since = t0
         var taps = 0
+        var looked = t0
         val refused = HashSet<Int>()
         while (System.currentTimeMillis() - t0 < AF_CAP_MS) {
-            ctx.refresh()
             val now = System.currentTimeMillis()
-            // the command screen can still show right after the tap: it ends Another Force only once a skill was tapped
-            if ((taps > 0 || now - t0 > AF_GONE_MS) &&
-                listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
             val i = read(ctx) { selected(it) }
+            // Another Force is timed and every tap counts: the screens that end it are matched only while no
+            // character is marked, and now and then (matching all four takes longer than the taps themselves)
+            if (i == null || now - looked >= AF_END_CHECK_MS) {
+                looked = now
+                ctx.refresh()
+                // the command screen can still show right after the tap: it ends Another Force only once a skill was tapped
+                if ((taps > 0 || now - t0 > AF_GONE_MS) &&
+                    listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
+            }
             if (i == null) {
                 if (now - seen > AF_GONE_MS) break
                 ctx.waitExact(100)
@@ -270,7 +284,7 @@ object Battle {
             }
             ctx.tapExact(Point(SKILL_X[n], SKILL_ROW_Y))
             taps++
-            ctx.waitExact(300)
+            ctx.waitExact(AF_TAP_GAP_MS)
         }
         if (taps == 0) {
             Trail.missing(ctx, "Another Force: no character to pick a skill for after the button was tapped")

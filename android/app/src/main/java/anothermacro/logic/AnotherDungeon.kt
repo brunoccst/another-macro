@@ -8878,7 +8878,8 @@ object AnotherDungeon {
     private fun finishInner(r: Run): String {
         val ctx = r.ctx
         var rewardWaits = 0
-        repeat(25) {
+        // a trader's dungeon leaves by hand after its end screens: room for both
+        repeat(if (r.spec.trader) 50 else 25) {
             ctx.refresh()
             if (ctx.find("field_menu_button") != null) {
                 noteClock(r, "end")
@@ -8886,7 +8887,7 @@ object AnotherDungeon {
                 if (r.spec.trader && !r.leftDungeon && r.outTries < OUT_TRIES && PhantomCrystal.inside(ctx)) {
                     r.outTries++
                     val way = ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
-                    if (way != null) ctx.tap(way) else if (!openBubble(r)) r.outTries = OUT_TRIES
+                    if (way != null) ctx.tap(way) else openBubble(r)
                     ctx.wait(2.0)
                     return@repeat
                 }
@@ -8900,6 +8901,8 @@ object AnotherDungeon {
             val lines = ctx.readText()
             // (for tuning how long the screens after the last map take)
             MacroLog.i("after the last map ${Battle.clock()}: ${lines.joinToString(" | ") { it.text }.take(70)}")
+            // an end screen still showing: the room was not free, so the tries to leave it start over
+            if (r.spec.trader && endScreen(lines.map { it.text })) r.outTries = 0
             readPhantom(r, lines)
             if (r.spec.trader && closeTrader(r, lines)) return@repeat
             if (r.spec.trader && answerPortal(r, lines)) return@repeat
@@ -8930,7 +8933,17 @@ object AnotherDungeon {
             // (a longer wait made the screens after the last map take much longer; each read takes a moment itself)
             ctx.wait(1.0)
         }
+        if (r.spec.trader && !r.leftDungeon && inTraderRoom(ctx)) {
+            Trail.missing(ctx, "no way out was found after the boss", r.trailFields())
+            return "${r.spec.name}: the boss is beaten but the party is still inside"
+        }
         return "${r.spec.name}: finished, but stuck on the screens after it (${seen(ctx)})"
+    }
+
+    /** Whether a screen is one of those that follow the last battle (the record, what was obtained, the rewards). */
+    internal fun endScreen(lines: List<String>): Boolean {
+        val all = lines.joinToString(" ") { Ocr.norm(it) }
+        return listOf("obtain", "record this time", "congratulations").any { it in all }
     }
 
     /** On the "Continue to skip?" box, tap End. True if it was there. */
