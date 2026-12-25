@@ -248,7 +248,9 @@ object AnotherDungeon {
     }
 
     /** An entry price: [amount] of [currency]. */
-    data class Fee(val currency: String, val amount: Int)
+    data class Fee(val currency: String, val amount: Int,
+                   /** Other names the game's question uses for [currency] (`asked_as:`). */
+                   val askedAs: List<String> = emptyList())
 
     /** Where a dungeon is picked after the door: the ship's title banner and the words that name the dungeon there. */
     data class Ship(val title: String, val words: List<String>)
@@ -577,7 +579,8 @@ object AnotherDungeon {
             }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true,
             enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
             paintingSearch = (routes[taken]?.get("search") as? List<*>)?.map { (it as Number).toLong() },
-            entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt()) })
+            entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt(),
+                (it["asked_as"] as? List<*>)?.map { n -> n.toString() } ?: emptyList()) })
     }
 
     /**
@@ -1609,7 +1612,7 @@ object AnotherDungeon {
             if (yes != null && no != null) {
                 answered += "'${text.take(80)}'"
                 // a dungeon with its own currency: the chosen route is taken only when the question spends nothing
-                val free = r.spec.currency.isEmpty() || DoorChoice.mayAnswerYes(text, r.spec.currency)
+                val free = !Price.refuses(text) && (r.spec.currency.isEmpty() || DoorChoice.mayAnswerYes(text, r.spec.currency))
                 if (!free) r.searched += "map ${idx + 1}: a question asked '${text.take(100)}': answered No (it may spend something)"
                 return if (free && RouteChoice.answer(text, r.spec.routes, chosen) == RouteChoice.Answer.CHOSEN) {
                     MacroLog.i("route choice: '${text.take(120)}' → Yes")
@@ -4680,7 +4683,7 @@ object AnotherDungeon {
             // a question to collect first ("Collect ...?" Yes)
             if (listOf("collect", "gather", "retrieve").any { it in all }) {
                 val yes = read.firstOrNull { Ocr.norm(it.text) in setOf("yes", "ok") }
-                if (yes != null) { ctx.tapExact(yes.center); continue }
+                if (yes != null && !Price.refuses(all)) { ctx.tapExact(yes.center); continue }
             }
             if ("obtain" in all || "obtalned" in all || "caught" in all || ("size" in all && "cm" in all)) {
                 if (!caught) { caught = true; ctx.count("jars") }
@@ -5208,7 +5211,7 @@ object AnotherDungeon {
         if (AreaNav.answerCutPrompt(ctx, read)) { r.unblocked += "blockage (cut)"; waitForField(ctx, 6); return true }
         // a blockage's question (weeds, ...): the profile's blocker rule answers it, as the walk's own hook does
         val rule = BlockedWalk.match(Game.of(ctx).blockers, text) { o -> ctx.params[o]?.trim()?.lowercase() in setOf("1", "true", "yes", "on", "y") }
-        if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null && !AreaNav.spends(text)) {
+        if (rule != null && BlockedWalk.buying(Game.of(ctx), text) == null && !AreaNav.spends(text) && !Price.refuses(text)) {
             val button = read.firstOrNull { Ocr.norm(it.text) == Ocr.norm(rule.button) }
             if (button != null) {
                 ctx.tapExact(button.center)
@@ -6608,7 +6611,7 @@ object AnotherDungeon {
                 }
                 // free maps and dungeons with their own currency: Yes only to a question that spends nothing
                 val text = lines.joinToString(" ") { it.text }
-                if ((r.spec.currency.isNotEmpty() || r.spec.maps.any { it.free }) && !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                if (Price.refuses(text) || (r.spec.currency.isNotEmpty() || r.spec.maps.any { it.free }) && !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
                     tapText(r, "No", exact = true, tries = 1)
                     r.searched += "map ${r.map + 1}: the exit asked '${text.take(100)}': answered No (it may spend something)"
                     return
@@ -6630,7 +6633,7 @@ object AnotherDungeon {
         val no = lines.firstOrNull { Ocr.norm(it.text) == "no" } ?: return false
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
         val text = lines.joinToString(" ") { it.text }.take(120)
-        if (leaves(all) && buyWords(r.ctx).none { it in all }) {
+        if (leaves(all) && buyWords(r.ctx).none { it in all } && !Price.refuses(text)) {
             MacroLog.i("portal out: '$text' → Yes")
             r.ctx.tapExact(yes.center); r.ctx.wait(3.0)
             r.leftDungeon = true
@@ -7878,6 +7881,8 @@ object AnotherDungeon {
         if ("major trial" !in all && "proceed" !in all) return false
         // "Moving to <place>. Do you wish to proceed?" is a trip on the world map, not the boss
         if ("moving to" in all) return false
+        // a question that names a cost is never the boss's
+        if (Price.refuses(all)) return false
         // a dungeon with doors: a question that spends something is left to the doors' own guard
         if ((r.spec.pick > 0 || r.spec.currency.isNotEmpty()) && !DoorChoice.mayAnswerYes(all, r.spec.currency)) return false
         val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" } ?: return false
@@ -7964,7 +7969,7 @@ object AnotherDungeon {
                 MacroLog.i("painting: ${text.take(160)}")
                 paintingGuard(r, text)
                 if (words.isNotEmpty() && words.all { it in all }) named = true
-                if (fee != null && Trial.asksFee(text, fee.currency, fee.amount)) asked = true
+                if (Price.expected(text, fee)) asked = true
                 val take = lines.filter { Ocr.norm(it.text) == "take on the trial" }.maxByOrNull { it.center.y }
                 if (take != null && lines.any { "check the trial" in Ocr.norm(it.text) }) {
                     // the painting's price is the only thing that may be spent
@@ -8019,7 +8024,7 @@ object AnotherDungeon {
             val text = lines.joinToString(" ") { it.text }
             MacroLog.i("painting: ${text.take(160)}")
             paintingGuard(r, text)
-            val price = fee != null && Trial.asksFee(text, fee.currency, fee.amount) && "ticket" !in Ocr.norm(text)
+            val price = Price.expected(text, fee)
             if (!price && !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
                 lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center); ctx.wait(1.5) }
                 ctx.stop("${r.spec.name}: stopped, the painting asks to spend something else: '${text.take(120)}'; answered No; key spent, party still inside")
@@ -8157,7 +8162,14 @@ object AnotherDungeon {
                     l.center.y >= minY && l.center.x in minX..maxX && t.isNotEmpty() &&
                         (if (exact) t == n else t == n || t.contains(n) || Ocr.similarity(l.text, want) >= 0.8)
                 }
-                if (hit != null) { ctx.tapExact(hit.center); return hit }
+                if (hit != null) {
+                    if (Ocr.norm(hit.text) == "yes" && Price.refuses(lines.joinToString(" ") { it.text })) {
+                        lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center) }
+                        MacroLog.i("a question names a cost that is not expected, not answered Yes: '${all.take(120)}'")
+                        return null
+                    }
+                    ctx.tapExact(hit.center); return hit
+                }
             }
             if (it < tries - 1) ctx.wait(1.0)
         }
