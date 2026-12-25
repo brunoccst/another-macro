@@ -19,7 +19,7 @@ flowchart LR
     game["game.yaml"]
     plugin["AnotherEdenPlugin.kt"]
     steps["AnotherDungeon.kt,<br/>Teleport.kt, ..."]
-    macro -- "templates:" --> templates
+    macro -- "picture_folders:" --> templates
     macro -- "run:" --> other
     game -- "plugin:" --> plugin
     macro -- "game step, by name" --> plugin
