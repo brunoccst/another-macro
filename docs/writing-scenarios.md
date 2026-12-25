@@ -5,6 +5,135 @@ and are documented in macro-forge: **[writing macros](../../../../macro-forge/bl
 (`core/docs/writing-macros.md` in a checkout). This page holds what is particular to Another Eden.
 The list of macros and the basic macros to reuse are in [The macro library](#the-macro-library) below.
 
+## How a macro works
+
+The short version, for reading a macro file. Each part links to the page with the details.
+
+How the files point to each other:
+
+```mermaid
+flowchart LR
+    macro["macros/&lt;group&gt;/&lt;name&gt;.yaml<br/>screens, handlers, options,<br/>dungeon block"]
+    templates["templates<br/>library.yaml and PNG crops"]
+    other["other macros"]
+    game["game.yaml"]
+    plugin["AnotherEdenPlugin.kt"]
+    steps["AnotherDungeon.kt,<br/>Teleport.kt, ..."]
+    macro -- "templates:" --> templates
+    macro -- "run:" --> other
+    game -- "plugin:" --> plugin
+    macro -- "game step, by name" --> plugin
+    plugin --> steps
+    steps -- "reads the dungeon block" --> macro
+```
+
+How they reach the phone:
+
+```mermaid
+flowchart LR
+    subgraph repo["Repositories"]
+        yaml["Macros and templates"]
+        kt["Kotlin steps (.kt)"]
+    end
+    subgraph phone["On the phone (app)"]
+        runner["Runner: runs any macro"]
+        game["Game steps"]
+    end
+    yaml -- "CI: macro pack" --> runner
+    kt -- "CI: logic pack" --> game
+    runner -- "calls a step" --> game
+```
+
+### Screens and handlers
+
+A macro is a YAML file in `macros/<group>/`. The app takes a screenshot, finds the first screen in `screens:` that
+matches it, runs that screen's `handlers:`, and repeats until a handler stops the run. A screen is recognised by
+**templates**: small crops of buttons or icons, kept in the folders the macro lists. A handler does one small step
+(tap, wait, run another macro), and the next screenshot decides what comes after. If nothing matches, `unknown:` runs.
+
+```mermaid
+flowchart TD
+    start["setup:"] --> shot["Take a screenshot"]
+    shot --> match{"First screen in screens:<br/>whose templates are visible?"}
+    match -- "one matches" --> handler["Run its handlers:"]
+    match -- "none" --> unknown["Run unknown:"]
+    handler --> done{"stop:, a safety rule<br/>or the stop button?"}
+    unknown --> done
+    done -- "no" --> shot
+    done -- "yes" --> over["Run ends"]
+```
+
+A macro also has **options** (`params:`, shown in the app), and it can reuse other macros with `run:`, whose options
+come along. A routine such as `daily-routine` has only `steps:`, a list of macros run one after another. The format:
+[writing macros](../../../../macro-forge/blob/main/docs/writing-macros.md) (macro-forge). The shared macros:
+[basic macros](#basic-macros-reuse-them-dont-copy-them).
+
+### YAML files and Kotlin files
+
+The `.yaml` file says **which** steps run and with what settings. The `.kt` files say **how** a step works. They meet
+by name: each step a macro can use is either built into the app or listed in `actions` in `AnotherEdenPlugin.kt`.
+
+| Step in a macro | Who runs it |
+|---|---|
+| `tap`, `wait`, `run`, `if`, ... | the generic runner (macro-forge, `logic/FlowRun.kt`) |
+| `another_dungeon`, `teleport`, `pick_party`, ... | this game's plugin, which calls the step's Kotlin file (`AnotherDungeon.kt`, `Teleport.kt`, `Party.kt`, ...) |
+
+For example, `- another_dungeon: astral-ruins` in a handler goes this way:
+
+1. The runner sees a step that is not built in and hands it to the plugin (`game.yaml` `plugin:`).
+2. The plugin calls `AnotherDungeon.run` with the name.
+3. `AnotherDungeon.kt` reads that macro's `dungeon:` block, and the options chosen in the app.
+4. It plays the whole run, then returns why it stopped, which ends the macro.
+
+So a Kotlin step can use other macros and data too: `another_dungeon` runs `battle` and `pick-party`, and takes over
+their options. A change to a map is a YAML change. A change to behaviour is a Kotlin change. Neither needs an app
+install: macros download as a pack, and these Kotlin files as the logic pack. The list of steps:
+[the game's own steps](#the-games-own-steps).
+
+### Dungeon macros
+
+A dungeon macro's handlers all call one Kotlin step, `another_dungeon: <name>`, so a run can start on the field or in
+a battle. The step is the same code for every dungeon (`AnotherDungeon.kt`): entering, walking, battles, chests and
+the boss. What differs is the file's options and its `dungeon:` block, the **map data**. The Phantom Crystal
+Dimension has its own step and data ([dungeon data](dungeon-data.md#the-phantom-crystal-dimensions-worlds)).
+
+Per map, the data holds the streets (`segs`), the stairs (`links`), the stops (`chests`, `sparkles`, `fish`, ...),
+where the party arrives and where the exit is. Some maps are done by fixed moves (`steps`) instead, and most boss
+maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#a-map).
+
+### Where the walk comes from
+
+```mermaid
+flowchart TD
+    source["Wiki page or recording"] -- "dungeon-draft,<br/>dungeon-from-recording" --> data["Map data in the macro's dungeon block<br/>segs, links, chests, arrival, exit"]
+    data -- "dungeon-routes --write<br/>(once, on a computer)" --> path["Stored path:"]
+    path --> usable{"Can the phone use<br/>the stored path?"}
+    usable -- "yes" --> follow["Follow the holds and flicks"]
+    usable -- "no, or there is none" --> plan["Plan the walk on the phone<br/>from the map data and the area map"]
+```
+
+A map's `path:` is a walk calculated once from that data (`another-macro dungeon-routes --write`) and stored in the
+file: hold right or left for so many milliseconds, flick up or down. On a confirmed map the app follows it without
+opening the area map. It is calculated again only when the map data is corrected.
+
+Many maps have no stored `path:`, and some stored ones are replaced. The phone then works out the way during the run:
+
+| Case | Why nothing fixed can be used |
+|---|---|
+| No stored arrival | The source does not say which way the party comes in (`ways`), or draws none, or maps are picked at random |
+| `units: picture` | The positions are pixels of a wiki drawing: the first look at the area map places them |
+| `warps` | Only the phone's planner walks "!" pairs |
+| Sparkles that move | They are read on arrival, then visited with the chests in one order |
+| Unchecked map | One look on arrival. The stored path is kept only if the map is where the data says, and the run has just come in |
+
+A battle does not end the path: the app reads where the party is and walks the rest. A missed chest gets a second
+try by the area map. When a run leaves the fixed path or searches, the run outcome says so.
+
+A dungeon that no run has confirmed has `tested: false`, and its maps `unchecked: true`. Which ones are confirmed:
+[progress](progress.md). How a map's data is made, from a wiki page or a recording:
+[drafting](dungeon-data.md#drafting-a-macro-from-its-dungeon-page) and
+[recordings](dungeon-data.md#from-a-recording-to-a-dungeon-map).
+
 ## Where they live here
 
 - Library macros: `macros/<group>/<name>.yaml`, groups `daily`, `dungeon`, `farm`, `game`,

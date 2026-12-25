@@ -7,6 +7,7 @@ import macroforge.MacroLog
 import macroforge.Ocr
 import macroforge.Point
 import macroforge.Region
+import macroforge.RunTrail
 import macroforge.SavedLists
 import macroforge.logic.Parts
 import macroforge.logic.ScrollRows
@@ -167,10 +168,14 @@ object ListItems {
         return false
     }
 
-    private fun cardsOnScreen(ctx: Context, detail: ItemCards.Detail, pitch: Double?): List<ItemCards.Card> {
+    private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?): List<ItemCards.Card> {
         ctx.refresh()
         val screen = ctx.colorBitmap() ?: return emptyList()
-        return ItemCards.cards(read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }, detail, pitch).map { card ->
+        val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
+        val cards = ItemCards.cards(texts, detail, pitch)
+        // every read goes into the run's trail as it was, so a list that fails can be replayed without the phone
+        RunTrail.event("cards", mapOf("list" to title, "cards" to cards.size, "texts" to ItemCards.dump(texts)))
+        return cards.map { card ->
             if (ItemCards.UNKNOWN_LEVEL !in card.detail) card else {
                 // a lone "1" is often missed: look at the level again, enlarged
                 val cell = read(screen, Region(LEVEL_X, card.y + LEVEL_DOWN, LEVEL_W, LEVEL_H), 3).sortedBy { it.center.x }.joinToString(" ") { it.text }
@@ -182,9 +187,9 @@ object ListItems {
     /** The open card list, every copy counted; null when it could not be read whole. */
     private fun readCards(ctx: Context, title: String, part: Part, cards: Cards, categories: List<String>): List<Pair<String, Int>>? {
         if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
-        val first = cardsOnScreen(ctx, cards.detail, cards.pitch)
+        val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch)
         if (first.isEmpty()) {
-            MacroLog.i("Items: $title: no card could be read on the first screen")
+            ctx.missing("Items: $title: no card could be read on the first screen", key = "items $title")
             return null
         }
         val pitch = cards.pitch ?: ItemCards.pitch(first) ?: DEFAULT_PITCH
@@ -193,11 +198,11 @@ object ListItems {
             override fun read(): List<ScrollRows.Seen<ItemCards.Card>> {
                 if (lost) return emptyList()
                 // a screen read as empty is looked at again before it counts
-                var screen = cardsOnScreen(ctx, cards.detail, pitch)
+                var screen = cardsOnScreen(ctx, title, cards.detail, pitch)
                 for (again in 1..3) {
                     if (screen.isNotEmpty()) break
                     ctx.wait(1.0)
-                    screen = cardsOnScreen(ctx, cards.detail, pitch)
+                    screen = cardsOnScreen(ctx, title, cards.detail, pitch)
                 }
                 return screen.map { ScrollRows.Seen(it.name, it.y, it) }
                     .also { seen -> if (seen.isNotEmpty()) MacroLog.status("Items: reading $title (at ${seen.last().key})") }
@@ -215,7 +220,13 @@ object ListItems {
                     (part.tab == null || openTab(ctx, part.tab)))
             }
         }
-        val read = ScrollRows.read(view, pitch, ItemCards::merge, log = { MacroLog.i("Items: $title: $it") }, long = cards.long, tallest = cards.tallest)
+        var problem = ""
+        val log = { line: String ->
+            // the screenshot is taken at the first failure, before the list is opened anew
+            if (problem.isEmpty()) { problem = line; ctx.missing("Items: $title: a scroll was not followed", mapOf("why" to line), "items $title") }
+            MacroLog.i("Items: $title: $line")
+        }
+        val read = ScrollRows.read(view, pitch, ItemCards::merge, log = log, long = cards.long, tallest = cards.tallest)
         return read?.let { seen -> ItemCards.copies(seen.map { it.value }) }
     }
 

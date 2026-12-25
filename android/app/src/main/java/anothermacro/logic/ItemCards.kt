@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.Ocr
+import java.util.Locale
 import kotlin.math.abs
 
 /**
@@ -15,8 +16,8 @@ object ItemCards {
     /** One whole card: the name, what the lines under it say and who has it, with the name's height. */
     data class Card(val name: String, val detail: String, val wearer: String, val y: Double)
 
-    /** What of the line under a name is kept: a level and "+n", the whole line, or nothing. */
-    enum class Detail { GEAR, TEXT, NONE }
+    /** What of the line under a name is kept: a level and "+n", the whole line or nothing; NAME is a card with no such line. */
+    enum class Detail { GEAR, TEXT, NONE, NAME }
 
     /** A name and the line under it are this far apart; two cards' texts are farther, a long text's lines closer. */
     private val UNDER = 0.047..0.090
@@ -69,6 +70,8 @@ object ItemCards {
             return Card(name, under?.let { detailOf(detail, it) }.orEmpty(), wearer, top.y)
         }
 
+        if (detail == Detail.NAME) return lines.mapNotNull { line -> named(line)?.let { card(line, it, null) } }
+
         val found = lines.zipWithNext().mapNotNull { (top, under) ->
             val name = named(top)
             if (name == null || under.y - top.y !in UNDER) null else card(top, name, under)
@@ -86,7 +89,7 @@ object ItemCards {
     }
 
     private fun detailOf(kind: Detail, line: Line): String = when (kind) {
-        Detail.NONE -> ""
+        Detail.NONE, Detail.NAME -> ""
         Detail.TEXT -> line.all.replace(SIZE, "").trim()
         // an upgraded weapon's ribbon reads as a level too: the card's own level is the last one
         Detail.GEAR -> listOfNotNull(
@@ -94,6 +97,9 @@ object ItemCards {
             PLUS.find(line.level)?.let { "+${it.groupValues[1]}" },
         ).joinToString(", ")
     }
+
+    /** What was read on a screen, one "x y text" per text, for the run's trail. */
+    fun dump(texts: List<Text>): List<String> = texts.map { String.format(Locale.ROOT, "%.3f %.3f %s", it.x, it.y, it.text) }
 
     /** The number [LEVEL] reads in [text], for a second look at a level that was not read. */
     fun level(text: String): String? = LEVEL.findAll(text).lastOrNull()?.let { "Lv ${it.groupValues[1]}" }

@@ -71,6 +71,15 @@ class ItemCardsTest {
         assertEquals(listOf("Purify", "Healing Wind (Holder)"), cards.map(ItemCards::label))
     }
 
+    @Test fun readsCardsThatAreANameOnly() {
+        val texts = listOf(t("Red Powder", 560, 64), t("Red Powder", 560, 120), t("Blue Powder", 560, 176))
+        assertEquals(listOf("Red Powder" to 2, "Blue Powder" to 1), ItemCards.copies(ItemCards.cards(texts, Detail.NAME, 0.121)))
+    }
+
+    @Test fun dumpsTheReadTextsWithTheirPlaces() {
+        assertEquals(listOf("0.500 0.250 A b"), ItemCards.dump(listOf(ItemCards.Text("A b", 0.5, 0.25))))
+    }
+
     @Test fun aSecondReadFillsWhatTheFirstMissed() {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
     }

@@ -45,7 +45,7 @@ items:
     - {name: Blue flames, y: 0.777}
   # the categories read, in the menu's order. A name alone is a list of amounts. The others are lists
   # of cards: detail = what of the line under a name is kept (gear: level and "+n"; text: the whole
-  # line; none), pitch = one row's height (fraction of the screen's height; left out: measured),
+  # line; none; name: the card is a name only), pitch = one row's height (fraction of the screen's height; left out: measured),
   # long = a long scroll in rows (0: short ones only), tallest = the biggest row in pitches, tabs =
   # side tab title and its template.
   categories:
@@ -68,7 +68,7 @@ items:
     - Enhancement Items
     - Coal Mining Item
     - Construct Item
-    - {name: Alchemy Item, detail: none}
+    - {name: Alchemy Item, detail: name, pitch: 0.121}
     - Sidekick Item
     - name: Grasta
       detail: gear
