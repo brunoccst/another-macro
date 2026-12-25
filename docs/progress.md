@@ -132,13 +132,11 @@ possible. Kept by hand, last checked 2026-12-23.
 
 Walking accuracy (predicting a walk from the time the finger was down): the first gate, by scroll alone,
 failed (2026-12-24), and so did the hold-time formula. The cause of the short walks is a pause of the game
-while walking; `calibrate-walk` now finds it in the view's scroll over time. Retest in two towns
-(2026-12-24): 81% of normal walks within 0.003 (80 needed), 96% within 0.005 (99 needed), 20 of 25 short
-stops noticed (all needed), no false alarms. The misses were pauses running into the finger lift and
-short walks that never moved; both are now found (2026-12-24). Replayed over the recorded walks: 126 of
-128 normal walks within 0.005 and 25 of 25 short stops noticed, not yet confirmed on the phone. One
-last retest follows; after it dungeon walking takes the prediction and pause check, whatever the score.
-Dungeon walking is unchanged so far
+while walking; `calibrate-walk` finds it in the view's scroll over time. Last retest, two towns
+(2026-12-25): 87 of 100 normal walks within 0.003 (80 needed), 98 within 0.005 (99 needed), all 25 short
+stops noticed, 2 false alarms. 13 of the 25 ended within 0.005 after the closing walk (all needed), mostly
+because the closing walk's time assumes the finger stays down longer than it does. No further retest:
+dungeon walking takes the prediction and pause check as they are, in a later change. It is unchanged so far
 ([how to run it](writing-scenarios.md#calibrating-walks)).
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
