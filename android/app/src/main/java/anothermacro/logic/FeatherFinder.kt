@@ -19,18 +19,48 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  */
 class FeatherFinder private constructor(private val templates: List<Mat>, private val bubbles: List<Mat>) {
 
-    fun find(frame: Frame): Pair<Double, Point> {
+    /** Where to tap: [at], and how far that leads the bubble's last seen place ([lead], screen widths). */
+    class Aim(val at: Point, val lead: Double)
+
+    /**
+     * Where to tap the bubble seen at [seen] in a frame taken at [seenMs]. The bubble rides on a
+     * walking cat, so it is looked for once more, only around [seen] so the tap follows the frame
+     * closely, and its motion is led.
+     */
+    fun aim(ctx: Context, seen: Point, seenMs: Long): Aim {
+        val frame = ctx.refresh()
+        val againMs = System.currentTimeMillis()
+        val (score, again) = find(frame, near = seen)
+        if (score < MIN_SCORE) return Aim(seen, 0.0)
+        val lead = lead(seen.x, seenMs, again.x, againMs, System.currentTimeMillis())
+        return Aim(Point((again.x + lead).coerceIn(0.02, 0.98), again.y), lead)
+    }
+
+    /** The best match and its score; [near] limits the search to a window around that spot (several times quicker). */
+    fun find(frame: Frame, near: Point? = null): Pair<Double, Point> {
         val g = frame.gray
-        val top = (g.rows() * 0.09).toInt()
-        val bottom = (g.rows() * 0.76).toInt()
-        val band = g.submat(top, bottom, 0, g.cols())
+        var top = (g.rows() * 0.09).toInt()
+        var bottom = (g.rows() * 0.76).toInt()
+        var left = 0
+        var right = g.cols()
+        if (near != null) {
+            // even offsets: the half-size pixels are the same ones as the whole frame's
+            val x0 = (((near.x - NEAR_X) * g.cols()).toInt() / 2 * 2).coerceIn(0, g.cols() - 2)
+            val y0 = top + (((near.y - NEAR_Y) * g.rows()).toInt() - top).coerceAtLeast(0) / 2 * 2
+            right = ((near.x + NEAR_X) * g.cols()).toInt().coerceIn(x0 + 2, g.cols())
+            bottom = ((near.y + NEAR_Y) * g.rows()).toInt().coerceIn(y0 + 2, bottom.coerceAtLeast(y0 + 2))
+            left = x0
+            top = y0
+        }
+        val band = g.submat(top, bottom, left, right)
         val half = Mat()
         Imgproc.resize(band, half, Size(0.0, 0.0), 0.5, 0.5, Imgproc.INTER_AREA)
         band.release()
         // the minimap (top right) shows the cat's feather icon too: never a bubble to tap.
         // Blank it before matching.
         val mmBottom = ((g.rows() * 0.26 - top) / 2).toInt().coerceIn(0, half.rows())
-        if (mmBottom > 0) half.submat(0, mmBottom, (half.cols() * 0.82).toInt(), half.cols()).setTo(org.opencv.core.Scalar(0.0))
+        val mmLeft = ((g.cols() * 0.82 - left) / 2).toInt().coerceIn(0, half.cols())
+        if (mmBottom > 0 && mmLeft < half.cols()) half.submat(0, mmBottom, mmLeft, half.cols()).setTo(org.opencv.core.Scalar(0.0))
         // two binarizations: plain brightness (the bubble over a dark field), and brightness
         // against the local background (white top-hat) for a bubble over a bright sky, where
         // a fixed threshold turns the whole sky white
@@ -54,7 +84,7 @@ class FeatherFinder private constructor(private val templates: List<Mat>, privat
             r.release()
             if (mm.maxVal + 0.01 > best) {
                 best = mm.maxVal + 0.01
-                val cx = 2 * (mm.maxLoc.x + t.cols() / 2.0)
+                val cx = left + 2 * (mm.maxLoc.x + t.cols() / 2.0)
                 val cy = top + 2 * (mm.maxLoc.y + t.rows() / 2.0)
                 at = Point(cx / g.cols(), cy / g.rows())
             }
@@ -68,7 +98,7 @@ class FeatherFinder private constructor(private val templates: List<Mat>, privat
             r.release()
             if (mm.maxVal > best) {
                 best = mm.maxVal
-                val cx = 2 * (mm.maxLoc.x + t.cols() / 2.0)
+                val cx = left + 2 * (mm.maxLoc.x + t.cols() / 2.0)
                 val cy = top + 2 * (mm.maxLoc.y + t.rows() / 2.0)
                 at = Point(cx / g.cols(), cy / g.rows())
             }
@@ -78,6 +108,22 @@ class FeatherFinder private constructor(private val templates: List<Mat>, privat
     }
 
     companion object {
+        /** A score from which a match is a bubble. */
+        const val MIN_SCORE = 0.78
+        /** Half the window of the second look, in screen widths and heights. */
+        private const val NEAR_X = 0.15
+        private const val NEAR_Y = 0.12
+        /** From sending the tap to the game taking it. */
+        private const val TAP_DELAY_MS = 150L
+        /** The furthest a tap is put ahead of the bubble: a wrong match must not throw it across the screen. */
+        private const val MAX_LEAD = 0.08
+
+        /** How far the bubble goes on from [x2] by the time a tap sent at [nowMs] lands, moving as from [x1] to [x2]. */
+        internal fun lead(x1: Double, ms1: Long, x2: Double, ms2: Long, nowMs: Long): Double {
+            val perMs = (x2 - x1) / (ms2 - ms1).coerceAtLeast(50L)
+            return (perMs * (nowMs - ms2 + TAP_DELAY_MS)).coerceIn(-MAX_LEAD, MAX_LEAD)
+        }
+
         fun load(ctx: Context): FeatherFinder {
             val bytes = ctx.assets.open("templates/cat_scratchbook/cat_feather_bubble.png").use { it.readBytes() }
             val g = Imgcodecs.imdecode(MatOfByte(*bytes), Imgcodecs.IMREAD_GRAYSCALE)

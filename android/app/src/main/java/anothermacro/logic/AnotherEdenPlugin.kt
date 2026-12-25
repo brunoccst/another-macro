@@ -85,17 +85,11 @@ object AnotherEdenPlugin : GamePlugin {
         private fun findFeather(ctx: Context, vars: MutableMap<String, Any?>) {
             val ff = feather ?: FeatherFinder.load(ctx).also { feather = it }
             vars["tapped"] = false
-            val f1 = ctx.frame ?: return
+            val f1 = ctx.refresh()
+            val seenMs = System.currentTimeMillis()
             val (score, p1) = ff.find(f1)
-            if (score < FEATHER_MIN) return
-            // the bubble rides on the cat, which keeps walking: lead its motion
-            val t1 = System.currentTimeMillis()
-            val (score2, p2) = ff.find(ctx.refresh())
-            val target = if (score2 >= FEATHER_MIN) {
-                val vx = (p2.x - p1.x) / ((System.currentTimeMillis() - t1).coerceAtLeast(50) / 1000.0)
-                Point((p2.x + vx * TAP_LATENCY_S).coerceIn(0.02, 0.98), p2.y)
-            } else p1
-            ctx.tapExact(target)
+            if (score < FeatherFinder.MIN_SCORE) return
+            ctx.tapExact(ff.aim(ctx, p1, seenMs).at)
             vars["tapped"] = true
         }
 
@@ -119,7 +113,4 @@ object AnotherEdenPlugin : GamePlugin {
             return lines.joinToString("; ")
         }
     }
-
-    const val FEATHER_MIN = 0.78
-    const val TAP_LATENCY_S = 0.4
 }

@@ -460,25 +460,25 @@ object CatDaily {
             progress("$what (walk ${i + 1}/$walks${if (taps > 0) ", $taps taps" else ""})")
             fightIfBattle(ctx) // first: it takes its own screenshots
             var f1 = ctx.refresh()
+            var seenMs = System.currentTimeMillis()
             if (ctx.find("scratchbook_header") != null) return collect(ctx)
             if (ctx.find("field_menu_button") == null) {
                 FieldCheck.clear(ctx, "cat hunt")
-                leaveTalk(ctx); f1 = ctx.refresh()
+                leaveTalk(ctx); f1 = ctx.refresh(); seenMs = System.currentTimeMillis()
                 if (bookShows(ctx)) return collect(ctx)
+                if (Battle.inBattle(ctx)) return@repeat // the next walk fights it first
             }
             val (score, p1) = ff.find(f1)
-            if (score >= 0.78) {
-                val t1 = System.currentTimeMillis()
-                val (score2, p2) = ff.find(ctx.refresh())
-                val target = if (score2 >= 0.78) {
-                    val vx = (p2.x - p1.x) / ((System.currentTimeMillis() - t1).coerceAtLeast(50) / 1000.0)
-                    Point((p2.x + vx * 0.4).coerceIn(0.02, 0.98), p2.y)
-                } else p1
-                ctx.tapExact(target)
+            if (score >= FeatherFinder.MIN_SCORE) {
+                val aim = ff.aim(ctx, p1, seenMs)
+                ctx.tapExact(aim.at)
                 ctx.count("bubble_taps")
                 taps++
-                MacroLog.i("tapped the feather bubble (tap $taps)")
+                MacroLog.i("tapped the feather bubble (tap $taps) at (${"%.3f".format(aim.at.x)}, ${"%.3f".format(aim.at.y)}), " +
+                    "led ${"%.3f".format(aim.lead)}, ${System.currentTimeMillis() - seenMs} ms after it was first seen")
+                val tapMs = System.currentTimeMillis()
                 if (awaitBook(ctx)) return collect(ctx)
+                MacroLog.i("no book ${System.currentTimeMillis() - tapMs} ms after the tap: looking for the bubble again")
                 return@repeat
             }
             if (walk != null) { walk(i); ctx.wait(0.4); return@repeat }
@@ -488,7 +488,7 @@ object CatDaily {
             ctx.wait(0.4)
         }
         // one walk is the planned single look on arrival (the bubble can show before anything moves)
-        if (walks == 1 && walk != null) MacroLog.i("arrival look: no feather bubble yet (the sweep follows)")
+        if (walks == 1 && walk != null) MacroLog.i("arrival look: " + (if (taps > 0) "the tap didn't take" else "no feather bubble yet") + " (the sweep follows)")
         else MacroLog.i("no feather bubble within $span steps of here after $walks walks ($taps taps)")
         return false
     }
@@ -496,15 +496,17 @@ object CatDaily {
     /** What to do next after a tap on the cat's bubble ([afterTap]). */
     internal enum class AfterTap { FOUND, TALK, WAIT, MISSED }
 
-    /** [fieldMs] = how long the field has shown without a break since the tap. */
-    internal fun afterTap(book: Boolean, field: Boolean, fieldMs: Long) = when {
+    /** [fieldMs] = how long the field has shown without a break; [talked] = it was gone at least once since the tap. */
+    internal fun afterTap(book: Boolean, field: Boolean, fieldMs: Long, talked: Boolean) = when {
         book -> AfterTap.FOUND
         !field -> AfterTap.TALK
-        fieldMs >= FIELD_BACK_MS -> AfterTap.MISSED
+        fieldMs >= (if (talked) FIELD_BACK_MS else NO_TALK_MS) -> AfterTap.MISSED
         else -> AfterTap.WAIT
     }
 
-    /** The field showing this long after a bubble tap: the tap missed (it also shows briefly between the talk and the book). */
+    /** The field never gone this long after a bubble tap: the tap missed. */
+    internal const val NO_TALK_MS = 3_500L
+    /** The field back this long after the cat's talk: no book is coming (it also shows briefly between the talk and the book). */
     internal const val FIELD_BACK_MS = 5_000L
     private const val AWAIT_BOOK_MS = 30_000L
 
@@ -515,14 +517,15 @@ object CatDaily {
     private fun awaitBook(ctx: Context): Boolean {
         val until = System.currentTimeMillis() + AWAIT_BOOK_MS
         var fieldSince = System.currentTimeMillis()
+        var talked = false
         while (System.currentTimeMillis() < until) {
             ctx.wait(0.5)
             ctx.refresh()
             val field = ctx.find("field_menu_button") != null
             if (!field && Battle.inBattle(ctx)) return false
-            when (afterTap(bookShows(ctx), field, System.currentTimeMillis() - fieldSince)) {
+            when (afterTap(bookShows(ctx), field, System.currentTimeMillis() - fieldSince, talked)) {
                 AfterTap.FOUND -> return true
-                AfterTap.TALK -> { talkStep(ctx); fieldSince = System.currentTimeMillis() }
+                AfterTap.TALK -> { talkStep(ctx); talked = true; fieldSince = System.currentTimeMillis() }
                 AfterTap.MISSED -> return false
                 AfterTap.WAIT -> {}
             }
@@ -556,12 +559,13 @@ object CatDaily {
 
     /**
      * Walking bumped into someone and a conversation opened: decline any offer
-     * ("Do not participate", "No", ...) and tap through the lines until the field is back.
+     * ("Do not participate", "No", ...) and tap through the lines until the field is back. A battle
+     * that started is no conversation: left to the hunt, which fights it.
      */
     private fun leaveTalk(ctx: Context) {
         repeat(8) {
             ctx.refresh()
-            if (ctx.find("field_menu_button") != null || bookShows(ctx)) return
+            if (ctx.find("field_menu_button") != null || bookShows(ctx) || Battle.inBattle(ctx)) return
             talkStep(ctx)
         }
     }

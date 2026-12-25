@@ -5422,9 +5422,14 @@ object AnotherDungeon {
         var read = emptyList<Ocr.Line>()
         var found = false
         var last = ""
+        var reads = 0
+        var readMs = 0L
         val until = System.currentTimeMillis() + 3500
         while (System.currentTimeMillis() < until) {
+            val readAt = System.currentTimeMillis()
             read = ctx.readText(POPUP)
+            reads++
+            readMs += System.currentTimeMillis() - readAt
             val all = read.joinToString(" ") { Ocr.norm(it.text) }
             if ("obtained" in all || "proceed" in all || "major trial" in all) { found = true; break }
             // the same other text twice (e.g. a place's name over a door): it's not a chest's banner
@@ -5436,7 +5441,7 @@ object AnotherDungeon {
         }
         if (!found) read = ctx.readText()
         val text = read.joinToString(" ") { it.text }
-        MacroLog.i("\"!\": ${text.take(120)} (tapped ${Battle.clock(tapAt)}, read +${System.currentTimeMillis() - tapAt}ms)")
+        MacroLog.i("\"!\": ${text.take(120)} (tapped ${Battle.clock(tapAt)}, read +${System.currentTimeMillis() - tapAt}ms, $reads banner reads taking ${readMs}ms)")
         noteItems(r, read)
         if (Ocr.norm(text).contains("obtained")) r.obtainedBanners++
         if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) ctx.count("chests")

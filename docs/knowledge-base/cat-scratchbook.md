@@ -207,6 +207,10 @@ behind the basic macro teleport that makes every cat trip.
 - After a tap that takes, the cat talks (several lines, the field buttons gone), then the book
   opens with a reward banner over it, which hides the book's title (run trail 2026-12-24). The
   field can show for a few seconds between the talk and the book.
+- A bubble can be tapped several times before the cat talks (run trail 2026-12-25: 4 taps at
+  Nagsham, 5 at Ratle, about 8 s apart, the bubble at a different x nearly every time). Likely the
+  cat walked on before the tap landed; a tap from too far away is not ruled out. On a tap that took,
+  the field was gone within about 3 s.
 
 ### Open questions (not in the data yet)
 

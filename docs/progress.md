@@ -319,6 +319,12 @@ no way in yet, Xeno-Domain 2F, Vermillion Road and Kunlun Mountains are the old 
 Valley of the Ancients, Inanari Plateau, Temple Ruins - Main Hall Front.
 Re-check the same day on the fix: Last Island, Purgatory and Temple Ruins - Main Hall Front each reached the right map.
 
+Cat round, 2026-12-25 (6 of 6, 10 min 42 s): Nagsham and Ratle needed 4 and 5 taps on the cat's bubble, and about 30 s
+at Last Island went on tapping through what was likely a battle. Fix built, not tested on the phone: the second look at
+the bubble is narrow, so the tap follows it closely; a tap that did not take is given up after 3.5 s instead of 5; a
+battle is fought at once instead of being tapped like a talk. Next cat run: count the "tapped the feather bubble" lines
+per cat, and read the "at (x, y), led ..., ms after" part of any that needed more than one.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
