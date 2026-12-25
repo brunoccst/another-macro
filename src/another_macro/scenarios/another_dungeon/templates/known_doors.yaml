@@ -43,7 +43,7 @@ Wyrmrest Isle - Quadra Wastes: {era: Antiquity, unchecked: true, locked: true}
 "Otherlands: Elzion Region. Area 1": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 1}
 "Otherlands: Ratle Region. Area 1": {era: Antiquity, icon: Otherlands, area: Ratle Region, label: Area 1}
 Mayu's Dream World: {era: Future, continent: Migleina Continent, area: IDA School, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
-The Riftbreaker: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]]}
+The Riftbreaker: {era: Future, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.67, 0.49, 0.27, 0.49], [0.35, 0.79, 0.35, 0.44]], max_x: 0.8}
 Tower of Stars: {era: Antiquity, continent: Migleina Continent, pan: [[0.17, 0.62, 0.77, 0.62], [0.17, 0.62, 0.77, 0.62], [0.47, 0.42, 0.47, 0.82]]}
 "Otherlands: Baruoki Region. Area 2": {era: Present, icon: Otherlands, area: Baruoki Region, label: Area 2}
 "Otherlands: Elzion Region. Area 2": {era: Future, icon: Otherlands, area: Elzion Region, label: Area 2}

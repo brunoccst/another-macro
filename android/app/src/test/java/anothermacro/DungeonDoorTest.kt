@@ -32,6 +32,18 @@ class DungeonDoorTest {
         assertEquals(0.9, phantom.maxX!!, 1e-9)
     }
 
+    @Test fun anotherDungeonsLabelIsNotAPartOfTheWantedOne() {
+        fun line(text: String) = Ocr.Line(text, Region(0.5, 0.5, 0.1, 0.04))
+        val wants = arrayOf("The Riftbreaker")
+        val others = listOf("The Riftbreaker", "Riftbreaker Ark")
+        val words = listOf("riftbreaker")
+        assertNull(DungeonDoor.partOf(listOf(line("Riftbreaker Ark")), words, wants, others))
+        val half = listOf(line("Riftbreaker Ark"), line("Riftbrea ker"), line("e Riftbreaker"))
+        assertEquals("e Riftbreaker", DungeonDoor.partOf(half, words, wants, others)?.text)
+        // a label two dungeons share (a tile under two icons) is still the wanted one
+        assertEquals("Area 1", DungeonDoor.partOf(listOf(line("Area 1")), listOf("area"), arrayOf("Area 1"), listOf("Area 1", "Area 2"))?.text)
+    }
+
     @Test fun seedPanIsReadAsDrags() {
         val d = KnownDoors.parseSeed("Sea of Ice: {era: Antiquity, pan: [[0.6, 0.43, 0.25, 0.5]]}").single()
         assertEquals(1, d.pan!!.size)

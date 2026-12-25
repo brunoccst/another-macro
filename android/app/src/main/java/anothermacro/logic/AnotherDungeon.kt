@@ -306,7 +306,7 @@ object AnotherDungeon {
     /** Where the party's leader stands on the screen after the Lab's stored hold east from the guide's wall: the door's "!" is the one nearest. */
     private const val DOOR_X = 0.45
     /** The signs of a side room's door; the sign's y splits the way in (above) from the way out (below). */
-    private val ROOM_SIGNS = listOf("door_sign", "door_sign_round")
+    private val ROOM_SIGNS = listOf("door_sign", "door_sign_round", "door_sign_light")
     private const val ROOM_SIGN_Y = 0.55
     private const val ROOM_SIGN_X = 0.2
     /** A side room's walk: one short hold, and how many of them to the left before the right is tried. */
@@ -6715,7 +6715,8 @@ object AnotherDungeon {
     internal const val CLEAR_MAX_BATTLES = 15
 
     /** The round signs where a staircase/door leads to another map (on the ground, or a door sign over it). */
-    private val ARROWS = listOf("ground_arrow_bars", "ground_arrow_steps", "door_sign", "door_sign_round", "ladder_sign")
+    private val ARROWS = listOf("ground_arrow_bars", "ground_arrow_steps", "door_sign", "door_sign_round", "door_sign_light",
+        "ladder_sign")
 
     /**
      * Walk back and forth fighting (like grind-battles with until_cleared) until the game says
