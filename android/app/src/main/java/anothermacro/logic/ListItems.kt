@@ -9,13 +9,16 @@ import macroforge.Point
 import macroforge.Region
 import macroforge.SavedLists
 import macroforge.logic.Parts
+import macroforge.logic.ScrollRows
 import kotlin.math.abs
 
 /**
  * The step `list_items`: with the game's menu open, open Items, read the totals beside the category
  * list and then each category of the macro file's `items:` block, row by row, and save them
- * ([SavedLists]). A list that can't be read fully keeps what was saved before. It taps only the
- * menu's Items button and category names, scrolls and presses Back. Reading rules: [ItemRows].
+ * ([SavedLists]). A category is either a list of amounts (reading rules: [ItemRows]) or, when the
+ * block says so, a list of cards where every copy is counted ([ItemCards], [ScrollRows]), with one
+ * saved list per side tab. A list that can't be read fully keeps what was saved before. It taps only
+ * the menu's Items button, category names and side tabs, scrolls and presses Back.
  */
 object ListItems {
     private val NAMES = Region(0.512, 0.095, 0.220, 0.86)
@@ -36,15 +39,53 @@ object ListItems {
     private const val SCROLL_MS = 2500L
     private const val MAX_SCREENS = 80
 
+    /** The whole list panel of a card list, names to tags. */
+    private val CARDS = Region(0.48, 0.095, 0.39, 0.86)
+    /** How far the list moves for one drag, as a multiple of the finger's way. */
+    private const val GAIN = 1.2
+    private const val FINGER_X = 0.635
+    private const val FINGER_Y = 0.85
+    private const val SHORT_MS = 800L
+    private const val DEFAULT_PITCH = 0.17
+
     private class Currency(val name: String, val y: Double)
+
+    /** One category of the menu; [cards] null is a list of amounts. */
+    private class Category(val name: String, val cards: Cards?)
+
+    /** [pitch] null: measured on the first screen. [long] is a long scroll in rows, [tallest] the biggest row in pitches. */
+    private class Cards(val detail: ItemCards.Detail, val pitch: Double?, val long: Double, val tallest: Double, val tabs: List<Pair<String, String>>)
+
+    /** One part of a run: a category, or one side tab of it. */
+    private class Part(val title: String, val category: Category, val tab: String?)
+
+    private fun category(entry: Any?): Category {
+        val map = entry as? Map<*, *> ?: return Category(entry.toString(), null)
+        fun num(key: String) = (map[key] as? Number)?.toDouble()
+        return Category(
+            map["name"].toString(),
+            Cards(
+                ItemCards.Detail.valueOf(map["detail"].toString().uppercase()),
+                num("pitch"), num("long") ?: 2.0, num("tallest") ?: 1.0,
+                (map["tabs"] as? Map<*, *>).orEmpty().map { (title, template) -> title.toString() to template.toString() },
+            ),
+        )
+    }
 
     fun run(ctx: Context, macro: String): String {
         val file = ctx.findMacro(macro) as? FlowScenario ?: throw IllegalArgumentException("no macro '$macro' to read the lists from")
         val data = file.spec["items"] as? Map<*, *> ?: throw IllegalArgumentException("the macro '$macro' has no items: block")
-        val categories = (data["categories"] as List<*>).map { it.toString() }
+        val listed = (data["categories"] as List<*>).map { category(it) }
+        val categories = listed.map { it.name }
         val currencies = (data["currencies"] as List<*>).map { it as Map<*, *> }
             .map { Currency(it["name"].toString(), (it["y"] as Number).toDouble()) }
-        val names = listOf(listOf("Currencies")) + categories.map { listOf(it) }
+        val rows = listed.flatMap { c ->
+            val tabs = c.cards?.tabs.orEmpty()
+            if (tabs.isEmpty()) listOf(Part(c.name, c, null)) else tabs.map { (tab, template) -> Part("${c.name}: $tab", c, template) }
+        }
+        val names = listOf(listOf("Currencies")) + rows.map { listOf(it.title) }
+        val wanted = ctx.params["lists"]?.toString()?.trim()?.lowercase()?.ifEmpty { null } ?: "all"
+        if (wanted !in setOf("all", "amounts", "gear")) return "failed: the option lists is all, amounts or gear, not '$wanted'"
         val parsed = Parts.parse(ctx.params.filterKeys { it == "from" || it == "to" }, names)
         val parts = parsed.range ?: return "failed: ${parsed.error}"
 
@@ -56,39 +97,108 @@ object ListItems {
         val noAmounts = ArrayList<String>()
         val failed = ArrayList<String>()
         var unsure = 0
+        // the category whose list is open, so that its next tab needs no trip through the category list
+        var open: Category? = null
         for (i in parts.from..parts.to) {
+            val part = if (i == 0) null else rows[i - 1]
+            val cards = part?.category?.cards
+            if (wanted == "amounts" && cards != null || wanted == "gear" && cards == null) continue
             val title = names[i][0]
             MacroLog.status("Items: reading $title")
-            val items: List<SavedLists.Item>? = if (i == 0) totals(ctx, currencies) else {
-                if (!openCategory(ctx, title, categories)) {
-                    ctx.missing("Items: the category $title was not found")
-                    failed += title
-                    continue
-                }
-                val read = readList(ctx, title)
+            if (open != null && open !== part?.category) {
                 if (!backToCategories(ctx, categories)) {
-                    ctx.missing("Items: Back did not return from $title to the category list")
-                    return summary(done, noAmounts, failed + title, unsure) + "; stopped: lost the category list"
+                    ctx.missing("Items: Back did not return from ${open.name} to the category list")
+                    return summary(done, noAmounts, failed, unsure) + "; stopped: lost the category list"
                 }
-                when (read) {
-                    Read.NoAmounts -> { noAmounts += title; continue }
-                    Read.Broken -> null
-                    is Read.Rows -> read.rows.map { row ->
-                        // what was there instead of a number: the log of a run shows why it was not read
-                        if (row.amount == null) MacroLog.i("Items: $title: ${row.name}: no number in '${row.seen}'")
-                        SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null, row.orMore)
+                open = null
+            }
+            val items: List<SavedLists.Item>? = if (part == null) totals(ctx, currencies) else {
+                if (open == null) {
+                    if (!openCategory(ctx, part.category.name, categories)) {
+                        ctx.missing("Items: the category ${part.category.name} was not found")
+                        failed += title
+                        continue
                     }
+                    open = part.category
+                }
+                if (cards == null) {
+                    when (val read = readList(ctx, title)) {
+                        Read.NoAmounts -> { noAmounts += title; continue }
+                        Read.Broken -> null
+                        is Read.Rows -> read.rows.map { row ->
+                            // what was there instead of a number: the log of a run shows why it was not read
+                            if (row.amount == null) MacroLog.i("Items: $title: ${row.name}: no number in '${row.seen}'")
+                            SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null, row.orMore)
+                        }
+                    }
+                } else {
+                    val tapped = part.tab == null || openTab(ctx, part.tab)
+                    if (!tapped) { ctx.missing("Items: the side tab of $title was not found"); null }
+                    else readCards(ctx, title, part, cards, categories)?.map { (name, copies) -> SavedLists.Item(name, copies.toLong()) }
                 }
             }
             if (items == null) { failed += title; continue }
             SavedLists.put(ctx.store, title, items)
             val bad = items.count { it.unsure }
             unsure += bad
-            done += "$title ${items.size}"
+            val size = if (cards == null) items.size else items.sumOf { it.amount ?: 0L }.toInt()
+            done += "$title $size"
             ctx.count("items_read", items.size)
-            MacroLog.i("Items: $title: ${items.size} entries" + if (bad > 0) ", $bad unsure: ${items.filter { it.unsure }.joinToString { it.name }}" else "")
+            MacroLog.i("Items: $title: ${items.size} entries" + (if (cards != null) " ($size items)" else "") +
+                if (bad > 0) ", $bad unsure: ${items.filter { it.unsure }.joinToString { it.name }}" else "")
         }
+        if (open != null && !backToCategories(ctx, categories)) ctx.missing("Items: Back did not return from ${open.name} to the category list")
         return summary(done, noAmounts, failed, unsure)
+    }
+
+    // --- card lists -----------------------------------------------------------------------
+
+    private fun openTab(ctx: Context, template: String): Boolean {
+        repeat(3) {
+            ctx.refresh()
+            ctx.find(template)?.let { ctx.tapExact(it.center); ctx.wait(1.5); return true }
+            ctx.wait(1.0)
+        }
+        return false
+    }
+
+    private fun cardsOnScreen(ctx: Context, detail: ItemCards.Detail): List<ItemCards.Card> {
+        ctx.refresh()
+        val screen = ctx.colorBitmap() ?: return emptyList()
+        return ItemCards.cards(read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }, detail)
+    }
+
+    /** The open card list, every copy counted; null when it could not be read whole. */
+    private fun readCards(ctx: Context, title: String, part: Part, cards: Cards, categories: List<String>): List<Pair<String, Int>>? {
+        if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
+        val first = cardsOnScreen(ctx, cards.detail)
+        if (first.isEmpty()) {
+            MacroLog.i("Items: $title: no card could be read on the first screen")
+            return null
+        }
+        val pitch = cards.pitch ?: ItemCards.pitch(first) ?: DEFAULT_PITCH
+        var lost = false
+        val view = object : ScrollRows.View<ItemCards.Card> {
+            override fun read(): List<ScrollRows.Seen<ItemCards.Card>> {
+                if (lost) return emptyList()
+                return cardsOnScreen(ctx, cards.detail).map { ScrollRows.Seen(it.name, it.y, it) }
+                    .also { seen -> if (seen.isNotEmpty()) MacroLog.status("Items: reading $title (at ${seen.last().key})") }
+            }
+
+            override fun scroll(rows: Double) {
+                val way = rows * pitch / GAIN
+                ctx.drag(Point(FINGER_X, FINGER_Y), Point(FINGER_X, FINGER_Y - way), if (rows < 1) SHORT_MS else SCROLL_MS)
+                ctx.wait(if (rows < 1) 0.6 else 0.8)
+            }
+
+            // a list opened anew starts at its top
+            override fun top() {
+                lost = !(backToCategories(ctx, categories) && openCategory(ctx, part.category.name, categories) &&
+                    (part.tab == null || openTab(ctx, part.tab)))
+            }
+        }
+        val read = ScrollRows.read(view, pitch, ItemCards::merge, log = { MacroLog.i("Items: $title: $it") }, long = cards.long, tallest = cards.tallest)
+        return read?.let { seen -> ItemCards.copies(seen.map { it.value }) }
     }
 
     private fun summary(done: List<String>, noAmounts: List<String>, failed: List<String>, unsure: Int): String =

@@ -1,0 +1,88 @@
+package anothermacro.logic
+
+import macroforge.Ocr
+import kotlin.math.abs
+
+/**
+ * The reading rules of the lists [ListItems] reads as cards (gear, badges, fish: rows with a name and
+ * no "Held" amount), apart from the phone so they are unit tested: which text on screen makes a card
+ * and what of it is kept. Each copy of an item is a card of its own.
+ */
+object ItemCards {
+    /** One text on screen: what was read and its centre (fractions of the screen). */
+    data class Text(val text: String, val x: Double, val y: Double)
+
+    /** One whole card: the name, what the lines under it say and who has it, with the name's height. */
+    data class Card(val name: String, val detail: String, val wearer: String, val y: Double)
+
+    /** What of the line under a name is kept: a level and "+n", the whole line, or nothing. */
+    enum class Detail { GEAR, TEXT, NONE }
+
+    /** A name and the line under it are this far apart; two cards' texts are farther, a long text's lines closer. */
+    private val UNDER = 0.047..0.090
+    private val WHOLE = 0.11..0.93
+    private const val SAME_LINE = 0.015
+    /** Names and details start left of this; the holder's tag and the right half of a detail are beyond. */
+    private const val RIGHT = 0.76
+
+    private val LEVEL = Regex("""\bL[vV]\.?\s*(\d{1,3})""")
+    private val PLUS = Regex("""\+\s?(\d{1,2})\b""")
+    private val SIZE = Regex("""^\s*Size\s*""", RegexOption.IGNORE_CASE)
+    /** The icon before a name, read as a digit, a sign or a lone round letter. */
+    private val ICON = Regex("""^(?:[^\p{L}\s]+\s*|[OQG@]\s+)+(?=\p{Lu})""")
+    /** The style marks under a holder's tag. */
+    private val STYLES = Regex("""^[\sNAES|.]*$""")
+
+    private class Line(val y: Double, val left: String, val all: String)
+
+    fun cards(texts: List<Text>, detail: Detail): List<Card> {
+        val grouped = ArrayList<MutableList<Text>>()
+        for (t in texts.filter { it.x < RIGHT }.sortedBy { it.y }) {
+            val last = grouped.lastOrNull()
+            if (last != null && t.y - last.first().y <= SAME_LINE) last += t else grouped += mutableListOf(t)
+        }
+        val lines = grouped.map { line ->
+            val y = line.map { it.y }.average()
+            Line(
+                y,
+                line.sortedBy { it.x }.joinToString(" ") { it.text },
+                texts.filter { abs(it.y - y) <= SAME_LINE }.sortedBy { it.x }.joinToString(" ") { it.text },
+            )
+        }
+        return lines.zipWithNext().mapNotNull { (top, under) ->
+            val name = top.left.replace(ICON, "").trim()
+            if (top.y !in WHOLE || under.y - top.y !in UNDER || Ocr.norm(name).length < 2) return@mapNotNull null
+            val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
+                .sortedBy { it.x }.joinToString(" ") { it.text.trim() }
+            Card(name, detailOf(detail, under), wearer, top.y)
+        }
+    }
+
+    private fun detailOf(kind: Detail, line: Line): String = when (kind) {
+        Detail.NONE -> ""
+        Detail.TEXT -> line.all.replace(SIZE, "").trim()
+        // an upgraded weapon's ribbon reads as a level too: the card's own level is the last one
+        Detail.GEAR -> listOfNotNull(
+            LEVEL.findAll(line.left).lastOrNull()?.let { "Lv ${it.groupValues[1]}" },
+            PLUS.find(line.left)?.let { "+${it.groupValues[1]}" },
+        ).joinToString(", ")
+    }
+
+    /** A second read of a card fills in what the first one missed. */
+    fun merge(a: Card, b: Card): Card = a.copy(
+        detail = if (b.detail.length > a.detail.length) b.detail else a.detail,
+        wearer = a.wearer.ifEmpty { b.wearer },
+    )
+
+    /** How an entry is called in the saved list: the name, with what tells its copies apart. */
+    fun label(card: Card): String {
+        val details = listOf(card.detail, card.wearer).filter { it.isNotEmpty() }
+        return if (details.isEmpty()) card.name else "${card.name} (${details.joinToString(", ")})"
+    }
+
+    /** The entries of a list and how many copies of each it holds, in the list's order. */
+    fun copies(cards: List<Card>): List<Pair<String, Int>> = cards.groupingBy { label(it) }.eachCount().toList()
+
+    /** The height of one row, from the names on the first screen; null when it shows fewer than two. */
+    fun pitch(cards: List<Card>): Double? = cards.zipWithNext { a, b -> b.y - a.y }.sorted().let { if (it.isEmpty()) null else it[it.size / 2] }
+}

@@ -1,0 +1,108 @@
+# Side tabs of the Items menu (Weapons, Armor, Grasta): the icon of each. Cut from 1024x461
+# connector screenshots and upscaled to the 2400x1080 reference.
+templates:
+  tab_weapon_staff:
+    file: tab_weapon_staff.png
+    ref: [2400, 1080]
+    region: [0.406, 0.041, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: staff.'
+  tab_weapon_sword:
+    file: tab_weapon_sword.png
+    ref: [2400, 1080]
+    region: [0.406, 0.161, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: sword.'
+  tab_weapon_katana:
+    file: tab_weapon_katana.png
+    ref: [2400, 1080]
+    region: [0.406, 0.280, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: katana.'
+  tab_weapon_axe:
+    file: tab_weapon_axe.png
+    ref: [2400, 1080]
+    region: [0.406, 0.402, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: axe.'
+  tab_weapon_lance:
+    file: tab_weapon_lance.png
+    ref: [2400, 1080]
+    region: [0.406, 0.522, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: lance.'
+  tab_weapon_bow:
+    file: tab_weapon_bow.png
+    ref: [2400, 1080]
+    region: [0.406, 0.641, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: bow.'
+  tab_weapon_fist:
+    file: tab_weapon_fist.png
+    ref: [2400, 1080]
+    region: [0.406, 0.763, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: fist.'
+  tab_weapon_hammer:
+    file: tab_weapon_hammer.png
+    ref: [2400, 1080]
+    region: [0.406, 0.883, 0.059, 0.117]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Weapons side tab: hammer.'
+  tab_armor_bracelet:
+    file: tab_armor_bracelet.png
+    ref: [2400, 1080]
+    region: [0.405, 0.148, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Armor side tab: bracelet.'
+  tab_armor_necklace:
+    file: tab_armor_necklace.png
+    ref: [2400, 1080]
+    region: [0.405, 0.461, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Armor side tab: necklace.'
+  tab_armor_ring:
+    file: tab_armor_ring.png
+    ref: [2400, 1080]
+    region: [0.405, 0.787, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Armor side tab: ring.'
+  tab_grasta_attack:
+    file: tab_grasta_attack.png
+    ref: [2400, 1080]
+    region: [0.405, 0.102, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Grasta side tab: attack.'
+  tab_grasta_life:
+    file: tab_grasta_life.png
+    ref: [2400, 1080]
+    region: [0.405, 0.346, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Grasta side tab: life.'
+  tab_grasta_support:
+    file: tab_grasta_support.png
+    ref: [2400, 1080]
+    region: [0.405, 0.580, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Grasta side tab: support.'
+  tab_grasta_special:
+    file: tab_grasta_special.png
+    ref: [2400, 1080]
+    region: [0.405, 0.820, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Grasta side tab: special.'

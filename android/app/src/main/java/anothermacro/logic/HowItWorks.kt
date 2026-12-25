@@ -16,9 +16,10 @@ object HowItWorks {
         "cat_daily" -> catDaily(env)
         "list_items" -> listOf(
             Step("Tap Items in the menu; read the totals beside the category list"),
-            Step("For each category (options from, to): scroll to its name and tap it"),
-            Step("Read the names and amounts twice, scroll so that a row repeats, and read on until the list stops moving; a list with no amounts is skipped"),
-            Step("Save the list on this phone and press Back; no item is tapped"),
+            Step("For each category or side tab (options lists, from, to): scroll to its name, tap it and, if it has them, the side tab"),
+            Step("A list with amounts: read names and amounts twice, scroll so that a row repeats, and read on until the list stops moving"),
+            Step("Gear, badges and other card lists: read every card and scroll; where cards look alike, scroll less than one card at a time, so each copy is counted"),
+            Step("Save each list on this phone and press Back; no item is tapped"),
         )
         "teleport" -> teleport(env.options)
         "calibrate_walk" -> listOf(
