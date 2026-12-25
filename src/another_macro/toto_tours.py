@@ -2,7 +2,7 @@
 
 The spots of the medal and chest missions are the same every run (docs/knowledge-base/dungeons/toto-theater-world.md),
 so the party walks stored moves to them. This module computes those moves from each world's street graph (the map's `segs:` and
-`links:` in dungeons/toto-theater-world.yaml) and prints the `legs:` of its tours.
+`links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of its tours.
 
 A move list is the format of the dungeon data's `known_legs:`: `W x` walk to x, `D x` / `U x` climb down / up at x.
 """

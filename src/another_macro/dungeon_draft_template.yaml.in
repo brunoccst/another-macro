@@ -3,6 +3,6 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside @NAME@.
 name: @ID@
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: @NAME@. @DOES@"
 @REST@

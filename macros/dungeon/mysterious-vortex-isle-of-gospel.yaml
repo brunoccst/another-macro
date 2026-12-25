@@ -4,7 +4,46 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Mysterious Vortex - Isle of Gospel.
 name: mysterious-vortex-isle-of-gospel
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Isle of Gospel. Takes the portal, then all chests (battles on the way) and the boss."
 options: [sparkles]
 without: [cat_ticket]
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/mysterious-vortex-isle-of-gospel.md and not checked on the phone
+# (tested: false, unchecked maps). The portal step is unchecked too.
+dungeon:
+  name: Mysterious Vortex - Isle of Gospel
+  era: Antiquity
+  tested: false
+  label: Mysterious Vortex
+  portal: {words: [Isle of Gospel]}
+  boss: Reborn Life
+  maps:
+    - names: [Clock Tower - Time's Recall]
+      segs: [[0.380, 0.347, 0.455], [0.380, 0.503, 0.662], [0.498, 0.354, 0.655], [0.617, 0.338, 0.486], [0.617, 0.547, 0.647]]
+      links: [[0.429, 0.380, 0.498], [0.519, 0.380, 0.498], [0.630, 0.380, 0.498], [0.383, 0.498, 0.617], [0.471, 0.498, 0.617], [0.582, 0.498, 0.617]]
+      chests: [[0.662, 0.380], [0.338, 0.617]]
+      sparkle_icons: true
+      exit: [0.630, 0.617]
+      unchecked: true
+    - names: [Forest of Whispers - Mossland, Forest of Whispers - Treerest]
+      segs: [[0.380, 0.333, 0.539], [0.380, 0.573, 0.651], [0.498, 0.333, 0.443], [0.498, 0.477, 0.667], [0.617, 0.365, 0.667]]
+      links: [[0.357, 0.380, 0.498], [0.501, 0.380, 0.498], [0.596, 0.380, 0.498], [0.420, 0.498, 0.617], [0.548, 0.498, 0.617], [0.653, 0.498, 0.617]]
+      chests: [[0.534, 0.380], [0.365, 0.617]]
+      horrors: [[0.396, 0.498]]
+      sparkle_icons: true
+      ways: [[0.404, 0.380], [0.628, 0.380]]
+      unchecked: true
+    - names: [Forest of Whispers - Leafy Glade, Forest of Whispers - Deep Glade]
+      segs: [[0.377, 0.340, 0.401], [0.377, 0.437, 0.578], [0.495, 0.325, 0.626], [0.612, 0.341, 0.435], [0.612, 0.468, 0.633]]
+      links: [[0.348, 0.377, 0.495], [0.467, 0.377, 0.495], [0.552, 0.377, 0.495], [0.412, 0.495, 0.612], [0.507, 0.495, 0.612], [0.603, 0.495, 0.612]]
+      chests: [[0.348, 0.612], [0.471, 0.612]]
+      horrors: [[0.545, 0.377]]
+      sparkle_icons: true
+      ways: [[0.340, 0.377], [0.626, 0.612]]
+      unchecked: true
+    - names: [Forest of Whispers - Field of Life]
+      boss: true
+      chests_count: 1
+      unchecked: true

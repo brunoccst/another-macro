@@ -4,7 +4,46 @@
 # Never buys keys: a purchase offer stops it.
 # Start it anywhere on the field (it travels to the Spacetime Rift (go_to_door) and walks to the door) or inside Mysterious Vortex - Thundering Fortress.
 name: mysterious-vortex-thundering-fortress
-base: another-dungeon
+shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Thundering Fortress. Takes the portal, then all chests (battles on the way) and the boss."
 options: [sparkles]
 without: [cat_ticket]
+# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/mysterious-vortex-thundering-fortress.md and not checked on the phone
+# (tested: false, unchecked maps). The portal step is unchecked too.
+dungeon:
+  name: Mysterious Vortex - Thundering Fortress
+  era: Antiquity
+  tested: false
+  label: Mysterious Vortex
+  portal: {words: [Thundering Fortress]}
+  boss: Chaos Ogre
+  maps:
+    - names: [Thundering Fortress - Woodland]
+      segs: [[0.381, 0.343, 0.503], [0.499, 0.343, 0.423], [0.499, 0.477, 0.561], [0.499, 0.599, 0.657], [0.617, 0.400, 0.657]]
+      links: [[0.359, 0.381, 0.499], [0.486, 0.381, 0.499], [0.407, 0.499, 0.617], [0.534, 0.499, 0.617], [0.614, 0.499, 0.617]]
+      chests: [[0.641, 0.499], [0.400, 0.617]]
+      sparkle_icons: true
+      exit: [0.406, 0.381]
+      unchecked: true
+    - names: [Thundering Fortress - Outer Base, Thundering Fortress - Front Base]
+      segs: [[0.381, 0.373, 0.507], [0.381, 0.604, 0.640], [0.499, 0.338, 0.396], [0.499, 0.429, 0.639], [0.617, 0.381, 0.572]]
+      links: [[0.380, 0.381, 0.499], [0.492, 0.381, 0.499], [0.619, 0.381, 0.499], [0.444, 0.499, 0.617], [0.555, 0.499, 0.617]]
+      chests: [[0.373, 0.381], [0.571, 0.617]]
+      horrors: [[0.354, 0.499]]
+      sparkle_icons: true
+      ways: [[0.640, 0.381], [0.381, 0.617]]
+      unchecked: true
+    - names: [Thundering Fortress - Main Base, Thundering Fortress - Citadel]
+      segs: [[0.381, 0.419, 0.603], [0.499, 0.331, 0.491], [0.499, 0.523, 0.666], [0.617, 0.363, 0.540], [0.617, 0.619, 0.673]]
+      links: [[0.427, 0.381, 0.499], [0.586, 0.381, 0.499], [0.379, 0.499, 0.617], [0.475, 0.499, 0.617], [0.540, 0.499, 0.617], [0.634, 0.499, 0.617]]
+      chests: [[0.419, 0.381], [0.540, 0.617]]
+      horrors: [[0.548, 0.499]]
+      sparkle_icons: true
+      ways: [[0.347, 0.499], [0.673, 0.617]]
+      unchecked: true
+    - names: [Thundering Fortress - Rooftop]
+      boss: true
+      chests_count: 1
+      unchecked: true

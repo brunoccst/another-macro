@@ -38,7 +38,7 @@ def test_every_macro_is_in_the_full_list():
     table = text[text.index("## All macros"):text.index("## Another Dungeons")]
     linked = re.findall(r"\| \[([a-z0-9-]+)\]\(\.\./macros/([a-z]+)/([a-z0-9-]+)\.yaml\) \|", table)
     assert all(name == stem for name, _, stem in linked), linked
-    files = {(f.parent.name, f.stem) for f in (ROOT / "macros").glob("*/*.yaml")}
+    files = {(f.parent.name, f.stem) for f in macro_pack.macro_files(ROOT)}
     assert {(group, stem) for _, group, stem in linked} == files
 
 
