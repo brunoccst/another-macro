@@ -226,7 +226,7 @@ object ListItems {
             if (problem.isEmpty()) { problem = line; ctx.missing("Items: $title: a scroll was not followed", mapOf("why" to line), "items $title") }
             MacroLog.i("Items: $title: $line")
         }
-        val read = ScrollRows.read(view, pitch, ItemCards::merge, log = log, long = cards.long, tallest = cards.tallest)
+        val read = ScrollRows.read(view, pitch, ItemCards::merge, same = ItemCards::same, log = log, long = cards.long, tallest = cards.tallest)
         return read?.let { seen -> ItemCards.copies(seen.map { it.value }) }
     }
 

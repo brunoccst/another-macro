@@ -75,7 +75,10 @@ items:
       pitch: 0.181
       tabs: {Attack: tab_grasta_attack, Life: tab_grasta_life, Support: tab_grasta_support, Special: tab_grasta_special}
     - Grasta Piece
-    - {name: Cat Equipment, detail: text}
+    - name: Cat Equipment
+      detail: name
+      pitch: 0.161
+      tabs: {Hat: tab_cat_hat, Glasses: tab_cat_glasses, Mustache: tab_cat_mustache, Collar: tab_cat_collar, Bag: tab_cat_bag, Tail: tab_cat_tail}
     - Cat Materials
     - Straw Dummy Items
     - Grasta Upgrade Item

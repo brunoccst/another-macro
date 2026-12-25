@@ -1,4 +1,4 @@
-# Side tabs of the Items menu (Weapons, Armor, Grasta): the icon of each. Cut from 1024x461
+# Side tabs of the Items menu (Weapons, Armor, Grasta, Cat Equipment): the icon of each. Cut from 1024x461
 # connector screenshots and upscaled to the 2400x1080 reference.
 templates:
   tab_weapon_staff:
@@ -106,3 +106,45 @@ templates:
     threshold: 0.75
     scales: [0.9, 1.0, 1.1]
     notes: 'Grasta side tab: special.'
+  tab_cat_hat:
+    file: tab_cat_hat.png
+    ref: [2400, 1080]
+    region: [0.405, 0.063, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: hat.'
+  tab_cat_glasses:
+    file: tab_cat_glasses.png
+    ref: [2400, 1080]
+    region: [0.405, 0.221, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: glasses.'
+  tab_cat_mustache:
+    file: tab_cat_mustache.png
+    ref: [2400, 1080]
+    region: [0.405, 0.380, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: mustache.'
+  tab_cat_collar:
+    file: tab_cat_collar.png
+    ref: [2400, 1080]
+    region: [0.405, 0.538, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: collar.'
+  tab_cat_bag:
+    file: tab_cat_bag.png
+    ref: [2400, 1080]
+    region: [0.405, 0.696, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: bag.'
+  tab_cat_tail:
+    file: tab_cat_tail.png
+    ref: [2400, 1080]
+    region: [0.405, 0.855, 0.059, 0.122]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: 'Cat Equipment side tab: tail.'
