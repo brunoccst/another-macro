@@ -113,7 +113,7 @@ World.
 
 Links: macro `macros/dungeon/phantom-crystal.yaml` (its `worlds:` data, steps in `PhantomCrystal.kt`);
 wiki facts: [above](#from-the-wiki); spots on the
-phone: [Icons on the area maps](#icons-on-the-area-maps). Last phone check: 2026-12-24. Everything here comes from the phone and from the user. Read it
+phone: [Icons on the area maps](#icons-on-the-area-maps). Last phone check: 2026-12-26. Everything here comes from the phone and from the user. Read it
 before you change this macro.
 
 ### How it is entered
@@ -215,6 +215,13 @@ stands (see History, 2026-11-26).
 - The wiki page (shared 2026-12-22) has no area maps: every spot comes from phone runs.
 
 ### History
+
+#### 2026-12-26 Worlds I, II and the Cape
+
+A clean run by the fixed routes: 2 min 55 s, 7 chests, 2 stamps, no fallbacks. World II's third chest was found
+0.04 left of its stored spot after one 300 ms nudge, and its portal after one more. The same holds needed no nudge
+on 2026-12-24, so the route is unchanged. Outside the dimension the run waited about 12 s for a banner before it
+went to the door; it now goes at once when the whole bottom bar is in view.
 
 Dated run notes. Newest first.
 

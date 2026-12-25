@@ -418,7 +418,8 @@ object PhantomCrystal {
         readTitle()
         var isInside = inside(ctx)
         for (i in 0 until 6) {
-            if (isInside) break
+            // the field outside, with its whole bottom bar in view, needs no second look
+            if (isInside || outside(ctx)) break
             readTitle()
             // an item or stamp banner left open (it hides the bar): close it
             val top = ctx.readText(Region(0.15, 0.0, 0.7, 0.25)).joinToString(" ") { Ocr.norm(it.text) }
