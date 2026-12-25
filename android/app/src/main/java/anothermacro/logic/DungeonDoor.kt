@@ -46,6 +46,8 @@ object DungeonDoor {
     private const val SYMBOL_MIN_Y = 0.3
     /** How alike a line and another dungeon's label must read to be taken for that one. */
     private const val OTHER_LABEL = 0.85
+    /** Drags toward a partly read label in one map search. */
+    private const val MAX_CHASES = 3
     /** How long after a closed map the door's "!" may take to show. */
     private const val BUBBLE_MS = 4000L
     /** How high the middle of the door map's era tabs sits (the "???" tab has its own point). */
@@ -186,7 +188,7 @@ object DungeonDoor {
         AnotherDungeon.tapText(ctx, icon.substringAfterLast(' '), exact = true, minY = 0.15)
             ?: return "failed: no $icon icon on the door map: ${seen(ctx)}"
         ctx.wait(2.0)
-        ctx.params["difficulty"]?.trim()?.takeIf { it.isNotEmpty() }?.let { want -> setDifficulty(ctx, want)?.let { return it } }
+        (ctx.params["difficulty"]?.trim()?.takeIf { it.isNotEmpty() } ?: door.difficulty)?.let { want -> setDifficulty(ctx, want)?.let { return it } }
         door.area?.let {
             MacroLog.status("Door map: $it")
             AnotherDungeon.tapText(ctx, it, minY = 0.15) ?: return "failed: $it not under $icon: ${seen(ctx)}"
@@ -246,20 +248,34 @@ object DungeonDoor {
         return lines.any { l ->
             val t = Ocr.norm(l.text)
             wants.any { w -> Ocr.similarity(l.text, w) >= 0.7 || (t.isNotEmpty() && t.startsWith(Ocr.norm(w))) }
-        } || wrappedLabel(lines, wants, 0.12, 1.0) != null
+        } || wrappedLabel(lines, wants, 0.12, 1.0, doorNames(ctx)) != null
     }
 
     /** A label the map writes on two lines, joined, that reads as one of [wants]. */
-    internal fun wrappedLabel(lines: List<Ocr.Line>, wants: Array<String>, minY: Double, maxX: Double): Ocr.Line? =
-        DoorSurvey.labels(lines, minY).firstOrNull { l ->
-            l.center.x <= maxX && l.center.y >= minY && wants.any { Ocr.similarity(l.text, it) >= 0.8 }
+    internal fun wrappedLabel(lines: List<Ocr.Line>, wants: Array<String>, minY: Double, maxX: Double,
+                              others: List<String> = emptyList()): Ocr.Line? =
+        DoorSurvey.labels(lines, minY, continents = wants.any { "continent" in Ocr.norm(it) }).firstOrNull { l ->
+            l.center.x <= maxX && l.center.y >= minY && wants.any { Ocr.similarity(l.text, it) >= 0.8 } &&
+                !anothers(l.text, wants, others)
         }
+
+    /**
+     * Whether [text] reads more like another dungeon's label than like one of [wants]: names that differ by
+     * one word ("... Continent: Crystal", "... Continent: Thunder") pass the similarity test for each other.
+     */
+    internal fun anothers(text: String, wants: Array<String>, others: List<String>): Boolean {
+        val own = wants.maxOf { Ocr.similarity(text, it) }
+        val wanted = wants.map { Ocr.norm(it) }
+        return others.any { Ocr.norm(it) !in wanted && Ocr.similarity(text, it) > own }
+    }
+
+    private fun doorNames(ctx: Context) = KnownDoors.names(ctx).flatMap { listOf(it.key, it.value) }
 
     /** Tap one of [wants]' label, written on one line or two. */
     private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int): Ocr.Line? =
         if (!readable(wants)) symbolLabel(ctx.readText(), wants, maxX)?.also { ctx.tapExact(it.center) }
         else AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
-            ?: wrappedLabel(ctx.readText(), wants, minY, maxX)?.also { ctx.tapExact(it.center) }
+            ?: wrappedLabel(ctx.readText(), wants, minY, maxX, doorNames(ctx))?.also { ctx.tapExact(it.center) }
 
     private fun expand(ctx: Context) {
         val expand = ctx.readText().firstOrNull { Ocr.norm(it.text) == "expand" && it.center.y > 0.75 }
@@ -380,33 +396,35 @@ object DungeonDoor {
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
-        val others = KnownDoors.names(ctx).flatMap { listOf(it.key, it.value) }
-        // a few drags: the map keeps its last pan, so the label can be off either side or at the
-        // right edge under this app's floating buttons. When part of it reads, drag that part to the
-        // middle; else drag blind: left once, then right three times (back to the start and on past
-        // it), so a label off either side comes into view
-        val blind = listOf(-1, 1, 1, 1)
+        val others = doorNames(ctx)
+        // the whole map, row by row from its top-left corner (MapSweep.sweep): the map keeps its last
+        // pan, and a label can be off any side. When part of the label reads, it is dragged to the middle
         val done = ArrayList<MapSweep.Drag>()
-        for (attempt in blind.indices) {
-            val part = partOf(ctx.readText(), words, wants, others)
-            MacroLog.i("${wants.first()} label not in the clear (${part?.text ?: "not seen"}): dragging the map")
-            // blind drags start over open sea (a drag that starts on the middle islands doesn't pan the
-            // map); each moves it about a third of the screen (a part cut by the top edge sits on the
-            // map's title bar: the drag starts lower, same way and length)
-            val from: Point
-            val to: Point
-            if (part != null) {
-                // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
-                val dx = (0.45 - part.center.x).coerceIn(-0.7, 0.7)
-                val dy = (0.5 - part.center.y).coerceIn(-0.45, 0.45)
-                from = MapSweep.dragStarts(dx, dy, ctx.readText(), Teleport.MAP_SAFE).first()
-                to = Point(from.x + dx, from.y + dy)
-            } else if (blind[attempt] < 0) { from = Point(0.6, 0.43); to = Point(0.25, 0.5) }
-            else { from = Point(0.25, 0.43); to = Point(0.6, 0.5) }
-            measuredDrag(ctx, from, to, shifts)
-            done += MapSweep.Drag(from, to)
-            tap(1)?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
+        val view = object : MapSweep.View {
+            override fun read() = Teleport.withWrapped(ctx.readText())
+            override fun drag(from: Point, to: Point): Boolean {
+                measuredDrag(ctx, from, to, shifts)
+                done += MapSweep.Drag(from, to)
+                return shifts.last()?.let { it.x != 0.0 || it.y != 0.0 } ?: true
+            }
         }
+        var found: Ocr.Line? = null
+        var chases = 0
+        MacroLog.i("${wants.first()} label not in the clear: sweeping the map")
+        MapSweep.sweep(view, Teleport.MAP_SAFE, log = { MacroLog.i(it) }) { lines ->
+            found = tap(1)
+            val part = if (found == null && chases < MAX_CHASES) partOf(lines, words, wants, others) else null
+            if (part != null) {
+                chases++
+                MacroLog.i("${wants.first()} label not in the clear (${part.text}): dragging it to the middle")
+                // the drag starts in the map's safe area, off every label (the map moves wherever it starts)
+                val dx = (0.45 - part.center.x).coerceIn(-0.4, 0.4)
+                val dy = (0.5 - part.center.y).coerceIn(-0.3, 0.3)
+                if (MapSweep.pan(view, dx, dy, lines, Teleport.MAP_SAFE) { MacroLog.i(it) }) found = tap(1)
+            }
+            found != null
+        }
+        found?.let { return Found(it, true, done, netPan(replayed, done, shifts)) }
         return Found(null, true, done, netPan(replayed, done, shifts))
     }
 
@@ -418,7 +436,13 @@ object DungeonDoor {
         if (words.isEmpty()) return null
         val wanted = wants.map { Ocr.norm(it) }
         val foreign = others.filter { Ocr.norm(it) !in wanted }
+        // a line of another dungeon's two-line label reads as part of the wanted one too
+        val theirs = DoorSurvey.labels(lines, 0.0, continents = true)
+            .filter { b -> lines.none { it.text == b.text } && anothers(b.text, wants, others) &&
+                wants.none { Ocr.similarity(b.text, it) >= OTHER_LABEL } && others.any { Ocr.similarity(b.text, it) >= OTHER_LABEL } }
         return lines.firstOrNull { l ->
+            if (theirs.any { b -> l.text in b.text && l.center.x in b.box.x..(b.box.x + b.box.w) && l.center.y in b.box.y..(b.box.y + b.box.h) })
+                return@firstOrNull false
             val t = Ocr.norm(l.text)
             words.count { it in t } >= (words.size + 1) / 2 && foreign.none { Ocr.similarity(l.text, it) >= OTHER_LABEL }
         }
@@ -626,7 +650,7 @@ object KnownDoors {
             val era = s("era") ?: if (e["locked"] == true) "" else return@forEach
             out += DungeonDoor.Door(k.toString(), era, s("continent"), s("area"), s("label"),
                 (e["max_x"] as? Number)?.toDouble(), KnownPlaces.pathOf(e["pan"]), e["unchecked"] == true,
-                s("icon"), e["locked"] == true)
+                s("icon"), e["locked"] == true, s("difficulty"))
         }
         return out
     }
