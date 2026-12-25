@@ -1,0 +1,34 @@
+# The open Menu bar and its icons. Captured on a 2400x1080 phone; the inbox button is cut from a
+# 1024x461 connector screenshot and upscaled, hence its lower threshold and extra scales.
+templates:
+  menu_party_button:
+    file: menu_party_button.png
+    ref: [2400, 1080]
+    region: [0.08, 0.72, 0.14, 0.26]
+    notes: '"Party" button of the open Menu bar (bottom-left).'
+  menu_inbox_button:
+    file: menu_inbox_button.png
+    ref: [2400, 1080]
+    region: [0.78, 0.72, 0.15, 0.26]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+    notes: '"Inbox" label of the open Menu bar''s inbox button (bottom right; the count badge above it is left out).'
+  menu_shop_button:
+    file: menu_shop_button.png
+    ref: [2400, 1080]
+    region: [0.64, 0.74, 0.12, 0.24]
+    notes: '"Shop" button of the open Menu bar.'
+  menu_ad_icon:
+    file: menu_ad_icon.png
+    ref: [2400, 1080]
+    region: [0.66, 0.0, 0.1, 0.12]
+    notes: Video icon at the top of the open Menu (opens "Receive rewards by watching the commercial!").
+  menu_ad_badge:
+    file: menu_ad_badge.png
+    ref: [2400, 1080]
+    region: [0.69, 0.0, 0.07, 0.1]
+    threshold: 0.85
+    notes: Red "!" on the video icon; gone once all of today's commercials are used.
+screens:
+  menu_open:
+    require: [menu_party_button]

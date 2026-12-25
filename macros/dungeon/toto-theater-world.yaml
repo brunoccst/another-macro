@@ -12,7 +12,7 @@ name: toto-theater-world
 group: dungeon
 icon: chest
 description: "Another Dungeon: Toto Theater World (Very Hard, 1 red key). Secret Factory medal missions, the Souvenir Sams, the exit."
-templates: [another_dungeon, daily_ads]
+picture_folders: [another_dungeon, menu]
 params:
   red_key: {default: true, type: bool, help: "Spend red keys. Off = only pick the party."}
   # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops

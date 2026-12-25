@@ -3,7 +3,6 @@
 name: stop-game
 group: game
 description: "Turn the game off (back → 'Close the app?' → Yes)."
-templates: [start_game, daily_ads]
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
 how:
   - {run: back-to-field, text: "Back to the field (Back until it shows)"}

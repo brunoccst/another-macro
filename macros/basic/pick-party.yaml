@@ -8,7 +8,7 @@ name: pick-party
 group: basic
 icon: sun
 description: "Basic: open Menu → Party and put party N (its number in the game's list) in front, then back to the field. Other macros run it to pick their party."
-templates: [daily_ads]
+picture_folders: [menu]
 params:
   party: {default: 1, choices: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list (1 = the first)."}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)

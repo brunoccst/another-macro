@@ -9,7 +9,7 @@ name: sea-of-ice
 group: dungeon
 icon: chest
 description: "Another Dungeon: Sea of Ice (Very Hard). All chests and sparkles, then the boss."
-templates: [another_dungeon, daily_ads]
+picture_folders: [another_dungeon, menu]
 params:
   red_key: {default: true, type: bool, help: "Spend red keys. Off = only pick the party."}
   # every dungeon macro: how many runs in a row (or all keys), and what to do when a White Key drops

@@ -7,7 +7,7 @@ name: dogma-tower
 group: dungeon
 icon: chest
 description: "Another Dungeon: Dogma Tower. All chests (battles on the way), then the boss."
-templates: [another_dungeon, daily_ads]
+picture_folders: [another_dungeon, menu]
 params:
   # the keys to use: either or both (runs with each, red first, then green); keys are never bought
   green_key: {default: true, type: bool, help: "use green keys (Hard)"}

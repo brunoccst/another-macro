@@ -4,7 +4,7 @@ name: open-menu
 group: basic
 icon: sun
 description: "Basic: from the field, open the game's menu; stops once it is open. Other macros run it to reach a menu page."
-templates: [daily_ads, start_game]
+picture_folders: [menu, ads]
 params:
   max_taps: {default: 4, help: "give up after this many taps on Menu"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)
