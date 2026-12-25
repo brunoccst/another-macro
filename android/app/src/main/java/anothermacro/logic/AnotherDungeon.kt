@@ -145,7 +145,9 @@ object AnotherDungeon {
                        /** The statues' stored starts were never measured (`measure_start: true`): each is checked by one look ([measuredStart]). */
                        val measureStart: Boolean = false,
                        /** A room of waves (`trap_room:`), worked by the steps "sacks" and "waves" ([TrapRoom]). */
-                       val trap: TrapRoom.Room? = null) {
+                       val trap: TrapRoom.Room? = null,
+                       /** A combat area's door in the entrance, as the hold to it from the middle (`door:`, "L 1100"; [LostSector]). */
+                       val door: String? = null) {
         /** The way on is found by trying ([WaySearch]). */
         val searches get() = ways.size >= 3 || searchWays && ways.size == 2
         /** The same map drawn [dx] further right. */
@@ -244,6 +246,10 @@ object AnotherDungeon {
         val paintingSearch: List<Long>? = null,
         /** What the taken route's painting asks to pay (`entry:`); null = nothing. Paid only with the option `pay_entry`. */
         val entryFee: Fee? = null,
+        /** What the taken route's painting waits for in the story (`needs:`); null = nothing. */
+        val needs: Needs? = null,
+        /** The score of each kill (`score:`), for the run outcome; null = none counted. */
+        val score: LostSector.Score? = null,
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -255,6 +261,9 @@ object AnotherDungeon {
     data class Fee(val currency: String, val amount: Int,
                    /** Other names the game's question uses for [currency] (`asked_as:`). */
                    val askedAs: List<String> = emptyList())
+
+    /** A painting open only once [story] is finished: the macro option [option] says it is. */
+    data class Needs(val option: String, val story: String)
 
     /** Where a dungeon is picked after the door: the ship's title banner and the words that name the dungeon there. */
     data class Ship(val title: String, val words: List<String>)
@@ -559,6 +568,7 @@ object AnotherDungeon {
                 doorEnds = m["door_ends"]?.toString(),
                 sideRooms = lists(m["side_rooms"]).map { SideRoom(Point(it[0], it[1]), it[2], if ((it.getOrNull(3) ?: -1.0) > 0) 1 else -1) },
                 measureStart = m["measure_start"] == true,
+                door = m["door"]?.toString(),
                 trap = (m["trap_room"] as? Map<*, *>)?.let { t ->
                     fun spots(k: String) = lists(t[k]).map { Point(it[0], it[1]) }
                     TrapRoom.Room(spots("sacks"), spots("fixtures"), spots("ways_in"))
@@ -590,7 +600,12 @@ object AnotherDungeon {
             enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
             paintingSearch = (routes[taken]?.get("search") as? List<*>)?.map { (it as Number).toLong() },
             entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt(),
-                (it["asked_as"] as? List<*>)?.map { n -> n.toString() } ?: emptyList()) })
+                (it["asked_as"] as? List<*>)?.map { n -> n.toString() } ?: emptyList()) },
+            needs = (routes[taken]?.get("needs") as? Map<*, *>)?.let { Needs(it["option"].toString(), it["story"].toString()) },
+            score = (routes[taken]?.get("score") as? Map<*, *>)?.let { sc ->
+                fun ints(k: String) = (sc[k] as List<*>).map { (it as Number).toInt() }
+                LostSector.Score(ints("mob"), ints("horror"), ints("boss"))
+            })
     }
 
     /**
@@ -709,6 +724,7 @@ object AnotherDungeon {
         var onBossMap = false
         var sacksOpened = 0
         var trapReport: String? = null
+        var sectorReport: String? = null
         var bossNext = false
         /** Since when the field's menu button has been missing without a battle (the unknown-screen watchdog in [fight]); 0 = it is there. */
         var noMenuSince = 0L
@@ -958,6 +974,10 @@ object AnotherDungeon {
             if (spec.layouts.isNotEmpty() && parts.repeat > 1) ctx.stop("failed: part run: this dungeon's parts cannot be repeated")
             MacroLog.i("${spec.name}: part run, ${Parts.outcome(parts, 1)}")
         }
+        spec.needs?.let { n ->
+            if (parts?.neverEnters != true && !option(ctx, n.option)) ctx.stop("${spec.name}: not entered, no key spent: this painting opens " +
+                "only after the side story \"${n.story}\": once it is finished, switch on the option ${n.option}")
+        }
         spec.entryFee?.let { fee ->
             if (parts?.neverEnters != true && !collects(ctx, "pay_entry")) ctx.stop("${spec.name}: not entered, no key spent: this painting costs " +
                 "${fee.amount} ${fee.currency}s: switch on \"Pay entry\" or pick another painting")
@@ -1104,7 +1124,10 @@ object AnotherDungeon {
         val parts = r.parts
         if (parts != null && parts.neverEnters) {
             // a part run past the first map never enters: the party must already be on that map (no key spent)
-            val at = if (PhantomCrystal.inside(ctx)) (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } } else null
+            // (a sector's entrance has no map's title: the step `sector` reads where the party is)
+            val sector = spec.maps[parts.from].steps?.contains("sector") == true
+            val at = if (!PhantomCrystal.inside(ctx)) null else if (sector) parts.from.also { r.nextMap = it }
+                else (0 until 3).firstNotNullOfOrNull { n -> whereAmI(r).also { if (it == null && n < 2) ctx.wait(1.5) } }
             // (a picked map's place can't be seen: `from` is trusted for it)
             Parts.startError(parts, at?.let { if (spec.pick > 0 || spec.layouts.isNotEmpty()) parts.from else it })?.let { ctx.stop("failed: part run: $it") }
         } else if (spec.ship != null && onShip(r)) {
@@ -2144,6 +2167,7 @@ object AnotherDungeon {
             (if (r.clock.isNotEmpty()) "clock left: ${r.clock.joinToString(", ")}; " else "") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
             (r.trapReport?.let { "$it; " } ?: "") +
+            (r.sectorReport?.let { "$it; " } ?: "") +
             (if (r.horrorsFought > 0 || r.horrorsMissing.isNotEmpty()) "Horrors fought ${r.horrorsFought}" + (if (r.horrorsMissing.isNotEmpty()) ", not there: ${r.horrorsMissing.joinToString("; ")}" else "") + "; " else "") +
             (if (r.searched.isNotEmpty()) "off the fixed path (walked by the area map): ${r.searched.distinct().joinToString("; ")}; " else "") +
             Teleport.takeSearches().takeIf { it.isNotEmpty() }?.let { "searched the World Map (no fixed path yet): ${it.joinToString("; ")}; " }.orEmpty() +
@@ -7334,6 +7358,8 @@ object AnotherDungeon {
                 "WAVES" -> fightWaves(r, trapRoom(r, ms))
                 // "painting": walk to the chosen painting and take on its trial
                 "PAINTING" -> { painting(r); return }
+                // "sector": the combat areas round an entrance, then the boss
+                "SECTOR" -> { lostSector(r); return }
                 // "rucyana_entrance": the room before the one large map: its door asks, Yes, and the map follows
                 "RUCYANA_ENTRANCE" -> {
                     rucyanaEntrance(r)
@@ -8059,6 +8085,180 @@ object AnotherDungeon {
         r.trapReport = told()
     }
 
+    // --- combat areas round an entrance ([LostSector]) -------------------------------
+    /** The title on the area map (opened and closed), or null with a battle or no field. */
+    private fun sectorTitle(r: Run): String? {
+        val ctx = r.ctx
+        if (!waitForField(ctx, 10) && !(talkThrough(r) && waitForField(ctx, 6))) return null
+        ctx.tap(AreaNav.minimap(ctx)); ctx.wait(1.5)
+        ctx.refresh()
+        if (Battle.inBattle(ctx)) return null
+        val text = ctx.readText()
+        ctx.tap(Point(0.5, 0.93)); ctx.wait(1.0)
+        return text.filter { it.center.y < 0.12 }.joinToString(" ") { it.text }.also { r.rawTitle = it }
+    }
+
+    private fun sectorPlace(r: Run): LostSector.Place? = sectorTitle(r)?.let { LostSector.place(it) }
+
+    /**
+     * The step "sector", from wherever the party stands in it: each area of the part run through its door, its Horror
+     * walked to (the mobs on the way are fought), then the boss. The game moves the party back after a Horror, and to
+     * the boss when the time is up.
+     */
+    private fun lostSector(r: Run) {
+        val ctx = r.ctx
+        if (r.dry) ctx.stop("failed: dry run: the doors would be taken: run without Dry run")
+        val depths = r.spec.maps.indexOfFirst { it.boss }
+        val to = r.parts?.to ?: depths
+        val areas = r.spec.maps.indices.filter { r.spec.maps[it].door != null }
+        // the areas cleared, in order, with the mob battles won in each
+        val cleared = LinkedHashMap<Int, Int>()
+        var mobsElsewhere = 0
+        var lost = 0
+        var doors = 0
+        fun told() {
+            r.sectorReport = "areas cleared ${cleared.size}/${areas.size}" +
+                (r.spec.score?.let { ", score by the kills about ${it.total(cleared.values.toList(), r.bossBeaten, mobsElsewhere)}" } ?: "") +
+                ", boss " + if (r.bossBeaten) "beaten" else "not beaten"
+        }
+        fun partDone(what: String) {
+            r.partEnd = true
+            told()
+            MacroLog.status("${r.spec.name}: part run done, $what")
+        }
+        while (!r.bossBeaten && !r.leftDungeon) {
+            told()
+            if (fight(r)) continue
+            val place = sectorPlace(r)
+            MacroLog.i("sector: title '${r.rawTitle.trim()}' -> ${place?.javaClass?.simpleName ?: "unknown"}")
+            if (place == null) {
+                if (bossGate(r) || talkThrough(r)) continue
+                if (++lost >= TITLE_TRIES) {
+                    Trail.missing(ctx, "sector: the map title was not read", r.trailFields())
+                    ctx.stop("${r.spec.name}: stopped, the map title was not read after $lost looks (title read: '${r.rawTitle.trim()}'); key spent, party still inside")
+                }
+                ctx.wait(3.0); continue
+            }
+            lost = 0
+            when (place) {
+                is LostSector.Place.Area -> {
+                    val idx = areas.getOrNull(place.n)
+                    if (idx == null) {
+                        ctx.stop("${r.spec.name}: stopped, combat area ${'A' + place.n} has no stored map; key spent, party still inside")
+                        return
+                    }
+                    if (idx > to) { partDone("the party stands in area ${'A' + place.n}"); return }
+                    val before = r.fightsWon
+                    val horror = sectorArea(r, idx, place)
+                    if (horror && idx !in cleared) cleared[idx] = (r.fightsWon - before - 1).coerceAtLeast(0)
+                    else mobsElsewhere += r.fightsWon - before
+                }
+                LostSector.Place.Entrance -> {
+                    val next = areas.firstOrNull { it !in cleared && it <= to }
+                    if (next == null && to < depths) { partDone("stopped in the entrance"); return }
+                    if (++doors > areas.size + 3) ctx.stop("${r.spec.name}: stopped, the entrance's doors led nowhere new " +
+                        "(${cleared.size} of ${areas.size} areas cleared); key spent, party still inside")
+                    takeSectorDoor(r, next)
+                }
+                LostSector.Place.Depths -> {
+                    if (to < depths) { partDone("the party was moved to the boss room"); return }
+                    val missing = areas.size - cleared.size
+                    if (missing > 0 && r.parts?.neverEnters != true) r.searched += "boss room reached with $missing area(s) not cleared (time up, or moved on)"
+                    r.map = depths; r.onBossMap = true
+                    noteClock(r, "boss room")
+                    runSteps(r, r.spec.maps[depths], listOf("boss L"), last = false)
+                    if (!r.bossBeaten) {
+                        Trail.missing(ctx, "boss room: no boss fight", r.trailFields())
+                        ctx.stop("${r.spec.name}: stopped, the boss was not found in the boss room; key spent, party still inside")
+                    }
+                }
+            }
+        }
+        told()
+    }
+
+    /**
+     * One combat area: the walk to its stored Horror, then, while the party is still in it, to whatever enemy the area map
+     * shows. True when the Horror fell (the party was moved back to the entrance, or on to the boss).
+     */
+    private fun sectorArea(r: Run, idx: Int, here: LostSector.Place.Area): Boolean {
+        val ctx = r.ctx
+        if (r.map != idx) { r.map = idx; r.walls.clear(); r.deadStairs.clear(); r.failedWalks.clear(); r.fitted = null }
+        r.pos = null; r.planPos = null; r.onBossMap = false
+        noteClock(r, "map ${idx + 1}")
+        val stored = r.spec.maps[idx]
+        val view = AreaNav.look(ctx, why = "line the area's stored streets up") { emptyList() }
+        val found = stored.layout?.let { l -> view.streets()?.let { CarefulRun.fit(l, it, view.candidates) } }
+        val ms = found?.let { stored.fitted(it.fit) } ?: stored
+        if (found == null) r.searched += "map ${idx + 1}: the stored streets could not be lined up with the area map: stored values kept"
+        val layout = ms.layout
+        val horror = ms.horrors.firstOrNull()
+        if (layout == null || horror == null) {
+            ctx.stop("${r.spec.name}: step sector: map ${idx + 1} has no stored streets or Horror")
+            return false
+        }
+        val ruledOut = mutableListOf<Point>()
+        var quiet = 0
+        var target: Point? = horror
+        while (!r.bossBeaten && !r.leftDungeon) {
+            val fights = r.fightsWon
+            val to = target ?: run {
+                val look = AreaNav.look(ctx, why = "the area's enemies") { emptyList() }
+                TrapRoom.enemies(look.iconSpots(), look.party, layout, TrapRoom.Room(emptyList(), emptyList(), emptyList()), ruledOut).firstOrNull() ?: horror
+            }
+            task(r, "Map ${idx + 1}: " + if (to == horror) "walking to the Horror" else "walking to the enemy at ${fmt(to)}")
+            horrorStop(r) { searchWalk(r, layout, to, "walking to ${fmt(to)}", planned = true) }
+            val place = sectorPlace(r)
+            // moved by the game: after a battle there it was the Horror; else the time was up
+            if (place != null && place != here) return r.fightsWon > fights && (place == LostSector.Place.Entrance || to == horror)
+            if (r.fightsWon > fights) quiet = 0 else { quiet++; ruledOut += to }
+            target = null
+            if (quiet >= QUIET_WALKS) {
+                Trail.missing(ctx, "map ${idx + 1}: no battle in $quiet walks", r.trailFields())
+                ctx.stop("${r.spec.name}: stopped in area ${'A' + here.n}, no battle in $quiet walks; key spent, party still inside")
+            }
+        }
+        return false
+    }
+
+    /**
+     * From the entrance: the door of area map [next], or the boss's (null). The walk is the stored hold, then a few short
+     * ones; the sign or "!" that shows is pressed. A question that spends anything, or asks for the boss while areas are
+     * left, is answered No.
+     */
+    private fun takeSectorDoor(r: Run, next: Int?) {
+        val ctx = r.ctx
+        val name = if (next == null) "the boss" else "area ${'A' + (next - 1)}"
+        task(r, "Entrance: to the door of $name")
+        val door = next?.let { r.spec.maps[it].door!!.split(" ") }
+        val dir = if (door?.first()?.uppercase() == "L") -1.0 else 1.0
+        door?.getOrNull(1)?.toLongOrNull()?.let { Stick.walk(ctx, dir, it); ctx.wait(0.5) }
+        for (walk in if (door == null) LostSector.BOSS_NUDGES else LostSector.DOOR_NUDGES) {
+            if (walk != 0L) { Stick.walk(ctx, if (walk > 0) dir else -dir, abs(walk)); ctx.wait(0.4) }
+            ctx.refresh()
+            val sign = (ARROWS + BUBBLE + BUBBLE_CORE).firstNotNullOfOrNull { ctx.find(it) } ?: continue
+            ctx.tap(sign); ctx.wait(1.5)
+            val lines = ctx.readText()
+            val text = lines.joinToString(" ") { it.text }
+            val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
+            if (yes != null) {
+                MacroLog.i("sector door: ${text.take(160)}")
+                val bossAsk = "major trial" in Ocr.norm(text)
+                if (Price.refuses(text) || !DoorChoice.mayAnswerYes(text, r.spec.currency) || bossAsk && next != null) {
+                    lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center); ctx.wait(1.5) }
+                    continue
+                }
+                if (bossAsk) r.bossNext = true
+                ctx.tapExact(yes.center); ctx.wait(2.5)
+            }
+            waitForField(ctx, 10)
+            val now = sectorPlace(r)
+            if (now != null && now != LostSector.Place.Entrance) return
+        }
+        Trail.missing(ctx, "entrance: no door to $name", r.trailFields())
+        ctx.stop("${r.spec.name}: stopped, no door to $name was found in the entrance; key spent, party still inside")
+    }
+
     private fun painting(r: Run) {
         val ctx = r.ctx
         if (r.dry) ctx.stop("failed: dry run: the painting's question would be answered: run without Dry run, or from = ${r.map + 2}")
@@ -8109,6 +8309,8 @@ object AnotherDungeon {
                             (if (asked) "" else " (its question did not name them)")
                         waitForField(ctx, 15)
                         r.expect = r.map + 1; r.moved = true
+                        // a sector's entrance has no map's title: the next map's steps read where the party is
+                        if (r.spec.maps.getOrNull(r.map + 1)?.steps?.contains("sector") == true) r.nextMap = r.map + 1
                         return
                     }
                     break
@@ -8122,7 +8324,8 @@ object AnotherDungeon {
             closeBox(r)
         }
         Trail.missing(ctx, "map ${r.map + 1}: the painting's \"!\" was not found", r.trailFields())
-        ctx.stop("${r.spec.name}: stopped, the painting was not found; " + (if (r.entered) "key spent, " else "") +
+        val locked = r.spec.needs?.let { " (is the side story \"${it.story}\" finished?)" } ?: ""
+        ctx.stop("${r.spec.name}: stopped, the painting was not found$locked; " + (if (r.entered) "key spent, " else "") +
             "party still inside. Take on the painting by hand, then start again with from = ${r.map + 2} (no key is spent)")
     }
 

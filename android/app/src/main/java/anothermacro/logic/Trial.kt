@@ -7,13 +7,13 @@ import macroforge.Ocr
  * docs/knowledge-base/dungeons/homes-lost-atelier.md). Only reading here; AnotherDungeon.kt taps.
  */
 object Trial {
-    private val CLOCK = Regex("""(?<!\d)(\d{1,2})\s*[:：]\s*([0-5]\d)(?!\d)""")
+    private val CLOCK = Regex("""(?<!\d)(\d{1,2})\s*(?:[:：]|m(?=\s*[0-5]\d\s*s))\s*([0-5]\d)(?!\d)""")
     /** Where the clock stands: left of this, between these heights. */
     private const val LEFT = 0.17
     private val HEIGHT = 0.1..0.3
     private val TRADE_WORDS = listOf("exchange", "trade", "required materials")
 
-    /** The clock on screen ("13:23"), or null. */
+    /** The clock on screen ("13:23", also drawn "13m 23s"), or null. */
     fun clock(lines: List<Ocr.Line>): String? = lines.asSequence()
         .filter { it.center.x < LEFT && it.center.y in HEIGHT }
         .mapNotNull { CLOCK.find(it.text) }

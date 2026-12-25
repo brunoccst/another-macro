@@ -37,7 +37,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Former KMS HQ | [former-kms-hq.md](former-kms-hq.md) | no phone notes yet (macro not tested) |
 | Future Garulea Continent | [future-garulea-continent.md](future-garulea-continent.md) | no phone notes yet (macro not tested) |
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
-| Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | macro for the Graveyard of Sorrow and of Tears and the Shadowed Hall built from the page, not tested |
+| Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | macro for the Graveyard of Sorrow and of Tears, the Shadowed Hall and Glow built from the page, not tested |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
 | Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
 | Jasmond | [jasmond.md](jasmond.md) | no phone notes yet (macro not tested) |
