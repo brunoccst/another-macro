@@ -37,6 +37,12 @@ class ItemCardsTest {
         assertEquals("Lv 1", ItemCards.merge(cards[1], cards[1].copy(detail = "Lv 1")).detail)
     }
 
+    @Test fun keepsACardWhoseLineBelowWasMissed() {
+        val texts = listOf(t("First Stone", 600, 64), t("PWR 10", 712, 99), t("Second Stone", 600, 147), t("Third Stone", 600, 230), t("PWR 10", 712, 265), t("Size M", 640, 313), t("12cm", 700, 340))
+        val cards = ItemCards.cards(texts, Detail.GEAR, 83.5 / 461)
+        assertEquals(listOf("First Stone", "Second Stone", "Third Stone"), cards.map { it.name })
+    }
+
     @Test fun readsTextCardsAndCountsTheirCopies() {
         val screen = ArrayList<Text>()
         listOf(60 to "Bandana", 133 to "Bandana", 205 to "Twist Band", 277 to "Bandana").forEach { (y, name) ->
