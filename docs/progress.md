@@ -361,7 +361,7 @@ A White Key opens a few of these worlds per run
 | World | State |
 |---|---|
 | World I | Route done, phone-tested |
-| World II | Route stored from two runs' walks, not yet run as stored |
+| World II | Route done, phone-tested |
 | World III | Route tuned from the 2026-12-24 run, not yet run as stored |
 | World IV (Acteul) | Route stored, not tested (the hold to its chests is a guess) |
 | World V (Baruoki) | Route stored, not tested |
