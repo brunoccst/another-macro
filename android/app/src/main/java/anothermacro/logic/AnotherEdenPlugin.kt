@@ -1,5 +1,6 @@
 package anothermacro.logic
 
+import macroforge.MacroLog
 import macroforge.logic.FlowRun
 import macroforge.logic.GamePlugin
 
