@@ -7,7 +7,7 @@ name: inbox
 group: daily
 icon: chest
 description: "Claim every reward in the inbox (Menu → Inbox, open each item not opened yet)."
-templates: [menu, ads, inbox]
+picture_folders: [menu, ads, inbox]
 params:
   max_items: {default: 100, help: "open at most this many items in one run"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)

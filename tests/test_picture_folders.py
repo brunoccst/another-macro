@@ -29,7 +29,7 @@ def test_macros_load_the_folders_they_name():
     missing = []
     for path in sorted((ROOT / "macros").glob("*/*.yaml")):
         spec = yaml.safe_load(path.read_text(encoding="utf-8"))
-        loaded = {"common", *(spec.get("templates") or [])}
+        loaded = {"common", *(spec.get("picture_folders") or [])}
         code = yaml.safe_dump(spec)  # no comments
         named = {n for n in pictures if re.search(rf"(?<![A-Za-z_]){n}(?![A-Za-z_])", code)}
         for step, needs in STEP_PICTURES.items():

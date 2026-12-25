@@ -11,11 +11,11 @@ The list of macros and the basic macros to reuse are in [The macro library](#the
   `basic`, `other` (game.yaml `groups:`). `.github/workflows/macros.yml` packs them
   (macro-forge's `core/tools/macroforge_pack.py`, with game.yaml `pack:` and `plugin_steps:`) as
   `macros-<branch>`.
-- Templates: `src/another_macro/assets/templates/library.yaml` (the `common` folder) and
+- Pictures (templates): `src/another_macro/assets/templates/library.yaml` (the `common` folder) and
   `src/another_macro/scenarios/<folder>/templates/library.yaml` (a folder a macro lists in
-  `templates:`).
+  `picture_folders:`).
 - `python -m pytest -q tests/test_macro_pack.py` checks every library macro: YAML, names, groups,
-  template folders, that every `run:` names a macro that exists, and each macro's "How it works".
+  picture folders, that every `run:` names a macro that exists, and each macro's "How it works".
 - `macros/basic/grind-battles.yaml` is a complete example.
 
 ## The game's own steps

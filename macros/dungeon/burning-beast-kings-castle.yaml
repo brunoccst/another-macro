@@ -8,7 +8,7 @@ name: burning-beast-kings-castle
 group: dungeon
 icon: chest
 description: "Another Dungeon: Burning Beast King's Castle. All chests, then all enemies, then the boss."
-templates: [another_dungeon, menu]
+picture_folders: [another_dungeon, menu]
 params:
   # the keys to use: either or both (runs with each, red first, then green); keys are never bought
   green_key: {default: true, type: bool, help: "use green keys (Hard)"}

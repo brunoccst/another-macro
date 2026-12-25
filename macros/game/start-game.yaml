@@ -5,7 +5,7 @@
 name: start-game
 group: game
 description: Turn the game on, always watch the daily login-bonus ad, stop on the field.
-templates: [dialogs, ads]
+picture_folders: [dialogs, ads]
 params:
   watch_ad: {default: true, help: "take the daily login-bonus ad; false = just open the game"}
   wifi_only: {default: true, help: "let the game download its update data only on Wi-Fi; false = on mobile data too"}

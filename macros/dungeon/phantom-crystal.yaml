@@ -10,7 +10,7 @@ name: phantom-crystal
 group: dungeon
 icon: crystal
 description: "Phantom Crystal Dimension (White Key): every chest and stamp, world by world."
-templates: [another_dungeon]
+picture_folders: [another_dungeon]
 params:
   go_to_door: {default: true, type: bool, help: "Travel to the door from anywhere. Off = start next to it or inside.", section: Test runs}
   # part runs (macroforge Parts), by world: only some worlds, or a dry run that walks the routes and taps no chest or cat

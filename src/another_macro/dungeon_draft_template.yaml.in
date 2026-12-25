@@ -6,7 +6,7 @@ name: @ID@
 group: dungeon
 icon: chest
 description: "Not tested yet. Another Dungeon: @NAME@. @DOES@"
-templates: [another_dungeon, menu]
+picture_folders: [another_dungeon, menu]
 params:
   # the keys to use (runs with each, red first, then green); keys are never bought
 @KEYS@

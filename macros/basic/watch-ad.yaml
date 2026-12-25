@@ -37,7 +37,7 @@ name: watch-ad
 group: basic
 icon: chest
 description: "Basic: watch the commercial that just started, close it and take the reward. Other macros run it after tapping a watch button."
-templates: [dialogs]
+picture_folders: [dialogs]
 params:
   ad_wait_s: {default: 45, help: "how long to let a commercial play before pressing Back to close it"}
   retry_s: {default: 15, help: "After a Back that didn't end it, press Back again after this long."}
