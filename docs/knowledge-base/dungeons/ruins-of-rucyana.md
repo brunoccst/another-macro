@@ -2,7 +2,7 @@
 
 What the wiki says about Ruins of Rucyana and where everything sits on its area maps. Read it before you change
 [ruins-of-rucyana](../../../macros/dungeon/ruins-of-rucyana.yaml), which takes the outer chests, meets the exit's
-condition, takes the Ingot pots and the Treasure Room and leaves. The Picture Room is left out.
+condition, takes the Ingot pots and the Treasure Room, opens the Picture Room when asked to, and leaves.
 
 ## From the wiki
 
@@ -130,6 +130,16 @@ stair at x 0.411 between rows 0.671 and 0.757 (the macro walked at it for minute
 x 0.412 (not 0.423), and there is one at x 0.566 between 0.327 and 0.414. The table under Extra: Map variation 2 holds the
 corrected values.
 
+Seen on the macro's run on 2026-12-25 (layout 2, evening):
+
+- The entrance room's door shows a door icon, not a "!". The "!" by it is the trader's sign.
+- Row 0.671 is not open past x 0.372 going right from 0.352: two walks from there did not move the party. Where the
+  street starts again is not known: 0.402 (just left of the stair at 0.412) is our guess.
+- A chest about 0.01 from a street's end shows no "!" when the walk has run into the wall (stops 1, 2, 6 and 10 of
+  corner 3's order). The chest at (0.443, 0.156) showed no "!" anywhere from 0.425 to the wall at 0.443.
+- The exit asked for an Armored Roller. None was met at the three drawn spots, but the exit unlocked: it was
+  most likely beaten in one of the battles on the way (a Horror moves).
+
 ### What the macro's checks are based on
 
 The box's words: "won't be able to return" and "proceed" (the entrance door, answered Yes), "destination" (the teleporter),
@@ -163,6 +173,22 @@ show is left out and told.
   from the wall; it does about 0.005 from the chest. Area map streets are 23 px thick, a walking scale of 0.64.
 - 2026-12-25: the same run finished by hand (condition, pots, Treasure Room, exit).
 - 2026-12-24: first run by hand. The first macro stopped in the entrance room and could not tell the layout.
+
+### Extra: The Picture Room
+
+Seen on 2026-12-25 (layout 2, by hand):
+
+- An outer statue's "!" says "There's a statue of a Pot. You memorized the statue's appearance and location." One press.
+- On the middle teleporter's street: left 6000 ms is the wall; right 1100 ms from it shows the room's door icon and the two
+  left portraits' "!"; 900 ms more shows the two right ones.
+- A portrait's "!": "The protruding part can be adjusted. What do you want to set it to?" with Cat, Fish, Pot, Shield,
+  Sword and Cancel; the current choice is dim. Only the portrait a memorized statue belongs to shows a star beside one
+  picture. One tap sets it, with no confirmation.
+- With the portraits not set the door says "The door is locked."
+
+The macro sets each portrait to its starred picture and leaves the room out when one shows no star. The star is found by
+the picture `picture_star`, so far saved on the phone only. Guessed, never seen: the door once all four are set, the room
+behind it, how the fight starts and where its Ingot pot stands. The macro stops with a screenshot when these differ.
 
 ### Extra: The Treasure Room and the exit
 
@@ -276,7 +302,7 @@ Streets and stairs:
 | 0.414 | 0.311 to 0.412; 0.557 to 0.710 | 0.331, 0.392, 0.690 |
 | 0.500 | 0.300 to 0.402; 0.434 to 0.525; 0.547 to 0.699 | 0.371, 0.496, 0.556, 0.648 |
 | 0.586 | 0.290 to 0.436; 0.454 to 0.505; 0.547 to 0.669 | 0.412, 0.597 |
-| 0.671 | 0.300 to 0.464; 0.496 to 0.689 | 0.352, 0.525, 0.648 |
+| 0.671 | 0.300 to 0.372; 0.402 to 0.464; 0.496 to 0.689 | 0.352, 0.525, 0.648 |
 | 0.757 | 0.311 to 0.546; 0.566 to 0.680 | 0.383, 0.494, 0.627 |
 | 0.844 | 0.331 to 0.659 | - |
 

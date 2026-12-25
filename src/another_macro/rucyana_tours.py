@@ -9,6 +9,7 @@ the party then stands: each leads back to the middle) and prints it as the layou
 shortest way runs into: the app walks the shortest way and fights what is on it, so the order is chosen with that cost.
 An enemy fought on an earlier leg is counted again (the order of the fights is not followed). `item_links:` are
 stairs that need an item the player owns; each item gets a second set of orders, `tours_<item>:`, planned with them.
+`picture_tours:` are the orders that also pass the four `statues:` (numbers past the last chest).
 """
 from __future__ import annotations
 
@@ -61,58 +62,75 @@ def _climbed(m: MapData, pos: tuple[float, float], up: bool) -> tuple[float, flo
     raise ValueError(f"{m.name}: no stairs at {pos}")
 
 
-def distances(lay: dict, table: WalkTable, item: str | None = None) -> tuple[list[list[float]], list[list[float]], list[list[float]]]:
-    """(chest to chest, gear to chest, chest to gear) walking times in ms."""
+def distances(lay: dict, table: WalkTable, item: str | None = None, statues: bool = False) -> tuple[list[list[float]], list[list[float]], list[list[float]]]:
+    """(stop to stop, gear to stop, stop to gear) walking times in ms; the stops are the chests, then (`statues`) the statues."""
     m, t = layout_map(lay, item), table.scaled(lay["walk_scale"])
-    chests, gears = lay["chests"], lay["gears"]
+    stops, gears = lay["chests"] + (lay["statues"] if statues else []), lay["gears"]
     def way(a, b):
         ms, moves = _route(m, t, tuple(a), tuple(b))
         return ms + FIGHT_MS * blocked(m, tuple(a), moves, lay.get("blockers", []))
-    return ([[way(a, b) if a != b else 0.0 for b in chests] for a in chests],
-            [[way(g, c) for c in chests] for g in gears],
-            [[way(c, g) for g in gears] for c in chests])
+    return ([[way(a, b) if a != b else 0.0 for b in stops] for a in stops],
+            [[way(g, c) for c in stops] for g in gears],
+            [[way(c, g) for g in gears] for c in stops])
+
+
+def best_orders(between: list[list[float]], outs: list[list[float]], back: list[float]) -> list[tuple[float, list[int]]]:
+    """Per start (`out`: start to stop), the fastest order over every stop to the end (`back`: stop to the end)."""
+    n = len(back)
+    full = (1 << n) - 1
+    rest = [None] * (full + 1)
+    nxt = [None] * (full + 1)
+    rest[full] = list(back)
+    for mask in range(full - 1, 0, -1):
+        row, ahead = [0.0] * n, [-1] * n
+        left = [(j, rest[mask | 1 << j][j]) for j in range(n) if not mask >> j & 1]
+        for last in range(n):
+            if mask >> last & 1:
+                legs = between[last]
+                best, pick = None, -1
+                for j, more in left:
+                    cost = legs[j] + more
+                    if best is None or cost < best:
+                        best, pick = cost, j
+                row[last], ahead[last] = best, pick
+        rest[mask], nxt[mask] = row, ahead
+    found = []
+    for out in outs:
+        total, first = min((out[j] + rest[1 << j][j], j) for j in range(n))
+        order, mask = [first], 1 << first
+        while mask != full:
+            order.append(nxt[mask][order[-1]])
+            mask |= 1 << order[-1]
+        found.append((total, order))
+    return found
 
 
 def best_order(between: list[list[float]], out: list[float], back: list[float]) -> tuple[float, list[int]]:
-    """The fastest order over every stop, from the start (`out`: start to stop) to the end (`back`: stop to the end)."""
-    n = len(out)
-    full = (1 << n) - 1
-    rest = [[0.0] * n for _ in range(full + 1)]
-    nxt = [[-1] * n for _ in range(full + 1)]
-    rest[full] = list(back)
-    for mask in range(full - 1, 0, -1):
-        for last in range(n):
-            if not mask >> last & 1:
-                continue
-            rest[mask][last], nxt[mask][last] = min(
-                (between[last][j] + rest[mask | 1 << j][j], j) for j in range(n) if not mask >> j & 1)
-    total, first = min((out[j] + rest[1 << j][j], j) for j in range(n))
-    order, mask = [first], 1 << first
-    while mask != full:
-        order.append(nxt[mask][order[-1]])
-        mask |= 1 << order[-1]
-    return total, order
+    """The fastest order over every stop from one start (see `best_orders`)."""
+    return best_orders(between, [out], back)[0]
 
 
-def tours(lay: dict, table: WalkTable, item: str | None = None) -> list[list[int]]:
-    between, out, back = distances(lay, table, item)
+def tours(lay: dict, table: WalkTable, item: str | None = None, statues: bool = False) -> list[list[int]]:
+    between, out, back = distances(lay, table, item, statues)
     nearest = [min(b) for b in back]  # the tour may end at any corner's teleporter
-    return [[c + 1 for c in best_order(between, out[g], nearest)[1]] for g in range(len(lay["gears"]))]
+    return [[c + 1 for c in order] for _, order in best_orders(between, out, nearest)]
 
 
 def render(text: str) -> str:
-    """The macro file with every layout's `tours:` and `tours_<item>:` filled in again."""
+    """The macro file with every layout's `tours:`, `picture_tours:` and their `_<item>` ones filled in again."""
     table = WalkTable.load()
     lays = layouts(text)
 
-    def line(key: str, lay: dict, item: str | None) -> str:
-        return f"{key}: [{', '.join(str(o) for o in tours(lay, table, item))}]"
+    def fill(text: str, key: str, having: list[dict], item: str | None, statues: bool) -> str:
+        each = iter(having)
+        return re.sub(rf"\b{key}: \[.*\]$", lambda _: f"{key}: [{', '.join(str(o) for o in tours(next(each), table, item, statues))}]",
+                      text, flags=re.M)
 
-    plain = iter(lays)
-    text = re.sub(r"\btours: \[.*\]$", lambda _: line("tours", next(plain), None), text, flags=re.M)
-    for item in sorted({i for lay in lays for i in lay.get("item_links", {})}):
-        with_item = iter(lay for lay in lays if item in lay.get("item_links", {}))
-        text = re.sub(rf"\btours_{item}: \[.*\]$", lambda _: line(f"tours_{item}", next(with_item), item), text, flags=re.M)
+    items = sorted({i for lay in lays for i in lay.get("item_links", {})})
+    for prefix, statues in (("tours", False), ("picture_tours", True)):
+        text = fill(text, prefix, lays, None, statues)
+        for item in items:
+            text = fill(text, f"{prefix}_{item}", [lay for lay in lays if item in lay.get("item_links", {})], item, statues)
     return text
 
 
@@ -122,7 +140,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         FILE.write_text(new, encoding="utf-8")
     else:
-        sys.stdout.write("\n".join(ln for ln in new.splitlines() if re.match(r"\s*tours\w*: \[", ln)) + "\n")
+        sys.stdout.write("\n".join(ln for ln in new.splitlines() if re.match(r"\s*(picture_)?tours\w*: \[", ln)) + "\n")
     return 0
 
 

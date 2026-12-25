@@ -3,7 +3,9 @@ package anothermacro
 import anothermacro.logic.AnotherDungeon
 import anothermacro.logic.AreaNav
 import anothermacro.logic.Rucyana
+import macroforge.Match
 import macroforge.Point
+import macroforge.Region
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -27,7 +29,24 @@ class RucyanaTest {
             assertEquals(3, v.rollers.size)
             assertEquals(4, v.tours.size)
             for (t in v.tours) assertEquals((1..v.map.chests.size).toList(), t.sorted())
+            assertEquals(4, v.statues.size)
+            assertEquals(4, v.pictureTours.size)
+            for (c in 0 until 4) {
+                val stops = v.tour(c, withStatues = true)!!
+                assertEquals(v.statues.toSet(), stops.filter { it.statue }.map { it.at }.toSet())
+                assertEquals(v.map.chests.toSet(), stops.filter { !it.statue }.map { it.at }.toSet())
+                assertTrue(v.tour(c, withStatues = false)!!.none { it.statue })
+            }
         }
+    }
+
+    @Test fun aPartRunFromAnyOfTheEightPartsNeedsNoMapOfItsNumber() {
+        for (from in Rucyana.PARTS.indices) assertFalse(AnotherDungeon.sectorStart(spec.maps, from))
+    }
+
+    @Test fun aLongAreaMapWalkGetsMoreLooksThanItsMoves() {
+        assertEquals(24, AreaNav.walkLooks(3))
+        assertTrue(AreaNav.walkLooks(20) >= 30)
     }
 
     @Test fun theOwnedHammerAddsItsStairsAndOrders() {
@@ -39,6 +58,8 @@ class RucyanaTest {
             assertEquals(plain.map.layout!!.links.size + 6, v.map.layout!!.links.size)
             assertEquals(plain.tours, v.ordinaryTours)
             assertEquals(plain.shortcutTours.getValue("smashy_hammer"), v.tours)
+            assertEquals(plain.pictureTours, v.ordinaryPictureTours)
+            assertEquals(plain.shortcutPictureTours.getValue("smashy_hammer"), v.pictureTours)
         }
     }
 
@@ -126,6 +147,93 @@ class RucyanaTest {
         val corner = listOf("Unknown Location", "Unknown Location", "Current Location", "Center", "Cancel")
         assertEquals("Center", Rucyana.destination(corner, fromCentre = false))
         assertNull(Rucyana.destination(listOf("Unknown Location", "Current Location", "Cancel"), fromCentre = true))
+    }
+
+    @Test fun whenTheRunGoesToThePictureRoom() {
+        assertTrue(Rucyana.wantsPicture("exit", Rucyana.Condition.DARKNESS))
+        assertFalse(Rucyana.wantsPicture("exit", Rucyana.Condition.UNDEAD))
+        assertFalse(Rucyana.wantsPicture("exit", null))
+        assertTrue(Rucyana.wantsPicture("exit", null, startsThere = true))
+        assertTrue(Rucyana.wantsPicture("always", null))
+        assertFalse(Rucyana.wantsPicture("off", Rucyana.Condition.DARKNESS, startsThere = true))
+    }
+
+    /** The middle teleporter's street and the room as the Picture Room step sees them; [starred] portraits show a star. */
+    private class Room(var starred: Int = 4, var opensByItself: Boolean = false, var bossComes: Boolean = true) : Rucyana.Host {
+        var portraitsShown = 2
+        var set = 0
+        var opened = 0
+        var inside = false
+        var fought = false
+        var potTaken = false
+        var out = false
+        val missed = ArrayList<String>()
+        private var box = ""
+        private var next: Boolean = false
+        private fun mark(x: Double, y: Double) = Match("m", 1.0, Region(x - 0.01, y - 0.01, 0.02, 0.02))
+        override fun task(text: String) {}
+        override fun note(text: String) {}
+        override fun missing(what: String) { missed += what }
+        override fun stuck(what: String): Nothing = throw IllegalStateException(what)
+        override fun walk(dir: Double, ms: Long) {}
+        override fun flick(up: Boolean) = true
+        override fun press(): String? = if (inside && fought && !potTaken) { potTaken = true; "Obtained 1 Ingot" } else null
+        override fun close() { box = "" }
+        override fun sign(below: Boolean, seconds: Double): Match? =
+            if (below) mark(0.5, 0.9).takeIf { inside && !out } else mark(0.5, 0.3)
+        override fun waitForField(seconds: Int) {}
+        override fun confirmLeave() = false
+        override fun bubbles() = if (portraitsShown == 0) emptyList() else listOf(mark(0.36, 0.22), mark(0.47, 0.22))
+        override fun open(mark: Match): String {
+            if (mark.center.y > 0.25) {
+                opened++
+                if (!opensByItself && set < 4) return "The door is locked."
+                inside = true
+                return ""
+            }
+            box = "The protruding part can be adjusted. What do you want to set it to?"
+            next = starred > 0
+            return box
+        }
+        override fun read() = box
+        override fun tap(p: Point) {
+            if (next && box.isNotEmpty() && p.y < 0.4) { set++; starred--; box = ""; next = false }
+            if (inside && p.y > 0.85) out = true
+        }
+        override fun pause(seconds: Double) {}
+        override fun cancel(): Boolean { box = ""; return true }
+        override fun knowsStar() = true
+        override fun star(): Match? = mark(0.35, 0.3).takeIf { next }
+        override fun bossNext() {}
+        override fun fight(): Boolean = (inside && bossComes && !fought).also { if (it) fought = true }
+        override fun confirmBoss(words: String) = false
+    }
+
+    @Test fun fourStarredPortraitsOpenTheRoom() {
+        val room = Room()
+        Rucyana.picture(room)
+        assertEquals(4, room.set)
+        assertTrue(room.fought && room.potTaken && room.out)
+        assertTrue(room.missed.toString(), room.missed.isEmpty())
+    }
+
+    @Test fun aPortraitWithoutAStarLeavesTheRoomOut() {
+        val room = Room(starred = 1)
+        Rucyana.picture(room)
+        assertEquals(1, room.set)
+        assertFalse(room.inside)
+        assertEquals(1, room.missed.size)
+    }
+
+    @Test fun aDoorThatOpensByItselfSkipsThePortraits() {
+        val room = Room(opensByItself = true)
+        Rucyana.picture(room)
+        assertEquals(0, room.set)
+        assertTrue(room.fought && room.out)
+    }
+
+    @Test(expected = IllegalStateException::class) fun noBossInTheRoomStopsTheRun() {
+        Rucyana.picture(Room(bossComes = false))
     }
 
     @Test fun theScreensEdgeIsNeverTheParty() {
