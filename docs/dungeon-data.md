@@ -20,7 +20,7 @@ facts). Tests: `tests/test_dungeon_data.py`, `tests/test_dungeon_routes.py`.
 | Key | Meaning |
 |---|---|
 | `name` | the dungeon's name as the Another Dungeon panel lists it |
-| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name). The stored door list (`templates/another_dungeon/known_doors.yaml`, read by the basic macro `dungeon-door`) wins; `era`, `area` and `label` here are the fallback for a dungeon the list lacks, and a test keeps both the same |
+| `era` | the era tab of the Another Dungeon map (`"???"` for the tab of that name). The stored door list (`macros/pictures/another_dungeon/known_doors.yaml`, read by the basic macro `dungeon-door`) wins; `era`, `area` and `label` here are the fallback for a dungeon the list lacks, and a test keeps both the same |
 | `area` | a place on the era's map that opens a smaller map holding the dungeon's label |
 | `label` | the label's first line when the game wraps the name |
 | `requires` | characters the game asks for in the party; the run's stop names a missing one |
@@ -83,7 +83,7 @@ Positions are fractions of the screen as the opened area map shows them.
 | `exit_walk` | the way on is walking off the screen's edge at `exit` (no sign) |
 | `exit_sign` | only this sign template counts as the exit |
 | `bag_icon` | `{sizes: [...], min: 0.87}` on a map whose area map draws the chest sacks at another size: the sizes (against the asset) and the lowest score of the sack look; icons of the top row are then left out. Without it: the default look |
-| `sparkle_icon` | with `sparkle_icons`: the area-map icon template (file in `templates/another_dungeon/`) the stops are read off, instead of the bag icon; drawn on the street itself |
+| `sparkle_icon` | with `sparkle_icons`: the area-map icon template (file in `macros/pictures/another_dungeon/`) the stops are read off, instead of the bag icon; drawn on the street itself |
 | `mission_sparkles` | with `sparkle_icons`: the stops are a mission's spots; after each one the run looks for the voice guide's "Mission accomplished" and leaves the rest out |
 | | **Discovery** (macro option `discover_sparkles`, off unless a macro turns it on): on a `sparkle_icons` map the street graph is ignored. Every step reads the live area map, takes the streets and stairs it shows, walks to the nearest spot and picks it up; the exit is walked the same way. Every look is logged and the run outcome says "discovery used" with the party's position, the spot and the stairs planned. A reported fallback: its numbers become the fixed path |
 | | **Gaps:** `gaps: [[row y, from x, to x], ...]` on a map lists street gaps the area map draws as one street (icons or the picture hide them). They are cut out of the fixed layout and of every live reading before a plan is made, so no route crosses them |
@@ -324,7 +324,7 @@ a run confirmed a map, its `unchecked` and then the dungeon's `tested: false` ar
 
 `another-macro dungeon-draft <id>` reads `docs/knowledge-base/dungeons/<id>.md` (the standard tables of
 [docs/templates.md](templates.md)) and writes `macros/dungeon/<id>.yaml` (from
-`src/another_macro/dungeon_draft_template.yaml.in`) with its `dungeon:` block and paths, plus its rows in [macros.md](macros.md) and
+`macros/shared/dungeon_draft_template.yaml.in`) with its `dungeon:` block and paths, plus its rows in [macros.md](macros.md) and
 the progress tables. It never overwrites a macro.
 
 - Read from the page: map names (rare name too), chest counts, the boss, the difficulties (the key
@@ -376,7 +376,7 @@ the progress tables. It never overwrites a macro.
   for the boss), with no exit. A `free:` name with no "Map n" section is a hub no picture draws: it has no doors
   stored, and they are read on the live area map. `maps: {<name>: {arrival, exit}}` answers for a chest map.
 - A row the tool can't read for sure stops it and names the page, map and row. The answer goes into
-  `src/another_macro/dungeon_choices.yaml` (its header shows the keys), never into a guess.
+  `macros/shared/dungeon_choices.yaml` (its header shows the keys), never into a guess.
 
 `another-macro dungeon-draft <id> --questions` writes nothing: it reads on past every gap and lists them all, under
 the interview questions of the [map-dungeon skill](../.claude/skills/map-dungeon/SKILL.md), with the page's "Open
@@ -458,7 +458,7 @@ another-macro dungeon-from-recording /tmp/<name>/recording.json --arrival 0.12 0
    street's `segs` entry runs from the smallest to the largest x walked on it.
 4. **Items are where a banner showed.** A text line from the game profile's `recording.text` (the
    "Obtained ..." banner) puts a stop where the party stood. It is a **fish** or a **jar** when its text
-   matches `src/another_macro/scenarios/another_dungeon/templates/recording_rules.yaml`; else a
+   matches `macros/pictures/another_dungeon/recording_rules.yaml`; else a
    **chest** when the move before it was a tap (the chest's "!"), else a **sparkle**. The same
    banner twice at one spot is one stop. Add words to the rules file when the game words an item
    differently.

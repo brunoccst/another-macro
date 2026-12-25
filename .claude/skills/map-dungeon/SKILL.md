@@ -31,7 +31,7 @@ Read, before asking anything:
 
 - `docs/knowledge-base/dungeons/<id>.md` and its row in [dungeons/README.md](../../../docs/knowledge-base/dungeons/README.md);
 - the shared notes: [dungeons/README.md](../../../docs/knowledge-base/dungeons/README.md), [another-dungeon.md](../../../docs/knowledge-base/another-dungeon.md);
-- its entry in `src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml` (the door survey: label, key
+- its entry in `macros/pictures/another_dungeon/known_doors.yaml` (the door survey: label, key
   colour and cost, required characters);
 - its macro, its row in [macros.md](../../../docs/macros.md) and in [progress.md](../../../docs/progress.md);
 - project memory, and the run history (`list_trails`, `list_fallbacks`) when a macro exists and the phone is free.
@@ -79,7 +79,7 @@ python -m pytest -q
 ```
 
 `dungeon-draft` writes the macro from the page, its paths and its `macros.md` row, marked not tested. Where it stops,
-look or ask and put the answer in `src/another_macro/dungeon_choices.yaml` (its header shows the keys): never guess.
+look or ask and put the answer in `macros/shared/dungeon_choices.yaml` (its header shows the keys): never guess.
 It never overwrites a macro; to change one, edit `macros/dungeon/<id>.yaml` (and the page, which must agree while a map is
 unchecked), then `another-macro dungeon-routes --write`. Add the dungeon's row to
 [dungeons/README.md](../../../docs/knowledge-base/dungeons/README.md).

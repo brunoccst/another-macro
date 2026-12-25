@@ -34,7 +34,7 @@ from pathlib import Path
 
 import yaml
 
-DATA_DIR = Path(__file__).resolve().parent / "scenarios" / "another_dungeon" / "templates"
+DATA_DIR = Path(__file__).resolve().parents[2] / "macros" / "pictures" / "another_dungeon"
 DUNGEONS = Path(__file__).resolve().parents[2] / "macros" / "dungeon"
 WALK = DATA_DIR / "walk.yaml"
 

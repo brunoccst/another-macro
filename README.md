@@ -124,8 +124,8 @@ CI builds every pushed branch: the APK and logic pack go to the pre-release `dev
 the macro pack to `macros-<branch>`. Phones on a dev build follow their branch (normally
 `main`) and update themselves.
 
-The Python package (`src/another_macro`) holds the shared templates, dungeon and route data
-and the macro packer, plus `another-macro dungeon-routes` / `cat-routes`, which plan the fixed
+Screen templates and data files are in `macros/pictures/`. The Python package (`src/another_macro`)
+holds the data tools, such as `another-macro dungeon-routes` / `cat-routes`, which plan the fixed
 walking routes the macros follow.
 
 ### The Android app

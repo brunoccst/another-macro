@@ -42,9 +42,9 @@ about the game.
 
 For each screen, pick one or two **stable** elements (button text, icons, headers;
 never portraits or numbers) that identify it. Reuse the shared templates in
-`src/another_macro/assets/templates/library.yaml` whenever they fit (field, battle,
+`macros/pictures/common/library.yaml` whenever they fit (field, battle,
 battle_result, defeat). Add new ones to
-`src/another_macro/scenarios/<snake_name>/templates/library.yaml` with `notes:` and a
+`macros/pictures/<snake_name>/library.yaml` with `notes:` and a
 rough `region:`, but no `ref`/`file` yet.
 
 ## 3. Write the macro

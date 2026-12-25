@@ -22,7 +22,7 @@ FILES = sorted(
 def test_finds_the_app_files():
     names = {p.relative_to(ROOT).as_posix() for p in FILES}
     assert "game.yaml" in names
-    assert "src/another_macro/assets/templates/library.yaml" in names
+    assert "macros/pictures/common/library.yaml" in names
     assert any(n.startswith("macros/") for n in names)
 
 

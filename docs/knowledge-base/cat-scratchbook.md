@@ -159,7 +159,7 @@ Finder (50 cats: 20).
 ## Found on the phone
 
 What the project found while routing the daily cat macro (data: `cat_spots.yaml` and
-`known_places.yaml` under `src/another_macro/scenarios/cat_scratchbook/`).
+`known_places.yaml` under `macros/pictures/cat_scratchbook/`).
 
 ### Reaching places on the world map
 

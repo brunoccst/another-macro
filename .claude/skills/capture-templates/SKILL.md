@@ -10,7 +10,7 @@ Follow macro-forge's skill, `core/.claude/skills/capture-templates/SKILL.md` (ru
 
 - The connector is **Another Macro** (the app open with screen capture, taps and the connector
   on; see `docs/setup-android.md`). Screenshots are 1024 x 461 pixels.
-- Picture folders (a macro lists them in `picture_folders:`): `src/another_macro/assets/templates/` (common) and
-  `src/another_macro/scenarios/<folder>/templates/` (game.yaml `pack:`).
-- An upscaled connector crop to copy from: `src/another_macro/scenarios/inbox/templates/library.yaml`.
+- Picture folders (a macro lists them in `picture_folders:`): `macros/pictures/common/` and
+  `macros/pictures/<folder>/` (game.yaml `pack:`).
+- An upscaled connector crop to copy from: `macros/pictures/inbox/library.yaml`.
 - `python -m pytest -q` checks the macro pack.
