@@ -666,6 +666,8 @@ the "???" view), Purgatory (the Present map taken for Antiquity), Corinda Plains
 Point - East (plain-text field names on the World Map: no travel dialog), Xeno-Domain 2F Research Sector, Vermillion
 Road, Kunlun Mountains. Ended on another map: Valley of the Ancients (on "Pador"), Inanari Plateau (on "Cat Shrine"),
 Temple Ruins - Main Hall Front (on "Temple Ruins - Main Gate").
+Re-check the same day (main@c41d15a): Last Island, Konium, Purgatory and Temple Ruins - Main Hall Front each reached
+the right map.
 
 ##### start-game on a dark map (2026-12-06)
 
