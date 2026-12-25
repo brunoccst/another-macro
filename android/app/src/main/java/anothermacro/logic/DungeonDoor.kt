@@ -438,10 +438,11 @@ object DungeonDoor {
         val foreign = others.filter { Ocr.norm(it) !in wanted }
         // a line of another dungeon's two-line label reads as part of the wanted one too
         val theirs = DoorSurvey.labels(lines, 0.0, continents = true)
-            .filter { it.box.h > 0 && anothers(it.text, wants, others) && wants.none { w -> Ocr.similarity(it.text, w) >= OTHER_LABEL } &&
-                others.any { o -> Ocr.similarity(it.text, o) >= OTHER_LABEL } }
+            .filter { b -> lines.none { it.text == b.text } && anothers(b.text, wants, others) &&
+                wants.none { Ocr.similarity(b.text, it) >= OTHER_LABEL } && others.any { Ocr.similarity(b.text, it) >= OTHER_LABEL } }
         return lines.firstOrNull { l ->
-            if (theirs.any { b -> l.center.x in b.box.x..(b.box.x + b.box.w) && l.center.y in b.box.y..(b.box.y + b.box.h) }) return@firstOrNull false
+            if (theirs.any { b -> l.text in b.text && l.center.x in b.box.x..(b.box.x + b.box.w) && l.center.y in b.box.y..(b.box.y + b.box.h) })
+                return@firstOrNull false
             val t = Ocr.norm(l.text)
             words.count { it in t } >= (words.size + 1) / 2 && foreign.none { Ocr.similarity(l.text, it) >= OTHER_LABEL }
         }
