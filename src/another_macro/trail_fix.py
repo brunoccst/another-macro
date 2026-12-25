@@ -116,7 +116,7 @@ def fitted(m: dict, fit: list) -> dict:
 def learned(events: list[dict], macro: str = "") -> list[dict]:
     """One entry per unchecked map a trail went through: the values to store, and what the run confirmed."""
     name = macro or next((e.get("macro", "") for e in events if e.get("k") == "start"), "")
-    path = dungeon_routes.MACROS / f"{name}.yaml"
+    path = dungeon_routes.DUNGEONS / f"{name}.yaml"
     if not path.is_file():
         return []
     dungeons = {d["name"]: d for i, d in dungeon_routes.dungeons(path) if "/" not in i}

@@ -42,7 +42,7 @@ class MacroLibraryTest {
     }
 
     @Test fun everyRepoMacroParsesAndKnowsItsSteps() {
-        val macros = Scenarios.parseAll(LibraryFiles(repo))
+        val macros = Scenarios.parseAll(LibraryFiles(FullMacros.root))
         assertTrue(macros.size >= 10)
         for (m in macros) assertEquals(m.name, emptyList<String>(), (m as FlowScenario).unsupported)
         val names = macros.map { it.name }.toSet()
@@ -50,7 +50,7 @@ class MacroLibraryTest {
     }
 
     @Test fun adsRunTheBasicMacro() {
-        val macros = Scenarios.parseAll(LibraryFiles(repo)).associateBy { it.name }
+        val macros = Scenarios.parseAll(LibraryFiles(FullMacros.root)).associateBy { it.name }
         for (n in listOf("start-game", "daily-ads", "shop-ad")) assertTrue(n, "watch-ad" in (macros.getValue(n) as FlowScenario).uses)
         assertEquals("basic", macros.getValue("watch-ad").group)
         for (n in listOf("watch-ad", "battle", "grind-battles", "open-menu", "open-menu-page", "back-to-field")) assertEquals(n, "basic", macros.getValue(n).group)
@@ -76,7 +76,7 @@ class MacroLibraryTest {
     }
 
     @Test fun mapsAreFoughtUntilTheEnemiesDisappear() {
-        val macros = Scenarios.parseAll(LibraryFiles(repo)).associateBy { it.name }
+        val macros = Scenarios.parseAll(LibraryFiles(FullMacros.root)).associateBy { it.name }
         val grind = macros.getValue("grind-battles").params
         assertEquals("false", grind.getValue("until_cleared").default)
         assertEquals("bool", grind.getValue("until_cleared").type)
@@ -96,19 +96,19 @@ class MacroLibraryTest {
 
     @Test fun everyDungeonMacroCarriesItsOwnDungeon() {
         // the another_dungeon step reads the dungeon from the macro file it names (itself)
-        for (f in File(repo, "macros/dungeon").listFiles()!!.filter { it.name.endsWith(".yaml") && it.name != "phantom-crystal.yaml" }) {
+        for (f in File(FullMacros.root, "macros/dungeon").listFiles()!!.filter { it.name.endsWith(".yaml") && it.name != "phantom-crystal.yaml" }) {
             val n = f.name.removeSuffix(".yaml")
             val spec = AnotherDungeon.spec(f.readText(), n)
             assertEquals(n, n, spec.id)
             // (maps picked at random: one boss room per boss)
             assertTrue(n, spec.maps.isNotEmpty() && (spec.pick > 0 || spec.maps.count { it.boss } <= 1))
-            assertTrue(n, f.readText().contains("{another_dungeon: $n}"))
+            assertTrue(n, f.readText().contains("\"another_dungeon\": \"$n\""))
         }
-        val dogma = AnotherDungeon.spec(File(repo, "macros/dungeon/dogma-tower.yaml").readText(), "dogma-tower")
+        val dogma = AnotherDungeon.spec(File(FullMacros.root, "macros/dungeon/dogma-tower.yaml").readText(), "dogma-tower")
         assertEquals(listOf("Poporo"), dogma.requires)
         assertEquals(3, dogma.maps[0].path!!.size)
         // a chest area replaces the boss and maps and keeps the rest; an unknown area is the dungeon's own
-        val text = File(repo, "macros/dungeon/underworld.yaml").readText()
+        val text = File(FullMacros.root, "macros/dungeon/underworld.yaml").readText()
         val cathedral = AnotherDungeon.spec(text, "underworld", "cathedral")
         assertEquals("Haunted Queen Himika", cathedral.boss)
         assertEquals(6, cathedral.maps.size)
@@ -121,10 +121,10 @@ class MacroLibraryTest {
 
     @Test fun defeatAllOnlyWhereTheEnemiesRunOut() {
         // the option is offered only by a dungeon with a map whose enemies run out (the banner can show)
-        val macros = Scenarios.parseAll(LibraryFiles(repo)).associateBy { it.name }
+        val macros = Scenarios.parseAll(LibraryFiles(FullMacros.root)).associateBy { it.name }
         for (n in listOf("dogma-tower", "burning-beast-kings-castle", "sea-of-ice", "underworld")) {
             // the dungeon's own maps and every chest area's (the macro's area option)
-            val text = File(repo, "macros/dungeon/$n.yaml").readText()
+            val text = File(FullMacros.root, "macros/dungeon/$n.yaml").readText()
             val areas = listOf(null) + ((macros.getValue(n) as FlowScenario).spec["dungeon"] as Map<*, *>)["areas"].let { (it as? Map<*, *>)?.keys?.map { k -> k.toString() } ?: emptyList() }
             val limited = areas.any { a -> AnotherDungeon.spec(text, n, a).maps.any { it.enemies && !it.boss && it.steps == null } }
             assertEquals(n, limited, macros.getValue(n).params.containsKey("defeat_all"))
@@ -192,7 +192,7 @@ class MacroLibraryTest {
     // --- a macro takes over the options of the macros it runs (InnerParams) ---------------------
 
     @Test fun outerMacrosTakeOverTheInnerMacrosOptions() {
-        val macros = Scenarios.parseAll(LibraryFiles(repo)).associateBy { it.name }
+        val macros = Scenarios.parseAll(LibraryFiles(FullMacros.root)).associateBy { it.name }
         // every dungeon fights with the battle macro (in code): its own copy of the battle skills
         for (n in listOf("dogma-tower", "burning-beast-kings-castle", "sea-of-ice")) {
             val p = macros.getValue(n).params

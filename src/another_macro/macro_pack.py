@@ -15,6 +15,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 _TOOL = ROOT / "core" / "tools" / "macroforge_pack.py"
 if not _TOOL.is_file():
@@ -34,6 +36,17 @@ def pack_files(root: Path = ROOT) -> dict[str, Path]:
 
 def macros(root: Path = ROOT) -> dict[str, tuple[Path, dict]]:
     return tool.macros(root)
+
+
+def full(path: Path, root: Path = ROOT) -> dict:
+    """One macro file as the phone gets it: a short one (base:, load:) written out in full."""
+    spec = tool.expand(root, path)
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if spec is None else spec
+
+
+def dungeon_macros(root: Path = ROOT) -> dict[str, dict]:
+    """Every macro of macros/dungeon/ in full, by name."""
+    return {f.stem: full(f, root) for f in sorted((root / "macros/dungeon").glob("*.yaml"))}
 
 
 def game(root: Path = ROOT) -> dict:

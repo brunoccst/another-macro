@@ -3,6 +3,8 @@ from pathlib import Path
 
 import yaml
 
+from another_macro import macro_pack
+
 ROOT = Path(__file__).resolve().parents[1]
 # macros made of several parts that are not dungeons
 MULTI_PART = ["macros/daily/cat-scratchbook.yaml", "macros/items/list-items.yaml",
@@ -14,9 +16,9 @@ def params(path):
 
 
 def test_every_dungeon_macro_has_from_and_to():
-    for p in sorted((ROOT / "macros/dungeon").glob("*.yaml")):
-        got = params(p)
-        assert "from" in got and "to" in got, f"{p.name}: a dungeon macro needs `from` and `to` (AGENTS.md 6.11a)"
+    for name, macro in macro_pack.dungeon_macros().items():
+        got = macro.get("params") or {}
+        assert "from" in got and "to" in got, f"{name}: a dungeon macro needs `from` and `to` (AGENTS.md 6.11a)"
 
 
 def test_other_multi_part_macros_have_from_and_to():

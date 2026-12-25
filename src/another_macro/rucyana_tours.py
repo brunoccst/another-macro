@@ -1,7 +1,7 @@
 """Stored chest orders of Ruins of Rucyana (`python -m another_macro.rucyana_tours`).
 
 The dungeon is one large map with three layouts (docs/knowledge-base/dungeons/ruins-of-rucyana.md). Each layout in
-macros/dungeon/ruins-of-rucyana.yaml lists its streets, its four corner teleporters (`gears:`) and its outer chests
+dungeons/ruins-of-rucyana.yaml lists its streets, its four corner teleporters (`gears:`) and its outer chests
 (`chests:`) and the enemies standing in a street until fought (`blockers:`). This module finds, for each corner the party
 can land in, the fastest order over every chest that ends at any corner's teleporter (the app walks to the one nearest to where
 the party then stands: each leads back to the middle) and prints it as the layout's
@@ -17,9 +17,9 @@ import sys
 
 import yaml
 
-from .dungeon_routes import MACROS, Link, MapData, Seg, WalkTable, _route, seg_of
+from .dungeon_routes import DUNGEONS, Link, MapData, Seg, WalkTable, _route, seg_of
 
-FILE = MACROS / "ruins-of-rucyana.yaml"
+FILE = DUNGEONS / "ruins-of-rucyana.yaml"
 
 
 def layouts(text: str | None = None) -> list[dict]:

@@ -3,6 +3,8 @@ from pathlib import Path
 
 import yaml
 
+from another_macro import macro_pack
+
 ROOT = Path(__file__).resolve().parent.parent
 DOORS = ROOT / "src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml"
 
@@ -13,15 +15,15 @@ def doors():
 
 def test_every_dungeon_macro_has_a_door_entry():
     stored = doors()
-    for f in sorted((ROOT / "macros/dungeon").glob("*.yaml")):
-        block = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("dungeon")
+    for name, macro in macro_pack.dungeon_macros().items():
+        block = macro.get("dungeon")
         if not block:
             continue
         entry = stored.get(block["name"])
-        assert entry, f"{f.name}: no entry for {block['name']} in known_doors.yaml"
+        assert entry, f"{name}: no entry for {block['name']} in known_doors.yaml"
         # the macro's own block is the fallback for an unlisted dungeon: it must not drift from the list
         for k in ("era", "area", "label"):
-            assert entry.get(k) == block.get(k), f"{f.name}: {k} differs from known_doors.yaml"
+            assert entry.get(k) == block.get(k), f"{name}: {k} differs from known_doors.yaml"
 
 
 def test_phantom_crystal_has_a_door_entry():

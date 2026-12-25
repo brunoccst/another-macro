@@ -5,6 +5,7 @@ import pytest
 import yaml
 
 from another_macro import dungeon_routes as dr
+from another_macro import macro_pack
 
 
 @pytest.fixture(scope="module")
@@ -18,7 +19,7 @@ def mapped():
 
 def dogma_map_1():
     """Dogma Tower's first map (measured on the phone)."""
-    return next(m for did, idx, m, _ in dr.load_maps(dr.MACROS / "dogma-tower.yaml") if idx == 0)
+    return next(m for did, idx, m, _ in dr.load_maps(dr.DUNGEONS / "dogma-tower.yaml") if idx == 0)
 
 
 def test_walk_table_round_trips(table):
@@ -116,7 +117,7 @@ def test_every_macro_with_stored_horrors_offers_hunt_horrors_off_by_default():
 
     for f in dr.dungeon_files():
         if any(m.horrors for _, _, m, _ in dr.load_maps(f) if m):
-            opt = (yaml.safe_load(f.read_text(encoding="utf-8")).get("params") or {}).get("hunt_horrors")
+            opt = (macro_pack.dungeon_macros()[f.stem].get("params") or {}).get("hunt_horrors")
             assert opt and opt.get("type") == "bool" and opt.get("default") is False, f.stem
 
 
