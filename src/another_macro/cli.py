@@ -47,6 +47,12 @@ def cmd_fix_from_trail(args) -> int:
     return trail_fix.main(args)
 
 
+def cmd_walk_scales(args) -> int:
+    from . import walk_scales
+
+    return walk_scales.main(args)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="another-macro", description="Another Macro data tools")
     sub = p.add_subparsers(dest="command", required=True)
@@ -78,6 +84,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("trails", nargs="+", help="trail files saved from read_trail (keep them outside the repository)")
     s.add_argument("--macro", help="name the macro when the trail has no start line")
     s.set_defaults(fn=cmd_fix_from_trail)
+
+    s = sub.add_parser("walk-scales", help="the walk scale each map was measured to have, from run trails")
+    s.add_argument("trails", nargs="+", help="trail files saved from the phone (keep them outside the repository)")
+    s.add_argument("--macro", help="the macro the trails ran (default: named in the trail)")
+    s.set_defaults(fn=cmd_walk_scales)
 
     s = sub.add_parser("progress", help="check the generated tables of docs/progress.md")
     s.add_argument("--write", action="store_true", help="fill them in again")

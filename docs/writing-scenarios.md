@@ -165,7 +165,8 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
 ## Calibrating walks
 
 Dungeon, Toto and cat walks hold and follow by the same hold-time formula (`WalkModel.kt`), so what this macro
-measures is what they use. The pause check below is not in the dungeons yet.
+measures is what they use, and they look for a pause in the view's scroll in the same way
+([dungeon data](dungeon-data.md#pauses-in-a-walk)).
 
 The macro `calibrate-walk` checks how well the time the finger was down predicts where a walk ends.
 Start it on the field, in the middle of a long street of a town (no battles, no keys). `span`

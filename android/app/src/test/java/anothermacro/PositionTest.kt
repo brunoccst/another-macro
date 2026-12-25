@@ -12,14 +12,22 @@ import org.junit.Test
 class PositionTest {
     private val layout = AreaNav.Layout(listOf(AreaNav.Seg(0.5, 0.2, 0.8), AreaNav.Seg(0.3, 0.2, 0.8)), emptyList())
 
-    @Test fun theUsualLatenessIsTheMedianOfEnoughHolds() {
-        assertEquals(200L, Route.usualLate(listOf(180L, 200L, 210L, 220L, 190L)))
-        assertEquals(600L, Route.usualLate(listOf(900L, 900L, 900L, 900L, 900L)))
-        assertEquals(0L, Route.usualLate(listOf(-50L, -50L, -50L, -50L, -50L)))
+    private fun holds(ask: Long, vararg late: Long) = late.map { ask to it }
+
+    @Test fun theLatenessIsTheMedianOfTheLatestHoldsOfSimilarLength() {
+        assertEquals(200L, Route.usualLate(holds(2000, 180, 200, 210, 220, 190), 2000))
+        // long holds drift late, short ones much less: each goes by its own
+        val mixed = holds(2000, 400, 450, 420) + holds(400, 40, 60, 50)
+        assertEquals(420L, Route.usualLate(mixed, 2500))
+        assertEquals(50L, Route.usualLate(mixed, 500))
+        assertEquals(600L, Route.usualLate(holds(2000, 900, 900, 900), 2000))
+        assertEquals(0L, Route.usualLate(holds(2000, -50, -50, -50), 2000))
     }
 
-    @Test fun beforeEnoughHoldsTheTableDelayIsTaken() {
-        assertEquals(100L, Route.usualLate(listOf(400L, 400L)))
+    @Test fun withoutHoldsOfSimilarLengthAShortOneTakesTheShortDelay() {
+        assertEquals(50L, Route.usualLate(holds(3000, 400, 420, 450), 300))
+        assertEquals(100L, Route.usualLate(holds(400, 400, 400), 3000))
+        assertEquals(420L, Route.usualLate(holds(400, 400, 420, 450), 3000))
     }
 
     @Test fun aMissedFlickIsExplainedByAReadOffTheStairs() {

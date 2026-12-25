@@ -64,6 +64,8 @@ object AnotherDungeon {
                        val exitSign: String? = null,
                        /** This area map's zoom against walk.yaml's: the same hold walks this many times the table's distance on it. */
                        val walkScale: Double = 1.0,
+                       /** [walkScale] is stored in the data, so measured (never guessed): a followed spot is trusted further. */
+                       val scaleMeasured: Boolean = false,
                        /** How far the party really walks against the hold table's distance on this map (a fit, learned further during the run); used by dungeons with `minimap: false`. */
                        val walkFit: Double = 1.0,
                        /** How long a run of this map should take, in seconds, from a recording of a run played by hand (the dungeon data's `par:`); 0 = none. The run's outcome names a map that took over 1.5 times it. */
@@ -317,6 +319,11 @@ object AnotherDungeon {
     private const val TALK_BOXES = 8
     /** Walks by the area map toward one spot that may fail before it is given up. */
     private const val WALK_TRIES = 2
+    /** Before stairs the minimap's spot replaces the followed one when this far off; on a map with a measured scale, the second. */
+    private const val MINIMAP_OFF = 0.003
+    private const val MINIMAP_OFF_MEASURED = 0.008
+    /** A stop the followed spot is farther off than this gets one closing walk. */
+    private const val CLOSING_OFF = 0.004
     /** Stairs tries in all, and how far off its aimed spot a try's stop may be before the try counts as no offset used. */
     private const val STAIRS_TRIES = 7
     private const val STAIRS_OFF_TARGET = 0.004
@@ -456,6 +463,7 @@ object AnotherDungeon {
                 m["camera_edge"] == true,
                 m["exit_sign"]?.toString(),
                 (m["walk_scale"] as? Number)?.toDouble() ?: 1.0,
+                scaleMeasured = m["walk_scale"] is Number,
                 walkFit = (m["walk_fit"] as? Number)?.toDouble() ?: 1.0,
                 parSec = (m["par"] as? Number)?.toInt() ?: 0,
                 portal = (m["portal"] as? Map<String, Any?>)?.let { p ->
@@ -4879,10 +4887,12 @@ object AnotherDungeon {
                     // a battle since the last read (on this walk or at a stop before it): read the real spot once, stairs need it
                     val fought = Route.disturbed || r.foughtSinceRead
                     if (fought && !resync("before the stairs after a battle")) { r.pos = p; offPath("not on the street the path expects"); return }
-                    // no battle: still check the spot on the minimap (no area map, it's cheap); stairs need ±0.006
+                    // no battle: still check the spot on the minimap (no area map, it's cheap); stairs need ±0.006. On a map
+                    // with a measured scale the followed spot is better than a small difference (the minimap errs too)
+                    val minimapOff = if (ms.scaleMeasured) MINIMAP_OFF_MEASURED else MINIMAP_OFF
                     if (!fought && !MiniMap.compare) try {
                         MiniMap.locate(ctx, l, listOf(p))?.let { m ->
-                            if (l.sameRoad(Route.segOf(l, m.at), Route.segOf(l, plan)) && abs(m.at.x - p.x) >= 0.003) {
+                            if (l.sameRoad(Route.segOf(l, m.at), Route.segOf(l, plan)) && abs(m.at.x - p.x) >= minimapOff) {
                                 MacroLog.i("before the stairs: the minimap shows x ${"%.3f".format(m.at.x)}, followed ${"%.3f".format(p.x)}")
                                 p = m.at
                                 r.readAt = p
@@ -5011,6 +5021,8 @@ object AnotherDungeon {
             if (!resync("at the end of the leg after a battle") || abs(p.x - plan.x) < t.minWalk) break
             walkTo(plan.x)
         }
+        // a sparkle stop the followed spot is off: one short walk onto it
+        if (leg.sparkle != null && l.sameRoad(Route.segOf(l, p), Route.segOf(l, plan)) && abs(p.x - plan.x) > CLOSING_OFF) walkTo(plan.x)
         r.pos = p
         r.planPos = plan
     }
