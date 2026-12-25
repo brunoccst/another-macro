@@ -55,3 +55,30 @@ def test_every_order_takes_every_chest_once():
         assert len(lay["tours"]) == len(lay["gears"])
         for order in lay["tours"]:
             assert sorted(order) == list(range(1, len(lay["chests"]) + 1))
+
+
+def test_item_stairs_are_the_pages_breakable_passages():
+    """`item_links` sit where the page draws a breakable passage, between the two rows it is drawn between."""
+    text = PAGE.read_text(encoding="utf-8")
+    for lay in rt.layouts():
+        section = text.split(f"### Extra: Map variation {lay['id']}")[1].split("### Extra")[0]
+        row = next(ln for ln in section.splitlines() if "| breakable passage |" in ln)
+        drawn = [(float(x), float(y)) for x, y in re.findall(r"\(([\d.]+), ([\d.]+)\)", row)]
+        links = lay["item_links"]["smashy_hammer"]
+        assert [ln[0] for ln in links] == [x for x, _ in drawn], lay["id"]
+        m = rt.layout_map(lay, "smashy_hammer")
+        for (x, y1, y2), (_, y) in zip(links, drawn):
+            assert y1 < y < y2 and y2 - y1 < 0.09, (lay["id"], x)
+            assert seg_of(m, (x, y1)) is not None and seg_of(m, (x, y2)) is not None, (lay["id"], x)
+            assert not any(abs(ln[0] - x) < 0.012 and abs(ln[1] - y1) < 0.02 for ln in lay["links"]), (lay["id"], x)
+
+
+def test_the_hammers_orders_take_every_chest_and_are_never_slower():
+    table = rt.WalkTable.load()
+    for lay in rt.layouts():
+        plain, hammer = rt.distances(lay, table), rt.distances(lay, table, "smashy_hammer")
+        assert len(lay["tours_smashy_hammer"]) == len(lay["gears"])
+        for g, order in enumerate(lay["tours_smashy_hammer"]):
+            assert sorted(order) == list(range(1, len(lay["chests"]) + 1))
+            best = [rt.best_order(b, o[g], [min(x) for x in back])[0] for b, o, back in (plain, hammer)]
+            assert best[1] <= best[0]

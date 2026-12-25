@@ -30,6 +30,25 @@ class RucyanaTest {
         }
     }
 
+    @Test fun theOwnedHammerAddsItsStairsAndOrders() {
+        assertTrue(spec.layouts.all { it.map.itemLinks.isEmpty() && it.shortcutTours.keys == setOf("smashy_hammer") })
+        assertEquals(spec, AnotherDungeon.owning(spec, emptySet()))
+        val owned = AnotherDungeon.owning(spec, AnotherDungeon.ownedItems(mapOf("own_smashy_hammer" to "true", "own_other" to "false")))
+        for ((plain, v) in spec.layouts.zip(owned.layouts)) {
+            assertEquals(6, v.map.itemLinks.size)
+            assertEquals(plain.map.layout!!.links.size + 6, v.map.layout!!.links.size)
+            assertEquals(plain.tours, v.ordinaryTours)
+            assertEquals(plain.shortcutTours.getValue("smashy_hammer"), v.tours)
+        }
+    }
+
+    @Test fun onlyAFreeQuestionAboutOpeningIsAnsweredYes() {
+        assertTrue(AnotherDungeon.opensShortcut("The wall is cracked. Break it with the Smashy Hammer? No Yes"))
+        assertFalse(AnotherDungeon.opensShortcut("Break the wall for 30 Git? No Yes"))
+        assertFalse(AnotherDungeon.opensShortcut("Use a Firework to break the rubble? No Yes"))
+        assertFalse(AnotherDungeon.opensShortcut("Do you wish to proceed? No Yes"))
+    }
+
     @Test fun everyCornerIsToldApart() {
         // the marker a little to either side of the teleporter it came out of; where two layouts share a spot, the walls tell
         for ((l, v) in spec.layouts.withIndex()) for ((c, gear) in v.map.ways.withIndex()) for (off in listOf(-0.012, 0.0, 0.012)) {

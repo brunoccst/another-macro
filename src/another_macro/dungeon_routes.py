@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import bisect
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import yaml
@@ -86,6 +86,8 @@ class MapData:
     # this area map's zoom against walk.yaml's: the same hold walks walk_scale times the table's distance on it
     walk_scale: float = 1.0
     slopes: list[Slope] = field(default_factory=list)
+    # stairs that need an item the player owns, by item: a second path, `path_<item>:`, is planned with each item's
+    item_links: dict[str, list[Link]] = field(default_factory=dict)
 
 
 class WalkTable:
@@ -176,6 +178,7 @@ def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, 
                         bosses=[tuple(c) for c in m.get("bosses", [])],
                         walk_scale=float(m.get("walk_scale") or 1.0),
                         slopes=[Slope(*s) for s in m.get("slopes", [])],
+                        item_links={i: [Link(*ln) for ln in v] for i, v in m.get("item_links", {}).items()},
                     )
                 out.append((did, i, layout, m))
     return out
@@ -426,7 +429,8 @@ def render(path: Path, table: WalkTable | None = None) -> str:
             end -= 1
         kept, skipping = [], False
         for ln in lines[starts[k] : end]:
-            keys = tuple(pad + k + ":" for k in _PATH_KEYS)
+            items = tuple(f"path_{i}" for i in (m.item_links if m else ()))
+            keys = tuple(pad + k + ":" for k in _PATH_KEYS + items)
             if ln.startswith((*keys, pad + _GENERATED)):
                 skipping = ln.startswith(keys)
                 continue
@@ -437,6 +441,10 @@ def render(path: Path, table: WalkTable | None = None) -> str:
         if m is not None:
             mt = t.scaled(m.walk_scale)
             kept += _format_path(plan(m, mt), mt, m, pad)
+            for item, links in m.item_links.items():
+                if m.horrors or m.sparkles:
+                    raise ValueError(f"{did} {m.name}: item stairs on a map with Horrors or sparkles are not planned yet")
+                kept += _format_path(plan(replace(m, links=m.links + links), mt), mt, m, pad, f"path_{item}")
             if m.horrors:
                 kept += _format_path(plan(m, mt, horrors=True), mt, m, pad, "horror_path")
             if m.sparkles:
