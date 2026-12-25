@@ -618,8 +618,8 @@ def draft(dungeon_id: str, pages: Path = PAGES, choices_file: Path = CHOICES, do
         block["currency"] = choices["currency"]
     if boss is not None:
         block["boss"] = boss
-    # "2 green keys": the run takes that many, on Very Hard too
-    cost = re.match(r"(\d+) green keys\b", _value(overview, "Entry cost"))
+    # "2 green keys" (or "2 keys", the page's green key icon): the run takes that many, on Very Hard too
+    cost = re.match(r"(\d+) (?:green )?keys\b", _value(overview, "Entry cost"), re.IGNORECASE)
     if cost:
         block["key_cost"] = int(cost.group(1))
         if "very_hard" in difficulties:

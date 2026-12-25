@@ -71,6 +71,7 @@ dungeon:
   tested: false
   currency: [Research Sample, Rare Sample Mass, Edaxian Fragment]
   boss: Edaxian
+  key_cost: 2
   maps:
     - names: [Edax Unigan]
       free: true

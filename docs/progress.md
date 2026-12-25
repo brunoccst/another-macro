@@ -176,6 +176,12 @@ way and sparkle of a map sits on joined streets (a test keeps it). Only the phon
   [Toto Dreamland](knowledge-base/dungeons/toto-dreamland.md) maps 1-3 and
   [Former KMS HQ](knowledge-base/dungeons/former-kms-hq.md) maps 1-3.
 
+Every dungeon macro is also held against its page for what a first run would only show after the key (2026-12-25,
+a test keeps it): the keys a run takes, which keys it offers, the required characters and the chest count of each map.
+Edax Unigan, Entrana and Jasmond stored one key where their pages say two; fixed. Only the phone can tell which of the
+four chest icons on [Ruins of Glory](knowledge-base/dungeons/temporal-surveillance-ship-kairos-ruins-of-glory.md)
+map 3 is wrong (its page counts three).
+
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),

@@ -71,6 +71,7 @@ dungeon:
   tested: false
   currency: [Kyatnap, Nepeta, Meteor Chunk]
   boss: Empty Echo
+  key_cost: 2
   maps:
     - names: [Entrana]
       free: true

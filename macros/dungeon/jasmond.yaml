@@ -71,6 +71,7 @@ dungeon:
   tested: false
   currency: [Broomseed, Witch's Tears, Ferry Petal]
   boss: Crystal Dragon
+  key_cost: 2
   maps:
     - names: [Jasmond Sulata District]
       free: true
