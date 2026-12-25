@@ -2,9 +2,9 @@
 from pathlib import Path
 
 import pytest
-import yaml
 
 from another_macro import dungeon_routes as dr
+from another_macro import macro_pack
 from another_macro.dungeon_draft import PICTURE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ MAP_KEYS = {"warps", "chests_unknown", "starts", "names", "segs", "links", "slop
 
 
 def specs():
-    return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(MACROS.glob("*.yaml"))}
+    return macro_pack.dungeon_macros()
 
 
 def steps(spec):
@@ -57,7 +57,7 @@ def test_every_dungeon_macro_runs_its_own_data():
 @pytest.mark.parametrize("name", [n for n, s in specs().items() if "dungeon" in s])
 def test_dungeon_block_keys(name):
     d = specs()[name]["dungeon"]
-    for did, data in dr.dungeons(MACROS / f"{name}.yaml"):
+    for did, data in dr.dungeons(dr.DUNGEONS / f"{name}.yaml"):
         assert set(data) - {"areas"} <= KEYS, (did, set(data) - KEYS)
         assert data["name"] and data["era"] and data["maps"], did
         for m in data["maps"]:
@@ -131,7 +131,7 @@ def test_unmapped_start_map_spends_no_key():
     for f in dr.dungeon_files():
         for did, data in dr.dungeons(f):
             if "pick" in data and any(m["group"] == "start" and "segs" not in m for m in data["maps"]):
-                assert "stopped before any key" in f.read_text(encoding="utf-8"), did
+                assert "stopped before any key" in (MACROS / f.name).read_text(encoding="utf-8"), did
 
 
 def test_free_maps():

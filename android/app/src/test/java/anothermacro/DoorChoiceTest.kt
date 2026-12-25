@@ -117,7 +117,7 @@ class DoorChoiceTest {
 
     @Test fun noTestedMacroSetsANewKey() {
         var seen = 0
-        for (f in File(repo, "macros/dungeon").listFiles()!!.filter { it.name.endsWith(".yaml") }) {
+        for (f in File(FullMacros.root, "macros/dungeon").listFiles()!!.filter { it.name.endsWith(".yaml") }) {
             val s = runCatching { AnotherDungeon.spec(f.readText(), f.nameWithoutExtension) }.getOrNull() ?: continue
             if (!s.tested) continue
             seen++

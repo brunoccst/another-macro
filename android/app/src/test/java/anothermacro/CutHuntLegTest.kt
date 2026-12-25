@@ -11,7 +11,7 @@ class CutHuntLegTest {
     private val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "macros").isDirectory }
 
     @Test fun theRestOfTheLegStartsAtTheCut() {
-        val spec = AnotherDungeon.spec(File(repo, "macros/dungeon/toto-theater-world.yaml").readText(), "toto-theater-world")
+        val spec = AnotherDungeon.spec(File(FullMacros.root, "macros/dungeon/toto-theater-world.yaml").readText(), "toto-theater-world")
         val map = spec.maps.first { it.enemyTour != null }
         val tour = map.enemyTour!!
         val leg = tour.legs.getValue("e2>e3")

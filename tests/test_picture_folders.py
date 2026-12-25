@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from another_macro import macro_pack
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src/another_macro"
 # plugin steps that look for a picture themselves (the Kotlin in android/.../logic)
@@ -28,7 +30,7 @@ def test_macros_load_the_folders_they_name():
     screens = {n: (f, d) for f, lib in libs.items() for n, d in (lib.get("screens") or {}).items()}
     missing = []
     for path in sorted((ROOT / "macros").glob("*/*.yaml")):
-        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        spec = macro_pack.full(path)
         loaded = {"common", *(spec.get("picture_folders") or [])}
         code = yaml.safe_dump(spec)  # no comments
         named = {n for n in pictures if re.search(rf"(?<![A-Za-z_]){n}(?![A-Za-z_])", code)}

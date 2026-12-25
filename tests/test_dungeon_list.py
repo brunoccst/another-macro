@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from another_macro import macro_pack
+
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
 PLAN = ROOT / "docs/macros.md"
@@ -52,7 +54,7 @@ def test_every_listed_macro_exists():
 def test_every_dungeon_macro_is_in_the_list():
     named = {macro_name(m) for _, _, m in listed_dungeons().values()}
     for f in MACROS.glob("*.yaml"):
-        if "dungeon" in yaml.safe_load(f.read_text(encoding="utf-8")):
+        if "dungeon" in macro_pack.full(f):
             assert f.stem in named, f.stem
 
 
@@ -60,7 +62,7 @@ def test_daily_routine_offers_every_dungeon_of_each_colour():
     """The daily routine lists, per key colour, every tested dungeon macro with that colour's key switch."""
     params = yaml.safe_load((ROOT / "macros/daily/daily-routine.yaml").read_text(encoding="utf-8"))["params"]
     for colour in ("red", "green"):
-        specs = {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in MACROS.glob("*.yaml")}
+        specs = macro_pack.dungeon_macros()
         takes = {n for n, s in specs.items()
                  if f"{colour}_key" in (s.get("params") or {}) and s.get("dungeon", {}).get("tested", True)}
         choices = params[f"{colour}_dungeon"]["choices"]
@@ -69,7 +71,7 @@ def test_daily_routine_offers_every_dungeon_of_each_colour():
 
 def test_required_characters_are_names():
     for f in MACROS.glob("*.yaml"):
-        d = yaml.safe_load(f.read_text(encoding="utf-8")).get("dungeon")
+        d = macro_pack.full(f).get("dungeon")
         if d:
             req = d.get("requires", [])
             assert isinstance(req, list) and all(isinstance(n, str) and n.strip() for n in req), f.stem

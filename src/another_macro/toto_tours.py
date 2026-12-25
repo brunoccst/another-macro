@@ -2,7 +2,7 @@
 
 The spots of the medal and chest missions are the same every run (docs/knowledge-base/dungeons/toto-theater-world.md),
 so the party walks stored moves to them. This module computes those moves from each world's street graph (the map's `segs:` and
-`links:` in macros/dungeon/toto-theater-world.yaml) and prints the `legs:` of its tours.
+`links:` in dungeons/toto-theater-world.yaml) and prints the `legs:` of its tours.
 
 A move list is the format of the dungeon data's `known_legs:`: `W x` walk to x, `D x` / `U x` climb down / up at x.
 """
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import yaml
 
-from .dungeon_routes import MACROS, ROW_TOL, Link, MapData, Seg
+from .dungeon_routes import DUNGEONS, ROW_TOL, Link, MapData, Seg
 
-FILE = MACROS / "toto-theater-world.yaml"
+FILE = DUNGEONS / "toto-theater-world.yaml"
 FACTORY = "Secret Factory"
 
 # the medal spots (docs/knowledge-base/dungeons/toto-theater-world.md: 6, of which F is read from the wiki's map only) with the side of the

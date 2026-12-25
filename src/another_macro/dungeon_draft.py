@@ -1,7 +1,7 @@
 """Drafts a dungeon macro from its knowledge base page (`another-macro dungeon-draft <id>`).
 
 The page's standard tables (docs/templates.md) give the maps, streets, stairs, chests and ways; this
-writes `macros/dungeon/<id>.yaml` from `dungeon_draft_template.yaml.in`, marked as not tested, adds its
+writes `macros/dungeon/<id>.yaml` (from `dungeon_draft_template.yaml.in`) and `dungeons/<id>.yaml`, marked as not tested, adds its
 rows to docs/macros.md, and plans the paths. It never overwrites a macro and never guesses: a row it
 can't read stops it with the page, map and row, and the answer goes into `dungeon_choices.yaml`.
 
@@ -14,11 +14,13 @@ from pathlib import Path
 
 import yaml
 
-from . import dungeon_routes, progress
+from . import dungeon_routes, macro_pack, progress
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = ROOT / "docs/knowledge-base/dungeons"
 MACROS = ROOT / "macros/dungeon"
+DUNGEONS = ROOT / "dungeons"
+BASE = ROOT / "macro-bases/another-dungeon.yaml"
 CHOICES = Path(__file__).resolve().parent / "dungeon_choices.yaml"
 TEMPLATE = Path(__file__).resolve().parent / "dungeon_draft_template.yaml.in"
 DOORS = dungeon_routes.DATA_DIR / "known_doors.yaml"
@@ -749,14 +751,24 @@ def _map_lines(maps: list[dict], pad: str) -> list[str]:
     return out
 
 
-DEFEAT = """  defeat_all: {global: defeat_all, choices: ["on", "off"], help: "After each map's chests, fight the remaining enemies before leaving. Off is faster."}
-  clear_max_battles: {default: 15, show_if: defeat_all, type: number, help: "Most fights for one map, in case the banner is missed (0 = no limit)."}"""
-
-
 # `start_by_hand:` in the choices file: the start map has no stored streets, so the run must not spend keys to stand on it
-BY_HAND = """  # the start map has no stored streets yet: a run from outside would spend the keys and stop there
+BY_HAND = """# nothing recognised for a few seconds (the boss gate's question, the area map left open):
+# the run itself looks at the screen's text; the area map closes with a tap at the bottom
+setup:
+  - set: {unknown_ticks: 0}
+  # the start map has no stored streets yet: a run from outside would spend the keys and stop there
   - if: not (from == '2' or from == '3' or from == '4' or from == '5' or from == 'boss')
     then: [{stop: "stopped before any key: the start map is not mapped. Enter the dungeon, walk off the start map by hand, then run with From = 2"}]
+  # the run never opens the game: that is the daily routine's or the user's step
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front: open it first"}]
+"""
+
+# the comment above a new data file's dungeon: block
+DATA_HEAD = """# The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
+# @LAYOUT@ The fields: docs/dungeon-data.md. Drafted by
+# `another-macro dungeon-draft` from docs/knowledge-base/dungeons/@ID@.md and not checked on the phone
+# @PATHS@
 """
 
 
@@ -822,50 +834,79 @@ def _wording(d: dict, by_hand: bool = False) -> dict[str, str]:
     return out
 
 
-def macro_text(dungeon_id: str, data: dict) -> str:
-    """The new macro file, without its paths."""
+def _options(dungeon_id: str, data: dict, words: dict[str, str]) -> tuple[list[str], list[str], dict]:
+    """The short macro's options:, without: and params:, against macro-bases/another-dungeon.yaml."""
     d = data["dungeon"]
-    pick = d.get("pick")
-    keys = []
-    if "hard" in data["difficulties"]:
-        keys.append('  green_key: {default: true, type: bool, help: "use green keys (Hard)"}')
-    if d.get("very_hard_key") == "green":
-        if "very_hard" in data["difficulties"]:
-            keys.append('  very_hard: {default: false, type: bool, help: "run Very Hard (it takes green keys too)"}')
-    elif "very_hard" in data["difficulties"]:
-        default = "false" if keys else "true"
-        keys.append(f'  red_key: {{default: {default}, type: bool, help: "use red keys (Very Hard)"}}')
-    optional = {
-        "@SPARKLES@": '  sparkles: {default: true, type: bool, help: "Pick up the sparkles the area map shows on arrival.", section: What to collect}'
-        if any(m.get("sparkle_icons") or m.get("sparkles") for m in _all_maps(d)) else None,
-        "@CHESTS@": '  without_chests: {default: false, type: bool, help: "Do not look for the chests whose spots are not known: leave them behind.", section: What to collect}'
-        if any(m.get("chests_unknown") for m in _all_maps(d)) else None,
-        "@HORRORS@": ('  hunt_horrors: {default: true, type: bool, help: "Fight the enemies whose spots are stored: they are what this dungeon is for.", section: What to collect}'
-                      if data.get("hunt") else
-                      '  hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}')
-        if any(m.get("horrors") for m in _all_maps(d)) else None,
-        "@TICKET@": '  cat_ticket: {default: false, type: bool, help: "Skip the dungeon with a Cat Express Ticket, if you have one.", section: Items it may use}'
-        if data["ticket"] else None,
-        "@LEVEL@": '  level: {default: 1, choices: [1, 2, 3, 4], help: "The dungeon level, picked on the ship. A locked level stops the run."}'
-        if d.get("ship") else None,
-        "@ROUTE@": f'  route: {{default: {next(iter(d["routes"]))}, choices: [{", ".join(d["routes"])}], help: "Which route to take at the route choice. A locked route stops the run."}}'
-        if d.get("routes") else None,
-        "@AREA@": f'  area: {{default: {data["areas"][0]}, choices: [{", ".join(data["areas"])}], help: "Chest area. Only the first is open from the start; a locked one stops the run in the hub."}}'
-        if data.get("areas") else None,
+    base = yaml.safe_load(BASE.read_text(encoding="utf-8").replace("$name", dungeon_id))["params"]
+    maps = _all_maps(d)
+    green = "hard" in data["difficulties"]
+    very_hard = d.get("very_hard_key") == "green" and "very_hard" in data["difficulties"]
+    red = d.get("very_hard_key") != "green" and "very_hard" in data["difficulties"]
+    options = [o for o, there in (
+        ("very_hard", very_hard),
+        ("level", d.get("ship")),
+        ("area", data.get("areas")),
+        ("route", d.get("routes")),
+        ("sparkles", any(m.get("sparkle_icons") or m.get("sparkles") for m in maps)),
+        ("without_chests", any(m.get("chests_unknown") for m in maps))) if there]
+    without = [o for o, there in (
+        ("green_key", green),
+        ("red_key", red),
+        ("hunt_horrors", any(m.get("horrors") for m in maps)),
+        ("cat_ticket", data["ticket"]),
         # the fights of a picked map never run out, and hub areas leave the enemies alone: nothing to defeat
-        "@DEFEAT@": None if pick or data.get("areas") else DEFEAT,
-    }
-    text = TEMPLATE.read_text(encoding="utf-8")
-    text = text.replace("@KEYS@", "\n".join(keys))
-    for mark, line in optional.items():
-        text = text.replace(mark + "\n", line + "\n" if line else "")
-    text = text.replace("@BYHAND@\n", BY_HAND if data.get("by_hand") else "")
+        ("defeat_all", not (d.get("pick") or data.get("areas"))),
+        ("clear_max_battles", not (d.get("pick") or data.get("areas")))) if not there]
+    params: dict = {}
+    if red and not green:
+        params["red_key"] = {"default": True}
+    if d.get("routes"):
+        routes = list(d["routes"])
+        params["route"] = {"default": routes[0], "choices": routes,
+                           "help": "Which route to take at the route choice. A locked route stops the run."}
+    if data.get("areas"):
+        params["area"] = {"default": data["areas"][0], "choices": list(data["areas"]),
+                          "help": "Chest area. Only the first is open from the start; a locked one stops the run in the hub."}
+    if "hunt_horrors" not in without and data.get("hunt"):
+        params["hunt_horrors"] = {"default": True, "help": "Fight the enemies whose spots are stored: they are what this dungeon is for."}
+    for option, mark in (("from", "@FROM@"), ("to", "@TO@")):
+        if words[mark] != base[option]["help"]:
+            params[option] = {"help": words[mark]}
+    return options, without, params
+
+
+def _one_line(v) -> str:
+    return yaml.safe_dump(v, default_flow_style=True, sort_keys=False, width=10_000).strip()
+
+
+def macro_text(dungeon_id: str, data: dict) -> str:
+    """The new macro file: short, the rest comes from the base and from [data_text]."""
+    d = data["dungeon"]
+    words = _wording(d, data.get("by_hand", False))
+    options, without, params = _options(dungeon_id, data, words)
+    lines = []
+    if options:
+        lines.append(f"options: {_one_line(options)}")
+    if without:
+        lines.append(f"without: {_one_line(without)}")
+    if params:
+        lines.append("params:")
+        lines += [f"  {k}: {_one_line(v)}" for k, v in params.items()]
+    if data.get("by_hand"):
+        lines.append(BY_HAND.rstrip("\n"))
+    text = TEMPLATE.read_text(encoding="utf-8").replace("@REST@\n", "".join(f"{x}\n" for x in lines))
     if data.get("by_hand"):
         text = re.sub(r"(?m)^# Start it anywhere on the field .*$", "# Enter it yourself and walk off the start map (it is not mapped yet), then run it with From = 2.", text)
-    for mark, line in _wording(d, data.get("by_hand", False)).items():
+    for mark, line in words.items():
         text = text.replace(mark, line)
-    text = text.replace("@ID@", dungeon_id).replace("@NAME@", d["name"]).replace("@ERA@", d["era"])
+    return text.replace("@ID@", dungeon_id).replace("@NAME@", d["name"]).replace("@ERA@", d["era"])
 
+
+def data_text(dungeon_id: str, data: dict) -> str:
+    """The new data file (dungeons/<id>.yaml), without its paths."""
+    d = data["dungeon"]
+    words = _wording(d, data.get("by_hand", False))
+    head = DATA_HEAD.replace("@LAYOUT@", words["@LAYOUT@"]).replace("@PATHS@", words["@PATHS@"]).replace("@ID@", dungeon_id)
     out = ["dungeon:"]
     for k, v in d.items():
         if k not in ("maps", "areas", "routes"):
@@ -882,7 +923,7 @@ def macro_text(dungeon_id: str, data: dict) -> str:
         for key, r in d["routes"].items():
             out += [f"    {key}:", f"      boss: {_flow(r['boss'])}", f"      words: {_flow(r['words'])}", "      maps:"]
             out += _map_lines(r["maps"], "        ")
-    return text + "\n".join(out) + "\n"
+    return head + "\n".join(out) + "\n"
 
 
 def _planned(dungeon_id: str, path: Path) -> str:
@@ -958,16 +999,19 @@ def _update_page(dungeon_id: str, sparkles: bool = False) -> None:
 
 
 def write(dungeon_id: str) -> Path:
-    path = MACROS / f"{dungeon_id}.yaml"
-    if path.exists():
-        raise DraftError(f"{path.name} exists: a macro is never overwritten")
+    path, block = MACROS / f"{dungeon_id}.yaml", DUNGEONS / f"{dungeon_id}.yaml"
+    for f in (path, block):
+        if f.exists():
+            raise DraftError(f"{f.parent.name}/{f.name} exists: a macro is never overwritten")
     data = draft(dungeon_id)
     path.write_text(macro_text(dungeon_id, data), encoding="utf-8")
     try:
-        path.write_text(_planned(dungeon_id, path), encoding="utf-8")
+        block.write_text(data_text(dungeon_id, data), encoding="utf-8")
+        block.write_text(_planned(dungeon_id, block), encoding="utf-8")
         _list_it(dungeon_id, data["dungeon"]["name"])
     except Exception:
         path.unlink()
+        block.unlink(missing_ok=True)
         raise
     _update_page(dungeon_id, any(m.get("sparkle_icons") for m in _all_maps(data["dungeon"])))
     progress.main(write=True)
@@ -977,8 +1021,8 @@ def write(dungeon_id: str) -> Path:
 # --- after the runs -------------------------------------------------------------------------
 def mark_tested(dungeon_id: str) -> None:
     """Every not-tested mark of one macro off, and the macro into the daily routine's lists."""
-    path = MACROS / f"{dungeon_id}.yaml"
-    text = path.read_text(encoding="utf-8")
+    path, block = MACROS / f"{dungeon_id}.yaml", DUNGEONS / f"{dungeon_id}.yaml"
+    text = block.read_text(encoding="utf-8")
     if "\n  tested: false\n" not in text:
         raise DraftError(f"{dungeon_id}: already marked tested")
     if "units: picture" in text:
@@ -986,16 +1030,17 @@ def mark_tested(dungeon_id: str) -> None:
     # (the key stays, set: it tells the app the data was drafted)
     text = text.replace("\n  tested: false\n", "\n  tested: true\n")
     text = re.sub(r"\n +unchecked: true(?=\n)", "", text)
-    text = text.replace(NOT_TESTED, "")
     text = text.replace(" and not checked on the phone\n# (tested: false, unchecked maps)", "")
-    path.write_text(text, encoding="utf-8")
+    block.write_text(text, encoding="utf-8")
+    macro = path.read_text(encoding="utf-8").replace(NOT_TESTED, "")
+    path.write_text(macro, encoding="utf-8")
 
     _replace(LIST, f"{dungeon_id}.yaml){ROW_MARK} |", f"{dungeon_id}.yaml) |")
     loaded = yaml.safe_load(text)
     row = f"{dungeon_id}.yaml) | {loaded['dungeon']['name']} runs."
     _replace(LIST, f"{row} {NOT_TESTED.strip()} |", f"{row} |")
 
-    params = yaml.safe_load(text)["params"]
+    params = macro_pack.full(path, path.parents[2])["params"]
     for colour in ("red", "green"):
         if f"{colour}_key" not in params:
             continue

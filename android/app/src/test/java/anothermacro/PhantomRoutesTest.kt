@@ -81,7 +81,7 @@ class PhantomRoutesTest {
 
     @Test fun theMacroFileRoutesParse() {
         @Suppress("UNCHECKED_CAST")
-        val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
+        val file = Load(LoadSettings.builder().build()).loadFromString(File(FullMacros.root, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
         for (w in PhantomCrystal.routes(file)) for (s in w.steps)
             assert(s.split(Regex("\\s+"))[0].lowercase() in PhantomCrystal.STEP_WORDS) { "${w.title}: unknown step '$s'" }
         assertEquals(2, PhantomCrystal.routes(mapOf("worlds" to listOf(mapOf("title" to "I", "route" to listOf("R 500")), mapOf("title" to "II")))).size)
@@ -194,7 +194,7 @@ class PhantomRoutesTest {
 
     @Test fun theStoredBonusAndWorldTwoRoutesParse() {
         @Suppress("UNCHECKED_CAST")
-        val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
+        val file = Load(LoadSettings.builder().build()).loadFromString(File(FullMacros.root, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
         val all = PhantomCrystal.routes(file)
         val nuaru = all.first { it.bonus }
         assertEquals(listOf("20 stamps"), nuaru.arrival)
@@ -206,7 +206,7 @@ class PhantomRoutesTest {
 
     @Test fun theStoredRoutesAreTakenByTheTitlesAsRead() {
         @Suppress("UNCHECKED_CAST")
-        val file = Load(LoadSettings.builder().build()).loadFromString(File(repo, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
+        val file = Load(LoadSettings.builder().build()).loadFromString(File(FullMacros.root, "macros/dungeon/phantom-crystal.yaml").readText()) as Map<String, Any?>
         val all = PhantomCrystal.routes(file)
         assertEquals("World IV", PhantomCrystal.routeFor(all, "HARD Phantom Crystal Dimension World IV A")?.title)
         assertEquals("World V", PhantomCrystal.routeFor(all, "HARD Phantom Crystal Dimension World V AS")?.title)

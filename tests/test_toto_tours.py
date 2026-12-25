@@ -108,9 +108,8 @@ def test_legs_that_runs_proved_are_kept():
 
 
 def test_all_chests_option_is_off_by_default_and_a_chest_tour_is_stored_for_it():
-    import yaml
-    from pathlib import Path
-    y = yaml.safe_load((Path(__file__).resolve().parent.parent / "macros/dungeon/toto-theater-world.yaml").read_text(encoding="utf-8"))
+    from another_macro import macro_pack
+    y = macro_pack.dungeon_macros()["toto-theater-world"]
     assert y["params"]["all_chests"]["default"] is False
     assert factory_map()["chest_tour"]["spots"]
 

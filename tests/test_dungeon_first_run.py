@@ -3,7 +3,8 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
+
+from another_macro import macro_pack
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "docs/knowledge-base/dungeons"
@@ -13,12 +14,7 @@ CHESTS_DISPUTED = {("temporal-surveillance-ship-kairos-ruins-of-glory", "Ruins o
 
 
 def macros():
-    out = {}
-    for f in sorted((ROOT / "macros/dungeon").glob("*.yaml")):
-        macro = yaml.safe_load(f.read_text(encoding="utf-8"))
-        if "dungeon" in macro:
-            out[f.stem] = macro
-    return out
+    return {n: m for n, m in macro_pack.dungeon_macros().items() if "dungeon" in m}
 
 
 MACROS = macros()
