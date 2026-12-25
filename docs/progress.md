@@ -280,14 +280,14 @@ the next visit (phone, 2026-12-25: Forgotten Tale took 27 s instead of replaying
 20 s). Learned that night: Toto Theater World, Mementos, Corridor of Time Layers, Forgotten Tale, Riftbreaker Ark and
 Sapient Complex: Midnight. The others learn theirs on a visit where two known labels are in view. `mode: map_doors`
 stopped after Otherlands Elzion Region Area 2 (one look found no door "!" after closing that screen), so it did not
-visit every door. Fixed since, not run on the phone: it looks for the "!" for a few seconds and goes to the door again
+visit every door. Fixed since (run on the phone 2026-12-25): it looks for the "!" for a few seconds and goes to the door again
 when there is none; The Riftbreaker's label may sit further right and a search no longer drags toward "Riftbreaker Ark";
 Dreamslip Tower of Time's "???" label no longer matches any line.
 
-Run on the phone 2026-12-25: 55 of 63 doors found. The 8 misses: a label with "continent" in it was taken for the
-continent's banner, the search only dragged sideways, and Ephemeral Time Space needs Very Hard. Fixed since, not run
-on the phone: the search sweeps the whole door map, a label one word off is another dungeon's, and Ephemeral's entry
-sets Very Hard.
+Run on the phone 2026-12-25: 55 of 63 doors found (misses: "continent" labels taken for the banner, a search that only
+dragged sideways, Ephemeral needing Very Hard). Fixed the same day and run again: 63 of 63 doors found, so The
+Riftbreaker, Dreamslip and the wait for the door "!" passed too. Searched, not at the stored way: Ruins of Rucyana,
+Dreamslip, the three Zerberiya and City of Lost Paradise (the phone now keeps their pan).
 
 ## Read the player's items
 
