@@ -330,7 +330,9 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 | Counts the game shows as "999+" | Done, phone-tested (2026-12-23) |
 | Gold total | Done, phone-tested (2026-12-23) |
 | Grasta Upgrade Item list | Done: a full run saved all 17 lists with every row (2026-12-23) |
-| Lists without amounts (Weapons, Armor, Grasta, Badge and others), every copy counted | Built (2026-12-25), not tested on the phone |
+| Weapons, Armor, Element and Fish Cooling Box, every copy counted | Phone-run (2026-12-25): all saved; not compared with the screen; the name and level fixes made during the run are untested |
+| Grasta, Badge, Spt Abl Gear, Cooling Box (Harpoon Fishing) | Open: the screens did not join (2026-12-25) |
+| Alchemy Item, Cat Equipment (rows with a name only) | Open: not read yet |
 
 ## Route every Phantom Crystal world
 
