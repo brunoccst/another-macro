@@ -105,6 +105,14 @@ Source: anothereden.wiki, page "Another_Force", revision 330817, saved 2026-12-2
 - Characters are selected left to right as each one's cooldown ends; a tap on a portrait picks another one.
 - Only a full bar can end with a joint special attack.
 
+### Found on the phone
+
+- 2026-12-25, 20:9 screen: the gauge fills from the right end (x 0.82) to the left (x 0.51); half is near x 0.67,
+  and its middle is at y 0.052. Below half the emblem right of it is grey, from half it glows white.
+- 2026-12-25: one tap on the emblem (x 0.855, y 0.098) starts Another Force. The skill row is in the same five
+  places as the normal one, and the character it is for has a gold frame and an arrow over the portrait.
+  Attack and the top bar are gone while it runs. No "Switch" box was shown.
+
 ## Commercials: the "Google Play" chip and the end screen
 
 Seen on the phone 2026-12-14 (daily-ads), told by the user:
@@ -153,6 +161,7 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 - Alchemy Item and Cat Equipment cards show the name only (Alchemy Item about 0.12 of the screen's
   height apart, Cat Equipment 0.16). Cat Equipment has 6 side tabs of icons.
 - A holder's tag covers the end of a long Grasta name.
+- Some Grasta cards show no line under the name; a whole screen can be such cards (seen 2026-12-25).
 - Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
   letter and length. Element cards show the whole effect text, so their heights differ.
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.

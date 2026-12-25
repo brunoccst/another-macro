@@ -265,6 +265,8 @@ object AnotherDungeon {
         val needs: Needs? = null,
         /** The score of each kill (`score:`), for the run outcome; null = none counted. */
         val score: LostSector.Score? = null,
+        /** The route's own boss skills by party slot (`boss_skills:`), used when `boss_setup` is off. */
+        val bossSkills: Map<Int, String> = emptyMap(),
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -642,7 +644,9 @@ object AnotherDungeon {
             (d["ship"] as? Map<String, Any?>)?.let { sh ->
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
             }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true,
-            enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
+            enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(),
+            bossSkills = (routes[taken]?.get("boss_skills") as? Map<*, *>)?.map { (k, v) -> k.toString().toDouble().toInt() to v.toString().removeSuffix(".0") }?.toMap() ?: emptyMap(),
+            paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
             paintingSearch = (routes[taken]?.get("search") as? List<*>)?.map { (it as Number).toLong() },
             entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt(),
                 (it["asked_as"] as? List<*>)?.map { n -> n.toString() } ?: emptyList()) },
@@ -739,7 +743,7 @@ object AnotherDungeon {
         // with the dungeon's own boss skills when set. (Done here, not by running that macro: the run
         // must tell the boss by its name on the first turn and read the White Key off the results.)
         val mobs = Battle.Setup.from(ctx.innerOptions("battle"), "skill_")
-        val bossSetup = if (option(ctx, "boss_setup")) Battle.Setup.from(ctx.params, "boss_skill_") else mobs
+        val bossSetup get() = if (option(ctx, "boss_setup")) Battle.Setup.from(ctx.params, "boss_skill_") else mobs.with(spec.bossSkills)
         var map = -1
         /** A `pick:` dungeon: the map's number in the run ([DoorChoice]), and whether a door was just taken. */
         var place = 1
@@ -5094,6 +5098,7 @@ object AnotherDungeon {
             if (s != null && (abs(x - l.lo(s)) < 1e-6 || abs(x - l.hi(s)) < 1e-6) && abs(d) >= t.minWalk) d += if (d > 0) t.wallMargin else -t.wallMargin
             if (abs(d) < t.minWalk) return
             r.lastDir = if (d > 0) 1.0 else -1.0
+            Route.stuck = null
             p = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
             if (MiniMap.compare) try {
                 val m = MiniMap.locate(ctx, l, listOf(p))
@@ -5151,6 +5156,17 @@ object AnotherDungeon {
                 is Route.Step.Hold -> {
                     plan = Route.walked(l, plan, st.right, t.distance(st.ms.toDouble()))
                     walkTo(plan.x)
+                    Route.stuck?.let { at ->
+                        // the stored street goes on where the game's doesn't: cut it there and plan from the map
+                        Route.stuck = null
+                        r.walls += Triple(at.y, at.x, if (st.right) 1.0 else -1.0)
+                        val line = "map ${r.map + 1}: the street ends at ${fmt(at)}, the stored one goes on: check the dungeon data"
+                        MacroLog.i(line); r.discovered += line
+                        Trail.missing(ctx, line, r.trailFields())
+                        r.pos = at
+                        offPath("the street is shut")
+                        return
+                    }
                 }
                 is Route.Step.Warp -> {
                     val told = "map ${r.map + 1}: moved by a \"!\" pair (not checked on the phone)"
@@ -7166,6 +7182,22 @@ object AnotherDungeon {
                 // (pressed), then fight. Past the far end without it: back the other way once
                 "BOSS" -> {
                     var dir = if (parts.getOrNull(1)?.uppercase() == "R") 1.0 else -1.0
+                    // "boss U": the "!" is at or above the spot the party stands at: pressed here, else after one
+                    // flick up, before any walk sideways
+                    if (parts.getOrNull(1)?.uppercase() == "U") {
+                        dir = -1.0
+                        for (flicked in listOf(false, true)) {
+                            if (r.bossBeaten) break
+                            if (flicked) AreaNav.flickSettled(ctx, true)
+                            if (bossGate(r)) { fight(r); break }
+                            r.pressingBoss = true
+                            try { if (waitBubble(r, 4.0)) { talkThrough(r); if (bossGate(r)) fight(r) } } finally { r.pressingBoss = false }
+                            if (r.bossBeaten) break
+                        }
+                        if (r.bossBeaten || r.leftDungeon) continue
+                        r.searched += "map ${r.map + 1}: step '$step' found no boss at or above the spot: walked to look for it"
+                        Trail.missing(ctx, "map ${r.map + 1}: no boss at or above the spot of '$step'", r.trailFields())
+                    }
                     for (i in 0 until BOSS_STEPS) {
                         FieldCheck.clear(ctx, "walking to the boss")
                         if (bossGate(r)) { fight(r); break }

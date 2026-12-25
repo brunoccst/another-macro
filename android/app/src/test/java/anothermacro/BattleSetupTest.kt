@@ -14,21 +14,40 @@ class BattleSetupTest {
     }
 
     @Test fun `it starts at half a bar and repeats the battle skills by default`() {
-        val force = Battle.Setup.from(skills + ("another_force" to "on"), "skill_").anotherForce!!
-        assertEquals(false, force.full)
-        assertEquals(listOf("4", "auto", "2", "1"), force.skills)
+        val setup = Battle.Setup.from(skills + ("another_force" to "on"), "skill_")
+        assertEquals(false, setup.anotherForce!!.full)
+        assertEquals(listOf("4", "auto", "2", "1"), setup.forceSkills)
+        // a skill set for one boss is what "same" repeats then
+        assertEquals(listOf("2", "auto", "2", "1"), setup.with(mapOf(1 to "2")).forceSkills)
     }
 
     @Test fun `each slot can have its own skill, and a full bar can be asked for`() {
-        val force = Battle.Setup.from(skills + mapOf("another_force" to "on", "af_start" to "full",
-            "af_skill_1" to "2", "af_skill_2" to "3", "af_skill_3" to "attack", "af_skill_4" to "same"), "skill_").anotherForce!!
-        assertEquals(true, force.full)
-        assertEquals(listOf("2", "3", "auto", "1"), force.skills)
+        val setup = Battle.Setup.from(skills + mapOf("another_force" to "on", "af_start" to "full",
+            "af_skill_1" to "2", "af_skill_2" to "3", "af_skill_3" to "attack", "af_skill_4" to "same"), "skill_")
+        assertEquals(true, setup.anotherForce!!.full)
+        assertEquals(listOf("2", "3", "auto", "1"), setup.forceSkills)
+    }
+
+    private val pink = Battle.Rgb(250, 150, 200)
+    private val dark = Battle.Rgb(15, 30, 50)
+
+    @Test fun `the bar is read as half or full from how far it is filled`() {
+        val half = { x: Double, _: Double -> if (x > 0.66) pink else dark }
+        assertEquals(true, Battle.forceReady(false, half))
+        assertEquals(false, Battle.forceReady(true, half))
+        assertEquals(false, Battle.forceReady(false) { x, _ -> if (x > 0.74) pink else dark })
+        assertEquals(true, Battle.forceReady(true) { _, _ -> pink })
+    }
+
+    @Test fun `the character with the gold frame is the one to pick a skill for`() {
+        val gold = Battle.Rgb(235, 205, 125)
+        assertEquals(2, Battle.selected { x, _ -> if (x > 0.32 && x < 0.43) gold else Battle.Rgb(240, 250, 255) })
+        assertNull(Battle.selected { _, _ -> dark })
     }
 
     @Test fun `the boss has its own options`() {
         val params = mapOf("another_force" to "off", "boss_another_force" to "on", "boss_skill_1" to "2", "boss_af_skill_2" to "4")
         assertNull(Battle.Setup.from(params, "skill_").anotherForce)
-        assertEquals(listOf("2", "4", "auto", "auto"), Battle.Setup.from(params, "boss_skill_").anotherForce!!.skills)
+        assertEquals(listOf("2", "4", "auto", "auto"), Battle.Setup.from(params, "boss_skill_").forceSkills)
     }
 }

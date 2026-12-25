@@ -192,6 +192,8 @@ These hold for macros you write and for any phone work you do.
    never by a character's name.
 7. **Generic defaults.** Battle skill options default to `auto`. Never bake the user's own
    choices into a macro's defaults; the user sets them in the app.
+   Exception (user, 2026-12-25): a boss that cannot be beaten with the usual skills may have its own, stored as the
+   dungeon data's `boss_skills:` (why, on the dungeon's knowledge base page); `boss_setup` still wins.
 8. **Every new macro is listed.** Add it to `docs/macros.md`. Its
    `group:` must match its folder. Tests check this.
 9. **New dungeon** → use the `map-dungeon` procedure (section 8). Maps and routes go in the

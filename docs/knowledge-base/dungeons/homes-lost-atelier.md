@@ -186,6 +186,8 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-25, second Tears run (macro up to map 2, then by hand): cleared. The street gap, the refill "!" and the way to
+  the boss were found; the boss takes skill 2.
 - 2026-12-25, red key, Shadowed Hall: the first flick at the painting's stair did not take and was not checked, so the macro
   walked along the lower row; the corridor was run as the trap room. Cleared partly by hand. Painting walk, corridor, stair and
   market steps were then built from the run.
@@ -199,11 +201,24 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### Extra: Graveyard of Tears, as the macro runs it
 
-Not seen on the phone yet. The macro stays on the map the party starts on (2 fragments, boss 140 M HP), takes no door
+Run twice on the phone, never to the end by the macro. The boss gets party slot 1's skill 2 unless the option `boss_setup` gives the user's own skills. The
+macro stays on the map the party starts on (2 fragments, boss 140 M HP), takes no door
 and keeps away from the two Horrors. Its painting is taken to be further right than Sorrow's, about 1.85 s from the
 stair; the look goes back and forth around that. The fragments are stops like sparkles (a "!" is pressed). The boss
 room's way in is told by where the party arrives. The painting's price (200 Rust-colored Magic Stones) is paid when the
 option `pay_entry` is on; the rewards list says a clear gives 200.
+
+Seen on the phone and reported by the user (2026-12-25):
+
+The boss has 20 shields. Verdanta's skill 4 breaks one a turn, too
+slow: the party dies first. Verdanta's skill 2, Frost Blossoms, ignores shields (not an instant win). With party 10 and
+both Sword Fragments, fought by hand, it went from about 290 M to 140 M HP and was beaten.
+
+The stored street at y 0.561 of map 1 has a gap in the game between the two Sword Fragments (about x 0.50 to 0.52);
+the second is reached from the first by the stairs at x 0.452 down, right, up at x 0.563, then left. A "!" at
+(0.436, 0.208) on map 1 refills the Another Force gauge. It is not on the macro's route yet: the macro does not use
+Another Force, and the detour costs about 20 s. In the boss room the party comes in at the right end, the chest is to
+the left, and the boss is the "!" up from the centre junction.
 
 ### Extra: Shadowed Hall, as the macro runs it
 

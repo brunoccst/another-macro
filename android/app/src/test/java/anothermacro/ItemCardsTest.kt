@@ -101,6 +101,14 @@ class ItemCardsTest {
         assertEquals("Power of Sorc. Mind (Staff)", ItemCards.merge(cut, cut.copy(name = "Power of Sorc. Mind (Staff)")).name)
     }
 
+    @Test fun readsAScreenWhereNoCardHasALineBelow() {
+        val names = listOf(t("t First Gem", 616, 55), t("Second Gem", 668, 137), t("6 Third Gem", 662, 220), t("Fourth Gem", 680, 304), t("Fifth Gem", 669, 388))
+        val cards = ItemCards.cards(names, Detail.GEAR, 0.181)
+        assertEquals(listOf("First Gem", "Second Gem", "Third Gem", "Fourth Gem", "Fifth Gem"), cards.map { it.name })
+        assertEquals(emptyList<Card>(), ItemCards.cards(names.take(2), Detail.GEAR, 0.181))
+        assertEquals(emptyList<Card>(), ItemCards.cards(listOf(t("A title", 600, 60), t("Some words", 600, 120), t("More words", 600, 300)), Detail.GEAR, 0.181))
+    }
+
     @Test fun aSecondReadFillsWhatTheFirstMissed() {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
     }
