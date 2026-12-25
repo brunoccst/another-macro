@@ -8,7 +8,7 @@ name: cat-scratchbook
 group: daily
 icon: paw
 description: "daily: find all of today's cats; read: report today's clues; hunt: find the cat on this map; measured: log measured spots."
-picture_folders: [cat_scratchbook]
+picture_folders: [cat_scratchbook, another_dungeon]
 params:
   mode: {default: daily, help: "Daily = find every cat. Read, Hunt, Trips and Measured are checks."}
   spots: {default: "", help: "Trips: only spots with one of these words (commas). Empty = all."}

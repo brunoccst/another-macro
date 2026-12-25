@@ -177,11 +177,9 @@ What the project found while routing the daily cat macro (data: `cat_spots.yaml`
   the stairs ramp, flick up to the short top street, walk left to the stairs by the feather and
   flick down: the cat is on the feather's street, left of those stairs. The area map scrolls;
   not measured yet.
-- **Inanari Plateau** (2026-11-16): not a World Map travel point. Travel to Cat Shrine, walk to
-  the lower street's exit (about x 0.508, y 0.616 on Cat Shrine's map) and flick down into the
-  plateau. The party then stands on the top street (about 0.532, 0.380); the cat is on the
-  bottom street (about x 0.405, y 0.733). The plateau has battles. Needs a `walk_to` that
-  flicks; not routed yet.
+- **Inanari Plateau**: not a World Map travel point; the way in starts at Cat Shrine (History,
+  2026-12-25, ways in). The party arrives on the plateau's top street (about 0.532, 0.380); the cat
+  is on the bottom street (about x 0.405, y 0.733). The plateau has battles.
 - **Miglance Castle 2F**: the trip lands on 1F at the foot of the grand stairs; a flick up there
   is 2F (`enter: [U]`).
 
@@ -559,9 +557,9 @@ app's survey); the data itself stays in the YAML.
   `drift` is [0.05, 0.03]
 - `walk_scale`: L 3000 from rest walked 0.0654 on this map (0.92)
 - Kunlun Mountains (the other clue entered from here): hold right to the end of the outside street
-  (R 3000 from the arrival hits the end), then tap the exit bubble that shows there: that arrives at
-  Kunlun Mountains. Its area map is large with many streets and the cat is not mapped (no clue was up
-  for it), so that spot has no fixed route yet.
+  (R 6000 from the arrival), then tap the "!" bubble that shows there: that arrives at Kunlun
+  Mountains. `approach: [R 6000, "!"]`. Its area map is large with many streets and the cat is not
+  mapped on it (no clue was up for it).
 - the World Map can't bring the party back to Specter Palace while it stands on Kunlun Mountains or
   inside the palace: tapping the label gives no travel dialog (those maps count as the same place).
   Travelling to another place first (checked with Nagsham) and then to Specter Palace works. Since
@@ -580,6 +578,31 @@ app's survey); the data itself stays in the YAML.
 ### History
 
 Newest first.
+
+#### Ways into the cat spots without one (2026-12-25)
+
+Walked by hand on the phone from the travel point; each ended on the map the clue names (area map
+title). `cat_spots.yaml` holds them as `approach` (not yet run by the app; the next trip check
+confirms the hold times). "door" is a tap on the door bubble, "!" a tap on the "!" bubble.
+
+- **Inanari Plateau**: from Cat Shrine, `[R 4000, L 1100, D]`.
+- **Valley of the Ancients**: from Pador, `[R 1250, D, L 1350, D, R 10000, L 1000, D]`. The 2026-12-06
+  guess (R 2000 first) ran past the first stair.
+- **Vermillion Road** (map title "Vermilion Road"): from Nagsham, `[L 1150, D, R 2000, D, R 6000]`.
+- **Kunlun Mountains**: from Specter Palace, `[R 6000, "!"]`.
+- **Corinda Plains**: from Palsifal Palace, `[D, L 8000, U, L 6000, L 6000]` (main door to Derismo
+  Highroad, left to the wall, up to the top street, then west).
+- **Hokishi Forest**: from Gadaro, `[R 3000, U, R 2500, L 500, U, L 1300, U, L 6000]`.
+- **Xeno-Domain 2F Research Sector**: from Xeno-Domain (the trip lands on the Entrance),
+  `[R 4000, L 700, U, R 4000, L 550, U, R 1350, U, R 1200, U, R 6000, door]`: a door to the 1F
+  Research Sector, stairs, then an escalator that only a tap on its door bubble takes (a flick does
+  nothing). The 1F Research Sector has battles; a battle redoes the hold, which may run past a
+  stair.
+
+Still open (the user may know the way): **Elzion Airport** (Elzion Gamma District's east side did not
+lead out by walking: the left exit is blocked, the right end is dead, and the top-right door goes to
+the Cargo Port, which has no other exit) and **Zero Point - East** (west of Nazrik's arrival the map
+runs off the left edge; the way was not walked). Both are plain-text field names on the World Map.
 
 #### Cat spot trip check (seen 2026-12-05)
 
@@ -636,20 +659,6 @@ the walk). What was found, and what `cat_spots.yaml` now holds:
   there didn't repeat); no change.
 - The walks and flicks were done by hand; their hold times are estimates, and the next trip check
   confirms them.
-
-Still open (need more mapping, or the user's help):
-
-- **Xeno-Domain 2F Research Sector**: the Xeno-Domain label has no panel; the trip lands on
-  "Xeno-Domain Entrance" and the way up to the research floors wasn't found.
-- **Vermillion Road** (map title "Vermilion Road"): south of Nagsham on the World Map; Nagsham's
-  area map is big, and the way out south wasn't found by hand.
-- **Kunlun Mountains**: not a travel point; the way in (from Specter Palace's outside street, R
-  3000 then the exit bubble, see cat-scratchbook.md) needs a tap step the approach doesn't have.
-- **Hokishi Forest, Elzion Airport, Zero Point - East**: field names on the World Map (plain text
-  labels); each needs a neighbouring travel point and a walk-in. Seen: Hokishi Forest north of
-  Gadaro (Gadaro's arrival street ends at a dead end to the west; Pador is the other neighbour),
-  Elzion Airport east of Elzion (Elzion Gamma District's east end didn't lead out by walking), Zero
-  Point west of Nazrik.
 
 ##### Mapped by hand on the phone (2026-12-06, night)
 

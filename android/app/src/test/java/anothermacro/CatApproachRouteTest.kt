@@ -36,4 +36,9 @@ class CatApproachRouteTest {
         assertFalse(spot(emptyMap()).cameraLags)
         assertTrue(spot(mapOf("camera_lags" to true)).cameraLags)
     }
+
+    @Test fun approachReadsHoldsFlicksAndBubblePresses() {
+        val s = spot(mapOf("approach" to listOf("R 2000", "D", "!", "door")))
+        assertEquals("R 2000, D, !, door", s.approach.joinToString(", "))
+    }
 }

@@ -22,14 +22,29 @@ import kotlin.math.abs
  * feather) when the data is missing or the screen doesn't look like the data says.
  */
 object CatRoute {
+    /** One move of a spot's `approach`: a hold or flick, or a press of the bubble the party stands by. */
+    sealed class Move {
+        data class Go(val step: Route.Step) : Move() { override fun toString() = step.toString() }
+        /** "!": the lone "!" bubble (an exit that asks to be pressed) */
+        object Bang : Move() { override fun toString() = "!" }
+        /** "door": the door bubble (stairs and doors that a flick does not take) */
+        object Door : Move() { override fun toString() = "door" }
+    }
+
+    internal fun parseMove(raw: Any?): Move = when (raw.toString().trim()) {
+        "!" -> Move.Bang
+        "door" -> Move.Door
+        else -> Move.Go(Route.parseLeg(listOf("approach", raw)).steps.single())
+    }
+
     data class Spot(
         val location: String, val era: String, val continent: String?, val place: String, val sub: String,
         /** the cat is on a map the party walks to from [place]; [layout] is then that map's */
         val walkTo: String?,
         /** flicks right after the trip, before [layout] (true = up): the cat is on another floor */
         val enter: List<Boolean>,
-        /** fixed moves (holds in ms, flicks) across maps without an area map, after [enter], before [layout] */
-        val approach: List<Route.Step>,
+        /** fixed moves (holds in ms, flicks, bubble presses) across maps without an area map, after [enter], before [layout] */
+        val approach: List<Move>,
         val layout: AreaNav.Layout?, val arrival: Point?, val cat: Point?,
         val driftLeft: Double, val driftRight: Double, val walkScale: Double, val path: List<Route.Step>?,
         /** [approach] ends by the cat and there is no area map: the cat wanders this many ms of walking left, right of there */
@@ -69,7 +84,7 @@ object CatRoute {
             sub = v["sub"]?.toString() ?: "",
             walkTo = v["walk_to"]?.toString(),
             enter = (v["enter"] as? List<*>)?.mapNotNull { when (it?.toString()?.trim()) { "U" -> true; "D" -> false; else -> null } }.orEmpty(),
-            approach = (v["approach"] as? List<*>)?.let { Route.parseLeg(listOf("approach") + it).steps }.orEmpty(),
+            approach = (v["approach"] as? List<*>)?.map { parseMove(it) }.orEmpty(),
             layout = segs?.let { AreaNav.Layout(it, links) },
             arrival = pt(area?.get("arrival")),
             cat = pt(area?.get("cat")),
@@ -101,23 +116,46 @@ object CatRoute {
 
     // --- 2b. maps without an area map ------------------------------------------------------
     /**
-     * Walk the spot's `approach`: plain holds and flicks across the maps between the travel point
-     * and the cat's map (no area map to walk by, so no position is read). A battle during a hold is
-     * fought and that hold made again. True when the screen shows the field after the last move.
+     * Walk the spot's `approach`: plain holds, flicks and bubble presses across the maps between the
+     * travel point and the cat's map (no area map to walk by, so no position is read). A battle during a
+     * hold is fought and that hold made again. True when the screen shows the field after the last move.
      */
     fun approach(ctx: Context, s: Spot, fight: () -> Boolean): Boolean {
         if (s.approach.isEmpty()) return true
         settle(ctx)
         MacroLog.i("${s.location}: approach ${s.approach.joinToString(", ")}")
-        for (st in s.approach) {
-            when (st) {
-                is Route.Step.Flick -> { AreaNav.flick(ctx, st.up); settle(ctx) }
-                is Route.Step.Warp -> AreaNav.takeWarp(ctx)
-                is Route.Step.Hold -> holdMs(ctx, s, st.right, st.ms, fight)
+        for (move in s.approach) {
+            when (move) {
+                is Move.Bang -> {
+                    if (!AreaNav.takeWarp(ctx)) {
+                        Trail.missing(ctx, "cat at ${s.location}: the \"!\" on the approach was not taken", mapOf("spot" to s.location))
+                        return false
+                    }
+                    settle(ctx)
+                }
+                is Move.Door -> { if (!takeDoor(ctx, s)) return false; settle(ctx) }
+                is Move.Go -> when (val st = move.step) {
+                    is Route.Step.Flick -> { AreaNav.flick(ctx, st.up); settle(ctx) }
+                    is Route.Step.Warp -> AreaNav.takeWarp(ctx)
+                    is Route.Step.Hold -> holdMs(ctx, s, st.right, st.ms, fight)
+                }
             }
         }
         settle(ctx)
         return ctx.find("field_menu_button") != null
+    }
+
+    /** Press the door bubble over the party; false (reported, with a screenshot) when none shows. */
+    private fun takeDoor(ctx: Context, s: Spot): Boolean {
+        val until = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < until) {
+            ctx.refresh()
+            val mark = ctx.find("field_door_bubble")
+            if (mark != null) { ctx.tap(mark); ctx.wait(3.0); return true }
+            ctx.wait(0.3)
+        }
+        Trail.missing(ctx, "cat at ${s.location}: no door bubble on the approach", mapOf("spot" to s.location))
+        return false
     }
 
     /** Hold the stick right/left for [ms]; a battle during the hold is fought and the hold made again (up to 3 tries). */
