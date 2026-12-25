@@ -115,8 +115,9 @@ The seven macros (`mysterious-vortex-*`) were built without a phone look. The fi
   with a screenshot; taking the portal by hand and starting again goes on from map 1 with no new key.
 - The map titles on the area map.
 - Where the chests are on the five dungeons whose pictures draw none (The Tower Argentauri, Tower of Selection,
-  Land of Ro, Dust City, Warped Cochlea). Those macros do not enter unless the option "Without chests" is on. A wiki
-  map with the chests marked, or a look on the phone, would fill them in.
+  Land of Ro, Dust City, Warped Cochlea). Their first run walks each map through
+  once and opens the closed chests it sees ([dungeon data](../../dungeon-data.md)); the outcome says where each was,
+  to be stored. The option "Without chests" skips that. A wiki map with the chests marked would also fill them in.
 - No Cat Express Ticket option: it is not known whether the door's Skip is for one dungeon.
 
 ## Icons on the area maps

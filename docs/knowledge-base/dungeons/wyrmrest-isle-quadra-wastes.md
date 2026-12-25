@@ -1,7 +1,7 @@
 # Wyrmrest Isle - Quadra Wastes
 
-What the wiki says about Wyrmrest Isle - Quadra Wastes and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Wyrmrest Isle - Quadra Wastes and where everything sits on its area maps. The macro `wyrmrest-isle-quadra-wastes` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 
@@ -88,7 +88,9 @@ Horror is listed.
 
 ## Found on the phone
 
-Not checked on the phone yet.
+Not checked on the phone yet. It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
+
+The first run must check: where the six chests of maps 1 to 3 are (the run looks for them and says where each was), whether map 1's two sacks are sparkle points or chests, the layouts of the normal maps 2 and 3 (the pictures show the rare maps), which way on each map leads on, and the boss map.
 
 ## Icons on the area maps
 
@@ -117,10 +119,10 @@ Icon kinds:
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
 | Gold teardrop | the party's marker when the picture was taken | (0.475, 0.382) | not a stop |
-| Double arrow | walk-through exit icon at the east end of the middle row | (0.660, 0.468) | no macro yet |
-| Star with a triangle | Horror, facing left, bottom row | (0.615, 0.617) | no macro yet |
-| Sack with "!" | pickup spot, middle row, east | (0.539, 0.472) | no macro yet |
-| Sack with "!" | pickup spot, bottom row, west | (0.420, 0.586) | no macro yet |
+| Double arrow | walk-through exit icon at the east end of the middle row | (0.660, 0.468) | yes, unchecked |
+| Star with a triangle | Horror, facing left, bottom row | (0.615, 0.617) | yes, unchecked |
+| Sack with "!" | pickup spot, middle row, east | (0.539, 0.472) | no: read off the area map each run |
+| Sack with "!" | pickup spot, bottom row, west | (0.420, 0.586) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -137,15 +139,15 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the east end of the top row | (0.661, 0.351) | no macro yet |
-| Double arrow | walk-through exit icon at the west end of the bottom row | (0.342, 0.648) | no macro yet |
+| Double arrow | walk-through exit icon at the east end of the top row | (0.661, 0.351) | yes, unchecked |
+| Double arrow | walk-through exit icon at the west end of the bottom row | (0.342, 0.648) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.612, 0.617) | not a stop |
-| Star with a triangle | Horror, facing left, top row | (0.461, 0.380) | no macro yet |
-| Sack with "!" | sparkle point, top row, east part | (0.581, 0.349) | no macro yet |
-| Sack with "!" | sparkle point, middle row, west end | (0.357, 0.469) | no macro yet |
-| Sack with "!" | sparkle point, middle row | (0.501, 0.469) | no macro yet |
-| Sack with "!" | sparkle point, middle row, east end | (0.661, 0.469) | no macro yet |
-| Sack with "!" | sparkle point, bottom row | (0.581, 0.586) | no macro yet |
+| Star with a triangle | Horror, facing left, top row | (0.461, 0.380) | yes, unchecked |
+| Sack with "!" | sparkle point, top row, east part | (0.581, 0.349) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, west end | (0.357, 0.469) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row | (0.501, 0.469) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, east end | (0.661, 0.469) | no: read off the area map each run |
+| Sack with "!" | sparkle point, bottom row | (0.581, 0.586) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -162,15 +164,15 @@ Icon kinds:
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | walk-through exit icon at the west end of the middle row | (0.349, 0.476) | no macro yet |
-| Double arrow | walk-through exit icon at the east end of the top row | (0.638, 0.351) | no macro yet |
+| Double arrow | walk-through exit icon at the west end of the middle row | (0.349, 0.476) | yes, unchecked |
+| Double arrow | walk-through exit icon at the east end of the top row | (0.638, 0.351) | yes, unchecked |
 | Gold teardrop | the party's marker when the picture was taken | (0.515, 0.382) | not a stop |
-| Star with a triangle | Horror, facing left, middle row, east part | (0.566, 0.500) | no macro yet |
-| Sack with "!" | sparkle point, top row | (0.558, 0.349) | no macro yet |
-| Sack with "!" | sparkle point, middle row, west | (0.397, 0.469) | no macro yet |
-| Sack with "!" | sparkle point, middle row | (0.477, 0.469) | no macro yet |
-| Sack with "!" | sparkle point, bottom row, west | (0.461, 0.586) | no macro yet |
-| Sack with "!" | sparkle point, bottom row, east end | (0.653, 0.586) | no macro yet |
+| Star with a triangle | Horror, facing left, middle row, east part | (0.566, 0.500) | yes, unchecked |
+| Sack with "!" | sparkle point, top row | (0.558, 0.349) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row, west | (0.397, 0.469) | no: read off the area map each run |
+| Sack with "!" | sparkle point, middle row | (0.477, 0.469) | no: read off the area map each run |
+| Sack with "!" | sparkle point, bottom row, west | (0.461, 0.586) | no: read off the area map each run |
+| Sack with "!" | sparkle point, bottom row, east end | (0.653, 0.586) | no: read off the area map each run |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -185,7 +187,7 @@ Icon kinds:
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 

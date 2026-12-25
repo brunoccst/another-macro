@@ -95,6 +95,9 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [otherlands-ratle-area-3](../macros/dungeon/otherlands-ratle-area-3.yaml) | Otherlands: Ratle Region. Area 3 runs. Not tested yet. |
 | Another Dungeon | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml) | City of Lost Paradise runs. Not tested yet. |
 | Another Dungeon | [otherlands-ratle-area-2](../macros/dungeon/otherlands-ratle-area-2.yaml) | Otherlands: Ratle Region. Area 2 runs. Not tested yet. |
+| Another Dungeon | [darkrealm-wyrmkings-domain](../macros/dungeon/darkrealm-wyrmkings-domain.yaml) | Darkrealm - Wyrmking's Domain runs. Not tested yet. |
+| Another Dungeon | [wyrmrest-isle-quadra-wastes](../macros/dungeon/wyrmrest-isle-quadra-wastes.yaml) | Wyrmrest Isle - Quadra Wastes runs. Not tested yet. |
+| Another Dungeon | [iscariot](../macros/dungeon/iscariot.yaml) | Iscariot runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
 | Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals and every list that shows amounts) and saves it on the phone, searchable on the macro's page. Start it on the field. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
@@ -215,7 +218,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `mementos` | Mementos | standard | todo |
 | `corridor_of_time_layers` | Corridor of Time Layers | standard | [corridor-of-time-layers](../macros/dungeon/corridor-of-time-layers.yaml), not tested |
 | `another_grave` | Another Grave | standard | [another-grave](../macros/dungeon/another-grave.yaml), not tested |
-| `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | todo |
+| `darkrealm_wyrmkings_domain` | Darkrealm - Wyrmking's Domain | standard | [darkrealm-wyrmkings-domain](../macros/dungeon/darkrealm-wyrmkings-domain.yaml), not tested |
 | `dream_flower` | Dream Flower | standard | [dream-flower](../macros/dungeon/dream-flower.yaml), not tested |
 | `dreamslip_tower_of_time` | Dreamslip Tower of Time | standard | [dreamslip-tower-of-time](../macros/dungeon/dreamslip-tower-of-time.yaml), not tested |
 | `edge_of_contradiction` | Edge of Contradiction | standard | [edge-of-contradiction](../macros/dungeon/edge-of-contradiction.yaml), not tested |
@@ -224,7 +227,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `path_of_avarice` | Path of Avarice | standard | [path-of-avarice](../macros/dungeon/path-of-avarice.yaml), not tested |
 | `riftbreaker_ark` | Riftbreaker Ark | standard | [riftbreaker-ark](../macros/dungeon/riftbreaker-ark.yaml), not tested |
 | `wyrmrest_isle_dragons_depths` | Wyrmrest Isle - Dragon's Depths | standard | [wyrmrest-isle-dragons-depths](../macros/dungeon/wyrmrest-isle-dragons-depths.yaml), not tested |
-| `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | todo |
+| `wyrmrest_isle_quadra_wastes` | Wyrmrest Isle - Quadra Wastes | standard | [wyrmrest-isle-quadra-wastes](../macros/dungeon/wyrmrest-isle-quadra-wastes.yaml), not tested |
 | `otherlands_baruoki_area_1` | Otherlands: Baruoki Region. Area 1 | otherlands | [otherlands-baruoki-area-1](../macros/dungeon/otherlands-baruoki-area-1.yaml), not tested |
 | `otherlands_elzion_area_1` | Otherlands: Elzion Region. Area 1 | otherlands | [otherlands-elzion-area-1](../macros/dungeon/otherlands-elzion-area-1.yaml), not tested |
 | `otherlands_ratle_area_1` | Otherlands: Ratle Region. Area 1 | otherlands | [otherlands-ratle-area-1](../macros/dungeon/otherlands-ratle-area-1.yaml), not tested |
@@ -275,7 +278,7 @@ The wiki's facts for each (era, levels, elements, tomes, wiki page) are in
 | `antiquity_zerberiya_continent_shade` | Antiquity Zerberiya Continent: Shade | standard | [antiquity-zerberiya-continent-shade](../macros/dungeon/antiquity-zerberiya-continent-shade.yaml), not tested |
 | `antiquity_zerberiya_continent_thunder` | Antiquity Zerberiya Continent: Thunder | standard | [antiquity-zerberiya-continent-thunder](../macros/dungeon/antiquity-zerberiya-continent-thunder.yaml), not tested |
 | `city_of_lost_paradise` | City of Lost Paradise | standard | [city-of-lost-paradise](../macros/dungeon/city-of-lost-paradise.yaml), not tested |
-| `iscariot` | Iscariot | standard | todo |
+| `iscariot` | Iscariot | standard | [iscariot](../macros/dungeon/iscariot.yaml), not tested |
 | `sapient_complex_midnight` | Sapient Complex: Midnight | standard | [sapient-complex-midnight](../macros/dungeon/sapient-complex-midnight.yaml), not tested |
 | `sea_of_ice` | Sea of Ice | standard | [sea-of-ice](../macros/dungeon/sea-of-ice.yaml) |
 | `temporal_surveillance_ship_kairos_blood_ritual_site` | Temporal Surveillance Ship Kairos - Blood Ritual Site | kairos | [temporal-surveillance-ship-kairos-blood-ritual-site](../macros/dungeon/temporal-surveillance-ship-kairos-blood-ritual-site.yaml), not tested |
