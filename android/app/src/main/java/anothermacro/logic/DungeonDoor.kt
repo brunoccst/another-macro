@@ -42,6 +42,8 @@ object DungeonDoor {
     private const val RIFT_STEP_MS = 350L
     /** How far a label may sit from where it was read a moment before for the view to count as the same. */
     private const val SAME_VIEW = 0.03
+    /** A label of symbols higher than this is the era tab of the same name. */
+    private const val SYMBOL_MIN_Y = 0.3
     /** How high the middle of the door map's era tabs sits (the "???" tab has its own point). */
     private const val DOOR_TAB_Y = 0.23
 
@@ -251,7 +253,8 @@ object DungeonDoor {
 
     /** Tap one of [wants]' label, written on one line or two. */
     private fun tapLabel(ctx: Context, wants: Array<String>, minY: Double, maxX: Double, tries: Int): Ocr.Line? =
-        AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
+        if (!readable(wants)) symbolLabel(ctx.readText(), wants, maxX)?.also { ctx.tapExact(it.center) }
+        else AnotherDungeon.tapText(ctx, *wants, minY = minY, maxX = maxX, tries = tries)
             ?: wrappedLabel(ctx.readText(), wants, minY, maxX)?.also { ctx.tapExact(it.center) }
 
     private fun expand(ctx: Context) {
@@ -294,7 +297,9 @@ object DungeonDoor {
      * same way) and pan straight to [target]; whether one of [wants] is then in the clear.
      */
     private fun approach(ctx: Context, door: Door, target: String, wants: Array<String>, minY: Double, maxX: Double): Boolean {
-        // the World Map's spot for this label, else the one learned on the door map
+        // the World Map's spot for this label, else the one learned on the door map (none for a label of
+        // symbols: a spot stored for one is not to be trusted)
+        if (!readable(arrayOf(target))) return false
         val known = KnownPlaces.map(ctx, target, door.era)
         val at = known ?: door.map ?: return false
         val continent = (if (known == null) door.mapContinent else door.continent ?: KnownPlaces.continent(ctx, target, door.era)) ?: return false
@@ -321,6 +326,17 @@ object DungeonDoor {
     }
 
     /**
+     * Whether [wants] can be matched as words. A label of symbols only ("???") has none: read as words
+     * it matches every line.
+     */
+    internal fun readable(wants: Array<String>) = wants.all { Ocr.norm(it).isNotEmpty() }
+
+    /** A label of symbols only, as written, below the era tabs (the "???" tab reads the same). */
+    internal fun symbolLabel(lines: List<Ocr.Line>, wants: Array<String>, maxX: Double): Ocr.Line? = lines.firstOrNull { l ->
+        l.center.y >= SYMBOL_MIN_Y && l.center.x <= maxX && wants.any { l.text.trim() == it }
+    }
+
+    /**
      * Where [found]'s label sits, told by the other labels in [before] (the view it was tapped on): the
      * continent of [maps] most of them agree on and the spot on its map. Null when [before] doesn't hold
      * the label at the same place (the view changed), or no single map has two labels that agree.
@@ -343,7 +359,7 @@ object DungeonDoor {
     private fun mapLabel(ctx: Context, wants: Array<String>, maxX: Double, pan: List<MapSweep.Drag>?, minY: Double = 0.2,
                          place: Door? = null, target: String = wants.first()): Found {
         // a label the World Map has no spot for: remember where it is when found, to pan straight next time
-        val learn = place?.takeIf { KnownPlaces.map(ctx, target, it.era) == null }
+        val learn = place?.takeIf { readable(arrayOf(target)) && KnownPlaces.map(ctx, target, it.era) == null }
         fun tap(tries: Int): Ocr.Line? {
             val before = if (learn == null) emptyList() else Teleport.withWrapped(ctx.readText())
             return tapLabel(ctx, wants, minY, maxX, tries)?.also { found -> learn?.let { noteSpot(ctx, it, before, found) } }
