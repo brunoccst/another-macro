@@ -1,8 +1,8 @@
 # Ruins of Rucyana
 
 What the wiki says about Ruins of Rucyana and where everything sits on its area maps. Read it before you change
-[ruins-of-rucyana](../../../macros/dungeon/ruins-of-rucyana.yaml), which takes the outer chests, reads the exit's
-inscription and stops there.
+[ruins-of-rucyana](../../../macros/dungeon/ruins-of-rucyana.yaml), which takes the outer chests, meets the exit's
+condition, takes the Ingot pots and the Treasure Room and leaves. The Picture Room is left out.
 
 ## From the wiki
 
@@ -91,7 +91,7 @@ No HP or speed is given. Only Mimic drops something (Fake Jewels). Up to 30 wave
 
 ## Found on the phone
 
-Last phone check: 2026-12-24 (by hand, on a run with layout 2; the fixed macro has not run yet).
+Last phone check: 2026-12-25 (run finished by hand, layout 2; the fixed macro has not run yet).
 
 ### How it is entered
 
@@ -143,7 +143,8 @@ layout 1 0.008 / 0.054, layout 3 0.031 / 0.008; southwest layout 1 0.039 / 0.047
 ### Fallbacks left
 
 A central room with no stair up right of the exit door (the teleporter is then looked for on the party's street), and a
-stored Ruins Undead spot where no battle comes (told in the run outcome).
+stored Ruins Undead spot where no battle comes (told in the run outcome). A Treasure Room whose stair or door does not
+show is left out and told.
 
 ### Open questions
 
@@ -155,7 +156,28 @@ stored Ruins Undead spot where no battle comes (told in the run outcome).
 
 ### History
 
+- 2026-12-25: the same run finished by hand (condition, pots, Treasure Room, exit).
 - 2026-12-24: first run by hand. The first macro stopped in the entrance room and could not tell the layout.
+
+### Extra: The Treasure Room and the exit
+
+Seen on 2026-12-25 on a run finished by hand:
+
+- With the condition met the inscription reads "To unlock the exit: --Unlocked--" and the sun door shows a blue portal
+  with a door icon. Tapping it says "You can return to the Spacetime Rift through here.", then "Leave the dungeon?"
+  No / Yes; Yes brings the Congratulations screen.
+- Ingot pots: from the exit door, right 3000 ms; both "!" are on screen (1 Ingot each).
+- Treasure Room: from the end of that street, left 700 ms, upward flick (stair x 0.494), right 1200 ms: a golden barred
+  door with a door icon. Tapping it says "You used the Treasure Room Key." (the key came from an outer chest), then a
+  fade of about 7 s. Inside: 3 chests and 1 pot with "!", all on screen; the way out is the door icon at the bottom.
+- The Picture Room is on the central gear row, left of the gear: "The door is locked."
+- Outside: a wooden box "!" next to the northwest and southeast teleporters is a Mimic (Lv. 60). A statue "!" by a
+  teleporter says there is nothing to light a fire with. A teleporter's first use only says "Your touch activated the
+  device."; its "!" again offers the destinations.
+
+The macro walks these by hold time from the right end of the exit's street. For the exit's condition it was only ever
+seen to ask for Ruins Undead; for switches and Armored Rollers it walks to the spots drawn on the wiki's maps, for
+Mimics to each teleporter, and none of those three was run on the phone.
 
 ## Icons on the area maps
 
