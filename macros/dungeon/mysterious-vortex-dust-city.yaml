@@ -1,4 +1,4 @@
-# One run of the Mysterious Vortex - Dust City Another Dungeon (Antiquity era): the portal in the selection map, then the sparkles by each map's walk,
+# One run of the Mysterious Vortex - Dust City Another Dungeon (Antiquity era): the portal in the selection map, then the sparkles and the chests found by looking by each map's walk,
 # fighting the battles on the way, then the boss.
 # Stops when the run ends, and says so when a White Key opened the Phantom Crystal Dimension.
 # Never buys keys: a purchase offer stops it.
@@ -6,7 +6,7 @@
 name: mysterious-vortex-dust-city
 group: dungeon
 icon: chest
-description: "Not tested yet. Another Dungeon: Mysterious Vortex - Dust City. Takes the portal, then the sparkles and the boss. Chest spots not known: runs only with Without chests on."
+description: "Not tested yet. Another Dungeon: Mysterious Vortex - Dust City. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
 templates: [another_dungeon, daily_ads]
 params:
   # the keys to use (runs with each, red first, then green); keys are never bought
@@ -18,7 +18,7 @@ params:
   white_key: {default: phantom, choices: [phantom, stop, keep_going], help: "Phantom = run Phantom Crystal, then carry on. Stop = stop for you. Keep going = ignore."}
   sparkles: {default: true, type: bool, help: "Pick up the sparkles the area map shows on arrival.", section: What to collect}
   hunt_horrors: {default: false, type: bool, help: "Also fight the Horrors whose spots are stored.", section: What to collect}
-  without_chests: {default: false, type: bool, help: "Run although this dungeon's chest spots are not known: its chests are left behind.", section: What to collect}
+  without_chests: {default: false, type: bool, help: "Do not look for the chests whose spots are not known: leave them behind.", section: What to collect}
   party: {global: party, choices: [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], help: "Party number from the game's party list. Current = the party in front now."}
   use_fireworks: {default: false, type: bool, help: "Use up a Firework when guards or rubble block the way. Sabre and Handy Fan are free.", section: Items it may use}
   defeat_all: {global: defeat_all, choices: ["on", "off"], help: "After each map's chests, fight the remaining enemies before leaving. Off is faster."}

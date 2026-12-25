@@ -359,3 +359,22 @@ ephemeral-time-space:
   hunt_horrors: true
   maps:
     2: {names: [Time Layer Distortion, Ephemeral Time Space]}
+# Darkrealm and Quadra Wastes: map 3, or every map, draws no chest: the run looks for them (`chests_unknown`).
+darkrealm-wyrmkings-domain:
+  random_sparkles: true
+  chests_unknown: true
+  maps:
+    4: {boss: true}
+wyrmrest-isle-quadra-wastes:
+  random_sparkles: true
+  chests_unknown: true
+  maps:
+    4: {boss: true}
+# Iscariot: two bosses share the boss room (`boss:` = what both names hold). Map 3 draws one arrow and two "!": not
+# known which leads on, so the run tries them. The "!" spots are snapped to the street ends below them by hand.
+iscariot:
+  boss: Cardinal
+  skip_icons: ['"!"', Dark open box]
+  maps:
+    3: {ways: [[0.382, 0.505], [0.525, 0.386]], search_ways: true}
+    4: {boss: true, names: [Iscariot - Kingdom Come, Iscariot - Young Ruler's Yearning]}

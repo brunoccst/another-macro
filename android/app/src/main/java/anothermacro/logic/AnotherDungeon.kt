@@ -126,7 +126,7 @@ object AnotherDungeon {
                        /** The spots at the end of this map where a route is picked (the dungeon data's `choice:`); [choiceCount] is how many choices are drawn. */
                        val choice: List<Point> = emptyList(),
                        val choiceCount: Int = choice.size,
-                       /** The pictures draw chests on this map but not where (`chests_unknown:`): the run asks before it spends a key. */
+                       /** The map holds chests whose places are not known (`chests_unknown:`): an unchecked map with streets is searched for them ([ChestSearch]). */
                        val chestsUnknown: Boolean = false,
                        /** What the map of a `pick:` dungeon is for: "start", "chest", "sparkle", "safe" or "boss". */
                        val group: String? = null,
@@ -713,6 +713,10 @@ object AnotherDungeon {
         /** The last spot read off a map (not followed by hold times): see [measured]. */
         var readAt: Point? = null
         var cleared = false
+        /** The maps already searched for chests whose spots are not known. */
+        val chestSearched = HashSet<Int>()
+        /** How many "Obtained ..." banners a tapped "!" has shown. */
+        var obtainedBanners = 0
         /** Chests on this map not found on the way: tried once more (by the area map) before the exit. */
         val retryLater = ArrayList<Point>()
         /** Where the walk's own hook opened a chest on this map, not yet counted at its stop. */
@@ -1327,6 +1331,9 @@ object AnotherDungeon {
                         "party" to r.pos?.let { listOf(it.x, it.y) }, "party_from" to source(r, r.pos), "opened" to ((ctx.stats["chests"] ?: 0) > opened))
                     r.legsDone++
                 }
+                // chests the pictures do not place: the map is walked through once, looking for them
+                ms.chestsUnknown && ms.unchecked && ms.layout != null && !ms.boss && !r.dry && idx !in r.chestSearched &&
+                    !option(ctx, "without_chests") -> ctx.timed("chest search") { searchChests(r, ms, idx) }
                 r.chestsDone < ms.chests.size -> ctx.timed("chest ${r.chestsDone + 1}") { takeChest(r, ms, ms.chests[r.order.getOrElse(r.chestsDone) { r.chestsDone }]) }
                 // the rewards first: a chest missed on the way gets a second, slower try by the area map
                 r.retryLater.isNotEmpty() && ms.layout != null -> ctx.timed("chest second try") { retryChest(r, ms, r.retryLater.removeAt(0)) }
@@ -2267,9 +2274,11 @@ object AnotherDungeon {
         val difficulty = if (r.key == "red") "Very Hard" else "Hard"
         val red = r.spec.colour(r.key) == "red"
         if (!waitForField(ctx)) ctx.stop("failed: not on the field: start on the field, or next to the Another Dungeon door in the Spacetime Rift")
+        // chests with no known place are searched for on an unchecked map with streets; elsewhere the run asks first
         val unknown = r.spec.maps.filter { it.chestsUnknown }
-        if (unknown.isNotEmpty() && !option(ctx, "without_chests")) ctx.stop("${r.spec.name}: not entered, no key spent: where its " +
-            "${unknown.sumOf { it.chestsCount }} chests are is not known, so they would be left behind. Switch on \"Without chests\" to run anyway")
+        val unsearchable = unknown.filter { it.layout == null || !it.unchecked }
+        if (unsearchable.isNotEmpty() && !option(ctx, "without_chests")) ctx.stop("${r.spec.name}: not entered, no key spent: where its " +
+            "${unsearchable.sumOf { it.chestsCount }} chests are is not known, so they would be left behind. Switch on \"Without chests\" to run anyway")
         task(r, "Entering ${r.spec.name} ($difficulty)")
         val panel = openPanel(r)
         if (panel == null) return "a White Key is held (the Phantom Crystal Dimension is open): not entering"
@@ -2327,7 +2336,8 @@ object AnotherDungeon {
         tapText(r, "Move", exact = true) ?: ctx.stop("failed: no Move button: ${seen(ctx)}")
         ctx.count("entered")
         r.entered = true
-        if (unknown.isNotEmpty()) r.searched += "chests left behind: their spots are not known (${unknown.sumOf { it.chestsCount }} drawn without a place)"
+        if (unknown.isNotEmpty()) r.searched += "${unknown.sumOf { it.chestsCount }} chests have no known spot: " +
+            if (option(ctx, "without_chests")) "left behind" else "looking for them on their maps"
         ctx.wait(6.0)
         if (r.spec.portal.isNotEmpty()) passPortal(r, keyWord)
         // popups on arrival (the daily ad offer, notices): take what's free and close the rest
@@ -3021,9 +3031,10 @@ object AnotherDungeon {
 
     /**
      * A chest that shows no "!" but is in view: short holds toward it until its "!" shows. False when no closed chest is on screen
-     * or it did not open (the caller goes on looking).
+     * or it did not open (the caller goes on looking). [chest] null: a chest whose spot is not known, told as opened by its banner;
+     * the walk then stops short of the [doors].
      */
-    private fun walkToSeenChest(r: Run, ms: MapSpec, chest: Point): Boolean {
+    private fun walkToSeenChest(r: Run, ms: MapSpec, chest: Point?, doors: List<Point> = emptyList()): Boolean {
         val l = ms.layout ?: return false
         val ctx = r.ctx
         FieldCheck.clear(ctx, "before looking for a chest", deep = true)
@@ -3031,11 +3042,16 @@ object AnotherDungeon {
         var seen = see() ?: return false
         MacroLog.i("no \"!\" but a closed chest is in view at x ${"%.2f".format(seen.x)}: walking to it")
         val t = table(ctx, ms)
-        for (step in 0 until SEEN_CHEST_STEPS) {
+        val banners = r.obtainedBanners
+        for (step in 0 until if (chest == null) SEARCH_CHEST_STEPS else SEEN_CHEST_STEPS) {
             val p = r.pos ?: return false
+            if (chest == null && ChestSearch.nearDoor(Point(p.x + if (seen.x > 0.5) SEEN_CHEST_STEP else -SEEN_CHEST_STEP, p.y), doors)) return false
             r.pos = Route.hold(ctx, l, t, p, seen.x > 0.5, t.holdMs(SEEN_CHEST_STEP).toLong()) { fight(r) }
             r.unsure = true
-            if (chestOpened(r, chest, 1.5)) {
+            if (chest == null) {
+                waitBubble(r, 1.5)
+                if (r.obtainedBanners > banners) return true
+            } else if (chestOpened(r, chest, 1.5)) {
                 r.searched += "map ${r.map + 1}: walked to the chest seen on screen at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (no \"!\" at its spot)"
                 return true
             }
@@ -3045,6 +3061,52 @@ object AnotherDungeon {
             seen = next
         }
         return false
+    }
+
+    /**
+     * A map whose chest spots are not known: its streets are walked through once ([ChestSearch]), and every closed
+     * chest that comes into view is walked to and opened. Where each was found goes to the trail and the run's
+     * outcome, to be stored; what was not found is told there too.
+     */
+    private fun searchChests(r: Run, ms: MapSpec, idx: Int) {
+        val ctx = r.ctx
+        val l = ms.layout ?: return
+        val from = r.pos ?: ms.arrival ?: l.segs.first().let { Point(it.x1, it.y) }
+        r.chestSearched += idx
+        val doors = listOfNotNull(ms.exit, ms.arrival) + ms.ways + ms.exits
+        task(r, "Map ${idx + 1}: looking for ${ms.chestsCount} chests (spots not known)")
+        var found = 0
+        fun note() {
+            r.pos?.let { p -> readSpot(r, l, p, "where the chest was found") }?.let { r.pos = it; r.planPos = it }
+            val at = r.pos
+            found++; r.chestsDone++; ctx.count("chests")
+            r.searched += "map ${idx + 1}: found a chest" + (at?.let { " at ${fmt(it)}: its spot can be stored" } ?: "")
+            Trail.event(ctx, "chest_found", "dungeon" to r.spec.name, "map" to idx + 1, "at" to at?.let { listOf(it.x, it.y) })
+        }
+        r.walkOpened.clear()
+        val end = System.currentTimeMillis() + CHEST_SEARCH_MS
+        for (spot in ChestSearch.tour(l, from, doors)) {
+            if (found >= ms.chestsCount || r.bossBeaten || r.leftDungeon) break
+            if (System.currentTimeMillis() > end) { MacroLog.i("chest search: the time limit of ${CHEST_SEARCH_MS / 1000} s is over"); break }
+            val banners = r.obtainedBanners
+            if (searchWalk(r, l, spot, "looking for a chest", planned = true)) { r.pos = spot; r.planPos = spot; r.unsure = true }
+            else readSpot(r, l, r.pos ?: spot, "a walk of the chest search did not arrive")?.let { r.pos = it; r.planPos = it }
+            // the walk's own hook can open one on the way; else one here, else one in view
+            if (r.obtainedBanners > banners) { note(); continue }
+            val here = r.pos ?: spot
+            if (!ChestSearch.nearDoor(here, doors) && openBubble(r, small = true) && r.obtainedBanners > banners) note()
+            else if (walkToSeenChest(r, ms, null, doors)) note()
+        }
+        r.walkOpened.clear()
+        if (found < ms.chestsCount) {
+            val line = "map ${idx + 1}: ${ms.chestsCount - found} of ${ms.chestsCount} chests whose spots are not known were not found"
+            Trail.missing(ctx, line, r.trailFields())
+            r.missed += line
+        }
+        // the party is somewhere else now: the next walk is planned from a read of its spot, and the map's name is read again
+        r.offPlan = "the party was looking for chests"
+        r.pos?.let { p -> readSpot(r, l, p, "after looking for chests") }?.let { r.pos = it; r.planPos = it }
+        r.moved = true
     }
 
     private fun takeChestAt(r: Run, ms: MapSpec, chest: Point) {
@@ -5194,6 +5256,7 @@ object AnotherDungeon {
         MacroLog.i("a \"!\" where the walk stopped: ${banner.joinToString(" ") { it.text }.ifBlank { res.text }.take(80)}")
         if (!obtainedIn(banner) && "obtained" !in res.text) return false
         noteItems(r, banner)
+        r.obtainedBanners++
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6)
         if (countsChestsAsFound(r)) ctx.count("chests") else r.walkOpened += at
         if (r.aimChest?.let { abs(it.x - at.x) <= WALK_CHEST_X && abs(it.y - at.y) < AreaNav.ROW_TOL } == true) Route.stopHere = true
@@ -5257,6 +5320,7 @@ object AnotherDungeon {
         val text = read.joinToString(" ") { it.text }
         MacroLog.i("\"!\": ${text.take(120)} (tapped ${Battle.clock(tapAt)}, read +${System.currentTimeMillis() - tapAt}ms)")
         noteItems(r, read)
+        if (Ocr.norm(text).contains("obtained")) r.obtainedBanners++
         if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) ctx.count("chests")
         if (bossGate(r)) { fight(r); return true }
         // a chest's "Obtained ...": close it and go on as soon as the field is back (a battle check
@@ -6748,6 +6812,9 @@ object AnotherDungeon {
     private const val SEEN_CHEST_STEP = 0.006
     private const val SEEN_CHEST_STEPS = 6
     private const val SEEN_CHEST_PAST = 0.1
+    /** A chest of unknown spot can be seen from further off; one map's search is given up after this long. */
+    private const val SEARCH_CHEST_STEPS = 16
+    private const val CHEST_SEARCH_MS = 240_000L
 
     /** Fights on one map before it is taken as cleared even without the banner (a safety cap). */
     internal const val CLEAR_MAX_BATTLES = 15

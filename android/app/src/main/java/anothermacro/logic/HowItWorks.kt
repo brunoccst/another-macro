@@ -119,8 +119,9 @@ object HowItWorks {
             "and one \"!\" is pressed to see what it is). Not found: stop with a screenshot; the party stays there, take the portal by hand and start again with no new key. " +
             "Nothing is moved to if the door's box does not name the Vortex")
         val unknown = spec.maps.filter { it.chestsUnknown }.sumOf { it.chestsCount }
-        if (unknown > 0) out += Step("Chest spots are not known ($unknown chests): without the Without chests option the run stops before a key is spent; " +
-            "with it they are left behind", note = opt(listOf("without_chests")))
+        if (unknown > 0) out += if (on(o["without_chests"])) Step("Chest spots are not known ($unknown chests): they are left behind", note = opt(listOf("without_chests")))
+            else Step("Chest spots are not known ($unknown chests): each of their maps is walked through once, street by street, and a closed chest seen on screen " +
+                "is walked to and opened. The outcome says where each was found and how many were not. The Without chests option skips the search", note = opt(listOf("without_chests")))
         val clear = AnotherDungeon.defeatAll(o)
         val cap = o["clear_max_battles"]?.let { MacroSteps.shown(it) }?.takeIf { it != "0" }
         if (!spec.tested) out += Step("Not tested yet: one run per start, whatever the Runs and All keys options say")
