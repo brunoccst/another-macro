@@ -6,6 +6,7 @@ import anothermacro.logic.AreaNav
 import anothermacro.logic.Route
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,5 +34,23 @@ class RouteHoldTest {
             Route.cameraLags = true
             assertFalse(Route.pauseCheck(l, 0.4, 0.5))
         } finally { Route.cameraEdge = false; Route.cameraLags = false }
+    }
+
+    // a view that stood still looks the same for a pause of the game and for a camera that stopped: the map read tells them apart
+    @Test fun aRealPauseWalksWhatTheReadShowsIsLeft() {
+        assertEquals(0.037, Route.leftAfterStill(0.593, 0.556, 1, 0.037)!!, 1e-9)
+        assertEquals(0.037, Route.leftAfterStill(0.556, 0.593, -1, 0.037)!!, 1e-9)
+    }
+
+    @Test fun aStoppedCameraWalksNothingMore() {
+        // the party is at the goal, or past it
+        assertEquals(0.0, Route.leftAfterStill(0.538, 0.538, 1, 0.017)!!, 1e-9)
+        assertEquals(0.0, Route.leftAfterStill(0.538, 0.555, 1, 0.017)!!, 1e-9)
+        assertEquals(0.0, Route.leftAfterStill(0.433, 0.420, -1, 0.017)!!, 1e-9)
+    }
+
+    @Test fun withNoBelievableReadNothingIsWalked() {
+        assertNull(Route.leftAfterStill(0.593, null, 1, 0.037))
+        assertNull(Route.leftAfterStill(0.593, 0.45, 1, 0.037))
     }
 }

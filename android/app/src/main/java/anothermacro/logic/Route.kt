@@ -247,6 +247,27 @@ object Route {
     fun pauseCheck(l: AreaNav.Layout, from: Double, goal: Double): Boolean =
         !cameraLags && !cameraEdge && !nearEdge(l, from) && !nearEdge(l, goal)
 
+    // a camera that stops while the party walks on looks like a pause, so a still view is checked on the map before walking more
+    /** Less than this (map x) left after a read is arrived: the minimap's own error. */
+    private const val READ_THERE = 0.004
+    /** A read may show this much (map x) more left than the still view took; more than that is not believed. */
+    private const val READ_OVER = 0.02
+
+    /**
+     * The distance still to walk toward [goal] ([dir] 1 right, -1 left) when the view stood still for what it takes to walk
+     * [lost], by the party [read] on the map: 0 when the party is there or past it (the camera stopped, not the party).
+     * Null when there is no read or it shows more left than the stop can explain: then nothing is walked.
+     */
+    fun leftAfterStill(goal: Double, read: Double?, dir: Int, lost: Double): Double? {
+        if (read == null) return null
+        val left = (goal - read) * dir
+        return when {
+            left <= READ_THERE -> 0.0
+            left > lost + READ_OVER -> null
+            else -> left
+        }
+    }
+
     /** The view's scroll over one hold: a frame before it, one per watch call, and more after the lift. */
     private class Scroll(private val ctx: Context) {
         val meter = ScrollMeter(ScrollMeter.openCv)
@@ -589,21 +610,36 @@ object Route {
                     MacroLog.i("a battle came during the hold without being seen: the position is unknown")
                     disturbed = true; unseen = true
                 }
-                // the view stood still on the way: the party was paused, not stopped, so walk what that took. Only
-                // toward a spot mid-street: a walk into a wall stands still at its end as it should
-                if (!came && WalkModel.lost(paused, holdMs) * t.scale >= t.minWalk && (goalMidStreet || loose) && left >= t.minWalk) {
-                    val pausedAt = paused.joinToString(" ") { "${it.fromMs}-${it.toMs}" }
-                    if (!walkedAgain) {
-                        walkedAgain = true
-                        MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: paused $pausedAt ms; walking the ${"%.3f".format(left)} left, no map look")
-                        holdMs = askFor(t, left)
-                        return@repeat
+                // the view stood still on the way, or started late: the party was paused, or only the camera. Toward a
+                // spot mid-street (a walk into a wall stands still at its end as it should) the spot is read before
+                // walking more, so a stopped camera doesn't walk the party past it
+                val stood = lateStart > 0 || WalkModel.lost(paused, holdMs) * t.scale >= t.minWalk
+                if (!came && stood && goalMidStreet && !loose && left >= t.minWalk) {
+                    val goal = walked(l, pBefore, right, leftBefore)
+                    val read = seen(ctx, l, listOf(p, goal), "the view stood still") { AreaNav.look(ctx, why = "the view stood still: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
+                        .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } }
+                    val rest = read?.takeIf { l.sameRoad(segOf(l, it), segOf(l, goal)!!) }
+                        ?.let { leftAfterStill(goal.x, it.x, dir, abs(goal.x - p.x)) }
+                    if (rest == null) {
+                        // nothing to go by: walking more could overshoot, so the spot is left unsure (stairs read the map first)
+                        MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view stood still and the spot can't be read: not walking more")
+                        disturbed = true
+                        return goal
                     }
-                    if (loose) return p
-                    val seen = seen(ctx, l, listOf(p), "paused twice") { AreaNav.look(ctx, why = "paused twice: the minimap read was not clear") { emptyList() }.candidates.filter { segOf(l, it) != null }
-                        .minByOrNull { abs(it.x - p.x) + 2 * abs(it.y - p.y) } } ?: return p
-                    readAtEnd = true
-                    return l.snap(segOf(l, seen)!!, seen.x)
+                    p = l.snap(segOf(l, read!!)!!, read.x)
+                    if (rest < t.minWalk || walkedAgain) { readAtEnd = true; return p }
+                    walkedAgain = true
+                    MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the map shows ${"%.3f".format(rest)} still to walk after the still view")
+                    left = rest
+                    holdMs = askFor(t, left)
+                    return@repeat
+                }
+                // only a rough position is needed: walk what the pause took, once, with no look
+                if (!came && loose && WalkModel.lost(paused, holdMs) * t.scale >= t.minWalk && left >= t.minWalk) {
+                    if (walkedAgain) return p
+                    walkedAgain = true
+                    holdMs = askFor(t, left)
+                    return@repeat
                 }
                 // the party started walking late: that time was taken off the walk, so walk it now (no stop short)
                 if (!came && lateStart > 0 && left >= t.minWalk) {
@@ -618,10 +654,10 @@ object Route {
             }
             // no battle and not at a map's edge: taken as a pause, and the rest is held again with no map look (a
             // second stop is something in the way: read the map as below)
-            if (!battle && why == "view stood still" && spans != null && (goalMidStreet || loose) && !walkedAgain && left >= t.minWalk) {
+            if (!battle && why == "view stood still" && spans != null && loose && !walkedAgain && left >= t.minWalk) {
                 walkedAgain = true
                 MacroLog.i("walk ${if (right) "right" else "left"} stood still after ${walkedMs}ms of $holdMs with no battle: " +
-                    "walking the ${"%.3f".format(left)} left, no map look")
+                    "walking the ${"%.3f".format(left)} left (rough position: no map look)")
                 holdMs = askFor(t, left)
                 return@repeat
             }

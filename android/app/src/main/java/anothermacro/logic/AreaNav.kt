@@ -903,17 +903,24 @@ object AreaNav {
                     goneMs = System.currentTimeMillis() - t0
                 }
                 if (!fought && !w.cancelled && goneMs < CUT_GONE_MS) {
-                    // paused on the way: walk what that took, with no look; paused again: the leg stops, the map is read
+                    // the view stood still on the way: the party was paused, or only the camera. Read the spot and walk only
+                    // what it shows is left; still short a second time: the leg stops, the map is read
                     val lost = WalkModel.lost(w.still.orEmpty(), w.slideMs) * table!!.scale * fitOf(mapKey)
                     if (lost <= 0.004) return true
                     val spans = w.still.orEmpty().joinToString(" ") { "${it.fromMs}-${it.toMs}" }
+                    val rest = Route.leftAfterStill(goal, seen("the view stood still in the walk")?.x, dir.toInt(), lost)
+                    if (rest == null || rest <= 0.0) {
+                        MacroLog.i("known leg: the ${ms}ms hold stood still ($spans ms), " +
+                            (if (rest == null) "and the spot can't be read: not walking more" else "but the party is there"))
+                        return true
+                    }
                     if (walkedAgain) {
-                        MacroLog.i("known leg: the ${ms}ms hold paused again ($spans ms): reading the map")
+                        MacroLog.i("known leg: the ${ms}ms hold stood still again ($spans ms): reading the map")
                         return false
                     }
                     walkedAgain = true
-                    left = min(lost, left)
-                    MacroLog.i("known leg: the ${ms}ms hold paused $spans ms; walking the ${"%.3f".format(left)} it took, no look")
+                    left = rest
+                    MacroLog.i("known leg: the ${ms}ms hold stood still ($spans ms); the map shows ${"%.3f".format(left)} still to walk")
                     continue
                 }
                 val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk, w.slideMs, w.lateStart)

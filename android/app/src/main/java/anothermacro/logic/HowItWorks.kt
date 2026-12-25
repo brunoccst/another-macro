@@ -147,7 +147,7 @@ object HowItWorks {
                 else Step("Don't stop for the enemies left: straight to the exit once the stops are done", note = opt(listOf("defeat_all")))
             } else null
             if (m.enemies && !m.boss && m.layout != null && m.steps == null)
-                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and when the first look shows no party marker, a battle that was starting is fought first, then it looks again). A stairs flick that does not move the view is tried twice more a little to the side before the area map is opened; after a battle at the flick it is made again from the same spot. A walk in which the view stands still with no battle (a pause of the game) is finished with no map look; a second stop in the same walk reads the map")
+                sub += Step("Walk to the stops below at once, fighting the battles met on the way (after each one the party's spot is read again, and when the first look shows no party marker, a battle that was starting is fought first, then it looks again). A stairs flick that does not move the view is tried twice more a little to the side before the area map is opened; after a battle at the flick it is made again from the same spot. When the view stands still with no battle in a walk (a pause of the game, or only the camera), the spot is read on the minimap (else the area map) and only what is left is walked")
             if (m.cameraEdge) sub += Step("Where the view stops before the street's end on this map, walk on to the end with no area map look")
             when {
                 m.free -> {

@@ -281,12 +281,15 @@ spot replaces the followed one when 0.003 off; on a map with a stored `walk_scal
 
 ### Pauses in a walk
 
-The view's scroll is watched during a hold and just after its lift. A view that stands still on the way, with no
-battle, is taken as a pause of the game: the distance it took is walked again with no map look. A second stop on the
-same walk is taken as something in the way, and the map is read. Time the party stood at the start is not counted as
-walked. This is only done toward a spot mid-street (cat pacing: any spot), and not within 0.06 of the map's left or
-right edge, on maps with `camera_lags` or `camera_edge`, or when too few frames were clear; there, a late start is
-told from the first walking frame and a still view reads the map.
+The view's scroll is watched during a hold and just after its lift. A view that stands still on the way or starts
+late, with no battle, can be a pause of the game or only a camera that stopped while the party walked on, and the
+two can look the same. So toward a spot mid-street the party is read on the minimap (else the area map) and only what
+the read shows is left is walked; a party at or past the spot is not walked further. With no believable read nothing
+more is walked, and the stairs read the map first. A second stop on the same walk keeps the spot read (a Toto leg
+reads the map and stops). Time the party stood at the start is not counted as walked. Cat pacing needs only a rough
+spot: there the taken distance is walked again with no look. The scroll is not watched within 0.06 of the map's left or
+right edge, on maps with `camera_lags` or `camera_edge`, or when too few frames were clear; there a late start is
+told from the first walking frame (checked on the map the same way) and a still view reads the map.
 
 The trail keeps `fit` (stored and live streets, the line-up, the raw title), `stop` (each stop and
 whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. A party spot in
