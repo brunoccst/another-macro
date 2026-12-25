@@ -12,6 +12,9 @@ import macroforge.*
  * skills are set on the first command screen of the battle (the game keeps them for
  * the following turns) and Attack is pressed every turn.
  *
+ * A [Setup] can also say to use Another Force ([AnotherForce]): from how full a bar, and which skill each slot
+ * repeats while it runs.
+ *
  * Never tap the ">>" button in the battle's top bar (template battle_speed_button): it is
  * the battle speed toggle, not Auto, and the speed is the player's choice.
  */
@@ -29,19 +32,72 @@ object Battle {
 
     val SKILL_CHOICES = listOf("auto", "1", "2", "3", "4")
 
-    data class Setup(val skills: List<String>) {
+    val AF_CHOICES = listOf("same", "attack", "1", "2", "3", "4")
+
+    // Another Force on screen, measured on 20:9 (docs/knowledge-base/playing-on-the-phone.md)
+    private val AF_BUTTON = Point(0.855, 0.098)
+    private const val AF_BAR_Y = 0.052
+    /** Points of the bar that are all filled from half a bar, and from a full one. */
+    private val AF_HALF_X = listOf(0.672, 0.80)
+    private val AF_FULL_X = listOf(0.515, 0.672, 0.80)
+    /** The marked portrait's frame: points left and right of its centre ([PORTRAIT_X]), at these heights. */
+    private val FRAME_DX = listOf(-0.048, 0.048)
+    private val FRAME_Y = listOf(0.875, 0.91, 0.955)
+    /** No marked character for this long: Another Force is over (or never started). */
+    private const val AF_GONE_MS = 3_000L
+    /** The same character marked this long while its skill is tapped: the skill isn't taken. */
+    private const val AF_STUCK_MS = 4_000L
+    private const val AF_CAP_MS = 45_000L
+
+    data class Rgb(val r: Int, val g: Int, val b: Int)
+
+    /** True when the bar is filled far enough to start Another Force; [pixel] reads the screen at fractions of it. */
+    fun forceReady(full: Boolean, pixel: (Double, Double) -> Rgb) = (if (full) AF_FULL_X else AF_HALF_X).all { x ->
+        val p = pixel(x, AF_BAR_Y)
+        p.r > 150 && p.b > 110 && p.r - p.g > 40
+    }
+
+    /** The party slot (0-3) whose portrait has the gold frame, or null. */
+    fun selected(pixel: (Double, Double) -> Rgb): Int? = PORTRAIT_X.indices.firstOrNull { i ->
+        val gold = FRAME_DX.sumOf { dx -> FRAME_Y.count { y ->
+            val p = pixel(PORTRAIT_X[i] + dx, y)
+            p.r > 190 && p.g > 150 && p.r - p.b > 50
+        } }
+        gold >= 4
+    }
+
+    /** Use Another Force from a [full] or a half bar; [skills] = per slot one of [AF_CHOICES]. */
+    data class AnotherForce(val full: Boolean, val skills: List<String>) {
+        override fun toString() = "from ${if (full) "a full" else "half a"} bar, " +
+            skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" }
+    }
+
+    data class Setup(val skills: List<String>, val anotherForce: AnotherForce? = null) {
         val allAuto get() = skills.all { it == "auto" }
+        /** The skill each slot repeats in Another Force: "same" = the battle skill, "attack" = the normal attack. */
+        val forceSkills get() = anotherForce?.skills?.mapIndexed { i, s ->
+            when (s) { "same" -> skills[i]; "attack" -> "auto"; else -> s }
+        }.orEmpty()
         /** This setup with [own] skills (party slot 1-4 to "1".."4") in place of its own. */
-        fun with(own: Map<Int, String>) = Setup(skills.mapIndexed { i, s -> own[i + 1]?.takeIf { it in SKILL_CHOICES } ?: s })
-        override fun toString() = skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" }
+        fun with(own: Map<Int, String>) = copy(skills = skills.mapIndexed { i, s -> own[i + 1]?.takeIf { it in SKILL_CHOICES } ?: s })
+        override fun toString() = skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" } +
+            (anotherForce?.let { ", Another Force $it" } ?: "")
 
         companion object {
             val AUTO = Setup(List(4) { "auto" })
 
-            /** From params `<prefix>1` .. `<prefix>4` (e.g. skill_1, boss_skill_1); missing ones are auto. */
-            fun from(params: Map<String, String>, prefix: String) = Setup((1..4).map { i ->
-                params["$prefix$i"]?.trim()?.lowercase()?.removeSuffix(".0")?.takeIf { it in SKILL_CHOICES } ?: "auto"
-            })
+            /**
+             * From params `<prefix>1` .. `<prefix>4` (e.g. skill_1, boss_skill_1); missing ones are auto. Another Force
+             * comes from another_force, af_start and af_skill_1..4, with the prefix's lead (boss_another_force, ...).
+             */
+            fun from(params: Map<String, String>, prefix: String): Setup {
+                fun value(key: String) = params[key]?.trim()?.lowercase()?.removeSuffix(".0")
+                val skills = (1..4).map { i -> value("$prefix$i")?.takeIf { it in SKILL_CHOICES } ?: "auto" }
+                val lead = prefix.removeSuffix("skill_")
+                if (value("${lead}another_force") !in setOf("on", "true")) return Setup(skills)
+                val force = (1..4).map { i -> value("${lead}af_skill_$i")?.takeIf { it in AF_CHOICES } ?: "same" }
+                return Setup(skills, AnotherForce(value("${lead}af_start") == "full", force))
+            }
         }
     }
 
@@ -78,6 +134,7 @@ object Battle {
         var won = false
         var setup: Setup? = null
         var skillsSet = false
+        var noForce = false
         var quiet = 0
         var unknown = 0
         // what the live log said before the battle: shown again once it is over
@@ -113,7 +170,16 @@ object Battle {
                     seen = true; quiet = 0
                     mark("command")
                     val s = setup ?: pick(ctx).also { setup = it; MacroLog.i("battle: skills $it"); MacroLog.status("Battle: ${if (it.allAuto) "Attack" else "skills $it"}") }
-                    if (!s.allAuto && !skillsSet) { setSkills(ctx, s); skillsSet = true }
+                    if (!s.allAuto && !skillsSet) {
+                        setSkills(ctx, s); skillsSet = true
+                        // the button can take a moment to show again once the last skill list closed
+                        if (!waitFor(ctx, 2.0) { ctx.find("battle_attack_button") != null }) continue
+                    }
+                    // Another Force comes before a normal attack, on every turn the bar is far enough
+                    if (s.anotherForce != null && !noForce && read(ctx) { forceReady(s.anotherForce.full, it) } == true) {
+                        if (!useForce(ctx, s)) noForce = true
+                        continue
+                    }
                     ctx.count("turns")
                     turnsPressed++
                     ctx.tap("battle_attack_button")
@@ -151,6 +217,59 @@ object Battle {
             ctx.wait(0.3)
         }
         ctx.stop("failed: a battle lasted more than 15 minutes")
+    }
+
+    /** [f] on the current screen's colours, or null without a picture. */
+    private fun <T> read(ctx: Context, f: ((Double, Double) -> Rgb) -> T): T? {
+        val m = ctx.colorMat() ?: return null
+        return try {
+            f { x, y ->
+                val p = m.get((y * m.rows()).toInt(), (x * m.cols()).toInt())
+                Rgb(p[2].toInt(), p[1].toInt(), p[0].toInt())
+            }
+        } finally { m.release() }
+    }
+
+    /**
+     * Start Another Force and tap the marked character's skill ([Setup.forceSkills]) until it is over.
+     * False when no character was ever marked: it did not start, and is not tried again in this battle.
+     */
+    private fun useForce(ctx: Context, s: Setup): Boolean {
+        MacroLog.status("Battle: Another Force")
+        ctx.tapExact(AF_BUTTON)
+        val t0 = System.currentTimeMillis()
+        var seen = t0
+        var slot = -1
+        var since = t0
+        var taps = 0
+        val refused = HashSet<Int>()
+        while (System.currentTimeMillis() - t0 < AF_CAP_MS) {
+            ctx.refresh()
+            if (listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
+            val now = System.currentTimeMillis()
+            val i = read(ctx) { selected(it) }
+            if (i == null) {
+                if (now - seen > AF_GONE_MS) break
+                ctx.waitExact(100)
+                continue
+            }
+            seen = now
+            if (i != slot) { slot = i; since = now }
+            var n = s.forceSkills[i].toIntOrNull() ?: 0
+            if (n != 0 && now - since > AF_STUCK_MS) {
+                if (refused.add(i)) MacroLog.i("character ${i + 1}: skill $n isn't taken in Another Force; normal attack as well")
+                if (taps % 2 == 0) n = 0
+            }
+            ctx.tapExact(Point(SKILL_X[n], SKILL_ROW_Y))
+            taps++
+            ctx.waitExact(300)
+        }
+        if (taps == 0) {
+            Trail.missing(ctx, "Another Force: no character to pick a skill for after the button was tapped")
+            return false
+        }
+        MacroLog.i("Another Force over after ${(System.currentTimeMillis() - t0) / 1000} s, $taps skill taps")
+        return true
     }
 
     /** Poll every 0.1 s until [ok] or [seconds] have passed. */

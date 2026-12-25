@@ -15,6 +15,12 @@ params:
   skill_2: {global: skill_2, choices: [auto, 1, 2, 3, 4], help: "party slot 2: auto or skill 1-4"}
   skill_3: {global: skill_3, choices: [auto, 1, 2, 3, 4], help: "party slot 3: auto or skill 1-4"}
   skill_4: {global: skill_4, choices: [auto, 1, 2, 3, 4], help: "party slot 4: auto or skill 1-4"}
+  another_force: {global: another_force, choices: ["on", "off"], help: "use Another Force when the bar is full enough"}
+  af_start: {global: af_start, choices: [half, full], show_if: another_force, help: "how full the bar must be before it starts"}
+  af_skill_1: {global: af_skill_1, choices: [same, attack, 1, 2, 3, 4], show_if: another_force, help: "Another Force, slot 1: same = its battle skill"}
+  af_skill_2: {global: af_skill_2, choices: [same, attack, 1, 2, 3, 4], show_if: another_force, help: "Another Force, slot 2: same = its battle skill"}
+  af_skill_3: {global: af_skill_3, choices: [same, attack, 1, 2, 3, 4], show_if: another_force, help: "Another Force, slot 3: same = its battle skill"}
+  af_skill_4: {global: af_skill_4, choices: [same, attack, 1, 2, 3, 4], show_if: another_force, help: "Another Force, slot 4: same = its battle skill"}
 screens: [defeat, battle_result, skill_list, battle_command, battle, field]
 unknown_timeout_s: 30
 

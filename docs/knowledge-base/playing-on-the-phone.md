@@ -90,6 +90,29 @@ The game centres each dungeon map on the screen: the middle of the box around al
 y 0.499 (2026-12-24, on the three Man-eating Marsh maps the walks placed; 144 of 170 drafted maps have their x within
 0.01). The party's arrival marker is within 0.002 (x) of the stored arrival on the four maps checked.
 
+## Another Force
+
+### From the wiki
+
+Source: anothereden.wiki, page "Another_Force", revision 330817, saved 2026-12-25. Facts only; no game art.
+
+- The gauge is at the top right of the battle screen. From 50% (it glows white) its button can be tapped.
+- While it runs the enemies don't move, skills cost 0 MP and are used one after another in real time. The
+  battle speed setting has no effect on it.
+- It drains 10% a second (5 seconds from half a bar, 10 from a full one). A hit adds 1.5%, a hit on a weakness
+  3.5%, an absorbed hit nothing; in a zone it adds per move, not per hit.
+- What is left is carried to the next battle, which starts with at most 50% (a few effects allow more).
+- Characters are selected left to right as each one's cooldown ends; a tap on a portrait picks another one.
+- Only a full bar can end with a joint special attack.
+
+### Found on the phone
+
+- 2026-12-25, 20:9 screen: the gauge fills from the right end (x 0.82) to the left (x 0.51); half is near x 0.67,
+  and its middle is at y 0.052. Below half the emblem right of it is grey, from half it glows white.
+- 2026-12-25: one tap on the emblem (x 0.855, y 0.098) starts Another Force. The skill row is in the same five
+  places as the normal one, and the character it is for has a gold frame and an arrow over the portrait.
+  Attack and the top bar are gone while it runs. No "Switch" box was shown.
+
 ## Commercials: the "Google Play" chip and the end screen
 
 Seen on the phone 2026-12-14 (daily-ads), told by the user:

@@ -9,7 +9,7 @@ name: ruins-of-rucyana
 base: another-dungeon
 description: "Not tested yet. Another Dungeon: Ruins of Rucyana. The outer chests, the Treasure Room and the exit (the Picture Room is not built)."
 options: [own_smashy_hammer]
-without: [red_key, hunt_horrors, defeat_all, clear_max_battles, boss_setup, boss_skill_1, boss_skill_2, boss_skill_3, boss_skill_4]
+without: [red_key, hunt_horrors, defeat_all, clear_max_battles, boss_setup, boss_skill_1, boss_skill_2, boss_skill_3, boss_skill_4, boss_another_force, boss_af_start, boss_af_skill_1, boss_af_skill_2, boss_af_skill_3, boss_af_skill_4]
 params:
   # part runs (macroforge Parts): 1 = the entrance room, 2 = the middle teleporter, 3 = the chests, 4 = back to the middle,
   # 5 = the exit's inscription, 6 = the Ingot pots and the Treasure Room, 7 = out by the exit

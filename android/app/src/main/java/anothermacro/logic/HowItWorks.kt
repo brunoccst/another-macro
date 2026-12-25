@@ -46,9 +46,11 @@ object HowItWorks {
 
     /** "slot 1: skill 4, slots 2-4: Attack" from skill_1..4 (auto = Attack). */
     internal fun skills(o: Map<String, String>, prefix: String): String {
-        val s = Battle.Setup.from(o, prefix).skills
+        val setup = Battle.Setup.from(o, prefix)
         fun one(v: String) = if (v == "auto") "Attack" else "skill $v"
-        return if (s.all { it == "auto" }) "all slots: plain Attack" else s.mapIndexed { i, v -> "slot ${i + 1}: ${one(v)}" }.joinToString(", ")
+        fun all(s: List<String>) = if (s.all { it == "auto" }) "all slots: plain Attack" else s.mapIndexed { i, v -> "slot ${i + 1}: ${one(v)}" }.joinToString(", ")
+        val force = setup.anotherForce ?: return all(setup.skills)
+        return all(setup.skills) + "; Another Force before attacking, from ${if (force.full) "a full" else "half a"} bar (${all(setup.forceSkills)})"
     }
 
     /** The battle macro's options this macro keeps for it (battle.skill_1 -> skill_1). */

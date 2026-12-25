@@ -74,7 +74,7 @@ claude:
   example_macro: grind-battles
   reward_example: Chronos Stone x5
   format:
-    - "  fight: skill_       (fight the battle on screen until the field is back, with params skill_1..skill_4 = auto|1-4 (or global: the Global parameters); sets `outcome` to won/lost/none)"
+    - "  fight: skill_       (fight the battle on screen until the field is back, with params skill_1..skill_4 = auto|1-4, another_force, af_start and af_skill_1..4 (or global: the Global parameters); sets `outcome` to won/lost/none)"
     - "Built-in screens include: title, field, battle, battle_command, skill_list, battle_result, defeat."
 
 # global parameters (System → Settings → Global parameters): options many macros share, set once
@@ -87,6 +87,12 @@ globals:
   skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 2: auto or skill 1-4"}
   skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 3: auto or skill 1-4"}
   skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], help: "battles, party slot 4: auto or skill 1-4"}
+  another_force: {default: "off", choices: ["on", "off"], help: "Use Another Force in battles."}
+  af_start: {default: half, choices: [half, full], help: "How full the Another Force bar must be before it starts."}
+  af_skill_1: {default: same, choices: [same, attack, 1, 2, 3, 4], help: "Another Force, slot 1: same = its battle skill."}
+  af_skill_2: {default: same, choices: [same, attack, 1, 2, 3, 4], help: "Another Force, slot 2: same = its battle skill."}
+  af_skill_3: {default: same, choices: [same, attack, 1, 2, 3, 4], help: "Another Force, slot 3: same = its battle skill."}
+  af_skill_4: {default: same, choices: [same, attack, 1, 2, 3, 4], help: "Another Force, slot 4: same = its battle skill."}
 
 # a walk that stops with no battle and a "!" in front: the question is answered when it holds one of
 # these phrases (macro-forge BlockedWalk, core/docs/game-profile.md). Each phrase: why in
