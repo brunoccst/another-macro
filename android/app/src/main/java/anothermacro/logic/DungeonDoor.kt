@@ -44,6 +44,10 @@ object DungeonDoor {
     private const val SAME_VIEW = 0.03
     /** A label of symbols higher than this is the era tab of the same name. */
     private const val SYMBOL_MIN_Y = 0.3
+    /** How alike a line and another dungeon's label must read to be taken for that one. */
+    private const val OTHER_LABEL = 0.85
+    /** How long after a closed map the door's "!" may take to show. */
+    private const val BUBBLE_MS = 4000L
     /** How high the middle of the door map's era tabs sits (the "???" tab has its own point). */
     private const val DOOR_TAB_Y = 0.23
 
@@ -376,6 +380,7 @@ object DungeonDoor {
             MacroLog.i("the stored pan didn't bring ${wants.first()} into the clear: searching the map")
         }
         val words = Ocr.norm(wants.first()).split(" ").filter { it.length >= 4 }
+        val others = KnownDoors.names(ctx).flatMap { listOf(it.key, it.value) }
         // a few drags: the map keeps its last pan, so the label can be off either side or at the
         // right edge under this app's floating buttons. When part of it reads, drag that part to the
         // middle; else drag blind: left once, then right three times (back to the start and on past
@@ -383,7 +388,7 @@ object DungeonDoor {
         val blind = listOf(-1, 1, 1, 1)
         val done = ArrayList<MapSweep.Drag>()
         for (attempt in blind.indices) {
-            val part = ctx.readText().firstOrNull { l -> val t = Ocr.norm(l.text); words.isNotEmpty() && words.count { it in t } >= (words.size + 1) / 2 }
+            val part = partOf(ctx.readText(), words, wants, others)
             MacroLog.i("${wants.first()} label not in the clear (${part?.text ?: "not seen"}): dragging the map")
             // blind drags start over open sea (a drag that starts on the middle islands doesn't pan the
             // map); each moves it about a third of the screen (a part cut by the top edge sits on the
@@ -406,6 +411,20 @@ object DungeonDoor {
     }
 
     /**
+     * The line that reads as part of the wanted label: most of its [words] are in it, and it is not the label of
+     * another dungeon ([others]: every door's name and label), which a drag toward it would chase instead.
+     */
+    internal fun partOf(lines: List<Ocr.Line>, words: List<String>, wants: Array<String>, others: List<String>): Ocr.Line? {
+        if (words.isEmpty()) return null
+        val wanted = wants.map { Ocr.norm(it) }
+        val foreign = others.filter { Ocr.norm(it) !in wanted }
+        return lines.firstOrNull { l ->
+            val t = Ocr.norm(l.text)
+            words.count { it in t } >= (words.size + 1) / 2 && foreign.none { Ocr.similarity(l.text, it) >= OTHER_LABEL }
+        }
+    }
+
+    /**
      * Mode map_doors: open the panel of every stored door (no key spent, a White Key's "???" tab left
      * alone), close the map each time, and say which labels were found where they were stored, which
      * had to be searched for (their pan is stored now) and which weren't found.
@@ -423,12 +442,24 @@ object DungeonDoor {
             if (why.startsWith(ARRIVED)) found++
             out += "${door.dungeon}: ${if (why.startsWith(ARRIVED)) "found" + (why.substringAfter(SEARCHED, "").takeIf { it.isNotEmpty() }?.let { ", searched (${it.removeSuffix(")")})" } ?: "") else why.take(120)}"
             AnotherDungeon.closePanel(ctx)
-            // the field fades back in after the map closes: wait for it before looking for the "!"
-            AnotherDungeon.waitForField(ctx, 8)
-            if (bubble(ctx) == null) {
-                MacroLog.i("no door \"!\" after closing the map: stopping the check")
-                out += "stopped: no door \"!\" in view after ${door.dungeon}"
+            // the field fades back in after the map closes, and the "!" shows a moment after it
+            val onField = AnotherDungeon.waitForField(ctx, 8)
+            if (why.startsWith("failed:") && TO_DOOR in why) {
+                out += "stopped: the door could not be opened for ${door.dungeon}"
                 break
+            }
+            if (!onField) {
+                Trail.missing(ctx, "the field after closing the door map (${door.dungeon})")
+                out += "stopped: no field after ${door.dungeon}"
+                break
+            }
+            if (waitBubble(ctx) == null) {
+                Trail.missing(ctx, "the door's \"!\" after closing the door map (${door.dungeon})")
+                if (!enabled(ctx.params)) {
+                    out += "stopped: no door \"!\" in view after ${door.dungeon}"
+                    break
+                }
+                MacroLog.i("no door \"!\" after closing the map: going to the door again")
             }
         }
         return "doors found $found/${doors.count { it.dungeon != PHANTOM }}: ${out.joinToString("; ")}"
@@ -492,6 +523,18 @@ object DungeonDoor {
     const val PHANTOM = "Phantom Crystal Dimension"
 
     // --- the way to the door -----------------------------------------------------------------
+    /** How the reasons of [openDoor] that no other dungeon's check would get past name the door. */
+    private const val TO_DOOR = "Another Dungeon door"
+
+    private fun waitBubble(ctx: Context): Point? {
+        val end = System.currentTimeMillis() + BUBBLE_MS
+        while (true) {
+            bubble(ctx)?.let { return it }
+            if (System.currentTimeMillis() >= end) return null
+            ctx.wait(0.4)
+        }
+    }
+
     /** The "!" over the Another Dungeon door, not too far from the party (a "!" over an NPC sits higher). */
     fun bubble(ctx: Context): Point? {
         ctx.refresh()
@@ -507,7 +550,7 @@ object DungeonDoor {
         var travelled = false
         var door = bubble(ctx)
         if (door == null) {
-            if (!go) return "failed: no \"!\" over the Another Dungeon door: start next to it (Spacetime Rift), or switch on \"go to door\""
+            if (!go) return "failed: no \"!\" over the $TO_DOOR: start next to it (Spacetime Rift), or switch on \"go to door\""
             door = travel(ctx) ?: return "failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}"
             travelled = true
         }
@@ -518,7 +561,7 @@ object DungeonDoor {
             door = travel(ctx) ?: return "failed: couldn't get to the Another Dungeon door (Spacetime Rift): ${seen(ctx)}"
             if (tapDoor(ctx, door)) return null
         }
-        return "failed: the door didn't open the Another Dungeon map: ${seen(ctx)}"
+        return "failed: the $TO_DOOR didn't open the map: ${seen(ctx)}"
     }
 
     /** Tap the "!" and give the Another Dungeon map a few reads to fade in. */

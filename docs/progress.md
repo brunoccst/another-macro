@@ -163,7 +163,7 @@ Run on the phone (2026-12-24), boss beaten, not marked tested: [Tower of Time](k
 arrival match took maps 2 and 3 as stored.
 
 Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
-(chests 7/7; its door exits in bright rooms were missed and have their own sign template now, not run on the phone).
+(chests 7/7; its door exits in bright rooms were missed; their sign template is now tried at every exit, not run on the phone).
 
 Checked without the phone (2026-12-24), all macros marked not tested: every stair meets two streets, and every chest,
 way and sparkle of a map sits on joined streets (a test keeps it). Only the phone can tell:
@@ -171,7 +171,7 @@ way and sparkle of a map sits on joined streets (a test keeps it). Only the phon
 - Whether a sideways hold walks a sloped street (`slopes:`), on
   [Zerberiya Crystal](knowledge-base/dungeons/antiquity-zerberiya-continent-crystal.md) map 1 and all maps of
   [Ratle 2](knowledge-base/dungeons/otherlands-ratle-area-2.md).
-- Whether a door exit in a bright room shows one of the default signs. Only Xeno-Domain's two doors have their own sign.
+- Whether the bright-room sign template finds door exits in other dungeons. It was cut from Xeno-Domain's two doors.
 - Whether the maps whose stored streets sit more than 0.01 off the middle of the screen are really there, among them
   [Toto Dreamland](knowledge-base/dungeons/toto-dreamland.md) maps 1-3 and
   [Former KMS HQ](knowledge-base/dungeons/former-kms-hq.md) maps 1-3.
@@ -278,9 +278,10 @@ Door labels with no World Map position: the door map learns a label's spot when 
 the next visit (phone, 2026-12-25: Forgotten Tale took 27 s instead of replaying 9 stored drags, Toto Theater World
 20 s). Learned that night: Toto Theater World, Mementos, Corridor of Time Layers, Forgotten Tale, Riftbreaker Ark and
 Sapient Complex: Midnight. The others learn theirs on a visit where two known labels are in view. `mode: map_doors`
-stopped after Otherlands Elzion Region Area 2 (no door "!" after closing that screen), so it did not visit every door.
-Open: The Riftbreaker was not found (its search drags toward "Riftbreaker Ark"); Dreamslip Tower of Time's "???" label
-matched any line (fixed, not run on the phone).
+stopped after Otherlands Elzion Region Area 2 (one look found no door "!" after closing that screen), so it did not
+visit every door. Fixed since, not run on the phone: it looks for the "!" for a few seconds and goes to the door again
+when there is none; The Riftbreaker's label may sit further right and a search no longer drags toward "Riftbreaker Ark";
+Dreamslip Tower of Time's "???" label no longer matches any line.
 
 ## Read the player's items
 
