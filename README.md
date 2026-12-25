@@ -42,6 +42,7 @@ Claude chat ──(custom connector)──> relay (your Cloudflare Worker) <─�
 - **The macros** (`macros/`) are YAML files. They are not built into the app: CI packs them
   with their templates and data and the app downloads the pack, so a macro fix reaches the
   phone without an app update. See [the macro library](docs/writing-scenarios.md#the-macro-library).
+  What is inside one, and how a dungeon is walked: [how a macro works](docs/writing-scenarios.md#how-a-macro-works).
 - **The logic** (battles, Another Dungeons, routes, cat scratchbook, Phantom Crystal) ships as a
   downloadable logic pack, so most app changes also arrive without an install. See
   [the Android app](../../../macro-forge/blob/main/docs/android-app.md) (macro-forge).
