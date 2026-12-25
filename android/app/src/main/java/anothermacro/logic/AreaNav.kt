@@ -822,8 +822,9 @@ object AreaNav {
         // and counts when the view changed ("anchored"); a look is the fallback, with its reason
         var lastHoldMs = 0L
         var lastHoldDir = 0.0
-        fun holdFor(d: Double, gain: Double = 1.0): Long =
-            if (table != null) (table.holdMs(abs(d) / fitOf(mapKey)) * gain).toLong().coerceIn(40, 12000)
+        // by the hold-time formula against this map's scale and learned fit; a [watched] hold's finger stays down a little longer
+        fun holdFor(d: Double, gain: Double = 1.0, watched: Boolean = false): Long =
+            if (table != null) (WalkModel.askMs(abs(d), if (watched) Route.lateMs() else 0L, table.scale * fitOf(mapKey)) * gain).toLong().coerceIn(40, 12000)
             else (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
         class Cut : RuntimeException()
@@ -855,7 +856,7 @@ object AreaNav {
             var left = dist
             var rests = 0
             while (true) {
-                val ms = holdFor(left)
+                val ms = holdFor(left, watched = true)
                 lastHoldMs = ms; lastHoldDir = dir
                 val w = Route.watchedWalk(ctx, dir > 0, ms)
                 ctx.wait(0.5)
@@ -876,7 +877,7 @@ object AreaNav {
                     goneMs = System.currentTimeMillis() - t0
                 }
                 if (!fought && !w.cancelled && goneMs < CUT_GONE_MS) return true
-                val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk)
+                val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk, w.slideMs)
                 Trail.event(ctx, "cut_hold", "map" to mapKey, "from" to listOf(x, y), "dir" to dir, "hold_ms" to ms, "last_walk_ms" to w.lastWalk,
                     "no_menu_ms" to goneMs, "battle" to fought, "rest" to rest, "text" to text)
                 MacroLog.i("known leg: the ${ms}ms hold was cut (walking seen to ${w.lastWalk}ms, ${if (fought) "battle fought" else "no menu button for ${goneMs}ms"}); " +
@@ -895,8 +896,8 @@ object AreaNav {
         fun learn(ms: Long, before: Double, after: Double) {
             val moved = abs(after - before)
             if (table != null) {
-                // the table's distance against the distance walked: the map's fit (real / table), blended in
-                val want = table.distance(ms.toDouble())
+                // the formula's distance against the distance walked: the map's fit (real / formula), blended in (one stroke: held = asked)
+                val want = WalkModel.walked(ms, ms) * table.scale
                 if (ms >= 400 && moved > 0.01 && want > 0 && moved >= 0.3 * want) fits[mapKey] = (0.5 * fitOf(mapKey) + 0.5 * moved / want).coerceIn(0.4, 1.6)
                 return
             }

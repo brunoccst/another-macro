@@ -13,9 +13,10 @@ import kotlin.math.abs
  * Steps: "R 1180" / "L 2950" hold right/left that many ms from rest; "U" / "D" flick
  * up/down at the stairs the party stands on. The party's position is followed on the
  * layout from where it arrived (the same rules as the planner, dungeon_routes.py):
- * a hold walks the distance of the hold-time table (walk.yaml; the party accelerates,
- * so it isn't time × speed), stopped by the street's end; a flick puts it on the
- * other end of the stairs.
+ * a stored hold names a distance by the hold-time table (walk.yaml; the party accelerates,
+ * so it isn't time × speed), the finger is held for the time the hold-time formula ([WalkModel])
+ * gives for it, and the followed spot moves by what the formula gives for the time the finger
+ * was really down, stopped by the street's end; a flick puts it on the other end of the stairs.
  *
  * A hold is watched while the finger is down: when a battle starts (the field's menu
  * button goes away) the finger lifts, the time held until the battle is turned into a
@@ -56,6 +57,8 @@ object Route {
         private val ms: DoubleArray, private val dist: DoubleArray, private val beyondPerS: Double,
         val minWalk: Double, val wallMargin: Double, val lagMs: Long, val flickChange: Double,
         val hudLagMs: Long = 150, val darkLevel: Double = 30.0, val stillChange: Double = 1.5,
+        /** The area map's zoom against walk.yaml's (already in [dist]); the hold-time formula is scaled by it too. */
+        val scale: Double = 1.0,
     ) {
         fun distance(holdMs: Double): Double {
             if (holdMs <= 0) return 0.0
@@ -153,9 +156,11 @@ object Route {
         val mini = try { MiniMap.locate(ctx, l, near) } catch (e: Exception) { MacroLog.i("minimap: ${e.message}"); null }
         if (mini != null && !MiniMap.compare) {
             MacroLog.i("$why: the minimap shows (${"%.3f".format(mini.at.x)}, ${"%.3f".format(mini.at.y)}) (${System.currentTimeMillis() - t0}ms)")
+            logRead(ctx, mini.at)
             return mini.at
         }
         val area = areaMap()
+        logRead(ctx, area)
         if (MiniMap.compare) MacroLog.i("minimap check ($why): minimap ${mini?.let { "(${"%.3f".format(it.at.x)}, ${"%.3f".format(it.at.y)}) score ${"%.2f".format(it.score)}/${"%.2f".format(it.other)}" } ?: "none"}, " +
             "area map ${area?.let { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "none"}" +
             (if (mini != null && area != null) ", off by ${"%.3f".format(mini.at.x - area.x)}" else ""))
@@ -225,29 +230,51 @@ object Route {
     private fun reached(): Boolean = stopHere.also { stopHere = false }
 
     // --- the time the finger was really down ------------------------------------------
-    /** How much longer than asked the finger stayed down, on the latest holds that ran their full time. */
+    /** How much longer than asked the finger stayed down, on the latest watched holds that ran their full time. */
     private val lateBy = ArrayDeque<Long>()
     private const val LATE_KEPT = 20
     private const val LATE_NEEDED = 5
-    /** A hold this close (ms) to the usual lateness counts as asked: the hold-time table was measured with that much. */
-    private const val LATE_SLACK_MS = 150L
-    private const val LATE_MOST_MS = 1000L
+    /** Taken for [lateMs] until [LATE_NEEDED] holds were timed (the delay walk.yaml matches). */
+    private const val USUAL_LATE_MS = 100L
+    private const val LATE_MOST_MS = 600L
+    /** A held time more than this (ms) over the asked one is not believed. */
+    private const val HELD_OVER_MOST_MS = 1000L
 
-    /**
-     * The ms to count on top of the asked [askedMs] for a hold whose finger was down [heldMs]: only what is out of the
-     * usual lateness ([before], the latest holds' held less asked), since the table already has that. 0 with too few holds.
-     */
-    fun extraMs(askedMs: Long, heldMs: Long, before: List<Long>): Long {
-        if (before.size < LATE_NEEDED) return 0L
-        val extra = heldMs - askedMs - before.sorted()[before.size / 2]
-        return if (abs(extra) <= LATE_SLACK_MS) 0L else extra.coerceAtMost(LATE_MOST_MS)
-    }
+    /** The usual lateness of the finger's lift from [before] (held less asked), for the hold to ask for. */
+    fun usualLate(before: List<Long>): Long =
+        if (before.size < LATE_NEEDED) USUAL_LATE_MS else before.sorted()[before.size / 2].coerceIn(0L, LATE_MOST_MS)
 
-    private fun countHeld(askedMs: Long, heldMs: Long): Long {
-        val extra = extraMs(askedMs, heldMs, lateBy.toList())
+    fun lateMs(): Long = usualLate(lateBy.toList())
+
+    private fun noteHeld(askedMs: Long, heldMs: Long) {
         lateBy.addLast(heldMs - askedMs)
         while (lateBy.size > LATE_KEPT) lateBy.removeFirst()
-        return extra
+    }
+
+    /** The hold to ask a watched hold for, to walk [d] on the map of [t]. */
+    fun askFor(t: Table, d: Double): Long = WalkModel.askMs(d, lateMs(), t.scale)
+
+    /** The same for one unwatched stroke ([Stick.walk]): its finger is down as long as asked. */
+    private fun strokeFor(t: Table, d: Double): Long = WalkModel.askMs(d, 0L, t.scale)
+
+    // --- what was followed, against what a map read shows ------------------------------
+    private class Followed(val at: Point, val table: Point, val battle: Boolean, val time: Long)
+    @Volatile private var followed: Followed? = null
+    /** A read this far (map x) from the followed spot is of something else: not logged. */
+    private const val LOG_REACH = 0.05
+
+    /**
+     * Log the first map [read] of the party after a hold: the followed spot (hold-time formula), the spot the walk.yaml
+     * table would have followed, and the read, to judge the formula from the trail.
+     */
+    fun logRead(ctx: Context, read: Point?) {
+        val f = followed ?: return
+        if (read == null || abs(read.x - f.at.x) > LOG_REACH || abs(read.y - f.at.y) > AreaNav.ROW_TOL) return
+        followed = null
+        MacroLog.i("position: followed x ${"%.3f".format(f.at.x)}, table x ${"%.3f".format(f.table.x)}, read x ${"%.3f".format(read.x)}" +
+            (if (f.battle) " (after a battle)" else ""))
+        Trail.event(ctx, "position_read", "followed" to listOf(f.at.x, f.at.y), "table" to listOf(f.table.x, f.table.y),
+            "read" to listOf(read.x, read.y), "battle" to f.battle, "age_ms" to System.currentTimeMillis() - f.time)
     }
 
     /** A hold was cut short by a battle since this was last cleared: the position is less sure. */
@@ -269,15 +296,26 @@ object Route {
      */
     fun hold(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean): Point {
         stopHere = false
-        return holdAt(ctx, l, t, from, right, ms, fight, 0)
+        followed = null
+        val table = Shadow(from)
+        val p = holdAt(ctx, l, t, from, right, ms, fight, 0, table)
+        // a hold that ended with a read stands on the read spot: nothing followed to judge
+        if (!readAtEnd) followed = Followed(p, table.at, disturbed, System.currentTimeMillis())
+        return p
     }
 
-    /** [hold], [depth] 1 for the rest of a hold that the camera's stop cut off (it isn't cut off again). */
-    private fun holdAt(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean, depth: Int): Point {
+    /** Where the walk.yaml table alone would have the party (for the trail only). */
+    private class Shadow(var at: Point)
+
+    /**
+     * [hold], [depth] 1 for the rest of a hold that the camera's stop cut off (it isn't cut off again). [ms] is in
+     * walk.yaml's terms (the distance wanted); the finger is held for the formula's time for that distance.
+     */
+    private fun holdAt(ctx: Context, l: AreaNav.Layout, t: Table, from: Point, right: Boolean, ms: Long, fight: () -> Boolean, depth: Int, table: Shadow): Point {
         readAtEnd = false
         var p = from
         var left = t.distance(ms.toDouble())
-        var holdMs = ms
+        var holdMs = askFor(t, left)
         var cancels = 0
         // where the whole hold would end, unclamped: mid-street (not into a wall) when it's inside the street
         val goalRaw = from.x + (if (right) 1 else -1) * t.distance(ms.toDouble())
@@ -383,11 +421,10 @@ object Route {
             if (lateStart > 0) MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the party started walking late (${firstWalk}ms)")
             // a battle's flash with no walking frame seen (a dark scene): "0 ms walked" would walk it all again
             val estimated = battle && lastField == 0L && why?.startsWith("flash") == true && res.stoppedAtMs != null
-            val heldMs = maxOf(res.heldMs, watched)
-            val extra = if (interrupted) 0L else countHeld(holdMs, heldMs)
-            if (extra != 0L) MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the finger was down ${heldMs}ms, ${extra}ms off the usual: counted")
+            val heldMs = maxOf(res.heldMs, watched).coerceAtMost(holdMs + HELD_OVER_MOST_MS)
+            if (!interrupted) noteHeld(holdMs, heldMs)
             val walkedMs = when {
-                !interrupted -> (holdMs - lateStart + extra).coerceAtLeast(0L)
+                !interrupted -> (heldMs - lateStart).coerceAtLeast(0L)
                 estimated -> (res.stoppedAtMs!! - FLASH_AFTER_STOP_MS - DARK_START_LAG_MS).coerceIn(0L, holdMs)
                 // the party stops when the battle starts: the last frame that still looked like the field
                 battle -> (lastField - lag - lateStart).coerceIn(0L, holdMs)
@@ -399,7 +436,11 @@ object Route {
                 (if (interrupted) if (battle) ", battle fought" else ", no battle came" else ""))
             // what the screen did up to an encounter's flash (to learn why the dead stop before it wasn't caught)
             if (battle && why?.startsWith("flash") == true) MacroLog.i("hold trace (ms:brightness/change):$trace; view last moved at ${lastField}ms")
-            val d = t.distance(walkedMs.toDouble())
+            // the stick slid over the whole asked time, however early the walk ended
+            val d = WalkModel.cut(walkedMs, holdMs) * t.scale
+            val tableMs = t.holdMs(left).toLong()
+            val tableBefore = table.at
+            table.at = walked(l, table.at, right, t.distance((if (interrupted) walkedMs.coerceAtMost(tableMs) else (tableMs - lateStart).coerceAtLeast(0L)).toDouble()))
             val pBefore = p
             val leftBefore = left
             p = walked(l, p, right, d)
@@ -429,8 +470,9 @@ object Route {
                 if (stoppedEarly && !came) {
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: the view last moved at ${lastField}ms; no battle came (waited ${System.currentTimeMillis() - waitAt}ms)")
                     val w = (lastField - t.lagMs - lateStart).coerceIn(0L, holdMs)
-                    val dw = t.distance(w.toDouble())
+                    val dw = WalkModel.cut(w, holdMs) * t.scale
                     val stoodAt = walked(l, pBefore, right, dw)
+                    table.at = walked(l, tableBefore, right, t.distance(w.coerceAtMost(tableMs).toDouble()))
                     if (stallHook?.invoke(stoodAt) == true) {
                         if (reached()) return stoodAt
                         // the way is clear: hold the rest from where the view stopped
@@ -438,7 +480,7 @@ object Route {
                         left = leftBefore - dw
                         disturbed = true
                         if (left < t.minWalk) return p
-                        holdMs = t.holdMs(left).toLong()
+                        holdMs = askFor(t, left)
                         return@repeat
                     }
                 }
@@ -447,15 +489,16 @@ object Route {
                     if (stoppedEarly) {
                         // the view stopped moving before the hold's end: that's where the encounter stopped the party
                         val w = (lastField - t.lagMs - lateStart).coerceIn(0L, holdMs)
-                        val dw = t.distance(w.toDouble())
+                        val dw = WalkModel.cut(w, holdMs) * t.scale
                         p = walked(l, pBefore, right, dw)
+                        table.at = walked(l, tableBefore, right, t.distance(w.coerceAtMost(tableMs).toDouble()))
                         left = leftBefore - dw
                         // (it can drift off the area map's after several battles in a row: stairs still read the map first)
                         disturbed = true
                         MacroLog.i("a battle came after ${w}ms of the ${holdMs}ms hold (the view stopped there); " +
                             "${"%.3f".format(left.coerceAtLeast(0.0))} left from (${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})")
                         if (left < t.minWalk) return p
-                        holdMs = t.holdMs(left).toLong()
+                        holdMs = askFor(t, left)
                         return@repeat
                     }
                     if (frames > 5) {
@@ -469,7 +512,8 @@ object Route {
                 // the party started walking late: that time was taken off the walk, so walk it now (no stop short)
                 if (!came && lateStart > 0 && left >= t.minWalk) {
                     MacroLog.i("hold ${if (right) "R" else "L"} $holdMs: walking the ${lateStart}ms the late start took")
-                    Stick.walk(ctx, if (right) 1.0 else -1.0, t.holdMs(left).toLong())
+                    Stick.walk(ctx, if (right) 1.0 else -1.0, strokeFor(t, left))
+                    table.at = walked(l, table.at, right, left)
                     ctx.wait(0.4)
                     if (fight()) { disturbed = true; unseen = true; return p }
                     return walked(l, p, right, left)
@@ -485,7 +529,8 @@ object Route {
                 if (reached() || left < t.minWalk) return p
                 // the goal is the street's end, so holding past it does no harm: the late start's time on top
                 MacroLog.i("walk ${if (right) "right" else "left"}: the view stopped at the map's edge; walking on to the street's end (${"%.3f".format(left)} left), no look")
-                Stick.walk(ctx, if (right) 1.0 else -1.0, t.holdMs(left).toLong() + NORMAL_START_MS)
+                Stick.walk(ctx, if (right) 1.0 else -1.0, strokeFor(t, left) + NORMAL_START_MS)
+                table.at = walked(l, table.at, right, left)
                 ctx.wait(0.4)
                 if (fight()) { disturbed = true; unseen = true; return p }
                 return walked(l, p, right, left)
@@ -516,7 +561,7 @@ object Route {
                 val rest = restOfHold(t, ms, from, p)
                 if (rest < t.minWalk || depth >= 1) { readAtEnd = true; return p }
                 MacroLog.i("holding the rest (${"%.3f".format(rest)}) watched for a battle")
-                return holdAt(ctx, l, t, p, right, t.holdMs(rest).toLong(), fight, depth + 1)
+                return holdAt(ctx, l, t, p, right, t.holdMs(rest).toLong(), fight, depth + 1, table)
             }
             // a battle seen during the hold stopped the party where the view stopped: the spot is followed
             // well enough (see above); anything else leaves it less sure
@@ -527,8 +572,8 @@ object Route {
             if (!battle && res.cancelled && ++cancels >= 2) {
                 // the system keeps cancelling the watched hold: hold the rest in one plain stroke
                 if (left >= t.minWalk) {
-                    val rest = t.holdMs(left).toLong()
-                    Stick.walk(ctx, if (right) 1.0 else -1.0, rest)
+                    Stick.walk(ctx, if (right) 1.0 else -1.0, strokeFor(t, left))
+                    table.at = walked(l, table.at, right, left)
                     ctx.wait(0.4)
                     fight()
                     p = walked(l, p, right, left)
@@ -550,13 +595,15 @@ object Route {
                 }
             }
             if (left < t.minWalk) return p
-            holdMs = t.holdMs(left).toLong()
+            holdMs = askFor(t, left)
         }
         return p
     }
 
     /** What [watchedWalk] saw: ms of the first and the last walking frame (0 = none seen), and whether the system cancelled the gesture. */
-    data class Watched(val firstWalk: Long, val lastWalk: Long, val cancelled: Boolean)
+    data class Watched(val firstWalk: Long, val lastWalk: Long, val cancelled: Boolean,
+                       /** How long the finger was down (ms). */ val heldMs: Long,
+                       /** The time the slide was planned to take: the asked hold (ms). */ val slideMs: Long)
 
     /**
      * One stick hold right/left for [ms] (the gesture of [Stick.walk]), watching only for when the view still scrolled; the finger lifts at
@@ -567,7 +614,9 @@ object Route {
         var last = 0L
         var baseLevel = -1.0
         var prev: org.opencv.core.Mat? = null
+        var watched = 0L
         val res = ctx.hold(PRESS, Stick.end(if (right) 1.0 else -1.0), ms) { held ->
+            watched = held
             val f = ctx.refresh()
             val stepChange = prev?.let { change(it, f.gray) } ?: 0.0
             prev?.release(); prev = f.gray.clone()
@@ -578,17 +627,20 @@ object Route {
             Battle.inBattle(ctx)
         }
         prev?.release()
-        return Watched(first, last, res.cancelled)
+        val held = maxOf(res.heldMs, watched).coerceAtMost(ms + HELD_OVER_MOST_MS)
+        if (res.stoppedAtMs == null && !res.cancelled) noteHeld(ms, held)
+        return Watched(first, last, res.cancelled, held, ms)
     }
 
     /**
-     * The distance still to walk of a cut hold that should have walked [d]: [d] less what the table gives (times the map's [fit]) up to
-     * the last walking frame [lastWalk] (less the battle lag and a late start). Never below 0.
+     * The distance still to walk of a cut hold that should have walked [d]: [d] less what the hold-time formula gives (times the map's
+     * scale and [fit]) up to the last walking frame [lastWalk] (less the battle lag and a late start) of a slide planned to take
+     * [slideMs]. Never below 0.
      */
-    fun cutRest(t: Table, fit: Double, d: Double, firstWalk: Long, lastWalk: Long): Double {
+    fun cutRest(t: Table, fit: Double, d: Double, firstWalk: Long, lastWalk: Long, slideMs: Long): Double {
         val lateStart = if (firstWalk > LATE_START_MS) firstWalk - NORMAL_START_MS else 0L
         val walkedMs = (lastWalk - t.lagMs - lateStart).coerceAtLeast(0L)
-        return (d - t.distance(walkedMs.toDouble()) * fit).coerceAtLeast(0.0)
+        return (d - WalkModel.cut(walkedMs, slideMs) * t.scale * fit).coerceAtLeast(0.0)
     }
 
     /** What is left of a hold of [ms] from [from] once the party is read at [at] (the camera stopped, the party walked on). */

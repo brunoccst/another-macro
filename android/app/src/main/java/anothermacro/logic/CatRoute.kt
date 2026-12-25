@@ -92,7 +92,7 @@ object CatRoute {
         fun num(k: String, d: Double) = (y[k] as? Number)?.toDouble() ?: d
         return Route.Table(list("hold_ms"), list("distance").map { it * scale }.toDoubleArray(), num("beyond_per_s", 0.026) * scale,
             num("min_walk", 0.003), num("wall_margin", 0.008), num("battle_lag_ms", 0.0).toLong(), num("flick_change", 8.0),
-            num("battle_hud_lag_ms", 150.0).toLong(), num("dark_level", 30.0), num("still_change", 1.5))
+            num("battle_hud_lag_ms", 150.0).toLong(), num("dark_level", 30.0), num("still_change", 1.5), scale)
     }
 
     // --- 1-2. the world map ---------------------------------------------------------------
@@ -314,7 +314,7 @@ object CatRoute {
     private fun resync(ctx: Context, w: Walk, why: String, fight: () -> Boolean) {
         Route.disturbed = false
         fun read() = AreaNav.look(ctx) { emptyList() }.candidates.filter { Route.segOf(w.l, it) != null }
-            .minByOrNull { abs(it.x - w.p.x) + 2 * abs(it.y - w.p.y) }
+            .minByOrNull { abs(it.x - w.p.x) + 2 * abs(it.y - w.p.y) }.also { Route.logRead(ctx, it) }
         // no party marker: a battle that is starting hides it. Fight it first, then read again
         val seen = read() ?: run {
             if (fight()) MacroLog.i("$why: no party marker on the map, a battle was starting: fought it, reading the map again")
