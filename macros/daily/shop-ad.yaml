@@ -10,7 +10,7 @@ name: shop-ad
 group: daily
 icon: chest
 description: "Watch the Shop's daily commercial (Menu → Shop → play button) for 10 Chronos Stones."
-templates: [start_game, daily_ads, shop_ad]
+templates: [menu, dialogs, ads, shop]
 params:
   # how long a commercial plays etc.: the Watch Ad options (watch-ad.*), taken over from the basic macro
   max_ads: {default: 3, help: "Stop after this many rewards were received."}

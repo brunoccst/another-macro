@@ -7,7 +7,7 @@ name: otherlands-baruoki-area-4
 group: dungeon
 icon: chest
 description: "Not tested yet. Another Dungeon: Otherlands: Baruoki Region. Area 4. All chests (battles on the way), then the boss."
-templates: [another_dungeon, daily_ads]
+templates: [another_dungeon, menu]
 params:
   # the keys to use (runs with each, red first, then green); keys are never bought
   green_key: {default: true, type: bool, help: "use green keys (Hard)"}

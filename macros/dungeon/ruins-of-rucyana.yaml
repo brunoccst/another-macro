@@ -9,7 +9,7 @@ name: ruins-of-rucyana
 group: dungeon
 icon: chest
 description: "Not tested yet. Another Dungeon: Ruins of Rucyana. The outer chests, the Treasure Room and the exit (the Picture Room is not built)."
-templates: [another_dungeon, daily_ads]
+templates: [another_dungeon, menu]
 params:
   green_key: {default: true, type: bool, help: "use green keys (Hard)"}
   runs: {default: 1, type: number, help: "How many runs in a row. All keys runs until the keys run out."}

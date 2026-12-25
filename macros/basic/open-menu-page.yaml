@@ -7,7 +7,7 @@ name: open-menu-page
 group: basic
 icon: sun
 description: "Basic: open a page of the game's menu (commercials, shop, inbox) with the game open. Other macros run it to reach their page."
-templates: [start_game, daily_ads, shop_ad, inbox]
+templates: [menu, ads, shop, inbox]
 params:
   page: {default: shop, choices: [ads, shop, inbox], help: "Ads = the daily commercials chest, Shop, or Inbox."}
   max_page_taps: {default: 4, help: "give up after this many taps on the page's button"}

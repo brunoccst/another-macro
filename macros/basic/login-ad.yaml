@@ -6,7 +6,7 @@ name: login-ad
 group: basic
 icon: chest
 description: "Basic: watch the daily login-bonus ad offered while the game is open. Other macros run it when the offer shows."
-templates: [start_game, daily_ads]
+templates: [dialogs, ads]
 params:
   max_tries: {default: 3, help: "give up after this many Watch Video taps"}
 # what it does, in order, for the app's "How it works" ({option} = the option's value; run: opens up that macro)

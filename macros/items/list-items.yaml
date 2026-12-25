@@ -5,7 +5,7 @@ name: list-items
 group: items
 icon: chest
 description: "Read the Items menu and save every name and amount on the phone."
-templates: [daily_ads, items]
+templates: [items, menu]
 params:
   lists: {default: "all", help: "all, amounts or gear (counted copy by copy)"}
   from: {default: "", help: "part run: start at this list (its number or name; empty = the first). The first is Currencies"}

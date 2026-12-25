@@ -11,7 +11,7 @@ name: daily-ads
 group: daily
 icon: chest
 description: "Watch the 5 daily commercial groups (Menu → video icon, 1-3 ads each) for the random chest."
-templates: [start_game, daily_ads]
+templates: [menu, dialogs, ads]
 params:
   # how long a commercial plays etc.: the Watch Ad options (watch-ad.*), taken over from the basic macro
   max_ads: {default: 5, help: "Stop after this many chests were received."}
