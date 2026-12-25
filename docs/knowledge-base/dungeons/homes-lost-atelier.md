@@ -184,7 +184,8 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 ### History
 
 - 2026-12-25, red key, Graveyard of Tears: after Take on the trial the painting asked "it will cost 200 Rust Color
-  Stone. Is that okay?" (the game's short name for Rust-colored Magic Stone). The run was lost at the boss.
+  Stone. Is that okay?" (the game's short name for Rust-colored Magic Stone). A picked-up fragment's banner reads "You
+  picked up a sword fragment.". The run was lost at the boss, which asked "Do you wish to continue?" (Quit / Continue).
 - 2026-12-25: Graveyard of Tears built from the pictures, not run.
 - 2026-12-25, red key: cleared with help (painting picked by hand, stopped by hand after the boss). Map 1 clock 15:00,
   map 5 chest Prayer Script x1.
