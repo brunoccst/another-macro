@@ -158,6 +158,7 @@ Recommended Lvl: 72." with Take on the trial / Check the trial's contents / Canc
 | Map | Spot | Phone x, y | Seen | Note |
 |---|---|---|---|---|
 | Collection Room | Graveyard of Sorrow painting | - | 2026-12-25 | by the holds above |
+| Collection Room | Shadowed Hall painting | - | 2026-12-25 | about 3.4 s right of the stair |
 
 After the boss the party is back in the Collection Room by the Bard, who has a "!" (menu: Exchange for an item / Check
 records / Confirm rewards / Cancel). The room then shows no field menu. Up from the Bard's side is the back door: "You can
@@ -170,6 +171,8 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### Fallbacks left
 
+- Shadowed Hall, for the next run: whether a sack opens and what it holds (also the market's sack and where it hangs),
+  what the stair's "!" asks, how long the corridor's walk is, whether the macro's flick, lining-up and waves work alone.
 - Graveyard of Tears: the walk scale, whether a fragment's
   "!" shows as a sack's does and what it says, which start the area map shows, and whether flicks take the stairs.
 - The macro's painting walk, its way out by the back door and the sparkle search were written after the run, not run on
@@ -183,6 +186,9 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-25, red key, Shadowed Hall: the first flick at the painting's stair did not take and was not checked, so the macro
+  walked along the lower row; the corridor was run as the trap room. Cleared partly by hand. Painting walk, corridor, stair and
+  market steps were then built from the run.
 - 2026-12-25: Glow built from the pictures; locked, so never run.
 - 2026-12-25, red key, Graveyard of Tears: after Take on the trial the painting asked "it will cost 200 Rust Color
   Stone. Is that okay?" (the game's short name for Rust-colored Magic Stone). A picked-up fragment's banner reads "You
@@ -201,13 +207,17 @@ option `pay_entry` is on; the rewards list says a clear gives 200.
 
 ### Extra: Shadowed Hall, as the macro runs it
 
-Not seen on the phone. The painting is taken to be further right than both Graveyards, about 3 s from the stair, and
-to name the "Shadowed Hall" and level 72. No trap is used. The six sacks are opened in one round from the arrival spot
-(about 31 s of walking), then the nearest enemy on the area map is walked to; with none to be seen the four ends of the
-middle and bottom streets are walked in turn. The run tells its battles, turns and time.
+Run once on the phone, partly by hand (2026-12-25, red key, party 10): cleared and left. The macro's own run of these steps
+has not been seen.
 
-Not found in any source, so the first run has to show it: whether touching an enemy starts a battle, what counts as a
-turn, how a wave starts, what a sack holds, what an enemy looks like on the area map, and where the boss is fought.
+| Map (title) | What was seen | What the macro does |
+|---|---|---|
+| Collection Room | from the stair the painting is about 3.4 s right (Graveyard of Tears at 2.2 s); the stair shows a floor arrow. The painting says "The Shadowed Hall." and "Take on the trial?", level 72, free | checks that the flick took the stair, then walks |
+| Painting Trial - Shadowed Hall | a corridor; a gate at the left end. Its "!": "Your items will not be shown..." then "Move to the Shadowed Hall Trap Room? *You will not be able to return." | walks left until the "!", Yes |
+| Painting Trial - Shadowed Hall Trap Room | the streets, stairs and six sack spots match the area map. 10 battles (2 waves of 5), about 10 s each, started by touch. Enemies roam; one may wait to be walked to. No "!" at a sack when passing (a green sparkle shows on the spot). After the waves a stair icon shows on the top street in the middle; its "!" leads on | walks to the six sacks, then to the nearest enemy, then to the stair |
+| Painting Trial - Shadowed Hall Market | the chest left of the stair ("!"), one sack on the map, further left "A major trial awaits you beyond this point. Proceed?": Deluded Beast | chest, then the boss |
+
+Seen on reward screens: the market chest gave Murmur Script x2. No trap was used.
 
 ### Extra: Glow, as the macro runs it
 

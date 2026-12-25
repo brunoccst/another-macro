@@ -6,7 +6,7 @@ name: grind-battles
 group: basic
 icon: swords
 description: "Basic: walk back and forth on this map and fight every encounter (with the battle macro and its skills), repeat."
-templates: [grind_battles]
+picture_folders: [battle]
 params:
   battles: {default: 10, help: "stop after this many battles (0 = no limit); with until_cleared it is the safety cap"}
   until_cleared: {default: false, type: bool, help: "Stop when the game says \"The enemies have disappeared\"."}

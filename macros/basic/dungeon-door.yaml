@@ -11,7 +11,7 @@
 name: dungeon-door
 group: basic
 icon: crystal
-templates: [another_dungeon]
+picture_folders: [another_dungeon]
 description: "Basic: go to an Another Dungeon's door and open its panel (Hard / Very Hard in view). Every dungeon macro runs it."
 params:
   mode: {default: travel, choices: [travel, map_doors, survey], help: "Travel: open one panel. Map doors: check known doors. Survey: read every panel. No key spent."}

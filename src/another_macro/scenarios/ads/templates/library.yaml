@@ -1,0 +1,46 @@
+# The daily commercials' offers: the login bonus and the ad chest. Captured on a 2400x1080 phone.
+templates:
+  ad_offer_header:
+    file: ad_offer_header.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.35
+    - 0.3667
+    - 0.3
+    - 0.1556
+    notes: '"Reward for Watching Video" in the daily login-bonus ad offer (Get 20
+      Chronos Stones... for watching a commercial).'
+  watch_video_button:
+    file: watch_video_button.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.4625
+    - 0.5889
+    - 0.2542
+    - 0.1926
+    notes: '"Watch Video" button of the daily ad offer. Always taken.'
+  ad_offer_title:
+    file: ad_offer_title.png
+    ref: [2400, 1080]
+    region: [0.35, 0.24, 0.3, 0.12]
+    notes: '"Receive rewards by watching the commercial!" title of the daily ad chest.'
+  ad_watch_button:
+    file: ad_watch_button.png
+    ref: [2400, 1080]
+    region: [0.48, 0.74, 0.2, 0.14]
+    notes: '"Watch Video" text of the button (the n/5 counter below it is read by OCR).'
+  ad_dont_watch_button:
+    file: ad_dont_watch_button.png
+    ref: [2400, 1080]
+    region: [0.3, 0.74, 0.22, 0.2]
+    notes: '"Don''t Watch" button: closes the ad chest.'
+screens:
+  ad_offer:
+    require:
+    - ad_offer_header
+  ad_chest:
+    require: [ad_offer_title]

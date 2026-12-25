@@ -1,0 +1,65 @@
+# Boxes that pop up over a screen, and their buttons. Captured on a 2400x1080 phone.
+templates:
+  dialog_ok_button:
+    file: dialog_ok_button.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.3875
+    - 0.5426
+    - 0.225
+    - 0.1833
+    notes: '"OK" button on the reward-delivered dialog.'
+  dialog_close_button:
+    file: dialog_close_button.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.3875
+    - 0.7787
+    - 0.225
+    - 0.1833
+    notes: '"Close" button on the premium thank-you dialog.'
+  confirm_ok_button:
+    file: confirm_ok_button.png
+    ref: [2400, 1080]
+    region: [0.38, 0.64, 0.24, 0.22]
+    notes: '"OK" of the "Confirm / Rewards received" box after the chest opens.'
+  premium_thanks:
+    file: premium_thanks.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.3208
+    - 0.6537
+    - 0.3583
+    - 0.1444
+    notes: '"Another Eden Development Team" line of the premium-subscriber thank-you
+      shown instead of the ad.'
+  reward_inbox_thanks:
+    file: reward_inbox_thanks.png
+    ref:
+    - 2400
+    - 1080
+    region:
+    - 0.3375
+    - 0.263
+    - 0.3271
+    - 0.1463
+    notes: '"Thank you for watching." dialog: the ad reward went to the inbox.'
+screens:
+  ok_dialog:
+    require: [dialog_ok_button]
+  shop_ok_dialog:
+    require: [dialog_ok_button]
+  reward_confirm:
+    require: [confirm_ok_button]
+  premium_thanks:
+    require:
+    - premium_thanks
+  ad_reward:
+    require:
+    - reward_inbox_thanks

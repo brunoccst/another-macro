@@ -355,6 +355,10 @@ object AnotherDungeon {
     private const val BOSS_STEPS = 48
     /** A room of waves: walks with no battle before the run stops. */
     private const val QUIET_WALKS = 16
+    /** The step "door": walks of half a second tried before giving up. */
+    private const val DOOR_WALKS = 16
+    /** The painting's stair: the walk before each flick (ms; + is right). */
+    private val STAIR_NUDGES = listOf(0L, -150L, 300L, -450L)
     private const val OUT_TRIES = 3
     /** Most talk boxes tapped through at a painting or with the trader. */
     private const val TALK_BOXES = 8
@@ -609,7 +613,8 @@ object AnotherDungeon {
                 door = m["door"]?.toString(),
                 trap = (m["trap_room"] as? Map<*, *>)?.let { t ->
                     fun spots(k: String) = lists(t[k]).map { Point(it[0], it[1]) }
-                    TrapRoom.Room(spots("sacks"), spots("fixtures"), spots("ways_in"))
+                    TrapRoom.Room(spots("sacks"), spots("fixtures"), spots("ways_in"),
+                        (t["stair"] as? List<*>)?.map { (it as Number).toDouble() }?.let { Point(it[0], it[1]) })
                 },
             )
         }
@@ -5320,14 +5325,15 @@ object AnotherDungeon {
      * Watch for the "!" for up to [seconds] and open it. Logs the best bubble score seen when it
      * doesn't show (how close the template came).
      */
-    private fun waitBubble(r: Run, seconds: Double): Boolean {
+    private fun waitBubble(r: Run, seconds: Double, press: Boolean = true): Boolean {
         val end0 = System.currentTimeMillis() + (seconds * 1000).toLong()
         var best = 0.0
         var frames = 0
         var fights = 0
         var end = end0
         while (System.currentTimeMillis() < end) {
-            if (openBubble(r)) return true
+            if (press) { if (openBubble(r)) return true }
+            else if (r.ctx.refresh().let { r.ctx.find(BUBBLE) ?: r.ctx.find(BUBBLE_CORE) } != null) return true
             // a battle that starts as the party stops hides the "!": fight it and look again at the same spot
             if (fights < 3 && Battle.inBattle(r.ctx) && fight(r)) {
                 fights++
@@ -7123,6 +7129,7 @@ object AnotherDungeon {
             "settle" -> "waiting for the next map to show"
             "painting" -> "walking to the painting and taking on its trial"
             "sacks" -> "opening the room's sacks"
+            "door" -> "walking to the room's way on"
             "waves" -> "fighting the enemies as they come, then the boss"
             "rucyana_entrance" -> "the entrance room's door"
             "rucyana" -> "the teleporter, the outer chests and the exit's inscription"
@@ -7540,7 +7547,12 @@ object AnotherDungeon {
                 "DOWN" -> AreaNav.flickSettled(ctx, up = false)
                 // "settle": a fade to another map is over when the field shows (the next map's title is read by the loop)
                 "SETTLE" -> { ctx.wait(1.0); waitForField(ctx, 8) }
-                // "sacks" / "waves": the trap room's sacks in their stored order, then its enemies until the boss is beaten
+                // "door L": walk that way until a "!" shows, press it and answer Yes to its question (a room's way on)
+                "DOOR" -> {
+                    wayOn(r, if (parts.getOrNull(1)?.uppercase() == "R") 1.0 else -1.0)
+                    return
+                }
+                // "sacks" / "waves": the trap room's sacks in their stored order, then its enemies until the boss or the stair
                 "SACKS" -> openSacks(r, trapRoom(r, ms))
                 "WAVES" -> fightWaves(r, trapRoom(r, ms))
                 // "painting": walk to the chosen painting and take on its trial
@@ -8231,6 +8243,52 @@ object AnotherDungeon {
         return got
     }
 
+    /**
+     * The step "door": short walks toward [dir] until a "!" shows, then its talk, answered Yes when it spends nothing.
+     * Stops the run when no "!" asked anything.
+     */
+    private fun wayOn(r: Run, dir: Double) {
+        val ctx = r.ctx
+        for (step in 0 until DOOR_WALKS) {
+            FieldCheck.clear(ctx, "walking to the way on")
+            if (fight(r)) continue
+            if (pressWayOn(r)) return
+            Stick.walk(ctx, dir, 500)
+            ctx.wait(0.5)
+        }
+        Trail.missing(ctx, "map ${r.map + 1}: no \"!\" that asks to go on", r.trailFields())
+        ctx.stop("${r.spec.name}: stopped, no way on was found (map ${r.map + 1}); key spent, party still inside")
+    }
+
+    /** A "!" on screen is pressed and its boxes tapped through to a question; Yes when it spends nothing. True then. */
+    private fun pressWayOn(r: Run): Boolean {
+        val ctx = r.ctx
+        ctx.refresh()
+        val b = ctx.find(BUBBLE) ?: ctx.find(BUBBLE_CORE) ?: return false
+        ctx.tap(b); ctx.wait(1.0)
+        for (box in 0 until TALK_BOXES) {
+            val text = stableText(ctx)
+            val lines = ctx.readText()
+            val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
+            if (yes != null) {
+                MacroLog.i("way on: ${text.take(160)}")
+                if (Price.refuses(text) || !DoorChoice.mayAnswerYes(text, r.spec.currency)) {
+                    lines.firstOrNull { Ocr.norm(it.text) == "no" }?.let { ctx.tapExact(it.center); ctx.wait(1.5) }
+                    return false
+                }
+                ctx.tapExact(yes.center); ctx.wait(2.5)
+                waitForField(ctx, 15)
+                r.expect = r.map + 1; r.moved = true
+                return true
+            }
+            ctx.refresh()
+            if (ctx.find("field_menu_button") != null || Battle.inBattle(ctx)) return false
+            ctx.tap(Point(0.5, 0.85)); ctx.wait(1.0)
+        }
+        closeBox(r)
+        return false
+    }
+
     private fun openSacks(r: Run, ms: MapSpec) {
         val ctx = r.ctx
         val layout = ms.layout
@@ -8254,8 +8312,10 @@ object AnotherDungeon {
     }
 
     /**
-     * The waves and the boss: the area map is read for an enemy ([TrapRoom.enemies]) and the nearest walked to; with none
-     * to be seen the stored ways in are walked in turn. Stops after [QUIET_WALKS] walks with no battle.
+     * The waves (and the boss, when it is in this room): the area map is read for an enemy ([TrapRoom.enemies]) and the
+     * nearest walked to; with none to be seen the stored ways in are walked in turn, and the stored stair is tried once
+     * its icon shows (or after two walks with no battle): its "!" ends the step. Stops after [QUIET_WALKS] walks with no
+     * battle.
      */
     private fun fightWaves(r: Run, ms: MapSpec) {
         val ctx = r.ctx
@@ -8286,6 +8346,13 @@ object AnotherDungeon {
             Trail.event(ctx, "trap_room", "party" to view.party?.let { listOf(it.x, it.y) }, "icons" to icons.map { listOf(it.x, it.y) },
                 "enemies" to seen.map { listOf(it.x, it.y) })
             val enemy = seen.firstOrNull()
+            val stair = room.stair?.takeIf { s -> enemy == null && (quiet >= 2 || icons.any { TrapRoom.same(it, s) }) }
+            if (stair != null) {
+                task(r, "Map ${r.map + 1}: no enemy left: walking to the stair at ${fmt(stair)}")
+                searchWalk(r, layout, stair, "walking to the stair at ${fmt(stair)}", planned = true)
+                if (fight(r)) continue
+                if (waitBubble(r, 1.5, press = false) && pressWayOn(r)) { r.trapReport = told(); return }
+            }
             val to = enemy ?: room.waysIn[way++ % room.waysIn.size]
             task(r, "Map ${r.map + 1}: " + if (enemy != null) "walking to the enemy at ${fmt(to)}" else "no enemy on the map: walking to the way in at ${fmt(to)}")
             searchWalk(r, layout, to, if (enemy != null) "walking to an enemy at ${fmt(to)}" else "walking to a way in at ${fmt(to)}", planned = true)
@@ -8483,8 +8550,8 @@ object AnotherDungeon {
         for (step in r.spec.enter) {
             val p = step.trim().uppercase().split(Regex("\\s+"))
             when (p[0]) {
-                "UP" -> AreaNav.flickSettled(ctx, up = true)
-                "DOWN" -> AreaNav.flickSettled(ctx, up = false)
+                "UP" -> paintingStairs(r, up = true)
+                "DOWN" -> paintingStairs(r, up = false)
                 "L", "R" -> { Stick.walk(ctx, if (p[0] == "L") -1.0 else 1.0, p.getOrNull(1)?.toLongOrNull() ?: 500); ctx.wait(0.5) }
                 else -> MacroLog.i("unknown painting step '$step'")
             }
@@ -8542,6 +8609,29 @@ object AnotherDungeon {
         Trail.missing(ctx, "map ${r.map + 1}: the painting's \"!\" was not found", r.trailFields())
         val locked = r.spec.needs?.let { " (is the side story \"${it.story}\" finished?)" } ?: ""
         ctx.stop("${r.spec.name}: stopped, the painting was not found$locked; " + (if (r.entered) "key spent, " else "") +
+            "party still inside. Take on the painting by hand, then start again with from = ${r.map + 2} (no key is spent)")
+    }
+
+    /**
+     * The flick at the painting's stair, checked: a climb moves the view. While it doesn't, a short walk to either side
+     * and another flick; with none taking, the run stops before anything along the wrong row is pressed.
+     */
+    private fun paintingStairs(r: Run, up: Boolean) {
+        val ctx = r.ctx
+        for (nudge in STAIR_NUDGES) {
+            if (nudge != 0L) { Stick.walk(ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); ctx.wait(0.4) }
+            val before = ctx.refresh().gray.clone()
+            AreaNav.flickSettled(ctx, up)
+            val change = Route.change(before, ctx.refresh().gray)
+            before.release()
+            MacroLog.i("painting stair flick: screen change ${"%.1f".format(change)}")
+            if (change >= Route.table(ctx).flickChange) {
+                if (nudge != 0L) r.searched += "map ${r.map + 1}: the painting's stair was not under the first flick"
+                return
+            }
+        }
+        Trail.missing(ctx, "map ${r.map + 1}: the flick at the painting's stair did not take", r.trailFields())
+        ctx.stop("${r.spec.name}: stopped, the stair to the painting was not taken; " + (if (r.entered) "key spent, " else "") +
             "party still inside. Take on the painting by hand, then start again with from = ${r.map + 2} (no key is spent)")
     }
 

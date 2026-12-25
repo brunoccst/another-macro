@@ -1,7 +1,7 @@
 # One run of the Home's Lost Atelier Another Dungeon (Antiquity era, red keys): across the Collection Room to a painting,
 # that painting's maps (every sparkle or Sword Fragment by a fixed walk, fighting the battles on the way), then the boss
-# room (the chest, then the boss). Graveyard of Tears has one painting map, one of four starts. The Shadowed Hall is one trap
-# room: its sacks, then the waves and the boss (no traps are used). Glow is two combat areas round an entrance, then the boss. The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
+# room (the chest, then the boss). Graveyard of Tears has one painting map, one of four starts. The Shadowed Hall is a
+# corridor, a trap room (its sacks, then the waves; no traps are used) and a market (the chest, then the boss). Glow is two combat areas round an entrance, then the boss. The clock is noted at every map. One run was seen on the phone (2026-12-25, with help); the
 # maps are read off the wiki's pictures (docs/knowledge-base/dungeons/homes-lost-atelier.md).
 # Never buys keys and never trades with the Bard; the only stones spent are a painting's entry (option pay_entry).
 # Start it anywhere on the field (go_to_door walks to the door) or inside the dungeon.
@@ -14,5 +14,5 @@ params:
   red_key: {default: true}
   route: {default: graveyard_of_sorrow, choices: [graveyard_of_sorrow, graveyard_of_tears, shadowed_hall, glow], help: 'Painting: Sorrow (72), Tears (80, 200 Rust stones), Shadowed Hall (72) or Glow (72, story-locked).'}
   sparkles: {help: 'Pick up the stones on the ground (in Tears: the Sword Fragments, which weaken the boss).'}
-  # part runs (macroforge Parts): 1 = the Collection Room, 2 to 4 = the painting's maps, 5 = the boss room
+  # part runs (macroforge Parts): 1 = the Collection Room, 2 to 4 = the painting's maps, 5 = the boss room (Shadowed Hall: 2 corridor, 3 trap room, 4 market)
   from: {help: 'First map to run (number or name; 1 Collection Room, 5 boss room). Past map 1 no key is spent.'}

@@ -1,14 +1,6 @@
-# Templates for the inbox macro (Menu → Inbox, open every item not opened yet).
-# Cut from 1024x461 connector screenshots and upscaled to the 2400x1080 reference, hence the
-# lower thresholds and the extra scales.
+# The inbox list and an opened item. Cut from 1024x461 connector screenshots and upscaled to the
+# 2400x1080 reference, hence the lower thresholds and the extra scales.
 templates:
-  menu_inbox_button:
-    file: menu_inbox_button.png
-    ref: [2400, 1080]
-    region: [0.78, 0.72, 0.15, 0.26]
-    threshold: 0.75
-    scales: [0.9, 1.0, 1.1]
-    notes: '"Inbox" label of the open Menu bar''s inbox button (bottom right; the count badge above it is left out).'
   inbox_title:
     file: inbox_title.png
     ref: [2400, 1080]

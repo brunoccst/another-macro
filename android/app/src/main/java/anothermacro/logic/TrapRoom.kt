@@ -8,9 +8,10 @@ import kotlin.math.abs
  * docs/knowledge-base/dungeons/homes-lost-atelier.md). Only reading here; AnotherDungeon.kt walks and taps.
  */
 object TrapRoom {
-    /** [sacks] in the order they are opened, [fixtures] (other icons that stay where they are) and [waysIn] (where enemies come from). */
-    data class Room(val sacks: List<Point>, val fixtures: List<Point>, val waysIn: List<Point>) {
-        fun map(f: (Point) -> Point) = Room(sacks.map(f), fixtures.map(f), waysIn.map(f))
+    /** [sacks] in the order they are opened, [fixtures] (other icons that stay where they are), [waysIn] (where enemies
+     *  come from) and [stair] (the way on, shown when the waves are over). */
+    data class Room(val sacks: List<Point>, val fixtures: List<Point>, val waysIn: List<Point>, val stair: Point? = null) {
+        fun map(f: (Point) -> Point) = Room(sacks.map(f), fixtures.map(f), waysIn.map(f), stair?.let(f))
     }
 
     /** How near a stored icon an icon on screen counts as that one. */
@@ -28,7 +29,7 @@ object TrapRoom {
      * marker and not in [ruledOut] (spots walked to where nothing came). Each on its street, nearest the party first.
      */
     fun enemies(icons: List<Point>, party: Point?, layout: AreaNav.Layout, room: Room, ruledOut: List<Point>): List<Point> {
-        val still = room.sacks + room.fixtures + ruledOut + listOfNotNull(party)
+        val still = room.sacks + room.fixtures + ruledOut + listOfNotNull(party, room.stair)
         val found = icons.filter { i -> still.none { same(i, it) } }.mapNotNull { i ->
             layout.segs.filter { i.x >= it.x1 - PAST_END && i.x <= it.x2 + PAST_END && i.y - it.y in -ABOVE..BELOW }
                 .minByOrNull { abs(i.y - it.y) }?.let { s -> Point(i.x.coerceIn(s.x1, s.x2), s.y) }
