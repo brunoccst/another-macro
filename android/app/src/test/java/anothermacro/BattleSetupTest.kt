@@ -43,6 +43,10 @@ class BattleSetupTest {
         val gold = Battle.Rgb(235, 205, 125)
         assertEquals(2, Battle.selected { x, _ -> if (x > 0.32 && x < 0.43) gold else Battle.Rgb(240, 250, 255) })
         assertNull(Battle.selected { _, _ -> dark })
+        // under a purple effect the gold frame is only partly warm, and still the warmest
+        assertEquals(0, Battle.selected { x, y -> if (x < 0.22 && (y < 0.93 || x < 0.16)) Battle.Rgb(225, 200, 160) else Battle.Rgb(150, 160, 250) })
+        // a warm flash over every frame marks none
+        assertNull(Battle.selected { _, _ -> gold })
     }
 
     @Test fun `the boss has its own options`() {
