@@ -12,7 +12,7 @@ name: toto-theater-world
 base: another-dungeon
 description: "Another Dungeon: Toto Theater World (Very Hard, 1 red key). Secret Factory medal missions, the Souvenir Sams, the exit."
 options: [buy_pass, world, all_chests, sparkles, discover_sparkles]
-without: [green_key, hunt_horrors, defeat_all, clear_max_battles, boss_skill_1, boss_skill_2, boss_skill_3, boss_skill_4]
+without: [green_key, hunt_horrors, defeat_all, clear_max_battles, boss_skill_1, boss_skill_2, boss_skill_3, boss_skill_4, boss_another_force, boss_af_start, boss_af_skill_1, boss_af_skill_2, boss_af_skill_3, boss_af_skill_4]
 params:
   red_key: {default: true, help: Spend red keys. Off = only pick the party.}
   party: {default: 10}

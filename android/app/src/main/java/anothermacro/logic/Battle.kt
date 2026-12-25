@@ -12,6 +12,9 @@ import macroforge.*
  * skills are set on the first command screen of the battle (the game keeps them for
  * the following turns) and Attack is pressed every turn.
  *
+ * A [Setup] can also say to use Another Force ([AnotherForce]): from how full a bar, and which skill each slot
+ * repeats while it runs.
+ *
  * Never tap the ">>" button in the battle's top bar (template battle_speed_button): it is
  * the battle speed toggle, not Auto, and the speed is the player's choice.
  */
@@ -29,17 +32,40 @@ object Battle {
 
     val SKILL_CHOICES = listOf("auto", "1", "2", "3", "4")
 
-    data class Setup(val skills: List<String>) {
+    val AF_CHOICES = listOf("same", "attack", "1", "2", "3", "4")
+
+    /** Use Another Force from a [full] or a half bar; [skills] = per slot "auto" (normal attack) or "1".."4". */
+    data class AnotherForce(val full: Boolean, val skills: List<String>) {
+        override fun toString() = "from ${if (full) "a full" else "half a"} bar, " +
+            skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" }
+    }
+
+    data class Setup(val skills: List<String>, val anotherForce: AnotherForce? = null) {
         val allAuto get() = skills.all { it == "auto" }
-        override fun toString() = skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" }
+        override fun toString() = skills.withIndex().joinToString(" ") { (i, s) -> "${i + 1}:$s" } +
+            (anotherForce?.let { ", Another Force $it" } ?: "")
 
         companion object {
             val AUTO = Setup(List(4) { "auto" })
 
-            /** From params `<prefix>1` .. `<prefix>4` (e.g. skill_1, boss_skill_1); missing ones are auto. */
-            fun from(params: Map<String, String>, prefix: String) = Setup((1..4).map { i ->
-                params["$prefix$i"]?.trim()?.lowercase()?.removeSuffix(".0")?.takeIf { it in SKILL_CHOICES } ?: "auto"
-            })
+            /**
+             * From params `<prefix>1` .. `<prefix>4` (e.g. skill_1, boss_skill_1); missing ones are auto. Another Force
+             * comes from another_force, af_start and af_skill_1..4, with the prefix's lead (boss_another_force, ...).
+             */
+            fun from(params: Map<String, String>, prefix: String): Setup {
+                fun value(key: String) = params[key]?.trim()?.lowercase()?.removeSuffix(".0")
+                val skills = (1..4).map { i -> value("$prefix$i")?.takeIf { it in SKILL_CHOICES } ?: "auto" }
+                val lead = prefix.removeSuffix("skill_")
+                if (value("${lead}another_force") !in setOf("on", "true")) return Setup(skills)
+                val during = (1..4).map { i ->
+                    when (val v = value("${lead}af_skill_$i")?.takeIf { it in AF_CHOICES } ?: "same") {
+                        "same" -> skills[i - 1]
+                        "attack" -> "auto"
+                        else -> v
+                    }
+                }
+                return Setup(skills, AnotherForce(value("${lead}af_start") == "full", during))
+            }
         }
     }
 

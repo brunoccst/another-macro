@@ -40,6 +40,12 @@ params:
   boss_skill_2: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 2: auto or skill 1-4.', section: Boss fight}
   boss_skill_3: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 3: auto or skill 1-4.', section: Boss fight}
   boss_skill_4: {default: auto, choices: [auto, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss fight, party slot 4: auto or skill 1-4.', section: Boss fight}
+  boss_another_force: {default: "off", choices: ["on", "off"], show_if: boss_setup, help: Use Another Force against the boss., section: Boss fight}
+  boss_af_start: {default: half, choices: [half, full], show_if: boss_setup, help: How full the bar must be before it starts., section: Boss fight}
+  boss_af_skill_1: {default: same, choices: [same, attack, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss Another Force, slot 1: same = its boss skill.', section: Boss fight}
+  boss_af_skill_2: {default: same, choices: [same, attack, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss Another Force, slot 2: same = its boss skill.', section: Boss fight}
+  boss_af_skill_3: {default: same, choices: [same, attack, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss Another Force, slot 3: same = its boss skill.', section: Boss fight}
+  boss_af_skill_4: {default: same, choices: [same, attack, 1, 2, 3, 4], show_if: boss_setup, help: 'Boss Another Force, slot 4: same = its boss skill.', section: Boss fight}
   go_to_door: {default: true, type: bool, help: Travel to the dungeon door from anywhere. Off = start next to the door or inside., section: Test runs}
   # part runs (macroforge Parts): only some maps of the dungeon, or a dry run that walks the route and taps nothing
   from: {default: '', help: First map to run (number or name). Past map 1 no key is spent., section: Test runs}

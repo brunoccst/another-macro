@@ -160,7 +160,7 @@ The game plugin (`android/app/src/main/java/anothermacro/logic/AnotherEdenPlugin
 
 | Step | |
 |---|---|
-| `fight: skill_` | fight the battle on screen with `skill_1`..`skill_4` |
+| `fight: skill_` | fight the battle on screen with `skill_1`..`skill_4` and the Another Force options |
 | `another_dungeon: <id>` | run that Another Dungeon (`AnotherDungeon.kt`) |
 | `phantom_crystal: true` | the Phantom Crystal Dimension with a White Key (`PhantomCrystal.kt`) |
 | `find_feather`, `read_cat_clues`, `cat_daily` | the cat scratchbook (`CatDaily.kt`, `CatRoute.kt`) |
@@ -245,7 +245,7 @@ A macro runs another one with `run:` and goes on when it ends:
 | Basic macro | What it does | Used by |
 |---|---|---|
 | `watch-ad` | waits out the commercial that just started, presses Back to close it (again if needed), taps the reward dialog's OK (or the premium thank-you's Close) | `start-game`, `daily-ads`, `shop-ad` |
-| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn; never changes the battle speed; a lost battle's "Do you wish to continue?" is answered Quit, never Continue); ends with `won` / `none` / `failed: party lost` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
+| `battle` | fights the battle on screen to its end; `skill_1`..`skill_4` = auto or skill 1-4 per party slot (all auto = plain Attack every turn); `another_force` (off), `af_start` (half or full) and `af_skill_1`..`4` (same, attack, 1-4) say when to use Another Force and what each slot repeats in it (never changes the battle speed; a lost battle's "Do you wish to continue?" is answered Quit, never Continue); ends with `won` / `none` / `failed: party lost` | `grind-battles`, the cat hunt's and the cat routine's encounters; the Another Dungeon fights use its skills (the boss: the dungeon's boss skills when set) |
 | `grind-battles` | walks back and forth and runs `battle` for every encounter, until `battles` are won | for clearing a map |
 | `open-menu` | from the field, opens the game's menu | `open-menu-page`, `pick-party` |
 | `open-menu-page` | opens one page of the menu (`page`: `ads` = the commercials chest, `shop`, `inbox`) with the game open (it never opens it): runs `open-menu` on the field, then taps the page's button; ends with `<page> open` (or `no commercials left today` for `ads`) | `daily-ads`, `shop-ad`, `inbox` |
