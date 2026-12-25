@@ -140,6 +140,13 @@ These hold for macros you write and for any phone work you do.
 - Exception (the user, 2026-12-02): Toto Medals are not real currency. A macro may spend them in
   the Toto Theater World shop (the Souvenir Pass, 10 medals), and logs every spend in the run
   outcome. Everything else in this list stays. The mission swap machine stays Cancel.
+- Dungeon shops (the user, 2026-12-25). An upgrade bought once and kept is the player's to buy: no stored position,
+  no option. A macro buys an item that can be bought again and again only when either basically every player wants it
+  or the run needs it (Toto's Souvenir Pass), or its shop can be reached only during a run, by luck (an area that
+  opens by chance). An optional reward in a shop that can always be reached is the player's to buy. A macro confirms
+  only after reading the item's name and exact price (`ShopOffer.kt`); otherwise it closes the shop and says so in the
+  run outcome. Which shop is which:
+  [another-dungeon.md](docs/knowledge-base/another-dungeon.md#dungeon-shops).
 - Exception (the user, 2026-12-24): any in-game currency except Chronos Stones may be spent (for example
   Rust-colored Magic Stones to enter a painting); each spend is logged in the run outcome. Chronos Stones are never
   spent, and a currency sold for real money still needs asking.
