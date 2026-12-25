@@ -27,7 +27,7 @@ import yaml
 from .dungeon_routes import WalkTable
 
 ROOT = Path(__file__).resolve().parents[2]
-RULES = Path(__file__).resolve().parent / "scenarios" / "another_dungeon" / "templates" / "recording_rules.yaml"
+RULES = Path(__file__).resolve().parents[2] / "macros" / "pictures" / "another_dungeon" / "recording_rules.yaml"
 _TOOL = ROOT / "core" / "tools" / "macroforge_recording.py"
 if not _TOOL.is_file():
     raise ImportError(f"{_TOOL} is missing: run `git submodule update --init` (and bump core to a version with the recorder)")

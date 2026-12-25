@@ -15,7 +15,7 @@ How the files point to each other:
 flowchart LR
     macro["macros/&lt;group&gt;/&lt;name&gt;.yaml<br/>screens, handlers, options"]
     base["macros/shared/<br/>what dungeon macros share"]
-    templates["templates<br/>library.yaml and PNG crops"]
+    templates["macros/pictures/&lt;folder&gt;/<br/>library.yaml, PNG crops, data files"]
     other["other macros"]
     game["game.yaml"]
     plugin["AnotherEdenPlugin.kt"]
@@ -50,7 +50,7 @@ flowchart LR
 
 A macro is a YAML file in `macros/<group>/`. The app takes a screenshot, finds the first screen in `screens:` that
 matches it, runs that screen's `handlers:`, and repeats until a handler stops the run. A screen is recognised by
-**templates**: small crops of buttons or icons, kept in the folders the macro lists. A handler does one small step
+**templates**: small crops of buttons or icons, kept in the `macros/pictures/` folders the macro lists (`common` always). A handler does one small step
 (tap, wait, run another macro), and the next screenshot decides what comes after. If nothing matches, `unknown:` runs.
 
 ```mermaid
@@ -144,9 +144,9 @@ A dungeon that no run has confirmed has `tested: false`, and its maps `unchecked
   `basic`, `other` (game.yaml `groups:`). `.github/workflows/macros.yml` packs them
   (macro-forge's `core/tools/macroforge_pack.py`, with game.yaml `pack:` and `plugin_steps:`) as
   `macros-<branch>`.
-- Pictures (templates): `src/another_macro/assets/templates/library.yaml` (the `common` folder) and
-  `src/another_macro/scenarios/<folder>/templates/library.yaml` (a folder a macro lists in
-  `picture_folders:`).
+- Pictures (templates) and data files: `macros/pictures/common/` (always loaded) and
+  `macros/pictures/<folder>/` (a folder a macro lists in `picture_folders:`), each with its
+  `library.yaml`.
 - `python -m pytest -q tests/test_macro_pack.py` checks every library macro: YAML, names, groups,
   picture folders, that every `run:` names a macro that exists, and each macro's "How it works".
 - `macros/basic/grind-battles.yaml` is a complete example.
@@ -177,7 +177,7 @@ base: [playing-on-the-phone.md](knowledge-base/playing-on-the-phone.md).
 - **Another Dungeons:** see `.claude/skills/map-dungeon/SKILL.md` and
   [dungeons/](knowledge-base/dungeons/README.md) (entry, Skip, the "Continue to
   skip?" box, the boss gate, the area map's quirks, what never to tap).
-- **Cat Scratchbook routes:** `scenarios/cat_scratchbook/templates/cat_spots.yaml` holds, per
+- **Cat Scratchbook routes:** `macros/pictures/cat_scratchbook/cat_spots.yaml` holds, per
   clue location, the era, continent, place, sub-location, and on the area map the arrival spot,
   the streets, the cat's start and drift, and the map's `walk_scale`. A dark map whose view barely changes while walking
   takes `camera_lags: true` (the walk's lagging-camera mode, as in dungeon data). Trips start at point zero
@@ -213,7 +213,7 @@ base: [playing-on-the-phone.md](knowledge-base/playing-on-the-phone.md).
 ## The macro library
 
 These are the macros of the Another Macro app. They are **not built into the app**: on every
-push, CI (`.github/workflows/macros.yml`) packs this folder with the templates and data
+push, CI (`.github/workflows/macros.yml`) packs this folder (macros, pictures and data)
 (macro-forge's pack tool, `core/tools/macroforge_pack.py`) and publishes it as the pre-release `macros-<branch>`. The
 app downloads the pack of the branch it follows (`main` for releases) and updates it by itself,
 so a change here reaches phones without an app update.
@@ -250,7 +250,7 @@ A macro runs another one with `run:` and goes on when it ends:
 | `pick-party` | runs `open-menu`, then Menu → Party: puts party `party` (1-10, its number in the game's list; never a name) in front, then runs `back-to-field`; ends with `party N picked` | every dungeon macro's `party` option |
 | `back-to-field` | presses Back until the field shows | `stop-game` |
 | `teleport` | travels by the World Map: `era` tab (another continent first when that tab is greyed out), Expand → `continent` (left out when the view is already on it), the `area` label when the place sits in its panel or mini map (islands by themselves), the `place`'s label (the view is found by its labels and panned straight there; else the stored path, else every Expand entry, remembering where it was found), the `destination` in its panel, Yes; ends on the field with `arrived at <place>` | the cat scratchbook's trips, every dungeon macro's way to the Spacetime Rift (`go_to_door`) |
-| `dungeon-door` | goes to the Another Dungeon door and opens one dungeon's panel: the Rift trip and the door's "!" (`go_to_door`), the era tab, the stored `continent`/`area`/`label` of the dungeon (`templates/another_dungeon/known_doors.yaml`; the view is located by its labels and panned straight to the label's stored spot; a label not found that way is searched for, the nearest parts first and never a part twice, its spot is remembered, and the stop reason says so; a trip that takes more drags than needed is reported as a fallback; an entry's `difficulty` sets an icon screen's switch when none is asked for); `mode: map_doors` checks every confirmed door (entries not marked `unchecked`); `mode: survey` (`logic/DoorSurvey.kt`) sweeps every era tab (or the `era` option only) and continent, opens each panel, taps Hard / Very Hard only to read the box, and saves one line per panel to the list "Door survey" (connector `read_list`) and the log; neither spends a key; ends with `at <dungeon>'s door panel`, or `white key held` | every dungeon macro (the 7 Another Dungeon macros and the Phantom Crystal Dimension) |
+| `dungeon-door` | goes to the Another Dungeon door and opens one dungeon's panel: the Rift trip and the door's "!" (`go_to_door`), the era tab, the stored `continent`/`area`/`label` of the dungeon (`macros/pictures/another_dungeon/known_doors.yaml`; the view is located by its labels and panned straight to the label's stored spot; a label not found that way is searched for, the nearest parts first and never a part twice, its spot is remembered, and the stop reason says so; a trip that takes more drags than needed is reported as a fallback; an entry's `difficulty` sets an icon screen's switch when none is asked for); `mode: map_doors` checks every confirmed door (entries not marked `unchecked`); `mode: survey` (`logic/DoorSurvey.kt`) sweeps every era tab (or the `era` option only) and continent, opens each panel, taps Hard / Very Hard only to read the box, and saves one line per panel to the list "Door survey" (connector `read_list`) and the log; neither spends a key; ends with `at <dungeon>'s door panel`, or `white key held` | every dungeon macro (the 7 Another Dungeon macros and the Phantom Crystal Dimension) |
 | `start-game` (Game) | opens the game, takes the login-bonus ad, stops on the field | the daily routine; `daily-ads` and `shop-ad`, only to bring the game back after a commercial took it away |
 
 **The caller takes over the basic macro's options.** A macro that runs a basic macro (with

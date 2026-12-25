@@ -13,7 +13,7 @@ era tab opens). Then the sub-location's panel entry (`sub`) and Yes.
 4. **Drift**: the cat wanders along its street up to `area.drift` = [left, right] from its start;
    the app looks for the feather bubble at the start, then at each end of that range.
 
-The data is `scenarios/cat_scratchbook/templates/cat_spots.yaml`, keyed by the clue's
+The data is `macros/pictures/cat_scratchbook/cat_spots.yaml`, keyed by the clue's
 `location` in riddles.yaml. Positions are measured on the phone (the `map-dungeon` way: the
 opened area map, fractions of a 2400x1080 screen). A spot whose measurements are missing has no
 `path` and the app finds the cat the old way (searching the world map by OCR, steering by the
@@ -29,8 +29,9 @@ import yaml
 
 from . import dungeon_routes as dr
 
-SPOTS = Path(__file__).resolve().parent / "scenarios" / "cat_scratchbook" / "templates" / "cat_spots.yaml"
-RIDDLES = Path(__file__).resolve().parent / "scenarios" / "cat_scratchbook" / "riddles.yaml"
+CATS = Path(__file__).resolve().parents[2] / "macros" / "pictures" / "cat_scratchbook"
+SPOTS = CATS / "cat_spots.yaml"
+RIDDLES = CATS / "riddles.yaml"
 
 AREA_KEYS = ("segs", "arrival", "cat")
 

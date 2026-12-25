@@ -133,7 +133,7 @@ class DungeonDoorTest {
     }
 
     private fun places() = anothermacro.logic.KnownPlaces.parseSeed(
-        java.io.File(root(), "src/another_macro/scenarios/cat_scratchbook/templates/known_places.yaml").readText())
+        java.io.File(root(), "macros/pictures/cat_scratchbook/known_places.yaml").readText())
 
     /** From every opening view that shows a known label, the drags to [at] are no more than the distance needs. */
     private fun tripsAreStraight(what: String, at: Point, name: String, labels: List<MapLocate.Known>) {
@@ -149,7 +149,7 @@ class DungeonDoorTest {
     }
 
     @Test fun aTripToAStoredDoorSpotTakesNoMoreDragsThanNeededFromAnyOpeningView() {
-        val seed = java.io.File(root(), "src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml").readText()
+        val seed = java.io.File(root(), "macros/pictures/another_dungeon/known_doors.yaml").readText()
         val doors = KnownDoors.parseSeed(seed).filter { it.map != null }
         assertEquals(9, doors.size)
         val places = places()

@@ -49,10 +49,12 @@ Run these from the repository root.
 |---|---|
 | `game.yaml` | Game-specific values: package, safety words, macro groups, repo (see `core/docs/game-profile.md`) |
 | `macros/<group>/<name>.yaml` | The macro library, one folder per app tab. Index: `docs/macros.md` |
+| `macros/pictures/<folder>/` | Screen pictures (template crops), their `library.yaml` and the folder's data files (cat spots and riddles, known doors and places, walk settings). `common` is always loaded |
 | `macros/dungeon/<macro>.yaml` | One file per Another Dungeon: its description, what differs from the shared part, and its `dungeon:` block with the maps and routes (`docs/dungeon-data.md`) |
 | `macros/shared/another-dungeon.yaml` | What every dungeon macro shares: options, handlers, templates. A change for all dungeons goes here. Not a macro itself (`core/docs/writing-macros.md`, "Short macros") |
+| `macros/shared/dungeon_choices.yaml`, `dungeon_draft_template.yaml.in` | What `another-macro dungeon-draft` reads besides a dungeon's page |
 | `android/app/src/main/java/anothermacro/logic/` | The game's own steps in Kotlin (`AnotherEdenPlugin.kt`, `AnotherDungeon.kt`, `PhantomCrystal.kt`, `Teleport.kt`, ...) |
-| `src/another_macro/` | Python data tools and the template libraries |
+| `src/another_macro/` | Python data tools only: no macro data |
 | `docs/knowledge-base/` | ALL game knowledge (section 5.2) |
 | `docs/templates.md` | Page layouts and the doc set each macro needs (section 6.13) |
 | `docs/macros.md` | The table of all macros and all dungeons (tests check it) |
@@ -197,7 +199,7 @@ These hold for macros you write and for any phone work you do.
    `group:` must match its folder. Tests check this.
 8b. **Everything macro-related goes under `macros/`, one file per macro (user, 2026-12-25).** A dungeon's options,
    coordinates and paths are one file; never split a macro's data into a second folder. What a family shares goes
-   in `macros/shared/`. (The template crops and data files still under `src/another_macro/` move there next.)
+   in `macros/shared/`, screen pictures and data files in `macros/pictures/`.
 9. **New dungeon** → use the `map-dungeon` procedure (section 8). Maps and routes go in the
    `macros/dungeon/<macro>.yaml` (`docs/dungeon-data.md`).
 

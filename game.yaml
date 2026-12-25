@@ -38,8 +38,8 @@ plugin: anothermacro.logic.AnotherEdenPlugin
 plugin_steps: [another_dungeon, phantom_crystal, cat_daily, fight, pick_party, find_feather, read_cat_clues, list_items]
 # where the macro pack takes templates from (core/tools/macroforge_pack.py)
 pack:
-  common: src/another_macro/assets/templates
-  folders: src/another_macro/scenarios
+  common: macros/pictures/common
+  folders: macros/pictures
 
 safety:
   # anywhere on screen: an offer to pay; never tapped

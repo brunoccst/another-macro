@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs/progress.md"
 PLAN = ROOT / "docs/macros.md"
 KNOWLEDGE = ROOT / "docs/knowledge-base"
-CATS = ROOT / "src/another_macro/scenarios/cat_scratchbook/templates/cat_spots.yaml"
+CATS = ROOT / "macros/pictures/cat_scratchbook/cat_spots.yaml"
 
 
 WIKI, PHONE, ICONS = "## From the wiki", "## Found on the phone", "## Icons on the area maps"

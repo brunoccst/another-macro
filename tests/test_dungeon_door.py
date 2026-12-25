@@ -1,4 +1,4 @@
-"""The stored door list (templates/another_dungeon/known_doors.yaml) covers every dungeon macro."""
+"""The stored door list (macros/pictures/another_dungeon/known_doors.yaml) covers every dungeon macro."""
 from pathlib import Path
 
 import yaml
@@ -6,7 +6,7 @@ import yaml
 from another_macro import macro_pack
 
 ROOT = Path(__file__).resolve().parent.parent
-DOORS = ROOT / "src/another_macro/scenarios/another_dungeon/templates/known_doors.yaml"
+DOORS = ROOT / "macros/pictures/another_dungeon/known_doors.yaml"
 
 
 def doors():

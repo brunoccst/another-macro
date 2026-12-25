@@ -7,14 +7,13 @@ import yaml
 from another_macro import macro_pack
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src/another_macro"
+PICTURES = ROOT / "macros/pictures"
 # plugin steps that look for a picture themselves (the Kotlin in android/.../logic)
 STEP_PICTURES = {"pick_party": ["menu_party_button"]}
 
 
 def _libraries():
-    libs = {"common": SRC / "assets/templates/library.yaml"}
-    libs.update({p.parent.parent.name: p for p in SRC.glob("scenarios/*/templates/library.yaml")})
+    libs = {p.parent.name: p for p in PICTURES.glob("*/library.yaml")}
     return {name: yaml.safe_load(p.read_text(encoding="utf-8")) for name, p in libs.items()}
 
 

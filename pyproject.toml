@@ -21,8 +21,5 @@ another-macro = "another_macro.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-another_macro = ["assets/templates/*", "scenarios/*/templates/*", "scenarios/*/*.yaml"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]

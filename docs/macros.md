@@ -142,7 +142,7 @@ dungeon shares, so a fix to the shared flow reaches every dungeon at once:
   else sends it there too. Off: start it next to the door (or inside the dungeon).
 - **Entry**: the basic macro `dungeon-door` (`DungeonDoor.via`): Spacetime Rift door "!" → era tab →
   (optional `area:` sub-map such as "Parallel Time Layer") → the dungeon's label (`label:` when it
-  wraps), all from the stored door list `templates/another_dungeon/known_doors.yaml` (a label not
+  wraps), all from the stored door list `macros/pictures/another_dungeon/known_doors.yaml` (a label not
   where it was stored is searched for and the outcome says so) → Hard/Very Hard
   (`key: green/red`) → Move, or Skip with a Cat Express Ticket.
 - **Stops first**: the map's fixed `path:` (from `another-macro dungeon-routes --write`) to
