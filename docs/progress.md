@@ -210,8 +210,10 @@ chests of whichever layout comes up (fighting the Ruins Undead in the way), meet
 nearest corner teleporter (not run on the phone yet), can go through the cracked walls with the option for an owned
 Smashy Hammer (not run on the phone yet), takes the Ingot
 pots and the Treasure Room and leaves (2 green keys a run). Its first phone run (2026-12-24, by hand after the macro
-stopped, finished by hand) led to the rebuilt start and layout finding and to the Treasure Room and exit steps, none run
-on the phone yet. The Picture Room and the Darkness of Treasure are not built.
+stopped, finished by hand) led to the rebuilt start and layout finding and to the Treasure Room and exit steps. Its
+second (2026-12-25) took the chests and the rewards, with the entrance door and the exit taken by hand; the faults it
+showed are fixed (door icon, part runs from 3 to 7, chests near a street's end, long area map walks, a stored street,
+the chest count), not run on the phone yet. The Picture Room and the Darkness of Treasure are not built.
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow or Graveyard of Tears painting (red
 keys; Tears costs 200 Rust-colored Magic Stones), the Shadowed Hall painting (corridor, sacks, waves, market chest and boss, no traps; cleared once on
 2026-12-25 partly by hand, the steps built from that run not run on the phone yet) or the Glow painting (two areas and the boss; locked until its side story is finished, so never run); Horror Hall is not built, and Purgatory is locked until its
