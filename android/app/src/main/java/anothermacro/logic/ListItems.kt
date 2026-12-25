@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import macroforge.Context
 import macroforge.FlowScenario
 import macroforge.MacroLog
@@ -42,6 +43,11 @@ object ListItems {
 
     /** The whole list panel of a card list, names to tags. */
     private val CARDS = Region(0.48, 0.095, 0.39, 0.86)
+    /** The middle of a card list's scroll bar, and where its track starts and ends. */
+    private const val BAR_X = 0.8735
+    private const val BAR_TOP = 0.105
+    private const val BAR_BOTTOM = 0.95
+
     /** How far the list moves for one drag, as a multiple of the finger's way. */
     private const val GAIN = 1.2
     private const val FINGER_X = 0.635
@@ -72,7 +78,7 @@ object ListItems {
             map["name"].toString(),
             Cards(
                 ItemCards.Detail.valueOf(map["detail"].toString().uppercase()),
-                num("pitch"), num("long") ?: 2.0, num("tallest") ?: 1.0,
+                num("pitch"), num("long") ?: 3.0, num("tallest") ?: 1.0,
                 (map["tabs"] as? Map<*, *>).orEmpty().map { (title, template) -> title.toString() to template.toString() },
             ),
         )
@@ -168,9 +174,19 @@ object ListItems {
         return false
     }
 
-    private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?): List<ItemCards.Card> {
+    private fun barOf(screen: Bitmap): Double? {
+        val x = (BAR_X * screen.width).toInt()
+        val top = (BAR_TOP * screen.height).toInt()
+        return ItemCards.bar(IntArray((BAR_BOTTOM * screen.height).toInt() - top) { i ->
+            val c = screen.getPixel(x, top + i)
+            (Color.red(c) + Color.green(c) + Color.blue(c)) / 3
+        })
+    }
+
+    private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, bar: (Double?) -> Unit = {}): List<ItemCards.Card> {
         ctx.refresh()
         val screen = ctx.colorBitmap() ?: return emptyList()
+        bar(barOf(screen))
         val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
         val cards = ItemCards.cards(texts, detail, pitch)
         // every read goes into the run's trail as it was, so a list that fails can be replayed without the phone
@@ -194,15 +210,18 @@ object ListItems {
         }
         val pitch = cards.pitch ?: ItemCards.pitch(first) ?: DEFAULT_PITCH
         var lost = false
+        var bar: Double? = null
         val view = object : ScrollRows.View<ItemCards.Card> {
+            override fun position() = bar
+
             override fun read(): List<ScrollRows.Seen<ItemCards.Card>> {
                 if (lost) return emptyList()
                 // a screen read as empty is looked at again before it counts
-                var screen = cardsOnScreen(ctx, title, cards.detail, pitch)
+                var screen = cardsOnScreen(ctx, title, cards.detail, pitch) { bar = it }
                 for (again in 1..3) {
                     if (screen.isNotEmpty()) break
                     ctx.wait(1.0)
-                    screen = cardsOnScreen(ctx, title, cards.detail, pitch)
+                    screen = cardsOnScreen(ctx, title, cards.detail, pitch) { bar = it }
                 }
                 return screen.map { ScrollRows.Seen(it.name, it.y, it) }
                     .also { seen -> if (seen.isNotEmpty()) MacroLog.status("Items: reading $title (at ${seen.last().key})") }

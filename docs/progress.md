@@ -342,7 +342,7 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 | Badge, the other Grasta tabs | Fixes built (2026-12-25), not tested on the phone |
 | Cooling Box (Harpoon Fishing) | Open: long list, stopped after 7 minutes of short scrolls (2026-12-25); not retested |
 | Cat Equipment | Done: phone-run 2026-12-25; not compared with the screen |
-| Faster card lists | Key step `press_key` (Page Down, mouse wheel) to be tried on the phone |
+| Faster card lists | Page Down does nothing (phone, 2026-12-25). Long scrolls checked by the scroll bar built, not tested on the phone |
 
 ## Route every Phantom Crystal world
 
