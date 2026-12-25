@@ -170,7 +170,7 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### Fallbacks left
 
-- Graveyard of Tears: the painting's spot and the words of its price question, the walk scale, whether a fragment's
+- Graveyard of Tears: the walk scale, whether a fragment's
   "!" shows as a sack's does and what it says, which start the area map shows, and whether flicks take the stairs.
 - The macro's painting walk, its way out by the back door and the sparkle search were written after the run, not run on
   the phone yet.
@@ -183,6 +183,8 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-25, red key, Graveyard of Tears: after Take on the trial the painting asked "it will cost 200 Rust Color
+  Stone. Is that okay?" (the game's short name for Rust-colored Magic Stone). The run was lost at the boss.
 - 2026-12-25: Graveyard of Tears built from the pictures, not run.
 - 2026-12-25, red key: cleared with help (painting picked by hand, stopped by hand after the boss). Map 1 clock 15:00,
   map 5 chest Prayer Script x1.

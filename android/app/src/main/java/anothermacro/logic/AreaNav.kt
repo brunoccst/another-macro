@@ -162,7 +162,7 @@ object AreaNav {
     fun answerCutPrompt(ctx: Context, lines: List<Ocr.Line>): Boolean {
         val all = lines.joinToString(" ") { Ocr.norm(it.text) }
         if ("cut the" !in all) return false
-        if (spends(all)) return false
+        if (spends(all) || Price.refuses(all)) return false
         if (macroforge.logic.BlockedWalk.buying(macroforge.logic.Game.of(ctx), all) != null) return false
         val yes = lines.firstOrNull { Ocr.norm(it.text) == "yes" }
         if (yes == null) { MacroLog.i("a question to cut a blockage is open but no Yes button was read (${all.take(80)})"); return false }

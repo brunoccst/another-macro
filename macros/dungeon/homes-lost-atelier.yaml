@@ -143,7 +143,7 @@ dungeon:
       enter: [R 300, UP, R 1850]
       search: [0, 300, -600, 900, -1200]
       # what the painting's question asks to pay (option pay_entry)
-      entry: {currency: Rust-colored Magic Stone, amount: 200}
+      entry: {currency: Rust-colored Magic Stone, amount: 200, asked_as: [Rust Color Stone]}
       maps:
         # one of four starts, told by where the party arrives; the stops are the two Sword Fragments of that map. The streets
         # are cut where a Horror stands (map 1), so no path goes past one
