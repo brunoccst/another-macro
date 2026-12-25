@@ -378,7 +378,7 @@ object Rucyana {
     fun leave(h: Host) {
         h.task("Leaving by the exit door")
         val door = seek(h, below = false) ?: h.stuck("the exit's door sign did not show")
-        h.tap(door)
+        h.tap(door.center)
         h.pause(1.5)
         repeat(LEAVE_BOXES) {
             if (h.confirmLeave()) return
@@ -391,7 +391,7 @@ object Rucyana {
 
     private fun room(h: Host, door: Match) {
         h.task("Opening the Treasure Room")
-        h.tap(door)
+        h.tap(door.center)
         h.pause(1.5)
         val said = h.read()
         MacroLog.i("the Treasure Room's door: ${said.take(120)}")
@@ -412,7 +412,7 @@ object Rucyana {
         MacroLog.i("Treasure Room: $taken of $ROOM_STOPS taken")
         if (taken < ROOM_STOPS) h.missing("$taken of the Treasure Room's $ROOM_STOPS chests and pot were taken")
         val out = h.sign(below = true, seconds = 3.0) ?: h.stuck("the Treasure Room's way out did not show")
-        h.tap(out)
+        h.tap(out.center)
         h.pause(ROOM_FADE_S)
         h.waitForField(10)
     }
