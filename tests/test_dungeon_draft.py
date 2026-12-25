@@ -8,9 +8,21 @@ import yaml
 
 from another_macro import dungeon_draft as dd
 from another_macro import dungeon_routes as dr
+from another_macro import macro_pack
 
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
+
+
+def full(tmp_path, data, dungeon_id="made-up-cave"):
+    """The drafted macro as the phone gets it: its two files written and expanded."""
+    for d in ("macros/dungeon", "dungeons", "macro-bases"):
+        (tmp_path / d).mkdir(parents=True, exist_ok=True)
+    shutil.copy(dd.BASE, tmp_path / "macro-bases")
+    f = tmp_path / "macros/dungeon" / f"{dungeon_id}.yaml"
+    f.write_text(dd.macro_text(dungeon_id, data), encoding="utf-8")
+    (tmp_path / "dungeons" / f"{dungeon_id}.yaml").write_text(dd.data_text(dungeon_id, data), encoding="utf-8")
+    return macro_pack.full(f, tmp_path)
 
 PAGE = """# Made Up Cave
 
@@ -85,7 +97,7 @@ def test_page_in_data_out(tmp_path):
         "unchecked": True,
     }
     assert last == {"names": ["Cave End"], "boss": True, "chests_count": 1, "unchecked": True}
-    spec = yaml.safe_load(dd.macro_text("made-up-cave", data))
+    spec = full(tmp_path, data)
     assert spec["dungeon"]["maps"] == d["maps"]
     assert spec["description"].startswith(dd.NOT_TESTED)
     assert "red_key" in spec["params"] and "green_key" not in spec["params"]
@@ -118,7 +130,7 @@ def test_random_sparkles_are_read_by_the_run_not_stored(tmp_path):
     data = draft(tmp_path, page, "made-up-cave: {random_sparkles: true}")
     first, boss = data["dungeon"]["maps"]
     assert first["sparkle_icons"] and "sparkles" not in first and "sparkle_icons" not in boss
-    assert "\n  sparkles: {default: true" in dd.macro_text("made-up-cave", data)
+    assert "\noptions: [sparkles]\n" in dd.macro_text("made-up-cave", data)
 
 
 def test_two_unlabelled_ways(tmp_path):
@@ -192,7 +204,7 @@ def test_several_bosses_are_stops_and_very_hard_takes_green_keys(tmp_path):
     assert first["bosses"] == [[0.55, 0.391]] and last["bosses"] == [[0.4, 0.61]]
     # the last map's one door is where the party comes in: the way out has no stored spot
     assert last["arrival"] == [0.34, 0.391] and "exit" not in last
-    params = yaml.safe_load(dd.macro_text("made-up-cave", data))["params"]
+    params = full(tmp_path, data)["params"]
     assert "very_hard" in params and "red_key" not in params and params["green_key"]["default"] is True
     with pytest.raises(dd.DraftError, match="boss spots"):
         draft(tmp_path, page.replace("| Old Bat | Boss |", "| Old Bat | Boss |\n| Third Bat | Boss |"))
@@ -214,8 +226,7 @@ def test_a_route_choice_adds_each_route_its_own_maps(tmp_path):
     assert [m["names"] for m in d["maps"]] == [["Cave Mouth", "Odd Mouth"]]
     assert d["maps"][0]["arrival"] == [0.65, 0.61] and "exit" not in d["maps"][0]
     assert d["routes"]["rat"]["maps"][0]["names"] == ["Rat Hall"]
-    text = dd.macro_text("made-up-cave", {"dungeon": d, "difficulties": ["hard"], "ticket": False})
-    loaded = yaml.safe_load(text)
+    loaded = full(tmp_path, {"dungeon": d, "difficulties": ["hard"], "ticket": False})
     assert loaded["dungeon"] == d and loaded["params"]["route"]["choices"] == ["bat", "rat"]
 
 
@@ -289,8 +300,7 @@ def test_maps_picked_at_random(tmp_path):
     assert rock["exits"] == [[0.34, 0.391], [0.65, 0.391]] and rock["enemies"] is False and "exit" not in rock
     assert start["group"] == "start" and start["names"] == ["Harbour"]
     assert bat["boss_name"] == "Big Bat" and bat["chests_count"] == 1
-    text = dd.macro_text("made-up-cave", data)
-    spec = yaml.safe_load(text)
+    spec = full(tmp_path, data)
     assert spec["dungeon"] == d and "defeat_all" not in spec["params"] and "sparkles" in spec["params"]
     assert "2 maps picked" in spec["description"]
     with pytest.raises(dd.DraftError, match="two doors"):
@@ -298,7 +308,7 @@ def test_maps_picked_at_random(tmp_path):
 
 
 def specs():
-    return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(MACROS.glob("*.yaml"))}
+    return macro_pack.dungeon_macros()
 
 
 UNTESTED = [n for n, s in specs().items() if s.get("dungeon", {}).get("tested") is False]
@@ -347,18 +357,21 @@ def test_not_tested_marks_agree():
 def test_marking_tested_removes_every_mark(tmp_path, monkeypatch):
     assert UNTESTED, "nothing to try it on"
     name = UNTESTED[0]
-    for attr, path in (("MACROS", MACROS), ("LIST", dd.LIST), ("ROUTINE", dd.ROUTINE)):
-        copy = tmp_path / path.name
+    for attr, path in (("MACROS", MACROS), ("DUNGEONS", dd.DUNGEONS), ("LIST", dd.LIST), ("ROUTINE", dd.ROUTINE)):
+        copy = tmp_path / path.relative_to(ROOT)
+        copy.parent.mkdir(parents=True, exist_ok=True)
         (shutil.copytree if path.is_dir() else shutil.copy)(path, copy)
         monkeypatch.setattr(dd, attr, copy)
+    shutil.copytree(ROOT / "macro-bases", tmp_path / "macro-bases")
     monkeypatch.setattr(dd.progress, "main", lambda write: 0)
     dd.mark_tested(name)
-    text = (tmp_path / "dungeon" / f"{name}.yaml").read_text(encoding="utf-8")
+    path, block = tmp_path / "macros/dungeon" / f"{name}.yaml", tmp_path / "dungeons" / f"{name}.yaml"
+    text = path.read_text(encoding="utf-8") + block.read_text(encoding="utf-8")
     assert "tested: false" not in text and "unchecked" not in text and "not tested" not in text.lower()
-    spec = yaml.safe_load(text)
-    assert dr.load_maps(tmp_path / "dungeon" / f"{name}.yaml")
-    assert f"{name}.yaml), not tested" not in (tmp_path / "macros.md").read_text(encoding="utf-8")
-    routine = yaml.safe_load((tmp_path / "daily-routine.yaml").read_text(encoding="utf-8"))["params"]
+    spec = macro_pack.full(path, tmp_path)
+    assert dr.load_maps(block)
+    assert f"{name}.yaml), not tested" not in (tmp_path / "docs/macros.md").read_text(encoding="utf-8")
+    routine = yaml.safe_load((tmp_path / "macros/daily/daily-routine.yaml").read_text(encoding="utf-8"))["params"]
     colours = [c for c in ("red", "green") if f"{c}_key" in spec["params"]]
     assert colours and all(name in routine[f"{c}_dungeon"]["choices"] for c in colours)
 

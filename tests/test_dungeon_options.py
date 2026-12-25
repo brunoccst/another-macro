@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-import yaml
+from another_macro import macro_pack
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGIC = ROOT / "android/app/src/main/java/anothermacro/logic"
@@ -13,10 +13,9 @@ STRICT = re.compile(r'\bctx\.(?:bool|str|int|double)\("([a-z0-9_]+)"\)')
 
 
 def dungeon_macros():
-    for path in sorted((ROOT / "macros/dungeon").glob("*.yaml")):
-        macro = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        if "another_dungeon:" in path.read_text(encoding="utf-8"):
-            yield path.name, macro.get("params") or {}
+    for name, macro in macro_pack.dungeon_macros().items():
+        if "another_dungeon" in str(macro.get("handlers")):
+            yield name, macro.get("params") or {}
 
 
 def test_shared_dungeon_code_needs_no_undeclared_option():

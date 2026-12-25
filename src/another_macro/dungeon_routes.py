@@ -2,7 +2,7 @@
 
 The app walks each dungeon map by a fixed list of moves instead of opening the area map
 to look where the party is. This module makes those lists from the map layouts in each
-dungeon macro's `dungeon:` block (`macros/dungeon/<macro>.yaml`, fields in docs/dungeon-data.md)
+`dungeon:` block of each dungeon macro (`dungeons/<macro>.yaml`, fields in docs/dungeon-data.md)
 and the hold-time table in `walk.yaml`, and writes them into that block as each map's `path:`.
 
 A path is a list of legs, one per stop: every chest and boss spot (`boss 1`, a dungeon
@@ -35,7 +35,7 @@ from pathlib import Path
 import yaml
 
 DATA_DIR = Path(__file__).resolve().parent / "scenarios" / "another_dungeon" / "templates"
-MACROS = Path(__file__).resolve().parents[2] / "macros" / "dungeon"
+DUNGEONS = Path(__file__).resolve().parents[2] / "dungeons"
 WALK = DATA_DIR / "walk.yaml"
 
 ROW_TOL = 0.035  # same as AreaNav.ROW_TOL
@@ -137,13 +137,13 @@ class WalkTable:
         return m0 + (m1 - m0) * (distance - d0) / (d1 - d0)
 
 
-def dungeon_files(folder: Path = MACROS) -> list[Path]:
-    """The macro files that carry a `dungeon:` block, by name."""
+def dungeon_files(folder: Path = DUNGEONS) -> list[Path]:
+    """The data files that carry a `dungeon:` block, by name (each is its macro's name)."""
     return [f for f in sorted(folder.glob("*.yaml")) if "dungeon" in (yaml.safe_load(f.read_text(encoding="utf-8")) or {})]
 
 
 def dungeons(path: Path) -> list[tuple[str, dict]]:
-    """A macro file's dungeon, its other chest areas and its routes' own maps in file order: (id, data); an area's or route's id is "<macro>/<name>"."""
+    """A data file's dungeon, its other chest areas and its routes' own maps in file order: (id, data); an area's or route's id is "<macro>/<name>"."""
     d = yaml.safe_load(path.read_text(encoding="utf-8"))["dungeon"]
     out = [(path.stem, d)]
     out += [(f"{path.stem}/{a}", {**{k: v for k, v in d.items() if k != "areas"}, **area}) for a, area in (d.get("areas") or {}).items()]
@@ -153,7 +153,7 @@ def dungeons(path: Path) -> list[tuple[str, dict]]:
 
 
 def load_maps(path: Path | None = None) -> list[tuple[str, int, MapData | None, dict]]:
-    """Every map of every dungeon (of one macro file [path], or of all) in file order: (dungeon id, map index, layout or None, raw)."""
+    """Every map of every dungeon (of one data file [path], or of all) in file order: (dungeon id, map index, layout or None, raw)."""
     out = []
     for f in [path] if path else dungeon_files():
         for did, d in dungeons(f):

@@ -5,7 +5,8 @@ description: Build, finish or fix an Another Dungeon macro (e.g. "map Ruins of R
 
 # Build an Another Dungeon macro
 
-A dungeon is one macro file, `macros/dungeon/<id>.yaml`, whose `dungeon:` block holds its maps. The engine
+A dungeon is a short macro, `macros/dungeon/<id>.yaml` (what differs from `macro-bases/another-dungeon.yaml`), and
+`dungeons/<id>.yaml`, whose `dungeon:` block holds its maps. The engine
 (`AnotherDungeon.kt`) walks each map by a fixed `path:` made from that block. Every field and engine behaviour is in
 [dungeon-data.md](../../../docs/dungeon-data.md): read the part you need there, don't work it out again.
 
@@ -79,7 +80,7 @@ python -m pytest -q
 
 `dungeon-draft` writes the macro from the page, its paths and its `macros.md` row, marked not tested. Where it stops,
 look or ask and put the answer in `src/another_macro/dungeon_choices.yaml` (its header shows the keys): never guess.
-It never overwrites a macro; to change one, edit its `dungeon:` block (and the page, which must agree while a map is
+It never overwrites a macro; to change one, edit `dungeons/<id>.yaml` (and the page, which must agree while a map is
 unchecked), then `another-macro dungeon-routes --write`. Add the dungeon's row to
 [dungeons/README.md](../../../docs/knowledge-base/dungeons/README.md).
 
@@ -129,6 +130,6 @@ base, not to this skill; update [progress.md](../../../docs/progress.md) in the 
 - **Recording:** the user plays one map per recording, opening the area map once on arrival, collecting everything
   and leaving by the exit (the `record-run` skill, `core/.claude/skills/record-run/SKILL.md`). Then
   `another-macro dungeon-from-recording <recording.json> --arrival X Y --name "<area name>"`, check the draft
-  against the area map views and the wiki picture, add the map to the `dungeon:` block, run
+  against the area map views and the wiki picture, add the map to `dungeons/<id>.yaml`, run
   `another-macro dungeon-routes --write` and go on at step 5.
   [What to check](../../../docs/dungeon-data.md#from-a-recording-to-a-dungeon-map).

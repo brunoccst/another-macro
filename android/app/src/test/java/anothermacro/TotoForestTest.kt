@@ -12,7 +12,7 @@ import java.io.File
 /** The Toto Theater World's option `world` picks the other movie world's maps; the default stays the Secret Factory. */
 class TotoForestTest {
     private val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "macros").isDirectory }
-    private val text = File(repo, "macros/dungeon/toto-theater-world.yaml").readText()
+    private val text = File(FullMacros.root, "macros/dungeon/toto-theater-world.yaml").readText()
 
     @Test fun theWorldOptionPicksTheMaps() {
         assertEquals("magical_forest", AnotherDungeon.area(mapOf("world" to "Magical Forest")))

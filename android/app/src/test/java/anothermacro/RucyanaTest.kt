@@ -14,7 +14,7 @@ import java.io.File
 /** Ruins of Rucyana: the layouts are read from the macro file, and what a box or a spot means. */
 class RucyanaTest {
     private val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "macros").isDirectory }
-    private val spec = AnotherDungeon.spec(File(repo, "macros/dungeon/ruins-of-rucyana.yaml").readText(), "ruins-of-rucyana")
+    private val spec = AnotherDungeon.spec(File(FullMacros.root, "macros/dungeon/ruins-of-rucyana.yaml").readText(), "ruins-of-rucyana")
 
     @Test fun threeLayoutsWithAStoredTourPerCorner() {
         assertEquals(listOf(1, 2, 3), spec.layouts.map { it.id })

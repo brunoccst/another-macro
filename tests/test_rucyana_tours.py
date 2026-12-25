@@ -2,9 +2,9 @@
 import re
 
 from another_macro import rucyana_tours as rt
-from another_macro.dungeon_routes import MACROS, seg_of
+from another_macro.dungeon_routes import DUNGEONS, seg_of
 
-PAGE = MACROS.parents[1] / "docs/knowledge-base/dungeons/ruins-of-rucyana.md"
+PAGE = DUNGEONS.parent / "docs/knowledge-base/dungeons/ruins-of-rucyana.md"
 
 
 def test_layouts_equal_their_page():

@@ -13,7 +13,9 @@ How the files point to each other:
 
 ```mermaid
 flowchart LR
-    macro["macros/&lt;group&gt;/&lt;name&gt;.yaml<br/>screens, handlers, options,<br/>dungeon block"]
+    macro["macros/&lt;group&gt;/&lt;name&gt;.yaml<br/>screens, handlers, options"]
+    base["macro-bases/<br/>what dungeon macros share"]
+    data["dungeons/&lt;name&gt;.yaml<br/>dungeon block"]
     templates["templates<br/>library.yaml and PNG crops"]
     other["other macros"]
     game["game.yaml"]
@@ -24,6 +26,8 @@ flowchart LR
     game -- "plugin:" --> plugin
     macro -- "game step, by name" --> plugin
     plugin --> steps
+    macro -- "base:" --> base
+    base -- "load:" --> data
     steps -- "reads the dungeon block" --> macro
 ```
 
@@ -82,7 +86,7 @@ For example, `- another_dungeon: astral-ruins` in a handler goes this way:
 
 1. The runner sees a step that is not built in and hands it to the plugin (`game.yaml` `plugin:`).
 2. The plugin calls `AnotherDungeon.run` with the name.
-3. `AnotherDungeon.kt` reads that macro's `dungeon:` block, and the options chosen in the app.
+3. `AnotherDungeon.kt` reads that macro's `dungeon:` block (`dungeons/<name>.yaml`), and the options chosen in the app.
 4. It plays the whole run, then returns why it stopped, which ends the macro.
 
 So a Kotlin step can use other macros and data too: `another_dungeon` runs `battle` and `pick-party`, and takes over
@@ -94,7 +98,9 @@ install: macros download as a pack, and these Kotlin files as the logic pack. Th
 
 A dungeon macro's handlers all call one Kotlin step, `another_dungeon: <name>`, so a run can start on the field or in
 a battle. The step is the same code for every dungeon (`AnotherDungeon.kt`): entering, walking, battles, chests and
-the boss. What differs is the file's options and its `dungeon:` block, the **map data**. The Phantom Crystal
+the boss. What differs is the options and the `dungeon:` block, the **map data** (`dungeons/<name>.yaml`). The macro
+file itself only says what differs from `macro-bases/another-dungeon.yaml`, which holds the options and handlers all
+dungeons share; the macro pack puts the three together. The Phantom Crystal
 Dimension has its own step and data ([dungeon data](dungeon-data.md#the-phantom-crystal-dimensions-worlds)).
 
 Per map, the data holds the streets (`segs`), the stairs (`links`), the stops (`chests`, `sparkles`, `fish`, ...),
@@ -105,7 +111,7 @@ maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#
 
 ```mermaid
 flowchart TD
-    source["Wiki page or recording"] -- "dungeon-draft,<br/>dungeon-from-recording" --> data["Map data in the macro's dungeon block<br/>segs, links, chests, arrival, exit"]
+    source["Wiki page or recording"] -- "dungeon-draft,<br/>dungeon-from-recording" --> data["Map data in dungeons/*.yaml<br/>segs, links, chests, arrival, exit"]
     data -- "dungeon-routes --write<br/>(once, on a computer)" --> path["Stored path:"]
     path --> usable{"Can the phone use<br/>the stored path?"}
     usable -- "yes" --> follow["Follow the holds and flicks"]

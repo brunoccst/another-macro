@@ -151,7 +151,7 @@ class FreeRouteTest {
     @Test fun noTestedMacroSetsANewKey() {
         val repo = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "macros").isDirectory }
         var seen = 0
-        for (f in File(repo, "macros/dungeon").listFiles()!!.filter { it.extension == "yaml" }) {
+        for (f in File(FullMacros.root, "macros/dungeon").listFiles()!!.filter { it.extension == "yaml" }) {
             val spec = runCatching { AnotherDungeon.spec(f.readText(), f.nameWithoutExtension) }.getOrNull() ?: continue
             if (!spec.tested) continue
             seen++

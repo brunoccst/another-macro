@@ -12,7 +12,7 @@ import org.junit.Test
 import java.io.File
 
 class LostSectorTest {
-    private val spec = AnotherDungeon.spec(File("../../macros/dungeon/homes-lost-atelier.yaml").readText(), "homes-lost-atelier", route = "glow")
+    private val spec = AnotherDungeon.spec(File(FullMacros.root, "macros/dungeon/homes-lost-atelier.yaml").readText(), "homes-lost-atelier", route = "glow")
 
     @Test
     fun theTitleTellsThePlace() {
