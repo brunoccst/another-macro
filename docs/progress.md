@@ -163,7 +163,11 @@ door check and the picture placing are still not run on the phone.
 the party is read at, as the other maps already were (not run on the phone).
 
 Run on the phone (2026-12-25), boss beaten, not marked tested: [Tower of Time](knowledge-base/dungeons/tower-of-time.md)
-(chests 7/7 in 7m 20s; one fallback, map 3's exit, whose stored spot moved, not run on the phone with it).
+(chests 7/7 in 7m 20s; one fallback, map 3's exit; in the next run it was a battle starting at the exit, which is now
+fought before the sign is looked for again, not run on the phone).
+
+2026-12-25: every dungeon's chests are closed about 1.4 s sooner (no second read of the screen after the "Obtained"
+banner), and a battle that starts at an exit no longer counts as a missed exit sign (neither run on the phone).
 
 Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
 (chests 7/7; its door exits in bright rooms were missed; their sign template is now tried at every exit, not run on the phone).

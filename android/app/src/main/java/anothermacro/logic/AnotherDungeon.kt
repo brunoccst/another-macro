@@ -5461,7 +5461,9 @@ object AnotherDungeon {
         noteItems(r, read)
         if (Ocr.norm(text).contains("obtained")) r.obtainedBanners++
         if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) ctx.count("chests")
-        if (bossGate(r)) { fight(r); return true }
+        // a chest's banner is no boss question: no full-screen read for one (it cost ~1.4 s on every chest)
+        val chest = "obtained" in Ocr.norm(text) && "proceed" !in Ocr.norm(text) && "major trial" !in Ocr.norm(text)
+        if (!chest && bossGate(r)) { fight(r); return true }
         // a chest's "Obtained ...": close it and go on as soon as the field is back (a battle check
         // on the banner itself waits ~5 s for a battle that isn't coming)
         if ("obtained" in Ocr.norm(text)) {
@@ -6767,14 +6769,23 @@ object AnotherDungeon {
             if (gap < DRAFTED_END) push(wall) else if (gap <= DRAFTED_EXIT_END) laterPush = wall
         }
         var noted = false
-        for (attempt in 0..7) {
-            // the sign can show only a moment after the party stops: watch for it a little first
-            var arrow: Match? = null
-            val until = System.currentTimeMillis() + if (attempt == 0) 2500 else 800
-            while (arrow == null && System.currentTimeMillis() < until) {
+        // the sign can show only a moment after the party stops: watch for it a little first
+        fun lookForSign(ms0: Long): Match? {
+            val until = System.currentTimeMillis() + ms0
+            while (System.currentTimeMillis() < until) {
                 ctx.refresh()
-                arrow = (ms.exitSign?.let { listOf(it) } ?: ARROWS).mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
-                if (arrow == null) ctx.wait(0.25)
+                (ms.exitSign?.let { listOf(it) } ?: ARROWS).mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }?.let { return it }
+                ctx.wait(0.25)
+            }
+            return null
+        }
+        for (attempt in 0..7) {
+            var arrow = lookForSign(if (attempt == 0) 2500 else 800)
+            // a battle starting as the party stops hides the sign: its intro is waited out, the battle
+            // fought, and the sign looked for again before anything is reported as missing
+            if (arrow == null) {
+                if (ctx.find("field_menu_button") == null) waitForField(ctx, 8)
+                if (fight(r)) arrow = lookForSign(2500)
             }
             if (arrow != null) {
                 MacroLog.i("taking the ground arrow at (${"%.2f".format(arrow.center.x)}, ${"%.2f".format(arrow.center.y)})")
