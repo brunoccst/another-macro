@@ -309,6 +309,12 @@ Paradise and Future Garulea, and Port Arinto's first try failed on the Antiquity
 open with no search (24-58 s, the longest with the trip to the door), and Port Arinto was reached on the first try
 with the Antiquity tab left alone. Not met on the phone yet: a label under a tab that is not open.
 
+Cat trip check, 2026-12-25 (`mode: trips`, all 73 spots, 1 h 07 m): 64 arrived, no World Map search. 9 failed: two
+were era-tab faults (Purgatory on the wrong era's map, Last Island after a Future tab tap that did not register; both
+fixed the same day), Corinda Plains, Elzion Airport, Hokishi Forest and Zero Point - East are plain-text field names with
+no way in yet, Xeno-Domain 2F, Vermillion Road and Kunlun Mountains are the old open ways. 3 ended on another map:
+Valley of the Ancients, Inanari Plateau, Temple Ruins - Main Hall Front.
+
 ## Read the player's items
 
 The `list-items` macro (Items tab) reads the Items menu and saves it on the phone

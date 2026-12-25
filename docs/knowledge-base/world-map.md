@@ -24,6 +24,9 @@ and [dungeons/README.md](dungeons/README.md).
   Migleina) first, then the era. It can happen to any continent/era that has nothing else
   unlocked yet. The shared step `EraTabs.switch` (World Map and door map) tries Migleina first,
   then up to two other continents from Expand, and says each hop in the log.
+- **The mark over the open era tab can be faked by the map behind the tabs** (seen 2026-12-25): with the Present
+  tab open near Snake Bone Island, the bright land behind the Antiquity tab's mark read as a mark too, and the Present
+  map was taken for Antiquity (Purgatory "not found"). A mark counts only when no other tab's spot is bright.
 - **Expand** (seen 2026-11-23) shows the era's whole world with one label per continent
   ("Zerberiya Continent", "Migleina Continent", "Garulea Continent" on Antiquity); tapping a label
   opens that continent's map. The era tabs are Antiq., Pres., Fut., "???" and a fifth, "Hollow".

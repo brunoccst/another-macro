@@ -129,4 +129,10 @@ class TeleportTest {
         assertEquals("izana", Teleport.canonical("lzana", listOf("izana", "konium")))
         assertEquals("konium bridge", Teleport.canonical("Konium Bridge", listOf("konium")))
     }
+
+    @Test fun aPanelEntryThatCarriesThePlacesNameIsPickedForItsDestination() {
+        val entries = listOf(label("Temple Ruins", 0.75, 0.36), label("Temple Ruins - Main Hall Front", 0.75, 0.49))
+        assertEquals("Temple Ruins - Main Hall Front", Teleport.destinationEntry(entries, "Main Hall Front", "Temple Ruins")?.text)
+        assertEquals("Temple Ruins", Teleport.destinationEntry(entries, "", "Temple Ruins")?.text)
+    }
 }

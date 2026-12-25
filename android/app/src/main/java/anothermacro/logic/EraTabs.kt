@@ -74,7 +74,7 @@ object EraTabs {
         private val ctx: Context, private val era: String,
         private val tapTab: () -> Unit, private val alreadyOnEra: () -> Boolean = { false },
         /** Tells a tab selected from the screen itself (the marker over it), when the map's view change can't (an animated map). */
-        private val selected: (() -> Boolean)? = null,
+        private val selected: (() -> Boolean?)? = null,
         /** Tap the tab of the era [other] and tell whether it opened (null: no such step). */
         private val openEra: ((String) -> Boolean)? = null,
         /** With [selected]: a changed view counts as open too. */
@@ -111,9 +111,21 @@ object EraTabs {
             }
             val change = Route.change(before, ctx.refresh().gray)
             before.release()
-            val moved = change >= Teleport.MAP_MOVED
-            val sel = selected?.invoke()
+            var moved = change >= Teleport.MAP_MOVED
+            var sel = selected?.invoke()
             MacroLog.i("the $era tab: view change ${"%.1f".format(change)}" + (sel?.let { ", marker over the tab: $it" } ?: ""))
+            // the view changed but no marker: a map still fading in reads as changed and swallows the tap, so once more
+            if (orMoved && sel == false && moved) {
+                settle()
+                val again = ctx.refresh().gray.clone()
+                tapTab.invoke()
+                taken?.invoke()
+                val second = Route.change(again, ctx.refresh().gray)
+                again.release()
+                sel = selected?.invoke()
+                if (sel != true) moved = second >= Teleport.MAP_MOVED || moved
+                MacroLog.i("the $era tab again: view change ${"%.1f".format(second)}, marker over the tab: $sel")
+            }
             return if (orMoved) sel == true || moved else sel ?: moved
         }
         override fun alreadyOnEra() = alreadyOnEra.invoke()
@@ -139,12 +151,24 @@ object EraTabs {
     }
 }
 
-/** Is the white marker over the era tab at [x] (the selected tab's triangle, above the tab icons) on screen? */
-internal fun tabMarkerShows(ctx: Context, x: Double): Boolean {
+/**
+ * Whether the era tab at [x] is the selected one, told by the marker over it: null when it can't be told,
+ * because the spot of another tab is bright too (the map behind the tabs, not a second marker).
+ */
+internal fun tabSelected(ctx: Context, x: Double): Boolean? {
     val g = ctx.refresh().gray
-    val roi = g.submat((g.rows() * 0.06).toInt(), (g.rows() * 0.095).toInt(), (g.cols() * (x - 0.013)).toInt(), (g.cols() * (x + 0.013)).toInt())
-    val mask = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.threshold(roi, mask, 200.0, 255.0, org.opencv.imgproc.Imgproc.THRESH_BINARY)
-    val frac = org.opencv.core.Core.countNonZero(mask).toDouble() / (mask.rows() * mask.cols()).coerceAtLeast(1)
-    mask.release(); roi.release()
-    return frac > 0.12
+    return markedTab(x, Teleport.ERA.values.map { it.x }) { at ->
+        val roi = g.submat((g.rows() * 0.06).toInt(), (g.rows() * 0.095).toInt(), (g.cols() * (at - 0.013)).toInt(), (g.cols() * (at + 0.013)).toInt())
+        val mask = org.opencv.core.Mat(); org.opencv.imgproc.Imgproc.threshold(roi, mask, 200.0, 255.0, org.opencv.imgproc.Imgproc.THRESH_BINARY)
+        val frac = org.opencv.core.Core.countNonZero(mask).toDouble() / (mask.rows() * mask.cols()).coerceAtLeast(1)
+        mask.release(); roi.release()
+        frac > 0.12
+    }
+}
+
+/** [tabSelected] with [bright] telling whether the marker's spot over the tab at an x is bright; [tabs] = every tab's x. */
+internal fun markedTab(x: Double, tabs: Collection<Double>, bright: (Double) -> Boolean): Boolean? = when {
+    !bright(x) -> false
+    tabs.any { kotlin.math.abs(it - x) > 0.03 && bright(it) } -> null
+    else -> true
 }
