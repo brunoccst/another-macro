@@ -540,7 +540,9 @@ object AnotherDungeon {
             val stored = l + mapOf("names" to maps.last().names, "arrival" to l["teleporter"], "exit" to l["door"], "ways" to l["gears"])
             Rucyana.Variant((l["id"] as Number).toInt(), parseMap(stored),
                 (l["tours"] as? List<*>)?.map { t -> (t as List<*>).map { (it as Number).toInt() } } ?: emptyList(),
-                lists(l["blockers"]).map { Point(it[0], it[1]) })
+                lists(l["blockers"]).map { Point(it[0], it[1]) },
+                lists(l["switches"]).map { Point(it[0], it[1]) },
+                lists(l["rollers"]).map { Point(it[0], it[1]) })
         } ?: emptyList()
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
@@ -7306,9 +7308,10 @@ object AnotherDungeon {
     }
 
     /**
-     * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the middle teleporter to a corner; the layout
-     * told by where the party lands; every outer chest in the stored order; back through the corner's teleporter; the
-     * exit's inscription read. It ends there: the rest of the dungeon is not built.
+     * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the exit's inscription; the middle teleporter to a
+     * corner; the layout told by where the party lands; every outer chest in the stored order, then what the inscription
+     * asks for; back through the corner's teleporter; the Treasure Room; out by the exit. An exit that stays locked ends
+     * the run inside, with the reason.
      */
     private fun rucyana(r: Run) {
         val ctx = r.ctx
@@ -7321,7 +7324,10 @@ object AnotherDungeon {
             return true
         }
         var landed: Point? = null
+        var asked: Rucyana.Condition? = null
         if (from <= 1) {
+            asked = readInscription(r)?.let { Rucyana.condition(it) }
+            if (asked == null) r.searched += "map ${r.map + 1}: the exit's condition was not read before the teleporter"
             upToTeleporter(r)
             landed = takeTeleporter(r, fromCentre = true)
             if (ends(1)) return
@@ -7330,16 +7336,103 @@ object AnotherDungeon {
             val placed = placeLayout(r, landed)
             if (from <= 2) {
                 outerChests(r, placed)
+                if (!r.dry) asked?.let { meetCondition(r, placed, it) }
                 if (ends(2)) return
             }
             backToMiddle(r, placed)
             if (ends(3)) return
             downToExit(r)
         }
-        val words = readInscription(r)
-        ctx.stop("${r.spec.name}: stopped at the exit, chests ${r.chestsDone}/${r.chestsTotal}, ${r.blockersFought} blocking enemies fought: " +
-            (words?.let { "the inscription says \"${it.take(160)}\"" } ?: "the inscription was not found") +
-            "; the Treasure Room and the exit are not built yet, party still inside")
+        val host = rucyanaHost(r)
+        if (r.dry) ctx.stop("${r.spec.name}: dry run done at the exit, party still inside")
+        if (from <= 4) {
+            val words = readInscription(r)
+            MacroLog.i("the inscription: ${words?.take(160) ?: "not found"}")
+            if (ends(4)) return
+        }
+        if (from <= 5) {
+            Rucyana.treasure(host)
+            if (ends(5)) return
+        }
+        val words = readInscription(r) ?: rucyanaStuck(r, "the exit's inscription was not found")
+        val now = Rucyana.condition(words)
+        if (now != Rucyana.Condition.OPEN) ctx.stop("${r.spec.name}: stopped at the exit, still locked: \"${words.take(120)}\"" +
+            (if (now == Rucyana.Condition.DARKNESS) " (the Picture Room and the Darkness of Treasure are not built)" else "") +
+            "; chests ${r.chestsDone}/${r.chestsTotal}, ${r.blockersFought} blocking enemies fought; party still inside")
+        Rucyana.leave(host)
+    }
+
+    /** The outer stops the exit's condition takes, after the chest tour. Only the Ruins Undead one was seen on the phone. */
+    private fun meetCondition(r: Run, placed: Placed, condition: Rucyana.Condition) {
+        if (condition == Rucyana.Condition.UNDEAD) {
+            while (r.blockersFought < Rucyana.UNDEAD_NEEDED) {
+                val here = partySeen(r, "where the hunt for Ruins Undead starts") ?: return
+                val at = placed.alive.minByOrNull { AreaNav.pathCost(placed.map.layout!!, here, it) } ?: return
+                placed.alive.remove(at)
+                r.pos = here; r.planPos = here
+                engage(r, placed, Rucyana.Blocker(at, if (at.x >= here.x) 1.0 else -1.0))
+            }
+            return
+        }
+        val stops = Rucyana.stops(placed.variant, condition)
+        if (stops.isEmpty()) return
+        r.searched += "map ${r.map + 1}: the exit asks for ${condition.name.lowercase()}: these steps were never run on the phone"
+        for (spot in stops) {
+            val here = partySeen(r, "where the walk for the exit's condition starts") ?: rucyanaStuck(r, "the party is not on the area map")
+            r.pos = here; r.planPos = here
+            if (condition == Rucyana.Condition.ROLLERS) {
+                engage(r, placed, Rucyana.Blocker(spot, if (spot.x >= here.x) 1.0 else -1.0))
+                continue
+            }
+            task(r, "Walking to what the exit asks for (${condition.name.lowercase()})")
+            walkOuter(r, placed, spot)
+            for (step in 0 until 3) {
+                // the "!" at the spot, then a little to either side of it
+                if (step > 0) { Stick.walk(r.ctx, if (step == 1) -1.0 else 1.0, TELEPORT_HOLD * step); r.ctx.wait(0.4) }
+                fight(r)
+                val words = pressForWords(r) ?: continue
+                if (condition == Rucyana.Condition.SWITCHES && "switch" in Ocr.norm(words) && !AreaNav.spends(words))
+                    tapText(r, "Yes", exact = true, tries = 1)
+                closeBox(r, AreaNav.spends(words))
+                fight(r)
+            }
+        }
+    }
+
+    /** Walks to [goal] in the outer area, fighting the enemies on the way. */
+    private fun walkOuter(r: Run, placed: Placed, goal: Point) {
+        clearWay(r, placed, goal)
+        val leg = plannedLeg(r, placed.map, goal, "outer stop")
+        if (leg != null) walkLeg(r, placed.map, leg, goal) else searchWalk(r, placed.map.layout!!, goal, "an outer stop (no stored way)")
+        fight(r)
+    }
+
+    private fun rucyanaHost(r: Run) = object : Rucyana.Host {
+        override val ctx = r.ctx
+        override fun task(text: String) { task(r, text) }
+        override fun note(text: String) { r.searched += "map ${r.map + 1}: $text" }
+        override fun missing(what: String) { r.searched += "map ${r.map + 1}: $what"; Trail.missing(ctx, "map ${r.map + 1}: $what", r.trailFields()) }
+        override fun stuck(what: String): Nothing = rucyanaStuck(r, what)
+        override fun walk(dir: Double, ms: Long) { Stick.walk(ctx, dir, ms); ctx.wait(0.5); fight(r) }
+        override fun flick(up: Boolean): Boolean {
+            val before = partySeen(r, "before the stairs") ?: return false
+            AreaNav.flick(ctx, up)
+            fight(r)
+            val now = partySeen(r, "did the flick take the stairs") ?: return false
+            return if (up) now.y < before.y - 0.04 else now.y > before.y + 0.04
+        }
+        override fun press(): String? {
+            val words = pressForWords(r) ?: return null
+            if ("obtained" in Ocr.norm(words)) {
+                noteItems(r, ctx.readText())
+                ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5)
+            }
+            return words
+        }
+        override fun close() { closeBox(r) }
+        override fun sign(below: Boolean, seconds: Double): Match? = roomSign(r, inside = below, seconds = seconds)
+        override fun waitForField(seconds: Int) { AnotherDungeon.waitForField(ctx, seconds) }
+        override fun confirmLeave(): Boolean = answerPortal(r, ctx.readText()) && r.leftDungeon
     }
 
     /** The party's marker, read off the area map: the first that stands on a street of a stored layout. */
@@ -7437,6 +7530,8 @@ object AnotherDungeon {
                     return now
                 }
                 closeBox(r, spends)
+                // a teleporter's first use only wakes it: press its "!" again where the party stands
+                if ("activated" in Ocr.norm(words)) continue
             }
             if (step == TELEPORT_STEPS / 3) dir = 1.0
             Stick.walk(ctx, dir, TELEPORT_HOLD)
@@ -7501,28 +7596,34 @@ object AnotherDungeon {
             val at = r.pos ?: return
             val b = Rucyana.blocking(layout, at, goal, placed.alive).firstOrNull() ?: return
             placed.alive.remove(b.at)
-            task(r, "Walking to the enemy that blocks the street")
-            MacroLog.i("the way is blocked at ${fmt(b.at)}: fighting it first")
-            val near = Point(b.at.x - b.dir * BLOCKER_SHORT, b.at.y)
-            val leg = plannedLeg(r, placed.map, near, "blocker")
-            if (leg != null) walkLeg(r, placed.map, leg, near) else searchWalk(r, layout, near, "the enemy in the street (no stored way)")
-            val won = r.fightsWon
-            for (i in 0 until BLOCKER_TRIES) {
-                openBubble(r)
-                fight(r)
-                if (r.fightsWon > won) break
-                Stick.walk(r.ctx, b.dir, TELEPORT_HOLD)
-                r.ctx.wait(0.4)
-            }
-            if (r.fightsWon > won) r.blockersFought++
-            else {
-                r.searched += "map ${r.map + 1}: no enemy was met at ${fmt(b.at)} (fought before, or not there this run)"
-                Trail.fallback(r.ctx, "map ${r.map + 1}: no enemy at ${fmt(b.at)}", r.trailFields())
-            }
-            // the fight and the last holds moved the party: read it before the next leg
-            val now = partySeen(r, "where the party stands after the enemy") ?: b.at
-            r.pos = now; r.planPos = now; r.lastDir = 0.0
+            engage(r, placed, b)
         }
+    }
+
+    /** Walks to the enemy [b] and fights it; none met is told. */
+    private fun engage(r: Run, placed: Placed, b: Rucyana.Blocker) {
+        val layout = placed.map.layout!!
+        task(r, "Walking to the enemy that blocks the street")
+        MacroLog.i("fighting the enemy at ${fmt(b.at)}")
+        val near = Point(b.at.x - b.dir * BLOCKER_SHORT, b.at.y)
+        val leg = plannedLeg(r, placed.map, near, "blocker")
+        if (leg != null) walkLeg(r, placed.map, leg, near) else searchWalk(r, layout, near, "the enemy in the street (no stored way)")
+        val won = r.fightsWon
+        for (i in 0 until BLOCKER_TRIES) {
+            openBubble(r)
+            fight(r)
+            if (r.fightsWon > won) break
+            Stick.walk(r.ctx, b.dir, TELEPORT_HOLD)
+            r.ctx.wait(0.4)
+        }
+        if (r.fightsWon > won) r.blockersFought++
+        else {
+            r.searched += "map ${r.map + 1}: no enemy was met at ${fmt(b.at)} (fought before, or not there this run)"
+            Trail.fallback(r.ctx, "map ${r.map + 1}: no enemy at ${fmt(b.at)}", r.trailFields())
+        }
+        // the fight and the last holds moved the party: read it before the next leg
+        val now = partySeen(r, "where the party stands after the enemy") ?: b.at
+        r.pos = now; r.planPos = now; r.lastDir = 0.0
     }
 
     /** Every outer chest, in the stored order of the corner the party landed in; enemies in the way are fought first. */

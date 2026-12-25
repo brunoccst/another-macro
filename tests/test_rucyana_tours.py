@@ -38,7 +38,8 @@ def test_every_stop_stands_on_a_street():
     for lay, chests in zip(layouts, (12, 12, 13)):
         m = rt.layout_map(lay)
         assert len(lay["chests"]) == chests and len(lay["gears"]) == 4
-        for p in lay["chests"] + lay["gears"] + [lay["teleporter"], lay["door"]]:
+        assert len(lay["switches"]) == 3 and len(lay["rollers"]) == 3
+        for p in lay["chests"] + lay["gears"] + lay["switches"] + lay["rollers"] + [lay["teleporter"], lay["door"]]:
             assert seg_of(m, tuple(p)) is not None, (lay["id"], p)
 
 
