@@ -34,4 +34,26 @@ class RouteHoldTest {
             assertFalse(Route.pauseCheck(l, 0.4, 0.5))
         } finally { Route.cameraEdge = false; Route.cameraLags = false }
     }
+
+    private val street = AreaNav.Layout(listOf(AreaNav.Seg(0.671, 0.496, 0.689)), emptyList())
+    private fun zoomed(scale: Double) = Route.Table(doubleArrayOf(0.0, 1000.0), doubleArrayOf(0.0, 0.1 * scale), 0.026, 0.003, 0.008, 0, 8.0, scale = scale)
+
+    @Test fun aChestTheWallLeavesOutOfReachIsSteppedBackTo() {
+        val wall = Point(0.495, 0.671)
+        assertTrue(Route.chestOffWall(street, zoomed(0.64), wall, Point(0.505, 0.671)))
+        // at scale 1 the "!" shows from the wall: no step
+        assertFalse(Route.chestOffWall(street, zoomed(1.0), wall, Point(0.505, 0.671)))
+        // not against the wall, or the chest within reach of it: no step
+        assertFalse(Route.chestOffWall(street, zoomed(0.64), Point(0.6, 0.671), Point(0.611, 0.671)))
+        assertFalse(Route.chestOffWall(street, zoomed(0.64), wall, Point(0.501, 0.671)))
+    }
+
+    @Test fun aReadPastAChestTurnsBackOnceItIsOutOfReach() {
+        // walked left, the map shows the party 0.009 past the chest
+        assertTrue(Route.readAtChest(0.009, -1.0, 1.0, false))
+        assertFalse(Route.readAtChest(0.009, -1.0, 0.64, false))
+        // against the wall there is nowhere further to go: always back
+        assertFalse(Route.readAtChest(0.009, -1.0, 1.0, true))
+        assertTrue(Route.readAtChest(0.003, -1.0, 0.64, true))
+    }
 }
