@@ -69,7 +69,7 @@ dungeon:
   clock: true
   trader: true
   maps:
-    - names: [Collection Room]
+    - names: [Collection Room, "Home's Lost Atelier"]
       units: picture
       segs: [[350, 613, 1668], [604, 804, 1294]]
       links: [[976, 350, 604]]
