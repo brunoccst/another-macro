@@ -39,7 +39,7 @@ def test_every_stop_stands_on_a_street():
         m = rt.layout_map(lay)
         assert len(lay["chests"]) == chests and len(lay["gears"]) == 4
         assert len(lay["switches"]) == 3 and len(lay["rollers"]) == 3
-        for p in lay["chests"] + lay["gears"] + lay["blockers"] + lay["switches"] + lay["rollers"] + [lay["teleporter"], lay["door"]]:
+        for p in lay["chests"] + lay["gears"] + lay["blockers"] + lay["switches"] + lay["rollers"] + lay["statues"] + [lay["teleporter"], lay["door"]]:
             assert seg_of(m, tuple(p)) is not None, (lay["id"], p)
 
 
@@ -55,6 +55,19 @@ def test_every_order_takes_every_chest_once():
         assert len(lay["tours"]) == len(lay["gears"])
         for order in lay["tours"]:
             assert sorted(order) == list(range(1, len(lay["chests"]) + 1))
+
+
+def test_the_statues_are_the_pages_and_the_picture_orders_take_them():
+    text = PAGE.read_text(encoding="utf-8")
+    for lay in rt.layouts():
+        section = text.split(f"### Extra: Map variation {lay['id']}")[1].split("### Extra")[0]
+        row = next(ln for ln in section.splitlines() if "statue for the Picture Room door" in ln)
+        drawn = [float(x) for x, _ in re.findall(r"\(([\d.]+), ([\d.]+)\)", row)]
+        assert [s[0] for s in lay["statues"]] == drawn and len(drawn) == 4, lay["id"]
+        for key in ("picture_tours", "picture_tours_smashy_hammer"):
+            assert len(lay[key]) == len(lay["gears"])
+            for order in lay[key]:
+                assert sorted(order) == list(range(1, len(lay["chests"]) + len(lay["statues"]) + 1)), (lay["id"], key)
 
 
 def test_item_stairs_are_the_pages_breakable_passages():

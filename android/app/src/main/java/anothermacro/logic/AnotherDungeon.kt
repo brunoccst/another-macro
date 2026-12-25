@@ -327,6 +327,9 @@ object AnotherDungeon {
     private const val BUBBLE_CORE = "field_interact_bubble_core"
     /** The bubble's inside, looked for only in the Research Lab's Sam band, with no dim check (a pink machine behind it passes). */
     private const val BUBBLE_LAB = "field_interact_bubble_core_lab"
+    /** The star of a portrait box (Rucyana.kt), and the part of the screen all of the box's buttons lie in. */
+    private const val STAR = "picture_star"
+    private val STAR_AREA = Region(0.28, 0.40, 0.37, 0.37)
     /** The whole "!" bubble as it shows over a Lab Sam, cut on the phone (2026-12-21); the other bubble templates missed it there. */
     private const val BUBBLE_SAM = "field_interact_bubble_sam"
     /** Where the party's leader stands on the screen after the Lab's stored hold east from the guide's wall: the door's "!" is the one nearest. */
@@ -631,7 +634,9 @@ object AnotherDungeon {
                 lists(l["blockers"]).map { Point(it[0], it[1]) },
                 lists(l["switches"]).map { Point(it[0], it[1]) },
                 lists(l["rollers"]).map { Point(it[0], it[1]) },
-                map.shortcuts.keys.mapNotNull { item -> orders(l["tours_$item"])?.let { item to it } }.toMap())
+                map.shortcuts.keys.mapNotNull { item -> orders(l["tours_$item"])?.let { item to it } }.toMap(),
+                statues = lists(l["statues"]).map { Point(it[0], it[1]) }, pictureTours = orders(l["picture_tours"]) ?: emptyList(),
+                shortcutPictureTours = map.shortcuts.keys.mapNotNull { item -> orders(l["picture_tours_$item"])?.let { item to it } }.toMap())
         } ?: emptyList()
         return Spec(id, d["name"].toString(), d["era"].toString(), d["boss"]?.toString() ?: "", maps, d["area"]?.toString(), d["label"]?.toString(),
             d["area_map_scrolls"] == true, d["camera_lags"] == true, (d["key_cost"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1,
@@ -969,7 +974,7 @@ object AnotherDungeon {
     }
 
     /** Entries of `searched` that are notes about a choice (nothing bought, a box cancelled), not discovery. */
-    private val NOTES = listOf("not bought", "cancelled (nothing spent)", "Souvenir Sams were pressed", "Souvenir Sams were found by pressing")
+    private val NOTES = listOf("not bought", "cancelled (nothing spent)", "Souvenir Sams were pressed", "Souvenir Sams were found by pressing", "was taken on in the Picture Room")
 
     private fun task(r: Run, text: String) { r.task = text; MacroLog.status(text) }
 
@@ -7720,8 +7725,9 @@ object AnotherDungeon {
 
     /**
      * The step "rucyana", by its parts (`from` / `to`, [Rucyana.PARTS]): the exit's inscription; the middle teleporter to a
-     * corner; the layout told by where the party lands; every outer chest in the stored order, then what the inscription
-     * asks for; back through the corner's teleporter; the Treasure Room; out by the exit. An exit that stays locked ends
+     * corner; the layout told by where the party lands; every outer chest in the stored order (with the Picture Room's
+     * statues when it is to be opened), then what the inscription asks for; back through the corner's teleporter; the
+     * Treasure Room; the Picture Room; out by the exit. An exit that stays locked ends
      * the run inside, with the reason.
      */
     private fun rucyana(r: Run) {
@@ -7736,6 +7742,7 @@ object AnotherDungeon {
         }
         var landed: Point? = null
         var asked: Rucyana.Condition? = null
+        val pictureOption = ctx.params["picture_room"] ?: "exit"
         if (from <= 1) {
             asked = readInscription(r)?.let { Rucyana.condition(it) }
             if (asked == null) r.searched += "map ${r.map + 1}: the exit's condition was not read before the teleporter"
@@ -7746,7 +7753,7 @@ object AnotherDungeon {
         if (from <= 3) {
             val placed = placeLayout(r, landed)
             if (from <= 2) {
-                outerChests(r, placed)
+                outerChests(r, placed, Rucyana.wantsPicture(pictureOption, asked))
                 if (!r.dry) asked?.let { meetCondition(r, placed, it) }
                 if (ends(2)) return
             }
@@ -7759,16 +7766,28 @@ object AnotherDungeon {
         if (from <= 4) {
             val words = readInscription(r)
             MacroLog.i("the inscription: ${words?.take(160) ?: "not found"}")
+            if (asked == null) asked = words?.let { Rucyana.condition(it) }
             if (ends(4)) return
         }
         if (from <= 5) {
             Rucyana.treasure(host)
             if (ends(5)) return
         }
+        if (from <= 6) {
+            if (Rucyana.wantsPicture(pictureOption, asked, startsThere = from == 6)) {
+                task(r, "Taking the stairs up to the Picture Room's street")
+                // no stair met: the party stands there already
+                stair(r, up = true)
+                Rucyana.picture(host)
+            } else if (from == 6) r.searched += "map ${r.map + 1}: the Picture Room is left out (the option Picture room is off)"
+            if (ends(6)) return
+        }
+        downFromGearRow(r)
         val words = readInscription(r) ?: rucyanaStuck(r, "the exit's inscription was not found")
         val now = Rucyana.condition(words)
         if (now != Rucyana.Condition.OPEN) ctx.stop("${r.spec.name}: stopped at the exit, still locked: \"${words.take(120)}\"" +
-            (if (now == Rucyana.Condition.DARKNESS) " (the Picture Room and the Darkness of Treasure are not built)" else "") +
+            (if (now != Rucyana.Condition.DARKNESS) "" else if (pictureOption == "off") " (the option Picture room is off)"
+            else " (the Darkness of Treasure was not beaten)") +
             "; chests ${r.chestsDone}/${r.chestsTotal}, ${r.blockersFought} blocking enemies fought; party still inside")
         Rucyana.leave(host)
     }
@@ -7819,7 +7838,7 @@ object AnotherDungeon {
     }
 
     private fun rucyanaHost(r: Run) = object : Rucyana.Host {
-        override val ctx = r.ctx
+        private val ctx = r.ctx
         override fun task(text: String) { task(r, text) }
         override fun note(text: String) { r.searched += "map ${r.map + 1}: $text" }
         override fun missing(what: String) { r.searched += "map ${r.map + 1}: $what"; Trail.missing(ctx, "map ${r.map + 1}: $what", r.trailFields()) }
@@ -7850,6 +7869,61 @@ object AnotherDungeon {
         override fun sign(below: Boolean, seconds: Double): Match? = roomSign(r, inside = below, seconds = seconds)
         override fun waitForField(seconds: Int) { AnotherDungeon.waitForField(ctx, seconds) }
         override fun confirmLeave(): Boolean = answerPortal(r, ctx.readText()) && r.leftDungeon
+        override fun bubbles(): List<Match> = allBubbles(r)
+        override fun open(mark: Match): String = wordsAfter(r, mark)
+        override fun read(): String = ctx.readText().joinToString(" ") { it.text }
+        override fun tap(p: Point) { ctx.tap(p) }
+        override fun pause(seconds: Double) { ctx.wait(seconds) }
+        override fun cancel(): Boolean = (tapText(r, "Cancel", exact = true, tries = 3) != null).also { ctx.wait(1.0) }
+        override fun knowsStar(): Boolean = starTemplate(r) != null
+        override fun star(): Match? {
+            ctx.wait(0.5)
+            val frame = ctx.refresh()
+            return starTemplate(r)?.match(frame.gray)
+        }
+        override fun bossNext() { r.bossNext = true }
+        override fun fight(): Boolean {
+            val won = r.fightsWon
+            fight(r)
+            return r.fightsWon > won
+        }
+        override fun confirmBoss(words: String): Boolean {
+            val t = Ocr.norm(words)
+            if ("major trial" !in t && "proceed" !in t || AreaNav.spends(words) || Price.refuses(t)) return false
+            return tapText(r, "Yes", exact = true, tries = 3) != null
+        }
+    }
+
+    /**
+     * The star beside a portrait box's starred picture. The phone's own saved picture of it is searched over all of the
+     * box's buttons (its stored region is round one button only); without one, a shipped picture of that name.
+     */
+    private fun starTemplate(r: Run): Template? {
+        val stored = r.ctx.vision.library.templates[STAR] ?: return null
+        val own = r.ctx.userTemplates?.let { java.io.File(it, "$STAR.png") }?.takeIf { it.isFile }
+            ?: return stored.takeIf { it.available }
+        val image = org.opencv.imgcodecs.Imgcodecs.imread(own.path, org.opencv.imgcodecs.Imgcodecs.IMREAD_GRAYSCALE)
+        if (image.empty()) return null
+        return Template(STAR, image, stored.ref, STAR_AREA, stored.threshold, stored.scales)
+    }
+
+    /** Every "!" on screen, left to right: each one found is blanked out of a copy of the frame and the search runs again. */
+    private fun allBubbles(r: Run): List<Match> {
+        val ctx = r.ctx
+        ctx.wait(0.5)
+        val frame = ctx.refresh()
+        val copy = frame.gray.clone()
+        val all = ArrayList<Match>()
+        try {
+            for (n in 0 until 4) {
+                val f = Frame(copy)
+                val b = ctx.vision.find(f, BUBBLE) ?: ctx.vision.find(f, BUBBLE_CORE) ?: break
+                all += b
+                val box = SkippedBubble.maskBox(b.region.x, b.region.y, b.region.w, b.region.h, copy.cols(), copy.rows())
+                copy.submat(box[1], box[3], box[0], box[2]).setTo(org.opencv.core.Scalar(128.0))
+            }
+        } finally { copy.release() }
+        return all.sortedBy { it.center.x }
     }
 
     /** The party's marker, read off the area map: the first that stands on a street of a stored layout. */
@@ -7906,22 +7980,36 @@ object AnotherDungeon {
     }
 
     /**
-     * From the central room's lower street up the stair to the teleporter's: flicks up, a little to either side until the
-     * marker is a street higher. No stair met: the party is taken to stand on the upper street already (and it is told).
+     * Walks to the central room's stair and flicks, a little to either side, until the marker is a street higher ([up]) or
+     * lower. False: no stair was met, so the party is taken to stand on that street already.
      */
-    private fun upToTeleporter(r: Run) {
+    private fun stair(r: Run, up: Boolean): Boolean {
         val ctx = r.ctx
-        task(r, "Taking the stairs up to the teleporter")
         val start = partySeen(r, "where the party stands in the central room") ?: rucyanaStuck(r, "the party is not on a street of the area map")
         walkToX(r, Rucyana.STAIR_X, "walking to the stair")
         for (nudge in listOf(0L, 250L, -500L, 750L)) {
             if (nudge != 0L) { Stick.walk(ctx, if (nudge > 0) 1.0 else -1.0, abs(nudge)); ctx.wait(0.4) }
-            AreaNav.flick(ctx, up = true)
+            AreaNav.flick(ctx, up)
             fight(r)
-            val now = partySeen(r, "did the flick take the stairs up")
-            if (now != null && now.y < start.y - 0.04) return
+            val now = partySeen(r, "did the flick take the stairs") ?: continue
+            if (if (up) now.y < start.y - 0.04 else now.y > start.y + 0.04) return true
         }
-        r.searched += "map ${r.map + 1}: no stair up was met right of the exit door: looked for the teleporter on the party's own street"
+        return false
+    }
+
+    /** From the central room's lower street up the stair to the teleporter's (no stair met is told). */
+    private fun upToTeleporter(r: Run) {
+        task(r, "Taking the stairs up to the teleporter")
+        if (!stair(r, up = true))
+            r.searched += "map ${r.map + 1}: no stair up was met right of the exit door: looked for the teleporter on the party's own street"
+    }
+
+    /** To the exit door's street, then a short step left to the door. */
+    private fun downFromGearRow(r: Run) {
+        task(r, "Going back down to the exit door")
+        stair(r, up = false)
+        Stick.walk(r.ctx, -1.0, STAIR_STEP)
+        r.ctx.wait(0.4)
     }
 
     /**
@@ -8053,11 +8141,15 @@ object AnotherDungeon {
         r.pos = now; r.planPos = now; r.lastDir = 0.0
     }
 
-    /** Every outer chest, in the stored order of the corner the party landed in; enemies in the way are fought first. */
-    private fun outerChests(r: Run, placed: Placed) {
+    /**
+     * Every outer chest, in the stored order of the corner the party landed in; enemies in the way are fought first. With
+     * [statues] the order also goes to the four statues and memorizes each.
+     */
+    private fun outerChests(r: Run, placed: Placed, statues: Boolean) {
         val ctx = r.ctx
-        val order = placed.variant.tours.getOrNull(placed.corner) ?: rucyanaStuck(r, "layout ${placed.variant.id} has no stored tour")
-        var chests = order.map { placed.map.chests[it - 1] }
+        var stops = placed.variant.tour(placed.corner, statues) ?: rucyanaStuck(r, "layout ${placed.variant.id} has no stored tour")
+        fun chestsOf(list: List<Rucyana.Stop>) = list.filter { !it.statue }.map { it.at }
+        var chests = chestsOf(stops)
         r.chestsTotal = chests.size
         r.chestsDone = 0
         val start = partySeen(r, "where the chest tour starts") ?: rucyanaStuck(r, "the party is not on the area map")
@@ -8065,24 +8157,54 @@ object AnotherDungeon {
         val layout = placed.map.layout!!
         var reordered = false
         var i = 0
-        while (i < chests.size) {
-            // a shortcut stayed shut: the chests left are taken in the order planned for the ordinary streets
+        var chestAt = 0
+        while (i < stops.size) {
+            // a shortcut stayed shut: the stops left are taken in the order planned for the ordinary streets
             if (!reordered && r.shutLinks.isNotEmpty()) {
                 reordered = true
-                val left = chests.drop(i)
-                val ordinary = placed.variant.ordinaryTours.getOrNull(placed.corner).orEmpty().map { placed.map.chests[it - 1] }
-                chests = chests.take(i) + ordinary.filter { it in left }
+                val left = stops.drop(i)
+                val ordinary = placed.variant.tour(placed.corner, statues, ordinary = true).orEmpty()
+                stops = stops.take(i) + ordinary.filter { it in left }
+                chests = chestsOf(stops)
             }
-            val chest = chests[i]
-            clearWay(r, placed, chest)
+            val stop = stops[i++]
+            clearWay(r, placed, stop.at)
+            if (stop.statue) {
+                memorize(r, placed, stop.at)
+                continue
+            }
             // each leg is planned from where the party stands now (a fight or a search can have moved it)
-            val leg = r.pos?.let { Route.plan(usable(r, layout, it, chest), table(ctx, placed.map), it, chest, "chest ${i + 1}")?.copy(chest = i) }
-            takeChest(r, placed.map.copy(chests = chests, path = listOfNotNull(leg)), chest)
-            i++
+            val n = chestAt++
+            val leg = r.pos?.let { Route.plan(usable(r, layout, it, stop.at), table(ctx, placed.map), it, stop.at, "chest ${n + 1}")?.copy(chest = n) }
+            takeChest(r, placed.map.copy(chests = chests, path = listOfNotNull(leg)), stop.at)
         }
         val ms = placed.map.copy(chests = chests, path = emptyList())
         while (r.retryLater.isNotEmpty()) retryChest(r, ms, r.retryLater.removeAt(0))
         MacroLog.i("outer chests done: ${r.chestsDone}/${r.chestsTotal}")
+    }
+
+    /** Walks to the statue at [spot] and presses its "!": one press memorizes its picture for a portrait. */
+    private fun memorize(r: Run, placed: Placed, spot: Point) {
+        task(r, "Walking to a statue for the Picture Room's portraits")
+        walkOuter(r, placed, spot)
+        // the fight or the last holds can have moved the party: the next leg is planned from a read of its spot
+        val now = partySeen(r, "where the party stands at the statue") ?: spot
+        r.pos = now; r.planPos = now; r.lastDir = 0.0
+        if (r.dry) return
+        for (step in 0 until 3) {
+            // the "!" at the spot, then a little to either side of it
+            if (step > 0) { Stick.walk(r.ctx, if (step == 1) -1.0 else 1.0, TELEPORT_HOLD * step); r.ctx.wait(0.4) }
+            fight(r)
+            val words = rucyanaHost(r).press() ?: continue
+            closeBox(r, AreaNav.spends(words))
+            if ("memorized" in Ocr.norm(words)) {
+                MacroLog.i("statue at ${fmt(spot)}: memorized")
+                return
+            }
+        }
+        // no failure by itself: an owned key opens the door without it
+        r.searched += "map ${r.map + 1}: the statue at ${fmt(spot)} was not memorized"
+        Trail.missing(r.ctx, "map ${r.map + 1}: the statue at ${fmt(spot)} was not memorized", r.trailFields())
     }
 
     /** Back to the corner's teleporter, and through it to the middle. */
