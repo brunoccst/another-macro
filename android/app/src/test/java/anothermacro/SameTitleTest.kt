@@ -2,6 +2,7 @@ package anothermacro
 
 import anothermacro.logic.AreaNav
 import anothermacro.logic.SameTitle
+import anothermacro.logic.StartPick
 import anothermacro.logic.Trial
 import macroforge.Ocr
 import macroforge.Point
@@ -62,5 +63,21 @@ class SameTitleTest {
         assertTrue(Trial.trader("moon fragment exchange close"))
         assertTrue(Trial.trader("do you want to trade yes no"))
         assertFalse(Trial.trader("you obtained pale scarlet stone x700 ok"))
+    }
+
+    @Test fun thePaintingsPriceIsTheCurrencyWithItsAmount() {
+        assertTrue(Trial.asksFee("Use 200 Rust-colored Magic Stones to take on the trial?", "Rust-colored Magic Stone", 200))
+        assertTrue(Trial.asksFee("Rust-colored Magic Stone x200.", "Rust-colored Magic Stone", 200))
+        assertFalse(Trial.asksFee("Use 1,200 Rust-colored Magic Stones?", "Rust-colored Magic Stone", 200))
+        assertFalse(Trial.asksFee("Use 2000 Rust-colored Magic Stones?", "Rust-colored Magic Stone", 200))
+        assertFalse(Trial.asksFee("Use 200 Chronos Stones?", "Rust-colored Magic Stone", 200))
+    }
+
+    @Test fun theStartIsTheOneByTheMarker() {
+        val starts = listOf(Point(0.374, 0.798), Point(0.637, 0.798), Point(0.344, 0.328))
+        assertEquals(1, StartPick.byMarker(starts, listOf(Point(0.62, 0.8))))
+        assertEquals(2, StartPick.byMarker(starts, listOf(Point(0.344, 0.33))))
+        assertNull(StartPick.byMarker(starts, listOf(Point(0.5, 0.5))))
+        assertNull(StartPick.byMarker(starts, emptyList()))
     }
 }

@@ -1,8 +1,8 @@
 # Home's Lost Atelier
 
 What the wiki says about Home's Lost Atelier (an Another Dungeon with a hub room and eight painting
-trials) and where the icons sit on its pictures. The macro `homes-lost-atelier` runs the level 72 Graveyard of
-Sorrow painting and is not tested on the phone yet: read this page before you plan or change it.
+trials) and where the icons sit on its pictures. The macro `homes-lost-atelier` runs the Graveyard of Sorrow (level 72)
+or Graveyard of Tears (level 80) painting and is not tested on the phone yet: read this page before you plan or change it.
 
 ## From the wiki
 Source: anothereden.wiki, page "Home's Lost Atelier (Another Dungeon)", revision 344825, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -82,6 +82,9 @@ runs out is finished first. Enemies are visible and come in 1 to 3 waves, shown 
 Gloom's warning levels: 0 is lv. 100-102, 1 adds enemy resistances (lv. 110-112), 2 and 3 add the severe
 effects (lv. 120-122, then 140-142). (Source for the table and levels: the page's "Mechanics/Lost Sector"
 subpage, read 2026-12-23.)
+
+**Graveyard of Tears, more (Altema, read 2026-12-24).** The party starts at one of 4 spots picked at random, two on
+each map. Each map alone holds 2 Sword Fragments and its own way to the boss map; doors A to D join the two maps.
 
 ### Completion rewards
 
@@ -167,6 +170,8 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### Fallbacks left
 
+- Graveyard of Tears: the painting's spot and the words of its price question, the walk scale, whether a fragment's
+  "!" shows as a sack's does and what it says, which start the area map shows, and whether flicks take the stairs.
 - The macro's painting walk, its way out by the back door and the sparkle search were written after the run, not run on
   the phone yet.
 - Sparkles: none of the 6 was picked up on 2026-12-25 (the party stopped about 0.007 of the map short, and the stars
@@ -178,8 +183,17 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-25: Graveyard of Tears built from the pictures, not run.
 - 2026-12-25, red key: cleared with help (painting picked by hand, stopped by hand after the boss). Map 1 clock 15:00,
   map 5 chest Prayer Script x1.
+
+### Extra: Graveyard of Tears, as the macro runs it
+
+Not seen on the phone yet. The macro stays on the map the party starts on (2 fragments, boss 140 M HP), takes no door
+and keeps away from the two Horrors. Its painting is taken to be further right than Sorrow's, about 1.85 s from the
+stair; the look goes back and forth around that. The fragments are stops like sparkles (a "!" is pressed). The boss
+room's way in is told by where the party arrives. The painting's price (200 Rust-colored Magic Stones) is paid when the
+option `pay_entry` is on; the rewards list says a clear gives 200.
 
 ## Icons on the area maps
 Source: the seven pictures on the wiki page above, read 2026-12-23 with a grid laid over them. No image
@@ -203,7 +217,7 @@ Bard (1007, 601), attack (1070, 601), defense (1138, 601), speed (1203, 601) and
 | Painting | Purgatory lv. 80 | (692, 345) | no macro yet |
 | Painting | Purgatory lv. 72 | (865, 345) | no macro yet |
 | Painting | Graveyard lv. 72 | (1068, 345) | yes, unchecked |
-| Painting | Graveyard lv. 80 | (1259, 345) | no macro yet |
+| Painting | Graveyard lv. 80 | (1259, 345) | yes, unchecked |
 | Painting | Wulfpack Manor lv. 72 | (1445, 345) | no macro yet |
 | Painting | Wulfpack Manor lv. 80 | (1606, 345) | no macro yet |
 | Orb or Bard | Gathering Orb | (851, 601) | no macro yet |
@@ -335,29 +349,29 @@ Doors marked A to D lead between maps 1 and 2 (same letter).
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door A | Doors A, B, C, D | (209, 174) | no macro yet |
-| Door B | Doors A, B, C, D | (459, 148) | no macro yet |
-| Door C | Doors A, B, C, D | (244, 72) | no macro yet |
-| Door D | Doors A, B, C, D | (432, 70) | no macro yet |
-| Sword Fragments | - | (333, 180) | no macro yet |
-| Sword Fragments | - | (367, 180) | no macro yet |
-| AF refill | AF refill, healing point | (300, 68) | no macro yet |
-| healing point | AF refill, healing point | (478, 68) | no macro yet |
-| Exit to the boss map | - | (388, 70) | no macro yet |
-| Respawn points | - | (256, 262) | no macro yet |
-| Respawn points | - | (439, 262) | no macro yet |
-| Enemies (orange) | - | (334, 115) | no macro yet |
-| Enemies (orange) | - | (330, 152) | no macro yet |
-| Enemies (orange) | - | (427, 152) | no macro yet |
-| Enemies (orange) | - | (248, 189) | no macro yet |
-| Enemies (orange) | - | (322, 189) | no macro yet |
-| Enemies (orange) | - | (378, 189) | no macro yet |
-| Enemies (orange) | - | (350, 227) | no macro yet |
-| Red stars (probably the Horrors) | - | (451, 115) | no macro yet |
-| Red stars (probably the Horrors) | - | (241, 152) | no macro yet |
+| Door A | Doors A, B, C, D | (209, 174) | no (off the way) |
+| Door B | Doors A, B, C, D | (459, 148) | no (off the way) |
+| Door C | Doors A, B, C, D | (244, 72) | no (off the way) |
+| Door D | Doors A, B, C, D | (432, 70) | no (off the way) |
+| Sword Fragments | - | (333, 180) | yes, unchecked |
+| Sword Fragments | - | (367, 180) | yes, unchecked |
+| AF refill | AF refill, healing point | (300, 68) | no (off the way) |
+| healing point | AF refill, healing point | (478, 68) | no (off the way) |
+| Exit to the boss map | - | (388, 70) | yes, unchecked |
+| Respawn points | - | (256, 262) | yes, unchecked |
+| Respawn points | - | (439, 262) | yes, unchecked |
+| Enemies (orange) | - | (334, 115) | no (fought on the way) |
+| Enemies (orange) | - | (330, 152) | no (fought on the way) |
+| Enemies (orange) | - | (427, 152) | no (fought on the way) |
+| Enemies (orange) | - | (248, 189) | no (fought on the way) |
+| Enemies (orange) | - | (322, 189) | no (fought on the way) |
+| Enemies (orange) | - | (378, 189) | no (fought on the way) |
+| Enemies (orange) | - | (350, 227) | no (fought on the way) |
+| Red stars (probably the Horrors) | - | (451, 115) | no (the streets are cut there) |
+| Red stars (probably the Horrors) | - | (241, 152) | no (the streets are cut there) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+Streets: see the Extra section at the end.
+Stairs: see the Extra section at the end.
 
 ### Map 7, Graveyard of Tears, map 2
 
@@ -365,29 +379,29 @@ Part of a drawn sheet (515 x 810): map 1, map 2, boss map.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| Door A | Doors A, B, C, D | (406, 423) | no macro yet |
-| Door B | Doors A, B, C, D | (154, 423) | no macro yet |
-| Door C | Doors A, B, C, D | (209, 517) | no macro yet |
-| Door D | Doors A, B, C, D | (395, 517) | no macro yet |
-| Sword Fragments | - | (209, 388) | no macro yet |
-| Sword Fragments | - | (297, 388) | no macro yet |
-| AF refill | AF refill, healing point | (418, 462) | no macro yet |
-| healing point | AF refill, healing point | (230, 498) | no macro yet |
-| Exit to the boss map | - | (285, 516) | no macro yet |
-| Respawn points | - | (166, 360) | no macro yet |
-| Respawn points | - | (399, 360) | no macro yet |
-| Enemies | - | (264, 362) | no macro yet |
-| Enemies | - | (186, 398) | no macro yet |
-| Enemies | - | (334, 398) | no macro yet |
-| Enemies | - | (193, 434) | no macro yet |
-| Enemies | - | (278, 434) | no macro yet |
-| Enemies | - | (226, 471) | no macro yet |
-| Enemies | - | (384, 471) | no macro yet |
-| Enemies | - | (322, 509) | no macro yet |
-| Enemies | - | (365, 509) | no macro yet |
+| Door A | Doors A, B, C, D | (406, 423) | no (off the way) |
+| Door B | Doors A, B, C, D | (154, 423) | no (off the way) |
+| Door C | Doors A, B, C, D | (209, 517) | no (off the way) |
+| Door D | Doors A, B, C, D | (395, 517) | no (off the way) |
+| Sword Fragments | - | (209, 388) | yes, unchecked |
+| Sword Fragments | - | (297, 388) | yes, unchecked |
+| AF refill | AF refill, healing point | (418, 462) | no (off the way) |
+| healing point | AF refill, healing point | (230, 498) | no (off the way) |
+| Exit to the boss map | - | (285, 516) | yes, unchecked |
+| Respawn points | - | (166, 360) | yes, unchecked |
+| Respawn points | - | (399, 360) | yes, unchecked |
+| Enemies | - | (264, 362) | no (fought on the way) |
+| Enemies | - | (186, 398) | no (fought on the way) |
+| Enemies | - | (334, 398) | no (fought on the way) |
+| Enemies | - | (193, 434) | no (fought on the way) |
+| Enemies | - | (278, 434) | no (fought on the way) |
+| Enemies | - | (226, 471) | no (fought on the way) |
+| Enemies | - | (384, 471) | no (fought on the way) |
+| Enemies | - | (322, 509) | no (fought on the way) |
+| Enemies | - | (365, 509) | no (fought on the way) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+Streets: see the Extra section at the end.
+Stairs: see the Extra section at the end.
 
 ### Map 8, Graveyard of Tears, the boss map
 
@@ -395,14 +409,14 @@ Part of a drawn sheet (515 x 810): map 1, map 2, boss map.
 
 | Icon | Meaning | Picture x, y | Stored in the yaml? |
 |---|---|---|---|
-| "!" | "!", boss "!", chest | (217, 643) | no macro yet |
-| boss "!" | "!", boss "!", chest | (265, 691) | no macro yet |
-| chest | "!", boss "!", chest | (287, 755) | no macro yet |
-| Double arrows | - | (207, 744) | no macro yet |
-| Double arrows | - | (324, 764) | no macro yet |
+| "!" | "!", boss "!", chest | (217, 643) | yes, unchecked |
+| boss "!" | "!", boss "!", chest | (265, 691) | yes, unchecked |
+| chest | "!", boss "!", chest | (287, 755) | yes, unchecked |
+| Double arrows | - | (207, 744) | yes, unchecked (arrival) |
+| Double arrows | - | (324, 764) | yes, unchecked (arrival) |
 
-Streets: not read from this picture.
-Stairs: not read from this picture.
+Streets: see the Extra section at the end.
+Stairs: see the Extra section at the end.
 
 ### Map 9, Purgatory's Pilgrimage, path choice
 
@@ -804,3 +818,44 @@ off the wiki's thumbnail (about +-0.003 of the screen's width). Nothing has been
 
 - Where the party arrives in the Collection Room, and what the painting asks.
 - What the Bard shows at the end, and how the party leaves.
+
+### Extra: Graveyard of Tears, streets and stairs
+
+Read off the drawn sheet (515 x 810), in its pixels. A Horror stands at (451, 115) and (241, 152): the macro's
+stored streets are cut there.
+
+| Map | Street row (y) | Parts (x from to) |
+|---|---|---|
+| map 1 | 78 | 245 to 300, 344 to 399, 430 to 478 |
+| map 1 | 115 | 233 to 478 |
+| map 1 | 152 | 211 to 458 |
+| map 1 | 189 | 211 to 444 |
+| map 1 | 227 | 277 to 422 |
+| map 1 | 264 | 256 to 299, 399 to 440 |
+| map 2 | 324 | 232 to 295 |
+| map 2 | 361 | 133 to 165, 187 to 328, 364 to 399 |
+| map 2 | 398 | 133 to 209, 296 to 384 |
+| map 2 | 435 | 153 to 214, 252 to 306, 323 to 407 |
+| map 2 | 471 | 165 to 276, 286 to 341, 362 to 417 |
+| map 2 | 508 | 167 to 209, 234 to 395 |
+| boss | 655 | 228 to 303 |
+| boss | 704 | 229 to 303 |
+| boss | 754 | 198 to 333 |
+
+| Map | Between rows (y) | Stairs (x) |
+|---|---|---|
+| map 1 | 78 and 115 | 267, 366, 466 |
+| map 1 | 115 and 152 | 288 |
+| map 1 | 152 and 189 | 221, 433 |
+| map 1 | 189 and 227 | 311, 389 |
+| map 1 | 227 and 264 | 288, 411 |
+| map 2 | 324 and 361 | 242, 286 |
+| map 2 | 361 and 398 | 143, 198, 319, 374 |
+| map 2 | 398 and 435 | 176, 351 |
+| map 2 | 435 and 471 | 209, 330, 396 |
+| map 2 | 471 and 508 | 176, 242, 374 |
+| boss | 655 and 704 | 237, 295 |
+| boss | 704 and 754 | 266 |
+
+The boss map's ways in are at x 207 and 332 on the bottom row (which map leads to which is not said); the chest is at
+(287, 754) and the boss at (266, 704).

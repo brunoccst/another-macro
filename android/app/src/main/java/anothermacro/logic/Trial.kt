@@ -19,6 +19,10 @@ object Trial {
         .mapNotNull { CLOCK.find(it.text) }
         .firstOrNull()?.let { "${it.groupValues[1]}:${it.groupValues[2]}" }
 
+    /** [text] asks for [amount] of [currency] (an entry's price). */
+    fun asksFee(text: String, currency: String, amount: Int): Boolean =
+        Ocr.norm(currency) in Ocr.norm(text) && Regex("(?<![\\d,.])$amount(?![\\d,.]\\d|\\d)").containsMatchIn(text)
+
     /** The screen's text (normalised) is a trader's: an offer or an exchange list. */
     fun trader(all: String): Boolean = TRADE_WORDS.any { Regex("\\b$it").containsMatchIn(all) }
 }

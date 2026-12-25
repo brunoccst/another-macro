@@ -10,7 +10,7 @@ from another_macro.dungeon_draft import PICTURE
 ROOT = Path(__file__).resolve().parents[1]
 MACROS = ROOT / "macros/dungeon"
 KEYS = {"name", "era", "area", "label", "requires", "boss", "maps", "area_map_scrolls", "camera_lags", "key_cost", "areas", "minimap", "minimap_jump", "tested", "very_hard_key", "ticket_cost", "routes", "pick", "currency", "portal", "ship", "decline_boxes", "layouts", "clock", "trader"}
-MAP_KEYS = {"chests_unknown", "names", "segs", "links", "slopes", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
+MAP_KEYS = {"chests_unknown", "starts", "names", "segs", "links", "slopes", "chests", "arrival", "exit", "path", "boss", "enemies", "steps", "chests_count",
             "sparkles", "fish", "jars", "sparkle_icons", "exit_walk", "exit_sign", "area_map_scrolls", "camera_edge", "walk_scale", "walk_fit", "portal",
             "par", "choice", "choice_count", "sparkle_icon", "exit_steps", "exit_moves", "mission_sparkles", "gaps", "lone_icons", "statues", "known_legs", "medal_tour", "chest_tour", "mimic_tour", "enemy_tour", "horror_tour", "holo_tour", "bag_icon", "sam_tour", "horrors", "horror_path",
             "path_no_sparkles", "horror_path_no_sparkles", "unchecked", "ways", "search_ways", "units", "bosses",
@@ -63,6 +63,9 @@ def test_dungeon_block_keys(name):
         for m in data["maps"]:
             assert set(m) <= MAP_KEYS, (did, set(m) - MAP_KEYS)
             assert m["names"], did
+            for start in m.get("starts", []):
+                assert set(start) <= MAP_KEYS - {"starts"}, (did, set(start) - MAP_KEYS)
+                assert start["names"] == m["names"] and start.get("arrival"), (did, m["names"])
         # (a dungeon without a boss, like Toto Theater World, has no boss map and an empty boss name)
         bosses = sum(1 for m in data["maps"] if m.get("boss"))
         if "pick" not in data:
@@ -70,7 +73,7 @@ def test_dungeon_block_keys(name):
     for a, area in (d.get("areas") or {}).items():
         assert set(area) <= {"boss", "maps", "tested"}, (name, a)
     for r, route in (d.get("routes") or {}).items():
-        assert set(route) - {"enter", "level"} == {"boss", "words", "maps"}, (name, r)
+        assert set(route) - {"enter", "level", "search", "entry"} == {"boss", "words", "maps"}, (name, r)
 
 
 def test_side_rooms_belong_to_a_chest():
