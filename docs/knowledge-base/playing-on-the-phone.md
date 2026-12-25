@@ -155,6 +155,8 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
 
 ### History
 
+- 2026-12-25: why card lists did not join: names that differ in a few letters ("(Ax)", "(Bow)") fitted a
+  long scroll two ways, and a holder's tag or the app's log line was read as part of a name.
 - 2026-12-25: first `list-items` run on the card lists: 13 saved (440 items; Weapons about 1 to 2
   minutes a tab). Badge ran 13 minutes and did not finish. In Grasta, Badge and Spt Abl Gear screens
   did not join, or were read as empty.

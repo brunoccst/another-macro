@@ -80,6 +80,27 @@ class ItemCardsTest {
         assertEquals(listOf("0.500 0.250 A b"), ItemCards.dump(listOf(ItemCards.Text("A b", 0.5, 0.25))))
     }
 
+    @Test fun takesAHoldersTagOutOfTheName() {
+        val cards = ItemCards.cards(
+            listOf(
+                t("Cup of the WinnerHolder", 724, 147), t("PWR", 714, 182),
+                t("Enh. if Max HP (Staff) Holder", 724, 230), t("PWR", 714, 265),
+                t("o Enh. if Max HP (Ha.)", 660, 313), t("PWR", 714, 348),
+                t("Other Stone", 680, 396), t("PWR", 714, 431), t("Holder", 822, 396),
+                t("Old Stone 6 Items: reading Grasta", 730, 446),
+            ),
+            Detail.GEAR,
+        )
+        assertEquals(listOf("Cup of the Winner (Holder)", "Enh. if Max HP (Staff) (Holder)", "Enh. if Max HP (Ha.)", "Other Stone (Holder)"), ItemCards.copies(cards).map { it.first })
+    }
+
+    @Test fun aCutOrTaggedReadIsTheSameRow() {
+        assertEquals(true, ItemCards.same("Power of Sorc. Mind (S", "Power of Sorc. Mind (Staff)"))
+        assertEquals(false, ItemCards.same("Iron Ring", "Iron Ring of Fire"))
+        val cut = Card("Power of Sorc. Mind (S", "", "", 0.2)
+        assertEquals("Power of Sorc. Mind (Staff)", ItemCards.merge(cut, cut.copy(name = "Power of Sorc. Mind (Staff)")).name)
+    }
+
     @Test fun aSecondReadFillsWhatTheFirstMissed() {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
     }

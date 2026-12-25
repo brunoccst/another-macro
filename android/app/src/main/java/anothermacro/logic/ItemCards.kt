@@ -1,6 +1,7 @@
 package anothermacro.logic
 
 import macroforge.Ocr
+import macroforge.logic.ScrollRows
 import java.util.Locale
 import kotlin.math.abs
 
@@ -33,10 +34,16 @@ object ItemCards {
     private val PLUS = Regex("""\+\s?(\d{1,2})\b""")
     private val SIZE = Regex("""^\s*Size\s*""", RegexOption.IGNORE_CASE)
     /** The icon before a name, read as a digit ("9", "P9"), a sign or a capital ("O", "J"), at times stuck to it. */
-    private val ICON = Regex("""^(?:\p{L}?[^\p{L}\s]+\s*|[A-Z]\s*(?=\p{Lu}\p{Ll}))+(?=\p{Lu})""")
+    private val ICON = Regex("""^(?:\p{L}?[^\p{L}\s]+\s*|[A-Z]\s*(?=\p{Lu}\p{Ll})|[a-z]\s+(?=\p{Lu}))+(?=\p{Lu})""")
     /** Where the level is written ends here; the numbers beyond are the stats. */
     private const val LEVEL_END = 0.70
     /** The style marks under a holder's tag. */
+    /** The app's own log line, drawn over the foot of the list. */
+    private val OVERLAY = "tems: reading"
+    /** A holder's tag read as one line with a name that ends in brackets: the name, then the tag. */
+    private val TAGGED = Regex("""^(.*\([^()]*\))\s*(\p{Lu}.*)$""")
+    /** A name cut off this far in is still told apart from the others. */
+    private const val CUT = 14
     private val STYLES = Regex("""^[\sNAES|.]*$""")
 
     private class Line(val y: Double, val left: String, val level: String, val all: String)
@@ -48,7 +55,7 @@ object ItemCards {
      */
     fun cards(texts: List<Text>, detail: Detail, pitch: Double? = null): List<Card> {
         val grouped = ArrayList<MutableList<Text>>()
-        for (t in texts.filter { it.x < RIGHT }.sortedBy { it.y }) {
+        for (t in texts.filter { it.x < RIGHT && OVERLAY !in it.text }.sortedBy { it.y }) {
             val last = grouped.lastOrNull()
             if (last != null && t.y - last.first().y <= SAME_LINE) last += t else grouped += mutableListOf(t)
         }
@@ -67,7 +74,11 @@ object ItemCards {
         fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
                 .sortedBy { it.x }.joinToString(" ") { it.text.trim() }
-            return Card(name, under?.let { detailOf(detail, it) }.orEmpty(), wearer, top.y)
+            val tagged = TAGGED.find(name)
+            return Card(
+                tagged?.groupValues?.get(1) ?: name, under?.let { detailOf(detail, it) }.orEmpty(),
+                wearer.ifEmpty { tagged?.groupValues?.get(2)?.trimEnd(')', ' ').orEmpty() }, top.y,
+            )
         }
 
         if (detail == Detail.NAME) return lines.mapNotNull { line -> named(line)?.let { card(line, it, null) } }
@@ -106,9 +117,22 @@ object ItemCards {
 
     /** A second read of a card fills in what the first one missed. */
     fun merge(a: Card, b: Card): Card = a.copy(
+        name = fuller(a.name, b.name),
         detail = if (rank(b.detail) > rank(a.detail)) b.detail else a.detail,
         wearer = a.wearer.ifEmpty { b.wearer },
     )
+
+    /** Two reads of a name: alike, or one is the other cut short or run into the holder's tag. */
+    fun same(a: String, b: String): Boolean {
+        val (short, long) = if (a.length <= b.length) a to b else b to a
+        return ScrollRows.alike(a, b) || short.length >= CUT && long.startsWith(short)
+    }
+
+    /** Of two such reads, the one that ends in its bracket; else the shorter, which carries no tag. */
+    private fun fuller(a: String, b: String): String {
+        val (short, long) = if (a.length <= b.length) a to b else b to a
+        return if (!long.startsWith(short)) a else if (long.endsWith(")") && !short.endsWith(")")) long else short
+    }
 
     private fun rank(detail: String) = detail.length + if (detail.isNotEmpty() && UNKNOWN_LEVEL !in detail) 100 else 0
 
@@ -119,7 +143,14 @@ object ItemCards {
     }
 
     /** The entries of a list and how many copies of each it holds, in the list's order. */
-    fun copies(cards: List<Card>): List<Pair<String, Int>> = cards.groupingBy { label(it) }.eachCount().toList()
+    fun copies(cards: List<Card>): List<Pair<String, Int>> {
+        // a tag that stands alone on one card and ran into the name on another is taken off that name
+        val holders = cards.map { it.wearer }.filter { it.length >= 3 }.toSet()
+        return cards.map { card ->
+            val tag = holders.firstOrNull { card.name.length > it.length && card.name.endsWith(it) }
+            if (tag == null) card else card.copy(name = card.name.removeSuffix(tag).trim(), wearer = card.wearer.ifEmpty { tag })
+        }.groupingBy { label(it) }.eachCount().toList()
+    }
 
     /** The height of one row, from the names on the first screen; null when it shows fewer than two. */
     fun pitch(cards: List<Card>): Double? = cards.zipWithNext { a, b -> b.y - a.y }.sorted().let { if (it.isEmpty()) null else it[it.size / 2] }
