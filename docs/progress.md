@@ -315,6 +315,7 @@ were era-tab faults (Purgatory on the wrong era's map, Last Island after a Futur
 fixed the same day), Corinda Plains, Elzion Airport, Hokishi Forest and Zero Point - East are plain-text field names with
 no way in yet, Xeno-Domain 2F, Vermillion Road and Kunlun Mountains are the old open ways. 3 ended on another map:
 Valley of the Ancients, Inanari Plateau, Temple Ruins - Main Hall Front.
+Re-check the same day on the fix: Last Island, Purgatory and Temple Ruins - Main Hall Front each reached the right map.
 
 ## Read the player's items
 
