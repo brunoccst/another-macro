@@ -57,13 +57,19 @@ object Battle {
         p.r > 150 && p.b > 110 && p.r - p.g > 40
     }
 
-    /** The party slot (0-3) whose portrait has the gold frame, or null. */
-    fun selected(pixel: (Double, Double) -> Rgb): Int? = PORTRAIT_X.indices.firstOrNull { i ->
-        val gold = FRAME_DX.sumOf { dx -> FRAME_Y.count { y ->
-            val p = pixel(PORTRAIT_X[i] + dx, y)
-            p.r > 190 && p.g > 150 && p.r - p.b > 50
-        } }
-        gold >= 4
+    /**
+     * The party slot (0-3) whose portrait has the gold frame, or null. Gold is told by being warmer than blue, and by
+     * standing out from the other frames: the effects on screen tint them all.
+     */
+    fun selected(pixel: (Double, Double) -> Rgb): Int? {
+        val warm = PORTRAIT_X.map { x ->
+            FRAME_DX.sumOf { dx -> FRAME_Y.count { y ->
+                val p = pixel(x + dx, y)
+                p.r > 185 && p.g > 150 && p.r - p.b > 30
+            } }
+        }
+        val best = warm.indices.maxBy { warm[it] }
+        return best.takeIf { warm[best] >= 3 && warm.indices.all { it == best || warm[best] - warm[it] >= 2 } }
     }
 
     /** Use Another Force from a [full] or a half bar; [skills] = per slot one of [AF_CHOICES]. */
@@ -245,8 +251,10 @@ object Battle {
         val refused = HashSet<Int>()
         while (System.currentTimeMillis() - t0 < AF_CAP_MS) {
             ctx.refresh()
-            if (listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
             val now = System.currentTimeMillis()
+            // the command screen can still show right after the tap: it ends Another Force only once a skill was tapped
+            if ((taps > 0 || now - t0 > AF_GONE_MS) &&
+                listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
             val i = read(ctx) { selected(it) }
             if (i == null) {
                 if (now - seen > AF_GONE_MS) break
