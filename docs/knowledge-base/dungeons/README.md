@@ -22,7 +22,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Burning Kurosagi Castle | [burning-kurosagi-castle.md](burning-kurosagi-castle.md) | no phone notes yet (macro not tested) |
 | City of Lost Paradise | [city-of-lost-paradise.md](city-of-lost-paradise.md) | no phone notes yet (macro not tested) |
 | Corridor of Time Layers | [corridor-of-time-layers.md](corridor-of-time-layers.md) | no phone notes yet (macro not tested) |
-| Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | wiki facts only: no macro or phone notes yet |
+| Darkrealm - Wyrmking's Domain | [darkrealm-wyrmkings-domain.md](darkrealm-wyrmkings-domain.md) | no phone notes yet (macro not tested) |
 | Dogma Tower | [dogma-tower.md](dogma-tower.md) | - |
 | Dragon Palace | [dragon-palace.md](dragon-palace.md) | no phone notes yet (macro not tested) |
 | Dream Flower | [dream-flower.md](dream-flower.md) | no phone notes yet (macro not tested) |
@@ -39,7 +39,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Hanging Garden | [hanging-garden.md](hanging-garden.md) | no phone notes yet (macro not tested) |
 | Home's Lost Atelier | [homes-lost-atelier.md](homes-lost-atelier.md) | macro for the Graveyard of Sorrow and of Tears, the Shadowed Hall and Glow built from the page, not tested |
 | Industrial Ruins | [industrial-ruins.md](industrial-ruins.md) | no phone notes yet (macro not tested) |
-| Iscariot | [iscariot.md](iscariot.md) | wiki facts only: no macro or phone notes yet |
+| Iscariot | [iscariot.md](iscariot.md) | no phone notes yet (macro not tested) |
 | Jasmond | [jasmond.md](jasmond.md) | no phone notes yet (macro not tested) |
 | Man-eating Marsh | [man-eating-marsh.md](man-eating-marsh.md) | no phone notes yet (macro not tested) |
 | Mayu's Dream World | [mayus-dream-world.md](mayus-dream-world.md) | no phone notes yet (macro not tested) |
@@ -95,7 +95,7 @@ needs, and the page layouts: [templates](../../templates.md).
 | Underworld | [underworld.md](underworld.md) | - |
 | What the Planet Dreamt | [what-the-planet-dreamt.md](what-the-planet-dreamt.md) | no phone notes yet (macro not tested) |
 | Wyrmrest Isle - Dragon's Depths | [wyrmrest-isle-dragons-depths.md](wyrmrest-isle-dragons-depths.md) | no phone notes yet (macro not tested) |
-| Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | wiki facts only: no macro or phone notes yet |
+| Wyrmrest Isle - Quadra Wastes | [wyrmrest-isle-quadra-wastes.md](wyrmrest-isle-quadra-wastes.md) | no phone notes yet (macro not tested) |
 | Xeno-Domain | [xeno-domain.md](xeno-domain.md) | run once on the phone, macro not marked tested |
 
 ## Every dungeon (seen on the phone)

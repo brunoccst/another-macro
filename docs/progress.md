@@ -11,11 +11,11 @@ route, run `another-macro progress --write` (a test checks it). The other tables
 <!-- generated:summary -->
 | Process | Done |
 |---|---|
-| Dungeons with a macro | 79 / 82 |
+| Dungeons with a macro | 82 / 82 |
 | Dungeons with wiki facts stored | 82 / 82 |
 | Dungeons with phone notes | 20 / 82 |
 | Dungeons with icon maps | 79 / 82 |
-| Dungeon macros not tested yet | 73 / 79 |
+| Dungeon macros not tested yet | 76 / 82 |
 | Cats with a stored route | 32 / 73 |
 | Cats found by a short sweep | 2 / 73 |
 <!-- /generated:summary -->
@@ -59,6 +59,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Mementos | built, not tested | ✅ | - | ✅ |
 | Corridor of Time Layers | built, not tested | ✅ | - | ✅ |
 | Another Grave | built, not tested | ✅ | - | ✅ |
+| Darkrealm - Wyrmking's Domain | built, not tested | ✅ | - | ✅ |
 | Dream Flower | built, not tested | ✅ | - | ✅ |
 | Dreamslip Tower of Time | built, not tested | ✅ | - | ✅ |
 | Edge of Contradiction | built, not tested | ✅ | - | ✅ |
@@ -67,6 +68,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Path of Avarice | built, not tested | ✅ | - | ✅ |
 | Riftbreaker Ark | built, not tested | ✅ | - | ✅ |
 | Wyrmrest Isle - Dragon's Depths | built, not tested | ✅ | - | ✅ |
+| Wyrmrest Isle - Quadra Wastes | built, not tested | ✅ | - | ✅ |
 | Otherlands: Baruoki Region. Area 1 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Elzion Region. Area 1 | built, not tested | ✅ | - | ✅ |
 | Otherlands: Ratle Region. Area 1 | built, not tested | ✅ | - | ✅ |
@@ -103,6 +105,7 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Antiquity Zerberiya Continent: Crystal | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Shade | built, not tested | ✅ | - | ✅ |
 | Antiquity Zerberiya Continent: Thunder | built, not tested | ✅ | - | ✅ |
+| Iscariot | built, not tested | ✅ | - | ✅ |
 | Sapient Complex: Midnight | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Blood Ritual Site | built, not tested | ✅ | - | ✅ |
 | Temporal Surveillance Ship Kairos - Holy Meadow | built, not tested | ✅ | - | ✅ |
@@ -111,9 +114,6 @@ run on the phone 2026-12-24: 63 of 82 dungeons have a stored way, 19 were not on
 | Otherlands: Baruoki Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Elzion Region. Area 4 | built, not tested | ✅ | - | - |
 | Otherlands: Ratle Region. Area 4 | built, not tested | ✅ | - | - |
-| Darkrealm - Wyrmking's Domain | - | ✅ | - | ✅ |
-| Wyrmrest Isle - Quadra Wastes | - | ✅ | - | ✅ |
-| Iscariot | - | ✅ | - | ✅ |
 <!-- /generated:dungeons -->
 
 ## Make every dungeon run clean
@@ -242,9 +242,10 @@ And with maps of three ways or a way that asks, tried until one leads on (Elzion
 And with maps picked at random, each read at its door:
 [Present Garulea Continent](knowledge-base/dungeons/present-garulea-continent.md).
 
-No macro yet, their pages lack something a run needs (the first look in the game can answer it):
-Darkrealm (map 3 draws no chest), Wyrmrest Quadra Wastes (no chest drawn on any map) and Iscariot (map 3
-draws one way).
+Drafted with gaps, a first run must fill them (all three were not unlocked when last looked):
+[Darkrealm](knowledge-base/dungeons/darkrealm-wyrmkings-domain.md) (needs Wryz; map 3's chests have no stored spot),
+[Wyrmrest Quadra Wastes](knowledge-base/dungeons/wyrmrest-isle-quadra-wastes.md) (needs Wryz; no chest spot on any
+map) and [Iscariot](knowledge-base/dungeons/iscariot.md) (which way of map 3 leads on is tried).
 
 The optional Horror hunt has stored spots in Moonlight Forest, Sea of Ice and Underworld. No Horror fight
 is confirmed on the phone yet.

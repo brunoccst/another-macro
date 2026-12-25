@@ -1,7 +1,7 @@
 # Darkrealm - Wyrmking's Domain
 
-What the wiki says about Darkrealm - Wyrmking's Domain and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Darkrealm - Wyrmking's Domain and where everything sits on its area maps. The macro `darkrealm-wyrmkings-domain` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Darkrealm - Wyrmking's Domain (Another Dungeon)", revision 319656 (last edited
@@ -125,11 +125,11 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | west end of the bottom row | (0.345, 0.658) | no macro yet |
-| Horror, facing right | top row | (0.450, 0.399) | no macro yet |
-| Chest | west end of the middle row | (0.384, 0.513) | no macro yet |
-| Chest | bottom row, east | (0.567, 0.632) | no macro yet |
-| Bag with "!" | bottom row, west | (0.437, 0.605) | no macro yet |
+| Double arrow | west end of the bottom row | (0.345, 0.658) | yes, unchecked |
+| Horror, facing right | top row | (0.450, 0.399) | yes, unchecked |
+| Chest | west end of the middle row | (0.384, 0.513) | yes, unchecked |
+| Chest | bottom row, east | (0.567, 0.632) | yes, unchecked |
+| Bag with "!" | bottom row, west | (0.437, 0.605) | no: read off the area map each run |
 | Party marker | east end of the middle row | (0.653, 0.513) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -147,16 +147,16 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | east end of the top row | (0.668, 0.345) | no macro yet |
-| Double arrow | bottom row, west | (0.380, 0.636) | no macro yet |
-| Chest | west end of the middle row | (0.341, 0.489) | no macro yet |
-| Chest | east end of the middle row | (0.658, 0.495) | no macro yet |
-| Bag with "!" | top row | (0.412, 0.347) | no macro yet |
-| Bag with "!" | top row | (0.461, 0.347) | no macro yet |
-| Bag with "!" | middle row | (0.525, 0.468) | no macro yet |
-| Bag with "!" | middle row | (0.589, 0.468) | no macro yet |
-| Bag with "!" | bottom row | (0.444, 0.588) | no macro yet |
-| Horror, facing left | bottom row | (0.581, 0.612) | no macro yet |
+| Double arrow | east end of the top row | (0.668, 0.345) | yes, unchecked |
+| Double arrow | bottom row, west | (0.380, 0.636) | yes, unchecked |
+| Chest | west end of the middle row | (0.341, 0.489) | yes, unchecked |
+| Chest | east end of the middle row | (0.658, 0.495) | yes, unchecked |
+| Bag with "!" | top row | (0.412, 0.347) | no: read off the area map each run |
+| Bag with "!" | top row | (0.461, 0.347) | no: read off the area map each run |
+| Bag with "!" | middle row | (0.525, 0.468) | no: read off the area map each run |
+| Bag with "!" | middle row | (0.589, 0.468) | no: read off the area map each run |
+| Bag with "!" | bottom row | (0.444, 0.588) | no: read off the area map each run |
+| Horror, facing left | bottom row | (0.581, 0.612) | yes, unchecked |
 | Party marker | east end of the top row | (0.663, 0.370) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -174,14 +174,14 @@ a little before the drawn end.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | east end of the top row | (0.635, 0.363) | no macro yet |
-| Double arrow | west end of the bottom row | (0.348, 0.594) | no macro yet |
-| Bag with "!" | top row | (0.523, 0.358) | no macro yet |
-| Bag with "!" | west end of the middle row | (0.380, 0.477) | no macro yet |
-| Bag with "!" | middle row | (0.491, 0.477) | no macro yet |
-| Bag with "!" | bottom row | (0.444, 0.596) | no macro yet |
-| Bag with "!" | bottom row | (0.587, 0.596) | no macro yet |
-| Horror, facing right | middle row, east | (0.619, 0.499) | no macro yet |
+| Double arrow | east end of the top row | (0.635, 0.363) | yes, unchecked |
+| Double arrow | west end of the bottom row | (0.348, 0.594) | yes, unchecked |
+| Bag with "!" | top row | (0.523, 0.358) | no: read off the area map each run |
+| Bag with "!" | west end of the middle row | (0.380, 0.477) | no: read off the area map each run |
+| Bag with "!" | middle row | (0.491, 0.477) | no: read off the area map each run |
+| Bag with "!" | bottom row | (0.444, 0.596) | no: read off the area map each run |
+| Bag with "!" | bottom row | (0.587, 0.596) | no: read off the area map each run |
+| Horror, facing right | middle row, east | (0.619, 0.499) | yes, unchecked |
 | Party marker | under the top arrow | (0.636, 0.383) | not a stop |
 
 | Street row (y) | Parts (x from to) |
@@ -197,8 +197,9 @@ a little before the drawn end.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map, or while Wryz is not in the party.
+- The first run must check: the map titles and the layouts of the normal maps 2 and 3 (the pictures show the rare maps), where map 3's two chests are (the run looks for them and says where each was), which way on each map leads on, and the boss map.

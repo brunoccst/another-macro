@@ -1,7 +1,7 @@
 # Iscariot
 
-What the wiki says about Iscariot and where everything sits on its area maps. No macro runs it
-yet: read this page before you plan one.
+What the wiki says about Iscariot and where everything sits on its area maps. The macro `iscariot` was drafted
+from it and is not tested yet.
 
 ## From the wiki
 Source: anothereden.wiki, page "Iscariot (Another Dungeon)", revision 338920, read 2026-12-23. Text under CC BY-SA 4.0. Facts only; no game art.
@@ -104,9 +104,9 @@ Rows are numbered from the top. A street end under an icon is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow (party beside it) | an exit or the arrival, east end of the top row | (0.627, 0.358) | no macro yet |
-| Chest 1 | top row, east end of its west part | (0.492, 0.388) | no macro yet |
-| Chest 2 | east end of the bottom row | (0.634, 0.625) | no macro yet |
+| Double arrow (party beside it) | an exit or the arrival, east end of the top row | (0.627, 0.358) | yes, unchecked |
+| Chest 1 | top row, east end of its west part | (0.492, 0.388) | yes, unchecked |
+| Chest 2 | east end of the bottom row | (0.634, 0.625) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -123,11 +123,11 @@ Rows are numbered from the top. A street end under an icon is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | way to another map, west part of the middle row | (0.397, 0.475) | no macro yet |
-| Double arrow | way to another map, east end of the top row | (0.638, 0.357) | no macro yet |
-| Chest 3 | east end of the bottom row | (0.601, 0.623) | no macro yet |
-| Chest 4 | west end of the middle row | (0.356, 0.509) | no macro yet |
-| Horror, facing right | top row | (0.458, 0.387) | no macro yet |
+| Double arrow | way to another map, west part of the middle row | (0.397, 0.475) | yes, unchecked |
+| Double arrow | way to another map, east end of the top row | (0.638, 0.357) | yes, unchecked |
+| Chest 3 | east end of the bottom row | (0.601, 0.623) | yes, unchecked |
+| Chest 4 | west end of the middle row | (0.356, 0.509) | yes, unchecked |
+| Horror, facing right | top row | (0.458, 0.387) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -144,13 +144,13 @@ Rows are numbered from the top. A street end under an icon is estimated.
 
 | Icon | Meaning | Phone x, y | Stored in the yaml? |
 |---|---|---|---|
-| Double arrow | the only map arrow, over the west end of the middle row | (0.382, 0.473) | no macro yet |
-| Chest 5 | top row | (0.469, 0.384) | no macro yet |
-| Chest 6 (party under it) | east end of the top row | (0.652, 0.386) | no macro yet |
-| "!" | something to press, over the top row | (0.525, 0.355) | no macro yet |
-| "!" | something to press, over the top row | (0.589, 0.355) | no macro yet |
-| Dark open box | unknown (see the open questions) | (0.586, 0.446) | no macro yet |
-| Horror, facing right | middle row, east part | (0.601, 0.502) | no macro yet |
+| Double arrow | the only map arrow, over the west end of the middle row | (0.382, 0.473) | yes, unchecked |
+| Chest 5 | top row | (0.469, 0.384) | yes, unchecked |
+| Chest 6 (party under it) | east end of the top row | (0.652, 0.386) | yes, unchecked |
+| "!" | something to press, over the top row | (0.525, 0.355) | yes, unchecked |
+| "!" | something to press, over the top row | (0.589, 0.355) | no: stands over a gap in the street |
+| Dark open box | unknown (see the open questions) | (0.586, 0.446) | no: not known what it is |
+| Horror, facing right | middle row, east part | (0.601, 0.502) | yes, unchecked |
 
 | Street row (y) | Parts (x from to) |
 |---|---|
@@ -165,8 +165,9 @@ Rows are numbered from the top. A street end under an icon is estimated.
 
 ### Against the stored data
 
-There is no macro and no stored data to compare with.
+The macro's data was generated from this section; no run has checked it.
 
 ### Open questions
 
-No open questions.
+- It was not unlocked when last looked: the run stops before a key is spent while its label is not on the door map.
+- The first run must check: which way of map 3 leads on (the arrow or the "!" at x 0.525, snapped to the street below it), what the other "!" and the dark box are, the map titles, and the boss map.
