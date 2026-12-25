@@ -270,18 +270,13 @@ Faster World Map trips (2026-12-24): `teleport` and the door map find where the 
 straight to the place. Phone test the same day: every trip arrived with no search (22-32 s), Konium after a fix for an
 island label at the map's edge; the Toto door opened (stored pan); the Tower of Time door took 24 s with no replayed pans.
 
-Door labels with no position yet (not run on the phone): the door map now learns a label's spot when it finds it, and
-pans straight there on the next visit. Their positions can't be worked out from the stored door pans, which don't say
-where the label ended up, so each needs one visit: Toto Theater World, Underworld, Dogma Tower, Phantom Crystal
-Dimension (needs a White Key), Mementos, Corridor of Time Layers, Dreamslip Tower of Time, Forgotten Tale, Riftbreaker
-Ark, The Riftbreaker, Ruins of Rucyana, the three Garulea Continent doors, the Mysterious Vortex and Kairos doors,
-Forest of Forgetfulness, Home's Lost Atelier, the three Antiquity Zerberiya doors, City of Lost Paradise and Sapient
-Complex: Midnight. `dungeon-door` in `mode: map_doors` visits them all without a key (not Phantom Crystal). A label
-needs two known labels in view to be placed, so a map that shows none (Garulea) may learn nothing. On the World Map,
-only Kairos ("???") and places not unlocked yet have no position; a trip that finds them learns it.
-
-New dungeons (2026-12-24): the phone showed Otherlands Elzion Area 1 and 3 and Ratle Area 2 and 3 as open (no run
-yet). City of Lost Paradise's label was not found on the door map, so whether it is open is not confirmed.
+Door labels with no World Map position: the door map learns a label's spot when it finds it and pans straight there on
+the next visit (phone, 2026-12-25: Forgotten Tale took 27 s instead of replaying 9 stored drags, Toto Theater World
+20 s). Learned that night: Toto Theater World, Mementos, Corridor of Time Layers, Forgotten Tale, Riftbreaker Ark and
+Sapient Complex: Midnight. The others learn theirs on a visit where two known labels are in view. `mode: map_doors`
+stopped after Otherlands Elzion Region Area 2 (no door "!" after closing that screen), so it did not visit every door.
+Open: The Riftbreaker was not found (its search drags toward "Riftbreaker Ark"); Dreamslip Tower of Time's "???" label
+matched any line (fixed, not run on the phone).
 
 ## Read the player's items
 

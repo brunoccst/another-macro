@@ -56,6 +56,17 @@ class DungeonDoorTest {
         assertNull(DungeonDoor.spotOf(before.dropLast(1), found, maps))
     }
 
+    @Test fun aLabelOfSymbolsIsNotTakenForEveryLine() {
+        fun line(text: String, y: Double) = Ocr.Line(text, Region(0.35, y - 0.02, 0.1, 0.04))
+        val wants = arrayOf("???")
+        assertFalse(DungeonDoor.readable(wants))
+        assertTrue(DungeonDoor.readable(arrayOf("Glacial Place")))
+        // the era tab of the same name and other lines are left alone
+        val lines = listOf(line("???", 0.23), line("Another Dungeon", 0.4), line("???", 0.6))
+        assertEquals(0.6, DungeonDoor.symbolLabel(lines, wants, 0.8)!!.center.y, 1e-9)
+        assertNull(DungeonDoor.symbolLabel(lines.take(2), wants, 0.8))
+    }
+
     @Test fun stopReasonIsRead() {
         val ok = DungeonDoor.Via("at Sea of Ice's door panel")
         assertTrue(ok.ok); assertFalse(ok.held); assertNull(ok.searched)
