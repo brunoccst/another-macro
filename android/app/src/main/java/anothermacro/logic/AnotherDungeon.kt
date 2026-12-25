@@ -230,8 +230,6 @@ object AnotherDungeon {
         val veryHardKey: String = "red",
         /** Cat Express Tickets one skip takes (the dungeon data's `ticket_cost`). */
         val ticketCost: Int = 1,
-        /** The route's own boss skills by party slot (`boss_skills:`), used when `boss_setup` is off. */
-        val bossSkills: Map<Int, String> = emptyMap(),
         /** The route this run takes (a `routes:` key), and each route's words (what names it on screen). */
         val route: String? = null,
         val routes: Map<String, List<String>> = emptyMap(),
@@ -267,6 +265,8 @@ object AnotherDungeon {
         val needs: Needs? = null,
         /** The score of each kill (`score:`), for the run outcome; null = none counted. */
         val score: LostSector.Score? = null,
+        /** The route's own boss skills by party slot (`boss_skills:`), used when `boss_setup` is off. */
+        val bossSkills: Map<Int, String> = emptyMap(),
     ) {
         /** The boss stops of a dungeon with several bosses; 0 = one boss, or none. */
         val bossStops get() = maps.sumOf { it.bosses.size }
@@ -645,7 +645,8 @@ object AnotherDungeon {
                 Ship(sh["title"].toString(), (sh["words"] as List<*>).map { it.toString() })
             }, drafted = d.containsKey("tested"), declineBoxes = d["decline_boxes"] == true, layouts = layouts, clock = d["clock"] == true, trader = d["trader"] == true,
             enter = (routes[taken]?.get("enter") as? List<*>)?.map { it.toString() } ?: emptyList(),
-            bossSkills = (routes[taken]?.get("boss_skills") as? Map<*, *>)?.map { (k, v) -> k.toString().toDouble().toInt() to v.toString().removeSuffix(".0") }?.toMap() ?: emptyMap(), paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
+            bossSkills = (routes[taken]?.get("boss_skills") as? Map<*, *>)?.map { (k, v) -> k.toString().toDouble().toInt() to v.toString().removeSuffix(".0") }?.toMap() ?: emptyMap(),
+            paintingLevel = routes[taken]?.get("level")?.toString() ?: "",
             paintingSearch = (routes[taken]?.get("search") as? List<*>)?.map { (it as Number).toLong() },
             entryFee = (routes[taken]?.get("entry") as? Map<*, *>)?.let { Fee(it["currency"].toString(), (it["amount"] as Number).toInt(),
                 (it["asked_as"] as? List<*>)?.map { n -> n.toString() } ?: emptyList()) },
