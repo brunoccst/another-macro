@@ -31,8 +31,8 @@ object ItemCards {
     private val LEVEL = Regex("""\bL[vV]\.?\s*(\d{1,3})""")
     private val PLUS = Regex("""\+\s?(\d{1,2})\b""")
     private val SIZE = Regex("""^\s*Size\s*""", RegexOption.IGNORE_CASE)
-    /** The icon before a name, read as a digit ("9", "P9"), a sign or a round letter, at times stuck to it. */
-    private val ICON = Regex("""^(?:\p{L}?[^\p{L}\s]+\s*|[OQG]\s+|O(?=\p{Lu}\p{Ll}))+(?=\p{Lu})""")
+    /** The icon before a name, read as a digit ("9", "P9"), a sign or a capital ("O", "J"), at times stuck to it. */
+    private val ICON = Regex("""^(?:\p{L}?[^\p{L}\s]+\s*|[A-Z]\s*(?=\p{Lu}\p{Ll}))+(?=\p{Lu})""")
     /** Where the level is written ends here; the numbers beyond are the stats. */
     private const val LEVEL_END = 0.70
     /** The style marks under a holder's tag. */

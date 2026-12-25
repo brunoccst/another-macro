@@ -29,7 +29,7 @@ class ItemCardsTest {
             listOf(
                 t("OBlade", 620, 64), t("Lv 60", 663, 99), t("20", 765, 99),
                 t("P9 Old Mace", 620, 147), t("Lv", 644, 182), t("22", 765, 182),
-                t("OSharp Edge II", 620, 230), t("+8 Lv 1", 640, 265), t("23", 765, 265),
+                t("JSharp Edge II", 620, 230), t("+8 Lv 1", 640, 265), t("23", 765, 265),
             ),
             Detail.GEAR,
         )
