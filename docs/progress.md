@@ -296,10 +296,9 @@ position is followed through a whole trip (from any opening view: it depends on 
 is), and a found door label's spot is kept instead of a list of drags. Run on the phone 2026-12-25: `mode: map_doors`
 63 of 63 in 25 minutes, the nine slow doors about 41 drags (62 before; about 19 without one Zerberiya door), and all
 six World Map places tried were reached (one on the second try). Searched once: the Zerberiya doors, City of Lost
-Paradise and Future Garulea, and Port Arinto's first try failed on the Antiquity tab. Fixed the same day, not run on
-the phone yet: those doors have stored spots and the door spots also locate the door map's view; a search no longer
-drags toward a sibling name's shared words or takes the continent's banner for a door; an era tab that is open already
-is not tapped, and a label under a tab that takes the tap is moved off it. To check: the five doors and Port Arinto.
+Paradise and Future Garulea, and Port Arinto's first try failed on the Antiquity tab. Fixed the same day and run on the phone: the three Zerberiya doors, City of Lost Paradise and Future Garulea each
+open with no search (24-58 s, the longest with the trip to the door), and Port Arinto was reached on the first try
+with the Antiquity tab left alone. Not met on the phone yet: a label under a tab that is not open.
 
 ## Read the player's items
 
