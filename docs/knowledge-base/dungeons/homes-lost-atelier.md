@@ -177,6 +177,10 @@ after the boss is told by the Bard's name or his "!" with no field menu.
   "!" shows as a sack's does and what it says, which start the area map shows, and whether flicks take the stairs.
 - The macro's painting walk, its way out by the back door and the sparkle search were written after the run, not run on
   the phone yet.
+- Graveyard of Tears, map 2 exit (next run): on 2026-12-26 the party was followed at x 0.555, the stored exit is
+  0.562, and the exit arrow showed left of the party (a 95 s exit walk, 1 fallback). Seen once: the stored spot stays;
+  compare on the next run.
+- The way out after the boss after its fix (2026-12-26) has not run on the phone: whether the door sign is found.
 - Sparkles: none of the 6 was picked up on 2026-12-25 (the party stopped about 0.007 of the map short, and the stars
   were looked for only by the party).
 
@@ -186,6 +190,9 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-26, red key, Graveyard of Tears: boss beaten with skill 2, fragments 2/2, chest 1/1. The macro ended inside:
+  its 3 tries at the back door were used while the record and reward screens still came up. By hand: flick up, the door
+  sign at top centre, "Yes". Fixed: the tries start over while end screens show.
 - 2026-12-25, second Tears run (macro up to map 2, then by hand): cleared. The street gap, the refill "!" and the way to
   the boss were found; the boss takes skill 2.
 - 2026-12-25, red key, Shadowed Hall: the first flick at the painting's stair did not take and was not checked, so the macro

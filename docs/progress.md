@@ -218,7 +218,7 @@ the chest count), not run on the phone yet.
 keys; Tears costs 200 Rust-colored Magic Stones), the Shadowed Hall painting (corridor, sacks, waves, market chest and boss, no traps; cleared once on
 2026-12-25 partly by hand, the steps built from that run not run on the phone yet) or the Glow painting (two areas and the boss; locked until its side story is finished, so never run); Horror Hall is not built, and Purgatory is locked until its
 story is cleared. Sorrow's first phone run (2026-12-25, with help) led to the fixed walk to the painting, the way out by the back
-door and the sparkle search, not run on the phone yet. Tears' first run (2026-12-25) was lost at the boss (party 10, skill 4); its second was cleared, by hand past map 1. The faults both showed are fixed (the boss takes skill 2, a street gap, the way to the boss, replanning when a street ends early), not run on the phone yet.
+door and the sparkle search, not run on the phone yet. Tears' first run (2026-12-25) was lost at the boss (party 10, skill 4); its second was cleared, by hand past map 1; its third (2026-12-26) beat the boss by the macro alone and ended in the Collection Room, the back door taken by hand. The way out is fixed (tries no longer used up by the end screens), not run on the phone yet. Still to compare on the next run: map 2's exit spot.
 Also drafted, from maps whose two ways the run tells apart:
 [Beast King's Castle](knowledge-base/dungeons/beast-kings-castle.md),
 [Saki's Dream World](knowledge-base/dungeons/sakis-dream-world.md),

@@ -109,6 +109,12 @@ Source: anothereden.wiki, page "Another_Force", revision 330817, saved 2026-12-2
 
 - 2026-12-25, 20:9 screen: the gauge fills from the right end (x 0.82) to the left (x 0.51); half is near x 0.67,
   and its middle is at y 0.052. Below half the emblem right of it is grey, from half it glows white.
+- 2026-12-26: a tap with the gauge at about the half mark and the emblem still grey did nothing. The macro reads half a
+  little further left than before, and tries again a turn later when Another Force does not open (3 times a battle).
+  While it runs, the macro waits 0.1 s between skill taps and looks for the end screens only every 2 s (11 taps
+  in 10 s before, on 2026-12-25).
+- 2026-12-26: an open area map hides the field menu, so a macro started then found no screen it knows. A macro now
+  closes it first, told by the mark under the map's name.
 - 2026-12-25: one tap on the emblem (x 0.855, y 0.098) starts Another Force. The skill row is in the same five
   places as the normal one, and the character it is for has a gold frame and an arrow over the portrait.
   Attack and the top bar are gone while it runs. No "Switch" box was shown.

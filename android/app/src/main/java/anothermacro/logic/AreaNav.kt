@@ -36,7 +36,7 @@ object AreaNav {
         return listOf(MINIMAP, Point(0.875, 0.10), Point(0.965, 0.2), Point(0.86, 0.2)).firstOrNull { free(it) }
             ?: MINIMAP.also { MacroLog.i("the floating handle covers the minimap: drag it elsewhere") }
     }
-    private val MAP_CLOSE = Point(0.5, 0.93)
+    internal val MAP_CLOSE = Point(0.5, 0.93)
 
     /** Map units (fraction of the screen width) walked per second of holding. */
     const val WALK_PER_S = 0.027
