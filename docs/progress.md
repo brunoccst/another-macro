@@ -137,8 +137,10 @@ while walking; `calibrate-walk` finds it in the view's scroll over time. Last re
 stops noticed, 2 false alarms. 13 of the 25 ended within 0.005 after the closing walk (all needed), mostly
 because the closing walk's time assumes the finger stays down longer than it does. No further retest.
 Dungeon, Toto and cat walking now hold and follow by the hold-time formula (not tested on the phone).
-The pause check is still to build
-([how to run it](writing-scenarios.md#calibrating-walks)).
+Those walks now also notice a
+pause in the view's scroll and walk what it took with no map look (built 2026-12-25, not tested on the phone;
+see [calibrating walks](writing-scenarios.md#calibrating-walks)). Next: one phone batch with Nadara Volcano,
+a Toto run and a cat round.
 
 Run once on the phone (2026-12-24), not marked tested: [Nadara Volcano](knowledge-base/dungeons/nadara-volcano.md)
 (all chests and the boss; its maps are confirmed) and

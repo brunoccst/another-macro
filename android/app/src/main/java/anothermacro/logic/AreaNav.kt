@@ -11,6 +11,7 @@ import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 import kotlin.math.abs
+import kotlin.math.min
 
 /**
  * Walking to a spot shown on the area map (tap the minimap to open it), shared by the cat
@@ -824,8 +825,11 @@ object AreaNav {
         var lastHoldDir = 0.0
         // by the hold-time formula against this map's scale and learned fit; a [watched] hold's finger stays down a little longer
         fun holdFor(d: Double, gain: Double = 1.0, watched: Boolean = false): Long =
-            if (table != null) (WalkModel.askMs(abs(d), if (watched) Route.lateMs() else 0L, table.scale * fitOf(mapKey)) * gain).toLong().coerceIn(40, 12000)
-            else (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
+            if (table != null) {
+                val scale = table.scale * fitOf(mapKey)
+                val late = if (watched) Route.lateMs(WalkModel.askMs(abs(d), 0L, scale)) else 0L
+                (WalkModel.askMs(abs(d), late, scale) * gain).toLong().coerceIn(40, 12000)
+            } else (abs(d) / speed * 1000 * gain).toLong().coerceIn(40, 12000)
         // a look blocked by a game box over the field is not "party not seen": fight or look once more, never flick blind
         class Cut : RuntimeException()
         // the party's spot is read on the minimap ([layout] given); the area map only when that read is not clear (each such look is reasoned and counted)
@@ -855,11 +859,17 @@ object AreaNav {
         fun tableWalk(dir: Double, dist: Double): Boolean {
             var left = dist
             var rests = 0
+            var walkedAgain = false
+            // where this walk ends; a pause is only looked for toward a spot mid-street (a walk into a wall stands still there)
+            val goal = x + dir * dist
+            val seg = layout?.let { Route.segOf(it, Point(x, y)) }
+            val checkPause = layout != null && seg != null && goal > layout.lo(seg) + 0.004 && goal < layout.hi(seg) - 0.004 &&
+                Route.pauseCheck(layout, x, goal)
             while (true) {
                 val ms = holdFor(left, watched = true)
                 lastHoldMs = ms; lastHoldDir = dir
-                val w = Route.watchedWalk(ctx, dir > 0, ms)
-                ctx.wait(0.5)
+                val w = Route.watchedWalk(ctx, dir > 0, ms, checkPause)
+                ctx.wait(0.1)
                 var fought = onStep()
                 ctx.refresh()
                 var back = ctx.find("field_menu_button") != null
@@ -876,8 +886,21 @@ object AreaNav {
                     }
                     goneMs = System.currentTimeMillis() - t0
                 }
-                if (!fought && !w.cancelled && goneMs < CUT_GONE_MS) return true
-                val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk, w.slideMs)
+                if (!fought && !w.cancelled && goneMs < CUT_GONE_MS) {
+                    // paused on the way: walk what that took, with no look; paused again: the leg stops, the map is read
+                    val lost = WalkModel.lost(w.still.orEmpty(), w.slideMs) * table!!.scale * fitOf(mapKey)
+                    if (lost <= 0.004) return true
+                    val spans = w.still.orEmpty().joinToString(" ") { "${it.fromMs}-${it.toMs}" }
+                    if (walkedAgain) {
+                        MacroLog.i("known leg: the ${ms}ms hold paused again ($spans ms): reading the map")
+                        return false
+                    }
+                    walkedAgain = true
+                    left = min(lost, left)
+                    MacroLog.i("known leg: the ${ms}ms hold paused $spans ms; walking the ${"%.3f".format(left)} it took, no look")
+                    continue
+                }
+                val rest = Route.cutRest(table!!, fitOf(mapKey), left, w.firstWalk, w.lastWalk, w.slideMs, w.lateStart)
                 Trail.event(ctx, "cut_hold", "map" to mapKey, "from" to listOf(x, y), "dir" to dir, "hold_ms" to ms, "last_walk_ms" to w.lastWalk,
                     "no_menu_ms" to goneMs, "battle" to fought, "rest" to rest, "text" to text)
                 MacroLog.i("known leg: the ${ms}ms hold was cut (walking seen to ${w.lastWalk}ms, ${if (fought) "battle fought" else "no menu button for ${goneMs}ms"}); " +

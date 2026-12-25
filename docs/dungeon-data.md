@@ -266,7 +266,21 @@ flick that did nothing walks back to the stairs when the read spot shows the par
 line the map up starts its first walk from the marker read a little off the stored way in. Each hold logs the ms held and
 the first and last moving frame.
 The first map read after a hold is logged and saved in the trail as `position_read`: the followed spot, the spot
-`walk.yaml` alone would have followed, the read, and whether a battle came.
+`walk.yaml` alone would have followed, the read, where the hold started, the map's scale and whether a battle came.
+`another-macro walk-scales TRAIL...` turns these into the measured `walk_scale` of each map, to store after a run.
+
+The lateness a hold allows for is the median of the latest holds of similar length (half to twice it), or 50 ms for a
+short hold with none. A sparkle stop followed more than 0.004 off gets one closing walk. Before stairs, the minimap's
+spot replaces the followed one when 0.003 off; on a map with a stored `walk_scale`, only when 0.008 off.
+
+### Pauses in a walk
+
+The view's scroll is watched during a hold and just after its lift. A view that stands still on the way, with no
+battle, is taken as a pause of the game: the distance it took is walked again with no map look. A second stop on the
+same walk is taken as something in the way, and the map is read. Time the party stood at the start is not counted as
+walked. This is only done toward a spot mid-street (cat pacing: any spot), and not within 0.06 of the map's left or
+right edge, on maps with `camera_lags` or `camera_edge`, or when too few frames were clear; there, a late start is
+told from the first walking frame and a still view reads the map.
 
 The trail keeps `fit` (stored and live streets, the line-up, the raw title), `stop` (each stop and
 whether its chest opened), `exit_taken` and `boss_spot`: what a confirmed map is written from. A party spot in

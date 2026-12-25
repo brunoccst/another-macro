@@ -17,6 +17,8 @@ object WalkModel {
     // --- a pause in the middle of a walk ---
     /** The view moves once it has scrolled this far (screen widths). */
     private const val MOVE = 0.02
+    /** The view starts to move when it scrolls [MOVE] within this long (ms): a slow drift of a still view never does. */
+    private const val MOVE_WINDOW_MS = 500L
     /** A view that starts to move later than this was paused at the start (ms). */
     private const val START_MAX_MS = 900L
     /** How long after the finger starts to matter the view starts to move (ms): a late start was paused until this long before it. */
@@ -53,12 +55,13 @@ object WalkModel {
     fun pauses(track: List<Pair<Long, Double>>, dir: Int, heldMs: Long): List<Still> {
         val down = track.filter { it.first <= heldMs }
         val after = track.filter { it.first > heldMs }
-        var low = Double.MAX_VALUE
         var first = -1
         var start = 0.0
         for (i in down.indices) {
             val s = down[i].second * dir
-            low = min(low, s)
+            var low = s
+            var j = i
+            while (j > 0 && (j == i || down[i].first - down[j - 1].first <= MOVE_WINDOW_MS)) low = min(low, down[--j].second * dir)
             if (s - low > MOVE) {
                 first = i
                 val t = down[i].first.toDouble()
@@ -104,10 +107,12 @@ object WalkModel {
         return PER_HELD_S / 1000.0 * (if (ms < ramp) ms * ms / (2 * ramp) else ms - ramp / 2)
     }
 
+    /** Map units the [still] parts of a walk would have walked (in a town of scale 1). */
+    fun lost(still: List<Still>, slideMs: Long): Double = still.sumOf { covered(it.toMs, slideMs) - covered(it.fromMs, slideMs) }
+
     /** [predicted] minus what the [still] parts would have walked (in a town of [scale]); never behind [before]. */
     fun corrected(before: Double, predicted: Double, dir: Int, still: List<Still>, slideMs: Long, scale: Double): Double {
-        val lost = still.sumOf { covered(it.toMs, slideMs) - covered(it.fromMs, slideMs) } * scale
-        return predicted - dir * min(lost, max(0.0, (predicted - before) * dir))
+        return predicted - dir * min(lost(still, slideMs) * scale, max(0.0, (predicted - before) * dir))
     }
 
     /**
