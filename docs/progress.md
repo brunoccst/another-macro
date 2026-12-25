@@ -159,9 +159,8 @@ zoom guessed from the street rows. Phone run (2026-12-24): Nadara Volcano Very H
 with no fallbacks (11m 28s before). That run has no unchecked map, side room or picture map, so the arrival match, the
 door check and the picture placing are still not run on the phone.
 
-Run on the phone (2026-12-24), boss beaten, not marked tested: [Tower of Time](knowledge-base/dungeons/tower-of-time.md)
-(chests 7/7 in 9m 13s; map 1's arrival and map 4's steps now stored from the run, not run on the phone with them). The
-arrival match took maps 2 and 3 as stored.
+Run on the phone (2026-12-25), boss beaten, not marked tested: [Tower of Time](knowledge-base/dungeons/tower-of-time.md)
+(chests 7/7 in 7m 20s; one fallback, map 3's exit, whose stored spot moved, not run on the phone with it).
 
 Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
 (chests 7/7; its door exits in bright rooms were missed; their sign template is now tried at every exit, not run on the phone).

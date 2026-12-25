@@ -1,7 +1,7 @@
 # Tower of Time
 
 What the wiki says about Tower of Time and where everything sits on its area maps. The macro `tower-of-time` was drafted
-from it, has run once on the phone and is not marked tested yet.
+from it, has run twice on the phone and is not marked tested yet.
 
 ## From the wiki
 
@@ -86,7 +86,7 @@ There is no Very Hard: a run costs a green key.
 
 ## Found on the phone
 
-Last phone check: 2026-12-24.
+Last phone check: 2026-12-25.
 
 ### How it is entered
 
@@ -105,26 +105,28 @@ is not in the clear on the map view, so the door map is panned to it (about 30 s
 | 3 | Chest 5 | (0.608, 0.634) | 2026-12-24 | Legacy Leg Mark II, opened at the stored spot |
 | 3 | Chest 6 | (0.467, 0.366) | 2026-12-24 | Broken Electromagnet x3, opened at the stored spot |
 | 4 | Chest 7 | at the arrival | 2026-12-24 | Murmur Script x1; its "!" shows on arrival, the boss is west of it |
+| 3 | Exit | (0.368, 0.634) | 2026-12-25 | Warp ring. Its arrow showed about 0.016 east of 0.349 to 0.357, where both runs stopped |
 
 The exits of maps 1 to 3 took their ground arrow.
 
 ### What the macro's checks are based on
 
-The wiki data below, except map 1's arrival and map 4's steps, which are from the 2026-12-24 run.
+The wiki data below, except map 1's arrival and map 4's steps, which are from the 2026-12-24 run, and map 3's exit,
+worked out from the 2026-12-24 and 2026-12-25 runs.
 
 ### Fallbacks left
 
-- Map 1: the arrival is stored where it was read (not run on the phone yet with it).
-- Map 3's exit sign was not found at the end of the walk: the party stood at the street's west end, a little past the
-  exit, after a battle at the stairs. The search found it. Seen once, nothing changed.
-- Map 4: stored steps (not run on the phone yet).
+- Map 3's exit: the walk ended west of it and the search found it, in both runs. The stored spot moved east (not run on
+  the phone yet).
 
 ### Open questions
 
-- Whether map 3's exit is overshot again after the last stairs.
+- Whether map 3's exit is found without a search from the new spot.
 
 ### History
 
+- 2026-12-25, Hard: chests 7 of 7, 5 battles, boss beaten in 7m 20s. One fallback: map 3's exit sign. Map 1's arrival
+  and map 4's stored steps worked. No White Key.
 - 2026-12-24, Hard, first run: chests 7 of 7, 5 battles, boss beaten in 9m 13s. Fallbacks: map 1's arrival, map 3's
   exit sign, map 4 searched. No White Key.
 
