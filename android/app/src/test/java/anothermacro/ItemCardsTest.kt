@@ -24,6 +24,19 @@ class ItemCardsTest {
         assertEquals(listOf("Old Staff III (Lv 60, Holder)", "Plain Rod (Lv 60, +8)", "Magic Cane (Lv 1)"), cards.map(ItemCards::label))
     }
 
+    @Test fun dropsTheIconAndNeverTakesAStatForTheLevel() {
+        val cards = ItemCards.cards(
+            listOf(
+                t("OBlade", 620, 64), t("Lv 60", 663, 99), t("20", 765, 99),
+                t("P9 Old Mace", 620, 147), t("Lv", 644, 182), t("22", 765, 182),
+                t("JSharp Edge II", 620, 230), t("+8 Lv 1", 640, 265), t("23", 765, 265),
+            ),
+            Detail.GEAR,
+        )
+        assertEquals(listOf("Blade (Lv 60)", "Old Mace (Lv ?)", "Sharp Edge II (Lv 1, +8)"), cards.map(ItemCards::label))
+        assertEquals("Lv 1", ItemCards.merge(cards[1], cards[1].copy(detail = "Lv 1")).detail)
+    }
+
     @Test fun readsTextCardsAndCountsTheirCopies() {
         val screen = ArrayList<Text>()
         listOf(60 to "Bandana", 133 to "Bandana", 205 to "Twist Band", 277 to "Bandana").forEach { (y, name) ->
