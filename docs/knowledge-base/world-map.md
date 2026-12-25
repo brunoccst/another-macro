@@ -152,6 +152,11 @@ and [dungeons/README.md](dungeons/README.md).
   labels in view tell where it sits, and the app keeps that spot for the next visit
   (`known_doors.json` on the phone). Seen working on the phone 2026-12-25. A label of symbols only ("???") is
   never learned and is tapped only where it is written, below the era tabs.
+- A door map that shows door labels only (Antiquity Zerberiya, Garulea) is located by the doors' own stored
+  spots. Those of Zerberiya and Present and Future Garulea are seeded from the 2026-12-25 `map_doors` run.
+- A place label under an era tab can take the tap meant for the tab and offer a trip (Antiquity, "Tower of
+  Stars", 2026-12-25). A tab that is open already is not tapped; else the answer is No, the map is moved off
+  the tab and the tab is tapped again. On the door map no label has been seen to take a tab's tap.
 - The labels of a sweep's edges put one screen of World Map movement at about 1.035 times the
   finger's drag (2026-12-24).
 - The path is learned the first time a place is found by search (the pans that moved the view while

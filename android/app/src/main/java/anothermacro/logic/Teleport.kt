@@ -446,16 +446,27 @@ object Teleport {
         val marker: (() -> Boolean)? = if (era == "Hollow") null else ({ tabMarkerShows(ctx, ERA[era]?.x ?: ERA.getValue("???").x) })
         val port = EraTabs.WorldMapPort(ctx, era, selected = marker, orMoved = true, tapTab = {
             ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
-            // a label under the tab took the tap: say No to the trip it offers
-            if (sayNo(ctx)) {
-                MacroLog.i("the $era tab tap opened a trip prompt: No")
-                ctx.tap(ERA.getValue(era)); ctx.wait(2.0)
+        }, taken = {
+            // a label under the tab took the tap: No to the trip it offers, and move it off the tab
+            sayNo(ctx).also {
+                if (it) {
+                    MacroLog.i("the $era tab tap opened a trip prompt: No, then the map moved off the tab")
+                    moveOffTabs(ctx)
+                }
             }
         }, alreadyOnEra = {
             KnownPlaces.inView(ctx, ctx.readText().filter { placeLike(it) }.map { it.text })?.takeIf { it.era.equals(era, true) }
                 ?.also { MacroLog.i("the $era tab is open already (the labels in view are on ${it.continent})") } != null
         })
         return EraTabs.switch(port, era)
+    }
+
+    /** Drag the map so a label under the era tabs leaves them: down, else (at the edge) to a side. */
+    private fun moveOffTabs(ctx: Context) {
+        val view = MapView(ctx)
+        val seen = view.read()
+        for ((dx, dy) in listOf(0.0 to 0.25, 0.3 to 0.0, -0.3 to 0.0))
+            if (MapSweep.pan(view, dx, dy, seen, MAP_SAFE) { MacroLog.i(it) }) return
     }
 
     /** "Moving to ...?" on screen: No. Whether it was there. */
