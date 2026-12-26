@@ -46,6 +46,8 @@ object ItemCards {
     private val TAGGED = Regex("""^(.*\([^()]*\))\s*(\p{Lu}.*)$""")
     /** A name cut off this far in is still told apart from the others. */
     private const val CUT = 14
+    /** A zero inside a word is an "o" read wrong, and two reads of a row must have the very same digits. */
+    private val ZERO = Regex("""(?<=\p{Ll})0(?=\p{Ll})""")
     private val STYLES = Regex("""^[\sNAES|.]*$""")
 
     private class Line(val y: Double, val left: String, val level: String, val all: String)
@@ -72,7 +74,7 @@ object ItemCards {
             )
         }
         fun named(line: Line): String? =
-            line.left.replace(ICON, "").trim().takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
+            line.left.replace(ICON, "").replace(ZERO, "o").trim().takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
 
         fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
