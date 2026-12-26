@@ -190,6 +190,12 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-26, night run, red key, Graveyard of Sorrow: chest 1/1, sparkles 0/6, 585 s of 23m36 on them. Proven by the
+  run's map reads: walks held for 0.3 to 0.5 s often left the party standing, while the one long walk back moved it, so
+  the party ended 0.03 to 0.05 past the spot, further away after each try. Lights showed about 0.007 ahead of the party
+  in the direction it had arrived from (whether they are the sparkles is not proven). Fixed, not run on the phone: no
+  hold is shorter than 1 s (a short walk steps back first), the minimap is read after each, a stop gets 45 s, and a
+  picture is kept where nothing shows by the party.
 - 2026-12-26, evening run, red key, Graveyard of Sorrow: cleared and left by the macro, chest 1/1, sparkles 0/6. On map 3
   a sparkle was in view at the screen's left edge with the party right of its spot: the walks toward a light were finger
   slides too short to move the party. Fixed, not run on the phone: they are held-stick walks by the area map's

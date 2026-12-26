@@ -22,7 +22,7 @@ how:
     then:
       - "The daily login-bonus ad: tap Watch Video"
       - {run: watch-ad, text: "Watch the commercial, close it and take the reward"}
-      - "A commercial that won't close: leave it, then force-close the game and start it again and tap Watch Video again (up to 3 tries, then fail: login ad not watched)"
+      - "A commercial that won't close: one that stays in front for 20 s (loading screens look like one for a moment): leave it, then force-close the game and start it again and tap Watch Video again (up to 3 tries, then fail: login ad not watched)"
     else:
       - "Don't watch the login-bonus ad: tap Don't Watch and stop as soon as the game is open"
   - "Stop on the field"
@@ -32,7 +32,7 @@ unknown_timeout_s: 180
 max_visits: {title: 4}
 
 setup:
-  - set: {continued: false, left_once: false, relaunches: 0, ad_tries: 0, ad_waits: 0, taps: 0, bar_seen: 0}
+  - set: {continued: false, left_once: false, relaunches: 0, ad_since: 0, ad_seen: 0, ad_tries: 0, ad_waits: 0, taps: 0, bar_seen: 0}
   - status: opening the game
   - launch: "'games.wfs.anothereden'"
   - count: launches
@@ -123,16 +123,27 @@ unknown:
   # a commercial still in front (watch-ad gave up on it, or it came back; portrait ones too): never
   # tap it (that plays it). Close the game over the app's ADB (the game is then started again and
   # Watch Video is tapped again). Up to 3 tries, then fail: the ad must be watched, never skipped
+  # The game's loading screens look like a commercial for a few seconds: only one that stays is closed
   - if: ad_in_front()
     then:
-      - if: ad_tries >= 3
-        then: [{stop: "failed: login ad not watched (a commercial did not close, even after force-closing the game)"}]
-      - count: ads_left_here
-      - set: {ad_tries: ad_tries + 1}
-      - status: "force-closing the game: a commercial won't close"
-      - force_close: true
-      - if: not closed
-        then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
+      - if: now() - ad_seen > 10
+        then: [{set: {ad_since: now()}}]
+      - set: {ad_seen: now()}
+      - if: now() - ad_since < 20
+        then:
+          - status: "a loading screen or a commercial in front: waiting"
+          - wait: 2
+        else:
+          - if: ad_tries >= 3
+            then: [{stop: "failed: login ad not watched (a commercial did not close, even after force-closing the game)"}]
+          - count: ads_left_here
+          - set: {ad_tries: ad_tries + 1, ad_seen: 0}
+          - status: "force-closing the game: a commercial won't close"
+          - force_close: true
+          - if: not closed
+            then: [{stop: "failed: ADB not ready: turn on Wireless debugging (a commercial did not close)"}]
+          - launch: "'games.wfs.anothereden'"
+          - wait: 3
     else:
       # "Confirming Downloaded Data: Do you wish to download the required data? ... Download Size:
       # ..." (a game update): Yes on Wi-Fi (or always, wifi_only off), else stop and say so.

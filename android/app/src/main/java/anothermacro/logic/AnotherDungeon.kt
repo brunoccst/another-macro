@@ -4504,53 +4504,80 @@ object AnotherDungeon {
     /**
      * No light by the party: one seen elsewhere on the ground is walked to, until it shows by the party. A light that
      * stays at the same screen x after a walk is left for the next one (it may be on the party itself). With none that
-     * gets there the walk is taken back. True when the party now stands by a light.
+     * gets there the party goes back to the sparkle's spot [at]. True when the party now stands by a light.
      */
-    private fun walkToLight(r: Run, ms: MapSpec): Boolean {
+    private fun walkToLight(r: Run, ms: MapSpec, at: Point, lights: IntArray, until: Long): Boolean {
         val ctx = r.ctx
-        var walked = 0.0
         val scale = table(ctx, ms).scale
+        var walked = false
         var last: Double? = null
         val still = mutableListOf<Double>()
         for (step in 0 until LIGHT_STEPS) {
-            val seen = twinkles(ctx, wide = true).map { it.x }.filter { it !in STAR_X }
+            if (System.currentTimeMillis() > until) break
+            val away = twinkles(ctx, wide = true).filter { it.x !in STAR_X }
+            if (away.isNotEmpty()) {
+                if (step == 0) lights[0]++
+                MacroLog.i("lights away from the party (party at ${r.pos?.let { fmt(it) } ?: "?"}): ${spots(away)}")
+            }
+            val seen = away.map { it.x }
             last?.let { if (Twinkle.unmoved(it, seen)) still += it }
             val x = Twinkle.nextLight(seen, still) ?: break
             last = x
             val d = (abs(x - 0.5) * SCREEN_MAP).coerceIn(LIGHT_MIN, LIGHT_MAX) * scale * (if (x < 0.5) -1 else 1)
             MacroLog.i("a sparkle light at screen x ${"%.3f".format(x)}: walking to it")
-            nudge(r, ms, d)
-            walked += d
+            stepBy(r, ms, d)
+            walked = true
             if (twinkles(ctx).isNotEmpty()) return true
         }
-        if (abs(walked) >= LIGHT_MIN * scale) nudge(r, ms, -walked)
+        if (walked) r.pos?.let { stepBy(r, ms, at.x - it.x) }
         return false
     }
 
+    /** The distinct places of [seen], for the log. */
+    private fun spots(seen: List<Point>): String =
+        seen.map { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }.distinct().take(8).joinToString()
+
     /**
-     * A short walk of [d] map units (right positive) by a held stick, as walk.yaml measures them. A finger slid
-     * slowly for the same time (`Stick.walk`) hardly moves the party when the time is short.
+     * A short walk of [d] map units (right positive) by held sticks, none shorter than [RELIABLE_HOLD_MS]: a shorter one
+     * can leave the party where it was ([Twinkle.walkHolds]). Then the minimap says where the party ended up.
      */
-    private fun nudge(r: Run, ms: MapSpec, d: Double) {
+    private fun stepBy(r: Run, ms: MapSpec, d: Double) {
         val ctx = r.ctx
         val t = table(ctx, ms)
         val l = ms.layout
-        val p = r.pos
-        r.unsure = true
-        if (l != null && p != null) r.pos = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
-        else ctx.hold(Stick.PRESS, Stick.end(if (d > 0) 1.0 else -1.0), t.holdMs(abs(d)).toLong()) { false }
-        ctx.wait(0.4)
-        fight(r)
+        val reliable = t.distance(RELIABLE_HOLD_MS.toDouble())
+        val here = r.pos
+        // no room behind the party for the step back: go past first, then come back
+        val blocked = l != null && here != null && abs(Route.walked(l, here, d < 0, reliable).x - here.x) < reliable * 0.8
+        val holds = Twinkle.walkHolds(d, reliable, t.minWalk, blocked)
+        for (h in holds) {
+            val p = r.pos
+            r.unsure = true
+            if (l != null && p != null) r.pos = Route.hold(ctx, l, t, p, h > 0, t.holdMs(abs(h)).toLong()) { fight(r) }
+            else ctx.hold(Stick.PRESS, Stick.end(if (h > 0) 1.0 else -1.0), t.holdMs(abs(h)).toLong()) { false }
+            ctx.wait(0.4)
+            fight(r)
+        }
+        if (holds.isEmpty() || l == null) return
+        val at = Route.seen(ctx, l, listOfNotNull(r.pos), "after a walk at a sparkle") { null } ?: return
+        Route.segOf(l, at)?.let { seg -> r.pos = l.snap(seg, at.x); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0 }
     }
 
     /**
      * Look for the stars at the spot and tap among them until the banner; with none, short steps to both sides of the
-     * spot, ending back on it. Lights elsewhere on the screen are left alone. [lights] counts the looks that saw one.
+     * spot. Lights elsewhere on the screen are walked to. [lights] counts the looks that saw one. A stop gets
+     * [SPARKLE_BUDGET_MS] of walking and looking at most.
      */
     private fun sweepSparkle(r: Run, ms: MapSpec, at: Point, lights: IntArray): Boolean {
         val ctx = r.ctx
-        for (move in SPARKLE_SWEEP) {
-            if (move != 0.0) nudge(r, ms, move * table(ctx, ms).scale)
+        val until = System.currentTimeMillis() + SPARKLE_BUDGET_MS
+        var pictured = false
+        for (off in SPARKLE_SWEEP) {
+            if (off != 0.0) {
+                if (System.currentTimeMillis() > until) { MacroLog.i("the sparkle at ${fmt(at)}: out of time for this stop"); break }
+                val to = at.x + off * table(ctx, ms).scale
+                stepBy(r, ms, to - (r.pos?.x ?: at.x))
+            }
             // a trader's dungeon can draw a stop as a sack with a "!" instead: the one that shows is pressed
             if (r.spec.trader) {
                 ctx.refresh()
@@ -4569,10 +4596,14 @@ object AnotherDungeon {
                 }
             }
             var seen = twinkles(ctx)
-            if (seen.isEmpty() && walkToLight(r, ms)) seen = twinkles(ctx)
+            if (seen.isEmpty() && !pictured) {
+                pictured = true
+                Trail.keepPicture(ctx, "map ${r.map + 1}: sparkle at ${fmt(at)}: nothing by the party on arrival")
+            }
+            if (seen.isEmpty() && walkToLight(r, ms, at, lights, until)) seen = twinkles(ctx)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
             lights[0]++
-            MacroLog.i("sparkle lights seen at ${seen.map { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }.distinct().take(8).joinToString()}")
+            MacroLog.i("sparkle lights seen at ${spots(seen)}")
             for (x in Twinkle.tapXs(seen.map { it.x })) {
                 MacroLog.i("sparkle light: tap at (${"%.3f".format(x)}, $SPARKLE_TAP_Y)")
                 ctx.tapExact(Point(x, SPARKLE_TAP_Y)); ctx.wait(0.3)
@@ -4604,7 +4635,7 @@ object AnotherDungeon {
         }
         if (!there || abs(party.y - at.y) > 0.05 || abs(dx) <= SPARKLE_ON_SPOT) return false
         MacroLog.i("the party is ${"%.3f".format(dx)} from the sparkle's spot: walking the difference and looking again")
-        nudge(r, ms, dx)
+        stepBy(r, ms, dx)
         return sweepSparkle(r, ms, at, lights)
     }
 
@@ -5685,7 +5716,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         ctx.tap(b); ctx.wait(0.8)
         val text = stableText(ctx, maxMs = maxMs, gapS = gapS)
-        if ("obtained" in Ocr.norm(text) || !FieldCheck.clear(ctx, "\"!\"", deep = true)) return text
+        if ("obtained" in Ocr.norm(text) || !FieldCheck.clear(ctx, "\"!\"", deep = true, messages = false)) return text
         MacroLog.i("\"!\": a box came first (${text.take(80)}): closed, pressing the \"!\" again")
         ctx.wait(1.5)
         ctx.tap(b); ctx.wait(0.8)
@@ -6973,8 +7004,11 @@ object AnotherDungeon {
     private const val WRONG_STREETS = 2
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
-    /** The walks of the look around a sparkle's spot, map units at walk scale 1, left negative; they add up to the spot again. */
-    private val SPARKLE_SWEEP = doubleArrayOf(0.0, -0.008, 0.016, -0.024, 0.032, -0.016)
+    /** Where the look around a sparkle's spot stands, map units from the spot at walk scale 1, left negative. */
+    private val SPARKLE_SWEEP = doubleArrayOf(0.0, -0.008, 0.008, -0.016, 0.016)
+    /** The shortest hold that moves the party every time, and the most time one sparkle stop gets. */
+    private const val RELIABLE_HOLD_MS = 1000L
+    private const val SPARKLE_BUDGET_MS = 45_000L
     // icons right of this x are the app's own buttons, not map icons
     private const val ICON_MAP_RIGHT = 0.88
 
@@ -8169,7 +8203,7 @@ object AnotherDungeon {
         MacroLog.i("layout: the party at ${fmt(here)} stands by the teleporter of ${candidates.joinToString { "layout ${layouts[it.layout].id} corner ${it.corner + 1}" }.ifEmpty { "none" }}")
         // not by a teleporter (a part run): only one layout with a street here tells it
         if (candidates.isEmpty()) {
-            val only = Rucyana.onStreet(layouts, here).singleOrNull()
+            val only = Rucyana.onStreet(layouts, here).singleOrNull() ?: layoutByStreets(r, here)
                 ?: rucyanaStuck(r, "the layout could not be told from where the party stands (${fmt(here)}): start it by a corner teleporter")
             val map = layouts[only].map
             candidates = listOf(Rucyana.Corner(only, map.ways.indices.minByOrNull { AreaNav.pathCost(map.layout!!, here, map.ways[it]) } ?: 0))
@@ -8187,6 +8221,13 @@ object AnotherDungeon {
         MacroLog.i("layout ${variant.id}, corner ${found.corner + 1} at ${fmt(variant.map.ways[found.corner])}")
         Trail.event(ctx, "layout", "dungeon" to r.spec.name, "layout" to variant.id, "corner" to found.corner + 1, "party" to listOf(here.x, here.y))
         return Placed(variant, variant.map, found.corner)
+    }
+
+    /** The one layout whose stored streets the area map shows ([SameTitle.byStreets]), or null. */
+    private fun layoutByStreets(r: Run, here: Point): Int? {
+        val view = AreaNav.look(r.ctx, why = "finding the layout: which streets the map shows") { emptyList() }
+        val stored = r.spec.layouts.mapIndexedNotNull { i, v -> v.map.layout?.let { i to it } }
+        return SameTitle.byStreets(stored, listOf(here), view.streets())?.also { MacroLog.i("layout ${r.spec.layouts[it].id}: told by the streets on the area map") }
     }
 
     /** Walks [dir] until the marker stops moving: the screen x of that end of the street. */
@@ -8416,6 +8457,7 @@ object AnotherDungeon {
                     // a game question (cut the tree / weeds) answers itself; any other screen is watched so a run never hangs silently
                     val lines = ctx.readText()
                     if (AreaNav.answerCutPrompt(ctx, lines)) { r.noMenuSince = 0; return true }
+                    if (FieldCheck.closeMessage(ctx, lines, "on the way")) { r.noMenuSince = 0; return false }
                     val now = System.currentTimeMillis()
                     if (r.noMenuSince == 0L || now - r.noMenuLast > 30_000) r.noMenuSince = now
                     r.noMenuLast = now

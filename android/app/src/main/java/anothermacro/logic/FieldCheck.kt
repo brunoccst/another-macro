@@ -11,7 +11,7 @@ import macroforge.Point
  * login-ad). A question no rule knows is left open and reported once.
  */
 object FieldCheck {
-    internal enum class Kind { FREE, LOGIN_AD, NOTICE, PURCHASE, BOX_WORDS, QUESTION }
+    internal enum class Kind { FREE, LOGIN_AD, NOTICE, PURCHASE, BOX_WORDS, QUESTION, MESSAGE }
 
     /** The game's own boxes over the field without a button (mission progress, obtained items, autosave). */
     private val BOX_WORDS = listOf("mission", "total", "obtained", "accomplish", "unlocked", "autosav", "completed")
@@ -30,6 +30,7 @@ object FieldCheck {
     /**
      * What the screen's text [lines] (words and where they are) show over the field. [menu] = the field's Menu button is in view
      * (then only a box with its own button counts: the field's own words are no box). [purchase] = the purchase guard matched.
+     * A message with no button at all ([message]) is tapped away.
      */
     internal fun kind(lines: List<Pair<String, Point>>, menu: Boolean, purchase: Boolean): Kind {
         val words = lines.map { Ocr.norm(it.first) to it.second }
@@ -45,8 +46,36 @@ object FieldCheck {
             menu -> Kind.FREE
             asks -> Kind.QUESTION
             BOX_WORDS.any { it in all } -> Kind.BOX_WORDS
+            !purchase && message(lines) != null -> Kind.MESSAGE
             else -> Kind.FREE
         }
+    }
+
+    private val CHOICES = listOf("yes", "no", "ok", "close", "cancel", "back", "quit", "continue")
+
+    /**
+     * A plain message of the game's: a sentence in the panel at the top of the screen, with nothing to choose and no
+     * cost. Null when the screen asks anything, names a cost or the dungeon's currency, or says something was obtained
+     * (those banners are read and counted by their own code).
+     */
+    internal fun message(lines: List<Pair<String, Point>>): Pair<String, Point>? {
+        val all = lines.joinToString(" ") { it.first }
+        if ("?" in all || lines.any { Ocr.norm(it.first) in CHOICES }) return null
+        if (Price.named(all) || AreaNav.spends(all) || AnotherDungeon.pickupBanner(all) || "major trial" in Ocr.norm(all)) return null
+        return lines.firstOrNull { (text, at) ->
+            val t = text.trim()
+            at.x in 0.3..0.7 && at.y in 0.04..0.22 && (t.endsWith(".") || t.endsWith("!")) && t.split(' ').size >= 4
+        }
+    }
+
+    /** Taps a [message] away on its own panel; true when there was one. The caller knows the Menu button is not there. */
+    fun closeMessage(ctx: Context, lines: List<Ocr.Line>, where: String): Boolean {
+        val all = lines.joinToString(" ") { Ocr.norm(it.text) }
+        if (AnotherDungeon.purchaseHit(ctx, all) != null) return false
+        val (text, at) = message(lines.map { it.text to it.center }) ?: return false
+        MacroLog.i("$where: a message tapped away: ${text.take(140)}")
+        ctx.tap(at); ctx.wait(1.0)
+        return true
     }
 
     @Volatile private var reported: String? = null
@@ -56,7 +85,7 @@ object FieldCheck {
      * is read unless [deep] (a search or a missing report is coming: then the screen's words are read all the same).
      * [where] names the moment for the log.
      */
-    fun clear(ctx: Context, where: String, deep: Boolean = false): Boolean {
+    fun clear(ctx: Context, where: String, deep: Boolean = false, messages: Boolean = true): Boolean {
         var closed = false
         repeat(3) {
             ctx.refresh()
@@ -69,6 +98,10 @@ object FieldCheck {
             val text = lines.joinToString(" | ") { it.text }.take(140)
             when (kind(lines.map { it.text to it.center }, menu, AnotherDungeon.purchaseHit(ctx, all) != null)) {
                 Kind.FREE -> return closed
+                Kind.MESSAGE -> {
+                    if (!messages || !closeMessage(ctx, lines, where)) return closed
+                    closed = true
+                }
                 Kind.LOGIN_AD -> {
                     MacroLog.i("$where: the login-bonus ad is offered: watching it")
                     val why = ctx.runBasic("login-ad")

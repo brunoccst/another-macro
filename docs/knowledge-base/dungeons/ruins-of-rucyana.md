@@ -170,6 +170,10 @@ show is left out and told.
 
 ### History
 
+- 2026-12-26, night run, 2 green keys: the message "You heard a door open in the direction of the exit." (a panel at
+  the top, no button, no field Menu button) was not closed and the run stopped after 4 minutes. A part run from the
+  chests could not tell the layout from a spot shared by two layouts. 12 of 12 chests once resumed by hand. Fixed, not
+  run on the phone: such a message is tapped away, and the streets on the area map tell the layout.
 - 2026-12-26, later, from that run's trail (nothing run on the phone): the stairs were missed because every walk on
   variation 3 ended short, about 0.75 of what was asked. Its picture is drawn smaller than variation 2's: street rows
   0.065 apart against 0.086, so its walking scale is 0.48, not 0.64 (variation 1, drawn like 3, too). Not run yet.
