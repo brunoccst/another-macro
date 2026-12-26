@@ -297,6 +297,7 @@ object ListItems {
 
     /** The open card list, every copy counted; null when it could not be read whole. */
     private fun readCards(ctx: Context, title: String, part: Part, cards: Cards, categories: List<String>): List<Pair<String, Int>>? {
+        val category = requireNotNull(part.category) { "$title has no category" }
         if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
         val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch)
         if (first.isEmpty()) {
@@ -330,7 +331,7 @@ object ListItems {
 
             // a list opened anew starts at its top
             override fun top() {
-                lost = !(backToCategories(ctx, categories) && openCategory(ctx, part.category.name, categories) &&
+                lost = !(backToCategories(ctx, categories) && openCategory(ctx, category.name, categories) &&
                     (part.tab == null || openTab(ctx, part.tab)))
             }
         }
