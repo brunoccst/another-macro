@@ -3120,6 +3120,7 @@ object AnotherDungeon {
         val found = r.ctx.stats["chests"] ?: 0
         val banners = r.obtainedBanners
         try { takeChestAt(r, ms, chest) } finally { r.aimChest = null; Route.stopHere = false }
+        if (r.quietTap && r.obtainedBanners == banners) Trail.keepPicture(r.ctx, "map ${r.map + 1}: chest at ${fmt(chest)}: a \"!\" was tapped, no \"Obtained\" read")
         if ((r.ctx.stats["chests"] ?: 0) > found) r.ledger.take(r.map, "chest", chest,
             "a \"!\" was tapped but no \"Obtained\" message read".takeIf { r.quietTap && r.obtainedBanners == banners })
     }
@@ -3308,7 +3309,9 @@ object AnotherDungeon {
         // the chest itself may be on screen: walk to it before any look at the area map
         if (walkToSeenChest(r, ms, chest)) { r.chestsDone++; ctx.count("chests"); return }
         // from here on the chest is looked for around its spot (a fallback): the run's report says so
-        r.searched += "map ${r.map + 1}: looked for the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) around its spot (no \"!\" there)"
+        val looked = "map ${r.map + 1}: looked for the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) around its spot (no \"!\" there)"
+        r.searched += looked
+        Trail.keepPicture(ctx, looked)
         ctx.count("chest_lookarounds")
         // not there: read the real spot on the map and walk to the chest's x from it (a hold can
         // come up short, a battle can cut it), then look again
@@ -3363,6 +3366,8 @@ object AnotherDungeon {
         }
         // (where the party stands on the map tells whether the chest's spot in the dungeon data is off)
         val at = r.pos?.let { p -> ms.layout?.let { readSpot(r, it, p, "where the party stands after no chest was found") } }
+        Trail.keepPicture(ctx, "map ${r.map + 1}: chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) not opened" +
+            if (chest in r.retried) " (second try)" else "")
         // a picture of the screen for working out why (the app's own storage, never shared)
         runCatching {
             ctx.colorMat()?.let { m ->
@@ -4455,7 +4460,7 @@ object AnotherDungeon {
             r.sparklesMissed += "map ${r.map + 1} at ${fmt(at)}"
             MacroLog.i("no sparkle picked up at ${fmt(at)}")
             // a stored stop can be empty by itself; a screenshot only where something was there to get
-            if (ms.sparkleIcons || lights[0] > 0) noteMissing(r, "map ${r.map + 1}: the sparkle at ${fmt(at)} was not picked up")
+            if (ms.sparkleIcons || lights[0] > 0) "map ${r.map + 1}: the sparkle at ${fmt(at)} was not picked up".let { noteMissing(r, it); Trail.keepPicture(ctx, it) }
         }
         return got
     }
@@ -4481,7 +4486,8 @@ object AnotherDungeon {
         val w = bgr.cols(); val h = bgr.rows()
         val xs = if (wide) WIDE_TWINKLE_X else TWINKLE_X
         val x0 = (xs.start * w).toInt(); val x1 = (xs.endInclusive * w).toInt()
-        val y0 = (TWINKLE_Y.start * h).toInt(); val y1 = (TWINKLE_Y.endInclusive * h).toInt()
+        val ys = if (wide) WIDE_TWINKLE_Y else TWINKLE_Y
+        val y0 = (ys.start * h).toInt(); val y1 = (ys.endInclusive * h).toInt()
         val part = bgr.submat(y0, y1, x0, x1)
         val small = org.opencv.core.Mat()
         val scale = Twinkle.WIDTH.toDouble() / w
@@ -4490,7 +4496,7 @@ object AnotherDungeon {
         small.get(0, 0, pixels)
         val found = Twinkle.find(pixels, small.cols(), small.rows())
             .map { Point((x0 + it.x / scale) / w, (y0 + it.y / scale) / h) }
-            .filter { it.x in (if (wide) WIDE_STAR_X else STAR_X) && it.y in STAR_Y }
+            .filter { it.x in (if (wide) WIDE_STAR_X else STAR_X) && it.y in (if (wide) WIDE_STAR_Y else STAR_Y) }
         listOf(bgr, part, small).forEach { it.release() }
         return found
     }
@@ -4500,9 +4506,10 @@ object AnotherDungeon {
      * stays at the same screen x after a walk is left for the next one (it may be on the party itself). With none that
      * gets there the walk is taken back. True when the party now stands by a light.
      */
-    private fun walkToLight(r: Run): Boolean {
+    private fun walkToLight(r: Run, ms: MapSpec): Boolean {
         val ctx = r.ctx
-        var walked = 0L
+        var walked = 0.0
+        val scale = table(ctx, ms).scale
         var last: Double? = null
         val still = mutableListOf<Double>()
         for (step in 0 until LIGHT_STEPS) {
@@ -4510,16 +4517,30 @@ object AnotherDungeon {
             last?.let { if (Twinkle.unmoved(it, seen)) still += it }
             val x = Twinkle.nextLight(seen, still) ?: break
             last = x
-            val hold = (abs(x - 0.5) * LIGHT_MS_PER_SCREEN).toLong().coerceIn(150L, 1200L) * (if (x < 0.5) -1 else 1)
+            val d = (abs(x - 0.5) * SCREEN_MAP).coerceIn(LIGHT_MIN, LIGHT_MAX) * scale * (if (x < 0.5) -1 else 1)
             MacroLog.i("a sparkle light at screen x ${"%.3f".format(x)}: walking to it")
-            r.unsure = true
-            Stick.walk(ctx, if (hold < 0) -1.0 else 1.0, abs(hold)); ctx.wait(0.4)
-            walked += hold
-            fight(r)
+            nudge(r, ms, d)
+            walked += d
             if (twinkles(ctx).isNotEmpty()) return true
         }
-        if (abs(walked) >= 150) { Stick.walk(ctx, if (walked < 0) 1.0 else -1.0, abs(walked)); ctx.wait(0.4); fight(r) }
+        if (abs(walked) >= LIGHT_MIN * scale) nudge(r, ms, -walked)
         return false
+    }
+
+    /**
+     * A short walk of [d] map units (right positive) by a held stick, as walk.yaml measures them. A finger slid
+     * slowly for the same time (`Stick.walk`) hardly moves the party when the time is short.
+     */
+    private fun nudge(r: Run, ms: MapSpec, d: Double) {
+        val ctx = r.ctx
+        val t = table(ctx, ms)
+        val l = ms.layout
+        val p = r.pos
+        r.unsure = true
+        if (l != null && p != null) r.pos = Route.hold(ctx, l, t, p, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
+        else ctx.hold(Stick.PRESS, Stick.end(if (d > 0) 1.0 else -1.0), t.holdMs(abs(d)).toLong()) { false }
+        ctx.wait(0.4)
+        fight(r)
     }
 
     /**
@@ -4528,12 +4549,8 @@ object AnotherDungeon {
      */
     private fun sweepSparkle(r: Run, ms: MapSpec, at: Point, lights: IntArray): Boolean {
         val ctx = r.ctx
-        for (move in SPARKLE_SWEEP_MS) {
-            if (move != 0L) {
-                r.unsure = true
-                Stick.walk(ctx, if (move < 0) -1.0 else 1.0, abs(move)); ctx.wait(0.4)
-                fight(r)
-            }
+        for (move in SPARKLE_SWEEP) {
+            if (move != 0.0) nudge(r, ms, move * table(ctx, ms).scale)
             // a trader's dungeon can draw a stop as a sack with a "!" instead: the one that shows is pressed
             if (r.spec.trader) {
                 ctx.refresh()
@@ -4552,7 +4569,7 @@ object AnotherDungeon {
                 }
             }
             var seen = twinkles(ctx)
-            if (seen.isEmpty() && walkToLight(r)) seen = twinkles(ctx)
+            if (seen.isEmpty() && walkToLight(r, ms)) seen = twinkles(ctx)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
             lights[0]++
             MacroLog.i("sparkle lights seen at ${seen.map { "(${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" }.distinct().take(8).joinToString()}")
@@ -4587,9 +4604,7 @@ object AnotherDungeon {
         }
         if (!there || abs(party.y - at.y) > 0.05 || abs(dx) <= SPARKLE_ON_SPOT) return false
         MacroLog.i("the party is ${"%.3f".format(dx)} from the sparkle's spot: walking the difference and looking again")
-        r.unsure = true
-        Stick.walk(ctx, if (dx < 0) -1.0 else 1.0, table(ctx, ms).holdMs(abs(dx)).toLong().coerceIn(120L, 2000L)); ctx.wait(0.4)
-        fight(r)
+        nudge(r, ms, dx)
         return sweepSparkle(r, ms, at, lights)
     }
 
@@ -6943,16 +6958,23 @@ object AnotherDungeon {
     /** The same for a light away from the party: the whole ground beside the screen's buttons. */
     private val WIDE_STAR_X = 0.03..0.88
     private val WIDE_TWINKLE_X = 0.01..0.90
-    /** Hold for one screen width of walking, a first guess that each new look corrects; and the most walks toward a light. */
-    private const val LIGHT_MS_PER_SCREEN = 1600.0
+    private val WIDE_STAR_Y = 0.48..0.62
+    private val WIDE_TWINKLE_Y = 0.45..0.64
+    /**
+     * The map units one screen width shows at walk scale 1 (the distance to a thing seen on screen, corrected by each
+     * new look), the shortest and longest walk toward a light, and the most walks toward one.
+     */
+    private const val SCREEN_MAP = 0.04
+    private const val LIGHT_MIN = 0.006
+    private const val LIGHT_MAX = 0.024
     private const val LIGHT_STEPS = 3
     private const val SPARKLE_TAP_Y = 0.527
     /** Times a search for the exit's inscription goes down again from the street above. */
     private const val WRONG_STREETS = 2
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
-    /** The holds of the look around a sparkle's spot, left negative; they add up to the spot again. */
-    private val SPARKLE_SWEEP_MS = longArrayOf(0, -300, 600, -900, 1200, -600)
+    /** The walks of the look around a sparkle's spot, map units at walk scale 1, left negative; they add up to the spot again. */
+    private val SPARKLE_SWEEP = doubleArrayOf(0.0, -0.008, 0.016, -0.024, 0.032, -0.016)
     // icons right of this x are the app's own buttons, not map icons
     private const val ICON_MAP_RIGHT = 0.88
 
@@ -9001,12 +9023,15 @@ object AnotherDungeon {
                 ctx.tap(AD_CLOSE); ctx.wait(2.0)
                 return@repeat
             }
-            if (rewardScreen(lines) && noteRewards(r, lines) == 0) {
+            if (rewardScreen(lines)) {
+                val before = r.rewards.toMap()
+                val counted = noteRewards(r, lines)
                 // the rows fade in after the title: give them a moment before tapping past the screen
-                if (rewardWaits < 2) { rewardWaits++; ctx.wait(1.5); return@repeat }
+                if (counted == 0 && rewardWaits < 2) { rewardWaits++; ctx.wait(1.5); return@repeat }
+                // a badge has no count: taken beside the counted rows, unless one of those was it
                 val badges = badgeRows(lines.map { it.text })
-                for (name in badges) sameName(r.rewards, name).let { r.rewards[it] = (r.rewards[it] ?: 0) + 1 }
-                if (badges.isEmpty()) MacroLog.i("no rewards read on: ${lines.joinToString(" | ") { it.text }.take(400)}")
+                for (name in badges) sameName(r.rewards, name).let { if (r.rewards[it] == before[it]) r.rewards[it] = (r.rewards[it] ?: 0) + 1 }
+                if (counted == 0 && badges.isEmpty()) MacroLog.i("no rewards read on: ${lines.joinToString(" | ") { it.text }.take(400)}")
             }
             rewardWaits = 0
             // the end's own "Obtained <item> x<n>" banners; one that stayed up is counted once
