@@ -510,8 +510,12 @@ app's survey); the data itself stays in the YAML.
 - `continent`: learned on the phone (known_places.yaml)
 - measured by the app's survey 2026-11-27 (read back with `cat-scratchbook` `mode: measured`,
   checked by hand against the map: no street at a screen edge)
-- `arrival`: (0.443, 0.559); `cat`: x 0.515 on the street at 0.529, one level above the arrival
-  street (stairs at x 0.491); feather x reads 0.500-0.516
+- `arrival`: (0.443, 0.559); `cat`: x 0.515 on the arrival street, right of the arrival, no stairs
+  needed; feather x reads 0.500-0.516
+- the area map draws the feather about 0.03 above its street. The survey read the icon as a short
+  street at y 0.529, so the stored route took the stairs up and ended one street above the cat
+  (2026-12-26 run: found by steering back down, about 100 s later). Corrected 2026-12-26 from that
+  run's trail; the new route is not yet run on the phone
 - `walk_scale`: 0.96; `drift`: 0.015 either side (default)
 - the survey's streets joined across the party icon (0.354-0.545) on the arrival street
 

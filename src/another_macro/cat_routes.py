@@ -202,6 +202,48 @@ def bridge_icons(m: dict, max_gap: float = 0.1, reach: float = 0.05) -> list[str
     return done
 
 
+# The feather is drawn a little above its street, so the survey can read the icon itself as a short street
+# of its own, with the real stairs cut in two around it.
+ICON_WIDTH = 0.07  # a street no longer than this can be an icon
+ICON_LIFT = (0.015, 0.05)  # how far above its street an icon is drawn (real rows are further apart)
+
+
+def drop_icon_streets(m: dict) -> list[str]:
+    """Take out the short "streets" that are icons and join what they cut. Returns what was changed."""
+    segs = [list(s) for s in m.get("segs") or []]
+    links = [list(k) for k in m.get("links") or []]
+    done = []
+    for icon in list(segs):
+        y, x1, x2 = icon
+        if x2 - x1 > ICON_WIDTH:
+            continue
+        under = next((s for s in segs if s[2] - s[1] > ICON_WIDTH and ICON_LIFT[0] < s[0] - y < ICON_LIFT[1]
+                      and s[1] < x2 and s[2] > x1), None)
+        if under is None:
+            continue
+        segs.remove(icon)
+        here = [k for k in links if x1 - 0.004 <= k[0] <= x2 + 0.004 and y in (k[1], k[2])]
+        above = [k for k in here if max(k[1], k[2]) == y]
+        below = [k for k in here if min(k[1], k[2]) == y]
+        for k in here:
+            links.remove(k)
+        for up in above:
+            down = next((d for d in below if abs(d[0] - up[0]) < 0.012), None)
+            end = max(down[1], down[2]) if down else under[0]
+            links.append([up[0], min(up[1], up[2]), end])
+        for down in below:  # a stair down with nothing above it ends on the street below the icon
+            if not any(abs(u[0] - down[0]) < 0.012 for u in above) and max(down[1], down[2]) != under[0]:
+                links.append([down[0], under[0], max(down[1], down[2])])
+        for key in ("arrival", "cat", "found_at"):
+            p = m.get(key)
+            if p and p[1] == y and x1 - 0.004 <= p[0] <= x2 + 0.004:
+                m[key] = [p[0], under[0]]
+        done.append(f"the short street at y {y} ({x1}-{x2}) is an icon on the street at y {under[0]}: dropped")
+    m["segs"] = segs
+    m["links"] = links
+    return done
+
+
 def use_found_at(m: dict) -> None:
     """The cat's spot is where the party stood when the cat was caught ("found_at"), not the survey's
     read of the feather (which a quest marker can hide); the feather read stays as a comment."""
@@ -258,8 +300,9 @@ def import_measured(text: str, path: Path = SPOTS, force: bool = False) -> tuple
             skipped.append(f"{name} (already has an area; --force replaces it)")
             out += block
             continue
+        dropped = drop_icon_streets(m)
         use_found_at(m)
-        bridged = bridge_icons(m)
+        bridged = dropped + bridge_icons(m)
         if bridged:
             m["notes"] = list(m.get("notes") or []) + [f"import: {b}" for b in bridged]
         i = next(j for j, ln in enumerate(block) if ln.startswith("  area:"))

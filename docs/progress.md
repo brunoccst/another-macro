@@ -337,6 +337,10 @@ the bubble is narrow, so the tap follows it closely; a tap that did not take is 
 battle is fought at once instead of being tapped like a talk. Next cat run: count the "tapped the feather bubble" lines
 per cat, and read the "at (x, y), led ..., ms after" part of any that needed more than one.
 
+Elzion (Gamma District) cat, fixed 2026-12-26, not tested on the phone: the survey had stored the cat's map icon as a
+street, so the route took one flight of stairs too many. Route corrected, the survey import now drops such icon streets,
+and a test fails on any stored flick that does not climb a whole street. Next cat run with this cat: no steering.
+
 ## Read the player's items
 
 The Items tab reads the Items menu and saves it on the phone: one macro per page, and `list-items`,
