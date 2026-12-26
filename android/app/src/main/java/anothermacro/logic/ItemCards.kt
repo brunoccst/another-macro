@@ -80,7 +80,7 @@ object ItemCards {
             )
         }
         fun named(line: Line): String? =
-            tidy(line.left.replace(ICON, "").replace(ZERO, "o").trim()).takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
+            line.left.replace(ICON, "").replace(ZERO, "o").trim().let { if (detail == Detail.TEXT) tidy(it) else it }.takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
 
         fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
