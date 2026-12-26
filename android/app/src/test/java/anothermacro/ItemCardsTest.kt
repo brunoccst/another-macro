@@ -155,6 +155,11 @@ class ItemCardsTest {
         assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)
         assertEquals(0.5, ItemCards.bar(column(188))!!, 1e-9)
         assertEquals(1.0, ItemCards.bar(column(376))!!, 1e-9)
+        // something dark over the foot: left out, the thumb above it reads as before
+        val covered = IntArray(400) { if (it >= 340) 40 else column(188)[it] }
+        assertNull(ItemCards.bar(covered))
+        assertEquals(0.5, ItemCards.bar(covered, 340)!!, 1e-9)
+        assertNull(ItemCards.bar(IntArray(400) { if (it >= 340) 40 else 218 }, 340))
         // no thumb, a bright panel where the track should be, and something drawn over the track
         assertNull(ItemCards.bar(IntArray(400) { 218 }))
         assertNull(ItemCards.bar(IntArray(400) { 250 }))

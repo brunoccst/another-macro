@@ -163,7 +163,9 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
   shows everything.
 - A card list has a thin scroll bar at its right (about 0.87 of the screen's width, from 0.09 to 0.96 of its
   height) with a light thumb that says how far down the list is; at the list's top the thumb starts at the
-  track's top, and a few rows of a long list move it less than 0.01 (seen 2026-12-25).
+  track's top, and a few rows of a long list move it less than 0.01 (seen 2026-12-25). The app's log line
+  lies over the track's foot (seen 2026-12-26); the macro reads the bar above it and only scrolls long while
+  the thumb stays above it.
 - A slow drag moves a card list 1.2 times the finger's way, to within a few thousandths of the screen's
   height (measured in a run's trail 2026-12-25).
 - Page Down and Page Up do nothing on a list: Page Down was sent to the Grasta list and it did not move
