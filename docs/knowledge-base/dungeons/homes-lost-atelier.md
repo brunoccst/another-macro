@@ -190,6 +190,11 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-26, red key, Graveyard of Sorrow: chest 1/1, sparkles 0/6, ended inside. The back door's sign is its own
+  picture (a white open door in a ring; no `door_sign` picture matches it); by hand: tap it, "You can return to the
+  Spacetime Rift through here.", "Yes". The picture `door_sign_back` is saved on the phone only. The sparkle search
+  walked again and again to a light on the party itself while a real star sat near the screen's left edge. Fixed: a
+  light a walk does not move is left out, the ground is read closer to the edges, and the macro uses the saved sign.
 - 2026-12-26, red key, Graveyard of Tears: boss beaten with skill 2, fragments 2/2, chest 1/1. The macro ended inside:
   its 3 tries at the back door were used while the record and reward screens still came up. By hand: flick up, the door
   sign at top centre, "Yes". Fixed: the tries start over while end screens show.

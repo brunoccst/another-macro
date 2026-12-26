@@ -2175,6 +2175,12 @@ object AnotherDungeon {
         return "congratulations" in all || "items obtained" in all
     }
 
+    /** The badges a "Congratulations" screen lists with no count: one each. */
+    internal fun badgeRows(lines: List<String>): List<String> {
+        if (lines.none { "congratulations" in Ocr.norm(it) }) return emptyList()
+        return lines.filter { it.trim().endsWith("Badge") }.mapNotNull { cleanName(it.trim().removePrefix("Obtained ")) }
+    }
+
     /**
      * The end screens: "Congratulations" rows ("Medium Class Scroll  × 2", the count read as its own
      * line or on the name's line) and "Items Obtained" ("Dark Residue / Amount 4,250 / Held …").
@@ -4491,13 +4497,19 @@ object AnotherDungeon {
 
     /**
      * No light by the party: one seen elsewhere on the ground is walked to, until it shows by the party. A light that
-     * never gets there (scenery) is given up and the walk taken back. True when the party now stands by a light.
+     * stays at the same screen x after a walk is left for the next one (it may be on the party itself). With none that
+     * gets there the walk is taken back. True when the party now stands by a light.
      */
     private fun walkToLight(r: Run): Boolean {
         val ctx = r.ctx
         var walked = 0L
+        var last: Double? = null
+        val still = mutableListOf<Double>()
         for (step in 0 until LIGHT_STEPS) {
-            val x = twinkles(ctx, wide = true).map { it.x }.filter { it !in STAR_X }.minByOrNull { abs(it - 0.5) } ?: break
+            val seen = twinkles(ctx, wide = true).map { it.x }.filter { it !in STAR_X }
+            last?.let { if (Twinkle.unmoved(it, seen)) still += it }
+            val x = Twinkle.nextLight(seen, still) ?: break
+            last = x
             val hold = (abs(x - 0.5) * LIGHT_MS_PER_SCREEN).toLong().coerceIn(150L, 1200L) * (if (x < 0.5) -1 else 1)
             MacroLog.i("a sparkle light at screen x ${"%.3f".format(x)}: walking to it")
             r.unsure = true
@@ -5495,6 +5507,9 @@ object AnotherDungeon {
         return false
     }
 
+    /** Whether what a chest's "!" opened says what it held: something obtained or got, or a Mimic. */
+    internal fun chestAnswered(text: String): Boolean = Ocr.norm(text).let { "obtained" in it || "you got" in it || "mimic" in it }
+
     /** Tap a "!" bubble on screen and clear what it opens (a chest's "Obtained ..."). True if there was one. */
     private fun openBubble(r: Run, small: Boolean = false): Boolean {
         val ctx = r.ctx
@@ -5531,7 +5546,7 @@ object AnotherDungeon {
         noteItems(r, read)
         if (Ocr.norm(text).contains("obtained")) r.obtainedBanners++
         if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) { ctx.count("chests"); r.ledger.take(r.map, "chest", null) }
-        if (r.aimChest != null && !Ocr.norm(text).contains("obtained")) r.quietTap = true
+        if (r.aimChest != null && !chestAnswered(text)) r.quietTap = true
         // a chest's banner is no boss question: no full-screen read for one (it cost ~1.4 s on every chest)
         val chest = "obtained" in Ocr.norm(text) && "proceed" !in Ocr.norm(text) && "major trial" !in Ocr.norm(text)
         if (!chest && bossGate(r)) { fight(r); return true }
@@ -6926,12 +6941,14 @@ object AnotherDungeon {
     private val TWINKLE_Y = 0.45..0.60
     private const val TWINKLE_FRAMES = 8
     /** The same for a light away from the party: the whole ground beside the screen's buttons. */
-    private val WIDE_STAR_X = 0.08..0.88
-    private val WIDE_TWINKLE_X = 0.06..0.90
+    private val WIDE_STAR_X = 0.03..0.88
+    private val WIDE_TWINKLE_X = 0.01..0.90
     /** Hold for one screen width of walking, a first guess that each new look corrects; and the most walks toward a light. */
     private const val LIGHT_MS_PER_SCREEN = 1600.0
     private const val LIGHT_STEPS = 3
     private const val SPARKLE_TAP_Y = 0.527
+    /** Times a search for the exit's inscription goes down again from the street above. */
+    private const val WRONG_STREETS = 2
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
     /** The holds of the look around a sparkle's spot, left negative; they add up to the spot again. */
@@ -7043,6 +7060,13 @@ object AnotherDungeon {
     /** The round signs where a staircase/door leads to another map (on the ground, or a door sign over it). */
     private val ARROWS = listOf("ground_arrow_bars", "ground_arrow_steps", "door_sign", "door_sign_round", "door_sign_light",
         "ladder_sign")
+
+    /** The sign over the trader room's back door: a picture saved on the phone, used where it is there. */
+    private const val BACK_SIGN = "door_sign_back"
+
+    /** The signs of a way out of a trader's dungeon. */
+    private fun waysOut(ctx: Context): List<String> =
+        if (ctx.vision.library.templates[BACK_SIGN]?.available == true) ARROWS + BACK_SIGN else ARROWS
 
     /**
      * Walk back and forth fighting (like grind-battles with until_cleared) until the game says
@@ -8306,6 +8330,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         task(r, "Looking for the exit's inscription")
         var dir = -1.0
+        var backs = 0
         for (step in 0 until TELEPORT_STEPS * 2) {
             fight(r)
             val words = pressForWords(r)
@@ -8316,6 +8341,14 @@ object AnotherDungeon {
                 if (box == Rucyana.Box.CONDITION) {
                     MacroLog.status("Inscription: ${words.take(120)}")
                     return words
+                }
+                // a teleporter or a portrait: the party is on the street above, the way down was not taken
+                if (backs < WRONG_STREETS && (box == Rucyana.Box.DESTINATION || Rucyana.portraitBox(words))) {
+                    backs++
+                    MacroLog.i("this is the teleporter's street: going down again")
+                    downFromGearRow(r)
+                    task(r, "Looking for the exit's inscription")
+                    continue
                 }
             }
             // a box already read stays behind: the walk goes on past it
@@ -8476,7 +8509,7 @@ object AnotherDungeon {
             if (closeTrader(r, lines)) return
             if (lines.any { "spacetime rift" in Ocr.norm(it.text) }) { ctx.tap(Point(0.5, 0.85)); ctx.wait(1.5); continue }
             ctx.refresh()
-            val door = ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) } ?: break
+            val door = waysOut(ctx).mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) } ?: break
             ctx.tap(door); ctx.wait(1.5)
         }
     }
@@ -8933,6 +8966,7 @@ object AnotherDungeon {
     private fun finishInner(r: Run): String {
         val ctx = r.ctx
         var rewardWaits = 0
+        var lastBanner = ""
         // a trader's dungeon leaves by hand after its end screens: room for both
         repeat(if (r.spec.trader) 50 else 25) {
             ctx.refresh()
@@ -8941,7 +8975,7 @@ object AnotherDungeon {
                 // a trader's dungeon can keep the party inside after the boss: a "!" or way out that shows is pressed
                 if (r.spec.trader && !r.leftDungeon && r.outTries < OUT_TRIES && PhantomCrystal.inside(ctx)) {
                     r.outTries++
-                    val way = ARROWS.mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
+                    val way = waysOut(ctx).mapNotNull { ctx.find(it) }.minByOrNull { abs(it.center.x - 0.5) }
                     if (way != null) ctx.tap(way) else openBubble(r)
                     ctx.wait(2.0)
                     return@repeat
@@ -8970,9 +9004,16 @@ object AnotherDungeon {
             if (rewardScreen(lines) && noteRewards(r, lines) == 0) {
                 // the rows fade in after the title: give them a moment before tapping past the screen
                 if (rewardWaits < 2) { rewardWaits++; ctx.wait(1.5); return@repeat }
-                MacroLog.i("no rewards read on: ${lines.joinToString(" | ") { it.text }.take(400)}")
+                val badges = badgeRows(lines.map { it.text })
+                for (name in badges) sameName(r.rewards, name).let { r.rewards[it] = (r.rewards[it] ?: 0) + 1 }
+                if (badges.isEmpty()) MacroLog.i("no rewards read on: ${lines.joinToString(" | ") { it.text }.take(400)}")
             }
             rewardWaits = 0
+            // the end's own "Obtained <item> x<n>" banners; one that stayed up is counted once
+            val banner = obtained(lines)
+            if (banner.isNotEmpty() && banner.toString() != lastBanner)
+                for ((raw, n) in banner) sameName(r.rewards, raw).let { r.rewards[it] = (r.rewards[it] ?: 0) + n }
+            lastBanner = if (banner.isEmpty()) "" else banner.toString()
             // "Continue to skip?  End / Skip": End (Skip would spend another key and ticket)
             if (endNotSkip(r, lines)) return@repeat
             // "Travel to <place>? No / Yes" after the run: No, never travel away from where the run ended
@@ -8988,10 +9029,9 @@ object AnotherDungeon {
             // (a longer wait made the screens after the last map take much longer; each read takes a moment itself)
             ctx.wait(1.0)
         }
-        if (r.spec.trader && !r.leftDungeon && inTraderRoom(ctx)) {
-            Trail.missing(ctx, "no way out was found after the boss", r.trailFields())
-            return "${r.spec.name}: the boss is beaten but the party is still inside"
-        }
+        // the picture kept with the report shows what stayed on screen
+        if (r.spec.trader && !r.leftDungeon) Trail.missing(ctx, "no way out was found after the boss", r.trailFields())
+        if (r.spec.trader && !r.leftDungeon && inTraderRoom(ctx)) return "${r.spec.name}: the boss is beaten but the party is still inside"
         return "${r.spec.name}: finished, but stuck on the screens after it (${seen(ctx)})"
     }
 

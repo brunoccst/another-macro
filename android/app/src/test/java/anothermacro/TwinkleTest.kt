@@ -57,4 +57,11 @@ class TwinkleTest {
         val far = Twinkle.tapXs(listOf(0.43, 0.49))
         assertEquals(listOf(0.43, 0.49), far.drop(3).sorted())
     }
+
+    @Test fun aLightAWalkDidNotMoveIsLeftForTheNextOne() {
+        assertEquals(0.277, Twinkle.nextLight(listOf(0.075, 0.277), emptyList())!!, 1e-9)
+        assertTrue(Twinkle.unmoved(0.277, listOf(0.28, 0.075)))
+        assertEquals(0.075, Twinkle.nextLight(listOf(0.075, 0.28), listOf(0.277))!!, 1e-9)
+        assertEquals(null, Twinkle.nextLight(listOf(0.28), listOf(0.277)))
+    }
 }

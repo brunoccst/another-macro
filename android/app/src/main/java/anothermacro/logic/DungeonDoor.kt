@@ -143,6 +143,9 @@ object DungeonDoor {
             MacroLog.status("Door map: ${door.continent}")
             MacroLog.i("no ${door.dungeon} in view: Expand -> ${door.continent}")
             openContinent(ctx, door.continent)
+            // this label shows only with a White Key: with the continent open and no label there is none to search for
+            if (door.dungeon == PHANTOM && !inView(ctx, wants) && run { ctx.wait(1.5); !inView(ctx, wants) })
+                return "failed: ${door.dungeon} not on the ${door.era} map: ${seen(ctx)}"
         }
         // a dungeon inside a place of the era's map: open that place's map first (a box over the
         // map; the label can sit right of the middle there)
