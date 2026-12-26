@@ -95,3 +95,13 @@ def test_the_hammers_orders_take_every_chest_and_are_never_slower():
             assert sorted(order) == list(range(1, len(lay["chests"]) + 1))
             best = [rt.best_order(b, o[g], [min(x) for x in back])[0] for b, o, back in (plain, hammer)]
             assert best[1] <= best[0]
+
+
+def test_each_layouts_walk_scale_fits_its_zoom():
+    """The layouts are drawn at different zooms: a hold walks as far on each as its street rows are apart."""
+    ratios = []
+    for lay in rt.layouts():
+        rows = sorted({seg[0] for seg in lay["segs"]})
+        gap = (rows[-1] - rows[0]) / (len(rows) - 1)
+        ratios.append(lay["walk_scale"] / gap)
+    assert max(ratios) / min(ratios) < 1.05, ratios

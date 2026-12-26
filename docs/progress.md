@@ -217,6 +217,7 @@ stopped, finished by hand) led to the rebuilt start and layout finding and to th
 second (2026-12-25) took the chests and the rewards, with the entrance door and the exit taken by hand; the faults it
 showed are fixed (door icon, part runs from 3 to 7, chests near a street's end, long area map walks, a stored street,
 the chest count), not run on the phone yet. On 2026-12-26 it cleared and left by itself with 12 of 13 chests; the wooden chest picture, the badge rewards and a screenshot for every missed chest came from that run, not run on the phone yet.
+The stairs it missed on that run came from a wrong walking scale on two of the three layouts (fixed, not run on the phone yet).
 [Home's Lost Atelier](knowledge-base/dungeons/homes-lost-atelier.md) takes the Graveyard of Sorrow or Graveyard of Tears painting (red
 keys; Tears costs 200 Rust-colored Magic Stones), the Shadowed Hall painting (corridor, sacks, waves, market chest and boss, no traps; cleared once on
 2026-12-25 partly by hand, the steps built from that run not run on the phone yet) or the Glow painting (two areas and the boss; locked until its side story is finished, so never run); Horror Hall is not built, and Purgatory is locked until its

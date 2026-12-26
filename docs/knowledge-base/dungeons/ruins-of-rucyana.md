@@ -159,7 +159,8 @@ show is left out and told.
 ### Open questions
 
 - Hold times from the arrival in the central room to the stair and the exit door.
-- Layouts 1 and 3 were not seen on the phone; their positions and walking speed are taken to match layout 2's.
+- Layout 1 was not seen on the phone: its positions are the wiki picture's, and its walking scale is layout 3's (the
+  same zoom), not yet walked.
 - Whether fire hazards block a street of the chest route.
 - The cracked walls with the Smashy Hammer: how one looks, whether it breaks on a flick, on a tap or after a question
   (and its words), whether it stays open in later runs, and whether the trader's list shows the hammer as owned.
@@ -169,6 +170,9 @@ show is left out and told.
 
 ### History
 
+- 2026-12-26, later, from that run's trail (nothing run on the phone): the stairs were missed because every walk on
+  variation 3 ended short, about 0.75 of what was asked. Its picture is drawn smaller than variation 2's: street rows
+  0.065 apart against 0.086, so its walking scale is 0.48, not 0.64 (variation 1, drawn like 3, too). Not run yet.
 - 2026-12-26, evening run: cleared and left by the macro, 12 of 13 chests; the chest at (0.643, 0.532) showed no "!", so
   the Treasure Room stayed locked. Three chests showed no "!" at first while in view a quarter to half a screen away: the
   brown wooden chest of these streets had no picture. Fixed, not run on the phone: its picture is matched and the party
