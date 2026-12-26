@@ -356,10 +356,10 @@ which runs the chosen ones ([screen notes](knowledge-base/playing-on-the-phone.m
 | Spt Abl Gear, Alchemy Item | Done: phone-run 2026-12-25 (110 items, 37 items); not compared with the screen |
 | Grasta: Attack, Life, Support, Special | Done: phone-run 2026-12-26 (373, 105, 177, 20 items; Attack in 9 min); not compared with the screen |
 | Badge | Open: not saved. About a thousand rows or more; a misread name sent the run to short scrolls (fixed, not run since) |
-| Cooling Box (Harpoon Fishing) | Open: not saved. Long scrolls reach near the end, then the scroll bar is lost behind the app's log line; hiding the line for a second read did not help |
+| Cooling Box (Harpoon Fishing) | Open: not saved. Fix for the scroll bar lost behind the app's log line (long scrolls now stop above it), not run on the phone |
 | Cat Equipment | Done: phone-run 2026-12-25; not compared with the screen |
 | One macro per page, run alone or by `list-items` | Done, phone-tested (2026-12-26): a page alone, from a list step, from the field (falls back and reports), and the general scan with three pages |
-| Faster card lists | Page Down does nothing (phone, 2026-12-25). Long scrolls checked by the scroll bar work (phone, 2026-12-26); the bar is still lost at the list's end on the harpoon box |
+| Faster card lists | Page Down does nothing (phone, 2026-12-25). Long scrolls checked by the scroll bar work (phone, 2026-12-26); the fix for the bar lost at the list's end on the harpoon box is not run on the phone |
 
 ## Route every Phantom Crystal world
 

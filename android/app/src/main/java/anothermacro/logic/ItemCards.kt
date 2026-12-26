@@ -171,18 +171,18 @@ object ItemCards {
     /**
      * Where the list's scroll bar stands, from the brightness of the pixels down the middle of its
      * track, top to bottom: 0 with the thumb at the top, 1 at the bottom; null when no thumb on a
-     * track is seen there.
+     * track is seen there. Pixels from [seen] on have something drawn over them and are not looked at.
      */
-    fun bar(column: IntArray): Double? {
+    fun bar(column: IntArray, seen: Int = column.size): Double? {
         var start = 0
         var length = 0
         var run = 0
-        column.forEachIndexed { i, light ->
-            run = if (light > THUMB) run + 1 else 0
+        for (i in 0 until seen.coerceIn(0, column.size)) {
+            run = if (column[i] > THUMB) run + 1 else 0
             if (run > length) { length = run; start = i - run + 1 }
         }
         if (length < column.size / 100 || length > column.size * 3 / 4) return null
-        val rest = column.filterIndexed { i, _ -> i < start || i >= start + length }
+        val rest = column.take(seen.coerceAtLeast(0)).filterIndexed { i, _ -> i < start || i >= start + length }
         if (rest.count { it in TRACK..THUMB } < rest.size * 9 / 10) return null
         return start.toDouble() / (column.size - length)
     }

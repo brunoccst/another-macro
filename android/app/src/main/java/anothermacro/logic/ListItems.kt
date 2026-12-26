@@ -53,6 +53,8 @@ object ListItems {
     private const val BAR_X = 0.8735
     private const val BAR_TOP = 0.088
     private const val BAR_BOTTOM = 0.962
+    /** Long scrolls stop this much of the track short of anything drawn over its foot. */
+    private const val BAR_MARGIN = 0.02
 
     /** How far the list moves for one drag, as a multiple of the finger's way. */
     private const val GAIN = 1.2
@@ -84,6 +86,9 @@ object ListItems {
 
     /** What one page macro reads. */
     private class Page(val title: String, val lists: List<Part>, val currencies: List<Currency>)
+
+    /** The height from which the app's own log line has been seen over the scroll bar, 1 when it has not. */
+    private var covered = 1.0
 
     /** What the last page macro read, for the scan that ran it. */
     private var last: ItemSteps.Tally? = null
@@ -265,22 +270,25 @@ object ListItems {
     }
 
     private fun barOf(screen: Bitmap): Double? {
+        // the app's own log line can lie over the bar's foot, and grows from one line to two
+        LiveLog.area?.let { if (BAR_X >= it.x && BAR_X <= it.x + it.w) covered = minOf(covered, it.y) }
         val x = (BAR_X * screen.width).toInt()
         val top = (BAR_TOP * screen.height).toInt()
-        return ItemCards.bar(IntArray((BAR_BOTTOM * screen.height).toInt() - top) { i ->
+        val column = IntArray((BAR_BOTTOM * screen.height).toInt() - top) { i ->
             val c = screen.getPixel(x, top + i)
             (Color.red(c) + Color.green(c) + Color.blue(c)) / 3
-        })
+        }
+        return ItemCards.bar(column, (covered * screen.height).toInt() - top)
     }
+
+    /** How far down the list the bar stays in sight. */
+    private fun barReach(): Double =
+        if (covered >= BAR_BOTTOM) 1.0 else (covered - BAR_TOP) / (BAR_BOTTOM - BAR_TOP) - BAR_MARGIN
 
     private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, bar: (Double?) -> Unit = {}): List<ItemCards.Card> {
         ctx.refresh()
-        var screen = ctx.colorBitmap() ?: return emptyList()
-        var at = barOf(screen)
-        // the app's own log line can lie over the bar's foot: read this screen again without it
-        if (at == null && LiveLog.area != null) {
-            LiveLog.without { ctx.refresh(); ctx.colorBitmap() }?.let { screen = it; at = barOf(it) }
-        }
+        val screen = ctx.colorBitmap() ?: return emptyList()
+        val at = barOf(screen)
         bar(at)
         val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
         val cards = ItemCards.cards(texts, detail, pitch)
@@ -299,6 +307,7 @@ object ListItems {
     private fun readCards(ctx: Context, title: String, part: Part, cards: Cards, categories: List<String>): List<Pair<String, Int>>? {
         val category = requireNotNull(part.category) { "$title has no category" }
         if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
+        covered = 1.0
         val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch)
         if (first.isEmpty()) {
             ctx.missing("Items: $title: no card could be read on the first screen", key = "items $title")
@@ -309,6 +318,8 @@ object ListItems {
         var bar: Double? = null
         val view = object : ScrollRows.View<ItemCards.Card> {
             override fun position() = bar
+
+            override fun reach() = barReach()
 
             override fun read(): List<ScrollRows.Seen<ItemCards.Card>> {
                 if (lost) return emptyList()
