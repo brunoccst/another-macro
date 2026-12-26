@@ -50,9 +50,16 @@ object Battle {
     private const val AF_STUCK_MS = 4_000L
     private const val AF_CAP_MS = 45_000L
     /** The wait after a skill tap in Another Force. */
-    private const val AF_TAP_GAP_MS = 100L
+    private const val AF_TAP_GAP_MS = 50L
+    /** The wait before the mark is looked for again while no character has it. */
+    private const val AF_POLL_MS = 30L
     /** How often the end screens are matched while a character is marked. */
     private const val AF_END_CHECK_MS = 2_000L
+    /** No mark for this long: the end screens are matched, and again this often (matching them holds up the next tap). */
+    private const val AF_UNMARKED_CHECK_MS = 500L
+    /** A pause this long between marks is kept as a picture, once while the app runs. */
+    private const val AF_PAUSE_SHOT_MS = 1_200L
+    @Volatile private var pauseShot = false
     /** How often a battle tries to start Another Force without it opening, before it leaves it off. */
     private const val AF_TRIES = 3
 
@@ -258,24 +265,39 @@ object Battle {
         var since = t0
         var taps = 0
         var looked = t0
+        // where the time goes, for the report: the longest and all pauses with no mark, and the end screen checks
+        var unmarked = 0L
+        var longest = 0L
+        var checking = 0L
+        var bare = 0L   // since when no character is marked (0: one is)
         val refused = HashSet<Int>()
         while (System.currentTimeMillis() - t0 < AF_CAP_MS) {
             val now = System.currentTimeMillis()
             val i = read(ctx) { selected(it) }
-            // Another Force is timed and every tap counts: the screens that end it are matched only while no
-            // character is marked, and now and then (matching all four takes longer than the taps themselves)
-            if (i == null || now - looked >= AF_END_CHECK_MS) {
+            // Another Force is timed and every tap counts: the screens that end it are matched only after a
+            // while with no character marked, and now and then (matching them takes longer than a tap)
+            val gone = now - seen
+            if (if (i == null) gone >= AF_UNMARKED_CHECK_MS && now - looked >= AF_UNMARKED_CHECK_MS else now - looked >= AF_END_CHECK_MS) {
                 looked = now
                 ctx.refresh()
                 // the command screen can still show right after the tap: it ends Another Force only once a skill was tapped
-                if ((taps > 0 || now - t0 > AF_GONE_MS) &&
-                    listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }) break
+                val over = (taps > 0 || now - t0 > AF_GONE_MS) &&
+                    listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }
+                checking += System.currentTimeMillis() - now
+                if (over) break
             }
             if (i == null) {
-                if (now - seen > AF_GONE_MS) break
-                ctx.waitExact(100)
+                if (bare == 0L) bare = now
+                if (gone > AF_GONE_MS) break
+                if (taps > 0 && now - bare > AF_PAUSE_SHOT_MS && !pauseShot) {
+                    pauseShot = true
+                    runCatching { ctx.saveScreenShot("Another Force: no character marked for a while") }
+                }
+                ctx.waitExact(AF_POLL_MS)
                 continue
             }
+            if (bare != 0L && taps > 0) { unmarked += now - bare; longest = maxOf(longest, now - bare) }
+            bare = 0L
             seen = now
             if (i != slot) { slot = i; since = now }
             var n = s.forceSkills[i].toIntOrNull() ?: 0
@@ -291,9 +313,12 @@ object Battle {
             Trail.missing(ctx, "Another Force: no character to pick a skill for after the button was tapped")
             return false
         }
-        MacroLog.i("Another Force over after ${(System.currentTimeMillis() - t0) / 1000} s, $taps skill taps")
+        MacroLog.i("Another Force over after ${(System.currentTimeMillis() - t0) / 1000} s, $taps skill taps " +
+            "(no character marked for ${tenths(unmarked)} s, longest ${tenths(longest)} s; end screen checks ${tenths(checking)} s)")
         return true
     }
+
+    private fun tenths(ms: Long) = "${ms / 1000}.${ms % 1000 / 100}"
 
     /** Poll every 0.1 s until [ok] or [seconds] have passed. */
     private fun waitFor(ctx: Context, seconds: Double, ok: () -> Boolean): Boolean {
