@@ -821,6 +821,10 @@ object AnotherDungeon {
         /** Toto Medals spent in the shop this run (the report names them). */
         val shopSpent = mutableListOf<String>()
         var chestsTotal = 0
+        /** The stored chests and fish of the maps walked: which were taken, and why not (the outcome names the missed). */
+        val ledger = ItemLedger()
+        /** The last "!" tapped while walking to a chest showed no "Obtained ..." message. */
+        var quietTap = false
         /** Chests the search gave up on, with where the map showed the party (the report names them: the log rolls over). */
         val missed = Trail.FallbackList(ctx, "missed", { trailFields() })
         /** Where the run left its fixed path and looked its way by the area map or a sweep (told to the user). */
@@ -1317,6 +1321,7 @@ object AnotherDungeon {
                 r.titles[idx] = r.mapTitle
             }
             val ms = locatedSpec(r, (r.fitted ?: spec.maps[idx]).shifted(r.shift))
+            expectItems(r, idx, ms)
             r.caps?.time(System.currentTimeMillis(), r.battleMs - r.mapBattleMs)?.let { carefulStop(r, ms, it) }
             // where the time goes (the app's Statistics): each map, and each stop on it
             // (a part run is not timed as a map: it stays out of the par times)
@@ -2237,9 +2242,18 @@ object AnotherDungeon {
         val st = r.ctx.stats.mapValues { (k, v) -> v - (r.base[k] ?: 0) }
         val items = r.items.entries.joinToString { "${it.key} ×${it.value}" }.ifEmpty { "none read" }
         val rewards = r.rewards.entries.joinToString { "${it.key} ×${it.value}" }.ifEmpty { "none read" }
+        // (a dry run takes nothing, a skipped one walks nothing)
+        val walked = !r.dry && !r.skipped
+        val missedChests = if (walked && (st["chests"] ?: 0) < r.chestsTotal) missedChests(r) else emptyList()
+        val missedFish = if (walked) r.ledger.missed("fish") else emptyList()
+        // chests the list can't name (given up on before they were numbered) keep the search's own lines
+        val missedLines = missedChests.ifEmpty { r.missed.toList() }
+        val doubts = if (walked) r.ledger.doubtful("chest") else emptyList()
         val text = "$outcome — ${secs / 60}m ${secs % 60}s; " +
             (if (r.skipped) "skipped with a Cat Express Ticket; " else "chests ${st["chests"] ?: 0}/${r.chestsTotal}" +
-                (if (r.missed.isNotEmpty()) " (missed: ${r.missed.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; ") +
+                (if (missedLines.isNotEmpty()) " (MISSED: ${missedLines.joinToString("; ")})" else "") +
+                (if (doubts.isNotEmpty()) " (check: ${doubts.joinToString("; ")})" else "") + ", battles ${st["battles"] ?: 0}; " +
+                (if (missedFish.isNotEmpty()) "fish MISSED: ${missedFish.joinToString("; ")}; " else "")) +
             sparkleReport(r) +
             (if (r.clock.isNotEmpty()) "clock left: ${r.clock.joinToString(", ")}; " else "") +
             (if (r.trips.isNotEmpty()) "${r.trips.joinToString("; ")}; " else "") +
@@ -2262,7 +2276,7 @@ object AnotherDungeon {
             val o = org.json.JSONObject().put("when", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date(r.start)))
                 .put("dungeon", r.spec.name).put("key", r.key).put("seconds", secs).put("outcome", outcome)
                 .put("skipped", r.skipped).put("chests", st["chests"] ?: 0).put("chests_total", r.chestsTotal)
-                .put("missed", org.json.JSONArray(r.missed)).put("searched", org.json.JSONArray(r.searched.distinct())).put("discovered", org.json.JSONArray(r.discovered)).put("unblocked", org.json.JSONArray(r.unblocked)).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
+                .put("missed", org.json.JSONArray(missedLines + missedFish)).put("searched", org.json.JSONArray(r.searched.distinct())).put("discovered", org.json.JSONArray(r.discovered)).put("unblocked", org.json.JSONArray(r.unblocked)).put("trips", org.json.JSONArray(r.trips)).put("battles", st["battles"] ?: 0).put("white_key", r.phantom).put("items", org.json.JSONObject(r.items as Map<*, *>))
                 .put("time_s", org.json.JSONObject(timeByKind(r).associate { it.first to it.second / 1000 } as Map<*, *>)).put("rewards", org.json.JSONObject(r.rewards as Map<*, *>))
             java.io.File(r.ctx.debugDir.parentFile, "runs.log").appendText(o.toString() + "\n")
         }.onFailure { MacroLog.e("could not save the run report", it) }
@@ -3096,7 +3110,32 @@ object AnotherDungeon {
 
     private fun takeChest(r: Run, ms: MapSpec, chest: Point) {
         r.aimChest = chest
+        r.quietTap = false
+        val found = r.ctx.stats["chests"] ?: 0
+        val banners = r.obtainedBanners
         try { takeChestAt(r, ms, chest) } finally { r.aimChest = null; Route.stopHere = false }
+        if ((r.ctx.stats["chests"] ?: 0) > found) r.ledger.take(r.map, "chest", chest,
+            "a \"!\" was tapped but no \"Obtained\" message read".takeIf { r.quietTap && r.obtainedBanners == banners })
+    }
+
+    /** What map [idx] stores, noted once for the outcome. A map walked by steps has a count, not spots, to tick off. */
+    private fun expectItems(r: Run, idx: Int, ms: MapSpec) {
+        // a chosen layout's chests are told where its tour is known (outerChests)
+        if (r.spec.layouts.isNotEmpty()) return
+        val counted = ms.layout == null || ms.steps != null
+        val chests = ms.chests.size.takeIf { it > 0 } ?: ms.chestsCount
+        r.ledger.expect(idx, "chest", ms.names, if (counted || ms.chestsUnknown) emptyList() else ms.chests, chests)
+        if (collects(r.ctx, "fish")) r.ledger.expect(idx, "fish", ms.names, ms.fish)
+    }
+
+    /** The missed chests of the run, with the wiki's reward where chest_loot.yaml has it. */
+    private fun missedChests(r: Run): List<String> {
+        val loot = runCatching {
+            val text = r.ctx.assets.open("templates/another_dungeon/chest_loot.yaml").bufferedReader().use { it.readText() }
+            ItemLedger.parseLoot(text, r.spec.id)
+        }.onFailure { MacroLog.i("no chest rewards to tell: ${it.message}") }.getOrDefault(emptyMap())
+        val difficulty = if (r.key == "red") "very_hard" else "hard"
+        return r.ledger.missed("chest") { map, names, n -> ItemLedger.rewardOf(loot, r.titles[map], names, n, difficulty) { Ocr.norm(it) } }
     }
 
     /**
@@ -3149,7 +3188,7 @@ object AnotherDungeon {
         fun note() {
             r.pos?.let { p -> readSpot(r, l, p, "where the chest was found") }?.let { r.pos = it; r.planPos = it }
             val at = r.pos
-            found++; r.chestsDone++; ctx.count("chests")
+            found++; r.chestsDone++; ctx.count("chests"); r.ledger.take(idx, "chest", null)
             r.searched += "map ${idx + 1}: found a chest" + (at?.let { " at ${fmt(it)}: its spot can be stored" } ?: "")
             Trail.event(ctx, "chest_found", "dungeon" to r.spec.name, "map" to idx + 1, "at" to at?.let { listOf(it.x, it.y) })
         }
@@ -3172,6 +3211,7 @@ object AnotherDungeon {
             val line = "map ${idx + 1}: ${ms.chestsCount - found} of ${ms.chestsCount} chests whose spots are not known were not found"
             Trail.missing(ctx, line, r.trailFields())
             r.missed += line
+            repeat(ms.chestsCount - found) { r.ledger.why(idx, "chest", null, "its spot is not known and the search of the map's streets did not find it") }
         }
         // the party is somewhere else now: the next walk is planned from a read of its spot, and the map's name is read again
         r.offPlan = "the party was looking for chests"
@@ -3327,11 +3367,15 @@ object AnotherDungeon {
         }
         if (ms.layout != null && chest !in r.retried) {
             MacroLog.i("no chest found by (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) yet: trying again before the exit")
+            r.ledger.why(r.map, "chest", chest, "no \"!\" on the first try; the run ended before the second")
             r.retryLater += chest
             r.unsure = r.pos != null
             r.chestsDone++
             return
         }
+        r.ledger.why(r.map, "chest", chest, "no \"!\" at its spot or around it" +
+            (if (chest in r.retried) " (two tries)" else "") +
+            (at?.let { "; the party ended at (${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: ""))
         r.missed += "map ${r.map + 1} chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})" +
             (at?.let { ", party at (${"%.3f".format(it.x)}, ${"%.3f".format(it.y)})" } ?: "")
         MacroLog.i("no chest found by (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}); skipping it" +
@@ -3415,6 +3459,7 @@ object AnotherDungeon {
         roomSign(r, inside = false, seconds = 1.0)?.let { useRoomDoor(r, it) }
         if (roomSign(r, inside = false, seconds = 0.5) != null) {
             r.missed += "map ${r.map + 1} chest at $spot: the side room's door did not open"
+            r.ledger.why(r.map, "chest", chest, "the side room's door did not open")
             Trail.missing(ctx, "map ${r.map + 1}: the side room's door did not open (chest at $spot)", r.trailFields())
             street(from.x - tappedAt)
             r.planPos = planFrom
@@ -3471,6 +3516,7 @@ object AnotherDungeon {
             !r.entered -> MacroLog.i("no chest \"!\" in the side room at $spot: taken by an earlier run")
             else -> {
                 r.missed += "map ${r.map + 1} chest at $spot: not found in its side room"
+                r.ledger.why(r.map, "chest", chest, "no \"!\" in its side room")
                 Trail.missing(ctx, "map ${r.map + 1}: no chest \"!\" in the side room (chest at $spot)", r.trailFields())
             }
         }
@@ -3489,12 +3535,12 @@ object AnotherDungeon {
         task(r, "Map ${r.map + 1}: second try at a missed chest")
         MacroLog.i("second try at the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}): by the area map")
         val l = ms.layout!!
-        searchWalk(r, l, chest, "second try at the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})")
+        val arrived = searchWalk(r, l, chest, "second try at the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)})")
         val seg = Route.segOf(l, chest)
         if (r.pos != null) { r.pos = Point(chest.x, seg?.y ?: chest.y); r.planPos = r.pos; r.lastDir = 0.0 }
         // the path's fixed steps start at the stop before them, not here
         r.offPlan = "the party was walked here for a second try at a chest"
-        if (chestOpened(r, chest, 3.0)) { ctx.count("chests"); ctx.count("chests_second_try"); r.unsure = r.pos != null; return }
+        if (chestOpened(r, chest, 3.0)) { ctx.count("chests"); ctx.count("chests_second_try"); r.ledger.take(r.map, "chest", chest); r.unsure = r.pos != null; return }
         // the same careful look as the first try (reads the spot, walks the rest, looks either side;
         // its walk there is by the area map too, as the party already stands by the spot)
         val before = r.chestsDone
@@ -3504,6 +3550,7 @@ object AnotherDungeon {
         if ((ctx.stats["chests"] ?: 0) > found) ctx.count("chests_second_try")
         // takeChest counts every chest it was given; this one was counted on the first try
         r.chestsDone = before
+        if (!arrived) r.ledger.why(r.map, "chest", chest, "the walk there for the second try was given up, and no \"!\" was found")
         r.offPlan = "the party comes from a second try at a chest"
     }
 
@@ -4808,6 +4855,7 @@ object AnotherDungeon {
                 val all = read.joinToString(" ") { Ocr.norm(it.text) }
                 if ("dodged" in all || "harpoon" in all) {
                     MacroLog.i("fish: missed (${read.joinToString(" ") { it.text }.take(80)})")
+                    r.ledger.why(r.map, "fish", at, "thrown at, it dodged")
                     ctx.count("fish_missed")
                     ctx.tap(Point(0.5, 0.65)); ctx.wait(0.5); fieldAfterFish(r)
                     return
@@ -4816,6 +4864,7 @@ object AnotherDungeon {
                 if ("size" in all && "cm" in all) {
                     MacroLog.i("fish: caught ${read.joinToString(" ") { it.text }.take(80)}")
                     ctx.count("fish")
+                    r.ledger.take(r.map, "fish", at)
                     ctx.tap(Point(0.5, 0.5)); ctx.wait(0.8)
                     // one throw can show more than one card: close every card
                     for (extra in 1..3) {
@@ -4833,11 +4882,13 @@ object AnotherDungeon {
                 ctx.wait(0.3)
             }
             MacroLog.i("tapped the fish, nothing came: ${ctx.readText().joinToString(" | ") { it.text }.take(120)}")
+            r.ledger.why(r.map, "fish", at, "the fish was tapped and nothing came")
             fieldAfterFish(r)
             return
         }
         fishShadow(ctx, explain = true)
         MacroLog.i("no fish by (${"%.3f".format(at.x)}, ${"%.3f".format(at.y)})")
+        r.ledger.why(r.map, "fish", at, "no fish in view at its spot")
     }
 
     /**
@@ -5410,7 +5461,7 @@ object AnotherDungeon {
         noteItems(r, banner)
         r.obtainedBanners++
         ctx.tap(Point(0.5, 0.75)); ctx.wait(0.5); waitForField(ctx, 6)
-        if (countsChestsAsFound(r)) ctx.count("chests") else r.walkOpened += at
+        if (countsChestsAsFound(r)) { ctx.count("chests"); r.ledger.take(r.map, "chest", null) } else r.walkOpened += at
         if (r.aimChest?.let { abs(it.x - at.x) <= WALK_CHEST_X && abs(it.y - at.y) < AreaNav.ROW_TOL } == true) Route.stopHere = true
         return true
     }
@@ -5479,7 +5530,8 @@ object AnotherDungeon {
         MacroLog.i("\"!\": ${text.take(120)} (tapped ${Battle.clock(tapAt)}, read +${System.currentTimeMillis() - tapAt}ms, $reads banner reads taking ${readMs}ms)")
         noteItems(r, read)
         if (Ocr.norm(text).contains("obtained")) r.obtainedBanners++
-        if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) ctx.count("chests")
+        if (Ocr.norm(text).contains("obtained") && countsChestsAsFound(r)) { ctx.count("chests"); r.ledger.take(r.map, "chest", null) }
+        if (r.aimChest != null && !Ocr.norm(text).contains("obtained")) r.quietTap = true
         // a chest's banner is no boss question: no full-screen read for one (it cost ~1.4 s on every chest)
         val chest = "obtained" in Ocr.norm(text) && "proceed" !in Ocr.norm(text) && "major trial" !in Ocr.norm(text)
         if (!chest && bossGate(r)) { fight(r); return true }
@@ -7266,6 +7318,8 @@ object AnotherDungeon {
                         Stick.walk(ctx, dir, 400)
                         ctx.wait(0.6)
                     }
+                    r.ledger.why(r.map, "chest", null, "step '$step': no chest \"!\" with an \"Obtained\" message on the walk" +
+                        (if (turned) ", also walked back after the boss's question" else ""))
                 }
                 // "to x y": walk to a spot of this map's stored streets by the area map (stairs included)
                 "TO" -> {
@@ -8152,6 +8206,7 @@ object AnotherDungeon {
         var chests = chestsOf(stops)
         r.chestsTotal = chests.size
         r.chestsDone = 0
+        r.ledger.expect(r.map, "chest", placed.map.names, chests)
         val start = partySeen(r, "where the chest tour starts") ?: rucyanaStuck(r, "the party is not on the area map")
         r.pos = start; r.planPos = start
         val layout = placed.map.layout!!

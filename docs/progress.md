@@ -169,6 +169,9 @@ fought before the sign is looked for again, not run on the phone).
 2026-12-25: every dungeon's chests are closed about 1.4 s sooner (no second read of the screen after the "Obtained"
 banner), and a battle that starts at an exit no longer counts as a missed exit sign (neither run on the phone).
 
+2026-12-26: every dungeon's outcome names each missed chest (and fish), why, and the wiki's reward where certain (not run
+on the phone). Stored chest counts match the pages, except Ruins of Glory map 3 (four stored, the page's table says three).
+
 Run on the phone (2026-12-24), boss beaten, not marked tested: [Xeno-Domain](knowledge-base/dungeons/xeno-domain.md)
 (chests 7/7; its door exits in bright rooms were missed; their sign template is now tried at every exit, not run on the phone).
 

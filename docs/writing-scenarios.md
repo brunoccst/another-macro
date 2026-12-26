@@ -130,6 +130,14 @@ Many maps have no stored `path:`, and some stored ones are replaced. The phone t
 | Sparkles that move | They are read on arrival, then visited with the chests in one order |
 | Unchecked map | One look on arrival. The stored path is kept only if the map is where the data says, and the run has just come in |
 
+**Missed chests are named.** When a dungeon run ends with fewer chests than its maps store, the outcome lists each missed
+one: map, chest number (the order the map stores them), stored spot, why (no "!", the side room's door, the walk given up,
+never reached) and, when it is certain, what the wiki lists in it. A chest counted after a "!" with no "Obtained" message
+is listed under `check:`. Fish are named the same way. A map walked by `steps` has a count and no spots, so its missed
+chests carry a number only. The rewards come from `macros/pictures/another_dungeon/chest_loot.yaml`, generated from the
+dungeon pages by `another-macro chest-loot --write` (a test keeps it current): a reward is certain when the map has one
+chest, all its chests list the same, or the page says which of two is left and which right.
+
 A battle does not end the path: the app reads where the party is and walks the rest. A missed chest gets a second
 try by the area map. When a run leaves the fixed path or searches, the run outcome says so.
 
