@@ -120,6 +120,28 @@ class ItemCardsTest {
         assertEquals(Card("A", "Lv 5", "Holder", 0.2), ItemCards.merge(Card("A", "", "", 0.2), Card("A", "Lv 5", "Holder", 0.5)))
     }
 
+    @Test fun leavesOutAStatLineAmongCardsThatShowOnlyNames() {
+        val cards = ItemCards.cards(
+            listOf(
+                Text("INT", 0.697, 0.136), Text("Darkshade", 0.616, 0.239), Text("Power of Gale", 0.652, 0.418),
+                Text("Power of Quake", 0.660, 0.599), Text("Power of Fire", 0.663, 0.783),
+            ),
+            Detail.GEAR, 0.181,
+        )
+        assertEquals(listOf("Darkshade", "Power of Gale", "Power of Quake", "Power of Fire"), cards.map { it.name })
+    }
+
+    @Test fun leavesTheNameTheAppsLogLineRunsInto() {
+        val cards = ItemCards.cards(
+            listOf(
+                Text("Blow of Quake", 0.650, 0.189), Text("Blow of Fire", 0.665, 0.370), Text("Blow of Void", 0.658, 0.552),
+                Text("Deadly Blow", 0.684, 0.732), Text("Deadly Roadinic", 0.665, 0.915), Text("Items:", 0.699, 0.931),
+            ),
+            Detail.GEAR, 0.181,
+        )
+        assertEquals(4, cards.size)
+    }
+
     @Test fun theScrollBarsThumbSaysWhereTheListStands() {
         fun column(at: Int, thumb: Int = 24) = IntArray(400) { if (it in at until at + thumb) 243 else 218 }
         assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)

@@ -23,6 +23,8 @@ object ItemCards {
     /** A name and the line under it are this far apart; two cards' texts are farther, a long text's lines closer. */
     private val UNDER = 0.047..0.090
     private val WHOLE = 0.11..0.93
+    /** A name lower than this can have the app's own log line run into it; the next scroll shows it higher. */
+    private const val NAME_END = 0.905
     private const val SAME_LINE = 0.015
     /** Names and details start left of this; the holder's tag and the right half of a detail are beyond. */
     private const val RIGHT = 0.76
@@ -70,7 +72,7 @@ object ItemCards {
             )
         }
         fun named(line: Line): String? =
-            line.left.replace(ICON, "").trim().takeIf { line.y in WHOLE && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
+            line.left.replace(ICON, "").trim().takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
 
         fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
@@ -101,13 +103,13 @@ object ItemCards {
         return (found + missed).sortedBy { it.y }
     }
 
-    /** [lines] when there are at least three and each stands a whole number of rows below the one before. */
-    private fun bare(lines: List<Line>, pitch: Double): List<Line> = lines.takeIf { names ->
-        names.size >= 3 && names.zipWithNext().all { (a, b) ->
-            val rows = Math.round((b.y - a.y) / pitch)
-            rows >= 1 && abs(b.y - a.y - rows * pitch) <= SAME_LINE
+    /** The most of [lines] that stand whole rows apart, when at least three do; other text on screen is left out. */
+    private fun bare(lines: List<Line>, pitch: Double): List<Line> = lines.map { anchor ->
+        lines.filter {
+            val rows = Math.round((it.y - anchor.y) / pitch)
+            abs(it.y - anchor.y - rows * pitch) <= SAME_LINE
         }
-    }.orEmpty()
+    }.maxByOrNull { it.size }?.takeIf { it.size >= 3 }.orEmpty()
 
     private fun detailOf(kind: Detail, line: Line): String = when (kind) {
         Detail.NONE, Detail.NAME -> ""
