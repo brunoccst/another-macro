@@ -169,6 +169,10 @@ show is left out and told.
 
 ### History
 
+- 2026-12-26: the macro, 11 of 12 chests. No "!" at (0.443, 0.156) for the second run in a row: open. Three chests were
+  Mimics and two said "You got ..." (the map, the Treasure Room Key). After the Treasure Room the walk down stayed on
+  the teleporter's street, so the exit's inscription was not found; a run from the exit part then left. Fixed: a
+  teleporter or a portrait met while looking for the inscription sends the party down again.
 - 2026-12-25: first macro run of the chest tour (layout 2, resumed). A chest about 0.01 from a street's end shows no "!"
   from the wall; it does about 0.005 from the chest. Area map streets are 23 px thick, a walking scale of 0.64.
 - 2026-12-25: the same run finished by hand (condition, pots, Treasure Room, exit).

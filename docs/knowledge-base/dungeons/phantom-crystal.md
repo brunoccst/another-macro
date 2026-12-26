@@ -223,6 +223,11 @@ stands (see History, 2026-11-26).
 
 ### History
 
+#### 2026-12-26 No White Key
+
+The dimension's label is not on the map without a White Key; the run searched the whole map for it (2 min). It now stops
+when the Illusion World is open and the label is not there.
+
 #### 2026-12-26 Worlds I, II and the Cape
 
 A clean run by the fixed routes: 2 min 55 s, 7 chests, 2 stamps, no fallbacks. World II's third chest was found

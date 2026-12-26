@@ -72,6 +72,19 @@ object Twinkle {
         return out
     }
 
+    /** A light seen this near (screen x) where one was before a walk toward it did not move with the walk. */
+    private const val STILL = 0.015
+
+    /** Whether the light walked to at [x] is still seen there. */
+    fun unmoved(x: Double, seen: List<Double>): Boolean = seen.any { kotlin.math.abs(it - x) < STILL }
+
+    /**
+     * The light of [seen] (screen x) to walk to: the one nearest the middle, leaving out those of [still], which a walk
+     * did not move (a light on the party itself, or one that can't be got closer to). Null when none is left.
+     */
+    fun nextLight(seen: List<Double>, still: List<Double>): Double? =
+        seen.filter { x -> !unmoved(x, still) }.minByOrNull { kotlin.math.abs(it - 0.5) }
+
     /**
      * The x positions to tap for the sparkle whose stars were seen at [seen] (fractions of the screen), best first:
      * the middle of the stars, a little to each side of it, then each star's own x not tapped yet. The stars
