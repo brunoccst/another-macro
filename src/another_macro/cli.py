@@ -35,6 +35,12 @@ def cmd_dungeon_draft(args) -> int:
     return dungeon_draft.main(args.dungeon, tested=args.command == "dungeon-tested")
 
 
+def cmd_chest_loot(args) -> int:
+    from . import chest_loot
+
+    return chest_loot.main(write=args.write)
+
+
 def cmd_progress(args) -> int:
     from . import progress
 
@@ -61,6 +67,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--write", action="store_true", help="write them into each dungeon macro file as each map's path")
     s.add_argument("--check", action="store_true", help="fail if the paths in the dungeon macro files are out of date")
     s.set_defaults(fn=cmd_dungeon_routes)
+
+    s = sub.add_parser("chest-loot", help="write what each stored chest holds, from the dungeon pages (told when a run misses it)")
+    s.add_argument("--write", action="store_true", help="write macros/pictures/another_dungeon/chest_loot.yaml (else check it)")
+    s.set_defaults(fn=cmd_chest_loot)
 
     s = sub.add_parser("dungeon-from-recording", help="draft a dungeon map's layout from a recording of a run played by hand (read_recording JSON)")
     s.add_argument("recording", help="the recording.json saved from read_recording (keep it outside the repository)")
