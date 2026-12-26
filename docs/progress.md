@@ -356,7 +356,8 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 ## Route every Phantom Crystal world
 
 A White Key opens a few of these worlds per run
-([phone spots](knowledge-base/dungeons/phantom-crystal.md)).
+([phone spots](knowledge-base/dungeons/phantom-crystal.md)). The run's outcome warns when a world gave fewer
+rewards than the wiki states, and names the missed ones when the item banners make that certain (not tested).
 
 | World | State |
 |---|---|
@@ -365,7 +366,7 @@ A White Key opens a few of these worlds per run
 | World III | Route tuned from the 2026-12-24 run, not yet run as stored |
 | World IV (Acteul) | Route stored, not tested (the hold to its chests is a guess) |
 | World V (Baruoki) | Route stored, not tested |
-| Final World (Elzion) | To do |
+| Final World (Elzion) | To do (no route: looked around; a missed chest is warned, not tested) |
 | World's Cape | Route done, phone-tested |
 | Nuaru Uplands (bonus) | Route stored, not tested |
 | Ratle shop (bonus) | Route stored from a hand-played room, not tested (its spots and the title match are guesses) |

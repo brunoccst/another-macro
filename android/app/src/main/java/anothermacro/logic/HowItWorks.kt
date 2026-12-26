@@ -345,7 +345,7 @@ object HowItWorks {
         Step("Bonus worlds move on by themselves once emptied. One with a stored route is walked by it and is not counted in the world's number: the stamp world with many cats is known by the banner on the black of the fade into it (\"You got 20 stamps\"), the straw dummy room by what is left of its cut title"),
         Step("A route step \"wall\" holds toward an edge until the party stops against it, which resets the route's offset"),
         Step("Started again inside a world whose title no longer shows, the run uses the world it remembers and counts the chests and cats it already took there as done; with nothing remembered, a `from` part run takes your word for the world"),
-        Step("The outcome lists, per world, the chests and cats taken against the count its route stores (MISSING when fewer)"),
+        Step("The outcome lists, per world, the rewards taken against what the world holds, also when the run stops inside it: MISSING when fewer, with the missed items named when the banners read make that certain"),
         Step("The last world: its chests, then stop before the character who offers a free Treatise/Codex/Opus, so you choose"),
         Step("The World's Cape: its chests and cat; if that character is there too, stop so you choose, otherwise take the stairs out"),
         Step("If the run stops for any other reason while still inside (e.g. no way on found): close any banner and start again from where the party stands, up to 3 times in 10 minutes; each resume is told in the run's outcome (RESUMED)"),

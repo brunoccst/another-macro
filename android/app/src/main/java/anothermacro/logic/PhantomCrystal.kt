@@ -78,8 +78,15 @@ object PhantomCrystal {
         var bonus = false
         /** The current world's route, for the chests it should give. */
         var current: WorldRoute? = null
-        /** Per world: what its chests and cats gave against what its route stores (told at the end). */
+        /** Per world: what its chests and cats gave against what the world holds (told at the end). */
         val worldItems = ArrayList<String>()
+        /** The `rewards:` data: what each world holds. */
+        val rewards: List<WorldReward> = loadRewards(ctx)
+        /** The item banners read in the current world, one per chest (normalized text). */
+        val loot = ArrayList<String>()
+        /** The current world was looked at / its items are already in [worldItems]. */
+        var seen = false
+        var noted = false
         /** The chest count when the current world began. */
         var chestsAtStart = 0
         /** Chest steps of the current world left out because an earlier run already took them. */
@@ -119,7 +126,7 @@ object PhantomCrystal {
         var perMs: Double? = null
         /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
         var fadeSeen = false
-        fun newWorld() { fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; stampsAtStart = stamps; catEarlier = false; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
+        fun newWorld() { loot.clear(); seen = false; noted = false; fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; stampsAtStart = stamps; catEarlier = false; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     private val Run.dry: Boolean get() = parts?.dryRun == true
@@ -144,6 +151,50 @@ object PhantomCrystal {
      */
     data class WorldRoute(val title: String, val steps: List<String>, val world: Int? = null,
                           val arrival: List<String> = emptyList(), val bonus: Boolean = false, val cutTitle: String = "")
+
+    /**
+     * What a world holds (the macro's `rewards:` list): [world] = words of its title, [items] = the name its banner
+     * reads, one per chest ('|' between names one chest may give), [count] = how many when the names can't be told apart.
+     */
+    data class WorldReward(val world: String, val items: List<String>, val count: Int)
+
+    /** The `rewards:` list of a parsed macro file. */
+    internal fun rewards(macroFile: Map<String, Any?>): List<WorldReward> =
+        (macroFile["rewards"] as? List<*>).orEmpty().mapNotNull { w ->
+            val m = w as? Map<*, *> ?: return@mapNotNull null
+            val world = m["world"]?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val items = (m["items"] as? List<*>).orEmpty().map { it.toString().trim() }.filter { it.isNotEmpty() }
+            val count = m["count"]?.toString()?.trim()?.toIntOrNull() ?: items.size.takeIf { m["items"] is List<*> }
+            count?.let { WorldReward(world, items, it) }
+        }
+
+    private fun loadRewards(ctx: Context): List<WorldReward> =
+        runCatching { (ctx.findMacro(MACRO) as? FlowScenario)?.spec?.let { rewards(it) } }.getOrNull() ?: emptyList()
+
+    /**
+     * The rewards of the world the party is in: by its route's title, else as the Last World or the Cape, else by the
+     * words of its title banner. Null = the world isn't known.
+     */
+    internal fun rewardFor(rewards: List<WorldReward>, route: WorldRoute?, title: String, last: Boolean = false, cape: Boolean = false): WorldReward? {
+        val key = route?.title ?: if (last) "Last World" else if (cape) "World's Cape" else null
+        if (key != null) return rewards.firstOrNull { it.world.equals(key, ignoreCase = true) }
+        val t = worldName(title)
+        return rewards.firstOrNull { val w = worldName(it.world); w.isNotEmpty() && Regex("(^| )${Regex.escape(w)}( |$)").containsMatchIn(t) }
+    }
+
+    /**
+     * Which of [items] no banner in [loot] gave. Null unless that is certain: each of the [taken] chests has its
+     * banner, and each banner names a different item.
+     */
+    internal fun missingNames(items: List<String>, loot: List<String>, taken: Int): List<String>? {
+        if (items.isEmpty() || loot.size != taken) return null
+        val left = items.toMutableList()
+        for (banner in loot) {
+            val got = left.firstOrNull { item -> item.split('|').any { " ${Ocr.norm(it)} " in " ${Ocr.norm(banner)} " } } ?: return null
+            left.remove(got)
+        }
+        return left.map { it.replace("|", " or ") }
+    }
 
     /** Every step word a route may use (also checked by the repository's tests). */
     val STEP_WORDS = setOf("l", "r", "u", "d", "wait", "chest", "cat", "portal", "stairs", "sensationalist", "moves_on", "wall")
@@ -263,6 +314,8 @@ object PhantomCrystal {
                 runCatching { prepareResume(r) }.onFailure { MacroLog.e("could not get ready to resume", it) }
             }
         }
+        // a run that stops inside a world (the Last World, the Cape, a failure) still tells what that world gave
+        if (r.seen && !r.noted) noteWorldItems(r)
         val secs = (System.currentTimeMillis() - r.start) / 1000
         val items = r.items.entries.joinToString { "${it.key} ×${it.value}" }.ifEmpty { "none read" }
         val text = "$outcome — ${secs / 60}m ${secs % 60}s; worlds ${r.world}${if (r.cape) " (ended in the Cape)" else ""}; " +
@@ -311,6 +364,12 @@ object PhantomCrystal {
         if (bannerOpen(ctx)) dismiss(ctx)
         // a portal wrongly put on the skip list is a likely cause of "no way out"
         r.skip.clear()
+        // the party moved on: tell what the world it left gave, and start the next one's count
+        if (r.fadeSeen) {
+            if (r.seen && !r.noted) noteWorldItems(r)
+            r.loot.clear(); r.seen = false; r.noted = false; r.current = null
+            r.takenEarlier = 0; r.catEarlier = false; r.stampsAtStart = r.stamps
+        }
         // (no fade since the world was read: still the same world, so its name and place are kept)
         val resumed = resumeState(r.title, r.nextTitle, r.world, r.fadeSeen, r.bonus)
         r.title = resumed.title
@@ -515,6 +574,7 @@ object PhantomCrystal {
             if (!r.cape && "cape" in Ocr.norm(r.title)) { r.cape = true; MacroLog.i("the World's Cape") }
             if (!r.last) ctx.wait(0.8)
         }
+        r.seen = true
         MacroLog.i("World ${r.world}: title '${r.title}'")
         // test hook (never in a macro's options): param test_stuck_world = N forces "no way out" once in world N
         // (the N-th world of the run), to exercise the resume path live
@@ -1175,6 +1235,7 @@ object PhantomCrystal {
                 !Regex("""[x×X]\s*[0-9OoIl,]+\.?\s*$""").containsMatchIn(texts.last())) texts[texts.size - 1] = texts.last() + " " + l.text
             else texts += l.text
         }
+        r.loot += Ocr.norm(texts.joinToString(" "))
         for (t in texts) {
             Regex("""^\s*([0-9,OoIl]+)\s*Git obtained""").find(t)?.let { m ->
                 m.groupValues[1].replace(Regex("[Oo]"), "0").replace(Regex("[Il]"), "1").replace(",", "").toIntOrNull()?.let { r.items["Git"] = (r.items["Git"] ?: 0) + it }
@@ -1268,21 +1329,34 @@ object PhantomCrystal {
     private const val WALL_MAX_HOLDS = 10
 
     /**
-     * What the world just left gave against what its route stores: chests (and, in a bonus world, cats: each
-     * gives an item). A route-less or looked-around world has no stored count.
+     * What a world gave against what it holds: [reward] from the `rewards:` data, else the chests its [route] stores
+     * (and, in a bonus world, its cats: each gives an item). The missing items are named when [loot] makes it certain.
      */
-    internal fun worldItemsNote(name: String, taken: Int, route: WorldRoute?, stamped: Boolean = true): String {
-        val expected = route?.steps?.count { val w = it.substringBefore(' ').lowercase(); w == "chest" || (route?.bonus == true && w == "cat") }
-        val items = if (expected == null) "$name $taken (no stored count)"
-        else "$name $taken/$expected${if (taken < expected) " MISSING ${expected - taken}" else ""}"
+    internal fun worldItemsNote(name: String, taken: Int, route: WorldRoute?, stamped: Boolean = true,
+                                reward: WorldReward? = null, loot: List<String> = emptyList()): String {
+        val expected = reward?.count
+            ?: route?.steps?.count { val w = it.substringBefore(' ').lowercase(); w == "chest" || (route.bonus && w == "cat") }
+        val items = when {
+            expected == null -> "$name $taken (world not identified: count unknown)"
+            taken >= expected -> "$name $taken/$expected"
+            else -> {
+                val names = reward?.let { missingNames(it.items, loot, taken) }
+                "$name $taken/$expected MISSING ${expected - taken}" + (names?.let { " (${it.joinToString()})" } ?: "")
+            }
+        }
         // a numbered world whose route has a cat gives one stamp; a bonus world's cats are counted as items above
         val cat = route != null && !route.bonus && route.steps.any { it.substringBefore(' ').lowercase() == "cat" }
         return if (cat && !stamped) "$items NO CAT STAMP" else items
     }
 
     private fun noteWorldItems(r: Run) {
+        r.noted = true
+        // a dry run takes nothing
+        if (r.dry) return
+        val reward = rewardFor(r.rewards, r.current, r.title, r.last, r.cape)
         val name = if (r.bonus) (r.current?.title ?: "bonus world") else "world ${r.world}"
-        val note = worldItemsNote(name, r.chests - r.chestsAtStart + r.takenEarlier, r.current, r.stamps > r.stampsAtStart || r.catEarlier)
+        val note = worldItemsNote(name, r.chests - r.chestsAtStart + r.takenEarlier, r.current,
+            r.stamps > r.stampsAtStart || r.catEarlier, reward, r.loot)
         r.worldItems += note
         MacroLog.i("Items taken: $note")
     }
