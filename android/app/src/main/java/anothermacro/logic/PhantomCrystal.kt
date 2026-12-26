@@ -122,11 +122,13 @@ object PhantomCrystal {
          * minus the x the route gave (+ = the "!" sits right of its spot, so the party is short of it and must walk right).
          */
         var offset = 0.0
+        /** The way of the route's last walk (+1 right, -1 left): where a "!" is looked for first when no offset is known. */
+        var lastDir = 1.0
         /** How far a "!" moves on screen per ms of hold (fraction of the screen width), once measured by a nudge. */
         var perMs: Double? = null
         /** The screen went dark (a fade) since the current world began: the party may already be in the next world. */
         var fadeSeen = false
-        fun newWorld() { loot.clear(); seen = false; noted = false; fadeSeen = false; offset = 0.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; stampsAtStart = stamps; catEarlier = false; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
+        fun newWorld() { loot.clear(); seen = false; noted = false; fadeSeen = false; offset = 0.0; lastDir = 1.0; skip.clear(); title = nextTitle; nextTitle = ""; arrival = nextArrival; nextArrival = ""; bonus = false; current = null; chestsAtStart = chests; takenEarlier = 0; stampsAtStart = stamps; catEarlier = false; routed = false; fell = false; pos = 0.0; mark = 0.0; draft.clear() }
     }
 
     private val Run.dry: Boolean get() = parts?.dryRun == true
@@ -706,7 +708,8 @@ object PhantomCrystal {
                 "l", "r" -> {
                     val ms = parts.getOrNull(1)?.toDoubleOrNull() ?: 500.0
                     val signed = (if (word == "r") 1.0 else -1.0) * ms + walkCorrection(r)
-                    walk(r, if (signed < 0) -1.0 else 1.0, abs(signed).roundToLong().coerceAtLeast(50))
+                    r.lastDir = if (signed < 0) -1.0 else 1.0
+                    walk(r, r.lastDir, abs(signed).roundToLong().coerceAtLeast(50))
                 }
                 "u", "d" -> AreaNav.flick(ctx, up = word == "u")
                 "wall" -> wallHold(r, if (parts.getOrNull(1)?.lowercase() == "r") 1.0 else -1.0)
@@ -835,7 +838,7 @@ object PhantomCrystal {
         if (spot == null) return null
         // nudges, the side the last offset points to first, then growing; each one goes out and comes back
         var net = 0.0
-        for (n in nudgePlan(r.offset)) {
+        for (n in nudgePlan(r.offset, r.lastDir)) {
             MacroLog.i("World ${r.world}: no \"!\" for '$kind' near (${"%.2f".format(spot.x)}, ${"%.2f".format(spot.y)}): a nudge ${if (n.dir > 0) "right" else "left"} ${n.ms} ms")
             val before = seen
             walk(r, n.dir, n.ms)
@@ -860,10 +863,11 @@ object PhantomCrystal {
 
     /**
      * The nudges of a "!" search: sizes 300, 600, 900 ms, each first on the side [offset] points to
-     * (+ = right, the "!" was seen right of its spot; 0 = right), back, then the other side and back.
+     * (+ = right, the "!" was seen right of its spot), back, then the other side and back. With no offset
+     * worth correcting, the first side is [lastDir], the way of the last walk.
      */
-    internal fun nudgePlan(offset: Double): List<Nudge> {
-        val first = if (offset < 0) -1.0 else 1.0
+    internal fun nudgePlan(offset: Double, lastDir: Double = 1.0): List<Nudge> {
+        val first = if (abs(offset) < MIN_OFFSET) lastDir else if (offset < 0) -1.0 else 1.0
         return NUDGE_SIZES.flatMap { s -> listOf(Nudge(first, s, true), Nudge(-first, s, false), Nudge(-first, s, true), Nudge(first, s, false)) }
     }
 
@@ -893,9 +897,11 @@ object PhantomCrystal {
     }
 
     internal fun correctionMs(offset: Double, perMs: Double): Double =
-        if (abs(offset) < 0.02 || perMs <= 0) 0.0 else (offset / perMs).coerceIn(-MAX_CORRECTION_MS, MAX_CORRECTION_MS)
+        if (abs(offset) < MIN_OFFSET || perMs <= 0) 0.0 else (offset / perMs).coerceIn(-MAX_CORRECTION_MS, MAX_CORRECTION_MS)
 
     private const val MAX_CORRECTION_MS = 600.0
+    /** A "!" closer than this to its spot (fraction of the width) says the party is where the route expects it. */
+    private const val MIN_OFFSET = 0.02
 
     /** Only the way out is left (everything before was taken): look for it, without sweeping the world again. */
     private fun exitOnly(r: Run): Next {

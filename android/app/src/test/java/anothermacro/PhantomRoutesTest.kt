@@ -92,8 +92,10 @@ class PhantomRoutesTest {
         val left = PhantomCrystal.nudgePlan(-0.06)
         assertEquals(1.0, right.first().dir, 0.0)
         assertEquals(-1.0, left.first().dir, 0.0)
-        // no offset known: right first, as before
-        assertEquals(1.0, PhantomCrystal.nudgePlan(0.0).first().dir, 0.0)
+        // no offset worth correcting: the way of the last walk
+        assertEquals(-1.0, PhantomCrystal.nudgePlan(0.0, -1.0).first().dir, 0.0)
+        assertEquals(-1.0, PhantomCrystal.nudgePlan(0.01, -1.0).first().dir, 0.0)
+        assertEquals(1.0, PhantomCrystal.nudgePlan(0.06, -1.0).first().dir, 0.0)
     }
 
     @Test fun nudgesGrowAndComeBack() {

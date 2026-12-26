@@ -223,6 +223,14 @@ stands (see History, 2026-11-26).
 
 ### History
 
+#### 2026-12-26 Worlds I, II and the Cape, after a Lost Atelier run
+
+A clean run by the fixed routes: 2 min 40 s, 7 chests, 2 stamps, no fallbacks, every world's rewards complete.
+World II's third chest again needed the nudges (the walk after the cat's stamp): it was found after a net 300 ms
+left, at 0.07 right of its stored spot, and the portal then showed on its spot. The same walk was exact on
+2026-12-24 and needed the same nudge earlier on 2026-12-26, so the holds are unchanged. A search with no known
+offset now nudges first the way of the last walk, which is where all three of these nudged spots were found.
+
 #### 2026-12-26 No White Key
 
 The dimension's label is not on the map without a White Key; the run searched the whole map for it (2 min). It now stops
@@ -308,7 +316,7 @@ x 0.48 after a net 600 ms right. The routes were tuned to those spots.
   found at (0.49, 0.24) after a full re-sweep of the world (~2 min).
 - So the route now: takes each "!" seen away from its spot as the party's offset (logged as
   "off by"), searches with nudges of 300, 600 and 900 ms starting on the side the offset points
-  to, and, when only the way out is left, looks for the way out alone instead of re-sweeping.
+  to (with no offset, the way of the last walk), and, when only the way out is left, looks for the way out alone instead of re-sweeping.
 - How far one hold moves a "!" on screen is not measured yet: the log lines "a ... ms nudge moved
   a "!" from x ... to x ..." record it on the next run; copy the numbers here.
 

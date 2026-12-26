@@ -352,7 +352,7 @@ object HowItWorks {
             "to every chest and cat, then the portal; a world with no route, or whose route loses its way, is looked around " +
             "instead, and the run's outcome tells you so"),
         Step("A \"!\" that shows away from its spot tells the route how far the party stands off (logged); one that doesn't show is " +
-            "searched with nudges of growing size, starting on the side the last offset points to; when only the way out is left, " +
+            "searched with nudges of growing size, starting on the side the last offset points to (with none, the way of the last walk); when only the way out is left, " +
             "only the way out is looked for, and the outcome tells you so"),
         Step("In every world: open every chest, tap the cats for their paw stamps, then take a portal (any \"!\" leading on)"),
         Step("World I has no chests: its king cat and notice board open the paw stamp menu, which is closed (claiming is left to you)"),
