@@ -142,6 +142,14 @@ class ItemCardsTest {
         assertEquals(4, cards.size)
     }
 
+    @Test fun dropsAnIconReadAsALetterBeforeAStatName() {
+        val cards = ItemCards.cards(
+            listOf(Text("OINTLCK Charm", 0.65, 0.2), Text("INT", 0.66, 0.265), Text("OSPD/END Charm", 0.65, 0.381), Text("SPD", 0.66, 0.446)),
+            Detail.GEAR,
+        )
+        assertEquals(listOf("INTLCK Charm", "SPD/END Charm"), cards.map { it.name })
+    }
+
     @Test fun theScrollBarsThumbSaysWhereTheListStands() {
         fun column(at: Int, thumb: Int = 24) = IntArray(400) { if (it in at until at + thumb) 243 else 218 }
         assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)
