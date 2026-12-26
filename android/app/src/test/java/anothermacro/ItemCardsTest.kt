@@ -155,6 +155,17 @@ class ItemCardsTest {
         assertEquals("Insulated Isopod", ItemCards.cards(texts, ItemCards.Detail.TEXT).single().name)
     }
 
+    @Test fun statNamesReadInDifferentWaysComeOutAlike() {
+        fun name(read: String) = ItemCards.cards(
+            listOf(ItemCards.Text(read, 0.6, 0.2), ItemCards.Text("HP +2O00, MP -50%", 0.6, 0.27)), ItemCards.Detail.TEXT,
+        ).single()
+        assertEquals("INT/SPD Badge", name("ONTSPD Badge").name)
+        assertEquals("END/PWR Badge", name("ENDPWR Badge").name)
+        assertEquals("INT+ / HP Halved Badge", name("NT+/ HP Halyed Badge").name)
+        assertEquals("END+ / HP Halved Badge", name("END+ /HP Halved Badge").name)
+        assertEquals("HP +2000, MP -50%", name("HP+/ MP Halved Badge").detail)
+    }
+
     @Test fun theScrollBarsThumbSaysWhereTheListStands() {
         fun column(at: Int, thumb: Int = 24) = IntArray(400) { if (it in at until at + thumb) 243 else 218 }
         assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)

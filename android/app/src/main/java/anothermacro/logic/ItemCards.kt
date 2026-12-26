@@ -42,6 +42,12 @@ object ItemCards {
     /** The style marks under a holder's tag. */
     /** The app's own log line, drawn over the foot of the list. */
     private val OVERLAY = "tems: reading"
+    private const val STAT = "(HP|MP|PWR|INT|ONT|NT|END|SPR|SPD|LCK|LOK)"
+    /** A name that opens with two stats, with what stands between them read in any way. */
+    private val PAIR = Regex("""^$STAT(\+?)\s*[/|]?\s*$STAT(\+?)(?=\s)""")
+    private val STATS_READ_WRONG = mapOf("ONT" to "INT", "NT" to "INT", "LOK" to "LCK")
+    /** An "O" among digits is a zero. */
+    private val LETTER_ZERO = Regex("""(?<=\d)O|O(?=\d)""")
     /** A holder's tag read as one line with a name that ends in brackets: the name, then the tag. */
     private val TAGGED = Regex("""^(.*\([^()]*\))\s*(\p{Lu}.*)$""")
     /** A name cut off this far in is still told apart from the others. */
@@ -74,7 +80,7 @@ object ItemCards {
             )
         }
         fun named(line: Line): String? =
-            line.left.replace(ICON, "").replace(ZERO, "o").trim().takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
+            tidy(line.left.replace(ICON, "").replace(ZERO, "o").trim()).takeIf { line.y in WHOLE && line.y <= NAME_END && Ocr.norm(it).length >= 2 && !SIZE.containsMatchIn(it) }
 
         fun card(top: Line, name: String, under: Line?): Card {
             val wearer = texts.filter { it.x >= RIGHT && abs(it.y - top.y) <= SAME_LINE * 1.5 && !STYLES.matches(it.text) && it.text.count(Char::isLetter) >= 2 }
@@ -113,9 +119,17 @@ object ItemCards {
         }
     }.maxByOrNull { it.size }?.takeIf { it.size >= 3 }.orEmpty()
 
+    /** Two reads of one name must come out alike, or each counts as an item of its own. */
+    private fun tidy(name: String): String = name.replace(PAIR) { m ->
+        val (first, plus, second, other) = m.destructured
+        val a = STATS_READ_WRONG[first] ?: first
+        val b = STATS_READ_WRONG[second] ?: second
+        if (plus.isEmpty()) "$a/$b$other" else "$a$plus / $b$other"
+    }.replace("Halyed", "Halved")
+
     private fun detailOf(kind: Detail, line: Line): String = when (kind) {
         Detail.NONE, Detail.NAME -> ""
-        Detail.TEXT -> line.all.replace(SIZE, "").trim()
+        Detail.TEXT -> line.all.replace(SIZE, "").replace(LETTER_ZERO, "0").replace("LOK ", "LCK ").trim()
         // an upgraded weapon's ribbon reads as a level too: the card's own level is the last one
         Detail.GEAR -> listOfNotNull(
             LEVEL.findAll(line.level).lastOrNull()?.let { "Lv ${it.groupValues[1]}" } ?: UNKNOWN_LEVEL.takeIf { LV.containsMatchIn(line.level) },
