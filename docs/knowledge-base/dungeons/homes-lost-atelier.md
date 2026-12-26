@@ -190,6 +190,10 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-26, evening run, red key, Graveyard of Sorrow: cleared and left by the macro, chest 1/1, sparkles 0/6. On map 3
+  a sparkle was in view at the screen's left edge with the party right of its spot: the walks toward a light were finger
+  slides too short to move the party. Fixed, not run on the phone: they are held-stick walks by the area map's
+  distances, and the ground is read a little lower for a light away from the party.
 - 2026-12-26, red key, Graveyard of Sorrow: chest 1/1, sparkles 0/6, ended inside. The back door's sign is its own
   picture (a white open door in a ring; no `door_sign` picture matches it); by hand: tap it, "You can return to the
   Spacetime Rift through here.", "Yes". The picture `door_sign_back` is saved on the phone only. The sparkle search

@@ -1460,7 +1460,8 @@ object PhantomCrystal {
         val g = ctx.frame?.gray ?: ctx.refresh().gray
         val all = findAll(g, icon(ctx, "closed_chest"), listOf(0.7, 0.8, 0.9, 1.0), 0.68) +
             findAll(g, icon(ctx, "closed_chest_gold"), listOf(0.8, 0.9, 1.0, 1.1), 0.75) +
-            findAll(g, icon(ctx, "closed_chest_blue"), listOf(0.7, 0.8, 0.9, 1.0), 0.75)
+            findAll(g, icon(ctx, "closed_chest_blue"), listOf(0.7, 0.8, 0.9, 1.0), 0.75) +
+            findAll(g, icon(ctx, "closed_chest_wood"), listOf(0.9, 1.0, 1.1), 0.86)
         return all.filter { it.y > 0.3 }
     }
 

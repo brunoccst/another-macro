@@ -169,6 +169,12 @@ show is left out and told.
 
 ### History
 
+- 2026-12-26, evening run: cleared and left by the macro, 12 of 13 chests; the chest at (0.643, 0.532) showed no "!", so
+  the Treasure Room stayed locked. Three chests showed no "!" at first while in view a quarter to half a screen away: the
+  brown wooden chest of these streets had no picture. Fixed, not run on the phone: its picture is matched and the party
+  walks to it; every chest not opened keeps a screenshot; badges are read on the end screen beside counted rewards.
+  Open: stairs missed at the first flick (the map read differs from the stored stair both ways), two streets that end
+  early at (0.573, 0.467) and (0.535, 0.598), and five "!" taps with no "Obtained" read (a screenshot is kept now).
 - 2026-12-26: the macro, 11 of 12 chests. No "!" at (0.443, 0.156) for the second run in a row: open. Three chests were
   Mimics and two said "You got ..." (the map, the Treasure Room Key). After the Treasure Room the walk down stayed on
   the teleporter's street, so the exit's inscription was not found; a run from the exit part then left. Fixed: a

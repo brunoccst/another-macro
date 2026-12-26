@@ -35,6 +35,15 @@ object Trail {
         try { ctx.trail("missing", linkedMapOf<String, Any?>("what" to what) + fields) } catch (_: NoSuchMethodError) {}
     }
 
+    /**
+     * A picture of [what] (a line already reported as a fallback or as missing) when that report kept none: the app
+     * keeps only a few shots a run. Used for the few things worth a picture each, like a chest that was not opened.
+     */
+    fun keepPicture(ctx: Context, what: String) {
+        if (runCatching { ctx.fallbacks.toList().any { what in it && "[screenshot" in it } }.getOrDefault(false)) return
+        runCatching { ctx.saveScreenShot("missed: $what") }.onSuccess { macroforge.MacroLog.i("a screenshot was kept of: $what") }
+    }
+
     /** Whether the app has `ctx.missing` (it saves the shots of fallbacks too). */
     private val missingApi: java.lang.reflect.Method? = runCatching {
         Context::class.java.getMethod("missing", String::class.java, Map::class.java, String::class.java)
