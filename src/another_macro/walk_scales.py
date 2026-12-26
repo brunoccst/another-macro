@@ -11,7 +11,7 @@ from statistics import median
 # a hold followed for less than this (map widths) is too short to tell a scale from
 MIN_WALK = 0.015
 # a ratio outside this is a wall, a misread or a stop, not the map's scale
-RATIOS = (0.7, 1.4)
+RATIOS = (0.55, 1.4)
 
 
 def measured(events: list[dict], macro: str = "") -> list[dict]:
