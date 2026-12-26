@@ -248,3 +248,32 @@ def test_nagsham_and_route_99_walk_straight_to_the_cat(table):
         s = spots[name]
         assert s["area"] and s["area"]["cat"] and s["path"], name
         assert cr.plan(name, s, table), name
+
+
+def test_every_stored_flick_moves_a_whole_street(table):
+    """A flick between two rows closer than streets are drawn means a map icon was stored as a street."""
+    for name, spot in cr.load_spots().items():
+        m = cr.area_map(name, spot)
+        if m is None or not spot.get("path"):
+            continue
+        tt = cr.scaled(table, float(spot["area"].get("walk_scale") or 1.0))
+        pos = m.arrival
+        for step in spot["path"]:
+            after = dr.run_steps(m, tt, pos, [step])
+            if step in ("U", "D"):
+                assert abs(after[1] - pos[1]) >= 0.08, f"{name}: {step} climbs from y {pos[1]} to {after[1]}"
+            pos = after
+
+
+def test_icon_read_as_a_street_is_dropped():
+    m = {
+        "segs": [[0.4, 0.3, 0.7], [0.57, 0.48, 0.54], [0.6, 0.3, 0.7]],
+        "links": [[0.5, 0.4, 0.57], [0.5, 0.57, 0.6], [0.35, 0.4, 0.6]],
+        "arrival": [0.35, 0.6],
+        "cat": [0.51, 0.57],
+    }
+    assert cr.drop_icon_streets(m)
+    assert m["segs"] == [[0.4, 0.3, 0.7], [0.6, 0.3, 0.7]]
+    assert m["links"] == [[0.35, 0.4, 0.6], [0.5, 0.4, 0.6]]
+    assert m["cat"] == [0.51, 0.6]
+    assert cr.drop_icon_streets(m) == []
