@@ -366,7 +366,8 @@ which runs the chosen ones ([screen notes](knowledge-base/playing-on-the-phone.m
 
 A White Key opens a few of these worlds per run
 ([phone spots](knowledge-base/dungeons/phantom-crystal.md)). The run's outcome warns when a world gave fewer
-rewards than the wiki states, and names the missed ones when the item banners make that certain (not tested).
+rewards than the wiki states, and names the missed ones when the item banners make that certain (no false warning in the
+2026-12-26 run; a real miss is not tested).
 
 | World | State |
 |---|---|
