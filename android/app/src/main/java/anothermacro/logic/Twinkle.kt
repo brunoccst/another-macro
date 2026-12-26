@@ -86,6 +86,18 @@ object Twinkle {
         seen.filter { x -> !unmoved(x, still) }.minByOrNull { kotlin.math.abs(it - 0.5) }
 
     /**
+     * The holds (map units, right positive) that move the party [d]: none shorter than [reliable], since a shorter one
+     * can leave it standing. A short walk steps back first and then comes forward; with no room behind ([blocked]) it
+     * goes past and comes back. Under [least] there is nothing to walk.
+     */
+    fun walkHolds(d: Double, reliable: Double, least: Double, blocked: Boolean = false): List<Double> {
+        if (kotlin.math.abs(d) < least) return emptyList()
+        if (kotlin.math.abs(d) >= reliable) return listOf(d)
+        val extra = if (d > 0) reliable else -reliable
+        return if (blocked) listOf(d + extra, -extra) else listOf(-extra, d + extra)
+    }
+
+    /**
      * The x positions to tap for the sparkle whose stars were seen at [seen] (fractions of the screen), best first:
      * the middle of the stars, a little to each side of it, then each star's own x not tapped yet. The stars
      * scatter round the spot that takes the tap, and that spot is small.

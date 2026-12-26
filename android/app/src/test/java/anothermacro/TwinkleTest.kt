@@ -64,4 +64,16 @@ class TwinkleTest {
         assertEquals(0.075, Twinkle.nextLight(listOf(0.075, 0.28), listOf(0.277))!!, 1e-9)
         assertEquals(null, Twinkle.nextLight(listOf(0.28), listOf(0.277)))
     }
+
+    @Test fun aShortWalkStepsBackFirstSoNoHoldIsTooShortToMove() {
+        assertEquals(emptyList<Double>(), Twinkle.walkHolds(0.002, 0.024, 0.003))
+        assertEquals(listOf(-0.03), Twinkle.walkHolds(-0.03, 0.024, 0.003))
+        val short = Twinkle.walkHolds(-0.007, 0.024, 0.003)
+        assertEquals(0.024, short[0], 1e-9)
+        assertEquals(-0.031, short[1], 1e-9)
+        // at a street's end there is no room to step back
+        val atWall = Twinkle.walkHolds(0.007, 0.024, 0.003, blocked = true)
+        assertEquals(0.031, atWall[0], 1e-9)
+        assertEquals(-0.024, atWall[1], 1e-9)
+    }
 }

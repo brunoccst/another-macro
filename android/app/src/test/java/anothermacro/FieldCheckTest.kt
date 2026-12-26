@@ -33,6 +33,24 @@ class FieldCheckTest {
         assertEquals(FieldCheck.Kind.FREE, kind("A major trial awaits you" to top, "Yes" to mid, "No" to Point(0.6, 0.64)))
     }
 
+    @Test fun aMessageWithNothingToChooseIsTappedAway() {
+        val panel = Point(0.5, 0.11)
+        assertEquals(FieldCheck.Kind.MESSAGE, kind("You heard a door open in the direction of the exit." to panel))
+        // with the field's Menu button in view it is no box
+        assertEquals(FieldCheck.Kind.FREE, kind("You heard a door open in the direction of the exit." to panel, menu = true))
+    }
+
+    @Test fun aMessageThatAsksOrCostsIsLeftAlone() {
+        val panel = Point(0.5, 0.11)
+        assertEquals(FieldCheck.Kind.QUESTION, kind("Do you want to open the door." to panel, "Yes" to mid, "No" to Point(0.6, 0.64)))
+        assertEquals(FieldCheck.Kind.FREE, kind("Would you like to go on?" to panel))
+        assertEquals(FieldCheck.Kind.FREE, kind("Opening it will cost 200 Rust Color Stone." to panel))
+        assertEquals(FieldCheck.Kind.FREE, kind("You picked up a sword fragment." to panel))
+        // an area map's title is no sentence, and a line of talk at the bottom is not the panel
+        assertEquals(FieldCheck.Kind.FREE, kind("Painting Trial - Graveyard of Tears" to panel))
+        assertEquals(FieldCheck.Kind.FREE, kind("I have been waiting here for you." to Point(0.5, 0.8)))
+    }
+
     @Test fun theLoginAdIsWatchedNotClosed() {
         assertEquals(FieldCheck.Kind.LOGIN_AD, kind("Watch Video" to mid, "Don't Watch" to Point(0.5, 0.75)))
     }
