@@ -339,8 +339,8 @@ per cat, and read the "at (x, y), led ..., ms after" part of any that needed mor
 
 ## Read the player's items
 
-The `list-items` macro (Items tab) reads the Items menu and saves it on the phone
-([screen notes](knowledge-base/playing-on-the-phone.md#the-items-menu)).
+The Items tab reads the Items menu and saves it on the phone: one macro per page, and `list-items`,
+which runs the chosen ones ([screen notes](knowledge-base/playing-on-the-phone.md#the-items-menu)).
 
 | Task | State |
 |---|---|
@@ -354,6 +354,7 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 | Badge | Open: not saved. About a thousand rows or more; a misread name sent the run to short scrolls (fixed, not run since) |
 | Cooling Box (Harpoon Fishing) | Open: not saved. Long scrolls reach near the end, then the scroll bar is lost behind the app's log line; hiding the line for a second read did not help |
 | Cat Equipment | Done: phone-run 2026-12-25; not compared with the screen |
+| One macro per page, run alone or by `list-items` | Built (2026-12-26), not tested on the phone |
 | Faster card lists | Page Down does nothing (phone, 2026-12-25). Long scrolls checked by the scroll bar work (phone, 2026-12-26); the bar is still lost at the list's end on the harpoon box |
 
 ## Route every Phantom Crystal world

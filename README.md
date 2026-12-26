@@ -64,8 +64,8 @@ each macro's file, is in [docs/macros.md](docs/macros.md).
   on the way), optionally clears the enemies left, then the boss. It stops at 0 keys (never
   buys) and reports a White Key; the Phantom Crystal Dimension a White Key opens has a macro
   too. Which dungeons have one so far: [docs/macros.md](docs/macros.md#all-dungeons).
-- **Items**: `list-items` reads the Items menu and saves it on the phone, searchable on the
-  macro's page.
+- **Items**: one macro per page of the Items menu, and `list-items`, which runs the ones you
+  switch on. What they read is saved on the phone, searchable on the macro's page.
 - **Farming**: repeated grinding of one thing (empty for now; `grind-battles` in Basic walks a
   map and fights every encounter).
 - **Game**: turning the game on (with the daily login-bonus ad) and off the clean way.

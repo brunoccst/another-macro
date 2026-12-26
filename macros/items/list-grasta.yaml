@@ -1,0 +1,10 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-grasta
+shared: item-list
+description: "Read the Items menu's Grasta list, every side tab, and save it on the phone."
+items:
+  category:
+    name: Grasta
+    detail: gear
+    pitch: 0.181
+    tabs: {Attack: tab_grasta_attack, Life: tab_grasta_life, Support: tab_grasta_support, Special: tab_grasta_special}

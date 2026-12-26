@@ -1,0 +1,13 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-currencies
+shared: item-list
+description: "Read the six currency totals beside the Items menu's category list."
+items:
+  # the totals beside the category list, top to bottom (y: fraction of the screen's height)
+  currencies:
+    - {name: Gold, y: 0.267}
+    - {name: Chronos Stones, y: 0.369}
+    - {name: Blue fish tokens, y: 0.471}
+    - {name: Pink orbs, y: 0.575}
+    - {name: Cat medals, y: 0.675}
+    - {name: Blue flames, y: 0.777}

@@ -100,7 +100,34 @@ A test checks that this table names every macro in `macros/`.
 | Another Dungeon | [wyrmrest-isle-quadra-wastes](../macros/dungeon/wyrmrest-isle-quadra-wastes.yaml) | Wyrmrest Isle - Quadra Wastes runs. Not tested yet. |
 | Another Dungeon | [iscariot](../macros/dungeon/iscariot.yaml) | Iscariot runs. Not tested yet. |
 | Other | [calibrate-walk](../macros/other/calibrate-walk.yaml) | Measures how far walks move the party and how well their spot is predicted, on a long street of a town. Start it there, on the field. |
-| Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu (the currency totals, every list with amounts, and weapons, armor, grasta, badges and the other card lists with every copy counted) and saves it on the phone, searchable on the macro's page. Option `lists`: all, amounts or gear. Start it on the field. |
+| Items | [list-items](../macros/items/list-items.yaml) | Reads the Items menu and saves it on the phone, searchable on the macro's page: opens Items once, then runs the page macros below (each has a switch "include …"; options `from`, `to` by page). Start it on the field. |
+| Items | [list-currencies](../macros/items/list-currencies.yaml) | Read the six currency totals beside the Items menu's category list. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-key-item](../macros/items/list-key-item.yaml) | Read the Items menu's Key Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-materials](../macros/items/list-materials.yaml) | Read the Items menu's Materials list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-weapons](../macros/items/list-weapons.yaml) | Read the Items menu's Weapons list, every side tab, and save it on the phone. Steps (`from`, `to`): menu, Items page, its lists (one per side tab), close. |
+| Items | [list-armor](../macros/items/list-armor.yaml) | Read the Items menu's Armor list, every side tab, and save it on the phone. Steps (`from`, `to`): menu, Items page, its lists (one per side tab), close. |
+| Items | [list-badge](../macros/items/list-badge.yaml) | Read the Items menu's Badge list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-fish-cooling-box](../macros/items/list-fish-cooling-box.yaml) | Read the Items menu's Fish Cooling Box list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-cooling-box-harpoon](../macros/items/list-cooling-box-harpoon.yaml) | Read the Items menu's Cooling Box (Harpoon Fishing) list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-fishing-goods](../macros/items/list-fishing-goods.yaml) | Read the Items menu's Fishing Goods list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-fishing-gear](../macros/items/list-fishing-gear.yaml) | Read the Items menu's Fishing Gear list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-memoirs](../macros/items/list-memoirs.yaml) | Read the Items menu's Memoirs list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-enhancement-items](../macros/items/list-enhancement-items.yaml) | Read the Items menu's Enhancement Items list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-coal-mining-item](../macros/items/list-coal-mining-item.yaml) | Read the Items menu's Coal Mining Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-construct-item](../macros/items/list-construct-item.yaml) | Read the Items menu's Construct Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-alchemy-item](../macros/items/list-alchemy-item.yaml) | Read the Items menu's Alchemy Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-sidekick-item](../macros/items/list-sidekick-item.yaml) | Read the Items menu's Sidekick Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-grasta](../macros/items/list-grasta.yaml) | Read the Items menu's Grasta list, every side tab, and save it on the phone. Steps (`from`, `to`): menu, Items page, its lists (one per side tab), close. |
+| Items | [list-grasta-piece](../macros/items/list-grasta-piece.yaml) | Read the Items menu's Grasta Piece list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-cat-equipment](../macros/items/list-cat-equipment.yaml) | Read the Items menu's Cat Equipment list, every side tab, and save it on the phone. Steps (`from`, `to`): menu, Items page, its lists (one per side tab), close. |
+| Items | [list-cat-materials](../macros/items/list-cat-materials.yaml) | Read the Items menu's Cat Materials list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-straw-dummy-items](../macros/items/list-straw-dummy-items.yaml) | Read the Items menu's Straw Dummy Items list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-grasta-upgrade-item](../macros/items/list-grasta-upgrade-item.yaml) | Read the Items menu's Grasta Upgrade Item list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-cooking-ingredients](../macros/items/list-cooking-ingredients.yaml) | Read the Items menu's Cooking Ingredients list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-element](../macros/items/list-element.yaml) | Read the Items menu's Element list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-oopart](../macros/items/list-oopart.yaml) | Read the Items menu's OOPArt list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-charm](../macros/items/list-charm.yaml) | Read the Items menu's Charm list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
+| Items | [list-spt-abl-gear](../macros/items/list-spt-abl-gear.yaml) | Read the Items menu's Spt Abl Gear list and save it on the phone. Steps (`from`, `to`): menu, Items page, its list, close. |
 | Game | [start-game](../macros/game/start-game.yaml) | Opens the game, takes the daily login-bonus ad, stops on the field. |
 | Game | [stop-game](../macros/game/stop-game.yaml) | Closes the game the clean way (Back → "Close the app?" → Yes). |
 | Basic | [battle](../macros/basic/battle.yaml) | Fights the battle on screen to its end, with a skill per party slot. Every fight uses it. |

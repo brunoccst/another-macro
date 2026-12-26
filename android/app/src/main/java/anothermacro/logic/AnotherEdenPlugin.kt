@@ -25,6 +25,7 @@ object AnotherEdenPlugin : GamePlugin {
         "another_dungeon" to listOf("battle", "pick-party"),
         "cat_daily" to listOf("battle"),
         "cat_trips" to listOf("battle"),         // encounters on the way to a cat
+        "list_items" to listOf("open-menu", "back-to-field"),
         // the trips (basic macro teleport, Teleport.via) are left out: the caller always gives all
         // of teleport's options (era, place, continent, destination), so none would show
         // (login-ad, run by FieldCheck when the ad offer covers the field, is left out too: nothing to choose there)
@@ -44,7 +45,7 @@ object AnotherEdenPlugin : GamePlugin {
         "teleport" -> "Travel by the World Map (era, continent, place, destination from the options)"
         "dungeon_door" -> "Go to the Another Dungeon door and open the dungeon's panel (dungeon and options from the macro's options)"
         "pick_party" -> "Open Menu → Party and put party $arg (its number in the list) in front"
-        "list_items" -> "Open Items in the menu and save every name and amount of its lists"
+        "list_items" -> "Open Items in the menu and save the names and amounts of its lists"
         "calibrate_walk" -> "Walk back and forth on a town street and measure each walk (parts from the options), then stop"
         else -> null
     }

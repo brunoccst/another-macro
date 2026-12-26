@@ -1,0 +1,10 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-cat-equipment
+shared: item-list
+description: "Read the Items menu's Cat Equipment list, every side tab, and save it on the phone."
+items:
+  category:
+    name: Cat Equipment
+    detail: name
+    pitch: 0.161
+    tabs: {Hat: tab_cat_hat, Glasses: tab_cat_glasses, Mustache: tab_cat_mustache, Collar: tab_cat_collar, Bag: tab_cat_bag, Tail: tab_cat_tail}

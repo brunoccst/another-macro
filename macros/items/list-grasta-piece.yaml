@@ -1,0 +1,6 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-grasta-piece
+shared: item-list
+description: "Read the Items menu's Grasta Piece list and save it on the phone."
+items:
+  category: Grasta Piece
