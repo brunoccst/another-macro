@@ -150,6 +150,11 @@ class ItemCardsTest {
         assertEquals(listOf("INTLCK Charm", "SPD/END Charm"), cards.map { it.name })
     }
 
+    @Test fun aZeroInsideAWordIsAnO() {
+        val texts = listOf(ItemCards.Text("Insulated Isop0d", 0.6, 0.2), ItemCards.Text("Size S 15.4cm", 0.6, 0.27))
+        assertEquals("Insulated Isopod", ItemCards.cards(texts, ItemCards.Detail.TEXT).single().name)
+    }
+
     @Test fun theScrollBarsThumbSaysWhereTheListStands() {
         fun column(at: Int, thumb: Int = 24) = IntArray(400) { if (it in at until at + thumb) 243 else 218 }
         assertEquals(0.0, ItemCards.bar(column(0))!!, 1e-9)
