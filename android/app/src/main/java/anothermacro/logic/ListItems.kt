@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import macroforge.Context
 import macroforge.FlowScenario
+import macroforge.LiveLog
 import macroforge.MacroLog
 import macroforge.Ocr
 import macroforge.Point
@@ -185,8 +186,12 @@ object ListItems {
 
     private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, bar: (Double?) -> Unit = {}): List<ItemCards.Card> {
         ctx.refresh()
-        val screen = ctx.colorBitmap() ?: return emptyList()
-        val at = barOf(screen)
+        var screen = ctx.colorBitmap() ?: return emptyList()
+        var at = barOf(screen)
+        // the app's own log line can lie over the bar's foot: read this screen again without it
+        if (at == null && LiveLog.area != null) {
+            LiveLog.without { ctx.refresh(); ctx.colorBitmap() }?.let { screen = it; at = barOf(it) }
+        }
         bar(at)
         val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
         val cards = ItemCards.cards(texts, detail, pitch)
