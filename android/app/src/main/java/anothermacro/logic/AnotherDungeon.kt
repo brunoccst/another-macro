@@ -4460,7 +4460,7 @@ object AnotherDungeon {
             r.sparklesMissed += "map ${r.map + 1} at ${fmt(at)}"
             MacroLog.i("no sparkle picked up at ${fmt(at)}")
             // a stored stop can be empty by itself; a screenshot only where something was there to get
-            if (ms.sparkleIcons || lights[0] > 0) "map ${r.map + 1}: the sparkle at ${fmt(at)} was not picked up".let { noteMissing(r, it); Trail.keepPicture(ctx, it) }
+            if (ms.sparkleIcons || lights[0] > 0) "map ${r.map + 1}: the sparkle at ${fmt(at)} was not picked up".let { noteMissing(r, it); Trail.keepPicture(r.ctx, it) }
         }
         return got
     }
