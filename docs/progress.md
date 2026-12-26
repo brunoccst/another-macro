@@ -350,11 +350,11 @@ The `list-items` macro (Items tab) reads the Items menu and saves it on the phon
 | Grasta Upgrade Item list | Done: a full run saved all 17 lists with every row (2026-12-23) |
 | Weapons, Armor, Element and Fish Cooling Box, every copy counted | Phone-run (2026-12-25): all saved; not compared with the screen; the name and level fixes made during the run are untested |
 | Spt Abl Gear, Alchemy Item | Done: phone-run 2026-12-25 (110 items, 37 items); not compared with the screen |
-| Grasta: Attack | Phone-run (2026-12-25): 373 items saved; slow, 14 min 33 s with 0.6-row scrolls; not compared with the screen |
-| Badge, the other Grasta tabs | Fixes built (2026-12-25), not tested on the phone |
-| Cooling Box (Harpoon Fishing) | Open: long list, stopped after 7 minutes of short scrolls (2026-12-25); not retested |
+| Grasta: Attack, Life, Support, Special | Done: phone-run 2026-12-26 (373, 105, 177, 20 items; Attack in 9 min); not compared with the screen |
+| Badge | Open: not saved. About a thousand rows or more; a misread name sent the run to short scrolls (fixed, not run since) |
+| Cooling Box (Harpoon Fishing) | Open: not saved. Long scrolls reach near the end, then the scroll bar is lost behind the app's log line; hiding the line for a second read did not help |
 | Cat Equipment | Done: phone-run 2026-12-25; not compared with the screen |
-| Faster card lists | Page Down does nothing (phone, 2026-12-25). Phone runs of long scrolls failed (scroll bar cut off at its top, fixed; then the app's log line over the last card and cards with no stats); fixes built, not tested on the phone |
+| Faster card lists | Page Down does nothing (phone, 2026-12-25). Long scrolls checked by the scroll bar work (phone, 2026-12-26); the bar is still lost at the list's end on the harpoon box |
 
 ## Route every Phantom Crystal world
 
