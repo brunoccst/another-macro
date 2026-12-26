@@ -39,6 +39,13 @@ class BattleSetupTest {
         assertEquals(true, Battle.forceReady(true) { _, _ -> pink })
     }
 
+    @Test fun `a bar at exactly half, as a battle can start with, reads as half`() {
+        // measured: the fill starts at x 0.667 with a pale tip
+        val atHalf = { x: Double, _: Double -> if (x >= 0.673) Battle.Rgb(245, 200, 223) else if (x >= 0.667) Battle.Rgb(219, 184, 191) else dark }
+        assertEquals(true, Battle.forceReady(false, atHalf))
+        assertEquals(false, Battle.forceReady(true, atHalf))
+    }
+
     @Test fun `the character with the gold frame is the one to pick a skill for`() {
         val gold = Battle.Rgb(235, 205, 125)
         assertEquals(2, Battle.selected { x, _ -> if (x > 0.32 && x < 0.43) gold else Battle.Rgb(240, 250, 255) })

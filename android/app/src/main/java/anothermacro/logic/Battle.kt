@@ -38,7 +38,8 @@ object Battle {
     private val AF_BUTTON = Point(0.855, 0.098)
     private const val AF_BAR_Y = 0.052
     /** Points of the bar that are all filled from half a bar, and from a full one. */
-    private val AF_HALF_X = listOf(0.664, 0.80)
+    // just inside the fill of exactly half a bar (from 0.667), the most a battle starts with
+    private val AF_HALF_X = listOf(0.676, 0.80)
     private val AF_FULL_X = listOf(0.515, 0.672, 0.80)
     /** The marked portrait's frame: points left and right of its centre ([PORTRAIT_X]), at these heights. */
     private val FRAME_DX = listOf(-0.048, 0.048)
