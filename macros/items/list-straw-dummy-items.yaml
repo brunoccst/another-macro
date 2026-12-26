@@ -1,0 +1,6 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-straw-dummy-items
+shared: item-list
+description: "Read the Items menu's Straw Dummy Items list and save it on the phone."
+items:
+  category: Straw Dummy Items

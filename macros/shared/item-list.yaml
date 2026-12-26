@@ -1,0 +1,42 @@
+# What the item list macros share (one per page of the Items menu, and list-items that runs them):
+# the step `list_items` (ListItems.kt) does the whole run from setup, reading the macro's own items: block.
+# It only taps the Menu button, Items, category names and side tabs, scrolls and goes back: never an item.
+# What was seen on the phone: docs/knowledge-base/playing-on-the-phone.md
+group: items
+icon: chest
+picture_folders: [items, menu]
+params:
+  from: {default: "", help: "part run: first step (number or name): menu, Items page, each list, close"}
+  to: {default: "", help: "part run: stop after this step (empty = the last)"}
+unknown_timeout_s: 60
+setup:
+  - list_items: $name
+  - stop: "{result}"
+# every category of the Items menu, in its order: how the category list is told apart from other screens
+menu_categories:
+  - Key Item
+  - Materials
+  - Weapons
+  - Armor
+  - Badge
+  - Fish Cooling Box
+  - Cooling Box (Harpoon Fishing)
+  - Fishing Goods
+  - Fishing Gear
+  - Memoirs
+  - Enhancement Items
+  - Coal Mining Item
+  - Construct Item
+  - Alchemy Item
+  - Sidekick Item
+  - Grasta
+  - Grasta Piece
+  - Cat Equipment
+  - Cat Materials
+  - Straw Dummy Items
+  - Grasta Upgrade Item
+  - Cooking Ingredients
+  - Element
+  - OOPArt
+  - Charm
+  - Spt Abl Gear

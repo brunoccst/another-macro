@@ -1,0 +1,6 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-fish-cooling-box
+shared: item-list
+description: "Read the Items menu's Fish Cooling Box list and save it on the phone."
+items:
+  category: {name: Fish Cooling Box, detail: text, pitch: 0.16}

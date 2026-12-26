@@ -1,0 +1,10 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-armor
+shared: item-list
+description: "Read the Items menu's Armor list, every side tab, and save it on the phone."
+items:
+  category:
+    name: Armor
+    detail: gear
+    pitch: 0.181
+    tabs: {Bracelet: tab_armor_bracelet, Necklace: tab_armor_necklace, Ring: tab_armor_ring}

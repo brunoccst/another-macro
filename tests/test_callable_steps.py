@@ -30,3 +30,16 @@ def test_other_multi_part_macros_have_from_and_to():
 def test_phantom_bonus_worlds_are_callable_parts():
     kt = (ROOT / "android/app/src/main/java/anothermacro/logic/PhantomCrystal.kt").read_text(encoding="utf-8")
     assert "partRoutes(r.routes)" in kt, "bonus worlds must be in the part list"
+
+
+def test_every_item_list_page_is_its_own_macro_that_the_scan_runs():
+    all_items = {p.stem: macro_pack.full(p) for p in sorted((ROOT / "macros/items").glob("*.yaml"))}
+    scan = all_items.pop("list-items")
+    assert sorted(scan["items"]["pages"]) == sorted(all_items) == sorted(scan["uses"])
+    names = []
+    for name, macro in all_items.items():
+        assert {"from", "to"} <= set(macro["params"]), name
+        category = macro["items"].get("category")
+        names.append("Currencies" if category is None else category if isinstance(category, str) else category["name"])
+        assert f"include_{name.removeprefix('list-').replace('-', '_')}" in scan["params"], name
+    assert sorted(names) == sorted(["Currencies", *scan["menu_categories"]])

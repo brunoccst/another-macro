@@ -4,24 +4,29 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import macroforge.Context
 import macroforge.FlowScenario
+import macroforge.InputService
 import macroforge.LiveLog
 import macroforge.MacroLog
+import macroforge.MacroStore
 import macroforge.Ocr
 import macroforge.Point
 import macroforge.Region
 import macroforge.RunTrail
 import macroforge.SavedLists
+import macroforge.logic.Game
 import macroforge.logic.Parts
 import macroforge.logic.ScrollRows
 import kotlin.math.abs
 
 /**
- * The step `list_items`: with the game's menu open, open Items, read the totals beside the category
- * list and then each category of the macro file's `items:` block, row by row, and save them
- * ([SavedLists]). A category is either a list of amounts (reading rules: [ItemRows]) or, when the
- * block says so, a list of cards where every copy is counted ([ItemCards], [ScrollRows]), with one
- * saved list per side tab. A list that can't be read fully keeps what was saved before. It taps only
- * the menu's Items button, category names and side tabs, scrolls and presses Back.
+ * The step `list_items`, run by one item list macro per page of the Items menu and by the general
+ * scan, `list-items`. A page macro opens the menu and Items, reads its lists and saves them
+ * ([SavedLists]), then goes back to the field; its steps ([ItemSteps]) can be run from any one of
+ * them. The scan opens Items once, runs each switched-on page macro from its list step, and closes.
+ * A list is either amounts (reading rules: [ItemRows]) or, when the macro's `items:` block says so,
+ * cards where every copy is counted ([ItemCards], [ScrollRows]), with one saved list per side tab.
+ * A list that can't be read fully keeps what was saved before. It taps only the menu's Items button,
+ * category names and side tabs, scrolls and presses Back.
  */
 object ListItems {
     private val NAMES = Region(0.512, 0.095, 0.220, 0.86)
@@ -61,6 +66,11 @@ object ListItems {
     private const val LEVEL_H = 0.06
     private const val DEFAULT_PITCH = 0.17
 
+    /** The general scan: every list is saved in its store too, so its page searches them all. */
+    private const val SCAN = "list-items"
+    /** The scan stops after this many page macros in a row could not reach the Items page. */
+    private const val MAX_LOST = 2
+
     private class Currency(val name: String, val y: Double)
 
     /** One category of the menu; [cards] null is a list of amounts. */
@@ -69,8 +79,14 @@ object ListItems {
     /** [pitch] null: measured on the first screen. [long] is a long scroll in rows, [tallest] the biggest row in pitches. */
     private class Cards(val detail: ItemCards.Detail, val pitch: Double?, val long: Double, val tallest: Double, val tabs: List<Pair<String, String>>)
 
-    /** One part of a run: a category, or one side tab of it. */
-    private class Part(val title: String, val category: Category, val tab: String?)
+    /** One saved list: a category, one side tab of it, or the totals. */
+    private class Part(val title: String, val category: Category?, val tab: String?)
+
+    /** What one page macro reads. */
+    private class Page(val title: String, val lists: List<Part>, val currencies: List<Currency>)
+
+    /** What the last page macro read, for the scan that ran it. */
+    private var last: ItemSteps.Tally? = null
 
     private fun category(entry: Any?): Category {
         val map = entry as? Map<*, *> ?: return Category(entry.toString(), null)
@@ -85,83 +101,156 @@ object ListItems {
         )
     }
 
-    fun run(ctx: Context, macro: String): String {
-        val file = ctx.findMacro(macro) as? FlowScenario ?: throw IllegalArgumentException("no macro '$macro' to read the lists from")
-        val data = file.spec["items"] as? Map<*, *> ?: throw IllegalArgumentException("the macro '$macro' has no items: block")
-        val listed = (data["categories"] as List<*>).map { category(it) }
-        val categories = listed.map { it.name }
-        val currencies = (data["currencies"] as List<*>).map { it as Map<*, *> }
+    private fun spec(ctx: Context, macro: String): Map<String, Any?> =
+        (ctx.findMacro(macro) as? FlowScenario)?.spec ?: throw IllegalArgumentException("no macro '$macro' to read the lists from")
+
+    private fun block(spec: Map<String, Any?>, macro: String): Map<*, *> =
+        spec["items"] as? Map<*, *> ?: throw IllegalArgumentException("the macro '$macro' has no items: block")
+
+    private fun page(data: Map<*, *>): Page {
+        val currencies = (data["currencies"] as? List<*>).orEmpty().map { it as Map<*, *> }
             .map { Currency(it["name"].toString(), (it["y"] as Number).toDouble()) }
-        val rows = listed.flatMap { c ->
-            val tabs = c.cards?.tabs.orEmpty()
-            if (tabs.isEmpty()) listOf(Part(c.name, c, null)) else tabs.map { (tab, template) -> Part("${c.name}: $tab", c, template) }
-        }
-        val names = listOf(listOf("Currencies")) + rows.map { listOf(it.title) }
-        val wanted = ctx.params["lists"]?.toString()?.trim()?.lowercase()?.ifEmpty { null } ?: "all"
-        if (wanted !in setOf("all", "amounts", "gear")) return "failed: the option lists is all, amounts or gear, not '$wanted'"
+        if (currencies.isNotEmpty()) return Page("Currencies", listOf(Part("Currencies", null, null)), currencies)
+        val c = category(data["category"])
+        val tabs = c.cards?.tabs.orEmpty()
+        val lists = if (tabs.isEmpty()) listOf(Part(c.name, c, null)) else tabs.map { (tab, template) -> Part("${c.name}: $tab", c, template) }
+        return Page(c.name, lists, emptyList())
+    }
+
+    fun run(ctx: Context, macro: String): String {
+        val spec = spec(ctx, macro)
+        val menu = (spec["menu_categories"] as? List<*>)?.map { it.toString() }
+            ?: throw IllegalArgumentException("the macro '$macro' has no menu_categories: list")
+        val data = block(spec, macro)
+        val pages = data["pages"] as? List<*>
+        return if (pages != null) scan(ctx, pages.map { it.toString() }, menu) else readPage(ctx, page(data), menu)
+    }
+
+    // --- one page -------------------------------------------------------------------------
+
+    private fun readPage(ctx: Context, page: Page, menu: List<String>): String {
+        val tally = ItemSteps.Tally()
+        last = tally
+        val names = ItemSteps.names(page.lists.map { it.title })
         val parsed = Parts.parse(ctx.params.filterKeys { it == "from" || it == "to" }, names)
         val parts = parsed.range ?: return "failed: ${parsed.error}"
+        val close = names.size - 1
+        val lists = page.lists.filterIndexed { i, _ -> i + ItemSteps.FIRST_LIST in parts.from..parts.to }
 
-        if (!openItems(ctx, categories)) {
-            ctx.missing("Items: the menu's Items page did not open")
-            return "failed: the Items page did not open"
-        }
-        val done = ArrayList<String>()
-        val noAmounts = ArrayList<String>()
-        val failed = ArrayList<String>()
-        var unsure = 0
-        // the category whose list is open, so that its next tab needs no trip through the category list
-        var open: Category? = null
-        for (i in parts.from..parts.to) {
-            val part = if (i == 0) null else rows[i - 1]
-            val cards = part?.category?.cards
-            if (wanted == "amounts" && cards != null || wanted == "gear" && cards == null) continue
-            val title = names[i][0]
-            MacroLog.status("Items: reading $title")
-            if (open != null && open !== part?.category) {
-                if (!backToCategories(ctx, categories)) {
-                    ctx.missing("Items: Back did not return from ${open.name} to the category list")
-                    return summary(done, noAmounts, failed, unsure) + "; stopped: lost the category list"
-                }
-                open = null
+        if (parts.from == ItemSteps.MENU) {
+            MacroLog.status("Items: opening the menu")
+            if (!onCategories(lines(ctx), menu)) {
+                val opened = ctx.runBasic("open-menu")
+                if (opened != "menu open") return if (opened.startsWith("failed")) opened else "failed: $opened"
             }
-            val items: List<SavedLists.Item>? = if (part == null) totals(ctx, currencies) else {
-                if (open == null) {
-                    if (!openCategory(ctx, part.category.name, categories)) {
-                        ctx.missing("Items: the category ${part.category.name} was not found")
-                        failed += title
+            if (parts.to == ItemSteps.MENU) return "stopped: the menu is open"
+        }
+        // from the menu or the Items page: open Items; from a list: it must be there already
+        if (parts.from < close) {
+            val there = if (parts.from <= ItemSteps.ITEMS_PAGE) openItems(ctx, menu) else atCategories(ctx, menu)
+            if (!there && !goToItems(ctx, menu)) {
+                tally.lost = true
+                tally.failed += lists.map { it.title }
+                Trail.missing(ctx, "Items: the menu's Items page did not open")
+                return "failed: the Items page did not open" + if (lists.isEmpty()) "" else "; not read, previous list kept: ${tally.failed.joinToString()}"
+            }
+            if (parts.to == ItemSteps.ITEMS_PAGE) return "stopped: the Items page is open"
+        }
+        // whether the category's list is open, so that its next tab needs no trip through the category list
+        var open = false
+        for (part in lists) {
+            MacroLog.status("Items: reading ${part.title}")
+            val cards = part.category?.cards
+            val items: List<SavedLists.Item>? = if (part.category == null) totals(ctx, page.currencies) else {
+                if (!open) {
+                    if (!openCategory(ctx, part.category.name, menu)) {
+                        Trail.missing(ctx, "Items: the category ${part.category.name} was not found")
+                        tally.failed += part.title
                         continue
                     }
-                    open = part.category
+                    open = true
                 }
                 if (cards == null) {
-                    when (val read = readList(ctx, title)) {
-                        Read.NoAmounts -> { noAmounts += title; continue }
+                    when (val read = readList(ctx, part.title)) {
+                        Read.NoAmounts -> { tally.noAmounts += part.title; continue }
                         Read.Broken -> null
                         is Read.Rows -> read.rows.map { row ->
                             // what was there instead of a number: the log of a run shows why it was not read
-                            if (row.amount == null) MacroLog.i("Items: $title: ${row.name}: no number in '${row.seen}'")
+                            if (row.amount == null) MacroLog.i("Items: ${part.title}: ${row.name}: no number in '${row.seen}'")
                             SavedLists.Item(row.name, row.amount, row.unsure || row.amount == null, row.orMore)
                         }
                     }
                 } else {
                     val tapped = part.tab == null || openTab(ctx, part.tab)
-                    if (!tapped) { ctx.missing("Items: the side tab of $title was not found"); null }
-                    else readCards(ctx, title, part, cards, categories)?.map { (name, copies) -> SavedLists.Item(name, copies.toLong()) }
+                    if (!tapped) { Trail.missing(ctx, "Items: the side tab of ${part.title} was not found"); null }
+                    else readCards(ctx, part.title, part, cards, menu)?.map { (name, copies) -> SavedLists.Item(name, copies.toLong()) }
                 }
             }
-            if (items == null) { failed += title; continue }
-            SavedLists.put(ctx.store, title, items)
+            if (items == null) { tally.failed += part.title; continue }
+            save(ctx, part.title, items)
             val bad = items.count { it.unsure }
-            unsure += bad
+            tally.unsure += bad
             val size = if (cards == null) items.size else items.sumOf { it.amount ?: 0L }.toInt()
-            done += "$title $size"
+            tally.done += "${part.title} $size"
             ctx.count("items_read", items.size)
-            MacroLog.i("Items: $title: ${items.size} entries" + (if (cards != null) " ($size items)" else "") +
+            MacroLog.i("Items: ${part.title}: ${items.size} entries" + (if (cards != null) " ($size items)" else "") +
                 if (bad > 0) ", $bad unsure: ${items.filter { it.unsure }.joinToString { it.name }}" else "")
         }
-        if (open != null && !backToCategories(ctx, categories)) ctx.missing("Items: Back did not return from ${open.name} to the category list")
-        return summary(done, noAmounts, failed, unsure)
+        if (open && !backToCategories(ctx, menu)) Trail.missing(ctx, "Items: Back did not return from ${page.title} to the category list")
+        if (parts.to == close) close(ctx)
+        if (lists.isEmpty()) return "stopped: closed"
+        return tally.summary()
+    }
+
+    private fun save(ctx: Context, title: String, items: List<SavedLists.Item>) {
+        SavedLists.put(ctx.store, title, items)
+        SavedLists.put(MacroStore.of(SCAN), title, items)
+    }
+
+    // --- the general scan -----------------------------------------------------------------
+
+    private fun scan(ctx: Context, macros: List<String>, menu: List<String>): String {
+        val total = ItemSteps.Tally()
+        // a broken page macro fails on its own: the others are still read
+        val pages = macros.mapNotNull { name ->
+            runCatching { name to page(block(spec(ctx, name), name)) }
+                .onFailure { MacroLog.i("Items: $name can't be read: ${it.message}"); total.failed += name }
+                .getOrNull()
+        }
+        if (pages.isEmpty()) return "failed: no item list macro could be read: update the macros"
+        val parsed = Parts.parse(ctx.params.filterKeys { it == "from" || it == "to" }, pages.map { (name, page) -> listOf(page.title, name) })
+        val parts = parsed.range ?: return "failed: ${parsed.error}"
+        val chosen = pages.subList(parts.from, parts.to + 1).filter { (name, _) -> ItemSteps.switch(name).let { it !in ctx.params || ctx.bool(it) } }
+        if (chosen.isEmpty()) return "failed: no list is switched on"
+
+        MacroLog.status("Items: opening the Items page")
+        if (!onCategories(lines(ctx), menu)) {
+            val opened = ctx.runBasic("open-menu")
+            if (opened != "menu open") return if (opened.startsWith("failed")) opened else "failed: $opened"
+        }
+        if (!openItems(ctx, menu) && !goToItems(ctx, menu)) {
+            Trail.missing(ctx, "Items: the menu's Items page did not open")
+            return "failed: the Items page did not open"
+        }
+        var lost = 0
+        var stopped = ""
+        for ((name, page) in chosen) {
+            if (!gameInFront(ctx)) { stopped = "; stopped: the game is not in front"; break }
+            val (from, to) = ItemSteps.listSteps(page.lists.size)
+            last = null
+            val reason = ctx.runBasic(name, mapOf("from" to from, "to" to to))
+            val read = last
+            if (read == null) {
+                MacroLog.i("Items: $name read nothing: $reason")
+                total.failed += page.lists.map { it.title }
+                continue
+            }
+            total.add(read)
+            lost = if (read.lost) lost + 1 else 0
+            if (lost >= MAX_LOST) { stopped = "; stopped: the Items page was lost twice in a row"; break }
+        }
+        if (gameInFront(ctx)) close(ctx)
+        return total.summary() + stopped
     }
 
     // --- card lists -----------------------------------------------------------------------
@@ -208,6 +297,7 @@ object ListItems {
 
     /** The open card list, every copy counted; null when it could not be read whole. */
     private fun readCards(ctx: Context, title: String, part: Part, cards: Cards, categories: List<String>): List<Pair<String, Int>>? {
+        val category = requireNotNull(part.category) { "$title has no category" }
         if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
         val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch)
         if (first.isEmpty()) {
@@ -241,7 +331,7 @@ object ListItems {
 
             // a list opened anew starts at its top
             override fun top() {
-                lost = !(backToCategories(ctx, categories) && openCategory(ctx, part.category.name, categories) &&
+                lost = !(backToCategories(ctx, categories) && openCategory(ctx, category.name, categories) &&
                     (part.tab == null || openTab(ctx, part.tab)))
             }
         }
@@ -254,14 +344,6 @@ object ListItems {
         val read = ScrollRows.read(view, pitch, ItemCards::merge, same = ItemCards::same, log = log, long = cards.long, tallest = cards.tallest)
         return read?.let { seen -> ItemCards.copies(seen.map { it.value }) }
     }
-
-    private fun summary(done: List<String>, noAmounts: List<String>, failed: List<String>, unsure: Int): String =
-        buildString {
-            append(if (done.isEmpty()) "failed: no list was read" else "lists saved: ${done.joinToString()}")
-            if (unsure > 0) append("; $unsure unsure (see the list)")
-            if (noAmounts.isNotEmpty()) append("; no amounts shown, skipped: ${noAmounts.joinToString()}")
-            if (failed.isNotEmpty()) append("; not read, previous list kept: ${failed.joinToString()}")
-        }
 
     // --- moving through the menu ------------------------------------------------------------
 
@@ -279,6 +361,35 @@ object ListItems {
         }
         return false
     }
+
+    /** Whether the category list shows, looked at a few times. */
+    private fun atCategories(ctx: Context, categories: List<String>): Boolean {
+        repeat(3) {
+            if (onCategories(lines(ctx), categories)) return true
+            ctx.wait(1.0)
+        }
+        return false
+    }
+
+    private fun gameInFront(ctx: Context): Boolean {
+        ctx.refresh()
+        return ctx.frame?.portraitAppInFront != true &&
+            InputService.instance?.frontPackage().let { it == null || it == Game.of(ctx).packageName }
+    }
+
+    /**
+     * The Items page was expected and is not there: go back to the field (never a blind Back, which
+     * on the field asks to close the game) and open it from the start. Reported as a fallback.
+     */
+    private fun goToItems(ctx: Context, categories: List<String>): Boolean {
+        if (!gameInFront(ctx)) return false
+        Trail.fallback(ctx, "Items: the Items page was not on screen, opening it from the field")
+        if (!close(ctx)) return false
+        return ctx.runBasic("open-menu") == "menu open" && openItems(ctx, categories)
+    }
+
+    /** Back to the field, never with a tap: a list could be under it. */
+    private fun close(ctx: Context): Boolean = ctx.runBasic("back-to-field", mapOf("centre_tap" to "false")).startsWith("on the field")
 
     /** From the category list: scroll until [title]'s row shows, and tap it. */
     private fun openCategory(ctx: Context, title: String, categories: List<String>): Boolean {

@@ -1,0 +1,10 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-weapons
+shared: item-list
+description: "Read the Items menu's Weapons list, every side tab, and save it on the phone."
+items:
+  category:
+    name: Weapons
+    detail: gear
+    pitch: 0.181
+    tabs: {Staff: tab_weapon_staff, Sword: tab_weapon_sword, Katana: tab_weapon_katana, Axe: tab_weapon_axe, Lance: tab_weapon_lance, Bow: tab_weapon_bow, Fist: tab_weapon_fist, Hammer: tab_weapon_hammer}

@@ -137,7 +137,7 @@ Macro use: `macros/basic/watch-ad.yaml` (option `tap_chip`).
 
 ## The Items menu
 
-What `list-items` runs on. Seen 2026-12-23.
+What the item list macros (`list-items` and one `list-…` per page) run on. Seen 2026-12-23.
 
 ### Category list
 
@@ -157,7 +157,7 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
   beside the category list are not capped: Gold shows in full, with "," between groups of three.
 - No amounts, one card per copy (two of the same item are two cards): Weapons, Armor, Badge, Fish
   Cooling Box, Grasta, Element, Spt Abl Gear, and Alchemy Item, Cat Equipment and Cooling Box
-  (Harpoon Fishing). `list-items` counts the copies.
+  (Harpoon Fishing). The list macros count the copies.
 - Weapons has 8 side tabs of icons (staff, sword, katana, axe, lance, bow, fist, hammer), Armor 3
   (bracelet, necklace, ring), Grasta 4 (attack, life, support, special; names by the icons); none
   shows everything.

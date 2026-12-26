@@ -1,0 +1,6 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-element
+shared: item-list
+description: "Read the Items menu's Element list and save it on the phone."
+items:
+  category: {name: Element, detail: none, pitch: 0.2, tallest: 3, long: 0}

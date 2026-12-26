@@ -1,0 +1,6 @@
+# One page of the Items menu; what they all share: macros/shared/item-list.yaml.
+name: list-enhancement-items
+shared: item-list
+description: "Read the Items menu's Enhancement Items list and save it on the phone."
+items:
+  category: Enhancement Items

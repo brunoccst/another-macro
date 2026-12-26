@@ -1,89 +1,40 @@
-# Reads the game's Items menu and saves every name and amount on the phone (the macro's page in the
-# app shows the list with a search box; the connector's read_list reads it). Start it on the field
-# with the game open. It only taps category names and side tabs, scrolls and goes back: never an item.
+# The general scan: opens the Items menu once, then runs each switched-on page macro from its list
+# step (macros/items/list-*.yaml), and saves every name and amount on the phone (this macro's page in
+# the app shows all lists with a search box; the connector's read_list reads them). Start it on the
+# field with the game open.
 name: list-items
-group: items
-icon: chest
-description: "Read the Items menu and save every name and amount on the phone."
-picture_folders: [items, menu]
+shared: item-list
+description: "Read the Items menu's lists (pick which) and save every name and amount on the phone."
 params:
-  lists: {default: "all", help: "all, amounts or gear (counted copy by copy)"}
-  from: {default: "", help: "part run: start at this list (its number or name; empty = the first). The first is Currencies"}
-  to: {default: "", help: "part run: stop after this list (empty = the last)"}
-screens: [menu_open, field]
-unknown_timeout_s: 60
-
-handlers:
-  field:
-    - run: open-menu
-    - if: result != 'menu open'
-      then: [{stop: "{result}"}]
-    - list_items: list-items
-    - set: {listed: result}
-    - run: {macro: back-to-field, params: {centre_tap: "false"}}   # never a tap: a list could be under it
-    - stop: "{listed}"
-  menu_open:
-    - list_items: list-items
-    - set: {listed: result}
-    - run: {macro: back-to-field, params: {centre_tap: "false"}}   # never a tap: a list could be under it
-    - stop: "{listed}"
-
-unknown:
-  - if: not game_in_front()
-    then: [{stop: "failed: the game is not in front"}]
-  - wait: 1
-
-# The data the step runs on; what was seen on the phone: docs/knowledge-base/playing-on-the-phone.md
+  from: {help: "part run: first page (number or name, e.g. Armor); 1 is Currencies"}
+  to: {help: "part run: stop after this page (empty = the last)"}
+  include_currencies: {default: true, type: bool, section: "Lists to read", help: "Read Currencies"}
+  include_key_item: {default: true, type: bool, section: "Lists to read", help: "Read Key Item"}
+  include_materials: {default: true, type: bool, section: "Lists to read", help: "Read Materials"}
+  include_weapons: {default: true, type: bool, section: "Lists to read", help: "Read Weapons"}
+  include_armor: {default: true, type: bool, section: "Lists to read", help: "Read Armor"}
+  include_badge: {default: true, type: bool, section: "Lists to read", help: "Read Badge"}
+  include_fish_cooling_box: {default: true, type: bool, section: "Lists to read", help: "Read Fish Cooling Box"}
+  include_cooling_box_harpoon: {default: true, type: bool, section: "Lists to read", help: "Read Cooling Box (Harpoon Fishing)"}
+  include_fishing_goods: {default: true, type: bool, section: "Lists to read", help: "Read Fishing Goods"}
+  include_fishing_gear: {default: true, type: bool, section: "Lists to read", help: "Read Fishing Gear"}
+  include_memoirs: {default: true, type: bool, section: "Lists to read", help: "Read Memoirs"}
+  include_enhancement_items: {default: true, type: bool, section: "Lists to read", help: "Read Enhancement Items"}
+  include_coal_mining_item: {default: true, type: bool, section: "Lists to read", help: "Read Coal Mining Item"}
+  include_construct_item: {default: true, type: bool, section: "Lists to read", help: "Read Construct Item"}
+  include_alchemy_item: {default: true, type: bool, section: "Lists to read", help: "Read Alchemy Item"}
+  include_sidekick_item: {default: true, type: bool, section: "Lists to read", help: "Read Sidekick Item"}
+  include_grasta: {default: true, type: bool, section: "Lists to read", help: "Read Grasta"}
+  include_grasta_piece: {default: true, type: bool, section: "Lists to read", help: "Read Grasta Piece"}
+  include_cat_equipment: {default: true, type: bool, section: "Lists to read", help: "Read Cat Equipment"}
+  include_cat_materials: {default: true, type: bool, section: "Lists to read", help: "Read Cat Materials"}
+  include_straw_dummy_items: {default: true, type: bool, section: "Lists to read", help: "Read Straw Dummy Items"}
+  include_grasta_upgrade_item: {default: true, type: bool, section: "Lists to read", help: "Read Grasta Upgrade Item"}
+  include_cooking_ingredients: {default: true, type: bool, section: "Lists to read", help: "Read Cooking Ingredients"}
+  include_element: {default: true, type: bool, section: "Lists to read", help: "Read Element"}
+  include_oopart: {default: true, type: bool, section: "Lists to read", help: "Read OOPArt"}
+  include_charm: {default: true, type: bool, section: "Lists to read", help: "Read Charm"}
+  include_spt_abl_gear: {default: true, type: bool, section: "Lists to read", help: "Read Spt Abl Gear"}
+uses: [list-currencies, list-key-item, list-materials, list-weapons, list-armor, list-badge, list-fish-cooling-box, list-cooling-box-harpoon, list-fishing-goods, list-fishing-gear, list-memoirs, list-enhancement-items, list-coal-mining-item, list-construct-item, list-alchemy-item, list-sidekick-item, list-grasta, list-grasta-piece, list-cat-equipment, list-cat-materials, list-straw-dummy-items, list-grasta-upgrade-item, list-cooking-ingredients, list-element, list-oopart, list-charm, list-spt-abl-gear]
 items:
-  # the totals beside the category list, top to bottom (y: fraction of the screen's height)
-  currencies:
-    - {name: Gold, y: 0.267}
-    - {name: Chronos Stones, y: 0.369}
-    - {name: Blue fish tokens, y: 0.471}
-    - {name: Pink orbs, y: 0.575}
-    - {name: Cat medals, y: 0.675}
-    - {name: Blue flames, y: 0.777}
-  # the categories read, in the menu's order. A name alone is a list of amounts. The others are lists
-  # of cards: detail = what of the line under a name is kept (gear: level and "+n"; text: the whole
-  # line; none; name: the card is a name only), pitch = one row's height (fraction of the screen's height; left out: measured),
-  # long = a long scroll in rows (0: short ones only), tallest = the biggest row in pitches, tabs =
-  # side tab title and its template.
-  categories:
-    - Key Item
-    - Materials
-    - name: Weapons
-      detail: gear
-      pitch: 0.181
-      tabs: {Staff: tab_weapon_staff, Sword: tab_weapon_sword, Katana: tab_weapon_katana, Axe: tab_weapon_axe, Lance: tab_weapon_lance, Bow: tab_weapon_bow, Fist: tab_weapon_fist, Hammer: tab_weapon_hammer}
-    - name: Armor
-      detail: gear
-      pitch: 0.181
-      tabs: {Bracelet: tab_armor_bracelet, Necklace: tab_armor_necklace, Ring: tab_armor_ring}
-    - {name: Badge, detail: text, pitch: 0.181}
-    - {name: Fish Cooling Box, detail: text, pitch: 0.16}
-    - {name: Cooling Box (Harpoon Fishing), detail: text}
-    - Fishing Goods
-    - Fishing Gear
-    - Memoirs
-    - Enhancement Items
-    - Coal Mining Item
-    - Construct Item
-    - {name: Alchemy Item, detail: name, pitch: 0.121}
-    - Sidekick Item
-    - name: Grasta
-      detail: gear
-      pitch: 0.181
-      tabs: {Attack: tab_grasta_attack, Life: tab_grasta_life, Support: tab_grasta_support, Special: tab_grasta_special}
-    - Grasta Piece
-    - name: Cat Equipment
-      detail: name
-      pitch: 0.161
-      tabs: {Hat: tab_cat_hat, Glasses: tab_cat_glasses, Mustache: tab_cat_mustache, Collar: tab_cat_collar, Bag: tab_cat_bag, Tail: tab_cat_tail}
-    - Cat Materials
-    - Straw Dummy Items
-    - Grasta Upgrade Item
-    - Cooking Ingredients
-    - {name: Element, detail: none, pitch: 0.2, tallest: 3, long: 0}
-    - OOPArt
-    - Charm
-    - {name: Spt Abl Gear, detail: text, pitch: 0.157}
+  pages: [list-currencies, list-key-item, list-materials, list-weapons, list-armor, list-badge, list-fish-cooling-box, list-cooling-box-harpoon, list-fishing-goods, list-fishing-gear, list-memoirs, list-enhancement-items, list-coal-mining-item, list-construct-item, list-alchemy-item, list-sidekick-item, list-grasta, list-grasta-piece, list-cat-equipment, list-cat-materials, list-straw-dummy-items, list-grasta-upgrade-item, list-cooking-ingredients, list-element, list-oopart, list-charm, list-spt-abl-gear]

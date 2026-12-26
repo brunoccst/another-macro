@@ -14,13 +14,7 @@ object HowItWorks {
         "another_dungeon" -> dungeon(arg.toString(), env)
         "phantom_crystal" -> phantom(env)
         "cat_daily" -> catDaily(env)
-        "list_items" -> listOf(
-            Step("Tap Items in the menu; read the totals beside the category list"),
-            Step("For each category or side tab (options lists, from, to): scroll to its name, tap it and, if it has them, the side tab"),
-            Step("A list with amounts: read names and amounts twice, scroll so that a row repeats, and read on until the list stops moving"),
-            Step("Gear, badges and other card lists: read every card and scroll; where cards look alike, scroll less than one card at a time, so each copy is counted"),
-            Step("Save each list on this phone and press Back; no item is tapped"),
-        )
+        "list_items" -> listItems(arg.toString())
         "teleport" -> teleport(env.options)
         "calibrate_walk" -> listOf(
             Step("Read on the area map where the party is; stay within the span option of that spot"),
@@ -40,6 +34,26 @@ object HowItWorks {
         "cat_trips" -> listOf(Step("For every cat spot in the data: travel there by the World Map (place, panel entry), take its door or stairs and walk in, without looking for the cat, and read the map it ended on; then stop listing which trips arrived, which ended on another map and which failed (option spots: only the spots named)"))
         "cat_measured" -> listOf(Step("Write every cat spot this phone measured to the log (one \"MEASURED cat spot\" line each), then stop; the game isn't needed"))
         else -> null
+    }
+
+    private fun listItems(macro: String): List<Step> {
+        val read = listOf(
+            Step("A list with amounts: read names and amounts twice, scroll so that a row repeats, and read on until the list stops moving"),
+            Step("Gear, badges and other card lists: read every card and scroll; where cards look alike, scroll less than one card at a time, so each copy is counted"),
+        )
+        val lost = Step("Items page expected but not there: go back to the field, open it again and report it")
+        if (macro == "list-items") return listOf(
+            Step("Open the menu, then Items"),
+            Step("For each list switched on (options from, to): run its own macro from its list step, which leaves the category list open", read),
+            lost,
+            Step("Back to the field; no item is tapped"),
+        )
+        return listOf(
+            Step("Open the menu, then Items (steps menu and Items page)"),
+            Step("Scroll to the category's name and tap it, then each side tab if it has any; the currencies are read beside the category list", read),
+            lost,
+            Step("Save each list on this phone, then go back to the field (step close); no item is tapped"),
+        )
     }
 
     private fun on(v: String?, default: Boolean = false) = v?.trim()?.lowercase()?.let { it in setOf("1", "true", "yes", "on", "y") } ?: default
