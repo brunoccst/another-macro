@@ -299,6 +299,15 @@ The first map read after a hold is logged and saved in the trail as `position_re
 `walk.yaml` alone would have followed, the read, where the hold started, the map's scale and whether a battle came.
 `another-macro walk-scales TRAIL...` turns these into the measured `walk_scale` of each map, to store after a run.
 
+An `unchecked` map with no stored `walk_scale` measures it during the run (`ScaleLearn.kt`). Before and after each
+hold of a path the party's spot is read from the minimap, and the run goes on from the read spot, holding again (at
+most 3 holds) when it shows the walk still 0.006 or more off its aim. Holds with a battle, ones followed less than
+0.015, ones ending at a street's end and reads under 0.4 or over 1.6 times the followed walk are not counted. Once
+3 values are within 10% of their median: near the scale in use (15%), it is kept and the reads stop; else their
+median is used for the rest of the run, and the log, the trail (`walk_scale`) and the outcome say which value to
+store. A map with no readable minimap (`minimap: false`, or a scrolling area map with no `minimap_jump`) measures
+nothing.
+
 The lateness a hold allows for is the median of the latest holds of similar length (half to twice it), or 50 ms for a
 short hold with none. A sparkle stop followed more than 0.004 off gets one closing walk. Before stairs, the minimap's
 spot replaces the followed one when 0.003 off; on a map with a stored `walk_scale`, only when 0.008 off.

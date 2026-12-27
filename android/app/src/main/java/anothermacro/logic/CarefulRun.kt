@@ -315,7 +315,7 @@ object CarefulRun {
         return (order + listOfNotNull(out?.let { "exit" to it })).map { (target, p) ->
             val leg = Route.plan(layout, table, at, p, target) ?: return null
             at = p
-            Route.parseLeg(listOf(target)).copy(steps = leg.steps)
+            Route.parseLeg(listOf(target)).copy(steps = leg.steps, planScale = leg.planScale)
         }
     }
 

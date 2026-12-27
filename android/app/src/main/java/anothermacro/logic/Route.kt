@@ -34,7 +34,9 @@ object Route {
     }
 
     /** One stop of a path: a chest ([chest], 0-based), a sparkle, a fish, a bait jar, a Horror (each 0-based) or the exit, and the steps to it. */
-    data class Leg(val target: String, val chest: Int?, val steps: List<Step>, val sparkle: Int? = null, val fish: Int? = null, val jar: Int? = null, val horror: Int? = null, val boss: Int? = null)
+    data class Leg(val target: String, val chest: Int?, val steps: List<Step>, val sparkle: Int? = null, val fish: Int? = null, val jar: Int? = null, val horror: Int? = null, val boss: Int? = null,
+                   /** The walk scale the steps' times were planned with, for a leg planned at run time; null: the map's own. */
+                   val planScale: Double? = null)
 
     fun parseLeg(raw: List<*>): Leg {
         val target = raw.first().toString().trim()
@@ -126,7 +128,7 @@ object Route {
                 }
             }
         }
-        return Leg(target, null, steps)
+        return Leg(target, null, steps, planScale = t.scale)
     }
     private const val WALL_SNAP = 0.012
 
@@ -393,15 +395,15 @@ object Route {
     private class Followed(val from: Point, val at: Point, val table: Point, val scale: Double, val battle: Boolean, val time: Long)
     @Volatile private var followed: Followed? = null
     /** A read this far (map x) from the followed spot is of something else: not logged. */
-    private const val LOG_REACH = 0.05
+    const val LOG_REACH = 0.05
 
     /**
      * Log the first map [read] of the party after a hold: the followed spot (hold-time formula), the spot the walk.yaml
      * table would have followed, and the read, to judge the formula from the trail.
      */
-    fun logRead(ctx: Context, read: Point?) {
+    fun logRead(ctx: Context, read: Point?, reach: Double = LOG_REACH) {
         val f = followed ?: return
-        if (read == null || abs(read.x - f.at.x) > LOG_REACH || abs(read.y - f.at.y) > AreaNav.ROW_TOL) return
+        if (read == null || abs(read.x - f.at.x) > reach || abs(read.y - f.at.y) > AreaNav.ROW_TOL) return
         followed = null
         MacroLog.i("position: followed x ${"%.3f".format(f.at.x)}, table x ${"%.3f".format(f.table.x)}, read x ${"%.3f".format(read.x)}" +
             (if (f.battle) " (after a battle)" else ""))
