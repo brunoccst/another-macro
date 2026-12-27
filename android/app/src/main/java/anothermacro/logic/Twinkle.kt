@@ -97,6 +97,57 @@ object Twinkle {
         return if (blocked) listOf(d + extra, -extra) else listOf(-extra, d + extra)
     }
 
+    /** Where the stars by a party in the middle of the screen show (screen x). */
+    private val MIDDLE = 0.39..0.63
+    /** As far as they show with the view stopped at a street's end and the party off the middle. */
+    private const val END_LEFT = 0.10
+    private const val END_RIGHT = 0.88
+    /** A spot this near (map x) a street's end has the view stopped short of the party. */
+    private const val END_ZONE = 0.04
+
+    /**
+     * The screen x that counts as "by the party" for a spot at map x [at] on a street from [lo] to [hi] (null: not known):
+     * at an end the view stops and the party, with its stars, shows toward that end.
+     */
+    fun window(at: Double, lo: Double?, hi: Double?): ClosedFloatingPointRange<Double> {
+        val start = if (lo != null && at - lo < END_ZONE) END_LEFT else MIDDLE.start
+        val end = if (hi != null && hi - at < END_ZONE) END_RIGHT else MIDDLE.endInclusive
+        return start..end
+    }
+
+    /** Stars further apart than this (screen x) are not of one sparkle. */
+    private const val APART = 0.07
+    private const val GROUPS = 3
+    private const val TAPS = 9
+
+    /**
+     * The places to tap for the lights [seen] (fractions of the screen), best first. Each group of stars is a sparkle of
+     * its own: the group toward the street's end first when [window] reaches to one, else the one nearest the middle.
+     * A group at the usual height is tapped at [usualY]; one higher or lower at its own height, then once at [usualY].
+     */
+    fun taps(seen: List<Star>, window: ClosedFloatingPointRange<Double>, usualY: Double): List<Star> {
+        val groups = mutableListOf<MutableList<Star>>()
+        for (s in seen.sortedBy { it.x }) {
+            if (groups.isEmpty() || s.x - groups.last().last().x > APART) groups.add(mutableListOf(s)) else groups.last().add(s)
+        }
+        val left = window.start < MIDDLE.start
+        val right = window.endInclusive > MIDDLE.endInclusive
+        val ordered = groups.sortedBy { g ->
+            val x = (g.first().x + g.last().x) / 2
+            if (left && !right) x else if (right && !left) -x else kotlin.math.abs(x - 0.5)
+        }
+        val out = mutableListOf<Star>()
+        for (g in ordered.take(GROUPS)) {
+            val ys = g.map { it.y }.sorted()
+            val y = ys[ys.size / 2]
+            val usual = kotlin.math.abs(y - usualY) <= 0.03
+            val xs = tapXs(g.map { it.x })
+            out += xs.map { Star(it, if (usual) usualY else y) }
+            if (!usual) out += Star(xs.first(), usualY)
+        }
+        return out.take(TAPS)
+    }
+
     /**
      * The x positions to tap for the sparkle whose stars were seen at [seen] (fractions of the screen), best first:
      * the middle of the stars, a little to each side of it, then each star's own x not tapped yet. The stars

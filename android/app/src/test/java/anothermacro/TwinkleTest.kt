@@ -76,4 +76,24 @@ class TwinkleTest {
         assertEquals(0.031, atWall[0], 1e-9)
         assertEquals(-0.024, atWall[1], 1e-9)
     }
+
+    @Test fun atAStreetsEndTheWindowReachesToThatEnd() {
+        assertEquals(0.39..0.63, Twinkle.window(0.500, 0.394, 0.607))
+        assertEquals(0.39..0.63, Twinkle.window(0.500, null, null))
+        assertEquals(0.10..0.63, Twinkle.window(0.394, 0.394, 0.607))
+        assertEquals(0.39..0.88, Twinkle.window(0.590, 0.394, 0.607))
+    }
+
+    @Test fun aStarBesideAPartyAtTheLeftEndIsTappedFirstAndAtItsOwnHeight() {
+        val window = Twinkle.window(0.394, 0.394, 0.463)
+        val taps = Twinkle.taps(listOf(Twinkle.Star(0.45, 0.53), Twinkle.Star(0.17, 0.586), Twinkle.Star(0.18, 0.59)), window, 0.527)
+        assertTrue(abs(taps[0].x - 0.175) < 1e-9 && taps[0].y == 0.59)
+        assertTrue(taps.any { abs(it.x - 0.45) < 1e-9 && it.y == 0.527 })
+    }
+
+    @Test fun midStreetStarsAreTappedAtTheUsualHeight() {
+        val taps = Twinkle.taps(listOf(Twinkle.Star(0.439, 0.51), Twinkle.Star(0.469, 0.54)), Twinkle.window(0.5, 0.3, 0.7), 0.527)
+        assertEquals(listOf(0.454, 0.445, 0.463), taps.map { Math.round(it.x * 1000) / 1000.0 })
+        assertTrue(taps.all { it.y == 0.527 })
+    }
 }

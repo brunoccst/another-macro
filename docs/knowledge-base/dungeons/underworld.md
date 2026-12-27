@@ -263,6 +263,8 @@ sign at the west end of its third street → the boss area (also titled "Demon's
   (0.500, 0.278), one at screen (0.60, 0.62)). The party can hide the twinkle. A banner ("Obtained
   Sea-drift x1") blocks walking until tapped, and the spot's bag icon then leaves the area map. A
   Horror walks street y 0.390.
+- **A sparkle at a street's end** (seen 2026-12-27 in another dungeon): the view stops before the end while the party
+  walks on, so the party and its sparkle show off the middle of the screen (star at x 0.17, y 0.59 at a left end).
 - **Demon's Den**: measured 2026-11-15; no barricades in the way. Its enemies didn't run out
   either (15 fights, ~9 min, no banner).
 

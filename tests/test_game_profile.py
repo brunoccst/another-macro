@@ -105,3 +105,10 @@ def test_daily_ads_waits_for_its_watch_button_before_tapping():
 def test_back_to_field_taps_the_middle_once_before_pressing_back():
     text = (ROOT / "macros" / "basic" / "back-to-field.yaml").read_text(encoding="utf-8")
     assert text.index("centre_tapped") < text.index("- back: true")
+
+
+def test_back_to_field_answers_on_the_field_the_same_way_however_it_saw_it():
+    # pick-party and stop-game compare the answer with 'on the field'
+    text = (ROOT / "macros" / "basic" / "back-to-field.yaml").read_text(encoding="utf-8")
+    answers = re.findall(r"stop: \"?(on the field[^\"\]}\n]*)", text)
+    assert len(answers) == 2 and set(answers) == {"on the field"}
