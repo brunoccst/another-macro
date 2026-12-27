@@ -193,7 +193,8 @@ a pink orb, a cat medal and a blue flame. The macro's names for the last four ar
   than about 0.91 of the screen's height (seen 2026-12-26).
 - Some Grasta cards show no line under the name; a whole screen can be such cards (seen 2026-12-25).
 - Badge and Spt Abl Gear cards show the name and the effect; Fish Cooling Box cards the name, size
-  letter and length. Element cards show the whole effect text, so their heights differ.
+  letter and length. Element cards show the whole effect text, so their heights differ
+  (name to name about 0.33 of the screen's height with five lines of text, seen 2026-12-27).
 - An empty category (Cat Materials, Charm) shows "Not held." and no rows.
 - In the menu, the word "Items" can be read as one line with its neighbour buttons; the macro reads
   the button's own area.

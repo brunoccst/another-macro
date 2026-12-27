@@ -353,13 +353,13 @@ which runs the chosen ones ([screen notes](knowledge-base/playing-on-the-phone.m
 | Counts the game shows as "999+" | Done, phone-tested (2026-12-23) |
 | Gold total | Done, phone-tested (2026-12-23) |
 | Grasta Upgrade Item list | Done: a full run saved all 17 lists with every row (2026-12-23) |
-| Weapons, Armor, Element and Fish Cooling Box, every copy counted | Phone-run (2026-12-25): all saved; not compared with the screen; the name and level fixes made during the run are untested |
+| Weapons, Armor, Element and Fish Cooling Box, every copy counted | Phone-run (2026-12-25): all saved; not compared with the screen; the name and level fixes made during the run are untested. Element failed on 2026-12-27: fixed, not phone-tested |
 | Spt Abl Gear, Alchemy Item | Done: phone-run 2026-12-25 (110 items, 37 items); not compared with the screen |
 | Grasta: Attack, Life, Support, Special | Done: phone-run 2026-12-26 (373, 105, 177, 20 items; Attack in 9 min); not compared with the screen |
 | Badge | Done: phone-run 2026-12-27 (1578 items, 1h45m: one misread name sent it back to short scrolls, fixed since); not compared with the screen |
 | Cooling Box (Harpoon Fishing) | Done: phone-run 2026-12-27 (206 items, on short scrolls); not compared with the screen |
 | Cat Equipment | Done: phone-run 2026-12-25; not compared with the screen |
-| One macro per page, run alone or by `list-items` | Done, phone-tested (2026-12-27): a scan of every page but Badge, the harpoon box and Grasta took 45 min and saved all but Element (2 rows read differently; its earlier list is kept) |
+| One macro per page, run alone or by `list-items` | Done, phone-tested (2026-12-27): a scan of every page but Badge, the harpoon box and Grasta took 45 min and saved all but Element (lines of an effect text were taken for cards; fixed since, not phone-tested) |
 | Faster card lists | Long scrolls work (phone, 2026-12-26). A scroll that does not join still reads the list again from the top with short scrolls (slow; seen on Badge and four Weapons tabs, 2026-12-27) |
 
 ## Route every Phantom Crystal world
