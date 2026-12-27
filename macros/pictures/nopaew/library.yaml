@@ -1,0 +1,17 @@
+# The way to the key merchant of the Nopaew Emporium (macro buy-weekly-keys). Cut from 1024x461
+# connector screenshots (2026-12-27), upscaled.
+templates:
+  floor_arrow_down:
+    notes: The outlined arrow on the floor where a flick down leads to the lower floor.
+    file: floor_arrow_down.png
+    ref: [2400, 1080]
+    region: [0.05, 0.55, 0.9, 0.4]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]
+  talk_bubble:
+    notes: The round speech bubble over a merchant who can be talked to.
+    file: talk_bubble.png
+    ref: [2400, 1080]
+    region: [0.05, 0.2, 0.6, 0.55]
+    threshold: 0.75
+    scales: [0.9, 1.0, 1.1]

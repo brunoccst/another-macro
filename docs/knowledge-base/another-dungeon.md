@@ -172,6 +172,28 @@ without a run, or whether every player wants the item, so whether a macro buys t
 The Present Garulea town square merchant (grastas, 5 or 20 Junk) is reached only during a run; whether it has a limit is not
 said.
 
+## Weekly keys for gems
+
+`buy-weekly-keys` buys the week's green and red keys (the user, 2026-12-27; the only premium-currency spend of any
+macro, [AGENTS.md](../../AGENTS.md) 5.3).
+
+From the wiki page the user shared (2026-12-27): the Royal Nopaew Emporium sells 10 Green Keys and 10 Red Keys a
+week for 5 Tsubura's Gems each. The stock resets every Tuesday at 3:00 UTC. A Very Hard run gives 10 gems, at most
+120 a week.
+
+Found on the phone (2026-12-27):
+
+- Way: World Map, "???", Illusion World, Nopaew Emporium (arrival by the stairs, right end). Walk left to the arrow
+  on the floor, flick down (a slow drag does not go down), walk left to the speech bubble of the left merchant, tap
+  it, then tap the greeting once.
+- Shop: the title, the gems held (top right), the picked item with "Held: n/max", "Left: n", the quantity with arrows
+  and the Exchange button with the price; the list on the right shows a gem price on each row.
+- The list reads "Number Purchased", which the app's connector takes for a purchase: taps and swipes by hand are
+  refused there. A macro's guard is narrower and does not match it.
+- The key rows were not among the first six on 2026-12-27, so the macro scrolls the list and finds them by name.
+
+Not seen yet: the confirm box, the held-count line of a key, a full and a sold out key.
+
 ## From the wiki: rare maps
 
 Source: anothereden.wiki, page "Another Dungeon" (saved 2026-11-27, revision 342027), the "Rare

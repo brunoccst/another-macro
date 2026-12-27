@@ -17,7 +17,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings
  * and systems is reached from here; the generic steps are in [FlowRun].
  */
 object AnotherEdenPlugin : GamePlugin {
-    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_trips", "cat_measured", "find_feather", "read_cat_clues", "teleport", "dungeon_door", "list_items", "calibrate_walk")
+    override val actions = setOf("fight", "pick_party", "another_dungeon", "phantom_crystal", "cat_daily", "cat_trips", "cat_measured", "find_feather", "read_cat_clues", "teleport", "dungeon_door", "list_items", "calibrate_walk", "buy_keys")
 
     /** Keep in step with the code: each step here runs these macros (ctx.runBasic / ctx.innerOptions). */
     override val stepUses = mapOf(
@@ -47,6 +47,7 @@ object AnotherEdenPlugin : GamePlugin {
         "pick_party" -> "Open Menu → Party and put party $arg (its number in the list) in front"
         "list_items" -> "Open Items in the menu and save the names and amounts of its lists"
         "calibrate_walk" -> "Walk back and forth on a town street and measure each walk (parts from the options), then stop"
+        "buy_keys" -> "Buy this week's green and red keys at the Nopaew Emporium, then stop"
         else -> null
     }
 
@@ -85,6 +86,7 @@ object AnotherEdenPlugin : GamePlugin {
                 "dungeon_door" -> macro.vars["result"] = DungeonDoor.go(ctx)
                 "list_items" -> macro.vars["result"] = ListItems.run(ctx, step["list_items"].toString())
                 "calibrate_walk" -> macro.vars["result"] = WalkCalibration.run(ctx)
+                "buy_keys" -> macro.vars["result"] = BuyKeys.run(ctx)
                 "pick_party" -> {
                     val v = Expr.str(macro.value(step["pick_party"]))
                     val n = Party.number(v) ?: throw IllegalArgumentException("${macro.name}: pick_party: '$v' is not a party number")

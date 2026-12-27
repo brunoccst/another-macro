@@ -1,0 +1,45 @@
+# Buy this week's green and red keys with Tsubura's Gems at the Nopaew Emporium (logic/BuyKeys.kt).
+# The only macro that spends a premium currency: these two keys, at 5 gems each, and nothing else
+# (AGENTS.md 5.3; way and screens: docs/knowledge-base/another-dungeon.md). It buys what can be held,
+# from what is left this week; the daily routine runs it before each round of dungeon runs, so the
+# keys bought are spent and the next round buys more. It does not open the game.
+name: buy-weekly-keys
+group: daily
+icon: keycard
+picture_folders: [nopaew]
+description: "Buy this week's green and red keys with Tsubura's Gems at the Nopaew Emporium, as many as can be held."
+params:
+  green: {default: true, type: bool, help: "Buy green keys."}
+  red: {default: true, type: bool, help: "Buy red keys."}
+  green_dungeon: {default: "", help: "Set by daily-routine: none = no green keys bought."}
+  red_dungeon: {default: "", help: "Set by daily-routine: none = no red keys bought."}
+  from: {default: "", help: "Part to start at: travel, walk or buy. Empty = travel."}
+  to: {default: "", help: "Part to stop after: travel, walk or buy. Empty = buy."}
+# what it does, in order, for the app's "How it works" ({option} = the option's value)
+how:
+  - "travel: by the World Map to the Nopaew Emporium"
+  - "walk: left onto the arrow on the floor, flick down, left to the merchant's speech bubble"
+  - "buy: talk to the merchant and find the Green Key and Red Key rows by name"
+  - "Buy as many as can be held, are left this week and the gems pay for, only when the item and the confirm box both name the key at 5 gems each; anything else is closed and reported"
+  - "Full, sold out or short of gems: nothing bought, say so"
+  - "Leave the shop with Back"
+screens: [field]
+unknown_timeout_s: 60
+
+setup:
+  - set: {result: "'none'"}
+
+handlers:
+  field:
+    - buy_keys: true
+    - stop: "{result}"
+
+unknown:
+  - if: not game_in_front()
+    then: [{stop: "failed: the game is not in front"}]
+  # from=buy started with the shop already open: its screen is not the field
+  - if: text_has('Number Purchased')
+    then:
+      - buy_keys: true
+      - stop: "{result}"
+  - wait: 1
