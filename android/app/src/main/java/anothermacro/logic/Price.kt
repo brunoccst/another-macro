@@ -27,6 +27,13 @@ object Price {
         fee != null && !premium(text) && "ticket" !in plain(text) &&
             (listOf(fee.currency) + fee.askedAs).any { Trial.asksFee(text, it, fee.amount) }
 
+    /**
+     * The key exchange's confirm box (the one place Tsubura's Gems are spent, [BuyKeys]): [text] shows [total] and
+     * names no other premium currency.
+     */
+    fun gemsOnly(text: String, total: Int): Boolean =
+        !Regex("""chrono\s*s?\s*stone|paid stone""").containsMatchIn(plain(text)) && Regex("""\b$total\b""").containsMatchIn(plain(text))
+
     /** Yes must not be answered: [text] names a cost that is not [fee]. */
     fun refuses(text: String, fee: AnotherDungeon.Fee? = null): Boolean = named(text) && !expected(text, fee)
 }

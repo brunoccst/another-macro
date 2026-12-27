@@ -153,6 +153,10 @@ These hold for macros you write and for any phone work you do.
 - Exception (the user, 2026-12-24): any in-game currency except Chronos Stones may be spent (for example
   Rust-colored Magic Stones to enter a painting); each spend is logged in the run outcome. Chronos Stones are never
   spent, and a currency sold for real money still needs asking.
+- Exception (the user, 2026-12-27): `buy-weekly-keys` (alone or in `daily-routine`) may spend Tsubura's Gems, a premium
+  currency, on the weekly Green Key and Red Key at the Nopaew Emporium, 5 gems each, and on nothing else. It reads the
+  item's name and price and the confirm box before it confirms (`KeyShop.kt`), and logs every spend in the run
+  outcome. It never taps around the app's purchase guard: a refused tap ends the macro.
 - A question that names a cost is answered Yes only when its currency and amount are the ones the macro expects. Every
   Yes in code goes through `Price` (`Price.kt`).
 - Before anything that can't be undone in the game (selling, discarding, exchanging, resetting,

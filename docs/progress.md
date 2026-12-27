@@ -342,6 +342,16 @@ Elzion (Gamma District) cat, fixed 2026-12-26, not tested on the phone: the surv
 street, so the route took one flight of stairs too many. Route corrected, the survey import now drops such icon streets,
 and a test fails on any stored flick that does not climb a whole street. Next cat run with this cat: no steering.
 
+## Buy the weekly keys
+
+`buy-weekly-keys` ([screen notes](knowledge-base/another-dungeon.md#weekly-keys-for-gems)).
+
+| Task | State |
+|---|---|
+| The way to the merchant and reading the exchange | Built from phone screenshots, not run on the phone |
+| Buying (confirm box, full and sold out screens) | Built, not tested: those screens have not been seen |
+| Before each dungeon round of `daily-routine` | Built, not tested |
+
 ## Read the player's items
 
 The Items tab reads the Items menu and saves it on the phone: one macro per page, and `list-items`,

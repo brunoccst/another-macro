@@ -8,7 +8,7 @@ from another_macro import macro_pack
 ROOT = Path(__file__).resolve().parents[1]
 # macros made of several parts that are not dungeons
 MULTI_PART = ["macros/daily/cat-scratchbook.yaml", "macros/items/list-items.yaml",
-              "macros/other/calibrate-walk.yaml"]
+              "macros/other/calibrate-walk.yaml", "macros/daily/buy-weekly-keys.yaml"]
 
 
 def params(path):
