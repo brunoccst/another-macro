@@ -33,4 +33,22 @@ class ChestSearchTest {
         assertTrue(tour.filter { it.y == 0.38 }.all { it.x < 0.58 })
         assertTrue(tour.filter { it.y == 0.50 }.all { it.x > 0.34 })
     }
+
+    @Test fun thePartyIsInTheMiddleExceptByAStreetsEnd() {
+        assertEquals(0.5, ChestSearch.partyX(0.50, 0.40, 0.60, 1.0), 1e-9)
+        assertEquals(0.22, ChestSearch.partyX(0.40, 0.40, 0.60, 1.0), 1e-9)
+        assertEquals(0.78, ChestSearch.partyX(0.60, 0.40, 0.60, 1.0), 1e-9)
+        assertEquals(0.32, ChestSearch.partyX(0.404, 0.40, 0.60, 1.0), 1e-9)
+        // a map drawn half as large shows twice as much screen for the same distance
+        assertEquals(0.42, ChestSearch.partyX(0.404, 0.40, 0.60, 0.5), 1e-9)
+    }
+
+    @Test fun aChestLeftOfTheMiddleCanBeRightOfAPartyAtAStreetsEnd() {
+        val party = ChestSearch.partyX(0.40, 0.40, 0.60, 1.0)
+        assertTrue(ChestSearch.toChest(0.40, party, 1.0) > 0)
+        assertTrue(ChestSearch.toChest(0.40, 0.5, 1.0) < 0)
+        assertEquals(0.012, ChestSearch.toChest(0.80, 0.5, 1.0), 1e-9)
+        // never too small to be a walk
+        assertEquals(-0.006, ChestSearch.toChest(0.49, 0.5, 1.0), 1e-9)
+    }
 }

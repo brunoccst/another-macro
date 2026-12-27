@@ -133,7 +133,8 @@ on with no new key.
 
 A map with `chests_unknown: true` and `chests_count: n` has chests whose places are not known. On an unchecked map
 with streets, the run walks every street once from end to end in short hops, short of every way off the map,
-looking at the screen after each (`ChestSearch.kt`). A closed chest in view is walked to and opened. The trail event
+looking at the screen after each (`ChestSearch.kt`). A closed chest in view is walked to and opened (by a street's end
+the party is taken to stand off the middle of the screen, `ChestSearch.partyX`). The trail event
 `chest_found` and the outcome say where each was found, to be stored as `chests`; chests not found are reported as
 missed. One map's search is given up after 4 minutes. The option `without_chests` skips the search, and the outcome
 then says they were left behind. On any other map with unknown chests the run does not enter without that option.

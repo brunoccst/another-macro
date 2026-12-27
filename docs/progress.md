@@ -192,6 +192,12 @@ Edax Unigan, Entrana and Jasmond stored one key where their pages say two; fixed
 four chest icons on [Ruins of Glory](knowledge-base/dungeons/temporal-surveillance-ship-kairos-ruins-of-glory.md)
 map 3 is wrong (its page counts three).
 
+Checked again on 2026-12-27 against the faults of the runs since then. Two were still open in the shared code, for every
+dungeon, and are fixed but not run on the phone: near a missed chest, exit sign or stair the short corrections were
+holds of under a second, which often leave the party standing (they now step back first and walk forward); and a closed
+chest in view was walked to as if the party stood in the middle of the screen, which it does not at a street's end,
+where 446 of the 550 stored chests are (within 0.02 of it).
+
 Drafted from their pages and not run on the phone yet (first runs line each map up):
 [Miglance Castle](knowledge-base/dungeons/miglance-castle.md),
 [Dragon Palace](knowledge-base/dungeons/dragon-palace.md),

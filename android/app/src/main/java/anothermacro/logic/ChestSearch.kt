@@ -13,6 +13,28 @@ object ChestSearch {
     /** How far short of a way off the map the walk stays. */
     const val DOOR_GAP = 0.035
 
+    /** The map units one screen width shows at walk scale 1. */
+    const val SCREEN_MAP = 0.04
+    /** Where the party shows (screen x) against a street's left end, where the view stops; mirrored at the right end. */
+    private const val END_X = 0.22
+    /** The shortest and longest walk toward a chest in view, map units at walk scale 1. */
+    private const val CHEST_MIN = 0.006
+    private const val CHEST_MAX = 0.04
+
+    /**
+     * About where on the screen the party shows at map x [at] on a street from [lo] to [hi], on a map of [scale]: in the
+     * middle, but toward an end the view stops and the party walks on (docs/knowledge-base/dungeons/underworld.md).
+     */
+    fun partyX(at: Double, lo: Double, hi: Double, scale: Double): Double {
+        val screen = SCREEN_MAP * scale
+        return if (at - lo <= hi - at) minOf(0.5, END_X + (at - lo).coerceAtLeast(0.0) / screen)
+            else maxOf(0.5, 1 - END_X - (hi - at).coerceAtLeast(0.0) / screen)
+    }
+
+    /** The walk (map units, right positive) from the party at screen x [party] to a chest seen at screen x [chest]. */
+    fun toChest(chest: Double, party: Double, scale: Double): Double =
+        (abs(chest - party) * SCREEN_MAP).coerceIn(CHEST_MIN, CHEST_MAX) * scale * (if (chest < party) -1 else 1)
+
     /** True if [p] is within the gap kept around one of the [doors]. */
     fun nearDoor(p: Point, doors: List<Point>): Boolean = doors.any { abs(it.y - p.y) < AreaNav.ROW_TOL && abs(it.x - p.x) < DOOR_GAP - 1e-9 }
 
