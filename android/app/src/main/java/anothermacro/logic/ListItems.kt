@@ -285,13 +285,15 @@ object ListItems {
     private fun barReach(): Double =
         if (covered >= BAR_BOTTOM) 1.0 else (covered - BAR_TOP) / (BAR_BOTTOM - BAR_TOP) - BAR_MARGIN
 
-    private fun cardsOnScreen(ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, bar: (Double?) -> Unit = {}): List<ItemCards.Card> {
+    private fun cardsOnScreen(
+        ctx: Context, title: String, detail: ItemCards.Detail, pitch: Double?, even: Boolean, bar: (Double?) -> Unit = {},
+    ): List<ItemCards.Card> {
         ctx.refresh()
         val screen = ctx.colorBitmap() ?: return emptyList()
         val at = barOf(screen)
         bar(at)
         val texts = read(screen, CARDS).map { ItemCards.Text(it.text, it.center.x, it.center.y) }
-        val cards = ItemCards.cards(texts, detail, pitch)
+        val cards = ItemCards.cards(texts, detail, pitch, even)
         // every read goes into the run's trail as it was, so a list that fails can be replayed without the phone
         RunTrail.event("cards", mapOf("list" to title, "cards" to cards.size, "bar" to at, "texts" to ItemCards.dump(texts)))
         return cards.map { card ->
@@ -308,7 +310,9 @@ object ListItems {
         val category = requireNotNull(part.category) { "$title has no category" }
         if (lines(ctx).any { PANEL.contains(it.center) && Ocr.norm(it.text) == "not held" }) return emptyList()
         covered = 1.0
-        val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch)
+        // a list with rows taller than one pitch has no rows of one height to guess a card from
+        val even = cards.tallest <= 1.0
+        val first = cardsOnScreen(ctx, title, cards.detail, cards.pitch, even)
         if (first.isEmpty()) {
             ctx.missing("Items: $title: no card could be read on the first screen", key = "items $title")
             return null
@@ -324,11 +328,11 @@ object ListItems {
             override fun read(): List<ScrollRows.Seen<ItemCards.Card>> {
                 if (lost) return emptyList()
                 // a screen read as empty is looked at again before it counts
-                var screen = cardsOnScreen(ctx, title, cards.detail, pitch) { bar = it }
+                var screen = cardsOnScreen(ctx, title, cards.detail, pitch, even) { bar = it }
                 for (again in 1..3) {
                     if (screen.isNotEmpty()) break
                     ctx.wait(1.0)
-                    screen = cardsOnScreen(ctx, title, cards.detail, pitch) { bar = it }
+                    screen = cardsOnScreen(ctx, title, cards.detail, pitch, even) { bar = it }
                 }
                 return screen.map { ScrollRows.Seen(it.name, it.y, it) }
                     .also { seen -> if (seen.isNotEmpty()) MacroLog.status("Items: reading $title (at ${seen.last().key})") }

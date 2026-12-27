@@ -4,6 +4,7 @@ import anothermacro.logic.ItemCards
 import anothermacro.logic.ItemCards.Card
 import anothermacro.logic.ItemCards.Detail
 import anothermacro.logic.ItemCards.Text
+import macroforge.logic.ScrollRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -70,6 +71,24 @@ class ItemCardsTest {
             Detail.NONE,
         )
         assertEquals(listOf("Purify", "Healing Wind (Holder)"), cards.map(ItemCards::label))
+    }
+
+    @Test fun joinsAScrolledListOfTallCardsWithoutTakingALineOfTextForACard() {
+        // four cards with a name and five lines of text, a third of the screen apart, scrolled short
+        val names = listOf("First Gem", "Second Gem", "Third Gem", "Fourth Gem")
+        val list = names.flatMapIndexed { i, name ->
+            val top = 0.135 + i * 0.326
+            listOf(Text(name, 0.55, top)) + listOf(0.058, 0.099, 0.142, 0.184, 0.227).mapIndexed { n, down -> Text("words of line $n", 0.65, top + down) }
+        }
+        fun screen(at: Int) = list.map { it.copy(y = it.y - at * 0.118) }.filter { it.y in 0.11..0.95 }
+        var at = 0
+        val view = object : ScrollRows.View<Card> {
+            override fun read() = ItemCards.cards(screen(at), Detail.NONE, 0.2, even = false).map { ScrollRows.Seen(it.name, it.y, it) }
+            override fun scroll(rows: Double) { if (at < 5) at++ }
+            override fun top() { at = 0 }
+        }
+        val rows = ScrollRows.read(view, 0.2, ItemCards::merge, same = ItemCards::same, long = 0.0, tallest = 3.0)!!
+        assertEquals(names, rows.map { it.key })
     }
 
     @Test fun readsCardsThatAreANameOnly() {

@@ -59,12 +59,13 @@ object ItemCards {
     private class Line(val y: Double, val left: String, val level: String, val all: String)
 
     /**
-     * The whole cards among [texts]. A card is known by the line under its name; with a [pitch], a
+     * The whole cards among [texts]. A card is known by the line under its name; with a [pitch] and
+     * rows of one height ([even]), a
      * name whose line under it was missed is still a card when it stands a whole number of rows from
      * one that was found. A screen where no name has a line under it is read as cards when three or
      * more names stand whole rows apart.
      */
-    fun cards(texts: List<Text>, detail: Detail, pitch: Double? = null): List<Card> {
+    fun cards(texts: List<Text>, detail: Detail, pitch: Double? = null, even: Boolean = true): List<Card> {
         val grouped = ArrayList<MutableList<Text>>()
         for (t in texts.filter { it.x < RIGHT && OVERLAY !in it.text }.sortedBy { it.y }) {
             val last = grouped.lastOrNull()
@@ -98,7 +99,7 @@ object ItemCards {
             val name = named(top)
             if (name == null || under.y - top.y !in UNDER) null else card(top, name, under)
         }
-        if (pitch == null) return found
+        if (pitch == null || !even) return found
         if (found.isEmpty()) return bare(lines.filter { named(it) != null }, pitch).map { card(it, named(it)!!, null) }
         val missed = lines.mapNotNull { line ->
             val name = named(line) ?: return@mapNotNull null
