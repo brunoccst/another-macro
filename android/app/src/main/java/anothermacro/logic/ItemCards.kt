@@ -42,10 +42,10 @@ object ItemCards {
     /** The style marks under a holder's tag. */
     /** The app's own log line, drawn over the foot of the list. */
     private val OVERLAY = "tems: reading"
-    private const val STAT = "(HP|MP|PWR|INT|ONT|NT|END|SPR|SPD|LCK|LOK)"
+    private const val STAT = "(HP|MP|PWR|INT|ONT|TNT|NT|END|SPR|SPD|LCK|LOK)"
     /** A name that opens with two stats, with what stands between them read in any way. */
     private val PAIR = Regex("""^$STAT(\+?)\s*[/|]?\s*$STAT(\+?)(?=\s)""")
-    private val STATS_READ_WRONG = mapOf("ONT" to "INT", "NT" to "INT", "LOK" to "LCK")
+    private val STATS_READ_WRONG = mapOf("ONT" to "INT", "TNT" to "INT", "NT" to "INT", "LOK" to "LCK")
     /** An "O" among digits is a zero. */
     private val LETTER_ZERO = Regex("""(?<=\d)O|O(?=\d)""")
     /** A holder's tag read as one line with a name that ends in brackets: the name, then the tag. */
