@@ -57,9 +57,9 @@ object Battle {
     private const val AF_END_CHECK_MS = 2_000L
     /** No mark for this long: the end screens are matched, and again this often (matching them holds up the next tap). */
     private const val AF_UNMARKED_CHECK_MS = 500L
-    /** A pause this long between marks is kept as a picture, once while the app runs. */
+    /** A pause this long between marks is kept as a picture, once a run (a battle run inside another macro keeps none). */
     private const val AF_PAUSE_SHOT_MS = 1_200L
-    @Volatile private var pauseShot = false
+    @Volatile private var pauseShotRun: Context? = null
     /** How often a battle tries to start Another Force without it opening, before it leaves it off. */
     private const val AF_TRIES = 3
 
@@ -289,8 +289,8 @@ object Battle {
             if (i == null) {
                 if (bare == 0L) bare = now
                 if (gone > AF_GONE_MS) break
-                if (taps > 0 && now - bare > AF_PAUSE_SHOT_MS && !pauseShot) {
-                    pauseShot = true
+                if (taps > 0 && now - bare > AF_PAUSE_SHOT_MS && pauseShotRun !== ctx) {
+                    pauseShotRun = ctx
                     runCatching { ctx.saveScreenShot("Another Force: no character marked for a while") }
                 }
                 ctx.waitExact(AF_POLL_MS)

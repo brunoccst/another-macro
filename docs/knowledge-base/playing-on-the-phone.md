@@ -115,7 +115,9 @@ Source: anothereden.wiki, page "Another_Force", revision 330817, saved 2026-12-2
   character has been marked for 0.5 s (11 taps in 10 s before, on 2026-12-25).
 - 2026-12-27: 21 taps in 18 s. In a burst the taps were 0.25 s apart (the macro's own time), with pauses of 1 to 2.4 s
   between bursts. Not known yet whether no character was ready then or the macro missed the mark: the run log now says
-  how long no character was marked, and the first long pause keeps a picture.
+  how long no character was marked, and a dungeon run keeps a picture of its first long pause.
+- 2026-12-27 (second run): 27 taps in 17 s, 0.18 s apart in a burst; no character marked for 9.3 s (longest 2.5 s),
+  end screen checks 1.1 s.
 - 2026-12-26: a battle that starts with the carried 50% fills the gauge from x 0.667, with a pale tip up to 0.672.
   The emblem glows white and Another Force starts. The macro reads half at x 0.676 (it read 0.664 before, past that
   fill, so a battle of one turn never started Another Force).
