@@ -4484,14 +4484,21 @@ object AnotherDungeon {
         return got
     }
 
+    /** Where on the screen the stars of the spot [at] show ([Twinkle.window]). */
+    private fun byParty(ms: MapSpec, at: Point): ClosedFloatingPointRange<Double> {
+        val l = ms.layout
+        val seg = l?.let { Route.segOf(it, at) }
+        return Twinkle.window(at.x, seg?.let { l.lo(it) }, seg?.let { l.hi(it) })
+    }
+
     /**
      * The stars of a sparkle where the one under a party standing on its spot shows: the screen is watched for a few
      * frames (the stars come and go) and every one seen there is kept. Empty when none showed.
      */
-    private fun twinkles(ctx: Context, wide: Boolean = false): List<Point> {
+    private fun twinkles(ctx: Context, window: ClosedFloatingPointRange<Double>): List<Point> {
         val seen = mutableListOf<Point>()
         for (frame in 0 until TWINKLE_FRAMES) {
-            seen += twinkleStars(ctx, wide)
+            seen += twinkleStars(ctx, window)
             // nothing after half the frames: there is no sparkle here
             if (seen.isEmpty() && frame >= TWINKLE_FRAMES / 2) break
             ctx.wait(0.2)
@@ -4500,12 +4507,13 @@ object AnotherDungeon {
     }
 
     /** The stars in the sparkle's part of the screen right now (a fresh capture), as fractions of the screen. */
-    private fun twinkleStars(ctx: Context, wide: Boolean = false): List<Point> {
+    private fun twinkleStars(ctx: Context, window: ClosedFloatingPointRange<Double>): List<Point> {
         val bgr = ctx.colorMat() ?: return emptyList()
         val w = bgr.cols(); val h = bgr.rows()
-        val xs = if (wide) WIDE_TWINKLE_X else TWINKLE_X
+        // read a little past the window, as the finder skips its own edges
+        val xs = (window.start - TWINKLE_EDGE).coerceAtLeast(0.0)..(window.endInclusive + TWINKLE_EDGE).coerceAtMost(1.0)
         val x0 = (xs.start * w).toInt(); val x1 = (xs.endInclusive * w).toInt()
-        val ys = if (wide) WIDE_TWINKLE_Y else TWINKLE_Y
+        val ys = TWINKLE_Y
         val y0 = (ys.start * h).toInt(); val y1 = (ys.endInclusive * h).toInt()
         val part = bgr.submat(y0, y1, x0, x1)
         val small = org.opencv.core.Mat()
@@ -4515,41 +4523,55 @@ object AnotherDungeon {
         small.get(0, 0, pixels)
         val found = Twinkle.find(pixels, small.cols(), small.rows())
             .map { Point((x0 + it.x / scale) / w, (y0 + it.y / scale) / h) }
-            .filter { it.x in (if (wide) WIDE_STAR_X else STAR_X) && it.y in (if (wide) WIDE_STAR_Y else STAR_Y) }
+            .filter { it.x in window && it.y in STAR_Y }
         listOf(bgr, part, small).forEach { it.release() }
         return found
     }
 
     /**
      * No light by the party: one seen elsewhere on the ground is walked to, until it shows by the party. A light that
-     * stays at the same screen x after a walk is left for the next one (it may be on the party itself). With none that
-     * gets there the party goes back to the sparkle's spot [at]. True when the party now stands by a light.
+     * stays at the same screen x after a walk is left for the next one. With none left, one that stayed is given back to
+     * be tapped where it is (the view does not follow the walk at a street's end), once a stop ([tapped]). Else the
+     * party goes back to the sparkle's spot [at]. Returns the stars to tap, empty when none.
      */
-    private fun walkToLight(r: Run, ms: MapSpec, at: Point, lights: IntArray, until: Long): Boolean {
+    private fun walkToLight(r: Run, ms: MapSpec, at: Point, lights: IntArray, tapped: MutableList<Double>, until: Long): List<Point> {
         val ctx = r.ctx
         val scale = table(ctx, ms).scale
         var walked = false
         var last: Double? = null
         val still = mutableListOf<Double>()
+        val window = byParty(ms, at)
+        var stayed = emptyList<Point>()
         for (step in 0 until LIGHT_STEPS) {
             if (System.currentTimeMillis() > until) break
-            val away = twinkles(ctx, wide = true).filter { it.x !in STAR_X }
+            val away = twinkles(ctx, WIDE_STAR_X).filter { it.x !in window }
             if (away.isNotEmpty()) {
                 lights[0]++
                 MacroLog.i("lights away from the party (party at ${r.pos?.let { fmt(it) } ?: "?"}): ${spots(away)}")
             }
             val seen = away.map { it.x }
-            last?.let { if (Twinkle.unmoved(it, seen)) still += it }
+            last?.let { x ->
+                if (Twinkle.unmoved(x, seen)) {
+                    still += x
+                    if (!Twinkle.unmoved(x, tapped)) stayed = away.filter { abs(it.x - x) < LIGHT_STAYED }
+                }
+            }
             val x = Twinkle.nextLight(seen, still) ?: break
             last = x
             val d = (abs(x - 0.5) * SCREEN_MAP).coerceIn(LIGHT_MIN, LIGHT_MAX) * scale * (if (x < 0.5) -1 else 1)
             MacroLog.i("a sparkle light at screen x ${"%.3f".format(x)}: walking to it")
             stepBy(r, ms, d)
             walked = true
-            if (twinkles(ctx).isNotEmpty()) return true
+            val there = twinkles(ctx, window)
+            if (there.isNotEmpty()) return there
+        }
+        if (stayed.isNotEmpty()) {
+            MacroLog.i("a light that no walk moved: tapping it where it shows")
+            tapped += stayed.map { it.x }
+            return stayed
         }
         if (walked) r.pos?.let { stepBy(r, ms, at.x - it.x) }
-        return false
+        return emptyList()
     }
 
     /** The distinct places of [seen], for the log. */
@@ -4592,6 +4614,8 @@ object AnotherDungeon {
         val until = System.currentTimeMillis() + SPARKLE_BUDGET_MS
         var pictured = false
         r.sparkleOffSpot = false
+        val window = byParty(ms, at)
+        val tapped = mutableListOf<Double>()
         for (off in SPARKLE_SWEEP) {
             if (off != 0.0) {
                 if (System.currentTimeMillis() > until) { MacroLog.i("the sparkle at ${fmt(at)}: out of time for this stop"); break }
@@ -4615,7 +4639,7 @@ object AnotherDungeon {
                     }
                 }
             }
-            var seen = twinkles(ctx)
+            var seen = twinkles(ctx, window)
             if (seen.isEmpty() && !pictured) {
                 pictured = true
                 Trail.keepPicture(ctx, "map ${r.map + 1}: sparkle at ${fmt(at)}: nothing by the party on arrival")
@@ -4626,13 +4650,13 @@ object AnotherDungeon {
                     if (r.sparkleOffSpot) MacroLog.i("the sparkle at ${fmt(at)}: the party is not seen on the spot (${here?.let { fmt(it) } ?: "not read"})")
                 }
             }
-            if (seen.isEmpty() && walkToLight(r, ms, at, lights, until)) seen = twinkles(ctx)
+            if (seen.isEmpty()) seen = walkToLight(r, ms, at, lights, tapped, until)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
             lights[0]++
             MacroLog.i("sparkle lights seen at ${spots(seen)}")
-            for (x in Twinkle.tapXs(seen.map { it.x })) {
-                MacroLog.i("sparkle light: tap at (${"%.3f".format(x)}, $SPARKLE_TAP_Y)")
-                ctx.tapExact(Point(x, SPARKLE_TAP_Y)); ctx.wait(0.3)
+            for (p in Twinkle.taps(seen.map { Twinkle.Star(it.x, it.y) }, window, SPARKLE_TAP_Y)) {
+                MacroLog.i("sparkle light: tap at (${"%.3f".format(p.x)}, ${"%.3f".format(p.y)})")
+                ctx.tapExact(Point(p.x, p.y)); ctx.wait(0.3)
                 r.unsure = true
                 if (sparkleBanner(r, ms, at, 1200)) return true
             }
@@ -5007,7 +5031,7 @@ object AnotherDungeon {
         val end = System.currentTimeMillis() + 3000
         while (b == null && System.currentTimeMillis() < end) {
             ctx.refresh()
-            b = (ctx.find(JAR_BUBBLE) ?: ctx.find(BUBBLE))?.center?.takeIf { abs(it.x - 0.5) < 0.3 }
+            b = (ctx.find(JAR_BUBBLE) ?: ctx.find(BUBBLE))?.center?.takeIf { abs(it.x - 0.5) < JAR_REACH }
             if (b == null) ctx.wait(0.2)
         }
         if (b == null) { MacroLog.i("${leg.target}: no jar bubble (no bait set, or not full yet)"); return }
@@ -7005,18 +7029,18 @@ object AnotherDungeon {
     /** A tap picks a star up only within this much of screen x [SPARKLE_REACH_X] (data: docs/knowledge-base/dungeons/toto-theater-world.md). */
     private const val SPARKLE_REACH = 0.06
     private const val SPARKLE_REACH_X = 0.55
-    /** Where a ground sparkle's stars show with the party on its spot, and the height that is tapped (data: docs/knowledge-base/dungeons/underworld.md). */
-    private val STAR_X = 0.39..0.63
-    private val STAR_Y = 0.48..0.565
-    /** The part of the screen read for them: wider than [STAR_X] and [STAR_Y], as the finder skips its own edges. */
-    private val TWINKLE_X = 0.37..0.65
-    private val TWINKLE_Y = 0.45..0.60
+    /**
+     * The height a ground sparkle's stars show at, with the part of the screen read for them, and the height that is
+     * tapped when they show mid-band (data: docs/knowledge-base/dungeons/underworld.md). Across, see [Twinkle.window].
+     */
+    private val STAR_Y = 0.48..0.62
+    private val TWINKLE_Y = 0.45..0.64
+    private const val TWINKLE_EDGE = 0.02
     private const val TWINKLE_FRAMES = 8
-    /** The same for a light away from the party: the whole ground beside the screen's buttons. */
+    /** The same across for a light away from the party: the whole ground beside the screen's buttons. */
     private val WIDE_STAR_X = 0.03..0.88
-    private val WIDE_TWINKLE_X = 0.01..0.90
-    private val WIDE_STAR_Y = 0.48..0.62
-    private val WIDE_TWINKLE_Y = 0.45..0.64
+    /** Stars this near (screen x) a light that no walk moved are tapped with it. */
+    private const val LIGHT_STAYED = 0.04
     /**
      * The map units one screen width shows at walk scale 1 (the distance to a thing seen on screen, corrected by each
      * new look), the shortest and longest walk toward a light, and the most walks toward one.
@@ -7026,6 +7050,8 @@ object AnotherDungeon {
     private const val LIGHT_MAX = 0.024
     private const val LIGHT_STEPS = 3
     private const val SPARKLE_TAP_Y = 0.527
+    /** A jar's "!" this far from the middle still counts: at a street's end the party stands off it. */
+    private const val JAR_REACH = 0.4
     /** Times a search for the exit's inscription goes down again from the street above. */
     private const val WRONG_STREETS = 2
     /** The party counts as on a sparkle's spot within this much of the area map. */

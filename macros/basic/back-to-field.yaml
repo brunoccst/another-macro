@@ -32,8 +32,11 @@ handlers:
 unknown:
   # the field's bar (Quests, Tomes, Diary) read as text: a dark or misty map can hide the Menu button from the
   # field template, and Back on the field asks to close the game
+  # (the answer is the same as the field screen's: other macros compare it)
   - if: text_has('tomes') and text_has('diary')
-    then: [{stop: "on the field (read from the bar)"}]
+    then:
+      - status: "on the field (read from the field's bar)"
+      - stop: on the field
   # the game is landscape-only: a portrait app in front means it isn't
   - if: not game_in_front()
     then: [{stop: "failed: the game is not in front"}]

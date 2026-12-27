@@ -190,6 +190,10 @@ after the boss is told by the Bard's name or his "!" with no field menu.
 
 ### History
 
+- 2026-12-27, red key, Graveyard of Sorrow: the run's kept pictures show a green star right beside the party at a
+  street's end. The view had stopped there, so the party stood at screen x about 0.22 and the star at x 0.17 to 0.19,
+  y 0.58 to 0.60, outside the part of the screen that was searched. The search now reaches toward the end and taps at
+  the star's height. Checked on the two pictures; that such a tap picks the sparkle up is not run on the phone.
 - 2026-12-26, night run, red key, Graveyard of Sorrow: chest 1/1, sparkles 0/6, 585 s of 23m36 on them. Proven by the
   run's map reads: walks held for 0.3 to 0.5 s often left the party standing, while the one long walk back moved it, so
   the party ended 0.03 to 0.05 past the spot, further away after each try. Lights showed about 0.007 ahead of the party

@@ -49,6 +49,10 @@ object Battle {
     /** The same character marked this long while its skill is tapped: the skill isn't taken. */
     private const val AF_STUCK_MS = 4_000L
     private const val AF_CAP_MS = 45_000L
+    /** No character marked this long after the button: it is looked at, and tapped once more on the command screen. */
+    private const val AF_AGAIN_MS = 1_200L
+    /** Another Force is not started this soon after a normal attack press: the turn is already under way. */
+    private const val AF_AFTER_ATTACK_MS = 1_500L
     /** The wait after a skill tap in Another Force. */
     private const val AF_TAP_GAP_MS = 50L
     /** The wait before the mark is looked for again while no character has it. */
@@ -157,6 +161,10 @@ object Battle {
         var forceFails = 0
         // the turn Another Force did not open in: that turn attacks, a later one tries again
         var forceTurn = -1
+        // the last normal attack press: the command screen still shows for a moment after it
+        var attackAt = 0L
+        // the turn whose not-full-enough bar was logged
+        var shortTurn = -1
         var quiet = 0
         var unknown = 0
         // what the live log said before the battle: shown again once it is over
@@ -198,13 +206,20 @@ object Battle {
                         if (!waitFor(ctx, 2.0) { ctx.find("battle_attack_button") != null }) continue
                     }
                     // Another Force comes before a normal attack, on every turn the bar is far enough
-                    if (s.anotherForce != null && forceFails < AF_TRIES && forceTurn != turnsPressed && read(ctx) { forceReady(s.anotherForce.full, it) } == true) {
-                        if (!useForce(ctx, s)) { forceFails++; forceTurn = turnsPressed }
-                        continue
+                    if (s.anotherForce != null && forceFails < AF_TRIES && forceTurn != turnsPressed && System.currentTimeMillis() - attackAt > AF_AFTER_ATTACK_MS) {
+                        if (read(ctx) { forceReady(s.anotherForce.full, it) } == true) {
+                            if (!useForce(ctx, s)) { forceFails++; forceTurn = turnsPressed }
+                            continue
+                        }
+                        if (shortTurn != turnsPressed) {
+                            shortTurn = turnsPressed
+                            MacroLog.i("Another Force: the bar is not ready on this turn (${read(ctx) { barColours(s.anotherForce.full, it) }})")
+                        }
                     }
                     ctx.count("turns")
                     turnsPressed++
                     ctx.tap("battle_attack_button")
+                    attackAt = System.currentTimeMillis()
                     mark("attack")
                 }
                 ctx.find("battle_hud") != null -> { mark("hud"); seen = true; quiet = 0 }
@@ -271,6 +286,7 @@ object Battle {
         var checking = 0L
         var bare = 0L   // since when no character is marked (0: one is)
         val refused = HashSet<Int>()
+        var again = false
         while (System.currentTimeMillis() - t0 < AF_CAP_MS) {
             val now = System.currentTimeMillis()
             val i = read(ctx) { selected(it) }
@@ -285,6 +301,16 @@ object Battle {
                     listOf("battle_attack_button", "result_banner", "defeat_banner", "field_menu_button").any { ctx.find(it) != null }
                 checking += System.currentTimeMillis() - now
                 if (over) break
+            }
+            // the button's tap can be swallowed (e.g. while a skill list closes): with the command screen still up
+            // and nobody marked, it is tapped once more
+            if (i == null && taps == 0 && !again && now - t0 > AF_AGAIN_MS) {
+                again = true
+                ctx.refresh()
+                val command = ctx.find("battle_attack_button") != null
+                val ready = s.anotherForce != null && read(ctx) { forceReady(s.anotherForce.full, it) } == true
+                MacroLog.i("Another Force: nobody marked ${tenths(now - t0)} s after the button (command screen ${if (command) "still up" else "gone"}, bar ${if (ready) "ready" else "not ready"})")
+                if (command && ready) { ctx.tapExact(AF_BUTTON); continue }
             }
             if (i == null) {
                 if (bare == 0L) bare = now
@@ -317,6 +343,10 @@ object Battle {
             "(no character marked for ${tenths(unmarked)} s, longest ${tenths(longest)} s; end screen checks ${tenths(checking)} s)")
         return true
     }
+
+    /** The colours read at the bar's points, for the log. */
+    private fun barColours(full: Boolean, pixel: (Double, Double) -> Rgb) =
+        (if (full) AF_FULL_X else AF_HALF_X).joinToString { x -> pixel(x, AF_BAR_Y).let { "$x: ${it.r}/${it.g}/${it.b}" } }
 
     private fun tenths(ms: Long) = "${ms / 1000}.${ms % 1000 / 100}"
 
