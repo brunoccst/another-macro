@@ -129,7 +129,7 @@ def test_random_sparkles_are_read_by_the_run_not_stored(tmp_path):
     data = draft(tmp_path, page, "made-up-cave: {random_sparkles: true}")
     first, boss = data["dungeon"]["maps"]
     assert first["sparkle_icons"] and "sparkles" not in first and "sparkle_icons" not in boss
-    assert "\noptions: [sparkles]\n" in dd.macro_text("made-up-cave", data)
+    assert "\noptions: [sparkles, sparkles_recheck]\n" in dd.macro_text("made-up-cave", data)
 
 
 def test_two_unlabelled_ways(tmp_path):

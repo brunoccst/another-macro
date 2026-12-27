@@ -6,7 +6,7 @@
 name: mysterious-vortex-warped-cochlea
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Warped Cochlea. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
-options: [sparkles, without_chests]
+options: [sparkles, sparkles_recheck, without_chests]
 without: [green_key, cat_ticket]
 params:
   red_key: {default: true}

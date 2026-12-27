@@ -847,6 +847,7 @@ def _options(dungeon_id: str, data: dict, words: dict[str, str]) -> tuple[list[s
         ("area", data.get("areas")),
         ("route", d.get("routes")),
         ("sparkles", any(m.get("sparkle_icons") or m.get("sparkles") for m in maps)),
+        ("sparkles_recheck", any(m.get("sparkle_icons") or m.get("sparkles") for m in maps)),
         ("without_chests", any(m.get("chests_unknown") for m in maps))) if there]
     without = [o for o, there in (
         ("green_key", green),

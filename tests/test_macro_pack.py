@@ -330,3 +330,10 @@ def test_watch_ad_taps_only_the_chip_and_the_end_screen_x():
     assert guard and "tap_chip" in guard[0]["if"] and "ad_in_front()" in guard[0]["if"]
     xg = [a for a in spec["unknown"] if "'interested'" in str(a.get("if", ""))]
     assert xg and "ad_in_front()" in xg[0]["if"]
+
+
+def test_a_dungeon_with_sparkles_can_be_told_to_look_again():
+    """A run can remember that no sparkle showed: every macro that collects them offers the option that undoes it."""
+    for file in sorted((ROOT / "macros" / "dungeon").glob("*.yaml")):
+        options = yaml.safe_load(file.read_text(encoding="utf-8")).get("options") or []
+        assert ("sparkles" in options) == ("sparkles_recheck" in options), file.name

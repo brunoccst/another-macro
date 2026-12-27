@@ -440,7 +440,19 @@ object AnotherDungeon {
             listOf("hammer", "smash", "break", "crack", "wall").any { it in t }
     }
 
-    private fun goneKey(dungeon: String) = "sparkles.gone.$dungeon"
+    // "gone2": flags written before a stop needed the party seen on it are not trusted
+    private fun goneKey(dungeon: String) = "sparkles.gone2.$dungeon"
+
+    /**
+     * Whether a run may remember that a dungeon's stored sparkle stops show nothing: a whole run, at least 5 stops, none
+     * with a light, and the party seen on each ([unconfirmed] counts the dark stops where it was not).
+     */
+    internal fun sparklesAllDark(partial: Boolean, stops: Int, lit: Int, unconfirmed: Int): Boolean =
+        !partial && stops >= 5 && lit == 0 && unconfirmed == 0
+
+    /** A party seen this close to a sparkle's spot (area map widths, rows) stands on it (a position read can be 0.01 off). */
+    internal fun onSparkleSpot(party: Point?, at: Point): Boolean =
+        party != null && abs(party.x - at.x) <= SPARKLE_SEEN_ON && abs(party.y - at.y) <= 0.05
 
     /**
      * An earlier run of [dungeon] saw no sparkle at any of its stored stops (why: docs/knowledge-base/dungeons/sea-of-ice.md):
@@ -884,6 +896,10 @@ object AnotherDungeon {
         /** Stored sparkle stops (a map's `sparkles:`) tried, and those where a light showed at the spot. */
         var storedStops = 0
         var storedLit = 0
+        /** Stored stops with no light where the party was not seen standing on the spot: they prove nothing. */
+        var storedUnconfirmed = 0
+        /** The last stop's first look showed nothing with the party off the spot, or its position not read. */
+        var sparkleOffSpot = false
         /** A sparkle map's area map showed no bag icon at all. */
         var noSparklesOnMap = false
         /** A White Key was already held before entering. */
@@ -2227,8 +2243,8 @@ object AnotherDungeon {
 
     /** The run outcome's sparkle part; also remembers a dungeon whose stored sparkle stops showed nothing at all. */
     private fun sparkleReport(r: Run): String {
-        // at least this many stored stops, every one of them dark, before they are left out of later runs
-        if (!r.partial && r.storedStops >= 5 && r.storedLit == 0) runCatching { r.ctx.store.put(goneKey(r.spec.name), "1") }
+        // only stops that are dark with the party on them leave the sparkle stops out of later runs
+        if (sparklesAllDark(r.partial, r.storedStops, r.storedLit, r.storedUnconfirmed)) runCatching { r.ctx.store.put(goneKey(r.spec.name), "1") }
         if (r.storedLit > 0) runCatching { r.ctx.store.put(goneKey(r.spec.name), "0") }
         val stored = r.spec.maps.any { it.sparkles.isNotEmpty() }
         return when {
@@ -4455,7 +4471,10 @@ object AnotherDungeon {
         var got = sweepSparkle(r, ms, at, lights)
         // on a map read by its bag icons the sparkle is known to be there: a miss is checked on the area map
         if (!got && ms.sparkleIcons && ms.layout != null) got = checkBag(r, ms, at, lights)
-        if (!ms.sparkleIcons) { r.storedStops++; if (lights[0] > 0) r.storedLit++ }
+        if (!ms.sparkleIcons) {
+            r.storedStops++
+            if (got || lights[0] > 0) r.storedLit++ else if (r.sparkleOffSpot) r.storedUnconfirmed++
+        }
         if (got) r.sparklesGot++ else {
             r.sparklesMissed += "map ${r.map + 1} at ${fmt(at)}"
             MacroLog.i("no sparkle picked up at ${fmt(at)}")
@@ -4516,7 +4535,7 @@ object AnotherDungeon {
             if (System.currentTimeMillis() > until) break
             val away = twinkles(ctx, wide = true).filter { it.x !in STAR_X }
             if (away.isNotEmpty()) {
-                if (step == 0) lights[0]++
+                lights[0]++
                 MacroLog.i("lights away from the party (party at ${r.pos?.let { fmt(it) } ?: "?"}): ${spots(away)}")
             }
             val seen = away.map { it.x }
@@ -4572,6 +4591,7 @@ object AnotherDungeon {
         val ctx = r.ctx
         val until = System.currentTimeMillis() + SPARKLE_BUDGET_MS
         var pictured = false
+        r.sparkleOffSpot = false
         for (off in SPARKLE_SWEEP) {
             if (off != 0.0) {
                 if (System.currentTimeMillis() > until) { MacroLog.i("the sparkle at ${fmt(at)}: out of time for this stop"); break }
@@ -4599,6 +4619,12 @@ object AnotherDungeon {
             if (seen.isEmpty() && !pictured) {
                 pictured = true
                 Trail.keepPicture(ctx, "map ${r.map + 1}: sparkle at ${fmt(at)}: nothing by the party on arrival")
+                // a stored stop only: a dark one counts for the memory when the party is seen standing on it
+                if (!ms.sparkleIcons) {
+                    val here = AreaNav.partySpot(ctx, ms.layout, listOf(at), "nothing at the sparkle's spot: is the party on it?")
+                    r.sparkleOffSpot = !onSparkleSpot(here, at)
+                    if (r.sparkleOffSpot) MacroLog.i("the sparkle at ${fmt(at)}: the party is not seen on the spot (${here?.let { fmt(it) } ?: "not read"})")
+                }
             }
             if (seen.isEmpty() && walkToLight(r, ms, at, lights, until)) seen = twinkles(ctx)
             if (seen.isEmpty()) { MacroLog.i("no sparkle light by the party"); continue }
@@ -7004,6 +7030,7 @@ object AnotherDungeon {
     private const val WRONG_STREETS = 2
     /** The party counts as on a sparkle's spot within this much of the area map. */
     private const val SPARKLE_ON_SPOT = 0.008
+    private const val SPARKLE_SEEN_ON = 0.012
     /** Where the look around a sparkle's spot stands, map units from the spot at walk scale 1, left negative. */
     private val SPARKLE_SWEEP = doubleArrayOf(0.0, -0.008, 0.008, -0.016, 0.016)
     /** The shortest hold that moves the party every time, and the most time one sparkle stop gets. */

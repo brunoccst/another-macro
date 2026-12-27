@@ -6,7 +6,7 @@
 name: wyrmrest-isle-dragons-depths
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Wyrmrest Isle - Dragon's Depths. All chests (battles on the way), then the boss."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
 # each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by
 # `another-macro dungeon-draft` from docs/knowledge-base/dungeons/wyrmrest-isle-dragons-depths.md and not checked on the phone

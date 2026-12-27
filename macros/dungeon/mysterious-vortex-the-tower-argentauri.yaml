@@ -6,7 +6,7 @@
 name: mysterious-vortex-the-tower-argentauri
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - The Tower Argentauri. Takes the portal, then the sparkles and the boss, looking for the chests whose spots are not known."
-options: [sparkles, without_chests]
+options: [sparkles, sparkles_recheck, without_chests]
 without: [cat_ticket]
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
 # each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by

@@ -6,7 +6,7 @@
 name: present-garulea-continent
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Present Garulea Continent. 3 maps picked at their doors (chest maps first), then a boss."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 without: [red_key, defeat_all, clear_max_battles]
 params:
   from: {help: 'First part: 1 = start map, 2 to 4 = picked maps, 5 = boss. Past 1 no key is spent.'}

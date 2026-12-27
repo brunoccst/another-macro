@@ -6,7 +6,7 @@
 name: burning-kurosagi-castle
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Burning Kurosagi Castle. All chests (battles on the way), then the boss."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 without: [green_key]
 params:
   red_key: {default: true}

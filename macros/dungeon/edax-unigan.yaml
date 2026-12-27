@@ -6,7 +6,7 @@
 name: edax-unigan
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Edax Unigan. The chosen area's chests and boss; the way through the hub is searched on the first runs."
-options: [area, sparkles]
+options: [area, sparkles, sparkles_recheck]
 without: [red_key, defeat_all, clear_max_battles]
 params:
   area: {default: transforming_battleship, choices: [transforming_battleship, tree_of_time, xeno_domain], help: Chest area. Only the first is open from the start; a locked one stops the run in the hub.}
