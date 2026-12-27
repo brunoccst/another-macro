@@ -185,7 +185,7 @@ object HowItWorks {
                         "Yes only to a question that asks to buy, use or give nothing; unknown names: the door the party stands at, told in the outcome")
                 }
                 m.path != null -> {
-                    if (m.barePath != null) sub += Step("The route has the sparkle stops unless sparkles are switched off, or an earlier run saw none at any of them: then the route planned without them is walked", note = opt(listOf("sparkles", "sparkles_recheck")))
+                    if (m.barePath != null) sub += Step("The route has the sparkle stops unless sparkles are switched off, or an earlier run stood on every one and saw none: then the route planned without them is walked", note = opt(listOf("sparkles", "sparkles_recheck")))
                     // the option hunt_horrors walks the path planned with the Horrors
                     if (m.chests.isNotEmpty()) sub += Step("A chest that the walk runs into is opened there (its \"Obtained\" banner is waited for) and counts at its stop, with no search around it (the walk ends there)")
                     if (m.chests.isNotEmpty()) sub += Step("A chest with no \"!\" at its stop but in view on screen is walked to before the area map is opened")

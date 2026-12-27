@@ -125,7 +125,7 @@ possible. Kept by hand, last checked 2026-12-23.
 |---|---|---|
 | Burning Beast King's Castle | Clean run with no area map looks (2026-12-22) | Nothing known |
 | Toto Theater World | Medal mission passed with no fallbacks (2026-12-22) | See [missions](#finish-toto-theater-world) |
-| Sea of Ice | All chests; finished sparkles skipped (2026-12-23) | Fewer area map looks |
+| Sea of Ice | All chests; finished sparkles skipped (2026-12-23), only after stops with the party seen on them (2026-12-27, not run yet) | Fewer area map looks |
 | Moonlight Forest | All chests, with a false "missed chest" (2026-12-22) | Phone check of the fix |
 | Underworld | All chests (2026-12-23); sparkles 0/4, fix built | Phone run of the sparkle fix (2 green keys) |
 | Dogma Tower | Maps 1-3 have fixed paths | Fixed steps for the boss map |

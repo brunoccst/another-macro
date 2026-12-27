@@ -7,7 +7,7 @@
 name: underworld
 shared: another-dungeon
 description: "Another Dungeon: Underworld (Hard, 2 green keys). Zero Point's Sea-Drift sparkles, Demon's Den's chests, then the boss."
-options: [area, sparkles, discover_sparkles]
+options: [area, sparkles, sparkles_recheck, discover_sparkles]
 without: [red_key, defeat_all, clear_max_battles]
 params:
   area: {default: demons_den, choices: [demons_den, cathedral, tomb, ark], help: Chest area. Cathedral needs the bought ladder. Tomb uses up 1 Mural Fragment.}

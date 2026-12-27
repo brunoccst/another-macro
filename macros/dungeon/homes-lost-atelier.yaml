@@ -8,7 +8,7 @@
 name: homes-lost-atelier
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Home's Lost Atelier. A painting: Graveyard of Sorrow or Tears (every sparkle or Sword Fragment, the chest, the boss), the Shadowed Hall (sacks, waves, boss) or Glow (two areas, boss)."
-options: [route, pay_entry, glow_open, sparkles]
+options: [route, pay_entry, glow_open, sparkles, sparkles_recheck]
 without: [green_key, hunt_horrors, cat_ticket, use_fireworks, defeat_all, clear_max_battles]
 params:
   red_key: {default: true}

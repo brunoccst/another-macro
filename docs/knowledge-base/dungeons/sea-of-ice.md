@@ -289,7 +289,9 @@ Dated run notes, newest first (the facts above hold the lasting findings; supers
 #### No sparkles since 2026-11-17 (explained 2026-12-23)
 
 The game stops showing T. Black Pearls once 50 have been collected (see [Maps](#maps)). A run that sees no light at any of 5 or
-more stored stops now makes later runs walk the route without them (`sparkles_recheck` looks again).
+more stored stops, with the party seen standing on each, makes later runs walk the route without them
+(`sparkles_recheck` looks again). Since 2026-12-27 a stop the party was not seen on proves nothing, and marks stored
+before that are dropped: the next run looks once more.
 
 #### Runs 2026-12-22 (trails 21:20 and 23:04, party 10)
 

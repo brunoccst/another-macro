@@ -6,7 +6,7 @@
 name: what-the-planet-dreamt
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: What the Planet Dreamt. All chests (battles on the way), then the boss."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 without: [green_key]
 params:
   red_key: {default: true}

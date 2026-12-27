@@ -6,7 +6,7 @@
 name: mysterious-vortex-thundering-fortress
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Mysterious Vortex - Thundering Fortress. Takes the portal, then all chests (battles on the way) and the boss."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 without: [cat_ticket]
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
 # each map's layout and fixed walk. The fields: docs/dungeon-data.md. Drafted by

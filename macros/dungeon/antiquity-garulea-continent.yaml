@@ -6,7 +6,7 @@
 name: antiquity-garulea-continent
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Antiquity Garulea Continent. 3 maps picked at their doors (chest maps first), then a boss. Enter it and leave the start map by hand, then run with From = 2."
-options: [sparkles]
+options: [sparkles, sparkles_recheck]
 without: [red_key, cat_ticket, defeat_all, clear_max_battles]
 params:
   from: {help: '2 to 4 = picked maps, 5 = boss. Walk off the start map first: empty or 1 stops.'}

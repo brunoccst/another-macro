@@ -6,7 +6,7 @@
 name: forgotten-tale-unborn-visions
 shared: another-dungeon
 description: "Not tested yet. Another Dungeon: Forgotten Tale: Unborn Visions. All chests (battles on the way), then the boss."
-options: [route, sparkles]
+options: [route, sparkles, sparkles_recheck]
 params:
   route: {default: cress, choices: [cress, velvet, milla, yuri], help: Which route to take at the route choice. A locked route stops the run.}
 # The dungeon this macro runs (the another_dungeon step reads it from here: AnotherDungeon.kt):
