@@ -3162,24 +3162,46 @@ object AnotherDungeon {
     }
 
     /**
-     * A chest that shows no "!" but is in view: short holds toward it until its "!" shows. False when no closed chest is on screen
+     * A chest that shows no "!" but is in view: walks toward it until its "!" shows. False when no closed chest is on screen
      * or it did not open (the caller goes on looking). [chest] null: a chest whose spot is not known, told as opened by its banner;
-     * the walk then stops short of the [doors].
+     * the walk then stops short of the [doors]. [against]: the party was walked into its street's end that way (1 right, -1 left).
      */
-    private fun walkToSeenChest(r: Run, ms: MapSpec, chest: Point?, doors: List<Point> = emptyList()): Boolean {
+    private fun walkToSeenChest(r: Run, ms: MapSpec, chest: Point?, doors: List<Point> = emptyList(), against: Double = 0.0): Boolean {
         val l = ms.layout ?: return false
         val ctx = r.ctx
         FieldCheck.clear(ctx, "before looking for a chest", deep = true)
-        fun see(): Point? { ctx.refresh(); return PhantomCrystal.closedChests(ctx).minByOrNull { abs(it.x - 0.5) } }
-        var seen = see() ?: return false
-        MacroLog.i("no \"!\" but a closed chest is in view at x ${"%.2f".format(seen.x)}: walking to it")
         val t = table(ctx, ms)
+        // where on the screen the party stands: off the middle at a street's end, unless the view was seen to follow a walk
+        var follows = false
+        fun partyX(): Double {
+            val p = r.pos ?: return 0.5
+            val seg = Route.segOf(l, p)
+            if (follows || seg == null) return 0.5
+            return ChestSearch.partyX(p.x, l.lo(seg), l.hi(seg), t.scale)
+        }
+        fun see(party: Double): Point? { ctx.refresh(); return PhantomCrystal.closedChests(ctx).minByOrNull { abs(it.x - party) } }
+        val atWall = r.pos?.let { Route.segOf(l, it) }?.takeIf { against != 0.0 }
+        var party = if (atWall == null) partyX()
+            else ChestSearch.partyX(if (against > 0) l.hi(atWall) else l.lo(atWall), l.lo(atWall), l.hi(atWall), t.scale)
+        var seen = see(party) ?: return false
         val banners = r.obtainedBanners
+        val reliable = t.distance(RELIABLE_HOLD_MS.toDouble())
+        var turns = 0
         for (step in 0 until if (chest == null) SEARCH_CHEST_STEPS else SEEN_CHEST_STEPS) {
             val p = r.pos ?: return false
-            if (chest == null && ChestSearch.nearDoor(Point(p.x + if (seen.x > 0.5) SEEN_CHEST_STEP else -SEEN_CHEST_STEP, p.y), doors)) return false
-            r.pos = Route.hold(ctx, l, t, p, seen.x > 0.5, t.holdMs(SEEN_CHEST_STEP).toLong()) { fight(r) }
-            r.unsure = true
+            val d = ChestSearch.toChest(seen.x, party, t.scale)
+            MacroLog.i("no \"!\" but a closed chest is in view at x ${"%.2f".format(seen.x)}, the party at about ${"%.2f".format(party)}: walking to it")
+            // a short walk steps back first, or goes past: never onto a way off the map
+            var noRoom = false
+            if (chest == null) {
+                val way = if (d > 0) 1.0 else -1.0
+                if (ChestSearch.nearDoor(Point(p.x + d, p.y), doors)) return false
+                if (abs(d) < reliable && ChestSearch.nearDoor(Point(p.x - way * reliable, p.y), doors)) {
+                    if (ChestSearch.nearDoor(Point(p.x + d + way * reliable, p.y), doors)) return false
+                    noRoom = true
+                }
+            }
+            stepNear(r, ms, d, noRoom)
             if (chest == null) {
                 waitBubble(r, 1.5)
                 if (r.obtainedBanners > banners) return true
@@ -3187,10 +3209,13 @@ object AnotherDungeon {
                 r.searched += "map ${r.map + 1}: walked to the chest seen on screen at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) (no \"!\" at its spot)"
                 return true
             }
-            // the party walked past it or it left the view: it is not this way
-            val next = see() ?: break
-            if ((next.x > 0.5) != (seen.x > 0.5) && abs(next.x - 0.5) > SEEN_CHEST_PAST) break
-            seen = next
+            // the chest moved on the screen: the view follows the party, which is then in the middle
+            val was = seen
+            seen = see(party) ?: break
+            if (!Twinkle.unmoved(was.x, listOf(seen.x))) follows = true
+            party = partyX()
+            // walked past it twice: its "!" does not come
+            if ((seen.x > party) != (d > 0) && ++turns >= 2) break
         }
         return false
     }
@@ -3323,7 +3348,7 @@ object AnotherDungeon {
             }
         }
         // the chest itself may be on screen: walk to it before any look at the area map
-        if (walkToSeenChest(r, ms, chest)) { r.chestsDone++; ctx.count("chests"); return }
+        if (walkToSeenChest(r, ms, chest, against = toWall)) { r.chestsDone++; ctx.count("chests"); return }
         // from here on the chest is looked for around its spot (a fallback): the run's report says so
         val looked = "map ${r.map + 1}: looked for the chest at (${"%.3f".format(chest.x)}, ${"%.3f".format(chest.y)}) around its spot (no \"!\" there)"
         r.searched += looked
@@ -3357,7 +3382,9 @@ object AnotherDungeon {
                 if (Route.readAtChest(d, r.lastDir, t.scale, Route.atEnd(l0, at, r.lastDir))) {
                     if (r.spec.drafted) break else continue
                 }
-                r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
+                // the first try walks the difference; when that did not do it, in a way that surely moves the party
+                if (look == 0) r.pos = Route.hold(ctx, l0, t, at, d > 0, t.holdMs(abs(d)).toLong()) { fight(r) }
+                else stepNear(r, ms, d)
                 if (chestOpened(r, chest, 3.0)) { r.chestsDone++; ctx.count("chests"); return }
             }
         }
@@ -3368,16 +3395,15 @@ object AnotherDungeon {
         // against the wall there is no "ahead": the chest is behind
         if (ms.layout != null && r.pos?.let { Route.atEnd(ms.layout, it, fwd) } == true) fwd = -fwd
         // (a chest behind a door is not found by stepping along the street: the map reads above were the look)
-        val steps = if (room != null) emptyList() else listOf(1, 1, 1, -1, -1, -1, -1, -1, -1)
-        for (sgn in steps) {
-            val side = fwd * sgn
-            val p = r.pos
-            if (p != null && ms.layout != null) {
-                // (on a path the position is followed through the search too)
-                val t = table(ctx, ms)
-                r.pos = Route.hold(ctx, ms.layout, t, p, side > 0, t.holdMs(0.006).toLong()) { fight(r) }
-            } else AreaNav.hold(ctx, side, 0.006)
-            fight(r)
+        val lookScale = table(ctx, ms).scale
+        val from = r.pos?.x
+        var gone = 0.0
+        for (off in if (room != null) emptyList() else LOOK_AROUND) {
+            val to = fwd * off * lookScale
+            // (counted from where the look began, as far as the party's spot is known)
+            val here = r.pos?.x
+            stepNear(r, ms, if (from != null && here != null) from + to - here else to - gone)
+            gone = to
             if (chestOpened(r, chest, 1.5)) { r.chestsDone++; ctx.count("chests"); return }
         }
         // (where the party stands on the map tells whether the chest's spot in the dungeon data is off)
@@ -3470,7 +3496,7 @@ object AnotherDungeon {
             val at = readSpot(r, layout, r.pos ?: from, "no door sign at the side room")
             if (at != null) {
                 r.pos = at
-                if (layout.sameRoad(Route.segOf(layout, at), Route.segOf(layout, chest))) street(doorX - at.x)
+                if (layout.sameRoad(Route.segOf(layout, at), Route.segOf(layout, chest))) stepNear(r, ms, doorX - at.x)
                 else searchWalk(r, layout, Point(doorX, chest.y), "the side room's door (off its street)").also { r.pos = Point(doorX, chest.y) }
                 door = roomSign(r, inside = false, seconds = 2.5)
             }
@@ -4581,15 +4607,16 @@ object AnotherDungeon {
     /**
      * A short walk of [d] map units (right positive) by held sticks, none shorter than [RELIABLE_HOLD_MS]: a shorter one
      * can leave the party where it was ([Twinkle.walkHolds]). Then the minimap says where the party ended up.
+     * [noRoom]: no step back first, for another reason than the street's end.
      */
-    private fun stepBy(r: Run, ms: MapSpec, d: Double) {
+    private fun stepBy(r: Run, ms: MapSpec, d: Double, noRoom: Boolean = false) {
         val ctx = r.ctx
         val t = table(ctx, ms)
         val l = ms.layout
         val reliable = t.distance(RELIABLE_HOLD_MS.toDouble())
         val here = r.pos
         // no room behind the party for the step back: go past first, then come back
-        val blocked = l != null && here != null && abs(Route.walked(l, here, d < 0, reliable).x - here.x) < reliable * 0.8
+        val blocked = noRoom || l != null && here != null && abs(Route.walked(l, here, d < 0, reliable).x - here.x) < reliable * 0.8
         val holds = Twinkle.walkHolds(d, reliable, t.minWalk, blocked)
         for (h in holds) {
             val p = r.pos
@@ -4602,6 +4629,14 @@ object AnotherDungeon {
         if (holds.isEmpty() || l == null) return
         val at = Route.seen(ctx, l, listOfNotNull(r.pos), "after a walk at a sparkle") { null } ?: return
         Route.segOf(l, at)?.let { seg -> r.pos = l.snap(seg, at.x); r.planPos = r.pos; r.unsure = false; r.lastDir = 0.0 }
+    }
+
+    /** [stepBy] around a stop of the stored path: the next leg is still counted from the stop, from a fresh read of the party's spot. */
+    private fun stepNear(r: Run, ms: MapSpec, d: Double, noRoom: Boolean = false) {
+        val plan = r.planPos
+        stepBy(r, ms, d, noRoom)
+        r.planPos = plan
+        r.unsure = r.pos != null
     }
 
     /**
@@ -5291,6 +5326,15 @@ object AnotherDungeon {
                 p = Route.hold(ctx, l, t, p, rest > 0, t.holdMs(abs(rest) + if (s != null && (abs(x - l.lo(s)) < 1e-6 || abs(x - l.hi(s)) < 1e-6)) t.wallMargin else 0.0).toLong()) { fight(r) }
             }
         }
+        val reliable = t.distance(RELIABLE_HOLD_MS.toDouble())
+        /** [walkTo] for a short way that a plain hold did not move the party: a step back first (or past [x], with no room behind). */
+        fun stepTo(x: Double) {
+            val d = x - p.x
+            val blocked = abs(Route.walked(l, p, d < 0, reliable).x - p.x) < reliable * 0.8
+            val holds = Twinkle.walkHolds(d, reliable, t.minWalk, blocked)
+            if (holds.size > 1) walkTo(Route.walked(l, p, holds[0] > 0, abs(holds[0])).x)
+            walkTo(x)
+        }
         /**
          * Takes item stairs from [plan] to [next]: a flick, and when the party does not move, the "!" there (only a question
          * about opening it is answered Yes) and a flick again, then the same a little to either side.
@@ -5393,13 +5437,23 @@ object AnotherDungeon {
                     // it aims at the same spot again (up to STAIRS_TRIES tries in all)
                     val offsets = listOf(0.0, -0.006, 0.006, -0.012, 0.012)
                     var offsetIdx = 0
+                    // a short walk to the stairs that a later read shows did not move the party: the next ones step back first
+                    var stepBack = false
+                    var shortFrom: Double? = null
+                    fun noteRead(x: Double) {
+                        if (!stepBack && shortFrom?.let { abs(x - it) < t.minWalk } == true) {
+                            stepBack = true
+                            MacroLog.i("the short walk to the stairs did not move the party: stepping back first from now on")
+                        }
+                    }
                     for (attempt in 1..STAIRS_TRIES) {
                         val stairsPart = ctx.timings.begin(if (attempt == 1) "stairs" else "stairs again")
                         try {
                             // stairs only take the party standing on them
                             val at = plan.x + offsets[offsetIdx]
                             var offTarget = false
-                            if (abs(p.x - at) >= t.minWalk) walkTo(at)
+                            shortFrom = p.x.takeIf { measured(r, p) && abs(it - at) >= t.minWalk && abs(it - at) < reliable }
+                            if (abs(p.x - at) >= t.minWalk) { if (stepBack) stepTo(at) else walkTo(at) }
                             offTarget = abs(p.x - at) > STAIRS_OFF_TARGET
                             // a battle on the walk to the stairs: read where it left the party and walk on to them
                             // before flicking (a flick from the wrong spot is a wasted try). A hold's last moment often
@@ -5444,6 +5498,7 @@ object AnotherDungeon {
                                 val off = mini?.takeIf { AreaNav.align == null }?.let { Route.stairsMiss(l, plan, at, it.at, STAIRS_OFF_TARGET) }
                                 if (off != null) {
                                     MacroLog.i("flick ${st} (try $attempt) did not move the view: the minimap shows x ${"%.3f".format(off.x)}, walking to the stairs ${"%.3f".format(at)}")
+                                    noteRead(off.x)
                                     p = off; r.readAt = off; offsetIdx = usedIdx
                                     Route.unseen = false
                                     continue
@@ -5475,6 +5530,7 @@ object AnotherDungeon {
                                 // a read well off the flicked-at spot explains the miss: the same offset again
                                 if (Route.stairsMiss(l, plan, at, seen, STAIRS_OFF_TARGET) != null) offsetIdx = usedIdx
                                 MacroLog.i("still at the stairs (map shows x=${"%.3f".format(seen.x)}, stairs ${"%.3f".format(plan.x)}): again, ${if (offsetIdx == usedIdx) "at the same spot" else "a little to the side"}")
+                                noteRead(seen.x)
                                 p = Point(seen.x, plan.y)
                                 r.readAt = p
                                 Route.unseen = false
@@ -6996,9 +7052,8 @@ object AnotherDungeon {
             val at0 = r.pos
             if (attempt == 0 && at0 != null && abs(exit.x - at0.x) in 0.004..0.03 && abs(exit.y - at0.y) < 0.02) {
                 MacroLog.i("the party stands at x ${"%.3f".format(at0.x)}, the exit's spot is ${"%.3f".format(exit.x)}: a short walk there")
-                AreaNav.hold(ctx, if (exit.x > at0.x) 1.0 else -1.0, abs(exit.x - at0.x))
+                stepBy(r, ms, exit.x - at0.x)
                 fight(r)
-                r.pos = Point(exit.x, at0.y)
                 continue
             }
             if (arrow == null && laterPush != 0.0) {
@@ -7013,7 +7068,7 @@ object AnotherDungeon {
             when (attempt) {
                 3 -> AreaNav.flick(ctx, up = false)
                 5 -> AreaNav.flick(ctx, up = true)
-                else -> AreaNav.hold(ctx, if (attempt < 3) -toward else toward, 0.008)
+                else -> stepBy(r, ms, (if (attempt < 3) -toward else toward) * EXIT_NUDGE * table(ctx, ms).scale)
             }
             fight(r)
         }
@@ -7045,7 +7100,7 @@ object AnotherDungeon {
      * The map units one screen width shows at walk scale 1 (the distance to a thing seen on screen, corrected by each
      * new look), the shortest and longest walk toward a light, and the most walks toward one.
      */
-    private const val SCREEN_MAP = 0.04
+    private const val SCREEN_MAP = ChestSearch.SCREEN_MAP
     private const val LIGHT_MIN = 0.006
     private const val LIGHT_MAX = 0.024
     private const val LIGHT_STEPS = 3
@@ -7155,12 +7210,14 @@ object AnotherDungeon {
     /** The next stair offset to try: the same one when the last flick did not use it (party off target, or a battle). */
     internal fun nextOffset(idx: Int, size: Int, used: Boolean): Int = if (used && idx < size - 1) idx + 1 else idx
 
-    /** The short holds toward a chest seen on screen: their length (map x), how many, and how far past the middle counts as passed. */
-    private const val SEEN_CHEST_STEP = 0.006
-    private const val SEEN_CHEST_STEPS = 6
-    private const val SEEN_CHEST_PAST = 0.1
-    /** A chest of unknown spot can be seen from further off; one map's search is given up after this long. */
-    private const val SEARCH_CHEST_STEPS = 16
+    /** The most walks toward a chest seen on screen: at a stored spot, and for one whose spot is not known. */
+    private const val SEEN_CHEST_STEPS = 4
+    private const val SEARCH_CHEST_STEPS = 6
+    /** Where the look around a chest's spot stands, map units at walk scale 1 from where it began, the way walked first. */
+    private val LOOK_AROUND = listOf(0.009, 0.018, -0.009, -0.018)
+    /** One walk of the look for an exit's sign, map units at walk scale 1. */
+    private const val EXIT_NUDGE = 0.008
+    /** One map's search for chests is given up after this long. */
     private const val CHEST_SEARCH_MS = 240_000L
 
     /** Fights on one map before it is taken as cleared even without the banner (a safety cap). */
