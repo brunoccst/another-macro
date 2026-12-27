@@ -357,6 +357,7 @@ currencies themselves.
 |---|---|
 | Guard in the core (macro-forge), `safety.guarded_words` here | Built in draft pull requests, waits until after 2027-01-02: the core bump installs the app |
 | Macros that spend other currencies check item, price and currency | Checked in the code 2026-12-27 |
+| Chronos Stone icon crop (`chronos_stone_icon`), for a price shown with no word | Not captured: needs the phone |
 | Phone check of the guard | Not run |
 
 ## Buy the weekly keys

@@ -48,6 +48,8 @@ safety:
   premium_words: [chronos stone, tsubura, paid stone]
   # the purchase guard (the app's own): nothing may spend or buy these, by hand or in a macro
   guarded_words: [chronos stone, paid stone]
+  # its picture beside a price that names no word (skipped until the crop is captured)
+  guarded_pictures: [chronos_stone_icon]
   # anywhere on screen: the premium currency is a reward being received, not spent
   reward_words: [reward for watching, just for watching, rewards by watching, rewards received]
   # the paid shop: while this template shows, only shop_safe templates are tapped
