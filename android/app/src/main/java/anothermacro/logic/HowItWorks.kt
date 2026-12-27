@@ -156,6 +156,8 @@ object HowItWorks {
                     else if (m.ways.size == 2) "; of the map's two ways the one the party came in at is the arrival, the other the exit" else "") +
                     "; with no stored arrival the party's spot is used, and an exit no stored street leads to is searched by the area map after the chests"
                 else "no stored streets to line up") +
+                (if (m.layout != null && m.steps == null && !m.scaleMeasured) ". How far a hold walks on this map is not stored: it is measured on the way from the minimap, " +
+                    "and once ${ScaleLearn.NEEDED} walks agree on something over ${(ScaleLearn.OFF * 100).toInt()}% off, the run walks by that and the outcome says to store it" else "") +
                 ". At most 3 tries at the exit, 2 empty looks around and 10 minutes without battles; then it stops and says where the party is")
             // a map whose enemies run out: the ones the walk to the stops didn't meet, before the exit
             val enemiesLeft = if (m.enemies && !m.boss && m.layout != null && m.steps == null) {
