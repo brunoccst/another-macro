@@ -161,6 +161,7 @@ class ItemCardsTest {
         ).single()
         assertEquals("INT/SPD Badge", name("ONTSPD Badge").name)
         assertEquals("END/PWR Badge", name("ENDPWR Badge").name)
+        assertEquals("SPR/INT Badge", name("SPRTNT Badge").name)
         assertEquals("INT+ / HP Halved Badge", name("NT+/ HP Halyed Badge").name)
         assertEquals("END+ / HP Halved Badge", name("END+ /HP Halved Badge").name)
         assertEquals("HP +2000, MP -50%", name("HP+/ MP Halved Badge").detail)
