@@ -299,7 +299,8 @@ it works and fits a category (Daily, Another Dungeon, Farming, Game, Basic), pub
   the macro; the pack check refuses it).
 - Generic: party slots and skill numbers, never character names. A user's own choices
   (e.g. skill 4 for slot 1) are options they set in the app, which keeps them per macro.
-- Never spend premium currency or confirm a purchase (the app refuses taps in the shop anyway).
+- Never spend Chronos Stones or real money (the app refuses it). Before spending any other currency, read the item,
+  the price and the currency: the app does not check those ([AGENTS.md](../AGENTS.md) 5.3).
 - `python -m pytest -q tests/test_macro_pack.py` checks the set: YAML, names, groups, template
   folders, and that every `run:` / routine step names a macro that exists.
 

@@ -70,8 +70,8 @@ Where to start each macro:
 | `phantom-crystal` | next to the shining Another Dungeon door, holding a White Key |
 | `grind-battles` | a map with random encounters |
 
-The app never spends premium currency or confirms a purchase, and the dungeon macros stop at
-0 keys instead of buying more.
+The app never lets Chronos Stones or real money be spent, and nothing can allow it. Other currencies are
+checked by the macro that spends them. The dungeon macros stop at 0 keys instead of buying more.
 
 ## 4. Optional: let Claude drive the phone
 

@@ -15,7 +15,8 @@ class AppProfileTest {
 
     @Test fun theGamesPremiumCurrencyIsGuarded() {
         assertTrue(ClaudeSafety.judge(listOf(line("Purchase for 500 Chronos Stones?", 0.5, 0.4), line("OK", 0.6, 0.7)), Point(0.6, 0.7)) is ClaudeSafety.Verdict.Refuse)
-        assertTrue(ClaudeSafety.judge(listOf(line("Chronos Stone x50", 0.5, 0.3)), Point(0.5, 0.8)) is ClaudeSafety.Verdict.Confirm)
+        // a balance in the top bar is not an offer
+        assertTrue(ClaudeSafety.judge(listOf(line("Chronos Stone 50", 0.8, 0.03)), Point(0.5, 0.8)) !is ClaudeSafety.Verdict.Refuse)
     }
 
     @Test fun commercialRewardsInChronosStonesDontAsk() {
