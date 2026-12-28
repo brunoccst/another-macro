@@ -119,6 +119,15 @@ made-up dungeon with one map and one chest.
 | ![A character strikes an enemy; four skills are shown below](media/dungeon-run-3.jpg) | **Fights.** A battle can start on the way. It uses the skills set in the macro's options, then walks on from where the party stands. |
 | ![A message lists the result, chests, battles and items](media/dungeon-run-4.jpg) | **Reports.** The message lists the chests, battles, items and where the time went. A missed chest or a search for the way is named here too. |
 
+The [clickable page](https://brunoccst.github.io/another-macro/try/) plays a mock run like this in the browser:
+
+| | |
+|---|---|
+| ![The floating menu is open and the macro list shows](media/try-a-macro-1.jpg) | Pick the macro from the floating menu. |
+| ![The party walks and the log line names the stop](media/try-a-macro-2.jpg) | ▶ starts it. |
+| ![A battle against a made-up enemy](media/try-a-macro-3.jpg) | It fights on the way. |
+| ![The message that lists the result](media/try-a-macro-4.jpg) | It reports what it got. |
+
 ### Where the walk comes from
 
 ```mermaid
