@@ -50,8 +50,9 @@ def test_demo_media_is_drawn_here_and_small():
         if path.parent != MEDIA:
             continue
         demo = path.stem.rstrip("0123456789").rstrip("-")
-        if not (MEDIA / demo / "scene.js").exists():
-            problems.append(f"{path.name}: no docs/media/{demo}/scene.js that draws it")
+        # a demo of a page that runs in the browser is filmed from the page itself, by its record.js
+        if not any((MEDIA / demo / script).exists() for script in ("scene.js", "record.js")):
+            problems.append(f"{path.name}: no docs/media/{demo}/scene.js or record.js that makes it")
         if path.stat().st_size > MAX_MEDIA_BYTES.get(path.suffix, 0):
             problems.append(f"{path.name}: too big, or not a demo format")
         if f"media/{path.name}" not in docs:
