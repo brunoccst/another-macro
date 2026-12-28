@@ -37,6 +37,13 @@ dungeon's panel.
 
 [▶ Play it with sound](https://brunoccst.github.io/another-macro/#travel) · [The basic macros](docs/writing-scenarios.md#basic-macros-reuse-them-dont-copy-them)
 
+**Try it yourself.** A clickable page: pick a dungeon macro from the floating menu, set its options, then start,
+pause and stop it.
+
+[![The clickable page: the floating menu is opened, frostveil-hollow is picked and started, and the party walks, fights and opens a chest](docs/media/try-a-macro.webp)](https://brunoccst.github.io/another-macro/try/)
+
+[▶ Try a macro in your browser](https://brunoccst.github.io/another-macro/try/) · [With sound, as a video](https://brunoccst.github.io/another-macro/#try-a-macro)
+
 <sub>The demos are mock-ups drawn for this project: the places, characters, enemy and music are made up, not the game's.</sub>
 
 ## Quick start

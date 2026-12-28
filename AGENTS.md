@@ -64,6 +64,7 @@ Run these from the repository root.
 | `docs/progress.md` | Progress per process and task. After a new dungeon doc, dungeon macro or cat route, run `another-macro progress --write`; change its hand-kept tables when a state changes (tests check the generated ones). A pull request that changes a task listed there updates it too (user, 2026-12-23) |
 | `docs/writing-scenarios.md` | This game's macro steps, the macro library's rules, input notes, run trails |
 | `docs/setup-android.md` | Phone setup |
+| `docs/try/` | The clickable demo page (GitHub Pages). `menu.js`, `menu.css` and `sound.js` are copies of macro-forge's: change them there first |
 | `docs/releases/<tag>.md` | Release notes for a version |
 | `core/` | The `macro-forge` submodule. Macro format: `core/docs/writing-macros.md`. Logic pack: `core/docs/android-app.md` |
 | `wrangler.toml` | Deploys `core/relay/` as this app's relay Worker |
@@ -174,7 +175,8 @@ These hold for macros you write and for any phone work you do.
   reviewer can check it there.
 - Every feature has a demo in `docs/media/`, shown where the README or a doc explains the feature, for people reading
   the repository. A new or changed feature updates its demo in the same pull request.
-- A demo is drawn by its `scene.js` and scored by its `sound.py`: mock art and music made for this project, close to
+- A demo is drawn by its `scene.js` and scored by its `sound.py` (a demo of a page that runs in the browser, such
+  as the clickable `docs/try/`, is filmed from the page itself by its `record.js`): mock art and music made for this project, close to
   how the game looks and sounds, never a screenshot or a game asset. Places, characters and items are made up; the
   app's buttons and words are the real ones, taken from the code. What the demos share is in
   `docs/media/shared/art.js`.
