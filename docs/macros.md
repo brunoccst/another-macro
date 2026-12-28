@@ -242,6 +242,85 @@ One macro opens the game up to the field, another closes it the clean way.
 | ![The Close the app box with Yes being tapped](media/start-stop-3.jpg) | **Closing:** Back on the field, then Yes (`stop-game`). |
 | ![The end message: the game is off](media/start-stop-4.jpg) | **Reports** that the game is off. |
 
+### Running only part of a dungeon
+
+A dungeon run can be only some of its maps (`from`, `to`), as often as you like (`repeat`), and without opening
+anything (`dry_run`). A run that starts past the first map never spends a key.
+
+![The options of a made-up dungeon are set to map 3 only, twice, as a dry run; the party walks to two chests and opens neither](media/part-runs.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#part-runs)
+
+| | What the app does |
+|---|---|
+| ![The options From 3, To 3, Repeat 2 and Dry run on](media/part-runs-1.jpg) | **Takes your options:** which maps, how many passes, dry run or not. |
+| ![A chest with a "!" and the note not tapped](media/part-runs-2.jpg) | **Dry run:** walks the stored route and taps no chest. |
+| ![The party walks back through the cave](media/part-runs-3.jpg) | **Repeat:** walks back to where the map was entered and goes again. |
+| ![The end message of a part run](media/part-runs-4.jpg) | **Reports** a part run, kept out of par times and Statistics. |
+
+### The Phantom Crystal Dimension
+
+`phantom-crystal` takes every chest and paw stamp of each world a White Key opens. The world and item names in the
+demo are made up.
+
+![Three made-up worlds, each with a chest, two of them with a cat, and a message that leaves the last choice to you](media/crystal-worlds.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#crystal-worlds)
+
+| | What the app does |
+|---|---|
+| ![A violet cave with a chest, a cat and a ring of light](media/crystal-worlds-1.jpg) | **Walks the stored route** of the world it is in. |
+| ![A green cave with a chest and a cat](media/crystal-worlds-2.jpg) | **Takes every chest and paw stamp.** |
+| ![A red cave marked Last World](media/crystal-worlds-3.jpg) | **Takes the way on** until the last world. |
+| ![The end message that leaves the choice to you](media/crystal-worlds-4.jpg) | **Stops** before the free book, which you choose yourself. |
+
+### The medal missions
+
+`toto-theater-world` buys its pass, reads the mission, finds the medals and greets the four keepers before the exit.
+The theater in the demo is made up.
+
+![A pass is bought, a mission read, three medals found on fixed walks and four keepers greeted](media/medal-missions.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#medal-missions)
+
+| | What the app does |
+|---|---|
+| ![A shop box that offers the pass for ten medals](media/medal-missions-1.jpg) | **Buys the pass**, only after it reads the name and the price. |
+| ![A mission box asking for three medals](media/medal-missions-2.jpg) | **Reads the mission.** |
+| ![The party walks a theater floor to a light](media/medal-missions-3.jpg) | **Finds the medals:** one look at the area map, then fixed walks. |
+| ![The party passes four keepers on the way to a door](media/medal-missions-4.jpg) | **Greets the keepers** and leaves by the exit. |
+
+### Dungeons with their own rules
+
+`ruins-of-rucyana` reads what the exit asks for and takes the Treasure Room on the way. `homes-lost-atelier` enters a
+painting for its sparkles, chest and boss. Neither is tested on the phone yet. The places in the demo are made up.
+
+![An inscription is read in a manor, chests are opened, then the party enters a painting and beats its boss](media/manor-and-paintings.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#manor-and-paintings)
+
+| | What the app does |
+|---|---|
+| ![A box with an inscription](media/manor-and-paintings-1.jpg) | **Reads the inscription** at the exit. |
+| ![The party opens a chest in a stone hall](media/manor-and-paintings-2.jpg) | **Takes every outer chest** in a stored order. |
+| ![The party stands before a large painting](media/manor-and-paintings-3.jpg) | **Enters the painting.** |
+| ![The party fights a crystal golem](media/manor-and-paintings-4.jpg) | **Sparkles, chest, then the boss.** |
+
+### Item lists
+
+`list-items` reads the lists of the Items menu and saves them on the phone, so you can search them in the app.
+
+![The Items menu's lists are scrolled and read, then searched on the macro's page](media/item-lists.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#item-lists)
+
+| | What the app does |
+|---|---|
+| ![The Items menu's categories](media/item-lists-1.jpg) | **Opens the Items menu** and each list you switched on. |
+| ![A list of made-up materials with their amounts](media/item-lists-2.jpg) | **Scrolls the list** and reads names and amounts. |
+| ![The end message that names the lists saved](media/item-lists-3.jpg) | **Reports** what was saved. |
+| ![A search for silver over the saved lists](media/item-lists-4.jpg) | **Search** every saved list without opening the game. |
+
 ## Another Dungeons: one macro per dungeon
 
 The goal is a macro for every Another Dungeon. The full list (82 dungeons) is
