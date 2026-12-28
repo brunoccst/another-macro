@@ -19,9 +19,9 @@ write new macros, through the app's phone connector.
 **A dungeon run.** One tap on ▶, and the app walks the party to the chest, opens it, wins the battle on the way
 and reports what it got. The line at the top right says what it is doing.
 
-[![A dungeon run: ▶ is tapped, the party walks to a chest, opens it, wins a battle, and a message lists the result](docs/media/dungeon-run.webp)](docs/media/dungeon-run.mp4)
+[![A dungeon run: ▶ is tapped, the party walks to a chest, opens it, wins a battle, and a message lists the result](docs/media/dungeon-run.webp)](https://brunoccst.github.io/another-macro/#dungeon-run)
 
-[▶ Play it with sound](docs/media/dungeon-run.mp4) · [How a dungeon run works, step by step](docs/writing-scenarios.md#what-a-dungeon-run-looks-like)
+[▶ Play it with sound](https://brunoccst.github.io/another-macro/#dungeon-run) · [How a dungeon run works, step by step](docs/writing-scenarios.md#what-a-dungeon-run-looks-like)
 
 <sub>The demo is a mock-up drawn for this project: the place, characters, enemy and music are made up, not the game's.</sub>
 

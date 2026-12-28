@@ -109,7 +109,7 @@ maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#
 
 ![A dungeon run from the tap on ▶ to the result message](media/dungeon-run.webp)
 
-[▶ Play it with sound](media/dungeon-run.mp4). The demo is a mock-up drawn for this project; "Frostveil Hollow" is a
+[▶ Play it with sound](https://brunoccst.github.io/another-macro/#dungeon-run). The demo is a mock-up drawn for this project; "Frostveil Hollow" is a
 made-up dungeon with one map and one chest.
 
 | | What the app does |

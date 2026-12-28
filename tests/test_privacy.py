@@ -43,7 +43,8 @@ def test_no_run_data_or_keys_committed():
 
 def test_demo_media_is_drawn_here_and_small():
     """A demo file comes from its drawing script (never a screenshot), is small, and a doc shows it."""
-    docs = "".join(p.read_text(encoding="utf-8") for p in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")])
+    pages = [ROOT / "README.md", ROOT / "docs" / "index.html", *(ROOT / "docs").rglob("*.md")]
+    docs = "".join(p.read_text(encoding="utf-8") for p in pages)
     problems = []
     for path in _tracked("docs/media/*"):
         if path.parent != MEDIA:
