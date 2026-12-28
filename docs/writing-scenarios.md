@@ -105,6 +105,20 @@ Per map, the data holds the streets (`segs`), the stairs (`links`), the stops (`
 where the party arrives and where the exit is. Some maps are done by fixed moves (`steps`) instead, and most boss
 maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#a-map).
 
+### What a dungeon run looks like
+
+![A dungeon run from the tap on ▶ to the result message](media/dungeon-run.webp)
+
+[▶ Play it with sound](media/dungeon-run.mp4). The demo is a mock-up drawn for this project; "Frostveil Hollow" is a
+made-up dungeon with one map and one chest.
+
+| | What the app does |
+|---|---|
+| ![The party walks to a chest with a "!" over it](media/dungeon-run-1.jpg) | **Walks to the stop.** ▶ starts the macro and the buttons fold away. The ring turns blue, and the line beside it names the map and the stop. The walk is the map's stored `path:`. |
+| ![The chest is open and a banner names the item](media/dungeon-run-2.jpg) | **Opens the chest.** It finds the "!" on the screen and taps it, never a guessed spot. The "Obtained" banner is read for the result message. |
+| ![A character strikes an enemy; four skills are shown below](media/dungeon-run-3.jpg) | **Fights.** A battle can start on the way. It uses the skills set in the macro's options, then walks on from where the party stands. |
+| ![A message lists the result, chests, battles and items](media/dungeon-run-4.jpg) | **Reports.** The message lists the chests, battles, items and where the time went. A missed chest or a search for the way is named here too. |
+
 ### Where the walk comes from
 
 ```mermaid
