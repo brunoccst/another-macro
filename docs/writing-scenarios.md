@@ -293,6 +293,28 @@ grind-battles walking would lose. Its fights are the battle macro's step with th
 dungeon's boss skills when set; the dungeon runs that step itself (not the macro) because it
 must tell the boss by its name on the first turn and read the White Key off the results.
 
+![Travel by the World Map to the dungeon door, then the dungeon's panel](media/travel.webp)
+
+`teleport` and `dungeon-door` in one run ([▶ with sound](https://brunoccst.github.io/another-macro/#travel)). The demo is a mock-up drawn for this project.
+
+| | What the app does |
+|---|---|
+| ![A made-up world map with the "???" tab picked](media/travel-1.jpg) | **Picks the era and the place** on the World Map. |
+| ![The party stands by a glowing door with a "!" over it](media/travel-2.jpg) | **Walks to the door** from where the trip ends, until its "!" shows. |
+| ![The door's own map with three made-up dungeons](media/travel-3.jpg) | **Picks the dungeon** on the door's map. |
+| ![The end message: at the dungeon's door panel](media/travel-4.jpg) | **Stops with the dungeon's panel open** and says so. |
+
+`daily-routine` chains them with the daily macros ([▶ with sound](https://brunoccst.github.io/another-macro/#daily-routine)):
+
+![The daily routine from one tap to its end message](media/daily-routine.webp)
+
+| | Step |
+|---|---|
+| ![The login bonus box with a Watch Video button](media/daily-routine-1.jpg) | Opens the game and takes the login bonus. |
+| ![A dungeon chest being opened](media/daily-routine-2.jpg) | Spends the dungeon keys. |
+| ![The video rewards, three of five chests open](media/daily-routine-3.jpg) | Watches the video rewards. |
+| ![The message that lists every step of the routine](media/daily-routine-4.jpg) | Reports every step. |
+
 ### Library macros and custom macros
 
 What Claude and the user make is for every user, so it belongs here. A macro Claude saves on the

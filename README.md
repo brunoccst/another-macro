@@ -17,13 +17,27 @@ write new macros, through the app's phone connector.
 ## See it in action
 
 **A dungeon run.** One tap on ▶, and the app walks the party to the chest, opens it, wins the battle on the way
-and reports what it got. The line at the top right says what it is doing.
+and reports what it got. The line at the bottom right says what it is doing.
 
 [![A dungeon run: ▶ is tapped, the party walks to a chest, opens it, wins a battle, and a message lists the result](docs/media/dungeon-run.webp)](https://brunoccst.github.io/another-macro/#dungeon-run)
 
 [▶ Play it with sound](https://brunoccst.github.io/another-macro/#dungeon-run) · [How a dungeon run works, step by step](docs/writing-scenarios.md#what-a-dungeon-run-looks-like)
 
-<sub>The demo is a mock-up drawn for this project: the place, characters, enemy and music are made up, not the game's.</sub>
+**The daily routine.** One tap, and it opens the game, spends the dungeon keys, watches the videos, finds today's
+cat, claims the inbox, closes the game and reports each step.
+
+[![The daily routine: the game opens, a dungeon key is spent, videos are watched, a cat is found, the inbox is claimed and a message lists every step](docs/media/daily-routine.webp)](https://brunoccst.github.io/another-macro/#daily-routine)
+
+[▶ Play it with sound](https://brunoccst.github.io/another-macro/#daily-routine) · [Every macro](docs/macros.md)
+
+**Travel to a dungeon.** The app opens the World Map, goes to the Spacetime Rift, walks to the door and opens the
+dungeon's panel.
+
+[![Travel: the World Map opens, the party goes to the rift, walks to a glowing door and picks a dungeon on the door's map](docs/media/travel.webp)](https://brunoccst.github.io/another-macro/#travel)
+
+[▶ Play it with sound](https://brunoccst.github.io/another-macro/#travel) · [The basic macros](docs/writing-scenarios.md#basic-macros-reuse-them-dont-copy-them)
+
+<sub>The demos are mock-ups drawn for this project: the places, characters, enemy and music are made up, not the game's.</sub>
 
 ## Quick start
 
