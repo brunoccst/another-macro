@@ -148,6 +148,100 @@ with the chosen key (or skips with a Cat Express Ticket), walks fixed routes to 
 then takes the exit and fights the boss. It stops at 0 keys (never buys) and reports a White Key.
 The details are below.
 
+## See them run
+
+Mock-ups drawn for this project: every place, character, item and advert is made up.
+
+### Watching the ads
+
+The login bonus video, the five daily video chests and the shop's video. Every one is watched to its reward.
+
+![A login bonus video is watched, five video chests open and the shop's video gives a reward](media/watching-ads.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#watching-ads)
+
+| | What the app does |
+|---|---|
+| ![The login bonus box with Watch Video being tapped](media/watching-ads-1.jpg) | **Login bonus:** taps Watch Video, never Don't Watch (`start-game`, `login-ad`). |
+| ![A made-up advert with a countdown](media/watching-ads-2.jpg) | **The commercial:** lets it play, then presses Back (`watch-ad`). |
+| ![The video chests, some of them open](media/watching-ads-3.jpg) | **Video chests:** one commercial each, until none are left (`daily-ads`). |
+| ![The shop's reward box](media/watching-ads-4.jpg) | **Shop:** watches its video, takes the reward and buys nothing (`shop-ad`). |
+
+### The cat scratchbook
+
+Today's clues are read, then each cat is reached by a stored route and found.
+
+![The diary lists two cats, the party travels to each and walks a stored route to it](media/cat-scratchbook.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#cat-scratchbook)
+
+| | What the app does |
+|---|---|
+| ![The scratchbook with two made-up cats](media/cat-scratchbook-1.jpg) | **Reads today's clues** from the Diary. |
+| ![A made-up world map with one place picked](media/cat-scratchbook-2.jpg) | **Travels** to the cat's place. |
+| ![The party next to the cat, with Cat found on screen](media/cat-scratchbook-3.jpg) | **Walks the stored route** and taps the cat's bubble. |
+| ![The world map with the next place picked](media/cat-scratchbook-4.jpg) | **Goes on** until every cat is found. |
+
+### The inbox
+
+Every item not opened yet is opened, and its rewards are listed at the end.
+
+![The inbox is opened from the menu and three items are claimed one by one](media/inbox.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#inbox)
+
+| | What the app does |
+|---|---|
+| ![The game's menu with Inbox picked](media/inbox-1.jpg) | **Opens the inbox** from the menu. |
+| ![A box that lists a received item](media/inbox-2.jpg) | **Opens an item** and reads what it gave. |
+| ![The inbox with one item marked Opened](media/inbox-3.jpg) | **Next item** not marked as opened. |
+| ![The end message with the three rewards](media/inbox-4.jpg) | **Reports** what was received. |
+
+### The weekly keys
+
+The week's green and red keys, bought with Tsubura's Gems. It is the only thing the app spends a premium currency on, and it is not tested on the phone yet.
+
+![The party walks to a merchant and buys two green keys and one red key](media/weekly-keys.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#weekly-keys)
+
+| | What the app does |
+|---|---|
+| ![The party walks left to an arrow on the floor](media/weekly-keys-1.jpg) | **Walks** to the way down, then to the merchant. |
+| ![The key exchange with Green Key picked](media/weekly-keys-2.jpg) | **Picks the key by name** and sets how many can be held. |
+| ![The key exchange after two green keys were bought](media/weekly-keys-3.jpg) | **Buys** only after the confirm box names that key and price. |
+| ![The key exchange with Red Key being picked](media/weekly-keys-4.jpg) | **Then the red key.** |
+
+### Battles and parties
+
+A party is picked by its number, and every battle uses the skill you set for each slot. Another Force is used when you switch it on.
+
+![A party is picked by number, then two battles are fought with set skills and Another Force](media/battles.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#battles)
+
+| | What the app does |
+|---|---|
+| ![The party page with party 3 in front](media/battles-1.jpg) | **Picks a party** by its number (`pick-party`). |
+| ![A battle against a made-up crystal golem](media/battles-2.jpg) | **Fights** with a skill per slot (`battle`). |
+| ![A battle with the Another Force bar](media/battles-3.jpg) | **Another Force**, if switched on. |
+| ![The end message after two battles](media/battles-4.jpg) | **Reports** the battles won (`grind-battles`). |
+
+### Starting and stopping the game
+
+One macro opens the game up to the field, another closes it the clean way.
+
+![The game opens past its title screen and login bonus, then is closed with Back and Yes](media/start-stop.webp)
+
+[▶ With sound](https://brunoccst.github.io/another-macro/#start-stop)
+
+| | What the app does |
+|---|---|
+| ![The made-up game's title screen](media/start-stop-1.jpg) | **Title screen:** taps Continue once the server answers (`start-game`). |
+| ![The login bonus box](media/start-stop-2.jpg) | **Login bonus:** watches its video. |
+| ![The Close the app box with Yes being tapped](media/start-stop-3.jpg) | **Closing:** Back on the field, then Yes (`stop-game`). |
+| ![The end message: the game is off](media/start-stop-4.jpg) | **Reports** that the game is off. |
+
 ## Another Dungeons: one macro per dungeon
 
 The goal is a macro for every Another Dungeon. The full list (82 dungeons) is

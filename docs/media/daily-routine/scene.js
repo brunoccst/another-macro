@@ -3,67 +3,6 @@
 window.DEMO = { seconds: 19, stills: [2.7, 5.2, 8.0, 17.5] };
 
 const RUN = "daily-routine";
-const PARTY_Y = 492;
-
-function party(px, t, walk) {
-  for (let i = 3; i >= 0; i--) fighter(px - i * 64, PARTY_Y + (i % 2 ? 7 : -3), P[i], t * 9.5 + i * 1.1, walk, 1.06);
-}
-function hud() {
-  gameBtn(150, 472, 84, "Menu", "m");
-  gameBtn(246, 494, 62, "Map", "q");
-}
-/** The made-up town the field steps stand in. */
-const town = lay(W, H, (g) => {
-  g.fillStyle = lg(g, 0, 0, 0, 400, [0, "#2a3f7c"], [0.6, "#c07a8e"], [1, "#f2b984"]);
-  g.fillRect(0, 0, W, H);
-  const r = rng(61);
-  for (let i = 0; i < 60; i++) {
-    g.fillStyle = `rgba(255,255,255,${r() * 0.6})`;
-    g.fillRect(r() * W, r() * 170, 2, 2);
-  }
-  for (let i = 0; i < 9; i++) {
-    const x = i * 160 - 40 + r() * 40,
-      w = 110 + r() * 50,
-      y = 210 + r() * 70;
-    g.fillStyle = lg(g, 0, y, 0, 410, [0, "#e8d3b4"], [1, "#9b7f78"]);
-    g.fillRect(x, y, w, 420 - y);
-    g.fillStyle = ["#8c3f4c", "#4a5a86", "#7a5436"][i % 3];
-    g.beginPath();
-    g.moveTo(x - 16, y + 6);
-    g.lineTo(x + w / 2, y - 62);
-    g.lineTo(x + w + 16, y + 6);
-    g.fill();
-    g.fillStyle = "#ffd98a";
-    for (let k = 0; k < 2; k++) g.fillRect(x + 18 + k * (w - 62), y + 34, 26, 34);
-  }
-  g.fillStyle = lg(g, 0, 400, 0, H, [0, "#b39a86"], [1, "#3b2f3f"]);
-  g.fillRect(0, 400, W, H - 400);
-  g.strokeStyle = "rgba(40,28,40,.35)";
-  g.lineWidth = 2;
-  for (let y = 420, row = 0; y < H; y += 24 + row * 6, row++)
-    for (let x = -((row % 2) * 40); x < W; x += 80 + row * 14) g.strokeRect(x, y, 80 + row * 14, 24 + row * 6);
-});
-function fieldTown(t, walk = 0, px = 560) {
-  c.drawImage(town, 0, 0);
-  party(px, t, walk);
-  c.drawImage(vig, 0, 0);
-  hud();
-}
-function panel(x, y, w, h, title) {
-  c.fillStyle = "rgba(4,8,24,.55)";
-  c.fillRect(0, 0, W, H);
-  plate(x, y, w, h, 12, 0.96);
-  inked(title, x + w / 2, y + 40, `24px ${SF}`, "#f6f3e8", "center");
-}
-function button(x, y, w, s, on) {
-  plate(x, y, w, 50, 9, 0.95);
-  if (on) {
-    c.strokeStyle = "#ffe28a";
-    c.lineWidth = 3;
-    c.strokeRect(x - 2, y - 2, w + 4, 54);
-  }
-  inked(s, x + w / 2, y + 32, `18px ${SF}`, "#fff", "center");
-}
 
 // 1.3-3.6: the title screen, then the login bonus and its commercial
 function start(t) {
@@ -140,36 +79,6 @@ function shop(t) {
     plate(W / 2 - 250, 440, 500, 48, 9, 0.98);
     inked("You have been rewarded 10 gems", W / 2, 471, `19px ${SF}`, "#ffe9a8", "center");
   }
-}
-function cat(x, y, t) {
-  c.save();
-  c.translate(x, y);
-  c.fillStyle = "#e9a04e";
-  c.strokeStyle = "#3a2116";
-  c.lineWidth = 2.5;
-  c.beginPath();
-  c.ellipse(0, -20, 30, 21, 0, 0, 7);
-  c.fill();
-  c.stroke();
-  c.beginPath();
-  c.moveTo(-44, -44);
-  c.lineTo(-42, -66);
-  c.lineTo(-31, -55);
-  c.lineTo(-19, -66);
-  c.lineTo(-16, -44);
-  c.quadraticCurveTo(-30, -24, -44, -44);
-  c.fill();
-  c.stroke();
-  c.fillStyle = "#20172f";
-  c.fillRect(-37, -47, 4, 6);
-  c.fillRect(-27, -47, 4, 6);
-  c.lineWidth = 8;
-  c.strokeStyle = "#e9a04e";
-  c.beginPath();
-  c.moveTo(27, -22);
-  c.quadraticCurveTo(54, -30 - Math.sin(t * 5) * 6, 44, -58);
-  c.stroke();
-  c.restore();
 }
 // 10.4-12.4: today's cat
 function hunt(t) {
