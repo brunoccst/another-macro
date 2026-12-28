@@ -15,11 +15,6 @@ def test_buttons_are_the_apps():
 
 
 def test_every_file_the_page_asks_for_is_there():
-    page = (TRY / "frostveil.js").read_text(encoding="utf-8")
-    clips = re.search(r"clips: \[(.*?)\]", page).group(1)
-    loops = re.search(r"loops: \{(.*?)\}", page).group(1)
-    for name in re.findall(r'"(\w+)"', clips) + re.findall(r"(\w+):", loops):
-        assert (TRY / "sound" / f"{name}.mp3").stat().st_size, name
     index = (TRY / "index.html").read_text(encoding="utf-8")
     for name in re.findall(r'(?:src|href)="([\w./]+\.(?:js|css|webp))"', index):
         assert (TRY / name).is_file(), name

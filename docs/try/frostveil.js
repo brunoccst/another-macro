@@ -12,9 +12,7 @@
       steps: run.steps,
       options: run.options,
       length: run.length,
-      sounds: run.steps.flatMap((s) => s.sounds.map(([at, clip]) => [s.at + at, clip])),
       log: (T) => step(T).log,
-      music: (T) => (step(T).kind === "battle" && T - step(T).at < 3.1 ? "battle" : "field"),
       hold: (T) => holdPoint(run, T),
       result(T, stopped) {
         const r = tally(run, T);
@@ -36,17 +34,6 @@
     drawMoment(run || IDLE, run ? T : 0, t);
   }
 
-  // the film drives the clock itself and notes what would be heard, and when
-  const heard = [];
-  let clock = 0, playing = null;
-  const recorder = {
-    on: true,
-    start() {},
-    set(on) { this.on = on; },
-    play: (name) => heard.push([clock, name]),
-    tune: (name) => name !== playing && heard.push([clock, "tune", (playing = name)]),
-  };
-
   const menu = DemoMenu(document.getElementById("demo"), {
     appName: "Another Macro",
     lead: "Macros · Another Dungeon",
@@ -65,16 +52,8 @@
     screen: { width: W, height: H, label: "A mock game: a party of four in an ice cave" },
     draw,
     build,
-    done: "done",
-    music: "field",
-    sound: manual
-      ? recorder
-      : DemoSound({
-          dir: "sound/",
-          clips: ["step", "tap", "swoosh", "chest", "spark", "hit", "guard", "won", "done"],
-          loops: { field: 8.64, battle: 4.64 },
-        }),
     manual,
   });
-  if (manual) window.filming = { heard, tap: () => heard.push([clock, "tap"]), step: (dt) => ((clock += dt), menu.step(dt)) };
+  // a film drives the clock itself
+  if (manual) window.filming = { step: menu.step };
 }

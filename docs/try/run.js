@@ -10,6 +10,7 @@ const SKILLS = [
   { name: "Moonrift", mp: "MP 28", color: "#4a69c9", hit: 12480, share: 0.42 },
   { name: "Icebreaker", mp: "MP 34", color: "#3aa0bd", hit: 15930, share: 0.55 },
   { name: "Guard Song", mp: "MP 20", color: "#b0752f", hit: 0, share: 0 },
+  { name: "Aurora Arc", mp: "MP 40", color: "#6b4a94", hit: 17820, share: 0.6 },
 ];
 const FOE_HP = 29700;
 
@@ -17,20 +18,21 @@ function buildRun(o) {
   const steps = [];
   let T = 0, cam = 0;
   const step = (kind, d, log, more = {}) => {
-    steps.push({ kind, at: T, d, log, cam0: cam, cam1: cam, sounds: [], ...more });
+    steps.push({ kind, at: T, d, log, cam0: cam, cam1: cam, ...more });
     T += d;
     return steps[steps.length - 1];
   };
   const walk = (to, log) => {
     const d = Math.abs(to - cam) / WALK;
     const s = step("walk", d, log, { cam1: to });
-    for (let x = 0.1; x < d; x += 0.33) s.sounds.push([x, "step"]);
     cam = to;
   };
-  const skill = o.skill === "auto" ? 0 : +o.skill - 1;
+  // the box of the skill list: 0 is the normal attack
+  const skill = o.skill === "auto" ? 0 : +o.skill;
+  // how long the command screen takes before the blows: picking a skill takes longer than Attack alone
+  const lead = skill ? 2.4 : 0.4;
   const battle = () => {
-    const s = step("battle", 4, o.skill === "auto" ? "Battle: Attack" : `Battle: skills ${o.skill} 1 1 1`, { skill });
-    s.sounds = [[0, "swoosh"], [1.05, "tap"], [1.83, SKILLS[skill].hit ? "hit" : "guard"], [2.59, "hit"], [3.1, "won"]];
+    step("battle", 4 + lead, skill ? `Battle: skills 1:${skill} 2:auto 3:auto 4:auto` : "Battle: Attack", { skill, lead });
   };
   for (let n = 1; n <= o.runs; n++) {
     cam = 0;
@@ -38,12 +40,12 @@ function buildRun(o) {
     step("enter", 1.3, `${NAME}: run ${n} of ${o.runs}`);
     if (o.sparkles) {
       walk(SPARK_X - HEAD - 66, map + "sparkle 1");
-      step("spark", 1.7, map + "sparkle 1").sounds = [[0.15, "tap"], [0.4, "spark"]];
+      step("spark", 1.7, map + "sparkle 1");
     }
     walk(500, map + "chest 1/1");
     battle();
     walk(CHEST_X - HEAD - 155, map + "chest 1/1");
-    step("chest", 2.3, map + "chest 1/1").sounds = [[0.2, "tap"], [0.45, "chest"]];
+    step("chest", 2.3, map + "chest 1/1");
     if (o.defeatAll) {
       const left = map + "fighting the enemies left (back and forth)";
       walk(910, left);
@@ -57,7 +59,7 @@ function buildRun(o) {
   return { steps, length: T, options: o };
 }
 
-const IDLE = { steps: [{ kind: "stand", at: 0, d: 1, cam0: 0, cam1: 0, log: "", sounds: [] }], length: 1, options: {} };
+const IDLE = { steps: [{ kind: "stand", at: 0, d: 1, cam0: 0, cam1: 0, log: "" }], length: 1, options: {} };
 
 function stepAt(run, T) {
   let i = run.steps.findIndex((s) => T < s.at + s.d);
@@ -84,7 +86,7 @@ function tally(run, T) {
     if (part && spent) r.time[part] = (r.time[part] || 0) + spent;
     if (s.kind === "spark" && T > s.at + 0.4) got("Ice Shard", 1);
     if (s.kind === "chest" && T > s.at + 0.6) got("Frost Ore", 2), r.chests++;
-    if (s.kind === "battle" && T > s.at + 3.1) r.battles++;
+    if (s.kind === "battle" && T > s.at + 3.1 + s.lead) r.battles++;
     if (s.kind === "leave" && T >= s.at + s.d - 0.01) r.runs++;
   }
   return r;
@@ -240,8 +242,84 @@ function damage(q, n, x) {
   c.globalAlpha = 1;
 }
 
-function drawBattle(s, u, t) {
+// The command screen of a battle, where the macro's Battle step puts it (Battle.kt): four portraits, the skill row
+// that opens above them (the normal attack, then skills 1-4) and the Attack button.
+const PORTRAIT_X = [0.161, 0.267, 0.373, 0.479].map((x) => x * W), PORTRAIT_Y = 515;
+const SKILL_X = [0.177, 0.346, 0.499, 0.653, 0.807].map((x) => x * W), SKILL_Y = 437;
+function skillRow(open, lit, from) {
+  if (open <= 0) return;
+  c.save();
+  c.globalAlpha *= open;
+  SKILLS.map((k) => k.name).forEach((name, i) => {
+    // each box slides out of the portrait that was tapped
+    const x = from + (SKILL_X[i] - from) * ez(open), y = PORTRAIT_Y + (SKILL_Y - PORTRAIT_Y) * ez(open);
+    plate(x - 92, y - 27, 184, 54, 6, 0.96);
+    if (i === lit) {
+      c.strokeStyle = "#ffe28a";
+      c.lineWidth = 4;
+      c.strokeRect(x - 95, y - 30, 190, 60);
+    }
+    c.save();
+    c.translate(x - 66, y);
+    c.rotate(0.785);
+    c.fillStyle = ["#7d8597", "#4a69c9", "#3aa0bd", "#b0752f", "#6b4a94"][i];
+    c.fillRect(-11, -11, 22, 22);
+    c.strokeStyle = "#e9e2c8";
+    c.lineWidth = 1.5;
+    c.strokeRect(-11, -11, 22, 22);
+    c.restore();
+    txt(name, x - 42, i ? y - 2 : y + 6, `17px ${SF}`);
+    if (i) txt("skill " + i, x - 42, y + 18, `12px ${SN}`, "#9fd4ff");
+  });
+  c.restore();
+}
+/** The portraits and Attack: [marked] has the gold frame, [chosen] is the skill shown on the first one. */
+function commandBar(marked, chosen) {
+  PORTRAIT_X.forEach((x, i) => {
+    plate(x - 55, PORTRAIT_Y - 33, 110, 66, 8, 0.96);
+    c.save();
+    c.beginPath();
+    c.roundRect(x - 50, PORTRAIT_Y - 29, 100, 58, 6);
+    c.clip();
+    hero(x - 4, PORTRAIT_Y + 140, P[i], 0, 0, 1.25);
+    c.restore();
+    if (i === marked) {
+      c.strokeStyle = "#ffd23f";
+      c.lineWidth = 5;
+      c.strokeRect(x - 55, PORTRAIT_Y - 33, 110, 66);
+    }
+  });
+  if (chosen) {
+    plate(PORTRAIT_X[0] - 52, PORTRAIT_Y + 8, 104, 24, 5, 0.95);
+    txt("skill " + chosen, PORTRAIT_X[0], PORTRAIT_Y + 25, `14px ${SN}`, "#ffe28a", "center");
+  }
+  plate(1090, 472, 160, 52, 26, 0.96);
+  txt("Attack", 1170, 506, `22px ${SF}`, "#fff", "center");
+}
+/**
+ * The command screen [u] seconds after it came up: slot 1 is tapped, its list opens, [skill] (1-4) is picked and the
+ * list closes; then Attack (not with [attack] false). With [skill] 0 (auto) only Attack is tapped.
+ */
+function commandScreen(u, skill, attack = true) {
+  const end = skill ? 2.8 : 0.8, a = skill ? 2.25 : 0.2;
+  if (u < 0 || (attack && u >= end)) return;
+  c.save();
+  c.globalAlpha *= seg(u, 0, 0.2) * (attack ? 1 - seg(u, end - 0.2, end) : 1);
+  const open = skill ? seg(u, 0.65, 0.9) * (1 - seg(u, 1.9, 2.1)) : 0;
+  commandBar(skill && u > 0.55 && u < 2.1 ? 0 : -1, skill && u > 1.9 ? skill : 0);
+  skillRow(open, u > 1.5 ? skill : -1, PORTRAIT_X[0]);
+  c.restore();
+  if (skill) {
+    tap(PORTRAIT_X[0], PORTRAIT_Y, seg(u, 0.3, 0.75));
+    tap(SKILL_X[skill], SKILL_Y, seg(u, 1.35, 1.8));
+  }
+  if (attack) tap(1170, 498, seg(u, a, a + 0.45));
+}
+
+function drawBattle(s, now, t) {
   const sk = SKILLS[s.skill];
+  // the battle's own clock stands still while the command screen is used
+  const u = now < 1.1 ? now : Math.max(1.1, now - s.lead);
   world(s.cam0 * 0.4 + 460, t);
   snow(t, 0);
   c.fillStyle = "rgba(4,8,26,.28)";
@@ -282,43 +360,20 @@ function drawBattle(s, u, t) {
     c.fillRect(430, 70, 280 * hp, 8);
     c.globalAlpha = 1;
   }
-  // the skill cards stay clear of the bottom right corner, where the app writes its log line
-  c.globalAlpha = e * (1 - seg(u, 2.85, 3.15));
-  SKILLS.forEach((k, i) => {
-    const x = 26 + i * 184;
-    plate(x, 486, 174, 54, 5, 0.9);
-    if (i === s.skill && u > 1.1) {
-      c.strokeStyle = "#ffe28a";
-      c.lineWidth = 3.5;
-      c.strokeRect(x - 2, 484, 178, 58);
-    }
-    c.fillStyle = k.color;
-    c.save();
-    c.translate(x + 28, 513);
-    c.rotate(0.785);
-    c.fillRect(-12, -12, 24, 24);
-    c.strokeStyle = "#e9e2c8";
-    c.lineWidth = 1.5;
-    c.strokeRect(-12, -12, 24, 24);
-    c.restore();
-    txt(k.name, x + 52, k.mp ? 510 : 519, `16px ${SF}`);
-    if (k.mp) txt(k.mp, x + 52, 530, `12px ${SN}`, "#9fd4ff");
-  });
-  c.globalAlpha = 1;
-  tap(26 + s.skill * 184 + 87, 513, seg(u, 1, 1.4));
+  commandScreen(now - 0.45, s.skill);
 }
 
 function drawMoment(run, T, t) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = 1;
   const i = stepAt(run, T), s = run.steps[i], u = cl(T - s.at, 0, s.d);
-  if (s.kind === "battle" && u < 3.75) drawBattle(s, u, t);
+  if (s.kind === "battle" && u < 3.75 + s.lead) drawBattle(s, u, t);
   else drawField(run, i, u, t);
   // the changes of scene: a white flash into a battle, dark out of it and in and out of the map
   const next = run.steps[i + 1];
   let white = 0, dark = 0;
   if (next && next.kind === "battle") white = 1 - (s.d - u) / 0.2;
-  if (s.kind === "battle") (white = 1 - u / 0.25), (dark = 1 - Math.abs(u - 3.75) / 0.25);
+  if (s.kind === "battle") (white = 1 - u / 0.25), (dark = 1 - Math.abs(u - 3.75 - s.lead) / 0.25);
   if (s.kind === "enter") dark = 1 - u / 0.4;
   if (s.kind === "leave") dark = 0.85 * seg(u, 0.2, s.d);
   if (white > 0 || dark > 0) {

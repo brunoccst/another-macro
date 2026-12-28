@@ -21,32 +21,32 @@ and reports what it got. The line at the bottom right says what it is doing.
 
 [![A dungeon run: ▶ is tapped, the party walks to a chest, opens it, wins a battle, and a message lists the result](docs/media/dungeon-run.webp)](https://brunoccst.github.io/another-macro/#dungeon-run)
 
-[▶ Play it with sound](https://brunoccst.github.io/another-macro/#dungeon-run) · [How a dungeon run works, step by step](docs/writing-scenarios.md#what-a-dungeon-run-looks-like)
+[How a dungeon run works, step by step](docs/writing-scenarios.md#what-a-dungeon-run-looks-like)
 
 **The daily routine.** One tap, and it opens the game, spends the dungeon keys, watches the videos, finds today's
 cat, claims the inbox, closes the game and reports each step.
 
 [![The daily routine: the game opens, a dungeon key is spent, videos are watched, a cat is found, the inbox is claimed and a message lists every step](docs/media/daily-routine.webp)](https://brunoccst.github.io/another-macro/#daily-routine)
 
-[▶ Play it with sound](https://brunoccst.github.io/another-macro/#daily-routine) · [Every macro](docs/macros.md)
+[Every macro](docs/macros.md)
 
 **Travel to a dungeon.** The app opens the World Map, goes to the Spacetime Rift, walks to the door and opens the
 dungeon's panel.
 
 [![Travel: the World Map opens, the party goes to the rift, walks to a glowing door and picks a dungeon on the door's map](docs/media/travel.webp)](https://brunoccst.github.io/another-macro/#travel)
 
-[▶ Play it with sound](https://brunoccst.github.io/another-macro/#travel) · [The basic macros](docs/writing-scenarios.md#basic-macros-reuse-them-dont-copy-them)
+[The basic macros](docs/writing-scenarios.md#basic-macros-reuse-them-dont-copy-them)
 
 **Try it yourself.** A clickable page: pick a dungeon macro from the floating menu, set its options, then start,
 pause and stop it.
 
 [![The clickable page: the floating menu is opened, frostveil-hollow is picked and started, and the party walks, fights and opens a chest](docs/media/try-a-macro.webp)](https://brunoccst.github.io/another-macro/try/)
 
-[▶ Try a macro in your browser](https://brunoccst.github.io/another-macro/try/) · [With sound, as a video](https://brunoccst.github.io/another-macro/#try-a-macro)
+[▶ Try a macro in your browser](https://brunoccst.github.io/another-macro/try/)
 
 **More demos**, one per task: [watching the ads](docs/macros.md#watching-the-ads), [the cat scratchbook](docs/macros.md#the-cat-scratchbook), [the inbox](docs/macros.md#the-inbox), [the weekly keys](docs/macros.md#the-weekly-keys), [battles and parties](docs/macros.md#battles-and-parties), [starting and stopping the game](docs/macros.md#starting-and-stopping-the-game).
 
-<sub>The demos are mock-ups drawn for this project: the places, characters, enemy and music are made up, not the game's.</sub>
+<sub>The demos are mock-ups drawn for this project: the places, characters and enemy are made up, not the game's.</sub>
 
 ## Quick start
 
