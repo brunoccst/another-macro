@@ -1,7 +1,7 @@
 // The battles demo: a party is picked by its number, then each battle is fought with a skill per slot. The enemy,
 // the party and the cave are made up. The log lines and end messages are the app's own words. Filmed by
 // macro-forge's tools/demo/film.js.
-window.DEMO = { seconds: 24, stills: [4.6, 11.0, 17.3, 21.4] };
+window.DEMO = { seconds: 26, stills: [4.6, 9.9, 19.7, 23.4] };
 
 // 1.3-6.2: Menu → Party, the arrows until party 3 is in front
 function parties(t) {
@@ -26,40 +26,44 @@ function parties(t) {
   tap(1000, 278, seg(t, 3.2, 3.6));
   tap(1000, 278, seg(t, 4.0, 4.4));
 }
-// a battle that starts at [a]: the skill chosen at a + 1.6, the blows from a + 2.4, won at a + 4.2
+// a battle that starts at [a]: slot 1's skill picked from its list by a + 2, the blows from a + 3.4, won at a + 5.2
 function fight(t, a, force) {
   const u = t - a,
-    hit = fade(u, 2.6, 3.9, 0.1),
-    die = seg(u, 3.8, 4.4);
+    hit = fade(u, 3.6, 4.9, 0.1),
+    die = seg(u, 4.8, 5.4);
   world(0, 0);
   golem(900, PARTY_Y + 10, 1.05, hit, die, t);
   for (let i = 3; i >= 0; i--) {
-    const go = fade(u, 2.3 + i * 0.25, 3.1 + i * 0.25, 0.25);
-    fighter(470 - i * 90 + go * 270, PARTY_Y + (i % 2 ? 9 : -5), P[i], t * 9, go > 0 && go < 1 ? 1 : 0, 1.08, go === 1 ? seg(u, 2.55 + i * 0.25, 2.85 + i * 0.25) : 0);
+    const go = fade(u, 3.3 + i * 0.25, 4.1 + i * 0.25, 0.25);
+    fighter(470 - i * 90 + go * 270, PARTY_Y + (i % 2 ? 9 : -5), P[i], t * 9, go > 0 && go < 1 ? 1 : 0, 1.08, go === 1 ? seg(u, 3.55 + i * 0.25, 3.85 + i * 0.25) : 0);
   }
   c.drawImage(vig, 0, 0);
   // the enemy's life
   plate(760, 90, 280, 22, 8, 0.9);
   c.fillStyle = "#d8564a";
-  c.fillRect(764, 94, 272 * cl(1 - (u - 2.6) / 1.2), 14);
-  if (u < 2.3) {
-    ["Skill 3", "Attack", "Attack", "Attack"].forEach((s, i) => {
-      button(150 + i * 190, 100, 170, s, i === 0 && u > 1.1);
-      inked("slot " + (i + 1), 235 + i * 190, 176, `15px ${SN}`, "#c9d4ea", "center");
-    });
-    button(980, 470, 160, "Attack", u > 1.8);
-    tap(235, 125, seg(u, 1.1, 1.55));
-    tap(1060, 495, seg(u, 1.85, 2.3));
-  }
+  c.fillRect(764, 94, 272 * cl(1 - (u - 3.6) / 1.2), 14);
+  // Another Force is started in place of Attack
+  commandScreen(u - 0.3, 3, !force);
   if (force) {
-    // the Another Force bar, full enough to start
-    plate(150, 210, 310, 30, 10, 0.9);
+    // the Another Force bar, full enough to start; while it runs, each marked character's skill is tapped
+    plate(150, 90, 310, 30, 10, 0.9);
     c.fillStyle = "#59c9ff";
-    c.fillRect(155, 215, 300 * cl(u < 2.3 ? u / 1.2 : 1 - (u - 2.3) / 1.8), 20);
-    inked("Another Force", 305, 262, `17px ${SF}`, "#9fe0ff", "center");
-    tap(305, 225, seg(u, 1.8, 2.25));
+    c.fillRect(155, 95, 300 * cl(u < 3.3 ? u / 1.2 : 1 - (u - 3.3) / 2), 20);
+    inked("Another Force", 305, 142, `17px ${SF}`, "#9fe0ff", "center");
+    tap(305, 105, seg(u, 2.65, 3.1));
+    const k = seg(u, 3.2, 3.35) * (1 - seg(u, 5.0, 5.2));
+    if (k > 0) {
+      // slot 1 repeats its skill, the others (auto) the normal attack
+      const slot = Math.max(0, Math.floor((u - 3.3) / 0.45)) % 4, box = slot ? 0 : 3;
+      c.save();
+      c.globalAlpha = k;
+      commandBar(slot, 3);
+      skillRow(1, box, PORTRAIT_X[slot]);
+      c.restore();
+      for (let n = 0.3; n < 1; n += 0.4) tap(SKILL_X[box], SKILL_Y, seg((u - 3.3) % 0.45, n - 0.3, n));
+    }
   }
-  if (u > 4.3) {
+  if (u > 5.3) {
     plate(W / 2 - 180, 160, 360, 74);
     inked("Battle won", W / 2, 208, `28px ${SF}`, "#ffe9a8", "center");
   }
@@ -77,25 +81,25 @@ window.frame = (t) => {
   if (t < 1.3) fieldTown(t);
   else if (t < 5.6) parties(t);
   else if (t < 8.4) cave(t, 5.6, 8.4);
-  else if (t < 13.6) fight(t, 8.4, false);
-  else if (t < 15) cave(t, 13.6, 15);
-  else if (t < 20.2) fight(t, 15, true);
-  else cave(t, 20.2, 24);
-  cuts(t, [1.3, 5.6, 8.4, 13.6, 15, 20.2]);
+  else if (t < 14.6) fight(t, 8.4, false);
+  else if (t < 16) cave(t, 14.6, 16);
+  else if (t < 22.2) fight(t, 16, true);
+  else cave(t, 22.2, 26);
+  cuts(t, [1.3, 5.6, 8.4, 14.6, 16, 22.2]);
   running(t, {
     macro: "pick-party",
     again: [[5.9, "grind-battles"]],
-    end: 20.6,
+    end: 22.6,
     log: [
       [1.3, "Party: picking party 3"],
-      [9.5, "Battle: skills 1:3 2:auto 3:auto 4:auto"],
-      [16.8, "Battle: Another Force"],
+      [8.8, "Battle: skills 1:3 2:auto 3:auto 4:auto"],
+      [19.0, "Battle: Another Force"],
     ],
     captions: [
       [0, "pick-party: a party by its number in the game's list"],
       [5.6, "grind-battles walks back and forth"],
       [8.4, "Each slot uses the skill you set"],
-      [15, "Another Force, when you switch it on"],
+      [16, "Another Force, when you switch it on"],
     ],
     title: "Grind battles finished (1m 04s)",
     lines: ["Result: 2 battles done", "Got: nothing read", "Counted: battles 2"],

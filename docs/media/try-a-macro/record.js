@@ -1,6 +1,6 @@
-// Films the clickable page itself (docs/try): a visitor's taps, frame by frame, and the sounds the page reported.
-// `node docs/media/try-a-macro/record.js` writes docs/media/try-a-macro.webp, .mp4 and -1..-4.jpg.
-// Needs Playwright, ffmpeg, and Python with numpy and scipy.
+// Films the clickable page itself (docs/try): a visitor's taps, frame by frame.
+// `node docs/media/try-a-macro/record.js` writes docs/media/try-a-macro.webp and -1..-4.jpg.
+// Needs Playwright and ffmpeg.
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
 const fs = require("fs");
@@ -13,7 +13,7 @@ const FPS = 24;
 const SECONDS = 22;
 // [second, what to tap]
 const TAPS = [[0.8, "badge"], [1.9, "pill"], [3.0, "list"], [4.1, "play"]];
-const STILLS = [2.6, 7.2, 10.4, 21.5];
+const STILLS = [2.6, 7.2, 11.4, 21.5];
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "demo-"));
@@ -38,7 +38,6 @@ const STILLS = [2.6, 7.2, 10.4, 21.5];
       const b = await target.boundingBox();
       tap = { at: t, x: b.x + b.width / 2, y: b.y + b.height / 2 };
       await target.click({ force: true });
-      await page.evaluate(() => window.filming.tap());
     }
     await page.evaluate(({ tap, t, dt }) => {
       window.filming.step(dt);
@@ -50,21 +49,12 @@ const STILLS = [2.6, 7.2, 10.4, 21.5];
     await page.screenshot({ path: file, type: "jpeg", quality: 93 });
     if (t >= STILLS[still]) fs.copyFileSync(file, path.join(tmp, `still${++still}.jpg`));
   }
-  const heard = [...(await page.evaluate(() => window.filming.heard)), [SECONDS, "end"]];
   await browser.close();
 
   const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { stdio: "inherit" });
   const frames = ["-framerate", String(FPS), "-i", path.join(tmp, "%04d.jpg")];
-  const json = path.join(tmp, "heard.json"), wav = path.join(tmp, "sound.wav");
-  fs.writeFileSync(json, JSON.stringify(heard));
-  execFileSync("python3", [path.join(docs, "try/sounds.py"), "mix", json, wav], {
-    stdio: "inherit",
-    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
-  });
   ff(...frames, "-vf", "fps=10,scale=640:-1:flags=lanczos", "-c:v", "libwebp_anim", "-q:v", "50",
     "-compression_level", "5", "-loop", "0", out + ".webp");
-  ff(...frames, "-i", wav, "-vf", "scale=960:-2", "-c:v", "libx264", "-crf", "30", "-preset", "slow",
-    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", "-shortest", out + ".mp4");
   STILLS.forEach((_, i) =>
     ff("-i", path.join(tmp, `still${i + 1}.jpg`), "-vf", "scale=640:-1:flags=lanczos", "-q:v", "4", `${out}-${i + 1}.jpg`));
   fs.rmSync(tmp, { recursive: true });

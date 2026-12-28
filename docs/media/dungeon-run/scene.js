@@ -1,6 +1,6 @@
 // The dungeon run demo: frame(t) draws the picture at t seconds. Every character, place and enemy is made up.
-// Filmed by macro-forge's tools/demo/film.js (../shared/art.js has what the demos share), sound.py makes its sound.
-window.DEMO = { seconds: 14.8, stills: [3.6, 5.4, 9.12, 13.6] };
+// Filmed by macro-forge's tools/demo/film.js (../shared/art.js has what the demos share).
+window.DEMO = { seconds: 17.1, stills: [3.6, 5.4, 9.55, 15.9] };
 
 const Y = 492,
   walks = [
@@ -60,9 +60,10 @@ function field(t) {
     c.globalCompositeOperation = "source-over";
   }
 }
-function battle(t) {
-  world(660, t);
-  snow(t, 0);
+// [t] is the battle's own clock (it waits while the skill is picked), [now] the world's
+function battle(t, now) {
+  world(660, now);
+  snow(now, 0);
   c.fillStyle = "rgba(4,8,26,.28)";
   c.fillRect(0, 0, W, H);
   const e = ez(seg(t, 7.55, 8)),
@@ -71,7 +72,7 @@ function battle(t) {
     s2 = t > 9.55 && t < 10.2;
   const h1 = t > 9.05 && t < 9.3 ? 1 : 0,
     h2 = t > 9.8 && t < 10.1 ? 1 : 0;
-  golem(900 + (1 - e) * 300, 470, 1.28, h1 || h2, die, t);
+  golem(900 + (1 - e) * 300, 470, 1.28, h1 || h2, die, now);
   for (let i = 3; i >= 0; i--) {
     let x = 360 - i * 72 - (1 - e) * 300,
       y = 430 + (i % 2) * 46,
@@ -86,7 +87,7 @@ function battle(t) {
       x += 380 * Math.sin(Math.PI * q);
       a = ez((q - 0.25) * 3);
     }
-    fighter(x, y, P[i], t * 3 + i, 0, 1.12, a);
+    fighter(x, y, P[i], now * 3 + i, 0, 1.12, a);
   }
   c.drawImage(vig, 0, 0);
   const slash = (q, f) => {
@@ -125,40 +126,13 @@ function battle(t) {
     c.fillRect(430, 70, 280 * hp, 8);
     c.globalAlpha = 1;
   }
-  // skill cards
-  c.globalAlpha = e * (1 - seg(t, 10.2, 10.5));
-  const N = ["Attack", "Moonrift", "Icebreaker", "Guard Song"],
-    C = ["#7d8597", "#4a69c9", "#3aa0bd", "#b0752f"];
-  for (let i = 0; i < 4; i++) {
-    const x = 214 + i * 192,
-      on = i == 1 && t > 8.3;
-    plate(x, 500, 180, 54, 5, 0.9);
-    if (on) {
-      c.strokeStyle = "#ffe28a";
-      c.lineWidth = 3.5;
-      c.strokeRect(x - 2, 498, 184, 58);
-    }
-    c.fillStyle = C[i];
-    c.save();
-    c.translate(x + 28, 527);
-    c.rotate(0.785);
-    c.fillRect(-12, -12, 24, 24);
-    c.strokeStyle = "#e9e2c8";
-    c.lineWidth = 1.5;
-    c.strokeRect(-12, -12, 24, 24);
-    c.restore();
-    inked(N[i], x + 52, 524, `16px ${SF}`);
-    inked(i ? "MP " + [0, 28, 34, 20][i] : "", x + 52, 543, `12px ${SN}`, "#9fd4ff");
-  }
-  c.globalAlpha = 1;
-  tap(214 + 192 + 90, 527, seg(t, 8.2, 8.6));
 }
 function logl(t) {
   const L = [
     [0, ""],
     [1.2, "Map 1: chest 1/1"],
     [6.3, "Map 1: walking to the exit"],
-    [7.6, "Battle: skills 2 1 1 1"],
+    [7.6, "Battle: skills 1:2 2:auto 3:auto 4:auto"],
     [11.3, "Map 1: walking to the exit"],
   ];
   let s = "";
@@ -167,9 +141,9 @@ function logl(t) {
   });
   return t > 12.75 ? "" : s;
 }
-function app(t) {
+function app(t, now) {
   const run = t > 1.15 && t < 12.75;
-  controls(t, {
+  controls(now, {
     state: run ? "running" : null,
     open: 1 - ez(seg(t, 1.25, 1.6)) + ez(seg(t, 12.75, 13.1)),
     macro: "frostveil-hollow",
@@ -184,13 +158,16 @@ function app(t) {
     "Time went to: walking 41s; battle 19s; chests 6s",
   ]);
 }
-window.frame = (t) => {
+window.frame = (now) => {
+  // the run's clock stands still while the skill is picked
+  const t = now < 8.2 ? now : Math.max(8.2, now - 2.3);
   if (t < 7.45 || t >= 11.05) field(t);
-  else battle(t);
+  else battle(t, now);
+  if (t < 11.05) commandScreen(now - 7.8, 2);
   const fl = t < 9 ? 1 - Math.abs(t - 7.45) / 0.22 : 1 - Math.abs(t - 11.05) / 0.25;
   if (fl > 0) {
     c.fillStyle = t < 9 ? `rgba(240,250,255,${fl})` : `rgba(2,4,12,${fl})`;
     c.fillRect(0, 0, W, H);
   }
-  app(t);
+  app(t, now);
 };

@@ -840,6 +840,80 @@ function button(x, y, w, s, on) {
   inked(s, x + w / 2, y + 32, `18px ${SF}`, "#fff", "center");
 }
 
+// The command screen of a battle, where the macro's Battle step puts it (Battle.kt): four portraits, the skill row
+// that opens above them (the normal attack, then skills 1-4) and the Attack button.
+const PORTRAIT_X = [0.161, 0.267, 0.373, 0.479].map((x) => x * W), PORTRAIT_Y = 515;
+const SKILL_X = [0.177, 0.346, 0.499, 0.653, 0.807].map((x) => x * W), SKILL_Y = 437;
+function skillRow(open, lit, from) {
+  if (open <= 0) return;
+  c.save();
+  c.globalAlpha *= open;
+  ["Attack", "Moonrift", "Icebreaker", "Guard Song", "Aurora Arc"].forEach((name, i) => {
+    // each box slides out of the portrait that was tapped
+    const x = from + (SKILL_X[i] - from) * ez(open), y = PORTRAIT_Y + (SKILL_Y - PORTRAIT_Y) * ez(open);
+    plate(x - 92, y - 27, 184, 54, 6, 0.96);
+    if (i === lit) {
+      c.strokeStyle = "#ffe28a";
+      c.lineWidth = 4;
+      c.strokeRect(x - 95, y - 30, 190, 60);
+    }
+    c.save();
+    c.translate(x - 66, y);
+    c.rotate(0.785);
+    c.fillStyle = ["#7d8597", "#4a69c9", "#3aa0bd", "#b0752f", "#6b4a94"][i];
+    c.fillRect(-11, -11, 22, 22);
+    c.strokeStyle = "#e9e2c8";
+    c.lineWidth = 1.5;
+    c.strokeRect(-11, -11, 22, 22);
+    c.restore();
+    inked(name, x - 42, i ? y - 2 : y + 6, `17px ${SF}`);
+    if (i) inked("skill " + i, x - 42, y + 18, `12px ${SN}`, "#9fd4ff");
+  });
+  c.restore();
+}
+/** The portraits and Attack: [marked] has the gold frame, [chosen] is the skill shown on the first one. */
+function commandBar(marked, chosen) {
+  PORTRAIT_X.forEach((x, i) => {
+    plate(x - 55, PORTRAIT_Y - 33, 110, 66, 8, 0.96);
+    c.save();
+    c.beginPath();
+    c.roundRect(x - 50, PORTRAIT_Y - 29, 100, 58, 6);
+    c.clip();
+    fighter(x - 4, PORTRAIT_Y + 140, P[i], 0, 0, 1.25);
+    c.restore();
+    if (i === marked) {
+      c.strokeStyle = "#ffd23f";
+      c.lineWidth = 5;
+      c.strokeRect(x - 55, PORTRAIT_Y - 33, 110, 66);
+    }
+  });
+  if (chosen) {
+    plate(PORTRAIT_X[0] - 52, PORTRAIT_Y + 8, 104, 24, 5, 0.95);
+    inked("skill " + chosen, PORTRAIT_X[0], PORTRAIT_Y + 25, `14px ${SN}`, "#ffe28a", "center");
+  }
+  plate(1090, 472, 160, 52, 26, 0.96);
+  inked("Attack", 1170, 506, `22px ${SF}`, "#fff", "center");
+}
+/**
+ * The command screen [u] seconds after it came up: slot 1 is tapped, its list opens, [skill] (1-4) is picked and the
+ * list closes; then Attack (not with [attack] false). With [skill] 0 (auto) only Attack is tapped.
+ */
+function commandScreen(u, skill, attack = true) {
+  const end = skill ? 2.8 : 0.8, a = skill ? 2.25 : 0.2;
+  if (u < 0 || (attack && u >= end)) return;
+  c.save();
+  c.globalAlpha *= seg(u, 0, 0.2) * (attack ? 1 - seg(u, end - 0.2, end) : 1);
+  const open = skill ? seg(u, 0.65, 0.9) * (1 - seg(u, 1.9, 2.1)) : 0;
+  commandBar(skill && u > 0.55 && u < 2.1 ? 0 : -1, skill && u > 1.9 ? skill : 0);
+  skillRow(open, u > 1.5 ? skill : -1, PORTRAIT_X[0]);
+  c.restore();
+  if (skill) {
+    tap(PORTRAIT_X[0], PORTRAIT_Y, seg(u, 0.3, 0.75));
+    tap(SKILL_X[skill], SKILL_Y, seg(u, 1.35, 1.8));
+  }
+  if (attack) tap(1170, 498, seg(u, a, a + 0.45));
+}
+
 function cat(x, y, t) {
   c.save();
   c.translate(x, y);

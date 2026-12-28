@@ -158,8 +158,6 @@ The login bonus video, the five daily video chests and the shop's video. Every o
 
 ![A login bonus video is watched, five video chests open and the shop's video gives a reward](media/watching-ads.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#watching-ads)
-
 | | What the app does |
 |---|---|
 | ![The login bonus box with Watch Video being tapped](media/watching-ads-1.jpg) | **Login bonus:** taps Watch Video, never Don't Watch (`start-game`, `login-ad`). |
@@ -172,8 +170,6 @@ The login bonus video, the five daily video chests and the shop's video. Every o
 Today's clues are read, then each cat is reached by a stored route and found.
 
 ![The diary lists two cats, the party travels to each and walks a stored route to it](media/cat-scratchbook.webp)
-
-[▶ With sound](https://brunoccst.github.io/another-macro/#cat-scratchbook)
 
 | | What the app does |
 |---|---|
@@ -188,8 +184,6 @@ Every item not opened yet is opened, and its rewards are listed at the end.
 
 ![The inbox is opened from the menu and three items are claimed one by one](media/inbox.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#inbox)
-
 | | What the app does |
 |---|---|
 | ![The game's menu with Inbox picked](media/inbox-1.jpg) | **Opens the inbox** from the menu. |
@@ -202,8 +196,6 @@ Every item not opened yet is opened, and its rewards are listed at the end.
 The week's green and red keys, bought with Tsubura's Gems. It is the only thing the app spends a premium currency on, and it is not tested on the phone yet.
 
 ![The party walks to a merchant and buys two green keys and one red key](media/weekly-keys.webp)
-
-[▶ With sound](https://brunoccst.github.io/another-macro/#weekly-keys)
 
 | | What the app does |
 |---|---|
@@ -218,8 +210,6 @@ A party is picked by its number, and every battle uses the skill you set for eac
 
 ![A party is picked by number, then two battles are fought with set skills and Another Force](media/battles.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#battles)
-
 | | What the app does |
 |---|---|
 | ![The party page with party 3 in front](media/battles-1.jpg) | **Picks a party** by its number (`pick-party`). |
@@ -232,8 +222,6 @@ A party is picked by its number, and every battle uses the skill you set for eac
 One macro opens the game up to the field, another closes it the clean way.
 
 ![The game opens past its title screen and login bonus, then is closed with Back and Yes](media/start-stop.webp)
-
-[▶ With sound](https://brunoccst.github.io/another-macro/#start-stop)
 
 | | What the app does |
 |---|---|
@@ -249,8 +237,6 @@ anything (`dry_run`). A run that starts past the first map never spends a key.
 
 ![The options of a made-up dungeon are set to map 3 only, twice, as a dry run; the party walks to two chests and opens neither](media/part-runs.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#part-runs)
-
 | | What the app does |
 |---|---|
 | ![The options From 3, To 3, Repeat 2 and Dry run on](media/part-runs-1.jpg) | **Takes your options:** which maps, how many passes, dry run or not. |
@@ -264,8 +250,6 @@ anything (`dry_run`). A run that starts past the first map never spends a key.
 demo are made up.
 
 ![Three made-up worlds, each with a chest, two of them with a cat, and a message that leaves the last choice to you](media/crystal-worlds.webp)
-
-[▶ With sound](https://brunoccst.github.io/another-macro/#crystal-worlds)
 
 | | What the app does |
 |---|---|
@@ -281,8 +265,6 @@ The theater in the demo is made up.
 
 ![A pass is bought, a mission read, three medals found on fixed walks and four keepers greeted](media/medal-missions.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#medal-missions)
-
 | | What the app does |
 |---|---|
 | ![A shop box that offers the pass for ten medals](media/medal-missions-1.jpg) | **Buys the pass**, only after it reads the name and the price. |
@@ -297,8 +279,6 @@ painting for its sparkles, chest and boss. Neither is tested on the phone yet. T
 
 ![An inscription is read in a manor, chests are opened, then the party enters a painting and beats its boss](media/manor-and-paintings.webp)
 
-[▶ With sound](https://brunoccst.github.io/another-macro/#manor-and-paintings)
-
 | | What the app does |
 |---|---|
 | ![A box with an inscription](media/manor-and-paintings-1.jpg) | **Reads the inscription** at the exit. |
@@ -311,8 +291,6 @@ painting for its sparkles, chest and boss. Neither is tested on the phone yet. T
 `list-items` reads the lists of the Items menu and saves them on the phone, so you can search them in the app.
 
 ![The Items menu's lists are scrolled and read, then searched on the macro's page](media/item-lists.webp)
-
-[▶ With sound](https://brunoccst.github.io/another-macro/#item-lists)
 
 | | What the app does |
 |---|---|

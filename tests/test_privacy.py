@@ -14,7 +14,7 @@ MAX_TEMPLATE_SIDE = 700
 MAX_TEMPLATE_AREA = 300 * 300
 # demos drawn for the docs; each is made by the scripts in docs/media/<demo>/
 MEDIA = ROOT / "docs" / "media"
-MAX_MEDIA_BYTES = {".webp": 2_000_000, ".mp4": 1_500_000, ".jpg": 200_000, ".png": 200_000}
+MAX_MEDIA_BYTES = {".webp": 2_000_000, ".jpg": 200_000, ".png": 200_000}
 
 
 def _tracked(pattern: str) -> list[Path]:

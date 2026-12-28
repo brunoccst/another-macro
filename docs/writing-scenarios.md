@@ -109,7 +109,7 @@ maps have no layout: they are swept. All fields: [dungeon data](dungeon-data.md#
 
 ![A dungeon run from the tap on ▶ to the result message](media/dungeon-run.webp)
 
-[▶ Play it with sound](https://brunoccst.github.io/another-macro/#dungeon-run). The demo is a mock-up drawn for this project; "Frostveil Hollow" is a
+The demo is a mock-up drawn for this project; "Frostveil Hollow" is a
 made-up dungeon with one map and one chest.
 
 | | What the app does |
@@ -304,7 +304,7 @@ must tell the boss by its name on the first turn and read the White Key off the 
 
 ![Travel by the World Map to the dungeon door, then the dungeon's panel](media/travel.webp)
 
-`teleport` and `dungeon-door` in one run ([▶ with sound](https://brunoccst.github.io/another-macro/#travel)). The demo is a mock-up drawn for this project.
+`teleport` and `dungeon-door` in one run. The demo is a mock-up drawn for this project.
 
 | | What the app does |
 |---|---|
@@ -313,7 +313,7 @@ must tell the boss by its name on the first turn and read the White Key off the 
 | ![The door's own map with three made-up dungeons](media/travel-3.jpg) | **Picks the dungeon** on the door's map. |
 | ![The end message: at the dungeon's door panel](media/travel-4.jpg) | **Stops with the dungeon's panel open** and says so. |
 
-`daily-routine` chains them with the daily macros ([▶ with sound](https://brunoccst.github.io/another-macro/#daily-routine)):
+`daily-routine` chains them with the daily macros:
 
 ![The daily routine from one tap to its end message](media/daily-routine.webp)
 

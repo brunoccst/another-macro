@@ -37,7 +37,7 @@ Run these from the repository root.
 | Run one test file | `python -m pytest -q tests/test_macro_pack.py` |
 | Check that every YAML file parses | `python core/tools/macroforge_pack.py --root . --check-yaml` |
 | Check the macros without building the pack | `python core/tools/macroforge_pack.py --root . --check` |
-| Make a demo again (needs Node with Playwright, ffmpeg, numpy, scipy) | `node core/tools/demo/film.js docs/media/<demo> --art android/app/src/main/res/drawable-nodpi` |
+| Make a demo again (needs Node with Playwright, ffmpeg) | `node core/tools/demo/film.js docs/media/<demo> --art android/app/src/main/res/drawable-nodpi` |
 
 - While `core/` is older than the demo tool, run `film.js` from a separate macro-forge checkout.
 - You MUST run `python -m pytest -q` before every commit, and it MUST pass.
@@ -64,7 +64,7 @@ Run these from the repository root.
 | `docs/progress.md` | Progress per process and task. After a new dungeon doc, dungeon macro or cat route, run `another-macro progress --write`; change its hand-kept tables when a state changes (tests check the generated ones). A pull request that changes a task listed there updates it too (user, 2026-12-23) |
 | `docs/writing-scenarios.md` | This game's macro steps, the macro library's rules, input notes, run trails |
 | `docs/setup-android.md` | Phone setup |
-| `docs/try/` | The clickable demo page (GitHub Pages). `menu.js`, `menu.css` and `sound.js` are copies of macro-forge's: change them there first |
+| `docs/try/` | The clickable demo page (GitHub Pages). `menu.js` and `menu.css` are copies of macro-forge's: change them there first |
 | `docs/releases/<tag>.md` | Release notes for a version |
 | `core/` | The `macro-forge` submodule. Macro format: `core/docs/writing-macros.md`. Logic pack: `core/docs/android-app.md` |
 | `wrangler.toml` | Deploys `core/relay/` as this app's relay Worker |
@@ -168,21 +168,20 @@ These hold for macros you write and for any phone work you do.
 
 ### 5.4 Every change is shown
 
-- Show the user every change with mock pictures, motion and sound, and wait for their approval before it merges
+- Show the user every change with mock pictures and motion, and wait for their approval before it merges
   (user, 2026-12-28). A change nobody can see or hear (a test fix, say) shows its result, such as the log before and
   after.
 - The pull request carries the same in its "See the change" section (`.github/pull_request_template.md`), so that a
   reviewer can check it there.
 - Every feature has a demo in `docs/media/`, shown where the README or a doc explains the feature, for people reading
   the repository. A new or changed feature updates its demo in the same pull request.
-- A demo is drawn by its `scene.js` and scored by its `sound.py` (a demo of a page that runs in the browser, such
-  as the clickable `docs/try/`, is filmed from the page itself by its `record.js`): mock art and music made for this project, close to
-  how the game looks and sounds, never a screenshot or a game asset. Places, characters and items are made up; the
-  app's buttons and words are the real ones, taken from the code. What the demos share is in
-  `docs/media/shared/art.js`.
-- They are filmed by macro-forge's `tools/demo/film.js` (section 2). Files: WebP (no sound, at most 2 MB), MP4 (with
-  sound, at most 1.5 MB) and JPG stills. A video in a repository does not play on GitHub, so `docs/index.html`
-  (GitHub Pages) has a player for each. `tests/test_privacy.py` checks the files.
+- A demo is drawn by its `scene.js` (a demo of a page that runs in the browser, such as the clickable `docs/try/`, is
+  filmed from the page itself by its `record.js`): mock art made for this project, close to how the game looks, never a
+  screenshot or a game asset. Places, characters and items are made up; the app's buttons and words are the real ones,
+  taken from the code. What the demos share is in `docs/media/shared/art.js`.
+- Demos have no sound (user, 2026-12-28: the macros have none).
+- They are filmed by macro-forge's `tools/demo/film.js` (section 2). Files: WebP (at most 2 MB) and JPG stills, shown
+  in the docs. `tests/test_privacy.py` checks the files.
 
 ## 6. Rules for macros
 
@@ -356,7 +355,7 @@ other agent MUST open the matching `SKILL.md` and follow its steps in order.
 
 - [ ] The change is in the right repository (section 4).
 - [ ] `python -m pytest -q` passes.
-- [ ] The user saw the change (pictures, motion, sound) and approved it; its demo is up to date (5.4).
+- [ ] The user saw the change (pictures, motion) and approved it; its demo is up to date (5.4).
 - [ ] No game knowledge in code or comments; new facts are in `docs/knowledge-base/` (5.2).
 - [ ] No screenshots, secrets, personal names or game art in the diff (5.1).
 - [ ] New macros are listed in `docs/macros.md` (6.8).
