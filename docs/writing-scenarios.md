@@ -293,6 +293,14 @@ grind-battles walking would lose. Its fights are the battle macro's step with th
 dungeon's boss skills when set; the dungeon runs that step itself (not the macro) because it
 must tell the boss by its name on the first turn and read the White Key off the results.
 
+![Travel by the World Map to the dungeon door, then the dungeon's panel](media/travel.webp)
+
+`teleport` and `dungeon-door` in one run ([▶ with sound](https://brunoccst.github.io/another-macro/#travel)). The demo is a mock-up drawn for this project.
+
+`daily-routine` chains them with the daily macros ([▶ with sound](https://brunoccst.github.io/another-macro/#daily-routine)):
+
+![The daily routine from one tap to its end message](media/daily-routine.webp)
+
 ### Library macros and custom macros
 
 What Claude and the user make is for every user, so it belongs here. A macro Claude saves on the
