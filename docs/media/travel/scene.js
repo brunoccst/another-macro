@@ -3,19 +3,7 @@
 window.DEMO = { seconds: 17, stills: [3.6, 8.6, 11.6, 14.4] };
 
 const MACRO = "dungeon-door";
-const PARTY_Y = 492;
 
-function party(px, t, walk, dir = 1) {
-  c.save();
-  c.translate(px, 0);
-  c.scale(dir, 1);
-  for (let i = 3; i >= 0; i--) fighter(-i * 64, PARTY_Y + (i % 2 ? 7 : -3), P[i], t * 9.5 + i * 1.1, walk, 1.06);
-  c.restore();
-}
-function hud() {
-  gameBtn(150, 472, 84, "Menu", "m");
-  gameBtn(246, 494, 62, "Map", "q");
-}
 const village = lay(W, H, (g) => {
   g.fillStyle = lg(g, 0, 0, 0, 400, [0, "#4f8fd8"], [1, "#d8efff"]);
   g.fillRect(0, 0, W, H);

@@ -44,6 +44,8 @@ pause and stop it.
 
 [▶ Try a macro in your browser](https://brunoccst.github.io/another-macro/try/) · [With sound, as a video](https://brunoccst.github.io/another-macro/#try-a-macro)
 
+**More demos**, one per task: [watching the ads](docs/macros.md#watching-the-ads), [the cat scratchbook](docs/macros.md#the-cat-scratchbook), [the inbox](docs/macros.md#the-inbox), [the weekly keys](docs/macros.md#the-weekly-keys), [battles and parties](docs/macros.md#battles-and-parties), [starting and stopping the game](docs/macros.md#starting-and-stopping-the-game).
+
 <sub>The demos are mock-ups drawn for this project: the places, characters, enemy and music are made up, not the game's.</sub>
 
 ## Quick start

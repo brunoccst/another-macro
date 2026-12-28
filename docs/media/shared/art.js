@@ -773,3 +773,198 @@ const vig = lay(W, H, (g) => {
   g.fillStyle = rg(g, W / 2, H / 2, 780, [0.45, "rgba(4,8,24,0)"], [1, "rgba(4,8,24,.72)"]);
   g.fillRect(0, 0, W, H);
 });
+const PARTY_Y = 492;
+/** The party, its leader at px, facing [dir]. */
+function party(px, t, walk, dir = 1) {
+  c.save();
+  c.translate(px, 0);
+  c.scale(dir, 1);
+  for (let i = 3; i >= 0; i--) fighter(-i * 64, PARTY_Y + (i % 2 ? 7 : -3), P[i], t * 9.5 + i * 1.1, walk, 1.06);
+  c.restore();
+}
+function hud() {
+  gameBtn(150, 472, 84, "Menu", "m");
+  gameBtn(246, 494, 62, "Map", "q");
+}
+/** The made-up town the field steps stand in. */
+const town = lay(W, H, (g) => {
+  g.fillStyle = lg(g, 0, 0, 0, 400, [0, "#2a3f7c"], [0.6, "#c07a8e"], [1, "#f2b984"]);
+  g.fillRect(0, 0, W, H);
+  const r = rng(61);
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = `rgba(255,255,255,${r() * 0.6})`;
+    g.fillRect(r() * W, r() * 170, 2, 2);
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = i * 160 - 40 + r() * 40,
+      w = 110 + r() * 50,
+      y = 210 + r() * 70;
+    g.fillStyle = lg(g, 0, y, 0, 410, [0, "#e8d3b4"], [1, "#9b7f78"]);
+    g.fillRect(x, y, w, 420 - y);
+    g.fillStyle = ["#8c3f4c", "#4a5a86", "#7a5436"][i % 3];
+    g.beginPath();
+    g.moveTo(x - 16, y + 6);
+    g.lineTo(x + w / 2, y - 62);
+    g.lineTo(x + w + 16, y + 6);
+    g.fill();
+    g.fillStyle = "#ffd98a";
+    for (let k = 0; k < 2; k++) g.fillRect(x + 18 + k * (w - 62), y + 34, 26, 34);
+  }
+  g.fillStyle = lg(g, 0, 400, 0, H, [0, "#b39a86"], [1, "#3b2f3f"]);
+  g.fillRect(0, 400, W, H - 400);
+  g.strokeStyle = "rgba(40,28,40,.35)";
+  g.lineWidth = 2;
+  for (let y = 420, row = 0; y < H; y += 24 + row * 6, row++)
+    for (let x = -((row % 2) * 40); x < W; x += 80 + row * 14) g.strokeRect(x, y, 80 + row * 14, 24 + row * 6);
+});
+/** The party standing (or walking) in the town. */
+function fieldTown(t, walk = 0, px = 560) {
+  c.drawImage(town, 0, 0);
+  party(px, t, walk);
+  c.drawImage(vig, 0, 0);
+  hud();
+}
+function panel(x, y, w, h, title) {
+  c.fillStyle = "rgba(4,8,24,.55)";
+  c.fillRect(0, 0, W, H);
+  plate(x, y, w, h, 12, 0.96);
+  inked(title, x + w / 2, y + 40, `24px ${SF}`, "#f6f3e8", "center");
+}
+function button(x, y, w, s, on) {
+  plate(x, y, w, 50, 9, 0.95);
+  if (on) {
+    c.strokeStyle = "#ffe28a";
+    c.lineWidth = 3;
+    c.strokeRect(x - 2, y - 2, w + 4, 54);
+  }
+  inked(s, x + w / 2, y + 32, `18px ${SF}`, "#fff", "center");
+}
+
+function cat(x, y, t) {
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = "#e9a04e";
+  c.strokeStyle = "#3a2116";
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.ellipse(0, -20, 30, 21, 0, 0, 7);
+  c.fill();
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-44, -44);
+  c.lineTo(-42, -66);
+  c.lineTo(-31, -55);
+  c.lineTo(-19, -66);
+  c.lineTo(-16, -44);
+  c.quadraticCurveTo(-30, -24, -44, -44);
+  c.fill();
+  c.stroke();
+  c.fillStyle = "#20172f";
+  c.fillRect(-37, -47, 4, 6);
+  c.fillRect(-27, -47, 4, 6);
+  c.lineWidth = 8;
+  c.strokeStyle = "#e9a04e";
+  c.beginPath();
+  c.moveTo(27, -22);
+  c.quadraticCurveTo(54, -30 - Math.sin(t * 5) * 6, 44, -58);
+  c.stroke();
+  c.restore();
+}
+/** A dip to dark around each cut. */
+function cuts(t, list) {
+  for (const at of list) {
+    const fl = 1 - Math.abs(t - at) / 0.18;
+    if (fl > 0) {
+      c.fillStyle = `rgba(2,4,12,${fl})`;
+      c.fillRect(0, 0, W, H);
+    }
+  }
+}
+/**
+ * The app over a scene: ▶ is tapped at 0.65 s, the controls close while [macro] runs until [end], the live log and
+ * the captions follow their [at, text] lists, then the end message [title, lines] fades in.
+ */
+function running(t, { macro, end, log, captions, title, lines, again = [] }) {
+  // [again]: [from, macro] for a further macro started by hand in the same demo
+  const run = again.filter(([a]) => t >= a - 0.6).pop();
+  const on = (t > 1.15 && t < end) && !again.some(([a]) => t >= a - 0.9 && t < a + 0.15);
+  const last = (list) => list.filter(([a]) => t >= a).pop();
+  let open = 1 - ez(seg(t, 1.0, 1.3)) + ez(seg(t, end, end + 0.3));
+  for (const [a] of again) open = Math.max(open, fade(t, a - 0.9, a + 0.35));
+  controls(t, { state: on ? "running" : null, open, macro: run ? run[1] : macro, playing: on });
+  tap(CX, buttonY(0), seg(t, 0.65, 1.1));
+  for (const [a] of again) tap(CX, buttonY(0), seg(t, a - 0.25, a + 0.2));
+  if (on) logLine((last(log) || [0, ""])[1]);
+  if (t < end) caption(last(captions)[1]);
+  outcome(seg(t, end + 0.1, end + 0.5), "Another Macro", title, lines);
+}
+/** A message box of the game with its buttons: [buttons] = [x, width, text, lit]. */
+function dialog(title, lines, buttons) {
+  panel(370, 130, 540, 300, title);
+  lines.forEach((s, i) => inked(s, W / 2, 220 + i * 32, `19px ${SN}`, "#cfdcf7", "center"));
+  for (const [x, w, s, on] of buttons) button(x, 326, w, s, on);
+}
+/** The made-up game's title screen. */
+function titleScreen(t, ready) {
+  c.drawImage(town, 0, 0);
+  c.fillStyle = "rgba(8,10,34,.45)";
+  c.fillRect(0, 0, W, H);
+  inked("Starlit Chronicle", W / 2, 200, `bold 58px ${SF}`, "#fff3d0", "center");
+  inked(ready ? "Tap to continue" : "Connecting...", W / 2, 420, `22px ${SF}`, "#fff", "center");
+}
+/** The phone's own screen, the game closed. */
+function phoneHome() {
+  c.fillStyle = lg(c, 0, 0, W, H, [0, "#1c2a52"], [1, "#0b1020"]);
+  c.fillRect(0, 0, W, H);
+  ["#c25b45", "#4a69c9", "#3aa0bd", "#b0752f", "#6b4a94", "#2f6b57"].forEach((col, i) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.roundRect(350 + i * 100, 400, 68, 68, 18);
+    c.fill();
+  });
+  inked("18:42", W / 2, 180, `72px ${SN}`, "#eef3ff", "center", 0);
+}
+/** A commercial for something that does not exist: [k] 0..1 of the way through it. */
+function advert(t, k) {
+  c.fillStyle = lg(c, 0, 0, 0, H, [0, "#ff8a5c"], [1, "#b8306b"]);
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = "rgba(255,255,255,.18)";
+  for (let i = 0; i < 12; i++) {
+    c.save();
+    c.translate(W / 2, 300);
+    c.rotate(i * 0.524 + t * 0.4);
+    c.fillRect(120, -14, 620, 28);
+    c.restore();
+  }
+  c.save();
+  c.translate(W / 2, 290 + Math.sin(t * 6) * 12);
+  c.rotate(Math.sin(t * 3) * 0.08);
+  c.fillStyle = "#ffe9a8";
+  c.strokeStyle = "#5a1a3c";
+  c.lineWidth = 6;
+  c.beginPath();
+  c.roundRect(-60, -110, 120, 220, 34);
+  c.fill();
+  c.stroke();
+  c.fillStyle = "#3aa0bd";
+  c.fillRect(-60, -30, 120, 80);
+  inked("FIZZ", 0, 22, `bold 34px ${SN}`, "#fff", "center");
+  c.restore();
+  inked("Cloudberry Fizz!", W / 2, 130, `bold 52px ${SN}`, "#fff", "center");
+  inked("An advert for nothing real", W / 2, 470, `20px ${SN}`, "#ffe3ee", "center");
+  c.fillStyle = "rgba(0,0,0,.35)";
+  c.fillRect(0, 0, W, 8);
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, W * cl(k), 8);
+  plate(W - 270, 84, 240, 40, 20, 0.85);
+  inked(k < 1 ? `Reward in ${Math.ceil((1 - k) * 15)} seconds` : "Reward granted", W - 150, 111, `18px ${SN}`, "#fff", "center");
+}
+/** Android's Back, pressed by the app: an arrow at the left edge, [k] 0..1. */
+function backKey(k) {
+  if (k <= 0 || k >= 1) return;
+  c.save();
+  c.globalAlpha = 1 - k * k;
+  plate(30 + k * 30, H / 2 - 34, 130, 68, 34, 0.95);
+  inked("◀ Back", 95 + k * 30, H / 2 + 8, `bold 24px ${SN}`, "#ffe28a", "center");
+  c.restore();
+}
