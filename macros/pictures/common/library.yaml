@@ -17,6 +17,11 @@ templates:
     file: shop_title.png
     ref: [2400, 1080]
     region: [0.42, 0.0, 0.16, 0.16]
+  chronos_stone_icon:
+    notes: >-
+      Safety (game.yaml safety.guarded_pictures): the Chronos Stone icon beside a price. Not captured yet: cut only the
+      icon from a price box (never tap the box), and keep the region below the top bar so a balance never matches.
+    region: [0.0, 0.12, 1.0, 0.88]
   shop_close_button:
     notes: The X that closes the shop window.
     file: shop_close_button.png

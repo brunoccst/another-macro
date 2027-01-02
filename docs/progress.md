@@ -348,6 +348,18 @@ Elzion (Gamma District) cat, fixed 2026-12-26, not tested on the phone: the surv
 street, so the route took one flight of stairs too many. Route corrected, the survey import now drops such icon streets,
 and a test fails on any stored flick that does not climb a whole street. Next cat run with this cat: no steering.
 
+## Purchase guard: Chronos Stones only
+
+The app's guard holds only for Chronos Stones and real money, with no way to allow them; the macros check other
+currencies themselves.
+
+| Task | State |
+|---|---|
+| Guard in the core (macro-forge), `safety.guarded_words` here | Built in draft pull requests, waits until after 2027-01-02: the core bump installs the app |
+| Macros that spend other currencies check item, price and currency | Checked in the code 2026-12-27 |
+| Chronos Stone icon crop (`chronos_stone_icon`), for a price shown with no word | Not captured: needs the phone |
+| Phone check of the guard | Not run |
+
 ## Buy the weekly keys
 
 `buy-weekly-keys` ([screen notes](knowledge-base/another-dungeon.md#weekly-keys-for-gems)).

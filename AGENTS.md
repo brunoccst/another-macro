@@ -160,6 +160,9 @@ These hold for macros you write and for any phone work you do.
   currency, on the weekly Green Key and Red Key at the Nopaew Emporium, 5 gems each, and on nothing else. It reads the
   item's name and price and the confirm box before it confirms (`KeyShop.kt`), and logs every spend in the run
   outcome. It never taps around the app's purchase guard: a refused tap ends the macro.
+- The app's purchase guard (the user, 2026-12-27) holds only for Chronos Stones and real money, and nothing can allow
+  such a purchase (`safety.guarded_words` in `game.yaml`, `SpendGuard` in the core). Every other currency passes it, so
+  **the macro is the only check**: before it confirms a spend it reads the item, the price and the currency (above).
 - A question that names a cost is answered Yes only when its currency and amount are the ones the macro expects. Every
   Yes in code goes through `Price` (`Price.kt`).
 - Before anything that can't be undone in the game (selling, discarding, exchanging, resetting,
