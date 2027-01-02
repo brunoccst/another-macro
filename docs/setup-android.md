@@ -20,7 +20,8 @@ Install the development build that follows `main`. It gets every new macro by it
    and keep your settings.
 
 The repository's [latest release](../../../releases/latest) has an official build, also named
-`another-macro.apk`. It brings its own macros, which change only with the next release.
+`another-macro.apk` (the README's download button). It brings its own macros, which change only with the next
+release.
 
 ![The releases page is cleaned up to two entries and the download gets the latest app](media/releases.webp)
 
@@ -76,8 +77,8 @@ Where to start each macro:
 | `phantom-crystal` | next to the shining Another Dungeon door, holding a White Key |
 | `grind-battles` | a map with random encounters |
 
-The app never spends premium currency or confirms a purchase, and the dungeon macros stop at
-0 keys instead of buying more.
+The app never lets Chronos Stones or real money be spent, and nothing can allow it. Other currencies are
+checked by the macro that spends them. The dungeon macros stop at 0 keys instead of buying more.
 
 ## 4. Optional: let Claude drive the phone
 

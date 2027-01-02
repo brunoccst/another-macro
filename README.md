@@ -9,6 +9,10 @@ OCR), taps through an accessibility service, and follows small YAML macros.
 You can also let **your own Claude chat** (claude.ai or the Claude apps) drive the game and
 write new macros, through the app's phone connector.
 
+[![Download for Android](https://img.shields.io/badge/Download_for-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/brunoccst/another-macro/releases/latest/download/another-macro.apk)
+
+The button always downloads the latest release. Then follow the [setup guide](docs/setup-android.md).
+
 > **Disclaimer.** This is a personal, educational project, and you use it at your own
 > risk. It is not affiliated with Wright Flyer Studios, Gumi or Square Enix. It only
 > reads the screen and sends taps, like a macro, and never touches game memory,
