@@ -8,7 +8,7 @@ You do steps 1–3 once. Step 4 (Claude) is optional.
 
 ## 1. Install the app
 
-Install the development build that follows `main`. It always matches the newest macros:
+Install the development build that follows `main`. It gets every new macro by itself:
 
 1. On the phone, open the
    [`dev-main` pre-release](../../../releases/tag/dev-main)
@@ -19,9 +19,15 @@ Install the development build that follows `main`. It always matches the newest 
    anyway**. The app is signed with the same key on every build, so updates install over it
    and keep your settings.
 
-The repository's [latest release](../../../releases/latest) has the APK too, also named
-`another-macro.apk` (the README's download button). Between releases it gets older than the
-macros the app downloads, and a macro that needs a newer step doesn't run on it.
+The repository's [latest release](../../../releases/latest) has an official build, also named
+`another-macro.apk` (the README's download button). It brings its own macros, which change only with the next
+release.
+
+![The releases page is cleaned up to two entries and the download gets the latest app](media/releases.webp)
+
+| Before | A release and a cleanup | Two entries | The download |
+|---|---|---|---|
+| ![The releases page before](media/releases-1.jpg) | ![Stale entries going](media/releases-2.jpg) | ![Two entries are left](media/releases-3.jpg) | ![The download gets the latest app](media/releases-4.jpg) |
 
 ## 2. Turn on taps and screen capture
 

@@ -158,9 +158,9 @@ gradle -p android testDebugUnitTest      # app unit tests
 cd core/relay && npm test                # relay (macro-forge)
 ```
 
-CI builds every pushed branch: the APK and logic pack go to the pre-release `dev-<branch>`,
-the macro pack to `macros-<branch>`. Phones on a dev build follow their branch (normally
-`main`) and update themselves.
+CI builds every pushed branch: the APK, the logic pack and the macro pack go to the pre-release
+`dev-<branch>`. Phones on a dev build follow their branch (normally `main`) and update
+themselves. An official release `vX.Y.Z` carries its own macro pack.
 
 Screen templates and data files are in `macros/pictures/`. The Python package (`src/another_macro`)
 holds the data tools, such as `another-macro dungeon-routes` / `cat-routes`, which plan the fixed
@@ -195,8 +195,10 @@ branch as the pre-release `dev-<branch>`. It is signed with the permanent key fr
 existing copy. Keep a backup of that key: without it installed apps can't be updated.
 
 Releases: run `.github/workflows/release.yml` (macro-forge's `app-release.yml`) by hand on main with the version (it creates the
-tag). It publishes the signed APK as `another-macro.apk`, with `docs/releases/<tag>.md` above
-the generated notes.
+tag). It publishes the signed APK as `another-macro.apk` and its macro pack `macros.zip`, with
+`docs/releases/<tag>.md` above the generated notes. The releases page keeps the latest official
+release, main's dev build and the builds of open pull requests
+(`.github/workflows/release-cleanup.yml`).
 
 #### Install / first run
 

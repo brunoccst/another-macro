@@ -313,8 +313,8 @@ These hold for macros you write and for any phone work you do.
 
 How a change reaches the phone:
 
-- Macros, templates and dungeon data reach the phone with **no install**: CI packs them as
-  `macros-<branch>` and the app downloads them.
+- Macros, templates and dungeon data reach the phone with **no install**: CI packs them into
+  the pre-release `dev-<branch>` and the app downloads them.
 - Kotlin in the logic packages (`core/android/core/src/main/java/macroforge/logic/` and
   `android/app/src/main/java/anothermacro/logic/`) ships as a downloadable logic pack: **no
   install**.

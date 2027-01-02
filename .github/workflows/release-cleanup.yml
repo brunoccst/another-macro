@@ -1,11 +1,14 @@
 name: release-cleanup
-# Keeps the releases page to the official release, main's builds and open pull requests' builds
-# (macro-forge's workflow). A pull request that closes takes its branch's dev-/macros-
-# pre-releases and tags with it. Run by hand for a sweep of every branch without an open pull
-# request; old_releases also deletes official releases older than the latest (tags kept).
+# Keeps the releases page to the latest official release, main's builds and open pull requests'
+# builds (macro-forge's workflow). A pull request that closes takes its branch's pre-releases and
+# tags with it. A daily sweep (and one after each release, release.yml) removes what is left over
+# and the official releases older than the latest (tags kept). Run by hand to see the list first
+# (dry_run), or to delete macros-main once no phone runs an app that reads it (drop_main_macros).
 on:
   pull_request:
     types: [closed]
+  schedule:
+    - cron: "40 6 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,6 +19,10 @@ on:
         description: "Also delete official releases older than the latest"
         type: boolean
         default: false
+      drop_main_macros:
+        description: "Also delete macros-main (every phone runs the new app)"
+        type: boolean
+        default: false
 jobs:
   cleanup:
     uses: brunoccst/macro-forge/.github/workflows/release-cleanup.yml@main
@@ -23,5 +30,6 @@ jobs:
       contents: write
       pull-requests: read
     with:
-      dry_run: ${{ inputs.dry_run || false }}
-      old_releases: ${{ inputs.old_releases || false }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      old_releases: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.old_releases) }}
+      drop_main_macros: ${{ github.event_name == 'workflow_dispatch' && inputs.drop_main_macros }}
