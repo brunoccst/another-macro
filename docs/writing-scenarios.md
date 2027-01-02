@@ -174,7 +174,7 @@ A dungeon that no run has confirmed has `tested: false`, and its maps `unchecked
 - Library macros: `macros/<group>/<name>.yaml`, groups `daily`, `dungeon`, `farm`, `game`,
   `basic`, `other` (game.yaml `groups:`). `.github/workflows/macros.yml` packs them
   (macro-forge's `core/tools/macroforge_pack.py`, with game.yaml `pack:` and `plugin_steps:`) as
-  `macros-<branch>`.
+  `macros.zip`.
 - Pictures (templates) and data files: `macros/pictures/common/` (always loaded) and
   `macros/pictures/<folder>/` (a folder a macro lists in `picture_folders:`), each with its
   `library.yaml`.
@@ -245,9 +245,9 @@ base: [playing-on-the-phone.md](knowledge-base/playing-on-the-phone.md).
 
 These are the macros of the Another Macro app. They are **not built into the app**: on every
 push, CI (`.github/workflows/macros.yml`) packs this folder (macros, pictures and data)
-(macro-forge's pack tool, `core/tools/macroforge_pack.py`) and publishes it as the pre-release `macros-<branch>`. The
-app downloads the pack of the branch it follows (`main` for releases) and updates it by itself,
-so a change here reaches phones without an app update.
+(macro-forge's pack tool, `core/tools/macroforge_pack.py`) and publishes it in the pre-release `dev-<branch>`. A dev
+build of the app downloads the pack of the branch it follows and updates it by itself, so a change
+here reaches phones without an app update. An official release carries its own pack.
 
 One folder per group, the same as the app's tabs (a macro's `group:` must match its folder).
 Every macro is listed once, in [macros.md](macros.md#all-macros).

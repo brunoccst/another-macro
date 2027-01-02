@@ -1,7 +1,8 @@
 name: release
 # Push a tag like v0.2.0 to publish the app, or run this workflow by hand on main with
 # the version (it creates the tag): the signed APK is attached to a GitHub Release as
-# another-macro.apk, which the app's updater picks up.
+# another-macro.apk, which the app's updater picks up, with the macro pack (macros.zip) that app
+# reads. Older official releases are then deleted (release-cleanup.yml; their tags stay).
 # Download link that always points at the newest version:
 #   <this repository>/releases/latest/download/another-macro.apk
 on:
@@ -22,3 +23,11 @@ jobs:
       version: ${{ inputs.version || github.ref_name }}
       apk_name: another-macro.apk
       app_name: Another Macro
+  cleanup:
+    needs: release
+    uses: brunoccst/macro-forge/.github/workflows/release-cleanup.yml@main
+    permissions:
+      contents: write
+      pull-requests: read
+    with:
+      old_releases: true
