@@ -338,6 +338,8 @@ other agent MUST open the matching `SKILL.md` and follow its steps in order.
 |---|---|
 | "Automate X", a new scenario | `.claude/skills/new-scenario/SKILL.md` |
 | Map a new Another Dungeon | `.claude/skills/map-dungeon/SKILL.md` |
+| Test a dungeon macro on the phone (needs the phone) | `.claude/skills/test-dungeon/SKILL.md` |
+| Add or repair a World Map place or a dungeon door (needs the phone) | `.claude/skills/map-place/SKILL.md` |
 | Capture missing screen templates (needs the phone) | `.claude/skills/capture-templates/SKILL.md` |
 
 ## 9. Git, pull requests and CI
